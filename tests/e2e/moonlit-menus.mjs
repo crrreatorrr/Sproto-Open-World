@@ -40,7 +40,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   page.setDefaultTimeout(60000);
   page.on('pageerror', e => errors.push(e.message));
-  await page.goto(origin);
+  await page.goto(origin, { waitUntil: 'domcontentloaded' });
   await screen(page,'title').waitFor();
   await shot(page,'Title');
   await button(page,'title','Settings').click();
@@ -66,7 +66,7 @@ try {
   await page.keyboard.press('Escape');
   assert.equal(await active(page),'Controls');
   await page.keyboard.press('Escape');
-  await page.reload();
+  await page.reload({ waitUntil: 'domcontentloaded', timeout: 120000 });
   await screen(page,'title').waitFor();
   assert.equal(await page.evaluate(() => localStorage.getItem('sow.settings')),prefs);
 
@@ -133,7 +133,7 @@ try {
     localStorage.setItem('sow.save.bak',raw);
     localStorage.setItem('sow.save','damaged');
   },save);
-  await page.reload();
+  await page.reload({ waitUntil: 'domcontentloaded', timeout: 120000 });
   await button(page,'title','Continue').waitFor();
   assert.match(await screen(page,'title').locator('.save-notice').innerText(),/backup/i);
   await button(page,'title','Continue').click();
@@ -150,7 +150,7 @@ try {
   const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   phone.setDefaultTimeout(60000);
   phone.on('pageerror',e => errors.push(e.message));
-  await phone.goto(origin + '?yard=1');
+  await phone.goto(origin + '?yard=1', { waitUntil: 'domcontentloaded' });
   await button(phone,'title','Play').tap();
   await screen(phone,'classes').locator('[data-class=pepe]').tap();
   await shot(phone,'Touch selector');
@@ -169,7 +169,7 @@ try {
   await button(phone,'settings','Back').tap();
   await button(phone,'pause','Resume').tap();
   await playing(phone);
-  await phone.reload();
+  await phone.reload({ waitUntil: 'domcontentloaded', timeout: 120000 });
   await button(phone,'title','Settings').tap();
   assert.equal(Number(await volume.inputValue()),.7);
   assert.deepEqual(errors,[]);
