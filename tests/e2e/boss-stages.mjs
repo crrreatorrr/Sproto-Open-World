@@ -85,6 +85,7 @@ try {
   await press('a');
   await page.waitForFunction(() => window.__qa.state().screen === 'screen-classes', null, { timeout: 15000 });
   await press('a');
+  await press('a'); // Begin adventure with the selected class.
   await page.waitForFunction(() => window.__qa.state().screen === null && window.__qa.state().player, null, { timeout: 60000 });
   await frames(20);
 

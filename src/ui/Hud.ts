@@ -202,7 +202,7 @@ export class Hud {
   private woven = false;
   private costMult = 1;
 
-  constructor(host: HTMLElement) {
+  constructor(host: HTMLElement, pause: () => void) {
     this.root = document.createElement('div');
     this.root.className = 'hud';
     const vitals = document.createElement('div');
@@ -254,6 +254,13 @@ export class Hud {
     this.counterTime.className = 'time';
     this.counterEl.append(this.counterKey, this.counterText, this.counterTime);
     this.root.append(vitals, this.enemy, this.reticle, this.crosshair, this.waveInfo, this.banner, this.toastEl, this.counterEl, this.spellBar, this.prompts, this.clickHint);
+    const pauseButton = document.createElement('button');
+    pauseButton.className = 'shrine-touch-pause';
+    pauseButton.type = 'button';
+    pauseButton.textContent = 'Ⅱ';
+    pauseButton.setAttribute('aria-label', 'Pause game');
+    pauseButton.addEventListener('click', pause);
+    this.root.append(pauseButton);
     host.appendChild(this.root);
     // The HUD hides under every menu, and showing it again restarts any animation still on an element:
     // a one-shot's class goes as soon as it has played, so an old banner doesn't come back on resume.

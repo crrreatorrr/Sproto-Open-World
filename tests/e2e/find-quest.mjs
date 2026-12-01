@@ -68,7 +68,7 @@ const findButton = () => page.evaluate(() => {
 
 /** Open the menu, go to Quests and press Find a quest, with the pad alone. */
 async function findQuest() {
-  await press('start');
+  await press('start'); await press('down'); await press('a'); // Journal
   await frames(10);
   for (let i = 0; i < 6 && !(await findButton()); i++) await press('rb');
   for (let i = 0; i < 12 && !(await findButton())?.focused; i++) await press('up');
@@ -87,6 +87,7 @@ try {
   // The class picker comes next on a new save: A takes the focused Wizard.
   await page.waitForFunction(() => window.__qa.state().screen === 'screen-classes', null, { timeout: 30000 });
   await press('a');
+  await press('a'); // Begin adventure with the selected class.
   await page.waitForFunction(() => window.__qa.state().state === 'playing' && !window.__qa.state().groundWait, null, { timeout: 180000 });
   await frames(30);
 

@@ -17,6 +17,9 @@ export interface MenuActions {
   /** Continue from the save (offered on the title only when one loaded). */
   continueGame(): void;
   resume(): void;
+  journalAvailable(): boolean;
+  journal(): void;
+  tracked(): { title: string; step: string } | null;
   quitToTitle(): void;
   /** Leave for the hub plaza (its ring for this game), signed in or not. */
   returnToHub(): void;
@@ -78,6 +81,9 @@ export class Menus {
   readonly controls: Screen;
   /** A new save's first choice: Wizard, Soldier or Pepe. */
   readonly classes: Screen;
+  private readonly replaceSave: Screen;
+  private chosen: ClassId = 'wizard';
+  private settingsGroup = 'Audio';
   private captureState:
     | { kind: 'key'; action: KeyAction; slot: number }
     | { kind: 'pad'; action: PadAction }
@@ -112,6 +118,7 @@ export class Menus {
     this.settings = this.makeSettings();
     this.controls = this.makeControls();
     this.classes = this.makeClasses();
+    this.replaceSave = this.makeReplaceSave();
     input.onKeyDown((code, e) => this.onCaptureKey(code, e));
   }
 
@@ -149,7 +156,9 @@ export class Menus {
   private makeTitle(): Screen {
     const s = this.screen('screen-title');
     const render = () => {
-      s.replaceChildren(el('h1', 'logo', 'Sproto Open World'), el('p', 'tagline', 'Sproutvale — bootstrap build'));
+      const logo = el('h1', 'shrine-logo', 'Sproto');
+      logo.append(el('small', '', 'Open World'));
+      s.replaceChildren(logo);
       const { canContinue, notice, diskPath } = this.titleSave;
       if (notice) s.append(el('p', 'note save-notice', notice));
       s.append(this.hubChip());
@@ -157,76 +166,143 @@ export class Menus {
       // While a hub visit signs in, whose save this is isn't known yet: no Play over it.
       if (this.hub.owner === 'pending') list.append(el('p', 'note hub-wait', 'Loading your hub save…'));
       // A new game picks its class first.
-      else if (canContinue) list.append(button('Continue', () => this.actions.continueGame()), button('New game', () => this.nav.push(this.classes)));
-      else list.append(button('Play', () => this.nav.push(this.classes)));
-      list.append(button('Settings', () => this.nav.push(this.settings)), button('Return to Hub', () => this.actions.returnToHub()));
+      else if (canContinue) list.append(button('Continue', () => this.actions.continueGame()), button('New game', () => this.openClasses()));
+      else list.append(button('Play', () => this.openClasses()));
+      list.append(button('Settings', () => this.openSettings()), button('Return to Hub', () => this.actions.returnToHub()));
       if (this.actions.openPvp) list.append(button('Free 1v1 Arena', () => this.actions.openPvp?.()));
       s.append(list, el('p', 'build', diskPath ? `build ${__BUILD_ID__} · local save: ${diskPath}` : `build ${__BUILD_ID__}`));
     };
     return { el: s, render, onBack: () => {} };
   }
 
-  /** Creating a save: pick a class (content/classes.ts). It is kept for the whole save. */
+  private openClasses(): void {
+    this.chosen = 'wizard';
+    this.nav.push(this.classes);
+  }
+
   private makeClasses(): Screen {
     const s = this.screen('screen-classes');
     const render = () => {
-      s.replaceChildren(el('h2', '', 'Choose your class'));
-      if (this.titleSave.canContinue) s.append(el('p', 'note', 'A new game replaces your saved one.'));
-      const list = el('div', 'list class-list');
+      s.replaceChildren(el('h2', '', 'Choose a class'));
+      const ring = el('div', 'class-list');
       for (const id of CLASS_IDS) {
         const c = CLASSES[id];
-        const passive = CLASS_PASSIVES[id];
-        const b = button('', () => this.actions.play(id), 'btn class-card');
+        const b = button(c.name, () => {
+          this.chosen = id;
+          this.nav.refresh();
+          this.nav.focusWhere(item => item.dataset.begin !== undefined);
+        }, 'btn class-card');
         b.dataset.class = id;
-        b.append(el('span', 'label', c.name), el('span', 'blurb', `${c.blurb} ${passive.name}: ${passive.text}`));
-        list.append(b);
+        b.setAttribute('aria-pressed', String(id === this.chosen));
+        ring.append(b);
       }
-      list.append(button('Back', () => this.nav.pop()));
-      s.append(list);
+      const selected = CLASSES[this.chosen], passive = CLASS_PASSIVES[this.chosen];
+      const footer = el('div', 'path-footer');
+      const detail = el('div', 'path-detail');
+      detail.setAttribute('aria-live', 'polite');
+      detail.append(el('strong', '', selected.name), el('span', '', selected.blurb + ' ' + passive.name + ': ' + passive.text));
+      const begin = button('Begin adventure', () => {
+        if (this.titleSave.canContinue) this.nav.push(this.replaceSave);
+        else this.actions.play(this.chosen);
+      });
+      begin.dataset.begin = '';
+      footer.append(detail, button('Back', () => this.nav.pop()), begin);
+      s.append(ring, footer);
     };
-    return { el: s, render, onBack: () => this.nav.pop() };
+    return { el: s, render, onBack: () => this.nav.pop(), onAdjust: (item, dir) => {
+      if (item.dataset.class) this.nav.move(dir);
+    } };
+  }
+
+  private makeReplaceSave(): Screen {
+    const s = this.screen('screen-replace');
+    return { el: s, render: () => {
+      const panel = el('div', 'shrine-dialog');
+      panel.append(el('h2', '', 'Replace this adventure?'),
+        el('p', '', 'Beginning as ' + CLASSES[this.chosen].name + ' replaces your current saved adventure.'),
+        button('Keep existing save', () => this.nav.pop()),
+        button('Replace and begin', () => this.actions.play(this.chosen)));
+      s.replaceChildren(panel);
+    } };
   }
 
   private makePause(): Screen {
     const s = this.screen('screen-pause');
     const render = () => {
-      s.replaceChildren(el('h2', '', 'Paused'));
-      const list = el('div', 'list');
-      list.append(button('Resume', () => this.actions.resume()));
-      list.append(
-        button('Settings', () => this.nav.push(this.settings)),
-        button('Quit to title', () => this.actions.quitToTitle()),
-        button('Return to Hub', () => this.actions.returnToHub()),
-      );
-      s.append(list);
+      const left = el('div', 'book-index');
+      left.append(el('h2', '', 'Paused'), button('Resume', () => this.actions.resume()));
+      if (this.actions.journalAvailable()) left.append(button('Journal', () => this.actions.journal()));
+      left.append(button('Settings', () => this.openSettings()),
+        button('Quit to title', () => this.actions.quitToTitle()), button('Return to Hub', () => this.actions.returnToHub()));
+      const q = this.actions.tracked();
+      const right = el('div', 'quest-inscription');
+      right.append(el('strong', '', q?.title ?? 'No tracked quest'));
+      if (q) right.dataset.tracked = '';
+      if (q) right.append(el('span', '', q.step));
+      s.replaceChildren(left, right);
     };
     return { el: s, render, onBack: () => this.actions.resume() };
+  }
+
+  openSettings(): void {
+    this.nav.push(this.settings);
+    this.nav.focusWhere(item => item.dataset.group === this.settingsGroup);
   }
 
   private makeSettings(): Screen {
     const s = this.screen('screen-settings');
     const render = () => {
-      s.replaceChildren(el('h2', '', 'Settings'));
-      const list = el('div', 'list settings-list');
-      const v = this.settingsValue;
-      list.append(button('Controls', () => this.nav.push(this.controls)));
-      for (const group of SETTING_GROUPS) {
-        list.append(el('h3', 'settings-group', group.title));
-        for (const row of group.rows) {
-          const b = button('', () => this.adjustSetting(b, 1, true), 'btn setting-row');
-          b.dataset.setting = row.key;
-          const value = el('span', 'value', row.text(v));
-          if (row.meter) {
-            const meter = el('i', 'meter');
-            meter.style.setProperty('--fill', String(row.meter(v)));
-            value.prepend(meter);
-          }
-          b.append(el('span', 'label', row.label), value);
-          list.append(b);
-        }
+      const left = el('div', 'book-index');
+      left.append(el('h2', '', 'Settings'));
+      const group = SETTING_GROUPS.find(g => g.title === this.settingsGroup) ?? SETTING_GROUPS[0];
+      for (const g of SETTING_GROUPS) {
+        const category = button(g.title, () => {
+          this.settingsGroup = g.title;
+          this.nav.refresh();
+          this.nav.focusWhere(item => item.dataset.setting !== undefined);
+        });
+        category.dataset.group = g.title;
+        category.setAttribute('aria-pressed', String(g === group));
+        left.append(category);
       }
-      list.append(button('Back', () => this.nav.pop()));
-      s.append(list, el('p', 'hint', '← → to change'));
+      left.append(button('Controls', () => this.nav.push(this.controls)));
+      const quest = this.nav.has(this.pause) ? this.actions.tracked() : null;
+      if (quest) left.append(el('small', 'quest-bookmark', quest.title));
+      const right = el('div', 'book-page');
+      right.append(el('h3', '', group.title));
+      for (const row of group.rows) {
+        if (row.range) {
+          const { key, min, max, step } = row.range;
+          const line = el('label', 'shrine-slider');
+          const input = el('input');
+          input.type = 'range'; input.min = String(min); input.max = String(max); input.step = String(step);
+          input.value = String(this.settingsValue[key]); input.dataset.nav = ''; input.dataset.setting = key;
+          input.setAttribute('aria-label', row.label);
+          const value = el('output');
+          const paint = () => {
+            value.value = row.text(this.settingsValue);
+            input.setAttribute('aria-valuetext', value.value);
+            input.style.setProperty('--level', (100 * (this.settingsValue[key] - min) / (max - min)) + '%');
+          };
+          // Mobile browsers can change a range without focusing it. A later key or pad
+          // adjustment must operate on the control the player just touched.
+          input.addEventListener('pointerdown', () => this.nav.focusWhere(item => item === input));
+          input.addEventListener('input', () => {
+            this.settingsValue = { ...this.settingsValue, [key]: input.valueAsNumber };
+            this.actions.settingsChanged(this.settingsValue);
+            paint();
+          });
+          paint(); line.append(el('span', '', row.label), value, input); right.append(line);
+          continue;
+        }
+        const b = button('', () => this.adjustSetting(b, 1, true), 'btn setting-row');
+        b.dataset.setting = row.key;
+        const value = el('span', 'value', row.text(this.settingsValue));
+        b.append(el('span', 'label', row.label), value);
+        right.append(b);
+      }
+      right.append(button('Back', () => this.nav.pop()));
+      s.replaceChildren(left, right);
     };
     return { el: s, render, onAdjust: (item, dir) => this.adjustSetting(item, dir, false) };
   }

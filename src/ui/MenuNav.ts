@@ -187,7 +187,18 @@ export class MenuNav {
     screen.render?.();
     screen.el.classList.add('active');
     for (const item of this.items()) {
-      item.onmouseenter = () => this.focus(this.items().indexOf(item));
+      // A rerender can put a fresh node under a stationary pointer. Only deliberate motion
+      // switches back to the mouse after a keyboard/pad adjustment or a nested screen.
+      item.onpointermove = (e) => {
+        if (e.pointerType === 'mouse' && (e.movementX || e.movementY) && this.focused() !== item) {
+          this.focus(this.items().indexOf(item));
+        }
+      };
+      // Tab, screen readers and scripted DOM focus share the same active item as the pad.
+      item.onfocus = () => {
+        const index = this.items().indexOf(item);
+        if (index >= 0 && index !== this.index) this.focus(index);
+      };
     }
     this.focus(focus);
   }

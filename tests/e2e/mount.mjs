@@ -109,6 +109,7 @@ try {
   await page.waitForFunction(() => window.__qa.state().screen === 'screen-classes', null, { timeout: 30000 });
   for (let i = 0; i < CLASS_ORDER.indexOf(CLASS); i++) await press('down');
   await press('a');
+  await press('a'); // Begin adventure with the selected class.
   await page.waitForFunction(() => window.__qa.state().state === 'playing' && !window.__qa.state().groundWait, null, { timeout: 180000 });
   const picked = await page.evaluate(() => window.__qa.app.sim.playerEntity(0).progress.class ?? 'wizard');
   check(picked === CLASS, `the picker made a ${CLASS}`, picked);

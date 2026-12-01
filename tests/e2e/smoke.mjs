@@ -119,6 +119,7 @@ try {
   await press('a');
   s = await state();
   check(s.screen === 'screen-settings', 'A opens Settings', s.screen);
+  await press('down'); // Audio is selected on entry. Controls follows it.
   await press('a');
   s = await state();
   check(s.screen === 'screen-controls', 'A opens Controls', s.screen);
@@ -145,6 +146,7 @@ try {
   await press('a');
   await page.waitForFunction(() => window.__qa.state().screen === 'screen-classes', null, { timeout: 30000 });
   await press('a');
+  await press('a'); // Begin adventure with the selected class.
   await page.waitForFunction(() => window.__qa.state().state === 'playing', null, { timeout: 30000 });
   s = await state();
   check(s.state === 'playing', 'A on the Wizard starts the game');
@@ -342,6 +344,7 @@ try {
   // The class picker comes next on a new save: A takes the focused Wizard.
   await page.waitForFunction(() => window.__qa.state().screen === 'screen-classes', null, { timeout: 30000 });
   await press('a');
+  await press('a'); // Begin adventure with the selected class.
   await page.waitForFunction(() => window.__qa.state().state === 'playing', null, { timeout: 30000 });
   s = await state();
   check(s.sandbox === true && s.wave !== null, '?sandbox=1 starts the wave runner', JSON.stringify(s.wave));

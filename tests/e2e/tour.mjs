@@ -61,7 +61,7 @@ async function confirmTitle() {
   if ((await state()).screen === 'screen-title') await press('a');
   await frames(5);
   // A new save picks its class next: A takes the focused Wizard.
-  if ((await state()).screen === 'screen-classes') await press('a');
+  if ((await state()).screen === 'screen-classes') { await press('a'); await press('a'); }
 }
 let failures = 0;
 function check(ok, what, detail = '') {
@@ -98,6 +98,7 @@ try {
   check((await state()).state === 'paused', 'Start pauses');
 
   // Prompts follow the device while the menu is open.
+  await press('down'); await press('a'); // Journal
   const tabKey = () => page.evaluate(() => document.querySelector('#screen-menu .tab-key').textContent);
   const padKey = await tabKey();
   await page.keyboard.press('Shift');
@@ -107,7 +108,7 @@ try {
 
   await press('b'); // wakes the pad again
   await frames(4);
-  if ((await state()).state === 'paused') await press('b');
+  for (let n=0; n<2 && (await state()).state === 'paused'; n++) await press('b');
   const banner = await page.evaluate(async () => {
     const b = document.querySelector('.wave-banner');
     let max = 0;

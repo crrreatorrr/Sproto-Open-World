@@ -1,4 +1,5 @@
 import './styles.css';
+import './ui/shrine.css';
 import { enterDataEpoch } from './save/dataEpoch';
 
 /**

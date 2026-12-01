@@ -9,6 +9,8 @@ export interface SettingRow {
   text(s: Readonly<Settings>): string;
   /** How full the row's meter is (0..1), for the ones that have one. */
   meter?(s: Readonly<Settings>): number;
+  /** The same scale and granularity as the simulation setting, for direct pointer input. */
+  range?: { key: NumberKey; min: number; max: number; step: number };
   /** The settings after one step left or right. `wrap`: A pressed, so a list goes round. */
   step(s: Readonly<Settings>, dir: -1 | 1, wrap: boolean): Settings;
 }
@@ -19,12 +21,14 @@ type ChoiceKey = 'shake' | 'flash' | 'quality';
 const sensitivity = (key: NumberKey, label: string): SettingRow => ({
   key,
   label,
+  range: { key, min: 0.2, max: 3, step: 0.1 },
   text: (s) => `${s[key].toFixed(1)}×`,
   step: (s, dir) => ({ ...s, [key]: Math.round(Math.min(3, Math.max(0.2, s[key] + dir * 0.1)) * 10) / 10 }),
 });
 
 const volume = (key: NumberKey, label: string): SettingRow => ({
   key,
+  range: { key, min: 0, max: 1, step: 0.1 },
   label,
   text: (s) => `${Math.round(s[key] * 100)}%`,
   meter: (s) => s[key],

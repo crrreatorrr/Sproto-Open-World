@@ -167,6 +167,7 @@ async function play(kind) {
   await page.waitForFunction(() => window.__qa.state().screen === 'screen-classes', null, { timeout: 15000 });
   if (kind === 'gun') await press('down');
   await press('a');
+  await press('a'); // Begin adventure with the selected class.
   await page.waitForFunction(() => window.__qa.state().screen === null && window.__qa.state().player, null, { timeout: 120000 });
   await frames(30);
   await page.evaluate(recorderInit);
