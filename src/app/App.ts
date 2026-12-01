@@ -572,7 +572,8 @@ export class App {
   }
 
   /** Start a session: a new game of class `cls`, or `save` restored on top of it (Continue: the save keeps its class). */
-  async play(save: SaveFile | null = null, cls: ClassId = 'wizard'): Promise<void> {
+  /** `godCarry`: this session goes on from a god-mode one (Return to start), so it never saves. */
+  async play(save: SaveFile | null = null, cls: ClassId = 'wizard', godCarry = false): Promise<void> {
     if (this.state === 'loading') return;
     this.state = 'loading';
     this.nav.reset(null);
@@ -595,7 +596,7 @@ export class App {
             run: () => {
               this.panels.hideError();
               this.state = 'title';
-              void this.play(save, cls);
+              void this.play(save, cls, godCarry);
             },
           },
           {
@@ -658,7 +659,8 @@ export class App {
       this.commands.clearUi();
       this.saveWanted = false;
       this.sinceSave = 0;
-      this.godUsed = false;
+      // A session that goes on from a god-mode one holds god's grants: it must not save them either.
+      this.godUsed = godCarry;
       this.godPending = this.godWanted && GOD_ALLOWED && !!this.stream;
       this.rpgHud.clearFeed();
       this.state = 'playing';
@@ -753,8 +755,9 @@ export class App {
     const sim = this.sim;
     const region = this.stream?.region;
     const save = sim && region ? sim.toSave({ savedAt: new Date().toISOString(), build: __BUILD_ID__, region: region.manifest.id }) : null;
+    const god = this.godUsed;
     this.quitToTitle();
-    void this.play(save);
+    void this.play(save, sim?.playerEntity(LOCAL_PLAYER)?.progress?.class ?? 'wizard', god);
   }
 
   /** The cell-load timeout (plan §2.9): Retry, or Return to start, pad or mouse. */
