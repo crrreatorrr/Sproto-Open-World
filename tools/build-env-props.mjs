@@ -5,9 +5,8 @@
  * every one into
  *
  *   public/assets/models/props/<name>.glb        meshopt-compressed (positions quantized)
- *   public/assets/models/props/<name>-lod1.glb   drop normals, weld by position, simplify toward
- *                                                30%, unweld, flat normals, meshopt (the same
- *                                                recipe as tools/import-sibling-assets.mjs)
+ *   public/assets/models/props/<name>-lod1.glb   compress an authored lod1/<name>.glb if present,
+ *                                                otherwise weld and simplify toward 30%
  *
  * and writes art/source/env/ENV_PROPS.json: every prop, its kit and whether it is a landmark (from
  * the kit's props.json). scripts/check-assets.mjs treats the listed files as this repo's own and
@@ -26,7 +25,7 @@ import path from 'node:path';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SOURCE = path.join(ROOT, 'art/source/env');
 const OUT = path.join(ROOT, 'public/assets/models/props');
-const KITS = ['town', 'mountains', 'river', 'waterfalls', 'zen'];
+const KITS = ['town', 'mountains', 'river', 'waterfalls', 'zen', 'sproutvale-details', 'giant-groves'];
 const LOD1_RATIO = 0.3;
 const LOD1_ERROR = 0.05;
 
@@ -124,7 +123,11 @@ for (const kit of KITS) {
     const name = file.replace(/\.glb$/, '');
     const raw = new Uint8Array(fs.readFileSync(path.join(dir, file)));
     fs.writeFileSync(path.join(OUT, `${name}.glb`), await lod0(raw));
-    fs.writeFileSync(path.join(OUT, `${name}-lod1.glb`), await lod1(raw));
+    const authoredLod1 = path.join(dir, 'lod1', file);
+    const low = fs.existsSync(authoredLod1)
+      ? await lod0(new Uint8Array(fs.readFileSync(authoredLod1)))
+      : await lod1(raw);
+    fs.writeFileSync(path.join(OUT, `${name}-lod1.glb`), low);
     manifest.props[name] = { kit, landmark: Boolean(meta[name]?.landmark) };
     console.log(`build-env-props: ${kit}/${name}${meta[name]?.landmark ? ' (landmark)' : ''}`);
   }

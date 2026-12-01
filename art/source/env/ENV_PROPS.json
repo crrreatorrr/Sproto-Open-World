@@ -1,6 +1,66 @@
 {
   "_doc": "Written by tools/build-env-props.mjs. Environment-kit props this repo builds itself (art/tools/env); scripts/check-assets.mjs reads it.",
   "props": {
+    "alpine_hoarfrost_root": {
+      "kit": "giant-groves",
+      "landmark": false
+    },
+    "alpine_prism_spire": {
+      "kit": "giant-groves",
+      "landmark": false
+    },
+    "bellmere_balcony_planter": {
+      "kit": "sproutvale-details",
+      "landmark": false
+    },
+    "bellmere_herb_crate": {
+      "kit": "sproutvale-details",
+      "landmark": false
+    },
+    "bellmere_laundry_airer": {
+      "kit": "giant-groves",
+      "landmark": false
+    },
+    "frostspine_bent_spruce": {
+      "kit": "sproutvale-details",
+      "landmark": false
+    },
+    "frostspine_rime_fir": {
+      "kit": "sproutvale-details",
+      "landmark": false
+    },
+    "frostspine_snow_scree": {
+      "kit": "sproutvale-details",
+      "landmark": false
+    },
+    "frostspine_snowberry": {
+      "kit": "sproutvale-details",
+      "landmark": false
+    },
+    "maple_autumn_thicket": {
+      "kit": "giant-groves",
+      "landmark": false
+    },
+    "maple_bamboo_leaf_cluster": {
+      "kit": "giant-groves",
+      "landmark": false
+    },
+    "maple_birdhouse_feeder": {
+      "kit": "giant-groves",
+      "landmark": false
+    },
+    "maple_leaf_drift": {
+      "kit": "sproutvale-details",
+      "landmark": false
+    },
+    "maple_moss_pebbles": {
+      "kit": "sproutvale-details",
+      "landmark": false
+    },
+    "maple_samurai_seedpod": {
+      "kit": "giant-groves",
+      "landmark": false
+    },
     "mtn_boulder": {
       "kit": "mountains",
       "landmark": false
@@ -59,6 +119,18 @@
     },
     "mtn_wildflowers": {
       "kit": "mountains",
+      "landmark": false
+    },
+    "orchard_cider_press": {
+      "kit": "sproutvale-details",
+      "landmark": false
+    },
+    "orchard_honey_log": {
+      "kit": "giant-groves",
+      "landmark": false
+    },
+    "quarry_ore_sorter": {
+      "kit": "sproutvale-details",
       "landmark": false
     },
     "river_birch": {
@@ -121,6 +193,50 @@
       "kit": "river",
       "landmark": false
     },
+    "rootdeep_bubble_gills": {
+      "kit": "giant-groves",
+      "landmark": false
+    },
+    "rootdeep_chandelier_fungus": {
+      "kit": "giant-groves",
+      "landmark": false
+    },
+    "rootdeep_cobalt_shelves": {
+      "kit": "sproutvale-details",
+      "landmark": false
+    },
+    "rootdeep_glowstone": {
+      "kit": "sproutvale-details",
+      "landmark": false
+    },
+    "rootdeep_lantern_pods": {
+      "kit": "sproutvale-details",
+      "landmark": false
+    },
+    "sproutvale_waystone": {
+      "kit": "sproutvale-details",
+      "landmark": false
+    },
+    "thornwood_copper_fern": {
+      "kit": "sproutvale-details",
+      "landmark": false
+    },
+    "thornwood_split_trumpets": {
+      "kit": "giant-groves",
+      "landmark": false
+    },
+    "thornwood_stump_bloom": {
+      "kit": "sproutvale-details",
+      "landmark": false
+    },
+    "thornwood_sunset_parasols": {
+      "kit": "giant-groves",
+      "landmark": false
+    },
+    "thornwood_waystone": {
+      "kit": "sproutvale-details",
+      "landmark": false
+    },
     "town_bridge": {
       "kit": "town",
       "landmark": true
@@ -179,6 +295,26 @@
     },
     "town_stairs": {
       "kit": "town",
+      "landmark": false
+    },
+    "watchtower_supply_rack": {
+      "kit": "sproutvale-details",
+      "landmark": false
+    },
+    "wet_buttercup_bank": {
+      "kit": "sproutvale-details",
+      "landmark": false
+    },
+    "wet_fiddlehead_patch": {
+      "kit": "sproutvale-details",
+      "landmark": false
+    },
+    "wet_iris_clump": {
+      "kit": "sproutvale-details",
+      "landmark": false
+    },
+    "wet_lichen_shelf": {
+      "kit": "sproutvale-details",
       "landmark": false
     },
     "wf_basalt_cliff": {
@@ -243,6 +379,22 @@
     },
     "wf_vines": {
       "kit": "waterfalls",
+      "landmark": false
+    },
+    "wild_alder_root_anchor": {
+      "kit": "giant-groves",
+      "landmark": false
+    },
+    "wild_alder_root_arch": {
+      "kit": "giant-groves",
+      "landmark": false
+    },
+    "wild_amber_mineral_fans": {
+      "kit": "giant-groves",
+      "landmark": false
+    },
+    "wild_mist_bromeliad": {
+      "kit": "giant-groves",
       "landmark": false
     },
     "zen_azalea": {
