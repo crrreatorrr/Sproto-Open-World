@@ -1371,10 +1371,15 @@ export class SimWorld {
           for (let n = 0; n < group.count; n++) {
             const angle = (idx++ * 2.39996) % (Math.PI * 2);
             const r = 4 + (idx % 4) * 1.4;
-            this.spawnEnemy(enemyKey, { x: cx + Math.cos(angle) * r, y: cy + 0.1, z: cz + Math.sin(angle) * r }, angle + Math.PI);
+            const foe = this.spawnEnemy(enemyKey, { x: cx + Math.cos(angle) * r, y: cy + 0.1, z: cz + Math.sin(angle) * r }, angle + Math.PI);
+            // An encounter's squad stays down once killed (no field respawn), or the room never clears.
+            foe.brain!.summoned = true;
           }
         }
       } else if (ev.type === 'playerRespawn') {
+        // The director set the fight back to pending: its squad goes, and walking in again brings a
+        // fresh one, not a second on top of the survivors.
+        for (const e of [...this.entities]) if (e.brain?.summoned) this.remove(e.id);
         this.reset(p, { x: ev.pos[0], y: ev.pos[1] + 0.1, z: ev.pos[2] }, 0);
         if (p.progress) {
           refillTonics(p.progress.tonics);
