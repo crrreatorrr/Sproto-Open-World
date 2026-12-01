@@ -424,6 +424,10 @@ export class App {
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && this.state === 'playing') this.pause();
     });
+    // The pad in use went away (battery, cable): pause, as focus loss does for the keyboard and mouse.
+    this.input.pad.onConnectionChange((connected) => {
+      if (!connected && this.input.pad.device === 'gamepad' && this.state === 'playing') this.pause();
+    });
     this.input.onLockChange((locked) => {
       if (this.releasingLock) {
         this.releasingLock = false;
