@@ -156,6 +156,7 @@ try {
   // The class picker comes next on a new save: A takes the focused Wizard.
   await page.waitForFunction(() => window.__qa.state().screen === 'screen-classes', null, { timeout: 30000 });
   await press('a');
+  await press('a'); // Begin adventure with the selected class.
   await page.waitForFunction(() => window.__qa.state().state === 'playing' && !window.__qa.state().groundWait, null, { timeout: 90000 });
   await settle();
 

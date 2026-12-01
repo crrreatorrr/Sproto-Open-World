@@ -290,7 +290,7 @@ export class App {
     ui.className = 'ui';
     host.appendChild(ui);
     this.numbers = new DamageNumbers(ui);
-    this.hud = new Hud(ui);
+    this.hud = new Hud(ui, () => this.pause());
     this.surgeMeter = new SurgeMeter(this.hud.root);
     this.rpgHud = new RpgHud(this.hud.root);
     // A Campaign Dungeon has shrines to rest at too: it shows the level, tonics and the interact prompt.
@@ -309,6 +309,15 @@ export class App {
       play: (cls) => void this.diskReady.then(() => this.play(null, cls)),
       continueGame: () => void this.diskReady.then(() => this.play(this.bootSave)),
       resume: () => this.resume(),
+      journalAvailable: () => this.mode === 'world' || this.mode === 'dungeon',
+      journal: () => {
+        this.gameMenu.open('quests');
+        this.nav.push(this.gameMenu.screen);
+      },
+      tracked: () => {
+        const progress = this.sim?.playerEntity(LOCAL_PLAYER)?.progress;
+        return this.questLead ? leadLine(this.questLead) : progress ? trackedQuest(progress) : null;
+      },
       quitToTitle: () => this.quitToTitle(),
       returnToHub: () => void this.returnToHub(),
       openPvp: () => {
@@ -355,7 +364,7 @@ export class App {
       setGod: (on) => this.setGodMode(on),
       resume: () => this.closeGameMenu(),
       quitToTitle: () => this.quitToTitle(),
-      openSettings: () => this.nav.push(this.menus.settings),
+      openSettings: () => this.menus.openSettings(),
     });
     this.panels = new Panels(ui);
     this.nav.blocked = () => this.panels.errorOpen;
@@ -695,13 +704,8 @@ export class App {
       this.input.releaseLock();
     }
     this.hud.visible = false;
-    // The veil would cover the menu, and it only lifts during play: resume puts it back if still needed.
     if (this.groundWait) this.panels.hideVeil();
-    // The world's pause is the tabbed menu (on the tab it was left on); the yard keeps the pause list.
-    if (this.mode === 'world') {
-      this.gameMenu.open();
-      this.nav.reset(this.gameMenu.screen);
-    } else this.nav.reset(this.menus.pause);
+    this.nav.reset(this.menus.pause);
   }
 
   /** Close the tabbed menu: back to play, or (opened from a shrine) back to the shrine's menu. */
@@ -831,7 +835,7 @@ export class App {
       if (pad.wasPressed(['a'])) this.panels.confirmError();
     } else if (this.nav.open) {
       // Start (or Esc, through MenuNav's Back) closes the tabbed menu it opened.
-      if (this.nav.top === this.gameMenu.screen && pad.wasPressed(PAD.pause)) {
+      if ((this.nav.top === this.gameMenu.screen || this.nav.top === this.menus.pause) && pad.wasPressed(PAD.pause)) {
         this.closeGameMenu();
         this.startUsed = true;
       } else this.nav.frame(dt);
@@ -1213,8 +1217,9 @@ export class App {
 
   /** The tabbed menu straight from play on a tab (J and pad View: Quests; I: Gear): paused, Back returns to play. */
   private openFromPlay(tab: MenuTab): void {
-    this.gameMenu.open(tab);
     this.pause();
+    this.gameMenu.open(tab);
+    this.nav.reset(this.gameMenu.screen);
   }
 
   /** While paused, queued menu intents (equip, track) get one tick so the menu shows the result. */

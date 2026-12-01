@@ -128,6 +128,7 @@ async function leaveTitle(which) {
   if (which !== 'Continue') {
     await page.waitForFunction(() => window.__qa.state().screen === 'screen-classes', null, { timeout: 30000 });
     await press('a');
+    await press('a'); // Begin adventure with the selected class.
   }
   await page.waitForFunction(() => window.__qa.state().state === 'playing' && !window.__qa.state().groundWait, null, { timeout: 180000 });
   await frames(12);
@@ -150,7 +151,7 @@ async function pressYOn(id, x, z) {
 
 /** LB / RB from whatever tab Start remembered, onto Gear. */
 async function openGear() {
-  await press('start');
+  await press('start'); await press('down'); await press('a'); // Journal
   await frames(8);
   let s = await state();
   check(s.screen === 'screen-menu', 'Start opens the menu', `${s.state} ${s.screen} ${s.menuTab}`);

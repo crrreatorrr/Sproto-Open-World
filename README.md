@@ -106,9 +106,9 @@ production build has no such endpoint, so it saves in the browser only.
 | Call the Pepe Bull: it runs to you, or appears nearby and runs in if it is too far away | V | D-pad ↓ |
 | Fast travel: with the Brick Phone in hand (Trader Pepe sells it; wield it from Gear), Light attack opens it. Call any shrine you have touched or rested at; the others show as locked. Not in combat | Left mouse | RB |
 | Drink a Sprout Tonic | H | D-pad ↑ |
-| Open the menu / close it | Esc | Menu (Start) |
+| Pause / resume | Esc | Menu (Start) |
 | Open the menu on Quests | J | View (Back) |
-| Open the menu on Gear | I | Menu, then LB / RB |
+| Open the journal on Gear | I | View, then LB / RB |
 | Switch menu tabs | Q / E | LB / RB |
 | Menus: move, choose, back | Arrows or WASD, Enter, Esc, or the mouse | D-pad or left stick, A, B |
 | Send feedback (the game pauses; options, a note, a screenshot): 1–7 pick, Tab moves, Enter sends, Esc closes | N twice | — (keyboard only) |
@@ -125,7 +125,7 @@ boss phases). Notes send only from a signed-in hub visit (`#t=<ticket>`).
 beside Sproto Shooter's. Walking into it opens this game with a one-time ticket (`#t=`), which
 redeems to a game session of the same hub account you signed in with, so your hub login is your
 account here too. The title shows who is signed in (or Guest, or Not signed in) and where your save
-lives. **Return to Hub** (title and pause screens, pad or mouse; in the world, Quit to title first)
+lives. **Return to Hub** on the title and pause screens
 closes the session and puts you back at the ring (`/hub/#from=sproto-open-world`).
 
 **Saves follow the account** (`src/save/slot.ts`, `src/save/accountSave.ts`, hub-sdk

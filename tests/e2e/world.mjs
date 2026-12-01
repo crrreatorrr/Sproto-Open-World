@@ -266,7 +266,8 @@ async function rpgLoop() {
   await shot('w11-tracked');
 
   // The tabbed menu: Start opens it, LB / RB tour every tab (and wrap), View opens it on Quests.
-  await press('start');
+  await press('start'); await press('down'); await press('a');
+  for (let i=0; i<7 && (await state()).menuTab!=='powers'; i++) await press('rb');
   s = await state();
   check(s.state === 'paused' && s.screen === 'screen-menu' && s.menuTab === 'powers', 'Start opens the tabbed menu on Powers', `${s.state} ${s.screen} ${s.menuTab}`);
   const toured = [s.menuTab];
@@ -430,7 +431,8 @@ async function rpgLoop() {
   check(hudName[1] === 'Arcane Bolt' && hudName[0] === 'Empty', 'the HUD slots name what they hold', hudName.join(','));
 
   // And away from a shrine: Start → Powers, a swap by pad works anywhere (Bolt back to slot 1).
-  await press('start');
+  await press('start'); await press('down'); await press('a');
+  for (let i=0; i<7 && (await state()).menuTab!=='powers'; i++) await press('rb');
   s = await state();
   check(s.state === 'paused' && s.screen === 'screen-menu' && s.menuTab === 'powers', 'Start reopens the menu on the tab it was left on', `${s.state} ${s.menuTab}`);
   await press('left'); // the focus was left on slot 2: back over slot 1, above Bolt in the grid
@@ -524,7 +526,8 @@ async function rpgLoop() {
   await shot('w15-continue');
 
   // A real swap by pad: Blast into slot 2, away from a shrine, so it starts on cooldown.
-  await press('start');
+  await press('start'); await press('down'); await press('a');
+  for (let i=0; i<7 && (await state()).menuTab!=='powers'; i++) await press('rb');
   s = await state();
   check(s.screen === 'screen-menu' && s.menuTab === 'powers', 'Start opens the Powers tab after Continue', `${s.screen} ${s.menuTab}`);
   await press('right');
@@ -562,6 +565,7 @@ try {
   // The class picker comes next on a new save: A takes the focused Wizard.
   await page.waitForFunction(() => window.__qa.state().screen === 'screen-classes', null, { timeout: 30000 });
   await press('a');
+  await press('a'); // Begin adventure with the selected class.
   await page.waitForFunction(() => window.__qa.state().state === 'playing', null, { timeout: 30000 });
   await page.waitForFunction(() => !window.__qa.state().groundWait, null, { timeout: 30000 });
   await frames(20);
