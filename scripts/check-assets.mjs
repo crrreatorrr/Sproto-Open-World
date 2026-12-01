@@ -19,6 +19,9 @@ const ROOT = path.resolve('public/assets');
 /** Environment kits built by this repo (tools/build-env-props.mjs): their files are owned, and their landmarks take the landmark cap. */
 const ENV_PROPS_FILE = path.resolve('art/source/env/ENV_PROPS.json');
 const ENV_PROPS = fs.existsSync(ENV_PROPS_FILE) ? JSON.parse(fs.readFileSync(ENV_PROPS_FILE, 'utf8')).props : {};
+const BIRDS = ['frostspine-ptarmigan', 'willowrun-kingfisher', 'veilfalls-heron', 'thornwood-owl', 'bellmere-swift'];
+const LIFE_MODELS = ['orchard-butterfly', 'veilfall-dragonfly', 'rootdeep-firefly', 'frostspine-moth', ...BIRDS]
+  .map((name) => `models/life/${name}.glb`);
 const ENV_LANDMARKS = Object.entries(ENV_PROPS).filter(([, p]) => p.landmark).map(([name]) => name);
 const ownedEnvProp = (rel) => {
   const m = /^models\/props\/(.+?)(-lod1)?\.glb$/.exec(rel);
@@ -36,6 +39,8 @@ const CAPS = [
   [/^models\/staffs\/.*-lod1\.glb$/, 4000],
   [/^models\/staffs\//, 12000],
   [/^models\/props\//, 4000],
+  [new RegExp(`^models/life/(${BIRDS.join('|')})\\.glb$`), 650],
+  [/^models\/life\//, 400],
   [/^models\/pickups\//, 1000],
   // M4: shrines and chests (the cartoon kit), as small as props.
   [/^models\/interactables\//, 4000],
@@ -74,6 +79,7 @@ const fail = (msg) => {
   console.error(`check-assets: ${msg}`);
   failures++;
 };
+for (const rel of LIFE_MODELS) if (!fs.existsSync(path.join(ROOT, rel))) fail(`${rel}: ambient model missing`);
 
 function walk(dir, base = '') {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -83,7 +89,7 @@ function walk(dir, base = '') {
 }
 
 for (const rel of walk(ROOT)) {
-  if (!OWN.has(rel) && !imported[rel] && !ownedLod1(rel) && !ownedKeepsakeIcon(rel) && !ownedEnvProp(rel)) fail(`${rel} is not tracked in IMPORTED.json`);
+  if (!OWN.has(rel) && !LIFE_MODELS.includes(rel) && !imported[rel] && !ownedLod1(rel) && !ownedKeepsakeIcon(rel) && !ownedEnvProp(rel)) fail(`${rel} is not tracked in IMPORTED.json`);
   if (/^models\/props\/[^/]+\.glb$/.test(rel) && !rel.endsWith('-lod1.glb') && !fs.existsSync(path.join(ROOT, rel.replace(/\.glb$/, '-lod1.glb')))) {
     fail(`${rel} has no generated LOD1 (run npm run import:assets)`);
   }
@@ -98,6 +104,13 @@ for (const rel of walk(ROOT)) {
   }
   const cap = CAPS.find(([re]) => re.test(rel))?.[1];
   if (cap && tris > cap) fail(`${rel}: ${tris} triangles, cap ${cap}`);
+  if (LIFE_MODELS.includes(rel)) {
+    const root = doc.getRoot();
+    const primitives = root.listMeshes().flatMap((mesh) => mesh.listPrimitives());
+    if (!tris || primitives.length > 6 || root.listSkins().length > 0) fail(`${rel}: ambient art needs 1–6 rigid primitives`);
+    if (!root.listAnimations().some((clip) => clip.getName() === 'Flutter' && clip.listChannels().length >= 2)) fail(`${rel}: wing animation missing`);
+    if (root.listTextures().length) fail(`${rel}: ambient art should use vertex colours, not textures`);
+  }
   if (REQUIRED_CLIPS[rel]) {
     const names = new Set(doc.getRoot().listAnimations().map((a) => a.getName()));
     const missing = REQUIRED_CLIPS[rel].filter((c) => !names.has(c));

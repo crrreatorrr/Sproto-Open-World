@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import type { AssetLoader } from '../assets/AssetLoader';
 import { TEXTURES } from '../assets/manifest';
-import { cellOf } from '../content/world/format';
+import { cellOf, type CellData } from '../content/world/format';
 import { regionAt } from '../content/world/regions';
 import type { Renderer } from '../render/Renderer';
+import type { AmbientLife } from '../world/AmbientLife';
 import { CellStreamer, type CellSink, type CellView } from '../world/CellStreamer';
 import { GrassField } from '../world/GrassField';
 import { loadWorld, propPath, type Region, type WorldManifest } from '../world/RegionManifest';
@@ -28,6 +29,9 @@ export class WorldSession {
   private builder: TerrainBuilder | null = null;
   private grass: GrassField | null = null;
   private water: WaterLayer | null = null;
+  private life: AmbientLife | null = null;
+  private lifeLoading = false;
+  private lifeAfter = Infinity;
   /** Overworld horizons still to load once play starts. */
   private farHorizons: string[] = [];
   private loading: Promise<Region> | null = null;
@@ -55,6 +59,8 @@ export class WorldSession {
    */
   setPlaying(on: boolean): void {
     this.playing = on;
+    this.lifeAfter = on ? performance.now() / 1000 + 3 : Infinity;
+    if (!on && this.life) this.life.root.visible = false;
     this.applyView();
   }
 
@@ -192,14 +198,33 @@ export class WorldSession {
    * What the camera faces is asked for first.
    */
   frame(focus: { x: number; z: number; vx: number; vz: number }, view: CellView | null): void {
-    if (!this.streamer) return;
-    waterClock.value = performance.now() / 1000;
+    const streamer = this.streamer;
+    if (!streamer) return;
+    const now = performance.now() / 1000;
+    waterClock.value = now;
     const cam = this.renderer.camera;
     cam.getWorldDirection(this.lookDir);
-    this.streamer.update(focus, view, { x: cam.position.x, z: cam.position.z, dx: this.lookDir.x, dz: this.lookDir.z });
+    streamer.update(focus, view, { x: cam.position.x, z: cam.position.z, dx: this.lookDir.x, dz: this.lookDir.z });
     this.water?.update(focus.x, focus.z);
-    this.grass?.update(focus.x, focus.z, performance.now() / 1000, this.streamer);
+    this.grass?.update(focus.x, focus.z, now, streamer);
+    const hideLife = !view || !this.playing || this.flying || this.veilSince !== null || now < this.lifeAfter;
+    if (!hideLife && !this.life && !this.lifeLoading) {
+      this.lifeLoading = true;
+      // Optional art starts after Play, outside the critical boot transfer and GPU warm-up.
+      void import('../world/AmbientLife').then(({ AmbientLife }) => {
+        if (this.streamer !== streamer) return;
+        this.life = new AmbientLife((path) => this.assets.gltf(path, 'later'), (obj) => this.renderer.compile(obj), this.lifeCells);
+        streamer.root.add(this.life.root);
+      }).catch((err: unknown) => {
+        this.lifeAfter = performance.now() / 1000 + 30;
+        console.warn('[world] optional wildlife could not start', err);
+      }).finally(() => { this.lifeLoading = false; });
+    }
+    this.life?.update(focus.x, focus.z, this.cave, this.quality, hideLife, now, this.lifeGround);
   }
+
+  private readonly lifeGround = (x: number, z: number): number | null => this.heightAt(x, z);
+  private readonly lifeCells = (cx: number, cz: number): CellData | null => this.streamer?.grassSource(cx, cz)?.json ?? null;
 
   /**
    * Just before the draw, with the camera where this frame shows it: the props in view go into
@@ -297,6 +322,8 @@ export class WorldSession {
       region: this.region!.manifest.id,
       counters: { ...s.counters },
       props: s.props.stats(),
+      wildlife: this.life?.stats() ?? { visible: 0, draws: 0, loaded: 0 },
+      mushroomAtmosphere: this.life?.groveStats() ?? { spores: 0, glow: 0 },
       uploads: this.uploads.pending,
       horizon: s.horizon.loaded,
       rings: s.rings(),
@@ -304,6 +331,8 @@ export class WorldSession {
   }
 
   dispose(): void {
+    this.life?.dispose();
+    this.life = null;
     this.grass?.dispose();
     this.water?.dispose();
     this.water = null;

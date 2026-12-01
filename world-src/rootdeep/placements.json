@@ -1,7 +1,28 @@
 {
   "seed": 20261118,
-  "kinds": {},
-  "place": [],
+  "kinds": {
+    "rootdeep_glowstone": {"model": "rootdeep_glowstone", "collider": {"kind": "cylinder", "radius": 0.69, "height": 0.62}, "footprint": 0.88},
+    "rootdeep_cobalt_shelves": {"model": "rootdeep_cobalt_shelves", "collider": {"kind": "none"}, "footprint": 0.82},
+    "rootdeep_lantern_pods": {"model": "rootdeep_lantern_pods", "collider": {"kind": "none"}, "footprint": 0.79},
+    "rootdeep_chandelier_fungus": {"model": "rootdeep_chandelier_fungus", "collider": {"kind": "cylinder", "radius": 0.86, "height": 1.88}, "footprint": 3.26},
+    "rootdeep_bubble_gills": {"model": "rootdeep_bubble_gills", "collider": {"kind": "cylinder", "radius": 0.62, "height": 1.78}, "footprint": 2.75}
+  },
+  "place": [
+    {"key": "rootdeep_glowstone", "at": [4276, 178], "yaw": 220, "scale": 1, "ground": "min"},
+    {"key": "rootdeep_glowstone", "at": [4249, 169], "yaw": 95, "scale": 1, "ground": "min"},
+    {"key": "rootdeep_glowstone", "at": [4364, 371], "yaw": 240, "scale": 1, "ground": "min"},
+    {"key": "rootdeep_cobalt_shelves", "at": [4250, 176], "yaw": 40, "scale": 1, "ground": "min"},
+    {"key": "rootdeep_cobalt_shelves", "at": [4275, 158], "yaw": -42, "scale": 1, "ground": "min"},
+    {"key": "rootdeep_cobalt_shelves", "at": [4367.1, 371], "yaw": -125, "scale": 0.93, "ground": "min"},
+    {"key": "rootdeep_cobalt_shelves", "at": [4341, 352], "yaw": 68, "scale": 0.9, "ground": "min"},
+    {"key": "rootdeep_lantern_pods", "at": [4253.1, 177.7], "yaw": 80, "scale": 0.95, "ground": "min"},
+    {"key": "rootdeep_lantern_pods", "at": [4272, 182], "yaw": -120, "scale": 1, "ground": "min"},
+    {"key": "rootdeep_lantern_pods", "at": [4363.9, 352.8], "yaw": -51, "scale": 0.93, "ground": "min"},
+    {"key": "rootdeep_lantern_pods", "at": [4340, 374], "yaw": 115, "scale": 0.91, "ground": "min"},
+    {"key": "rootdeep_chandelier_fungus", "at": [4268, 155], "yaw": 175, "scale": 0.91, "ground": "min"},
+    {"key": "rootdeep_bubble_gills", "at": [4260, 155], "yaw": 180, "scale": 0.8, "ground": "min"},
+    {"key": "rootdeep_bubble_gills", "at": [4265, 182], "yaw": -10, "scale": 0.75, "ground": "min"}
+  ],
   "lines": [],
   "zones": {},
   "scatter": [],

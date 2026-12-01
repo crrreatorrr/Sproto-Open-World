@@ -26,8 +26,11 @@ const files = fs.readdirSync(build);
 const html = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
 const entry = [...html.matchAll(/(?:src|href)="\.\/build\/([^"]+)"/g)].map((m) => m[1]);
 const shell = gz(path.join(DIST, 'index.html')) + entry.reduce((n, f) => n + gz(path.join(build, f)), 0);
-// PvpArenaMode (`?pvp=1`) and DungeonView (`?dungeon=LXX`) are dynamically imported only in their modes.
-const allJs = files.filter((f) => f.endsWith('.js') && !f.startsWith('PvpArenaMode-') && !f.startsWith('DungeonView-')).reduce((n, f) => n + gz(path.join(build, f)), 0);
+// These chunks load only in another mode or after Play. Wildlife is delayed by WorldSession;
+// neither its chunk nor the local creature GLBs are needed to reach playable ground.
+const optional = /^(PvpArenaMode|DungeonView|AmbientLife)-/;
+const allJs = files.filter((f) => f.endsWith('.js') && !optional.test(f)).reduce((n, f) => n + gz(path.join(build, f)), 0);
+const lifeJs = files.filter((f) => /^AmbientLife-.*\.js$/.test(f)).reduce((n, f) => n + gz(path.join(build, f)), 0);
 const rapier = files.filter((f) => f.startsWith('rapier') && f.endsWith('.js')).reduce((n, f) => n + gz(path.join(build, f)), 0);
 // The class's own body and starting weapon (one class plays at a time).
 const CLASS_BOOT = {
@@ -99,6 +102,7 @@ for (const id of fs.readdirSync(WORLD).sort()) {
 
 const rows = [
   ['title shell (gzip)', shell, 150 * KiB],
+  ['deferred wildlife code (gzip)', lifeJs, 8 * KiB],
   ...classRows,
   ...regionRows,
 ];
