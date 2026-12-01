@@ -163,6 +163,17 @@ export const CAM = {
 export type CameraMode = 'orbit' | 'ots' | 'ads' | 'scope1' | 'scope2' | 'fps';
 
 /**
+ * The play camera's mode this frame, from what is in hand alone: a gun (not riding) frames over the
+ * shoulder, its zoom steps it to ADS or a scope; anything else is the orbit camera. It never depends
+ * on last frame's mode, so a scope can't carry over to a staff as a first-person view.
+ */
+export function playCameraMode(gunInHand: boolean, riding: boolean, zoom: number, scoped: boolean): CameraMode {
+  if (!gunInHand || riding) return 'orbit';
+  if (zoom === 0) return 'ots';
+  return scoped ? (zoom >= 2 ? 'scope2' : 'scope1') : 'ads';
+}
+
+/**
  * A body the centre ray must pass over: the player, or the bull under them. An upright box: its
  * centre on the ground plane, its heading, half its width and length, and the height of its top (m).
  */

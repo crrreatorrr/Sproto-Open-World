@@ -4,7 +4,7 @@ import { MODELS, STAFF_BOOT_LOD, type ModelKey } from '../assets/manifest';
 import { AudioManager } from '../audio/AudioManager';
 import { playCritSfx, playDryFireSfx, playGunshot, playHitmarkerSfx, playReloadSfx } from '../audio/gunSfx';
 import { zoneAt } from '../audio/zones';
-import { CAM, CameraRig, type CameraOccluder } from '../camera/CameraRig';
+import { CAM, CameraRig, playCameraMode, type CameraOccluder } from '../camera/CameraRig';
 import { classOf, type ClassId } from '../content/classes';
 import { ITEMS } from '../content/items';
 import { keepsake, keepsakeIcon } from '../content/relics';
@@ -990,13 +990,7 @@ export class App {
     const zoom = !menu && !riding && activeGun ? (gunRuntime?.scopeZoom ?? 0) : 0;
     const aiming = zoom > 0;
     const scoped = aiming && zoomLevelsOf(activeGun?.itemId) >= 2;
-    if (activeGun && !riding) {
-      this.rig.setCameraMode(zoom === 0 ? 'ots' : scoped ? (zoom >= 2 ? 'scope2' : 'scope1') : 'ads', activeGun.base.zoomFov);
-    } else if (this.rig.isFirstPerson && !riding) {
-      this.rig.setCameraMode('fps');
-    } else {
-      this.rig.setCameraMode('orbit');
-    }
+    this.rig.setCameraMode(playCameraMode(!!activeGun, riding, zoom, scoped), activeGun && !riding ? activeGun.base.zoomFov : undefined);
     view.root.visible = !this.rig.isFirstPerson || riding;
     this.rig.riding = riding;
     this.rig.flight = p.riding?.flight ? { yaw: p.tf.yaw, pitch: p.riding.flight.pitch } : null;
