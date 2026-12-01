@@ -137,8 +137,16 @@ try {
   await frames(5);
   check(opened && (await page.evaluate(() => window.__qa.state().screen)) === 'screen-controls', 'the Controls screen opens from the pause menu');
   check(await page.evaluate(() => document.querySelector('#screen-controls .th.section')?.textContent === 'With a gun in hand'), 'it lists the gun controls');
-  await page.evaluate(() => document.querySelector('#screen-controls [data-gun-pad="reload"]').click());
+  // Focus the cell (the menu's own focus, not a DOM click) and confirm it with A, as a pad player
+  // does: that A must start the capture, not become the binding.
+  await page.evaluate(() => {
+    const nav = window.__qa.app.nav;
+    nav.focus(nav.items().indexOf(document.querySelector('#screen-controls [data-gun-pad="reload"]')));
+  });
+  await press('a');
   await frames(5);
+  const waiting = await page.evaluate(() => document.querySelector('#screen-controls [data-gun-pad="reload"]').textContent);
+  check(waiting === 'Press a button…', 'A on the cell waits for a button instead of binding A', waiting);
   await press('left');
   await frames(5);
   const cell = await page.evaluate(() => ({ text: document.querySelector('#screen-controls [data-gun-pad="reload"]').textContent, note: document.querySelector('#screen-controls .note').textContent }));

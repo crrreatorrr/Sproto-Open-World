@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { CAM, CameraRig, type CameraOccluder } from '../../src/camera/CameraRig';
+import { CAM, CameraRig, playCameraMode, type CameraOccluder } from '../../src/camera/CameraRig';
 import { PLAYER_BODY } from '../../src/content/tuning';
 import type { ReadonlySimView } from '../../src/sim/view';
 
@@ -123,5 +123,20 @@ describe('CameraRig OTS / ADS / scope / FPS modes', () => {
     rig.pitch = 0;
     step(rig, feet, 120);
     expect(cam.position.y).toBeCloseTo(CAM.fpsHeight, 2);
+  });
+});
+
+describe('playCameraMode', () => {
+  it('a scoped sniper swapped for a staff goes back to the orbit camera, not first person', () => {
+    expect(playCameraMode(true, false, 1, true)).toBe('scope1');
+    expect(playCameraMode(true, false, 2, true)).toBe('scope2');
+    // The swap: no gun in hand any more. This used to stay first person ('fps', body hidden) for good.
+    expect(playCameraMode(false, false, 0, false)).toBe('orbit');
+  });
+
+  it('a gun frames over the shoulder, its zoom steps to ADS; riding is always the orbit camera', () => {
+    expect(playCameraMode(true, false, 0, false)).toBe('ots');
+    expect(playCameraMode(true, false, 1, false)).toBe('ads');
+    expect(playCameraMode(true, true, 1, true)).toBe('orbit');
   });
 });

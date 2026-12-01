@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { AssetLoader, ModelInstance } from '../../assets/AssetLoader';
 import { MODELS, type ModelEntry, type ModelKey } from '../../assets/manifest';
+import { CHEST_OPEN_ANGLE, chestLidAngle } from '../../content/chest';
 import { ITEMS } from '../../content/items';
 import { NPCS } from '../../content/npcs';
 import { TICK_HZ } from '../../content/tuning';
@@ -162,7 +163,7 @@ function ownMaterials(root: THREE.Object3D, pick: (m: THREE.Material) => boolean
 /** Robe colours for the placeholder villagers, picked per NPC id so each reads apart. */
 const NPC_ROBES = [0x8a5a3a, 0x3d6b3a, 0x5a4a8a, 0x8a3a4a, 0x3a5a7a];
 /** Model tints by key (an entity's `view.tint` wins): the Miller is the Trader's Pepe, flour-dusted. */
-export const NPC_TINTS: Record<string, number> = { npc_miller: 0xe0b070, npc_watch: 0xa8b8d8, npc_ranger: 0x9fc27a, npc_weaver: 0xd8a8c8, npc_miner: 0xb8a48c };
+export const NPC_TINTS: Record<string, number> = { npc_miller: 0xe0b070, npc_watch: 0xa8b8d8, npc_ranger: 0x9fc27a, npc_weaver: 0xd8a8c8, npc_miner: 0xb8a48c, npc_nobu: 0xd5dde6 };
 
 /**
  * A villager (plan §6): the NPC's model (manifest `npc_*`), standing on the ground, facing its yaw,
@@ -403,12 +404,12 @@ export class ChestView implements EntityView {
     });
   }
 
-  update(e: Readonly<Entity>, alpha: number, dt: number): void {
+  update(e: Readonly<Entity>, alpha: number, dt: number, tick: number): void {
     placeEntity(this.root, e, alpha);
     this.t += dt;
     const used = e.interactable?.used ?? false;
-    this.open += ((used ? 1 : 0) - this.open) * (1 - Math.exp(-6 * dt));
-    this.lid.rotation.x = -this.open * 1.9;
+    this.lid.rotation.x = chestLidAngle(used, e.interactable?.openedAt, tick);
+    this.open = this.lid.rotation.x / CHEST_OPEN_ANGLE;
     // Unopened chests twinkle so they read from across the yard. A relic chest on a search
     // shimmers only as strongly as the quest asked (nothing past its radius).
     const pulse = 0.3 + 0.25 * Math.sin(this.t * 3);

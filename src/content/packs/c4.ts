@@ -391,8 +391,6 @@ export const C4_DIALOGUE: Record<string, DialogueGraph> = {
       { if: [{ quest: 'q_rivet_volley', status: 'locked' }], node: 'early' },
       // Closings wait until no job is on offer, so taking the next quest is never blocked.
       { if: [{ quest: 'q_lens_flare', status: 'complete' }, { not: { flag: 'dialogue.q_lens_flare.done' } }], node: 'a2_done' },
-      // TODO(workstream-b): hidden until the player owns relic_elder_iron_rivet (a bonus, so it can be missed).
-      { if: [{ quest: 'q_iron_gallery', status: 'complete' }, { hasItem: 'relic_elder_iron_rivet' }, { not: { flag: 'dialogue.q_iron_gallery.rivet' } }], node: 'a3_rivet' },
       { node: 'after' },
     ],
     nodes: {
@@ -407,7 +405,8 @@ export const C4_DIALOGUE: Record<string, DialogueGraph> = {
       },
       a1_brief: { speaker: 'Watch Captain', text: 'Close the gap when they reload, and watch for the big shot: when one glows, get out of the line or throw it back at them.' },
       a1_busy: { speaker: 'Watch Captain', text: 'The salvage yard is at the west end of the Orchard. Three Gunners. Keep moving.' },
-      a1_done: { speaker: 'Watch Captain', text: 'Three Gunners down, and you are still standing. Take this Turnstone. Set it down as the shot lands, and the shot goes home.' },
+      a1_done: { speaker: 'Watch Captain', text: 'Three Gunners down, and you are still standing. Take this ward. Raise it as the shot lands and the shot goes home.', next: 'a1_stone' },
+      a1_stone: { speaker: 'Watch Captain', text: 'And a turnstone. Plant it, and one shot comes home that they did not write.' },
       next_offer: {
         speaker: 'Watch Captain',
         text: 'Two jobs left. A Lens Warden has climbed the ridge behind the Old Mill, and the salvage camps still need thinning. Which will it be?',
@@ -425,14 +424,18 @@ export const C4_DIALOGUE: Record<string, DialogueGraph> = {
           { text: 'Not yet.' },
         ],
       },
-      a2_brief: { speaker: 'Watch Captain', text: 'Roll through the beam or ward it, then hit the thing with your staff. Spells barely scratch that lens.' },
+      a2_brief: { speaker: 'Watch Captain', text: 'Roll through the beam or ward it, then hit the thing with your staff. Spells barely scratch that lens. Then study it, and see what it was looking at.' },
       a2_busy: { speaker: 'Watch Captain', text: 'The ridge behind the Old Mill, west of the river. Staff, not spells.' },
       a2_done: {
         speaker: 'Watch Captain',
-        text: 'Look through it. A chip of the Speaking Stone, if you believe the old talk. It shows the blow before the blow.',
+        text: 'You saw it too, then. That ridge-eye was not set for bandits. It was set for the cliffs.',
         do: [{ setFlag: 'dialogue.q_lens_flare.done' }],
-        next: 'after',
+        choices: [
+          { text: 'What is on the cliffs?', next: 'a2_cliffs' },
+          { text: "I'll keep my staff ready." },
+        ],
       },
+      a2_cliffs: { speaker: 'Watch Captain', text: 'A closed pass, if the old maps are kind, and a wall if they are not. We do not send recruits there. Not yet.' },
       a3_offer: {
         speaker: 'Watch Captain',
         text: 'The salvage camps keep refilling. Destroy eight Gunners and bring me five Rivets, and the armoury has a staff for you.',
@@ -444,12 +447,15 @@ export const C4_DIALOGUE: Record<string, DialogueGraph> = {
       a3_brief: { speaker: 'Watch Captain', text: 'There is the yard in the Orchard, and more camps west of the village and over the river.', next: 'a3_brief_2' },
       a3_brief_2: { speaker: 'Watch Captain', text: 'If you run short of Gunners, rest at a shrine and they will be back.' },
       a3_busy: { speaker: 'Watch Captain', text: 'Eight Gunners, five Rivets. The camps refill whenever you rest at a shrine.' },
-      a3_done: { speaker: 'Watch Captain', text: 'Five Rivets, and the camps are quiet. This staff was made by people who hated those things as much as you do.' },
-      a3_rivet: {
+      a3_done: {
         speaker: 'Watch Captain',
-        text: 'And this rivet. Iron from the kingdom under the mud. Strike it, and it answers.',
-        do: [{ setFlag: 'dialogue.q_iron_gallery.rivet' }],
+        text: 'Five Rivets, and the camps are quiet. This staff was made by people who hated those things as much as you do.',
+        choices: [
+          { text: 'What are they?', next: 'a3_folk' },
+          { text: "I'll keep the staff close." },
+        ],
       },
+      a3_folk: { speaker: 'Watch Captain', text: 'Iron folk, the old ones called them. They do not sleep. Rest at a shrine and they come back as if they never left.' },
       after: { speaker: 'Watch Captain', text: 'The road is safer for your work. Mind the ridge after dark.', next: 'after_lens' },
       after_lens: { speaker: 'Watch Captain', text: "Don't stare too long. The ridge still remembers being watched.", next: 'after_iron' },
       after_iron: { speaker: 'Watch Captain', text: 'The rust never truly sleeps. Neither should your guard.' },
@@ -458,9 +464,8 @@ export const C4_DIALOGUE: Record<string, DialogueGraph> = {
   ranger_moss: {
     id: 'ranger_moss',
     entry: [
-      // TODO(workstream-b): hidden until the player owns relic_sprotos_stride (a bonus, so it can be missed).
-      { if: [{ quest: 'q_hollow_giant', status: 'complete' }, { hasItem: 'relic_sprotos_stride' }], node: 'after_myth' },
-      { if: [{ quest: 'q_hollow_giant', status: 'complete' }], node: 'after' },
+      { if: [{ quest: 'q_hollow_giant', status: 'complete' }, { not: { flag: 'dialogue.q_hollow_giant.myth' } }], node: 'after' },
+      { if: [{ quest: 'q_hollow_giant', status: 'complete' }], node: 'after_quiet' },
       { if: [{ quest: 'q_hollow_giant', status: 'active' }], node: 'busy' },
       { if: [{ quest: 'q_hollow_giant', status: 'available' }], node: 'offer' },
       { node: 'early' },
@@ -476,14 +481,20 @@ export const C4_DIALOGUE: Record<string, DialogueGraph> = {
         ],
       },
       busy: { speaker: 'Ranger Moss', text: 'Follow the prints east. When the ground shakes, stop walking and start rolling.' },
-      after: { speaker: 'Ranger Moss', text: 'The wood is quieter without it. I almost miss the footsteps.' },
-      after_myth: { speaker: 'Ranger Moss', text: 'Wear those wraps like the old stories say Sproto did. Never where the blow falls.', next: 'after' },
+      after: { speaker: 'Ranger Moss', text: 'The wood is quieter without it. I almost miss the footsteps.', next: 'after_myth' },
+      after_myth: {
+        speaker: 'Ranger Moss',
+        text: 'Wear those wraps like the old stories say Sproto did. Never where the blow falls.',
+        do: [{ setFlag: 'dialogue.q_hollow_giant.myth' }],
+      },
+      after_quiet: { speaker: 'Ranger Moss', text: 'The wood is quieter without it. I almost miss the footsteps.' },
     },
   },
   weaver_tansy: {
     id: 'weaver_tansy',
     entry: [
-      { if: [{ quest: 'q_weavers_thorns', status: 'complete' }], node: 'after' },
+      { if: [{ quest: 'q_weavers_thorns', status: 'complete' }, { not: { flag: 'dialogue.weaver.wall' } }], node: 'after' },
+      { if: [{ quest: 'q_weavers_thorns', status: 'complete' }], node: 'after_plain' },
       { if: [{ quest: 'q_weavers_thorns', status: 'active', step: 2 }], node: 'a7_done' },
       { if: [{ quest: 'q_weavers_thorns', status: 'active' }], node: 'busy' },
       { if: [{ quest: 'q_weavers_thorns', status: 'available' }], node: 'offer' },
@@ -501,8 +512,18 @@ export const C4_DIALOGUE: Record<string, DialogueGraph> = {
       },
       a7_brief: { speaker: 'Tansy the Weaver', text: 'Four seeds will do. Hex Wisps drift through the Thornwood. Bring them down with spells and the seeds fall loose.' },
       busy: { speaker: 'Tansy the Weaver', text: 'Four Thorn Seeds, from the Wisps in the Thornwood.' },
-      a7_done: { speaker: 'Tansy the Weaver', text: 'Lovely, still humming. Grown where the wild surge runs closest to the ground. And this bracer, from the same hedge.' },
-      after: { speaker: 'Tansy the Weaver', text: 'Walls are only patient hedges. Remember that.' },
+      a7_done: { speaker: 'Tansy the Weaver', text: 'Lovely, still humming. Here: a wall of thorns, grown where you need it. Anything that charges into it will regret the hurry.', next: 'a7_bracer' },
+      a7_bracer: { speaker: 'Tansy the Weaver', text: 'Grown where the wild surge runs closest to the ground. This bracer is from the same hedge.' },
+      after: {
+        speaker: 'Tansy the Weaver',
+        text: 'Walls are only patient hedges. Remember that.',
+        choices: [
+          { text: 'What kind of wall?', do: [{ setFlag: 'dialogue.weaver.wall' }], next: 'after_door' },
+          { text: 'I will remember.', do: [{ setFlag: 'dialogue.weaver.wall' }] },
+        ],
+      },
+      after_door: { speaker: 'Tansy the Weaver', text: 'The kind that lets a door through, if you are polite, and keeps a harvest in if you are not.' },
+      after_plain: { speaker: 'Tansy the Weaver', text: 'Walls are only patient hedges. Remember that.' },
     },
   },
 };

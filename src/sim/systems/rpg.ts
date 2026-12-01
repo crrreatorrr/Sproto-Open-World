@@ -1,6 +1,7 @@
 import { STAFF_TO_GUN, canWield, classOf, classSpell, classSpells, type ClassId } from '../../content/classes';
 import { PLAYER_STATS } from '../../content/combat';
 import { DIALOGUE, type DialogueNode } from '../../content/dialogue';
+import { inspectLine, noticeFlag } from '../../content/story';
 import { ENEMIES } from '../../content/enemies';
 import { HEART_HEAL, INVENTORY_CAP, ITEMS, STARTING_GEAR, TONIC, type Slot } from '../../content/items';
 import { emptyRelics, isKeepsake } from '../../content/relics';
@@ -458,6 +459,16 @@ function choose(ctx: RpgCtx, e: Entity, choice: number): void {
   } else enterNode(ctx, e, npc, node.next);
 }
 
+/** A one-line note the first time a shrine, chest, or object is touched. It does not open a menu. */
+function sayNotice(ctx: RpgCtx, e: Entity, id: string): void {
+  const flag = noticeFlag(id);
+  if (ctx.world.flags[flag]) return;
+  const text = inspectLine(id, ctx.world.flags);
+  if (!text) return;
+  ctx.world.flags[flag] = 1;
+  ctx.events.push({ type: 'notice', entity: e.id, text });
+}
+
 function openChest(ctx: RpgCtx, e: Entity, chest: Entity, contents: { items: { item: string; count: number }[]; sprouts?: number } | undefined): void {
   const ia = chest.interactable!;
   // A chest's contents are fixed and given once: with no room for them, it stays shut.
@@ -469,8 +480,10 @@ function openChest(ctx: RpgCtx, e: Entity, chest: Entity, contents: { items: { i
     return;
   }
   ia.used = true;
+  ia.openedAt = ctx.now;
   if (!ctx.world.openedChests.includes(ia.id)) ctx.world.openedChests.push(ia.id);
   ctx.events.push({ type: 'interact', entity: e.id, object: ia.id, kind: 'chest' });
+  sayNotice(ctx, e, ia.id);
   for (const it of contents?.items ?? []) giveItem(ctx, e, it.item, it.count);
   if (contents?.sprouts) addSprouts(ctx, e, contents.sprouts);
   const relics = ['relic_mill', 'relic_rootarch', 'relic_beanstalk'];
@@ -509,6 +522,7 @@ function useObject(ctx: RpgCtx, e: Entity, obj: Entity): void {
   ia.used = true;
   ctx.world.flags[usedFlag(ia.id)] = 1;
   ctx.events.push({ type: 'interact', entity: e.id, object: ia.id, kind: 'object' });
+  sayNotice(ctx, e, ia.id);
   applyEffects(ctx, e, OBJECTS[ia.id]?.effects);
   if (ia.id === 'mill_lever') {
     ctx.world.flags[SEAL_HOOK] = 1;
@@ -630,6 +644,8 @@ export function playerRpg(ctx: RpgCtx, e: Entity, pressed: number, ui: readonly 
       if (!p.discoveredShrines.includes(t.id)) p.discoveredShrines.push(t.id);
       p.atShrine = t.id;
       ctx.events.push({ type: 'interact', entity: e.id, object: t.id, kind: 'shrine' });
+      sayNotice(ctx, e, t.id);
+      if (t.id === 'shrine_first_light') ctx.world.flags['wake.shrine.noticed'] = 1;
     }
   }
   // The Brick Phone in hand: Light attack opens it instead of swinging (the tick goes idle below).

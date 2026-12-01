@@ -39,7 +39,7 @@ describe('the cursor and choices', () => {
     tick1(w, interact());
     tick1(w, choose(0));
     expect(prog().dialogue).toEqual({ npc: 'elder_pepe', node: 'intro2' });
-    for (const bad of [2, -1, 99]) {
+    for (const bad of [3, -1, 99]) {
       const e = tick1(w, choose(bad));
       expect(evs(e, 'refused'), `choice ${bad}`).toMatchObject([{ action: 'dialogueChoose' }]);
       expect(prog().dialogue).toEqual({ npc: 'elder_pepe', node: 'intro2' });
@@ -79,6 +79,7 @@ describe('the cursor and choices', () => {
     expect(w.view().dialogueChoices(0)).toEqual([
       { index: 0, text: "I'm on it." },
       { index: 1, text: 'Maybe later.' },
+      { index: 2, text: 'I feel as if I have done this before.' },
     ]);
     w.dispose();
   });

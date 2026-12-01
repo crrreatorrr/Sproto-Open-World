@@ -87,6 +87,11 @@ export class Menus {
   private captureTimer = 0;
   /** A capture ended on this very key or button press: it must not also confirm the focused slot. */
   private captureJustEnded = false;
+  /**
+   * A capture began on this very key or button press (Enter, Space or A on the slot): that press
+   * confirmed the slot and must not also be taken as the new binding.
+   */
+  private captureStarting = false;
   private note = '';
   /** The title's save state: whether Continue is offered, and a notice about a damaged save. */
   private titleSave: { canContinue: boolean; notice: string; diskPath: string | null } = { canContinue: false, notice: '', diskPath: null };
@@ -304,6 +309,8 @@ export class Menus {
   private startCapture(c: NonNullable<Menus['captureState']>): void {
     this.captureState = c;
     this.captureTimer = 0;
+    this.captureStarting = true;
+    setTimeout(() => (this.captureStarting = false), 0);
     this.note = c.kind === 'key' || c.kind === 'gunKey'
       ? 'Press a key or mouse button for this action.'
       : c.kind === 'gunPad' && GUN_PAD_OPTIONAL.has(c.action)
@@ -322,7 +329,7 @@ export class Menus {
 
   private onCaptureKey(code: string, e: KeyboardEvent | MouseEvent): void {
     const c = this.captureState;
-    if (!c) return;
+    if (!c || this.captureStarting) return;
     e.preventDefault();
     e.stopPropagation();
     if (code === 'Escape') return this.endCapture('Cancelled.');
@@ -356,6 +363,8 @@ export class Menus {
     this.captureTimer += dt;
     if (this.captureTimer > 6) return this.endCapture('Timed out.');
     if (c.kind !== 'pad' && c.kind !== 'gunPad') return;
+    // The A that started this capture is still this frame's press: wait for the next one.
+    if (this.captureStarting) return;
     pad.update();
     for (const b of PAD_BUTTONS) {
       if (b === 'home' || !pad.wasPressed([b])) continue;

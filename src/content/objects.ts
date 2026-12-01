@@ -27,6 +27,8 @@ export const OBJECTS: Record<string, ObjectDef> = {
   watchtower_beacon: { id: 'watchtower_beacon', name: 'Watchtower Beacon', verb: 'Light', model: 'beacon', effects: [{ setFlag: 'beacon.lit' }] },
   mill_lever: { id: 'mill_lever', name: 'Mill Lever', verb: 'Pull', model: 'lever', effects: [{ setFlag: 'mill.running' }] },
   frost_tome: { id: 'frost_tome', name: 'Frost Tome', verb: 'Read', model: 'tome', effects: [{ learnSpell: 'frostNova' }] },
+  // A too-still cone in the rows. Nobu bristles once he has seen it. The lever mesh is a stand-in.
+  still_cone: { id: 'still_cone', name: 'Still Cone', verb: 'Look', model: 'lever' },
   quarry_gate_lock: QUARRY_GATE_LOCK,
 };
 

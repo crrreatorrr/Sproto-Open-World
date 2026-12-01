@@ -26,10 +26,11 @@ describe('Polish A relic lines', () => {
     }
   });
 
-  it('shows the three bonus lines when the keepsake is owned and not in the bag', () => {
-    expect(opening('elder_pepe')).toBe('after_tower_myth');
-    expect(opening('ranger_moss')).toBe('after_myth');
-    expect(opening('watch_captain', { 'dialogue.q_lens_flare.done': 1 })).toBe('a3_rivet');
+  it('keeps the porch line when the coins are owned, and offers the home question', () => {
+    expect(opening('elder_pepe')).toBe('after_tower');
+    expect(DIALOGUE.elder_pepe.nodes.after_tower.choices?.some((c) => c.text === 'Those coins — where is home?')).toBe(true);
+    expect(opening('ranger_moss')).toBe('after');
+    expect(opening('watch_captain', { 'dialogue.q_lens_flare.done': 1 })).toBe('after');
     const bare = newProgress(['bolt']);
     bare.quests.q_watchtower = { status: 'complete', step: 0, progress: [] };
     expect(DIALOGUE.elder_pepe.entry.find((r) => checkAll(r.if, bare, world()))?.node).toBe('after_tower');

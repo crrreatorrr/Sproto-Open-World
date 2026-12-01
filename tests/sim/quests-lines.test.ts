@@ -22,7 +22,7 @@ describe('villagers keep up with the story', () => {
     finish(w, 'q_wake_up', 'q_pest_control');
     expect(nodes(talk(w, 'elder_pepe'))).toEqual(['after']);
     finish(w, 'q_watchtower');
-    expect(nodes(talk(w, 'elder_pepe'))).toEqual(['after_tower']);
+    expect(nodes(talk(w, 'elder_pepe'))).toEqual(['after_tower', 'coins_home']);
     w.dispose();
   });
 
@@ -39,7 +39,7 @@ describe('villagers keep up with the story', () => {
   it('Foreman Bram stops sending you to fires you already put out', async () => {
     const w = await bakedWorld();
     finish(w, 'q_tremors', 'q_deep_seam');
-    expect(nodes(talk(w, 'miner_bram'))).toEqual(['seam_done', 'tremors_after', 'after']);
+    expect(nodes(talk(w, 'miner_bram'))).toEqual(['seam_done', 'seam_salt', 'tremors_after', 'after']);
     finish(w, 'q_smoke_hills');
     expect(nodes(talk(w, 'miner_bram'))).toEqual(['after_quiet']);
     w.dispose();

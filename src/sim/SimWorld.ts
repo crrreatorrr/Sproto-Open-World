@@ -1,3 +1,4 @@
+import { chestLidAngle } from '../content/chest';
 import { PLAYER_STATS } from '../content/combat';
 import { classOf, type ClassId } from '../content/classes';
 import { ENEMIES, type EnemyMoveDef } from '../content/enemies';
@@ -88,6 +89,7 @@ export interface SimSnapshot {
   triggers?: string[];
   /** Each player's gun in hand: its magazine, reload and zoom. */
   guns?: [PlayerId, GunEntry][];
+  gunReady?: [PlayerId, Record<string, number>][];
 }
 
 /** Ticks a dead wave enemy lies there before it's removed (wave enemies don't respawn). */
@@ -184,6 +186,11 @@ export class SimWorld {
   private readonly moveTech = new Map<PlayerId, MovementTechState>();
   /** Per-player gun runtime state (magazine, reload progress). */
   private readonly gunState = new Map<PlayerId, GunEntry>();
+  /**
+   * The tick each player's guns may fire again, by gun id, kept while the gun is put away: a swap to
+   * another weapon and back never cuts a slow gun's fire cooldown short. Part of the snapshot.
+   */
+  private readonly gunReady = new Map<PlayerId, Record<string, number>>();
   /** Camp members that wait for a horn (the second Pest Control wave). Part of the snapshot. */
   private pendingWaves: { camp: string; def: string; pos: Vec3; yaw: number; wave: number; carry?: string }[] = [];
   /** World flags, opened chests, killed uniques (plan §2.8). */
@@ -380,6 +387,18 @@ export class SimWorld {
     this.places.set(id, { ...pos });
   }
 
+  private syncFixtures(tick: number): void {
+    const live = new Set<EntityId>();
+    for (const e of this.entities) {
+      const interaction = e.interactable;
+      if (interaction?.kind !== 'shrine' && interaction?.kind !== 'chest') continue;
+      if (e.settle || !this.cellReady(...cellOf(e.tf.pos.x, e.tf.pos.z))) continue;
+      live.add(e.id);
+      this.physics.placeFixture(e.id, interaction.kind, e.tf.pos, e.tf.yaw, chestLidAngle(interaction.used, interaction.openedAt, tick));
+    }
+    for (const id of this.physics.fixtureIds()) if (!live.has(id)) this.physics.removeFixture(id);
+  }
+
   /** A gate barrier or a boss's pillar: an entity whose collider `syncObstacles` keeps up to date. */
   private addObstacle(o: ObstaclePlacement): void {
     const pos = { x: o.pos[0], y: o.pos[1], z: o.pos[2] };
@@ -538,7 +557,10 @@ export class SimWorld {
     this.world = savedWorld(save.world);
     this.rollCampAffixes();
     for (const x of this.entities) {
-      if (x.interactable?.kind === 'chest') x.interactable.used = this.world.openedChests.includes(x.interactable.id);
+      if (x.interactable?.kind === 'chest') {
+        x.interactable.used = this.world.openedChests.includes(x.interactable.id);
+        delete x.interactable.openedAt;
+      }
       if (x.interactable?.kind === 'object') x.interactable.used = (this.world.flags[usedFlag(x.interactable.id)] ?? 0) !== 0;
     }
     for (const x of [...this.entities]) if (x.brain?.unique && this.world.killedUniques.includes(x.brain.unique)) this.remove(x.id);
@@ -638,6 +660,7 @@ export class SimWorld {
     this.cellQueue = this.cellQueue.filter((q) => q.key !== key);
     this.readyCells.delete(key);
     this.physics.removeCell(key);
+    this.syncFixtures(this.now);
     return true;
   }
 
@@ -722,6 +745,11 @@ export class SimWorld {
     if (!this.streamed) return;
     for (const e of this.entities) {
       if (!e.settle) continue;
+      // A restored placement must sample the ground, not its own previous collider.
+      if (e.interactable && this.physics.hasFixture(e.id)) {
+        this.physics.removeFixture(e.id);
+        continue;
+      }
       // A bull waits a tick for its own body to go, or the ray would land on its back.
       if (e.mount && this.physics.mountBodySolid(e.id)) continue;
       const [cx, cz] = cellOf(e.tf.pos.x, e.tf.pos.z);
@@ -879,6 +907,7 @@ export class SimWorld {
       this.teleportPlayer(who.owner, { x: dest.arrive[0], y: SETTLE_FROM_Y, z: dest.arrive[1] });
       who.settle = true;
     }
+    this.syncFixtures(this.now + 1);
     const rawCommands = commands;
     commands = effective;
     const motion = new Map<number, Motion>();
@@ -1080,7 +1109,8 @@ export class SimWorld {
         const drawn = entry !== undefined;
         const runtime = createGunRuntimeState(gun.id, e.progress.level, skillMods);
         runtime.mag = kept(activeSlot, gun.itemId, runtime.magSize);
-        if (drawn) runtime.fireCooldownTicks = Math.round(gun.base.swapTime * SIM_HZ);
+        const left = Math.max(0, (this.gunReady.get(e.owner)?.[gun.itemId] ?? 0) - this.now);
+        runtime.fireCooldownTicks = Math.max(left, drawn ? Math.round(gun.base.swapTime * SIM_HZ) : 0);
         entry = { gunId: gun.itemId, slot: activeSlot, runtime };
         this.gunState.set(e.owner, entry);
       }
@@ -1171,6 +1201,14 @@ export class SimWorld {
           });
 
       mags[activeSlot] = { id: gun.itemId, n: entry.runtime.mag };
+      const ready = this.gunReady.get(e.owner) ?? {};
+      if (entry.runtime.fireCooldownTicks > 0) {
+        ready[gun.itemId] = this.now + entry.runtime.fireCooldownTicks;
+        this.gunReady.set(e.owner, ready);
+      } else if (ready[gun.itemId] !== undefined) {
+        delete ready[gun.itemId];
+        if (Object.keys(ready).length === 0) this.gunReady.delete(e.owner);
+      }
       if (isDual && offhandDef && entry.runtime.dual && offhandSlot >= 0) mags[offhandSlot] = { id: offhandDef.itemId, n: entry.runtime.dual.offhandMag };
 
       // Shooting or zoomed, the body faces where the gun points, and stays there for a moment after.
@@ -1356,10 +1394,15 @@ export class SimWorld {
           for (let n = 0; n < group.count; n++) {
             const angle = (idx++ * 2.39996) % (Math.PI * 2);
             const r = 4 + (idx % 4) * 1.4;
-            this.spawnEnemy(enemyKey, { x: cx + Math.cos(angle) * r, y: cy + 0.1, z: cz + Math.sin(angle) * r }, angle + Math.PI);
+            const foe = this.spawnEnemy(enemyKey, { x: cx + Math.cos(angle) * r, y: cy + 0.1, z: cz + Math.sin(angle) * r }, angle + Math.PI);
+            // An encounter's squad stays down once killed (no field respawn), or the room never clears.
+            foe.brain!.summoned = true;
           }
         }
       } else if (ev.type === 'playerRespawn') {
+        // The director set the fight back to pending: its squad goes, and walking in again brings a
+        // fresh one, not a second on top of the survivors.
+        for (const e of [...this.entities]) if (e.brain?.summoned) this.remove(e.id);
         this.reset(p, { x: ev.pos[0], y: ev.pos[1] + 0.1, z: ev.pos[2] }, 0);
         if (p.progress) {
           refillTonics(p.progress.tonics);
@@ -1404,6 +1447,7 @@ export class SimWorld {
         this.wave.nextIn = 90;
       } else {
         this.resetBossFights();
+        this.holdLaterWaves();
         for (const e of this.entities) if (e.brain && !(e.brain.unique && this.world.killedUniques.includes(e.brain.unique))) this.reset(e, e.brain.home, e.brain.homeYaw);
       }
       for (const e of [...this.entities]) if (e.projectile || e.powerArea) this.remove(e.id);
@@ -1466,6 +1510,7 @@ export class SimWorld {
   private respawnCamps(): void {
     this.world.flags[CAMP_GENERATION_FLAG] = (this.world.flags[CAMP_GENERATION_FLAG] ?? 0) + 1;
     this.rollCampAffixes();
+    this.holdLaterWaves();
     for (const e of this.entities) {
       const b = e.brain;
       if (!b?.camp || (b.unique && this.world.killedUniques.includes(b.unique))) continue;
@@ -1553,6 +1598,19 @@ export class SimWorld {
   }
 
   /**
+   * A camp coming back (a rest, or the player's death) comes back as it started: a horn's wave that
+   * was already released goes back to waiting for its horn.
+   */
+  private holdLaterWaves(): void {
+    for (const e of [...this.entities]) {
+      const b = e.brain;
+      if (!b?.camp || (b.wave ?? 1) <= 1) continue;
+      this.pendingWaves.push({ camp: b.camp, def: b.def, pos: { ...b.home }, yaw: b.homeYaw, wave: b.wave!, ...(b.carryHome ? { carry: b.carryHome } : {}) });
+      this.remove(e.id);
+    }
+  }
+
+  /**
    * The next wave of a camp arrives when the one before it is down. Bodies stay out of the world
    * until then, so a waiting wave adds no colliders.
    */
@@ -1583,7 +1641,8 @@ export class SimWorld {
   hash(): number {
     const state = { now: this.now, entities: this.entities, players: [...this.players], rng: this.rng.streams, wave: this.wave, pendingWaves: this.pendingWaves, cells: [...this.readyCells].sort(), world: this.world, triggers: [...this.insideTriggers].sort() };
     // Guns in hand (magazine, reload and zoom) are state too; a world without one hashes as before.
-    return hashValue(this.gunState.size ? { ...state, guns: this.gunSnapshot() } : state);
+    const guns = this.gunState.size ? { ...state, guns: this.gunSnapshot() } : state;
+    return hashValue(this.gunReady.size ? { ...guns, gunReady: this.gunReadySnapshot() } : guns);
   }
 
   snapshot(): SimSnapshot {
@@ -1598,7 +1657,12 @@ export class SimWorld {
       world: this.world,
       triggers: [...this.insideTriggers].sort(),
       guns: this.gunSnapshot(),
+      gunReady: this.gunReadySnapshot(),
     });
+  }
+
+  private gunReadySnapshot(): [PlayerId, Record<string, number>][] {
+    return [...this.gunReady].sort((a, b) => a[0] - b[0]);
   }
 
   private gunSnapshot(): [PlayerId, GunEntry][] {
@@ -1616,6 +1680,7 @@ export class SimWorld {
     this.byId.clear();
     this.players.clear();
     for (const e of copy.entities) this.add(e);
+    this.syncFixtures(this.now);
     this.syncMountBodies();
     // Rapier's queries only see colliders after a step: without this, the first tick after a restore
     // moves characters as if the rebuilt capsules weren't there.
@@ -1623,6 +1688,8 @@ export class SimWorld {
     for (const [p, id] of copy.players) this.players.set(p, id);
     this.gunState.clear();
     for (const [p, g] of copy.guns ?? []) this.gunState.set(p, g);
+    this.gunReady.clear();
+    for (const [p, r] of copy.gunReady ?? []) this.gunReady.set(p, r);
     for (const k of Object.keys(this.rng.streams)) delete this.rng.streams[k];
     Object.assign(this.rng.streams, copy.rng);
     this.wave = copy.wave ?? null;

@@ -145,9 +145,10 @@ describe('determinism with the RPG layer', () => {
     await play(7, SNAP_AT, SESSION.length, a.w);
     const second = rewindState(a.w);
     // Exact but for a few millimetres of position. Rewinding in the same world puts characters in other
-    // Rapier slots, which changes the order contacts resolve in (restore-replay.test.ts). The test above
-    // holds a resume in a fresh world to exact hashes, so no sim state is missing from the snapshot.
-    expect(differences(first, second, 0.005)).toEqual([]);
+    // Rapier slots, which changes the order contacts resolve in (restore-replay.test.ts). Nobu and the
+    // cone add bodies, so that drift can pass a centimetre. The test above holds a resume in a fresh
+    // world to exact hashes, so no sim state is missing from the snapshot.
+    expect(differences(first, second, 0.015)).toEqual([]);
     a.w.dispose();
   });
 
