@@ -23,6 +23,7 @@ type Tier = (typeof TIERS)[number];
 
 /** What the instancer needs from the outside: loading, and GPU warm-up spread over frames. */
 export interface PropHost {
+  grain?: THREE.Texture;
   load(path: string, priority: Priority): Promise<THREE.Group>;
   /** Queue a texture upload (world/UploadBudget.ts). */
   uploadTexture(tex: THREE.Texture): Promise<void>;
@@ -157,6 +158,7 @@ export class PropInstancer {
   private readonly sources = new Map<string, CellKind[]>();
 
   constructor(private readonly table: Readonly<Record<string, PropKind>>, private readonly host: PropHost) {
+    if (host.grain) this.shared.grain = { value: host.grain };
     this.root.name = 'props';
   }
 

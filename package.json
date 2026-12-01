@@ -22,6 +22,7 @@
     "bake:world": "vite-node tools/bake-world.ts --",
     "bake:map": "node tools/bake-map.mjs",
     "import:assets": "node tools/import-sibling-assets.mjs",
+    "postimport:assets": "node tools/finish-env-props.mjs",
     "check:assets": "node scripts/check-assets.mjs",
     "budgets": "node scripts/check-budgets.mjs",
     "build:pvp-sim": "node scripts/build-pvp-sim.mjs"

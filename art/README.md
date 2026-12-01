@@ -229,3 +229,17 @@ and on their own) from the side, three-quarter and front with `gun_mg` placed fr
 `socket_weapon`'s three.js world matrix; `<body>_grip.png` are close-ups of the gun hand;
 `wizard_<n>.png` are the same poses on the wizard; `guns.png` shows the seven guns with the grip
 origin (blue, usually hidden in the grip) and `muzzle` (red).
+
+## Environment surface finish
+
+The prop builders and the npm asset import finish both LODs with a Blender contact bake.
+Use `node tools/finish-env-props.mjs` after manually replacing a prop. The script reads the
+shipping GLBs in mesh coordinates, samples eight short hemisphere rays per unique vertex/normal,
+and writes the shaded vertex colours back to the same primitives. Re-running it skips finished
+meshes. Set `BLENDER` to the executable on a custom install. Flowing water, mist and emission
+keep their own shading. Effect-only meshes compact their positions in Blender and retain the
+authored UVs, vertex alpha and emission. Low-detail flat meshes reconstruct their face normals
+in the renderer.
+
+The opaque instanced props share `public/assets/textures/environment/brush-grain.jpg`,
+a 192 px ImageGen gouache grain. It repeats in metre space and adds no material slot or UV stream.

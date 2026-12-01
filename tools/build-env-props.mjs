@@ -132,3 +132,6 @@ for (const kit of KITS) {
 manifest.props = Object.fromEntries(Object.keys(manifest.props).sort().map((k) => [k, manifest.props[k]]));
 manifest._doc = 'Written by tools/build-env-props.mjs. Environment-kit props this repo builds itself (art/tools/env); scripts/check-assets.mjs reads it.';
 fs.writeFileSync(manifestPath, JSON.stringify({ _doc: manifest._doc, props: manifest.props }, null, 2) + '\n');
+
+// Both generated LODs use the same Blender contact finish as the imported prop sets.
+await import('./finish-env-props.mjs');

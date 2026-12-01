@@ -26,6 +26,7 @@ export class WorldSession {
   region: Region | null = null;
   streamer: CellStreamer | null = null;
   private builder: TerrainBuilder | null = null;
+  private brushGrain: THREE.Texture | null = null;
   private grass: GrassField | null = null;
   private water: WaterLayer | null = null;
   /** Overworld horizons still to load once play starts. */
@@ -105,6 +106,9 @@ export class WorldSession {
     this.builder = new TerrainBuilder();
     const grass = this.assets.texture(TEXTURES.groundGrass);
     const rock = this.assets.texture(TEXTURES.stone);
+    const grain = this.assets.texture(TEXTURES.brushGrain, false);
+    grain.wrapS = grain.wrapT = THREE.RepeatWrapping;
+    this.brushGrain = grain;
     const streamer = new CellStreamer(region, {
       queue: this.assets.queue,
       builder: this.builder,
@@ -113,6 +117,7 @@ export class WorldSession {
       rock,
       sleep,
       props: {
+        grain,
         // A prop that fails keeps trying: its instances stay hidden only until the file arrives.
         load: (path, priority) => this.assets.gltf(propPath(path), priority, true).then((g) => g.scene),
         uploadTexture: (tex) =>
@@ -304,6 +309,8 @@ export class WorldSession {
   }
 
   dispose(): void {
+    this.brushGrain?.dispose();
+    this.brushGrain = null;
     this.grass?.dispose();
     this.water?.dispose();
     this.water = null;

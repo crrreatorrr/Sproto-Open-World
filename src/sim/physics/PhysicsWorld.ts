@@ -139,7 +139,13 @@ export class PhysicsWorld {
     const desc =
       s.kind === 'cylinder'
         ? RAPIER.ColliderDesc.cylinder(s.height / 2, s.radius)
-        : RAPIER.ColliderDesc.cuboid(s.half[0], s.half[1], s.half[2]).setRotation({ x: 0, y: Math.sin(s.yaw / 2), z: 0, w: Math.cos(s.yaw / 2) });
+        : RAPIER.ColliderDesc.cuboid(s.half[0], s.half[1], s.half[2]);
+    if (s.kind === 'box') {
+      // Local deck tilt about Z, then the instance's world yaw.
+      const sy = Math.sin(s.yaw / 2), cy = Math.cos(s.yaw / 2);
+      const st = Math.sin((s.tilt ?? 0) / 2), ct = Math.cos((s.tilt ?? 0) / 2);
+      desc.setRotation({ x: sy * st, y: sy * ct, z: cy * st, w: cy * ct });
+    }
     this.world.createCollider(desc.setTranslation(local.x, local.y, local.z).setCollisionGroups(groups(GROUP.WORLD, 0xffff)), body);
   }
 
