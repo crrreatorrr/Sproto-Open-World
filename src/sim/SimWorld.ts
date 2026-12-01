@@ -1424,6 +1424,7 @@ export class SimWorld {
         this.wave.nextIn = 90;
       } else {
         this.resetBossFights();
+        this.holdLaterWaves();
         for (const e of this.entities) if (e.brain && !(e.brain.unique && this.world.killedUniques.includes(e.brain.unique))) this.reset(e, e.brain.home, e.brain.homeYaw);
       }
       for (const e of [...this.entities]) if (e.projectile || e.powerArea) this.remove(e.id);
@@ -1486,6 +1487,7 @@ export class SimWorld {
   private respawnCamps(): void {
     this.world.flags[CAMP_GENERATION_FLAG] = (this.world.flags[CAMP_GENERATION_FLAG] ?? 0) + 1;
     this.rollCampAffixes();
+    this.holdLaterWaves();
     for (const e of this.entities) {
       const b = e.brain;
       if (!b?.camp || (b.unique && this.world.killedUniques.includes(b.unique))) continue;
@@ -1569,6 +1571,19 @@ export class SimWorld {
       e.tf.prevPos = { ...p };
       e.tf.vel = { x: 0, y: 0, z: 0 };
       this.physics.teleport(e.id, p);
+    }
+  }
+
+  /**
+   * A camp coming back (a rest, or the player's death) comes back as it started: a horn's wave that
+   * was already released goes back to waiting for its horn.
+   */
+  private holdLaterWaves(): void {
+    for (const e of [...this.entities]) {
+      const b = e.brain;
+      if (!b?.camp || (b.wave ?? 1) <= 1) continue;
+      this.pendingWaves.push({ camp: b.camp, def: b.def, pos: { ...b.home }, yaw: b.homeYaw, wave: b.wave!, ...(b.carryHome ? { carry: b.carryHome } : {}) });
+      this.remove(e.id);
     }
   }
 
