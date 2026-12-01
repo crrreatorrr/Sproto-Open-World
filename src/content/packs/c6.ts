@@ -227,7 +227,7 @@ export const C6_QUESTS: Record<string, QuestDef> = {
 export const SKYFIRE_END_CARD = {
   quest: 'q_skyfire',
   title: 'Skyfire',
-  text: 'The Drake is down and the Orchard breathes again. Sproutvale owes you a harvest. Thank you for playing.',
+  text: 'The Drake is down and the Orchard breathes again. Sproutvale owes you a harvest. The north is quieter than it was.',
 } as const;
 
 // ---------------------------------------------------------------- dialogue
@@ -265,7 +265,7 @@ export function registerDrakeDialogue(d: Record<string, DialogueGraph>): void {
     },
     a10_busy: { speaker: 'Farmer Broccoli', text: 'Five stacks, all smoking. Look up while you work. Something keeps crossing the sun.' },
     a10_done: { speaker: 'Farmer Broccoli', text: 'A drake! I saw it turn over the hills, breathing fire on my hay. Here, take this: all that anger you are carrying, let it out in one great wave.', next: 'a10_pail' },
-    a10_pail: { speaker: 'Farmer Broccoli', text: "And take the pail. You'll want it.", next: 'a10_after' },
+    a10_pail: { speaker: 'Farmer Broccoli', text: 'And the pail. For hayfires, and for worse.', next: 'a10_after' },
     a10_after: { speaker: 'Farmer Broccoli', text: "The hay will grow back. I'm not sure the sky will, if we leave that thing up there." },
     a11_offer: {
       speaker: 'Farmer Broccoli',
@@ -276,7 +276,7 @@ export function registerDrakeDialogue(d: Record<string, DialogueGraph>): void {
       ],
     },
     a11_busy: { speaker: 'Farmer Broccoli', text: 'Three decoys, scattered around the Orchard. Bring them to the post in the open field.' },
-    a11_post: { speaker: 'Farmer Broccoli', text: 'The Skylure Post stands in the middle of the field. Rest first. When those sheep go up, it will come, and it throws fire. Throw it back.' },
+    a11_post: { speaker: 'Farmer Broccoli', text: 'The post stands in the middle of the field. Rest first. When those sheep go up, it will come, and it throws fire. Throw it back.' },
     a11_after: { speaker: 'Farmer Broccoli', text: "Ugly little post, isn't it? Keep it. Flyers come down to look." },
   } satisfies DialogueGraph['nodes']);
 
@@ -308,7 +308,8 @@ export function registerDrakeDialogue(d: Record<string, DialogueGraph>): void {
     },
     a12_busy: { speaker: 'Elder Pepe', text: 'Throw its fire back at it. When it falters it will come down low, and then your staff can reach it.' },
     a12_return: { speaker: 'Elder Pepe', text: 'I watched it fall from here. The whole valley watched. In all my years, Sproto, I never thought to see the sky so quiet.', next: 'a12_thanks' },
-    a12_thanks: { speaker: 'Elder Pepe', text: 'Take the plume. The ground comes up gently to meet it.' },
+    a12_thanks: { speaker: 'Elder Pepe', text: "This was at the heart of its fire. It's yours now. Sproutvale will tell this one for a long, long time.", next: 'a12_plume' },
+    a12_plume: { speaker: 'Elder Pepe', text: 'Take the plume. The ground comes up gently to meet it.' },
     a12_after: { speaker: 'Elder Pepe', text: 'Blue sky, full barns and no smoke. Best harvest I can remember.' },
   } satisfies DialogueGraph['nodes']);
 }

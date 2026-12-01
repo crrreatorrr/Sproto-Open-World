@@ -1,3 +1,4 @@
+import { SCRAPJAW_END_CARD } from '../content/packs/m5';
 import type { Screen } from './MenuNav';
 
 export interface BossBarState {
@@ -40,8 +41,8 @@ export class BossHud {
   private value = -1;
   private lagValue = 1;
   private lastName = '';
-  private readonly endTitle = Object.assign(document.createElement('h1'), { className: 'logo', textContent: 'The Scrap Rumble' });
-  private readonly endText = Object.assign(document.createElement('p'), { className: 'tagline', textContent: 'Scrapjaw is beaten and Sproutvale sleeps easy. Thank you for playing.' });
+  private readonly endTitle = Object.assign(document.createElement('h1'), { className: 'logo', textContent: String(SCRAPJAW_END_CARD.title) });
+  private readonly endText = Object.assign(document.createElement('p'), { className: 'tagline', textContent: String(SCRAPJAW_END_CARD.text) });
 
   constructor(hud: HTMLElement, menus: HTMLElement) {
     const track = div('track');

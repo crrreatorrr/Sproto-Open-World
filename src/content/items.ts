@@ -82,6 +82,8 @@ export const ITEMS: Record<string, ItemDef> = {
   stolen_pumpkin: { id: 'stolen_pumpkin', name: 'Stolen Pumpkin', kind: 'quest', rarity: 'common', blurb: "Farmer Broccoli's.", stacks: true },
   quarry_key: { id: 'quarry_key', name: 'Quarry Key', kind: 'quest', rarity: 'epic', blurb: 'Opens the Quarry Gate.' },
   sprout_seed: { id: 'sprout_seed', name: 'Sprout Seed', kind: 'quest', rarity: 'common', blurb: 'For the Elder.', stacks: true },
+  // The north pass. Knowledge, not a weapon: it greens only once the valley is behind you.
+  rim_moss: { id: 'rim_moss', name: 'Rim-Moss', kind: 'quest', rarity: 'rare', blurb: 'It only greens when the valley is behind you.' },
   // The fast-travel device. Wielded in the staff slot: Light attack opens it, to call a shrine you have used and go there.
   staff_brick_phone: { id: 'staff_brick_phone', name: 'Brick Phone', kind: 'staff', rarity: 'epic', blurb: 'Light attack: call a shrine you have used, and go.', staff: { damage: 6, spellPower: 0.5, model: 'staff_brick_phone' }, price: 150, anyClass: true },
   ...C2_ITEMS,

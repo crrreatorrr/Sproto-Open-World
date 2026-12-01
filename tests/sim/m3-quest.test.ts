@@ -26,7 +26,7 @@ describe('q_wake_up: all five objective kinds by commands (M3 acceptance 1)', ()
     expect(prog().dialogue).toEqual({ npc: 'elder_pepe', node: 'intro' });
     t(choose(0)); // no choices: continue
     expect(prog().dialogue).toEqual({ npc: 'elder_pepe', node: 'intro2' });
-    expect(w.view().dialogueChoices(0).map((c) => c.index)).toEqual([0, 1]);
+    expect(w.view().dialogueChoices(0).map((c) => c.index)).toEqual([0, 1, 2]);
     e = t(choose(0));
     expect(evs(e, 'questStarted')).toMatchObject([{ quest: 'q_wake_up' }]);
     expect(evs(e, 'dialogueEnd')).toMatchObject([{ npc: 'elder_pepe' }]);
@@ -104,12 +104,12 @@ describe('q_wake_up: all five objective kinds by commands (M3 acceptance 1)', ()
       ['complete', 'q_wake_up'],
     ]);
 
-    // Afterwards Pepe says the harvest myth once, then offers Pest Control.
+    // Afterwards Pepe says the harvest myth once. "I'll go see the Orchard." offers Pest Control.
     t(ui([{ kind: 'closeMenu' }]));
     standBy(w, 'elder_pepe');
     e = t(interact());
     expect(evs(e, 'talk')).toMatchObject([{ node: 'wake_after' }]);
-    e = t(choose(0));
+    e = t(choose(1));
     expect(evs(e, 'talk')).toMatchObject([{ node: 'pest_offer' }]);
     w.dispose();
   });

@@ -178,6 +178,8 @@ export const MODELS = {
   npc_weaver: { path: 'models/npcs/pepe_tux.glb', rigged: true, clips: NPC_CLIPS, fitHeight: 1.8 },
   // C5's quarry miners: the Trader's Pepe, tinted by the view.
   npc_miner: { path: 'models/npcs/pepe.glb', rigged: true, clips: NPC_CLIPS, fitHeight: 1.8 },
+  /** Nobu, the mechanical hound. No hound mesh yet: a short pale villager stands in (story.ts). */
+  npc_nobu: { path: 'models/npcs/pepe.glb', rigged: true, clips: NPC_CLIPS, fitHeight: 1.15 },
   /**
    * M4 interactables and pickups (sproto-shooter's cartoon kit; vertex colours). The shrine is
    * 2.46 m tall at scale 1 (its crystal, `shrine_focus`, has its own clip); the chest's lid is the

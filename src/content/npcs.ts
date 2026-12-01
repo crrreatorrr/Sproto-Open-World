@@ -22,6 +22,9 @@ export const NPCS: Record<string, NpcDef> = {
   farmer_broccoli: { id: 'farmer_broccoli', name: 'Farmer Broccoli', model: 'npc_farmer', dialogue: 'farmer_broccoli', body: BODY },
   miller_pepe: { id: 'miller_pepe', name: 'Miller Pepe', model: 'npc_miller', dialogue: 'miller_pepe', body: BODY },
   collector_pepe: { id: 'collector_pepe', name: 'Collector Pepe', model: 'npc_collector', dialogue: 'collector_pepe', body: BODY },
+  // A talking mechanical pet. The mesh is a pale villager until a hound model exists. Not a quest giver.
+  nobu: { id: 'nobu', name: 'Nobu', model: 'npc_nobu', dialogue: 'nobu', body: { radius: 0.32, height: 1.15 } },
+  nobu_pass: { id: 'nobu_pass', name: 'Nobu', model: 'npc_nobu', dialogue: 'nobu_pass', body: { radius: 0.32, height: 1.15 } },
 };
 
 Object.assign(NPCS, C4_NPCS);

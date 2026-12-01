@@ -11,6 +11,7 @@ import { keepsake, keepsakeIcon } from '../content/relics';
 import { affixName } from '../content/packs/c4';
 import { isRootdeep } from '../content/packs/rootdeep';
 import { SKYFIRE_END_CARD } from '../content/packs/c6';
+import { BOSS_BARKS } from '../content/story';
 import { POWER } from '../content/packs/c3';
 import { PERKS, SKILLS, type PerkId, type SkillId } from '../content/progression';
 import { staffCostMult } from '../content/packs/c2';
@@ -1118,6 +1119,8 @@ export class App {
       case 'bossIntro': {
         const def = enemyDef(view.get(e.boss));
         if (def?.boss) this.bossHud.intro(def.name, def.boss.title);
+        const bark = def ? BOSS_BARKS[def.id] : undefined;
+        if (bark) this.hud.toast(`${bark.speaker}: ${bark.text}`);
         if (def?.drake) this.hud.toast('Raise Mirror Ward as its fireball lands, and send it back.');
         this.audio.play('bossSlam', 0.7);
         this.shake(0.35);
@@ -1776,6 +1779,12 @@ export class App {
         return;
       case 'interact':
         if (e.kind === 'chest') this.audio.play('shieldBlock', 0.6);
+        return;
+      case 'notice':
+        this.hud.toast(e.text);
+        return;
+      case 'bark':
+        this.hud.toast(`${e.speaker}: ${e.text}`);
         return;
       case 'shrineRest':
         this.world.event(view, e);
