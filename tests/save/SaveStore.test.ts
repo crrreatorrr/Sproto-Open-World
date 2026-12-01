@@ -75,6 +75,20 @@ describe('SaveStore (M3 acceptance 3)', () => {
     });
   }
 
+  it('an older build playing on keeps a newer build\'s save as the backup through every later write', () => {
+    const st = new FakeStorage();
+    const newer = JSON.stringify({ ...v2(), schema: 99 });
+    st.setItem(SAVE_KEY, newer);
+    // The older build's autosaves: the first moves the newer save to .bak, the later ones must not
+    // replace it with the older build's own.
+    writeSave(withSprouts(1), st);
+    expect(st.getItem(SAVE_BAK_KEY)).toBe(newer);
+    writeSave(withSprouts(2), st);
+    writeSave(withSprouts(3), st);
+    expect(st.getItem(SAVE_BAK_KEY)).toBe(newer);
+    expect(loadSave(st).save!.player.sprouts).toBe(3);
+  });
+
   it('a v1 backup is migrated when it is the one used', () => {
     const st = new FakeStorage();
     st.setItem(SAVE_BAK_KEY, fs.readFileSync(path.join(__dirname, 'fixtures', 'save-v1.json'), 'utf8'));

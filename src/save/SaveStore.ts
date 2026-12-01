@@ -59,13 +59,24 @@ export function loadSave(storage: StorageLike | null = defaultStorage()): LoadRe
   }
 }
 
+function fromNewerBuild(storage: StorageLike, key: string): boolean {
+  try {
+    read(storage, key);
+    return false;
+  } catch (e) {
+    return e instanceof Error && e.message.includes('newer build');
+  }
+}
+
 /** Write a save, keeping the current one (if it is good) as the backup first. */
 export function writeSave(save: SaveFile, storage: StorageLike | null = defaultStorage()): boolean {
   if (!storage) return false;
   try {
     try {
       read(storage, SAVE_KEY);
-      storage.setItem(SAVE_BAK_KEY, storage.getItem(SAVE_KEY)!);
+      // A newer build's save already kept as the backup stays there: this build's own saves never
+      // push it out (the first write of an older build moved it there, below).
+      if (!fromNewerBuild(storage, SAVE_BAK_KEY)) storage.setItem(SAVE_BAK_KEY, storage.getItem(SAVE_KEY)!);
     } catch (e) {
       // No good save to keep as a backup (or none yet). One from a newer build is kept anyway,
       // so playing an older build never silently destroys newer progress.
