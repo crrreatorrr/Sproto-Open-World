@@ -56,7 +56,7 @@ const SHOOTER_CLIPS = ['aim', 'hold', 'shoot', 'reload', 'slide', 'dash', 'aim_1
 const CLASS_CLIPS = [...PLAYER_CLIPS, ...SHOOTER_CLIPS];
 const GUNS = ['mg', 'shotgun', 'sniper', 'bazooka', 'raygun', 'bigbullets', 'duckgun', 'handgun', 'machinepistol'].map((id) => `models/guns/gun_${id}.glb`);
 /** Files made by this repo's own pipelines (not copied from a sibling). */
-const OWN = new Set(['models/characters/player.glb', 'models/characters/player.melee.json', 'models/mounts/pepe_bull.glb', 'models/staffs/staff_rootcleaver.glb', 'models/staffs/staff_brick_phone.glb', 'IMPORTED.json', ...CLASS_BODIES, ...GUNS]);
+const OWN = new Set(['textures/environment/brush-grain.jpg', 'models/characters/player.glb', 'models/characters/player.melee.json', 'models/mounts/pepe_bull.glb', 'models/staffs/staff_rootcleaver.glb', 'models/staffs/staff_brick_phone.glb', 'IMPORTED.json', ...CLASS_BODIES, ...GUNS]);
 /**
  * Relic and totem icons. Design expert finals from the approved Higgsfield sheets
  * (relics hf_20261119_155949_8f60c417, totems hf_20261119_160337_090c3573). Not sibling imports,

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 
 /** Uniforms every prop material shares: where the camera is, and a running clock in seconds. */
 export interface PropFadeShared {
+  grain?: { value: THREE.Texture };
   cam: { value: THREE.Vector3 };
   time: { value: number };
 }
@@ -59,8 +60,20 @@ export function fadeMaterial<T extends THREE.Material>(base: T, shared: PropFade
   const before = base.onBeforeCompile;
   const custom = base.customProgramCacheKey !== THREE.Material.prototype.customProgramCacheKey;
   const baseKey = custom ? base.customProgramCacheKey() : '';
+  const grain = base.transparent || /glow|water|emiss/i.test(base.name) ? undefined : shared.grain;
   m.onBeforeCompile = (shader, renderer) => {
     before.call(m, shader, renderer);
+    if (grain) {
+      // The instancer has already transformed positions to local metres. Two oblique axes
+      // give roofs, walls and tree trunks detail without adding UVs to each GLB.
+      shader.uniforms.uBrushGrain = grain;
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec2 vBrushUv;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBrushUv = vec2(position.x + 0.39 * position.y, position.z + 0.73 * position.y) * 0.84;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform sampler2D uBrushGrain;\nvarying vec2 vBrushUv;')
+        .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= 0.82 + 0.36 * texture2D(uBrushGrain, vBrushUv).r;');
+    }
     shader.uniforms.uPropCam = shared.cam;
     shader.uniforms.uPropTime = shared.time;
     shader.uniforms.uPropFade = { value: fade };
@@ -71,6 +84,6 @@ export function fadeMaterial<T extends THREE.Material>(base: T, shared: PropFade
       .replace('#include <common>', '#include <common>\nvarying vec2 vPropFade;')
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${FRAGMENT_MAIN}`);
   };
-  m.customProgramCacheKey = () => `${baseKey}|prop-fade-v2`;
+  m.customProgramCacheKey = () => `${baseKey}|prop-fade-v3|${grain ? 1 : 0}`;
   return m;
 }

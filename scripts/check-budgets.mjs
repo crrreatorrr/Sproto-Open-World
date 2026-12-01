@@ -36,7 +36,7 @@ const CLASS_BOOT = {
   pepe_warrior: ['assets/models/characters/pepe_warrior.glb', 'assets/models/staffs/staff_sproto-lod1.glb'],
   pepe: ['assets/models/characters/pepe_player.glb', 'assets/models/guns/gun_mg.glb'],
 };
-const critical = ['assets/textures/grove/floor.jpg', 'assets/textures/grove/stone.jpg'];
+const critical = ['assets/textures/environment/brush-grain.jpg', 'assets/textures/grove/floor.jpg', 'assets/textures/grove/stone.jpg'];
 // The combat sounds load when play starts (App's COMBAT_SOUNDS); Opus is what most browsers fetch.
 critical.push(...fs.readdirSync(path.join(DIST, 'assets/audio')).filter((f) => f.endsWith('.webm')).map((f) => `assets/audio/${f}`));
 // M4: the village start draws its villagers, its shrine and chests, the pickups and the village

@@ -219,6 +219,7 @@ export const STAFF_BOOT_LOD: Partial<Record<ModelKey, ModelKey>> = {
 };
 
 export const TEXTURES = {
+  brushGrain: 'textures/environment/brush-grain.jpg',
   groundGrass: 'textures/grove/floor.jpg',
   stone: 'textures/grove/stone.jpg',
   sky: 'textures/grove/sky.jpg',

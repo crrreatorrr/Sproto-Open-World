@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { AssetLoader, ModelInstance } from '../../assets/AssetLoader';
 import { MODELS, type ModelEntry, type ModelKey } from '../../assets/manifest';
+import { CHEST_OPEN_ANGLE, chestLidAngle } from '../../content/chest';
 import { ITEMS } from '../../content/items';
 import { NPCS } from '../../content/npcs';
 import { TICK_HZ } from '../../content/tuning';
@@ -403,12 +404,12 @@ export class ChestView implements EntityView {
     });
   }
 
-  update(e: Readonly<Entity>, alpha: number, dt: number): void {
+  update(e: Readonly<Entity>, alpha: number, dt: number, tick: number): void {
     placeEntity(this.root, e, alpha);
     this.t += dt;
     const used = e.interactable?.used ?? false;
-    this.open += ((used ? 1 : 0) - this.open) * (1 - Math.exp(-6 * dt));
-    this.lid.rotation.x = -this.open * 1.9;
+    this.lid.rotation.x = chestLidAngle(used, e.interactable?.openedAt, tick);
+    this.open = this.lid.rotation.x / CHEST_OPEN_ANGLE;
     // Unopened chests twinkle so they read from across the yard. A relic chest on a search
     // shimmers only as strongly as the quest asked (nothing past its radius).
     const pulse = 0.3 + 0.25 * Math.sin(this.t * 3);

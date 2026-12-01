@@ -335,6 +335,8 @@ export interface Interactable {
    * A portal: hidden. `SimWorld` sets this every tick from the world flags, so a sealed mouth has no prompt.
    */
   used: boolean;
+  /** Start of the lid swing. A chest already open in a save has finished opening. */
+  openedAt?: number;
 }
 
 /** A rideable animal. It has no body of its own: while ridden it follows its rider. */

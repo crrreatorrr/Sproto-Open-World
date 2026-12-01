@@ -99,7 +99,7 @@ export interface CellData {
 /** One collider shape in world space (sim side). */
 export type ColliderShape =
   | { kind: 'cylinder'; pos: [number, number, number]; radius: number; height: number }
-  | { kind: 'box'; pos: [number, number, number]; half: [number, number, number]; yaw: number };
+  | { kind: 'box'; pos: [number, number, number]; half: [number, number, number]; yaw: number; tilt?: number };
 
 /**
  * Everything the sim needs to build a cell's fixed body: the heightfield (metres, row-major:

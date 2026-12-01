@@ -1,3 +1,4 @@
+import { chestLidAngle } from '../content/chest';
 import { PLAYER_STATS } from '../content/combat';
 import { classOf, type ClassId } from '../content/classes';
 import { ENEMIES, type EnemyMoveDef } from '../content/enemies';
@@ -380,6 +381,18 @@ export class SimWorld {
     this.places.set(id, { ...pos });
   }
 
+  private syncFixtures(tick: number): void {
+    const live = new Set<EntityId>();
+    for (const e of this.entities) {
+      const interaction = e.interactable;
+      if (interaction?.kind !== 'shrine' && interaction?.kind !== 'chest') continue;
+      if (e.settle || !this.cellReady(...cellOf(e.tf.pos.x, e.tf.pos.z))) continue;
+      live.add(e.id);
+      this.physics.placeFixture(e.id, interaction.kind, e.tf.pos, e.tf.yaw, chestLidAngle(interaction.used, interaction.openedAt, tick));
+    }
+    for (const id of this.physics.fixtureIds()) if (!live.has(id)) this.physics.removeFixture(id);
+  }
+
   /** A gate barrier or a boss's pillar: an entity whose collider `syncObstacles` keeps up to date. */
   private addObstacle(o: ObstaclePlacement): void {
     const pos = { x: o.pos[0], y: o.pos[1], z: o.pos[2] };
@@ -538,7 +551,10 @@ export class SimWorld {
     this.world = savedWorld(save.world);
     this.rollCampAffixes();
     for (const x of this.entities) {
-      if (x.interactable?.kind === 'chest') x.interactable.used = this.world.openedChests.includes(x.interactable.id);
+      if (x.interactable?.kind === 'chest') {
+        x.interactable.used = this.world.openedChests.includes(x.interactable.id);
+        delete x.interactable.openedAt;
+      }
       if (x.interactable?.kind === 'object') x.interactable.used = (this.world.flags[usedFlag(x.interactable.id)] ?? 0) !== 0;
     }
     for (const x of [...this.entities]) if (x.brain?.unique && this.world.killedUniques.includes(x.brain.unique)) this.remove(x.id);
@@ -638,6 +654,7 @@ export class SimWorld {
     this.cellQueue = this.cellQueue.filter((q) => q.key !== key);
     this.readyCells.delete(key);
     this.physics.removeCell(key);
+    this.syncFixtures(this.now);
     return true;
   }
 
@@ -722,6 +739,11 @@ export class SimWorld {
     if (!this.streamed) return;
     for (const e of this.entities) {
       if (!e.settle) continue;
+      // A restored placement must sample the ground, not its own previous collider.
+      if (e.interactable && this.physics.hasFixture(e.id)) {
+        this.physics.removeFixture(e.id);
+        continue;
+      }
       // A bull waits a tick for its own body to go, or the ray would land on its back.
       if (e.mount && this.physics.mountBodySolid(e.id)) continue;
       const [cx, cz] = cellOf(e.tf.pos.x, e.tf.pos.z);
@@ -879,6 +901,7 @@ export class SimWorld {
       this.teleportPlayer(who.owner, { x: dest.arrive[0], y: SETTLE_FROM_Y, z: dest.arrive[1] });
       who.settle = true;
     }
+    this.syncFixtures(this.now + 1);
     const rawCommands = commands;
     commands = effective;
     const motion = new Map<number, Motion>();
@@ -1616,6 +1639,7 @@ export class SimWorld {
     this.byId.clear();
     this.players.clear();
     for (const e of copy.entities) this.add(e);
+    this.syncFixtures(this.now);
     this.syncMountBodies();
     // Rapier's queries only see colliders after a step: without this, the first tick after a restore
     // moves characters as if the rebuilt capsules weren't there.
