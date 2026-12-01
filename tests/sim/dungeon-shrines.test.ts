@@ -5,7 +5,9 @@ import { idleInput } from '../../src/sim/commands';
 import { initPhysics } from '../../src/sim/physics/PhysicsWorld';
 import { SimWorld } from '../../src/sim/SimWorld';
 import { SHRINE_ARRIVE_OFFSET } from '../../src/sim/systems/travel';
+import { kill } from '../../src/sim/combat/hits';
 import { evs, interact, tick1, ui, yawTo } from './m3Helpers';
+import { ctxOf } from './m1bHelpers';
 
 /** Shrines inside a Campaign Dungeon: there to use, and a rest moves the respawn point to them. */
 
@@ -120,5 +122,55 @@ describe("god mode's phone and the dungeon shrines", () => {
     expect(Math.hypot(p2.tf.pos.x - getDungeon('L01').spawn[0], p2.tf.pos.z - getDungeon('L01').spawn[2])).toBeLessThan(0.5);
     w.dispose();
     w2.dispose();
+  });
+});
+
+describe('dungeon encounters in the sim', () => {
+  /** Walk into L01's first encounter and return its squad. */
+  function startFirstEncounter(w: SimWorld) {
+    const enc = getDungeon('L01').encounters[0];
+    const before = new Set(w.entities.map((e) => e.id));
+    w.teleportPlayer(0, { x: enc.triggerPos[0], y: enc.triggerPos[1] + 0.1, z: enc.triggerPos[2] });
+    for (let i = 0; i < 3; i++) tick1(w);
+    expect(w.dungeon!.activeEncounterId).toBe(enc.id);
+    const squad = w.entities.filter((e) => !before.has(e.id) && (e.kind === 'enemy' || e.kind === 'boss'));
+    expect(squad.length).toBe(enc.enemies.reduce((n, g) => n + g.count, 0));
+    return { enc, squad };
+  }
+  const ctx = (w: SimWorld) => ctxOf(w);
+
+  it('a squad killed over more than an enemy respawn delay still clears the room (its dead stay down)', () => {
+    const w = dungeon('L01');
+    const p = w.playerEntity(0)!;
+    p.vitals!.hp = 1e9;
+    const { enc, squad } = startFirstEncounter(w);
+    // One every 3 s: the first is down far longer than any enemy's respawn delay before the last.
+    for (const e of squad) {
+      if (e.combat!.action?.kind !== 'dead') kill(ctx(w), e, p);
+      for (let i = 0; i < 180; i++) {
+        p.vitals!.hp = 1e9;
+        tick1(w);
+      }
+    }
+    expect(w.dungeon!.encounterStates[enc.id]).toBe('cleared');
+    expect(w.dungeon!.activeEncounterId).toBeNull();
+    // And the cleared squad never gets up again.
+    for (let i = 0; i < 900; i++) tick1(w);
+    const up = w.entities.filter((e) => (e.kind === 'enemy' || e.kind === 'boss') && e.combat?.action?.kind !== 'dead');
+    expect(up.length).toBe(0);
+    w.dispose();
+  });
+
+  it('dying mid-encounter clears its squad, so walking back in faces one squad, not two', () => {
+    const w = dungeon('L01');
+    const p = w.playerEntity(0)!;
+    const { squad } = startFirstEncounter(w);
+    kill(ctx(w), p, squad[0]);
+    for (let i = 0; i < 3; i++) tick1(w);
+    expect(p.combat!.action?.kind).not.toBe('dead');
+    const { squad: again } = startFirstEncounter(w);
+    const up = w.entities.filter((e) => (e.kind === 'enemy' || e.kind === 'boss') && e.combat?.action?.kind !== 'dead');
+    expect(up.length).toBe(again.length);
+    w.dispose();
   });
 });

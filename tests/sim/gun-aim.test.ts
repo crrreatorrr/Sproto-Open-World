@@ -334,6 +334,34 @@ describe('reload', () => {
     w.dispose();
   });
 
+  it('a swap away and back never cuts a slow gun\'s fire cooldown short', async () => {
+    // The Sniper fires 0.8 a second (75 ticks, 4 rounds); the staff or a second gun is on the bar.
+    for (const detour of ['staff_sproto', 'gun_mg']) {
+      const { w, tick, swapTo, BTN, cmd } = await soldierWith(['gun_sniper', detour, null, null]);
+      const rt = () => w.gunRuntime(1)?.runtime;
+      tick();
+      let shot = -1;
+      for (let i = 0; i < 60 && shot < 0; i++) {
+        const before = rt()!.mag;
+        tick(cmd({ hold: BTN.light }));
+        if (rt()!.mag < before) shot = i;
+      }
+      expect(shot).toBeGreaterThanOrEqual(0);
+      swapTo(1);
+      swapTo(0);
+      const mag = rt()!.mag;
+      // Hold the trigger: the next round waits out the rest of the Sniper's own cooldown.
+      let waited = 0;
+      while (rt()!.mag === mag && waited < 200) {
+        tick(cmd({ hold: BTN.light }));
+        waited++;
+      }
+      // Four ticks went on the two swaps.
+      expect(waited + 4).toBeGreaterThanOrEqual(Math.round(60 / GUNS.sniper.base.fireRate) - 1);
+      w.dispose();
+    }
+  });
+
   it('the shotgun loads one shell at a time, and the trigger stops it', async () => {
     const { w, tick, rt, BTN, cmd } = await soldierWith(['gun_shotgun', null, null, null]);
     tick();

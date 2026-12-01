@@ -4,7 +4,7 @@ import { MODELS, STAFF_BOOT_LOD, type ModelKey } from '../assets/manifest';
 import { AudioManager } from '../audio/AudioManager';
 import { playCritSfx, playDryFireSfx, playGunshot, playHitmarkerSfx, playReloadSfx } from '../audio/gunSfx';
 import { zoneAt } from '../audio/zones';
-import { CAM, CameraRig, type CameraOccluder } from '../camera/CameraRig';
+import { CAM, CameraRig, playCameraMode, type CameraOccluder } from '../camera/CameraRig';
 import { classOf, type ClassId } from '../content/classes';
 import { ITEMS } from '../content/items';
 import { keepsake, keepsakeIcon } from '../content/relics';
@@ -424,6 +424,10 @@ export class App {
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && this.state === 'playing') this.pause();
     });
+    // The pad in use went away (battery, cable): pause, as focus loss does for the keyboard and mouse.
+    this.input.pad.onConnectionChange((connected) => {
+      if (!connected && this.input.pad.device === 'gamepad' && this.state === 'playing') this.pause();
+    });
     this.input.onLockChange((locked) => {
       if (this.releasingLock) {
         this.releasingLock = false;
@@ -572,7 +576,8 @@ export class App {
   }
 
   /** Start a session: a new game of class `cls`, or `save` restored on top of it (Continue: the save keeps its class). */
-  async play(save: SaveFile | null = null, cls: ClassId = 'wizard'): Promise<void> {
+  /** `godCarry`: this session goes on from a god-mode one (Return to start), so it never saves. */
+  async play(save: SaveFile | null = null, cls: ClassId = 'wizard', godCarry = false): Promise<void> {
     if (this.state === 'loading') return;
     this.state = 'loading';
     this.nav.reset(null);
@@ -595,7 +600,7 @@ export class App {
             run: () => {
               this.panels.hideError();
               this.state = 'title';
-              void this.play(save, cls);
+              void this.play(save, cls, godCarry);
             },
           },
           {
@@ -658,7 +663,8 @@ export class App {
       this.commands.clearUi();
       this.saveWanted = false;
       this.sinceSave = 0;
-      this.godUsed = false;
+      // A session that goes on from a god-mode one holds god's grants: it must not save them either.
+      this.godUsed = godCarry;
       this.godPending = this.godWanted && GOD_ALLOWED && !!this.stream;
       this.rpgHud.clearFeed();
       this.state = 'playing';
@@ -718,6 +724,10 @@ export class App {
   }
 
   quitToTitle(): void {
+    // Quit keeps what was earned since the last autosave (kills, loot, buys), as Return to Hub does.
+    // Never while dead or held behind the loading veil, as the autosave.
+    const me = this.sim?.playerEntity(LOCAL_PLAYER);
+    if ((this.state === 'playing' || this.state === 'paused') && me && me.combat?.action?.kind !== 'dead' && !this.groundWait) this.writeSaveNow();
     this.renderer.setCave(false);
     this.questLead = null;
     this.commands.clearUi();
@@ -733,6 +743,10 @@ export class App {
     this.bossHud.update(null, 0);
     this.endCardPending = false;
     this.rig.distanceScale = 1;
+    // The title's pan uses the plain lens: a scope or aim zoom left on would frame it zoomed in.
+    this.rig.setCameraMode('orbit');
+    this.renderer.camera.fov = CAM.fov;
+    this.renderer.camera.updateProjectionMatrix();
     this.stream?.detach();
     this.stream?.setPlaying(false);
     this.groundWait = false;
@@ -753,8 +767,9 @@ export class App {
     const sim = this.sim;
     const region = this.stream?.region;
     const save = sim && region ? sim.toSave({ savedAt: new Date().toISOString(), build: __BUILD_ID__, region: region.manifest.id }) : null;
+    const god = this.godUsed;
     this.quitToTitle();
-    void this.play(save);
+    void this.play(save, sim?.playerEntity(LOCAL_PLAYER)?.progress?.class ?? 'wizard', god);
   }
 
   /** The cell-load timeout (plan §2.9): Retry, or Return to start, pad or mouse. */
@@ -990,13 +1005,7 @@ export class App {
     const zoom = !menu && !riding && activeGun ? (gunRuntime?.scopeZoom ?? 0) : 0;
     const aiming = zoom > 0;
     const scoped = aiming && zoomLevelsOf(activeGun?.itemId) >= 2;
-    if (activeGun && !riding) {
-      this.rig.setCameraMode(zoom === 0 ? 'ots' : scoped ? (zoom >= 2 ? 'scope2' : 'scope1') : 'ads', activeGun.base.zoomFov);
-    } else if (this.rig.isFirstPerson && !riding) {
-      this.rig.setCameraMode('fps');
-    } else {
-      this.rig.setCameraMode('orbit');
-    }
+    this.rig.setCameraMode(playCameraMode(!!activeGun, riding, zoom, scoped), activeGun && !riding ? activeGun.base.zoomFov : undefined);
     view.root.visible = !this.rig.isFirstPerson || riding;
     this.rig.riding = riding;
     this.rig.flight = p.riding?.flight ? { yaw: p.tf.yaw, pitch: p.riding.flight.pitch } : null;

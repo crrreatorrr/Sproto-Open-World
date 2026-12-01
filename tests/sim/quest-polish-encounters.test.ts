@@ -9,7 +9,8 @@ import type { SimEvent } from '../../src/sim/events';
 import { newFight } from '../../src/sim/ai/tactics';
 import { questPolish, type PolishCtx } from '../../src/sim/systems/encounters';
 import type { Entity } from '../../src/sim/entity';
-import { idle, step } from './combatHelpers';
+import { idle, step, stepN } from './combatHelpers';
+import { interact, standBy, ui } from './m3Helpers';
 import { combatWorld } from './combatHelpers';
 import { bossWorld, startFight, tickAlive, until } from './bossHelpers';
 import { alive, campMembers, flatSproutvale } from './m4Helpers';
@@ -51,6 +52,29 @@ describe('pest control waves', () => {
     expect(step(w).some((e) => e.type === 'cue' && e.cue === 'horn')).toBe(false);
     w.dispose();
   });
+});
+
+describe('pest control waves after a rest', () => {
+  it('a rest puts the second wave back behind its horn, instead of standing all eight at once', async () => {
+    const { w } = await flatSproutvale();
+    const wave = (n: number) => campMembers(w, PEST_CAMP).filter((e) => e.brain!.wave === n);
+    for (const e of wave(1)) e.combat!.action = { kind: 'dead', t: 0 };
+    step(w);
+    for (const e of wave(2)) e.combat!.action = { kind: 'dead', t: 0 };
+    step(w);
+    standBy(w, 'shrine_first_light');
+    step(w, interact());
+    step(w, ui([{ kind: 'rest' }]));
+    stepN(w, 3);
+    expect(wave(1).filter((e) => alive(e))).toHaveLength(PEST_WAVE_SIZE);
+    expect(wave(2), 'the second wave waits again').toHaveLength(0);
+    // And the horn brings it, once, when the first falls again.
+    for (const e of wave(1)) e.combat!.action = { kind: 'dead', t: 0 };
+    const ev = step(w);
+    expect(ev.filter((e) => e.type === 'cue' && e.cue === 'horn')).toHaveLength(1);
+    expect(wave(2).filter((e) => alive(e))).toHaveLength(PEST_WAVE_SIZE);
+    w.dispose();
+  }, 30000);
 });
 
 describe('Big Coin add phase', () => {
