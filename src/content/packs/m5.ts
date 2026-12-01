@@ -135,6 +135,13 @@ export const Q_SCRAPJAW: QuestDef = {
   rewards: [{ give: 'charm_ember_heart' }, { currency: 300 }, { give: 'relic_sprotos_stride' }],
 };
 
+/** The midgame card. The valley stays open: this is not a farewell. */
+export const SCRAPJAW_END_CARD = {
+  quest: 'q_scrapjaw',
+  title: 'The Scrap Rumble',
+  text: 'Scrapjaw is beaten and Sproutvale sleeps easy. The ground may have more to say.',
+} as const;
+
 /** The quest. Captain Agent offers it; the Quarry Gate lock still starts it if you walk up with the key. */
 export function registerScrapjawQuest(quests: Record<string, QuestDef>): void {
   quests.q_scrapjaw = Q_SCRAPJAW;
@@ -148,8 +155,9 @@ export function registerScrapjawDialogue(d: Record<string, DialogueGraph>): void
     { if: [{ quest: 'q_scrapjaw', status: 'active', step: 3 }], node: 'scrapjaw_return' },
   );
   elder.nodes.scrapjaw_return = { speaker: 'Elder Pepe', text: "The rumbling's stopped. I felt it in my knees before I heard it. You did that, Sproto?", next: 'scrapjaw_thanks' };
-  // TODO(workstream-b): grant relic_hopeglass here, with the ember and the staff. The line names the glass; the item is not in the game yet.
-  elder.nodes.scrapjaw_thanks = { speaker: 'Elder Pepe', text: 'Then Sproutvale sleeps easy. This glass came out of the beast — the green the old folk called hope. Time drinks it slowly.' };
+  elder.nodes.scrapjaw_thanks = { speaker: 'Elder Pepe', text: "Then Sproutvale sleeps easy tonight. Take this ember from the beast's furnace, and keep that staff close.", next: 'scrapjaw_bram' };
+  elder.nodes.scrapjaw_bram = { speaker: 'Elder Pepe', text: "Foreman Bram's crew are back at the quarry, and he swears the ground still isn't right.", next: 'scrapjaw_hope' };
+  elder.nodes.scrapjaw_hope = { speaker: 'Elder Pepe', text: 'And this glass came out of the beast — the green the old folk called hope. Time drinks it slowly.' };
   elder.nodes.scrapjaw_after = { speaker: 'Elder Pepe', text: 'Listen to that quiet. Best sound a harvest ever had.' };
 }
 

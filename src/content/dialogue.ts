@@ -9,6 +9,7 @@ import { registerDrakeDialogue } from './packs/c6';
 import { registerScrapjawDialogue } from './packs/m5';
 import { WEAPON_BOX_SHOPS } from './packs/overworldMix';
 import { registerRootdeepDialogue } from './packs/rootdeep';
+import { registerStoryDialogue } from './story';
 import type { Condition, Effect } from './quests';
 
 export interface DialogueChoice {
@@ -41,18 +42,13 @@ export interface DialogueGraph {
  */
 export const DIALOGUE_LINE_LIMIT = 150;
 
-/** Optional boss barks from the plan. Nothing speaks these yet; workstream C hooks them. */
-export const QUEST_BOSS_BARKS = {
-  gatekeeper: 'NO KEY. NO EXIT.',
-  big_coin: 'YOU WILL NOT MOVE ME.',
-} as const;
+/** Boss barks (story.ts). A toast on aggro, not a menu. Re-exported for the dialogue tests. */
+export { BOSS_BARKS as QUEST_BOSS_BARKS } from './story';
 
 export const DIALOGUE: Record<string, DialogueGraph> = {
   elder_pepe: {
     id: 'elder_pepe',
     entry: [
-      // TODO(workstream-b): after_tower_myth stays hidden until the player owns relic_drowned_coins.
-      { if: [{ quest: 'q_watchtower', status: 'complete' }, { hasItem: 'relic_drowned_coins' }], node: 'after_tower_myth' },
       { if: [{ quest: 'q_watchtower', status: 'complete' }], node: 'after_tower' },
       { if: [{ quest: 'q_pest_control', status: 'complete' }], node: 'after' },
       { if: [{ quest: 'q_pest_control', status: 'active' }], node: 'pest_busy' },
@@ -72,8 +68,10 @@ export const DIALOGUE: Record<string, DialogueGraph> = {
         choices: [
           { text: "I'm on it.", do: [{ startQuest: 'q_wake_up' }] },
           { text: 'Maybe later.' },
+          { text: 'I feel as if I have done this before.', do: [{ startQuest: 'q_wake_up' }, { setFlag: 'wake.deja' }], next: 'intro_deja' },
         ],
       },
+      intro_deja: { speaker: 'Elder Pepe', text: 'Harvests rhyme, that is all. Go on. The dummies will not break themselves.' },
       busy: { speaker: 'Elder Pepe', text: 'The yard is just north of here. Go on, the dummies will not break themselves.' },
       seed_return: { speaker: 'Elder Pepe', text: 'A Sprout Seed! The old chest still had one. Good. Plant it in your heart, as my mother said.', next: 'seed_thanks' },
       seed_thanks: { speaker: 'Elder Pepe', text: 'Now rest at the Shrine of First Light. Shrines heal you, refill your tonics and let you grow stronger.' },
@@ -90,11 +88,21 @@ export const DIALOGUE: Record<string, DialogueGraph> = {
       wake_after: {
         speaker: 'Elder Pepe',
         text: 'You look awake at last. They say the first Sproto slept through a harvest too.',
-        do: [{ setFlag: 'dialogue.q_wake_up.after' }],
-        next: 'pest_offer',
+        choices: [
+          { text: 'Awake from what?', do: [{ setFlag: 'dialogue.q_wake_up.after' }], next: 'wake_from' },
+          { text: "I'll go see the Orchard.", do: [{ setFlag: 'dialogue.q_wake_up.after' }], next: 'pest_offer' },
+        ],
       },
-      after_tower: { speaker: 'Elder Pepe', text: 'The beacon burns again. I can see it from my porch. Captain Agent will know where the road goes from here.' },
-      after_tower_myth: { speaker: 'Elder Pepe', text: 'The beacon burns again. Those coins you caught — minted before the mud came. They still know the way home.' },
+      wake_from: { speaker: 'Elder Pepe', text: "From a long sleep, and a longer harvest. Don't start at shadows. Farmer Broccoli has real ones, east of here.", next: 'pest_offer' },
+      after_tower: {
+        speaker: 'Elder Pepe',
+        text: 'The beacon burns again. I can see it from my porch. Captain Agent will know where the road goes from here.',
+        choices: [
+          { text: 'Those coins — where is home?', next: 'coins_home' },
+          { text: 'Then I will ask the Captain.' },
+        ],
+      },
+      coins_home: { speaker: 'Elder Pepe', text: "Not this hill. That is all the old song says. Don't ask me to finish it." },
     },
   },
   captain_agent: {
@@ -157,7 +165,7 @@ export const DIALOGUE: Record<string, DialogueGraph> = {
         speaker: 'Captain Agent',
         text: 'Scrapjaw waits in the Old Quarry. A beast of rust and teeth. Parry the bite, then make him pay. Rest at the gate shrine first.',
         choices: [
-          { text: "I'll face him.", do: [{ startQuest: 'q_scrapjaw' }] },
+          { text: "I'll go to the quarry.", do: [{ startQuest: 'q_scrapjaw' }] },
           { text: 'Not yet.' },
         ],
       },
@@ -217,9 +225,13 @@ export const DIALOGUE: Record<string, DialogueGraph> = {
       busy: { speaker: 'Miller Pepe', text: 'Across the bridge and up the west bank. Big Coin hides behind his friends.' },
       mill_done: {
         speaker: 'Miller Pepe',
-        text: "Hear that wheel? Music. That grim seal was stuck in the works. The old folk say it was the tyrant Tinubu's. It will serve you now, and never him.",
+        text: 'Hear that wheel? Music. Lightning jumps from one to the next, remember that.',
+        next: 'mill_seal',
+      },
+      mill_seal: {
+        speaker: 'Miller Pepe',
+        text: 'And this, pried from the jam: a seal they say belonged to an old tyrant. It holds a moment open. Never again for him.',
         do: [{ setFlag: 'dialogue.q_mill.done' }],
-        next: 'after',
       },
       after: { speaker: 'Miller Pepe', text: 'Lightning jumps from one to the next, remember that.' },
     },
@@ -248,9 +260,16 @@ export const DIALOGUE: Record<string, DialogueGraph> = {
       },
       busy: { speaker: 'Collector Pepe', text: 'The mill waterfall, the root arch, the Beanstalk. Three chests, three relics.' },
       relics_done: { speaker: 'Collector Pepe', text: 'All three! As promised: the Moonward staff, and a knot that makes woven spells sing.', next: 'relics_lantern' },
-      // TODO(workstream-b): grant totem_seekers_lantern with the staff and the knot. The line names it; the item is not in the game yet.
-      relics_lantern: { speaker: 'Collector Pepe', text: 'And this lantern, for the next thing the valley hid in plain sight.' },
-      after: { speaker: 'Collector Pepe', text: 'My collection is complete. Well. For now.' },
+      relics_lantern: { speaker: 'Collector Pepe', text: 'And this lantern. It shows what we walked past. I am not sure I like that.' },
+      after: {
+        speaker: 'Collector Pepe',
+        text: 'My collection is complete. Well. For now.',
+        choices: [
+          { text: 'For now?', next: 'after_map' },
+          { text: 'Then I will leave it.' },
+        ],
+      },
+      after_map: { speaker: 'Collector Pepe', text: 'There is always one more mark on an old map. If I find it, I will not keep it from you.' },
     },
   },
   merchant_village: {
@@ -260,8 +279,13 @@ export const DIALOGUE: Record<string, DialogueGraph> = {
       hello: {
         speaker: 'Trader Pepe',
         text: 'Sprouts for steel, friend. Or wood. Mostly wood.',
-        choices: [{ text: 'Show me your wares.', do: [{ openShop: 'merchant_village' }] }, { text: 'Not today.' }],
+        choices: [
+          { text: 'Show me your wares.', do: [{ openShop: 'merchant_village' }] },
+          { text: 'Not today.' },
+          { text: 'This heavy staff?', if: [{ hasItem: 'staff_nobu' }, { not: { flag: 'trader.nobu.mentioned' } }], do: [{ setFlag: 'trader.nobu.mentioned' }], next: 'nobu_staff' },
+        ],
       },
+      nobu_staff: { speaker: 'Trader Pepe', text: 'Heavy wood, that one. The pale hound used to sleep under my stall when it rained. Still does, if you ask him.' },
     },
   },
 };
@@ -277,6 +301,7 @@ registerScrapjawDialogue(DIALOGUE);
 registerC5Dialogue(DIALOGUE);
 registerDrakeDialogue(DIALOGUE);
 registerRootdeepDialogue(DIALOGUE);
+registerStoryDialogue(DIALOGUE);
 for (const b of WEAPON_BOX_SHOPS) {
   DIALOGUE[b.id] = {
     id: b.id,

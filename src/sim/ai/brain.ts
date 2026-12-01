@@ -1,4 +1,5 @@
 import { ENEMIES, type EnemyDef, type EnemyMoveDef } from '../../content/enemies';
+import { BOSS_BARKS } from '../../content/story';
 import { aiStyle, type AiStyle } from '../../content/packs/aiStyles';
 import { DT } from '../../content/tuning';
 import { flatDist, toWorld, yawTo } from '../combat/geometry';
@@ -391,7 +392,12 @@ function fighterThink(ctx: CombatCtx, e: Entity, def: EnemyDef, target: Entity |
     }
     return;
   }
-  if (b.state !== 'engage' || !b.fight) b.fight = newFight(e);
+  const startingFight = b.state !== 'engage';
+  if (startingFight || !b.fight) b.fight = newFight(e);
+  if (startingFight) {
+    const bark = BOSS_BARKS[def.id];
+    if (bark) ctx.events.push({ type: 'bark', entity: e.id, speaker: bark.speaker, text: bark.text });
+  }
   b.state = 'engage';
   const f = b.fight;
   const style = aiStyle(def.id);

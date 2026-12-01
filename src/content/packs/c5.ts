@@ -277,7 +277,12 @@ const C5_DIALOGUE: Record<string, DialogueGraph> = {
       go: { speaker: 'Foreman Bram', text: 'The ramp is the only way back up from the pit floor. Rest before you go down.' },
       seam_done: {
         speaker: 'Foreman Bram',
-        text: 'The ground has gone still. First quiet shift we have had in years. That bellows is yours. The seam can spare a little breath.',
+        text: 'The ground has gone still. First quiet shift we have had in years.',
+        next: 'seam_salt',
+      },
+      seam_salt: {
+        speaker: 'Foreman Bram',
+        text: 'That bellows is yours. The seam can spare a little breath. Once, I thought I smelled salt in it. There is no sea in this quarry.',
         do: [{ setFlag: 'dialogue.q_deep_seam.done' }],
         next: 'tremors_after',
       },
@@ -313,7 +318,15 @@ const C5_DIALOGUE: Record<string, DialogueGraph> = {
     ],
     nodes: {
       early: { speaker: 'Old Odo', text: 'Sixty years in this quarry. Ask the foreman, he likes talking.' },
-      a8_odo: { speaker: 'Old Odo', text: 'We called her the Burrowmother when I was a lad, to scare the new hands. Turns out she was never a story.', next: 'tip' },
+      a8_odo: {
+        speaker: 'Old Odo',
+        text: 'We called her the Burrowmother when I was a lad, to scare the new hands. Turns out she was never a story.',
+        choices: [
+          { text: 'What about the cliffs?', next: 'odo_cliffs' },
+          { text: "I'll remember the pillars.", next: 'tip' },
+        ],
+      },
+      odo_cliffs: { speaker: 'Old Odo', text: 'The north slope is wrong. Always has been. Too smooth for a mountain that old.', next: 'tip' },
       tip: { speaker: 'Old Odo', text: 'She charges blind. Put a pillar between you and let the stone do the work, then hit her in the back.' },
       after: { speaker: 'Old Odo', text: 'I shall have to find a new story for the new hands.' },
     },
@@ -336,12 +349,14 @@ export function registerC5Dialogue(d: Record<string, DialogueGraph>): void {
     choices: [
       { text: "I'll wake them.", do: [{ startQuest: 'q_elders_garden' }], next: 'a5_brief' },
       { text: 'Not yet.' },
+      { text: 'What if they already know me?', do: [{ startQuest: 'q_elders_garden' }], next: 'a5_known' },
     ],
   };
+  elder.nodes.a5_known = { speaker: 'Elder Pepe', text: 'Then be polite. A hand on each stone is all they ask.', next: 'a5_brief' };
   elder.nodes.a5_brief = { speaker: 'Elder Pepe', text: 'First Light is close by, then the Watchtower, then the Quarry Gate. A hand on each stone is all they ask.' };
   elder.nodes.a5_busy = { speaker: 'Elder Pepe', text: 'First Light, the Watchtower, the Quarry Gate. A hand on each stone.' };
   elder.nodes.a5_done = { speaker: 'Elder Pepe', text: 'I can feel them humming from here. Take this: plant a bloom where you stand, and it will mend you while it lives.' };
-  elder.nodes.a5_after = { speaker: 'Elder Pepe', text: 'The stones remember you now. So does the garden.' };
+  elder.nodes.a5_after = { speaker: 'Elder Pepe', text: 'The stones remember you now. So does the garden. This seed leans north, never toward the barn. I do not know why I said that.' };
 }
 
 // ---------------------------------------------------------------- where it all stands

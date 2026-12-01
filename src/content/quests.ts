@@ -234,8 +234,7 @@ registerScrapjawQuest(QUESTS);
 
 /**
  * Quest-log clue lines. Each one is the relic or totem card's clue, so the log and the card agree.
- * The three bonus closings (elder_pepe.after_tower_myth, ranger_moss.after_myth, watch_captain.a3_rivet)
- * ask hasItem; a keepsake in relics.owned counts.
+ * A keepsake in relics.owned counts as hasItem, for any line that still asks.
  */
 export const QUEST_CLUES: Record<string, string> = {
   q_wake_up: 'The first fire you rest beside keeps a seat.',

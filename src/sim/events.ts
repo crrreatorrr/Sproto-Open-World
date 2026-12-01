@@ -105,6 +105,10 @@ export type SimEvent =
   | { type: 'travel'; entity: EntityId; x: number; z: number; shrine?: string }
   | { type: 'trigger'; entity: EntityId; trigger: string }
   | { type: 'talk'; entity: EntityId; npc: string; node: string }
+  /** A one-line inspect or story note. A toast. It does not open a menu or pause the fight. */
+  | { type: 'notice'; entity: EntityId; text: string }
+  /** A boss or elite bark, once as a fight starts. A toast, not a dialogue. */
+  | { type: 'bark'; entity: EntityId; speaker: string; text: string }
   | { type: 'dialogueEnd'; entity: EntityId; npc: string }
   | { type: 'shrineRest'; entity: EntityId; shrine: string }
   | { type: 'questStarted'; entity: EntityId; quest: string }

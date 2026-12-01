@@ -2,28 +2,28 @@ import { describe, expect, it } from 'vitest';
 import { DIALOGUE, DIALOGUE_LINE_LIMIT, QUEST_BOSS_BARKS, type DialogueNode } from '../../src/content/dialogue';
 import { QUEST_CLUES, QUESTS } from '../../src/content/quests';
 
-/** The eight myth lines, word for word (Lore Master). */
+/** Approved myth lines that must still be spoken, word for word. */
 const MYTHS = [
   'You look awake at last. They say the first Sproto slept through a harvest too.',
-  'The beacon burns again. Those coins you caught — minted before the mud came. They still know the way home.',
-  "Hear that wheel? Music. That grim seal was stuck in the works. The old folk say it was the tyrant Tinubu's. It will serve you now, and never him.",
-  'Look through it. A chip of the Speaking Stone, if you believe the old talk. It shows the blow before the blow.',
-  'And this rivet. Iron from the kingdom under the mud. Strike it, and it answers.',
+  "Not this hill. That is all the old song says. Don't ask me to finish it.",
+  'And this, pried from the jam: a seal they say belonged to an old tyrant. It holds a moment open. Never again for him.',
+  'You saw it too, then. That ridge-eye was not set for bandits. It was set for the cliffs.',
+  'Iron folk, the old ones called them. They do not sleep. Rest at a shrine and they come back as if they never left.',
   'Wear those wraps like the old stories say Sproto did. Never where the blow falls.',
-  'Lovely, still humming. Grown where the wild surge runs closest to the ground. And this bracer, from the same hedge.',
-  'Then Sproutvale sleeps easy. This glass came out of the beast — the green the old folk called hope. Time drinks it slowly.',
+  'Grown where the wild surge runs closest to the ground. This bracer is from the same hedge.',
+  'And this glass came out of the beast — the green the old folk called hope. Time drinks it slowly.',
 ];
 
 /** Nodes the polish pass adds or rewrites, by graph. */
 const NODES: Record<string, string[]> = {
-  elder_pepe: ['wake_after', 'pest_offer', 'pest_busy', 'after', 'after_tower', 'after_tower_myth', 'a5_done', 'a5_after', 'scrapjaw_return', 'scrapjaw_thanks', 'scrapjaw_after', 'a12_return', 'a12_thanks', 'a12_after'],
+  elder_pepe: ['wake_after', 'wake_from', 'pest_offer', 'pest_busy', 'after', 'after_tower', 'coins_home', 'a5_done', 'a5_after', 'scrapjaw_return', 'scrapjaw_thanks', 'scrapjaw_hope', 'scrapjaw_after', 'a12_return', 'a12_thanks', 'a12_plume', 'a12_after', 'a12_fork'],
   captain_agent: ['tower_offer', 'parry_tip', 'tower_done', 'tower_after', 'thorn_offer', 'thorn_offer_2', 'thorn_busy', 'after', 'thorn_after', 'scrapjaw_offer', 'scrapjaw_busy', 'after_quarry'],
   farmer_broccoli: ['pest_done', 'pumpkins_offer', 'pumpkins_busy', 'pumpkins_done', 'after', 'a4_done', 'a4_after', 'a10_done', 'a10_pail', 'a10_after', 'a11_post', 'a11_after'],
-  miller_pepe: ['offer', 'busy', 'mill_done', 'after'],
-  collector_pepe: ['offer', 'offer_ask', 'busy', 'relics_done', 'relics_lantern', 'after'],
-  watch_captain: ['a1_offer', 'a1_brief', 'a1_done', 'a2_brief', 'a2_done', 'a3_brief', 'a3_brief_2', 'a3_done', 'a3_rivet', 'after', 'after_lens', 'after_iron'],
-  ranger_moss: ['offer', 'busy', 'after', 'after_myth'],
-  weaver_tansy: ['offer', 'a7_brief', 'a7_done', 'after'],
+  miller_pepe: ['offer', 'busy', 'mill_done', 'mill_seal', 'after'],
+  collector_pepe: ['offer', 'offer_ask', 'busy', 'relics_done', 'relics_lantern', 'after', 'after_map'],
+  watch_captain: ['a1_offer', 'a1_brief', 'a1_done', 'a1_stone', 'a2_brief', 'a2_done', 'a2_cliffs', 'a3_brief', 'a3_brief_2', 'a3_done', 'a3_folk', 'after', 'after_lens', 'after_iron'],
+  ranger_moss: ['offer', 'busy', 'after', 'after_myth', 'after_quiet'],
+  weaver_tansy: ['offer', 'a7_brief', 'a7_done', 'a7_bracer', 'after', 'after_door'],
   miner_bram: ['offer', 'tremors_done', 'a9_offer', 'go', 'seam_done', 'tremors_after', 'after'],
   miner_ketta: ['a8_ketta'],
   miner_odo: ['a8_odo'],
@@ -43,7 +43,7 @@ for (const g of Object.values(DIALOGUE)) {
   }
 }
 for (const [id, clue] of Object.entries(QUEST_CLUES)) texts.push({ where: `clue.${id}`, text: clue });
-for (const [id, line] of Object.entries(QUEST_BOSS_BARKS)) texts.push({ where: `bark.${id}`, text: line });
+for (const [id, line] of Object.entries(QUEST_BOSS_BARKS)) texts.push({ where: `bark.${id}`, text: line.text });
 for (const q of Object.values(QUESTS)) for (const s of q.steps) texts.push({ where: `${q.id}.${s.id}`, text: s.text });
 
 const node = (graph: string, id: string): DialogueNode => DIALOGUE[graph].nodes[id];
@@ -94,8 +94,9 @@ describe('quest polish dialogue', () => {
   });
 
   it('keeps the optional boss barks', () => {
-    expect(QUEST_BOSS_BARKS.gatekeeper).toBe('NO KEY. NO EXIT.');
-    expect(QUEST_BOSS_BARKS.big_coin).toBe('YOU WILL NOT MOVE ME.');
+    expect(QUEST_BOSS_BARKS.gatekeeper.text).toBe('NO KEY. NO EXIT.');
+    expect(QUEST_BOSS_BARKS.big_coin.text).toBe('KEEP THE WHEEL STILL.');
+    expect(QUEST_BOSS_BARKS.skyfire_drake.text).toBe('THE SKY IS A LID. I KEEP IT.');
   });
 
   it(`keeps every line within ${DIALOGUE_LINE_LIMIT} characters`, () => {
