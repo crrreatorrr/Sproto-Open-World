@@ -720,6 +720,10 @@ export class App {
   }
 
   quitToTitle(): void {
+    // Quit keeps what was earned since the last autosave (kills, loot, buys), as Return to Hub does.
+    // Never while dead or held behind the loading veil, as the autosave.
+    const me = this.sim?.playerEntity(LOCAL_PLAYER);
+    if ((this.state === 'playing' || this.state === 'paused') && me && me.combat?.action?.kind !== 'dead' && !this.groundWait) this.writeSaveNow();
     this.renderer.setCave(false);
     this.questLead = null;
     this.commands.clearUi();
