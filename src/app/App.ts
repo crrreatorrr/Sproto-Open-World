@@ -743,6 +743,10 @@ export class App {
     this.bossHud.update(null, 0);
     this.endCardPending = false;
     this.rig.distanceScale = 1;
+    // The title's pan uses the plain lens: a scope or aim zoom left on would frame it zoomed in.
+    this.rig.setCameraMode('orbit');
+    this.renderer.camera.fov = CAM.fov;
+    this.renderer.camera.updateProjectionMatrix();
     this.stream?.detach();
     this.stream?.setPlaying(false);
     this.groundWait = false;
