@@ -17,7 +17,7 @@ export interface EntityView {
   readonly root: THREE.Object3D;
   /** Height of the head above the feet (m): health bars, reticles, glints. */
   readonly height: number;
-  update(e: Readonly<Entity>, alpha: number, dt: number): void;
+  update(e: Readonly<Entity>, alpha: number, dt: number, tick: number): void;
   /** A wind-up started (telegraph event). */
   telegraph?(move: EnemyMoveDef | undefined, unblockable: boolean, ticks: number): void;
   /** It was hit from `from` (world position of the attacker). `force` scales how far it is thrown. */

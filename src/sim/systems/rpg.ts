@@ -469,6 +469,7 @@ function openChest(ctx: RpgCtx, e: Entity, chest: Entity, contents: { items: { i
     return;
   }
   ia.used = true;
+  ia.openedAt = ctx.now;
   if (!ctx.world.openedChests.includes(ia.id)) ctx.world.openedChests.push(ia.id);
   ctx.events.push({ type: 'interact', entity: e.id, object: ia.id, kind: 'chest' });
   for (const it of contents?.items ?? []) giveItem(ctx, e, it.item, it.count);

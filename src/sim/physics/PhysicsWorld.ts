@@ -195,6 +195,56 @@ export class PhysicsWorld {
     return [...this.obstacles.keys()];
   }
 
+  /** The interactive art has fixed bases. The chest lid rotates about the same back hinge as its view. */
+  private readonly fixtures = new Map<EntityId, {
+    kind: 'chest' | 'shrine'; body: RAPIER.RigidBody; lid?: RAPIER.Collider; angle?: number;
+    x: number; y: number; z: number; yaw: number;
+  }>();
+
+  placeFixture(id: EntityId, kind: 'chest' | 'shrine', feet: Vec3, yaw: number, angle: number): void {
+    let fixture = this.fixtures.get(id);
+    if (fixture && fixture.kind !== kind) {
+      this.removeFixture(id);
+      fixture = undefined;
+    }
+    if (!fixture) {
+      const body = this.world.createRigidBody(RAPIER.RigidBodyDesc.fixed()
+        .setTranslation(feet.x, feet.y, feet.z).setRotation({ x: 0, y: Math.sin(yaw / 2), z: 0, w: Math.cos(yaw / 2) }));
+      const attach = (desc: RAPIER.ColliderDesc) => this.world.createCollider(desc.setCollisionGroups(groups(GROUP.WORLD, 0xffff)), body);
+      fixture = { kind, body, x: feet.x, y: feet.y, z: feet.z, yaw };
+      if (kind === 'chest') {
+        attach(RAPIER.ColliderDesc.cuboid(0.57, 0.26, 0.44).setTranslation(0, 0.26, 0.037));
+        fixture.lid = attach(RAPIER.ColliderDesc.cuboid(0.56, 0.19, 0.436));
+      } else {
+        // The broad low plinth is walkable. Its narrower shaft supports the floating crystal.
+        for (const [bottom, top, radius] of [[-0.025, 0.22, 0.90], [0.22, 0.5, 0.66], [0.5, 1.56, 0.29], [1.56, 1.68, 0.45]]) {
+          attach(RAPIER.ColliderDesc.cylinder((top - bottom) / 2, radius).setTranslation(0, (bottom + top) / 2, 0));
+        }
+      }
+      this.fixtures.set(id, fixture);
+    }
+    if (fixture.x !== feet.x || fixture.y !== feet.y || fixture.z !== feet.z || fixture.yaw !== yaw) {
+      fixture.body.setTranslation(feet, false);
+      fixture.body.setRotation({ x: 0, y: Math.sin(yaw / 2), z: 0, w: Math.cos(yaw / 2) }, false);
+      Object.assign(fixture, { x: feet.x, y: feet.y, z: feet.z, yaw });
+    }
+    if (fixture.lid && fixture.angle !== angle) {
+      const c = Math.cos(angle), s = Math.sin(angle);
+      fixture.lid.setTranslationWrtParent({ x: 0, y: 0.52 + c * 0.19 - s * 0.436, z: -0.4 + s * 0.19 + c * 0.436 });
+      fixture.lid.setRotationWrtParent({ x: Math.sin(angle / 2), y: 0, z: 0, w: Math.cos(angle / 2) });
+      fixture.angle = angle;
+    }
+  }
+
+  hasFixture(id: EntityId): boolean { return this.fixtures.has(id); }
+  fixtureIds(): IterableIterator<EntityId> { return this.fixtures.keys(); }
+
+  removeFixture(id: EntityId): void {
+    const fixture = this.fixtures.get(id);
+    if (fixture) this.world.removeRigidBody(fixture.body);
+    this.fixtures.delete(id);
+  }
+
   /** Standing mounts' solid bodies, by entity id. */
   private readonly mountBodies = new Map<EntityId, { collider: RAPIER.Collider; x: number; y: number; z: number; yaw: number; solid: boolean }>();
 
@@ -333,7 +383,9 @@ export class PhysicsWorld {
     // Characters slide against the world and against each other (no walking through the Brute).
     this.controller.computeColliderMovement(c.collider, delta, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, groups(GROUP.CHARACTER, GROUP.WORLD | GROUP.CHARACTER));
     const m = this.controller.computedMovement();
-    const moved = { x: m.x, y: m.y, z: m.z };
+    // Equivalent Rapier contact orders can differ by a few nanometres after restoring a world.
+    // Quantize the controller result at one micrometre before integrating it into authoritative state.
+    const moved = { x: Math.round(m.x * 1e6) / 1e6, y: Math.round(m.y * 1e6) / 1e6, z: Math.round(m.z * 1e6) / 1e6 };
     c.collider.setTranslation({ x: feet.x + moved.x, y: feet.y + moved.y + c.centerOffset, z: feet.z + moved.z });
     return { moved, grounded: this.controller.computedGrounded() };
   }

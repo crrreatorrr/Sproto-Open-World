@@ -239,7 +239,10 @@ and writes the shaded vertex colours back to the same primitives. Re-running it 
 meshes. Set `BLENDER` to the executable on a custom install. Flowing water, mist and emission
 keep their own shading. Effect-only meshes compact their positions in Blender and retain the
 authored UVs, vertex alpha and emission. Low-detail flat meshes reconstruct their face normals
-in the renderer.
+in the renderer. The same bake finishes the local chest and shrine GLBs. The chest separates
+maple lid, darker timber, iron bands and brass latch. The shrine distinguishes the plinth, shaft
+and capstone while preserving its emissive crystal and animation samples. Both retain their
+original single-sided outline hulls.
 
 The opaque instanced props share `public/assets/textures/environment/brush-grain.jpg`,
 a 192 px ImageGen gouache grain. It repeats in metre space and adds no material slot or UV stream.

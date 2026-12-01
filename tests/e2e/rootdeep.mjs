@@ -93,6 +93,12 @@ const bullX = () => page.evaluate(() => {
   return b ? b.tf.pos.x : null;
 });
 
+// Approach a solid interactable from just outside its base, facing it as in normal play.
+async function approach({ x, z }) {
+  const yaw = await page.evaluate(() => window.__qa.app.sim.playerEntity(0).tf.yaw);
+  await teleport(x - 1.6 * Math.sin(yaw), z - 1.6 * Math.cos(yaw));
+}
+
 /** Where a placed thing stands (x, z), from the sim's place table. */
 const place = (id) => page.evaluate((name) => {
   const at = window.__qa.app.sim.locate(name);
@@ -222,7 +228,7 @@ try {
   const shrine = await place('shrine_rootdeep_lantern');
   if (!shrine) throw new Error('shrine_rootdeep_lantern is not placed');
   const bullBefore = await bullX();
-  await teleport(shrine.x, shrine.z);
+  await approach(shrine);
   s = await state();
   check(s.interact?.id === 'shrine_rootdeep_lantern', 'the Lantern Hall shrine offers Rest', JSON.stringify(s.interact));
   const savesBefore = s.saves;
@@ -271,6 +277,7 @@ try {
   // 6. The vault chest, then equip in Lantern Hall where gear is not locked.
   const chest = await place('chest_rootdeep_vault');
   if (!chest) throw new Error('chest_rootdeep_vault is not placed');
+  await approach(chest);
   await pressYOn('chest_rootdeep_vault', chest.x, chest.z);
   let got = false;
   for (let i = 0; i < 40 && !got; i++) {
@@ -279,7 +286,7 @@ try {
     got = (s.rpg?.inventory?.staff_rootcleaver ?? 0) >= 1;
   }
   check(got, 'Y on the vault chest gives Rootcleaver', JSON.stringify(s.rpg?.inventory?.staff_rootcleaver));
-  await teleport(shrine.x, shrine.z);
+  await teleport(shrine.x + 1.5, shrine.z + 1.5);
   s = await state();
   for (let i = 0; i < 90 && s.gearLocked; i++) {
     await frames(4);
