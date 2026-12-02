@@ -1100,9 +1100,24 @@ export class SimWorld {
       // Each bar slot keeps its own magazine (progress.mags): a swap is never a reload. Drawing a
       // gun drops any reload in progress and takes the gun's swap time before it can fire.
       const mags = (e.progress.mags ??= []);
+      const bar = e.progress.weapons ?? [];
       const kept = (slot: number, id: string, full: number) => {
         const m = mags[slot];
-        return m && m.id === id ? Math.min(full, Math.max(0, m.n)) : full;
+        if (m && m.id === id) return Math.min(full, Math.max(0, m.n));
+        // A gun moved to another slot (equipped from the bag over a slot of its own) is the same
+        // gun: it brings its magazine, and the old slot's is dropped so going back can't refill it.
+        // Only a copy the bag has more of than the bar shows starts full.
+        const onBar = bar.filter((w) => w === id).length;
+        if (onBar > (e.progress!.inventory[id] ?? 0)) {
+          let n = Infinity;
+          mags.forEach((o, j) => {
+            if (j === slot || !o || o.id !== id) return;
+            n = Math.min(n, o.n);
+            mags[j] = null;
+          });
+          if (Number.isFinite(n)) return Math.min(full, Math.max(0, n));
+        }
+        return full;
       };
       let entry = this.gunState.get(e.owner);
       if (!entry || entry.gunId !== gun.itemId || entry.slot !== activeSlot) {
