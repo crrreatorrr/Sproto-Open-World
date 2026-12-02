@@ -2,7 +2,7 @@ import { createProgressStore, hubVisitStarting } from '@metaverse/hub-sdk/progre
 import type { KeyValue, ProgressStore, ProgressSync } from '@metaverse/hub-sdk/core';
 import { HUB_GAME_ID } from '../hub/config';
 import type { HubLink } from '../hub/link';
-import { ACCOUNT_SAVE_MODEL, nextAccountSave, type AccountSave } from './accountSave';
+import { ACCOUNT_SAVE_MODEL, accountSaveCloudBody, nextAccountSave, unreadBody, type AccountSave } from './accountSave';
 import * as device from './SaveStore';
 import type { SaveFile } from './schema';
 
@@ -64,6 +64,12 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
   };
   let onSyncError: ((err: unknown) => void) | null = null;
   let exitFlushed = false;
+  /** The account the slot follows, for its local backup key. */
+  let playerId: string | null = null;
+  /** Bumped by every hold and every followHub: an attach that outlives its turn changes nothing. */
+  let turn = 0;
+  /** A save went to this browser's slot since the page loaded (a session plays on it). */
+  let deviceWritten = false;
 
   const kv: KeyValue | null = storage
     ? {
@@ -90,6 +96,16 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
   store.subscribe(emit);
 
   function toAccount(save: SaveFile): boolean {
+    // A copy this build can't read (a newer build's, or a damaged one) is about to be replaced:
+    // keep it in this browser first, so writing over it never destroys it.
+    const unread = unreadBody(store.get());
+    if (unread && storage && playerId) {
+      try {
+        storage.setItem(`${ACCOUNT_KEY}@${playerId}.bak`, JSON.stringify(accountSaveCloudBody(store.get())));
+      } catch {
+        /* blocked storage: the cloud copy is all there is */
+      }
+    }
     store.update((current) => nextAccountSave(current, save));
     // Blocked storage still has the cloud copy, unless the cloud refused it for good.
     return store.persistent() || store.sync() !== 'error';
@@ -103,12 +119,16 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
       if (owner === 'device') return device.loadSave(storage);
       if (owner === 'pending') return { save: held, fromBackup: false, error: null };
       const v = store.get();
-      if (v.future) return { save: null, fromBackup: false, error: 'save made by a newer build' };
+      if (v.future) return { save: null, fromBackup: false, error: 'hub save made by a newer build' };
+      if (v.damaged) return { save: null, fromBackup: false, error: 'hub save damaged' };
       return { save: v.save, fromBackup: false, error: null };
     },
 
     writeSave(save) {
-      if (owner === 'device') return device.writeSave(save, storage);
+      if (owner === 'device') {
+        deviceWritten = true;
+        return device.writeSave(save, storage);
+      }
       if (owner === 'pending') {
         held = save;
         return true;
@@ -118,17 +138,28 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
 
     hold() {
       if (owner !== 'device') return;
+      turn++;
       owner = 'pending';
       held = null;
       emit();
     },
 
     async followHub(link) {
+      const mine = ++turn;
       const api = link?.api;
-      if (link && link.bankable && link.playerId && api?.loadSave && api.writeSave) {
+      // A session already playing on this browser's save keeps it: a hub session that turns up
+      // later never takes the save over mid-session.
+      const free = owner !== 'device' || !deviceWritten;
+      if (free && link && link.bankable && link.playerId && api?.loadSave && api.writeSave) {
         onSyncError = (err) => link.noteSessionError(err);
         try {
           await store.attach({ loadSave: () => api.loadSave!(), writeSave: (d, o) => api.writeSave!(d, o) }, link.playerId);
+          if (mine !== turn) {
+            // Given up on while it signed in (the save went to this browser meanwhile): too late.
+            if (owner !== 'account') store.release();
+            return;
+          }
+          playerId = link.playerId;
           owner = 'account';
           if (held) toAccount(held);
           held = null;
@@ -136,6 +167,7 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
           return;
         } catch (err) {
           console.warn('[save] could not attach the hub account:', err);
+          if (mine !== turn) return;
         }
       }
       onSyncError = null;

@@ -88,3 +88,19 @@ export function writeSave(save: SaveFile, storage: StorageLike | null = defaultS
     return false; // storage full or blocked: the game carries on
   }
 }
+
+/**
+ * What the title says about a load: the backup was used, or nothing could be. A save from a newer
+ * build is said as such (it is kept, not damaged); so is an account save that is kept as a backup.
+ */
+export function loadNotice(r: LoadResult): string {
+  const newer = !!r.error && r.error.includes('newer build');
+  if (r.save && r.fromBackup) return newer ? 'Your save is from a newer version of the game; loaded the backup.' : 'Your last save was damaged; loaded the backup.';
+  if (r.save || !r.error) return '';
+  if (r.error.startsWith('hub save')) {
+    return newer
+      ? 'Your hub save is from a newer version of the game. A new game here replaces it; this browser keeps a copy.'
+      : "Your hub save couldn't be read. A new game replaces it; this browser keeps a copy.";
+  }
+  return newer ? 'Your save is from a newer version of the game; starting fresh.' : "Your save couldn't be loaded; starting fresh.";
+}

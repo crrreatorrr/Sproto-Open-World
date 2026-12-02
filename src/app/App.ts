@@ -52,6 +52,7 @@ import { Viewmodel } from '../render/views/Viewmodel';
 import { WorldViews, enemyDef } from '../render/views/WorldViews';
 import { newerSave, readDiskSave, writeDiskSave } from '../save/DiskSave';
 import { holdForHubVisit, loadSave, saveSlot, writeSave } from '../save/slot';
+import { loadNotice } from '../save/SaveStore';
 import type { SaveFile } from '../save/schema';
 import { BTN, type UiAction } from '../sim/commands';
 import type { Entity, EntityId } from '../sim/entity';
@@ -496,11 +497,7 @@ export class App {
       r = { save: null, fromBackup: false, error: errorText(err) };
     }
     this.bootSave = r.save;
-    const notice = r.save && r.fromBackup
-      ? 'Your last save was damaged; loaded the backup.'
-      : !r.save && r.error
-        ? "Your save couldn't be loaded; starting fresh."
-        : '';
+    const notice = loadNotice(r);
     if (r.error) console.warn('[save]', r.error);
     this.menus.setSave(!!r.save, notice);
     // The disk file mirrors this browser's own slot only: a hub account's save never goes to it.
