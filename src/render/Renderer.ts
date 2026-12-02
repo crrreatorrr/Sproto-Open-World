@@ -218,8 +218,12 @@ export class Renderer {
 
   resize(): void {
     const w = window.innerWidth, h = window.innerHeight;
+    // A collapsed window (0 wide or high: a minimised frame, a hidden iframe) keeps the last size:
+    // an aspect of 0 would fill the projection with Infinity and NaN.
+    const aspect = resizeAspect(w, h);
+    if (aspect === null) return;
     this.renderer.setSize(w, h, false);
-    this.camera.aspect = w / Math.max(1, h);
+    this.camera.aspect = aspect;
     this.camera.updateProjectionMatrix();
   }
 
@@ -361,4 +365,10 @@ function daySkyTexture(): THREE.Texture {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.mapping = THREE.EquirectangularReflectionMapping;
   return tex;
+}
+
+/** The camera aspect for a window of w × h, or null when it has no area to draw into. */
+export function resizeAspect(w: number, h: number): number | null {
+  if (!(w >= 1) || !(h >= 1)) return null;
+  return w / h;
 }
