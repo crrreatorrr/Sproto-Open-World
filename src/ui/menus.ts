@@ -59,7 +59,7 @@ const SYNC_TEXT: Record<HubChip['sync'], string> = {
 /** The chip's text: who is signed in and where the save lives. */
 export function hubChipText(h: HubChip): string {
   if (h.status === 'connecting' || h.owner === 'pending') return 'Signing in to the hub…';
-  const account = h.status === 'error' ? `Hub: ${h.error || 'error'}` : h.status === 'offline' ? 'Not signed in' : h.label;
+  const account = h.status === 'error' ? `Hub: ${h.error === 'timeout' ? 'no answer' : h.error || 'error'}` : h.status === 'offline' ? 'Not signed in' : h.label;
   const where = h.owner === 'account' ? SYNC_TEXT[h.sync] : 'saves on this browser';
   return where ? `${account} · ${where}` : account;
 }

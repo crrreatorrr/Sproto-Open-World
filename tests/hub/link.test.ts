@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { GAME_IDS } from '@metaverse/hub-sdk/core';
 import { HUB_GAME_ID } from '../../src/hub/config';
-import { hubExitUrl, startHub, trustedHubUrl, usernameFromToken, type HubApi } from '../../src/hub/link';
+import { HUB_REQUEST_TIMEOUT_MS, hubExitUrl, hubSdkOptions, startHub, trustedHubUrl, usernameFromToken, type HubApi } from '../../src/hub/link';
 import { hubChipText, type HubChip } from '../../src/ui/menus';
 
 /** The hub visit (src/hub/link.ts), as Sproto Shooter's src/hub/link.js. */
@@ -59,6 +59,26 @@ describe('the hub visit', () => {
     expect(otherGame.status).toBe('offline');
   });
 
+  it('asks the SDK to give up on a hung hub, and a hung sign-in still settles (the title stops waiting)', async () => {
+    expect(hubSdkOptions().requestTimeoutMs).toBe(HUB_REQUEST_TIMEOUT_MS);
+    expect(HUB_REQUEST_TIMEOUT_MS).toBeGreaterThan(0);
+    // The SDK's own timeout: init rejects with `timeout` and the visit plays on offline.
+    const timeout = Object.assign(new Error('timeout'), { code: 'timeout', retryable: true });
+    const slow = await startHub({ api: api(session(), () => Promise.reject(timeout)), starting: true }).ready;
+    expect(slow).toMatchObject({ status: 'error', code: 'timeout', bankable: false, settled: true });
+
+    // An init that never answers at all (no SDK timeout): the visit gives up by itself, and an
+    // answer that comes after that cannot sign the page in mid-session.
+    let answer!: () => void;
+    const hung = api(session(), () => new Promise<void>((resolve) => (answer = resolve)));
+    const visit = startHub({ api: hung, starting: true, settleTimeoutMs: 20 });
+    const link = await visit.ready;
+    expect(link).toMatchObject({ status: 'error', code: 'timeout', bankable: false, settled: true });
+    answer();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(link).toMatchObject({ status: 'error', bankable: false, playerId: null });
+  });
+
   it('a dead session turns the chip to an error; other failures do not', async () => {
     const link = await startHub({ api: api(session()), starting: true }).ready;
     expect(link.noteSessionError(Object.assign(new Error('x'), { code: 'network' }))).toBe(false);
@@ -107,5 +127,6 @@ describe('the title’s hub chip', () => {
     expect(hubChipText(chip({ status: 'offline', owner: 'device', sync: 'local' }))).toBe('Not signed in · saves on this browser');
     expect(hubChipText(chip({ status: 'connecting', owner: 'pending' }))).toBe('Signing in to the hub…');
     expect(hubChipText(chip({ status: 'error', error: 'ticket_used', owner: 'device', sync: 'local' }))).toBe('Hub: ticket_used · saves on this browser');
+    expect(hubChipText(chip({ status: 'error', error: 'timeout', owner: 'device', sync: 'local' }))).toBe('Hub: no answer · saves on this browser');
   });
 });
