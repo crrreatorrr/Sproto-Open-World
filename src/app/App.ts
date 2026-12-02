@@ -1373,7 +1373,7 @@ export class App {
       this.polish.event(view, e, this.playerId);
       // First-time hints teach the world's rules as they come up (not in the yard or the sandbox).
       if (this.mode === 'world') {
-        const tip = this.tutorial.tip(e, this.playerId, this.input.pad.device === 'gamepad' ? 'pad' : 'kbm');
+        const tip = this.tutorial.tip(e, this.playerId, this.input.pad.device === 'gamepad' ? 'pad' : 'kbm', this.input.pad.style);
         if (tip) this.hud.toast(tip);
       }
     }
