@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { loadSave, writeSave } from '../../src/save/SaveStore';
+import { loadNotice, loadSave, writeSave } from '../../src/save/SaveStore';
 import { SAVE_BAK_KEY, SAVE_KEY, SAVE_SCHEMA, type SaveFile } from '../../src/save/schema';
 
 /** M3 acceptance 3 (plan §2.8): one slot, `.bak` keeps the previous good write, corrupt-save fallback. */
@@ -87,6 +87,18 @@ describe('SaveStore (M3 acceptance 3)', () => {
     writeSave(withSprouts(3), st);
     expect(st.getItem(SAVE_BAK_KEY)).toBe(newer);
     expect(loadSave(st).save!.player.sprouts).toBe(3);
+  });
+
+  it('the title says a newer build’s save is newer, not damaged', () => {
+    const st = new FakeStorage();
+    writeSave(withSprouts(1), st);
+    writeSave(withSprouts(2), st);
+    st.setItem(SAVE_KEY, JSON.stringify({ ...v2(), schema: 99 }));
+    expect(loadNotice(loadSave(st))).toMatch(/newer version/);
+    st.setItem(SAVE_KEY, 'garbage');
+    expect(loadNotice(loadSave(st))).toMatch(/damaged/);
+    expect(loadNotice({ save: null, fromBackup: false, error: 'hub save damaged' })).toMatch(/keeps a copy/);
+    expect(loadNotice({ save: null, fromBackup: false, error: null })).toBe('');
   });
 
   it('a v1 backup is migrated when it is the one used', () => {

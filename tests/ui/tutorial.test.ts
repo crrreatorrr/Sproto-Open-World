@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SimEvent } from '../../src/sim/events';
+import { KEYS, PAD } from '../../src/input/bindings';
 import { Tutorial, counterPrompt, tipFor, tipText } from '../../src/ui/tutorial';
 
 const ME = 1;
@@ -43,10 +44,24 @@ describe('first-time hints (plan §6.4)', () => {
     expect(tipText('unblockable', 'pad')).toContain('B');
     expect(tipText('unblockable', 'kbm')).toContain('with C');
     expect(tipText('lockOn', 'pad')).toContain('RS');
-    expect(tipText('parried', 'kbm')).toContain('right mouse');
+    expect(tipText('parried', 'kbm')).toContain('RMB');
     expect(tipText('parried', 'pad')).toContain('RT');
     expect(tipText('blocked', 'pad')).toContain('LB');
     expect(tipText('blocked', 'kbm')).toContain('Tap Q just before');
+  });
+
+  it('names the buttons the player bound, not the defaults', () => {
+    const dodgeKey = [...KEYS.dodge], dodgePad = [...PAD.dodge];
+    try {
+      KEYS.dodge.splice(0, KEYS.dodge.length, 'KeyK');
+      PAD.dodge.splice(0, PAD.dodge.length, 'x');
+      expect(tipText('unblockable', 'kbm')).toContain('with K');
+      expect(tipText('unblockable', 'pad')).toContain('with X');
+      expect(tipText('unblockable', 'pad', 'playstation')).not.toContain('with X!');
+    } finally {
+      KEYS.dodge.splice(0, KEYS.dodge.length, ...dodgeKey);
+      PAD.dodge.splice(0, PAD.dodge.length, ...dodgePad);
+    }
   });
 });
 

@@ -402,6 +402,14 @@ export class Hud {
     if (this.toastLeft <= 0) this.nextToast();
   }
 
+  /** Drop the toast on screen and any queued: a session's toasts never carry into the next. */
+  clearToasts(): void {
+    this.toastQueue = [];
+    this.toastLeft = 0;
+    this.toastEl.classList.remove('active');
+    this.banner.classList.remove('go');
+  }
+
   /** The toast on screen, if any (QA). */
   get toastText(): string | null {
     return this.toastLeft > 0 ? this.toastEl.textContent : null;

@@ -181,9 +181,22 @@ export class HubLink {
   }
 }
 
-async function settle(link: HubLink, api: HubApi, now: () => number): Promise<void> {
+/**
+ * How long one hub request may take before the SDK gives up on it (hub-sdk 0.12.0
+ * `requestTimeoutMs`): a hung hub then rejects `init` with `timeout`, and the title stops waiting.
+ */
+export const HUB_REQUEST_TIMEOUT_MS = 15_000;
+/**
+ * The visit's own backstop, should `init` never answer at all (an SDK without timeouts, a request
+ * the browser holds): two timed-out requests and a margin. After it the visit has failed for good.
+ */
+export const HUB_SETTLE_TIMEOUT_MS = 2 * HUB_REQUEST_TIMEOUT_MS + 5_000;
+
+async function settle(link: HubLink, api: HubApi, now: () => number, abandoned: () => boolean): Promise<void> {
   try {
     await api.init(HUB_GAME_ID);
+    // Given up on already: a late answer never signs the page in mid-session.
+    if (abandoned()) return;
     const session = api.getSession?.() ?? null;
     if (!session || !session.playerId || session.game !== HUB_GAME_ID) {
       link.markOffline();
@@ -195,7 +208,9 @@ async function settle(link: HubLink, api: HubApi, now: () => number): Promise<vo
     }
     link.adopt(session, usernameFromToken(session.token));
   } catch (err) {
-    // A ticket that would not redeem: play on with the browser's own save.
+    if (abandoned()) return;
+    // A ticket that would not redeem, or a hub that did not answer (`timeout`): play on with the
+    // browser's own save.
     console.warn('[hub] no hub session', err);
     link.fail(err);
   }
@@ -209,9 +224,14 @@ function visitStarting(): boolean {
   }
 }
 
+/** The SDK's options for this page. */
+export function hubSdkOptions(): NonNullable<Parameters<typeof createHubSdk>[0]> {
+  return { serverUrl: nakamaUrl(), serverKey: pageServerKey(), hubUrl: hubPageUrl(), requestTimeoutMs: HUB_REQUEST_TIMEOUT_MS };
+}
+
 function browserApi(): HubApi | null {
   if (!isGameId(HUB_GAME_ID)) return null;
-  return createHubSdk({ serverUrl: nakamaUrl(), serverKey: pageServerKey(), hubUrl: hubPageUrl() });
+  return createHubSdk(hubSdkOptions());
 }
 
 /**
@@ -225,6 +245,8 @@ export function startHub(opts: {
   now?: () => number;
   /** A ticket in the address or a session cached in this tab (hub-sdk `hubVisitStarting`). */
   starting?: boolean;
+  /** The backstop for an `init` that never answers (HUB_SETTLE_TIMEOUT_MS). */
+  settleTimeoutMs?: number;
 } = {}): { link: HubLink; ready: Promise<HubLink> } {
   let api: HubApi | null;
   try {
@@ -242,7 +264,19 @@ export function startHub(opts: {
     link.status = 'connecting';
     link.settled = false;
   }
-  const ready = settle(link, api, opts.now ?? (() => Date.now())).then(() => {
+  let gaveUp = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const backstop = new Promise<void>((resolve) => {
+    timer = setTimeout(() => {
+      gaveUp = true;
+      console.warn('[hub] the hub did not answer; playing on this browser');
+      link.fail(Object.assign(new Error('timeout'), { code: 'timeout' }));
+      resolve();
+    }, opts.settleTimeoutMs ?? HUB_SETTLE_TIMEOUT_MS);
+  });
+  const settled = settle(link, api, opts.now ?? (() => Date.now()), () => gaveUp);
+  const ready = Promise.race([settled, backstop]).then(() => {
+    clearTimeout(timer);
     link.settled = true;
     return link;
   });

@@ -319,6 +319,31 @@ describe('reload', () => {
     w.dispose();
   });
 
+  it('moving a gun to another bar slot keeps its magazine (an emptied gun is not refilled)', async () => {
+    const { w, p, tick, rt, swapTo, BTN, cmd } = await soldierWith(['gun_mg', 'staff_sproto', null, null]);
+    p.progress!.inventory.gun_mg = 1;
+    p.progress!.inventory.staff_sproto = 1;
+    tick();
+    for (let i = 0; i < 40; i++) tick(cmd({ hold: BTN.light }));
+    const left = rt().mag;
+    expect(left).toBeLessThan(GUNS.mg.base.magSize);
+    // To the staff's slot, then the gun goes there from the bag (Gear tab: equip).
+    swapTo(1);
+    const equip = cmd();
+    equip.ui = [{ kind: 'equip', item: 'gun_mg' }];
+    tick(equip);
+    tick();
+    expect(p.progress!.weapons![1]).toBe('gun_mg');
+    expect(rt().mag).toBe(left);
+    // Nor does going back to the old slot bring back the magazine it had there.
+    for (let i = 0; i < 20; i++) tick(cmd({ hold: BTN.light }));
+    const now = rt().mag;
+    expect(now).toBeLessThan(left);
+    swapTo(0);
+    expect(rt().mag).toBeLessThanOrEqual(now);
+    w.dispose();
+  });
+
   it('a drawn gun cannot fire until its swap time has passed, and a swap drops the reload', async () => {
     const { w, tick, rt, swapTo, BTN, cmd } = await soldierWith(['gun_mg', 'gun_sniper', null, null]);
     tick();

@@ -501,7 +501,9 @@ async function rpgLoop() {
   const stored = await page.evaluate(() => localStorage.getItem('sow.save'));
   check(!!stored && JSON.parse(stored).player.level === want.rpg.level, 'the save is in localStorage', stored ? `${stored.length} bytes` : 'missing');
   // A QA edit of the save: Blast is known but not equipped, so the selector has a real swap to make.
+  // At the title first: leaving the page mid-session saves it (pagehide), over the edit.
   await page.evaluate(() => {
+    window.__qa.app.quitToTitle();
     const save = JSON.parse(localStorage.getItem('sow.save'));
     save.player.spells.push('blast');
     localStorage.setItem('sow.save', JSON.stringify(save));

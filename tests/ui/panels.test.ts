@@ -48,4 +48,26 @@ describe('the error panel on the keyboard', () => {
     press('Enter');
     expect(run).toHaveBeenCalledOnce();
   });
+
+  it('a restored WebGL context lifts only its own veil and error, not the loading veil or another error', () => {
+    const p = new Panels(fakeEl() as unknown as HTMLElement);
+    p.showVeil('Loading…');
+    p.setGraphicsVeil(true);
+    expect(p.veilOpen).toBe(true);
+    p.setGraphicsVeil(false);
+    expect(p.veilOpen).toBe(true); // the loading veil is still up
+    p.hideVeil();
+    expect(p.veilOpen).toBe(false);
+
+    const other = p.showError('Sproutvale could not load', 'Retry', () => {});
+    const lost = p.showError('The graphics device was lost', 'Reload', () => {});
+    expect(other).not.toBe(lost);
+    p.hideError(other); // stale: the lost-context panel is the one up
+    expect(p.errorOpen).toBe(true);
+    p.hideError(lost);
+    expect(p.errorOpen).toBe(false);
+    p.showError('Physics failed', 'Retry', () => {});
+    p.hideError(lost); // the context's panel is gone: the physics error stays
+    expect(p.errorOpen).toBe(true);
+  });
 });

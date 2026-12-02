@@ -11,6 +11,12 @@ export class Panels {
   private readonly buttons: HTMLElement;
   private actions: { button: HTMLButtonElement; run: () => void }[] = [];
   private focus = 0;
+  /** The loading veil's text, or null when it is down. */
+  private loadVeil: string | null = null;
+  /** The lost-context veil, kept apart so its end never lifts a loading veil (or an error) under it. */
+  private graphicsVeil = false;
+  /** Bumped by each error panel shown, so its owner can take down only its own. */
+  private errorId = 0;
 
   constructor(host: HTMLElement) {
     this.veil = document.createElement('div');
@@ -58,27 +64,46 @@ export class Panels {
   }
 
   showVeil(text: string): void {
-    this.veilText.textContent = text;
-    this.veil.classList.add('active');
+    this.loadVeil = text;
+    this.drawVeil();
   }
 
   hideVeil(): void {
-    this.veil.classList.remove('active');
+    this.loadVeil = null;
+    this.drawVeil();
+  }
+
+  /** The "Restoring graphics…" veil of a lost WebGL context, over any loading veil. */
+  setGraphicsVeil(on: boolean): void {
+    this.graphicsVeil = on;
+    this.drawVeil();
+  }
+
+  get veilOpen(): boolean {
+    return this.graphicsVeil || this.loadVeil !== null;
+  }
+
+  private drawVeil(): void {
+    const text = this.graphicsVeil ? 'Restoring graphics…' : this.loadVeil;
+    if (text !== null) this.veilText.textContent = text;
+    if (text !== null) this.veil.classList.add('active');
+    else this.veil.classList.remove('active');
   }
 
   get errorOpen(): boolean {
     return this.error.classList.contains('active');
   }
 
-  showError(text: string, action: string, onAction: () => void): void {
-    this.showChoice(text, [{ label: action, run: onAction }]);
+  /** Returns the panel's id, for `hideError(id)`. */
+  showError(text: string, action: string, onAction: () => void): number {
+    return this.showChoice(text, [{ label: action, run: onAction }]);
   }
 
   /**
    * The error panel with several actions (the cell-load timeout's Retry / Return to start). The
    * pad's D-pad or stick moves between them (App calls `move`), A confirms.
    */
-  showChoice(text: string, actions: { label: string; run: () => void }[]): void {
+  showChoice(text: string, actions: { label: string; run: () => void }[]): number {
     this.hideVeil();
     this.errorText.textContent = text;
     this.buttons.replaceChildren();
@@ -90,6 +115,7 @@ export class Panels {
     });
     this.error.classList.add('active');
     this.setFocus(0);
+    return ++this.errorId;
   }
 
   /** Move the focus between the panel's actions. */
@@ -120,7 +146,9 @@ export class Panels {
     return b;
   }
 
-  hideError(): void {
+  /** Take the error panel down; with an id, only if that panel is still the one up. */
+  hideError(id?: number): void {
+    if (id !== undefined && id !== this.errorId) return;
     this.error.classList.remove('active');
   }
 

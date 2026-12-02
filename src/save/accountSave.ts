@@ -25,6 +25,12 @@ export interface AccountSave {
    * loaded; a save this build writes (a higher `seq`) replaces it, as a new game replaces any save.
    */
   future?: Record<string, unknown>;
+  /**
+   * A save this build cannot read (it fails migration), kept as it came instead of reading as no
+   * save, so it is not silently wiped: the title says so, and the slot backs it up locally before a
+   * new game replaces it. Any readable copy wins over it.
+   */
+  damaged?: Record<string, unknown>;
 }
 
 /** The cloud body's own version (not the save schema). */
@@ -42,27 +48,39 @@ export function emptyAccountSave(): AccountSave {
   return { seq: 0, save: null };
 }
 
-/** Anything from storage or the cloud as an AccountSave. A damaged save reads as none. Never throws. */
+/** The copy kept as it came (a newer build's, or a damaged one), if any. */
+export function unreadBody(v: AccountSave): Record<string, unknown> | null {
+  return v.future ?? v.damaged ?? null;
+}
+
+/**
+ * Anything from storage or the cloud as an AccountSave. A save this build cannot read is kept as it
+ * came (`future` or `damaged`), never dropped. Never throws.
+ */
 export function normalizeAccountSave(raw: unknown): AccountSave {
   if (!isTable(raw)) return emptyAccountSave();
   const seq = seqOf(raw.seq);
-  // The cloud body carries a newer build's save in `save`; the local copy keeps it in `future`.
-  const body = isTable(raw.save) ? raw.save : raw.future;
+  // The cloud body carries any save in `save`; the local copy keeps an unread one in `future` or `damaged`.
+  const body = isTable(raw.save) ? raw.save : isTable(raw.future) ? raw.future : raw.damaged;
   if (!isTable(body)) return { seq, save: null };
   if (typeof body.schema === 'number' && body.schema > SAVE_SCHEMA) return { seq, save: null, future: body };
   try {
     return { seq, save: migrate(body) };
   } catch (err) {
     if (!(err instanceof SaveError)) console.warn('[save] account save unreadable', err);
-    return { seq, save: null };
+    return { seq, save: null, damaged: body };
   }
 }
 
-/** Order: a real save over none, then `seq`, then `savedAt`, then the text itself (for a fixed winner). */
+/**
+ * Order: a save (this build's or a newer one's) over a damaged one over none, then `seq`, then
+ * `savedAt` (the newer-written copy), then the text itself (for a fixed winner).
+ */
 function rank(v: AccountSave): [number, number, string, string] {
-  const has = v.save || v.future ? 1 : 0;
-  const at = v.save ? v.save.savedAt : typeof v.future?.savedAt === 'string' ? v.future.savedAt : '';
-  return [has, v.seq, at, JSON.stringify(v.save ?? v.future ?? null)];
+  const has = v.save || v.future ? 2 : v.damaged ? 1 : 0;
+  const kept = unreadBody(v);
+  const at = v.save ? v.save.savedAt : typeof kept?.savedAt === 'string' ? kept.savedAt : '';
+  return [has, v.seq, at, JSON.stringify(v.save ?? kept ?? null)];
 }
 
 function compare(a: AccountSave, b: AccountSave): number {
@@ -82,7 +100,7 @@ export function mergeAccountSave(a: AccountSave, b: AccountSave): AccountSave {
 
 /** The cloud body: `{ v, seq, save }`, a few KB (the hub allows 16 KB). */
 export function accountSaveCloudBody(value: AccountSave): Record<string, unknown> {
-  const save = value.save ?? value.future ?? null;
+  const save = value.save ?? unreadBody(value);
   return save ? { v: ACCOUNT_SAVE_VERSION, seq: value.seq, save } : { v: ACCOUNT_SAVE_VERSION, seq: value.seq };
 }
 

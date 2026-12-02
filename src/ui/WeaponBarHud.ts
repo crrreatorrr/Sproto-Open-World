@@ -81,6 +81,12 @@ const CSS = `
   gap: 8px;
 }
 
+/* Narrow windows: above the spell bar, which sits above the prompts there (styles.css). */
+@media (max-width: 560px) {
+  .wbh-cluster { right: 10px; bottom: 166px; }
+  .wbh-slot { width: min(68px, calc((100vw - 70px) / 4)); }
+}
+
 .wbh-ammo {
   display: none;
   align-items: baseline;

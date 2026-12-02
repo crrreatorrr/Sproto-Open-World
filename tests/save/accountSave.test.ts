@@ -70,9 +70,16 @@ describe('the account save model', () => {
     expect(mergeAccountSave({ seq: 9, save: null }, copy(1, 3)).save!.player.sprouts).toBe(3);
   });
 
-  it('reads damaged copies as no save, and keeps a newer build’s save without loading it', () => {
+  it('keeps a damaged copy (not loaded, not wiped), and keeps a newer build’s save without loading it', () => {
     expect(normalizeAccountSave(null)).toEqual(emptyAccountSave());
-    expect(normalizeAccountSave({ seq: 3, save: { schema: 4, player: {} } })).toEqual({ seq: 3, save: null });
+    const broken = { schema: 4, player: {} };
+    const damaged = normalizeAccountSave({ seq: 3, save: broken });
+    expect(damaged).toEqual({ seq: 3, save: null, damaged: broken });
+    // Kept through local storage and the cloud; any readable copy wins over it, and it wins over none.
+    expect(normalizeAccountSave(JSON.parse(JSON.stringify(damaged)))).toEqual(damaged);
+    expect(normalizeAccountSave(accountSaveCloudBody(damaged))).toEqual(damaged);
+    expect(mergeAccountSave(damaged, copy(1, 4)).save!.player.sprouts).toBe(4);
+    expect(mergeAccountSave(damaged, { seq: 9, save: null })).toBe(damaged);
     expect(normalizeAccountSave({ seq: -2, save: 'x' })).toEqual({ seq: 0, save: null });
     const future = { schema: SAVE_SCHEMA + 1, savedAt: '2027-01-01T00:00:00.000Z' };
     const kept = normalizeAccountSave({ seq: 6, save: future });
@@ -178,6 +185,65 @@ describe('the save slot', () => {
     slot.pageShown();
     // Nothing new is unsynced only after a normal push clears the mark; keepalive leaves it set.
     expect(slot.flushOnExit()).toBe(true);
+  });
+
+  it('a damaged hub save is said at the title and backed up before a new game replaces it', async () => {
+    const storage = new FakeStorage();
+    const { cloud, api } = fakeCloud();
+    const broken = { schema: 4, player: { sprouts: 77 } };
+    cloud.data = { v: ACCOUNT_SAVE_VERSION, seq: 5, save: broken };
+    const slot = createSaveSlot({ storage, pushDelayMs: 0 });
+    slot.hold();
+    await slot.followHub(account(api));
+    const r = slot.loadSave();
+    expect(r.save).toBeNull();
+    expect(r.error).toMatch(/damaged/);
+    // Nothing was wiped: the cloud still has the damaged copy.
+    expect(cloud.data).toEqual({ v: ACCOUNT_SAVE_VERSION, seq: 5, save: broken });
+    slot.writeSave(saveWith(3));
+    expect(JSON.parse(storage.getItem(`${ACCOUNT_KEY}@player-1.bak`)!)).toEqual({ v: ACCOUNT_SAVE_VERSION, seq: 5, save: broken });
+    await vi.waitFor(() => expect(normalizeAccountSave(cloud.data).save?.player.sprouts).toBe(3));
+    expect(normalizeAccountSave(cloud.data).seq).toBe(6);
+  });
+
+  it('a newer build’s hub save is said as such, and backed up before this build replaces it', async () => {
+    const storage = new FakeStorage();
+    const { cloud, api } = fakeCloud();
+    const future = { schema: SAVE_SCHEMA + 1, savedAt: '2027-01-01T00:00:00.000Z' };
+    cloud.data = { v: ACCOUNT_SAVE_VERSION, seq: 2, save: future };
+    const slot = createSaveSlot({ storage, pushDelayMs: 0 });
+    await slot.followHub(account(api));
+    expect(slot.loadSave().error).toMatch(/newer build/);
+    slot.writeSave(saveWith(1));
+    expect(JSON.parse(storage.getItem(`${ACCOUNT_KEY}@player-1.bak`)!).save).toEqual(future);
+  });
+
+  it('a late sign-in never takes the save over from a session already on this browser’s save', async () => {
+    const storage = new FakeStorage();
+    // The sign-in answers only after the visit was given up on (the title went to the browser's save).
+    const { cloud, api } = fakeCloud();
+    cloud.data = accountSaveCloudBody(copy(4, 900));
+    let answer!: () => void;
+    const gate = new Promise<void>((r) => (answer = r));
+    const slow: HubApi = { ...api, loadSave: () => gate.then(() => api.loadSave!()) };
+    const slot = createSaveSlot({ storage, pushDelayMs: 0 });
+    slot.hold();
+    const late = slot.followHub(account(slow));
+    await slot.followHub(null);
+    expect(slot.owner()).toBe('device');
+    slot.writeSave(saveWith(5));
+    answer();
+    await late;
+    expect(slot.owner()).toBe('device');
+    expect(slot.loadSave().save!.player.sprouts).toBe(5);
+    expect(normalizeAccountSave(cloud.data).save!.player.sprouts).toBe(900);
+
+    // A session that began on this browser's save (no hold) keeps it when a hub session turns up.
+    const playing = createSaveSlot({ storage, pushDelayMs: 0 });
+    playing.writeSave(saveWith(6));
+    await playing.followHub(account(fakeCloud().api));
+    expect(playing.owner()).toBe('device');
+    expect(playing.loadSave().save!.player.sprouts).toBe(6);
   });
 
   it('holds only for a portal ticket or a cached hub session', () => {

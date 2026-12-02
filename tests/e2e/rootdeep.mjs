@@ -107,12 +107,15 @@ const place = (id) => page.evaluate((name) => {
 
 /**
  * The door flag, as a save edit. Continue is what loads it: syncPortals reads the world the save
- * restored, not a flag poked into the session we were already playing.
+ * restored, not a flag poked into the session we were already playing. The session goes to the
+ * title first: leaving the page mid-session saves it (pagehide), over an edit made under it.
  */
 async function saveWithDoorRevealed() {
   await page.evaluate(() => {
-    const save = window.__qa.app.sim.toSave({ savedAt: new Date().toISOString(), build: 'e2e', region: 'sproutvale' });
+    const app = window.__qa.app;
+    const save = app.sim.toSave({ savedAt: new Date().toISOString(), build: 'e2e', region: 'sproutvale' });
     save.world.flags['rootdeep.door.revealed'] = 1;
+    app.quitToTitle();
     localStorage.setItem('sow.save', JSON.stringify(save));
   });
 }

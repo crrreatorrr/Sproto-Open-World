@@ -386,3 +386,24 @@ h2 { margin: 0 0 4px; font-size: 34px; }
 }
 .screen.end-card { justify-content: center; gap: 22px; text-align: center; padding: 24px; background: rgba(8, 10, 6, 0.86); }
 .screen.end-card .tagline { font-size: 18px; max-width: 560px; }
+
+/*
+ * Narrow windows (a phone held upright, 360 × 800): the same HUD, moved so nothing overlaps. The
+ * compass sits right of the vitals, the tracker and toasts under them, and the bottom stacks up:
+ * prompts, then the spell bar, then the weapon bar (WeaponBarHud's own CSS), then the boss bar.
+ */
+@media (max-width: 560px) {
+  .vitals .bar { max-width: calc(100vw - 196px); }
+  .rpg-level .xp { width: min(160px, calc(100vw - 260px)); }
+  /* Its width matches compassWidth() in App.ts. */
+  .compass { left: auto; right: 10px; transform: none; width: clamp(120px, calc(100vw - 200px), 200px); }
+  .saved { top: 46px; right: 10px; bottom: auto; }
+  .tracker { top: 124px; right: 10px; width: min(300px, 58vw); }
+  .toast { top: 30%; }
+  .prompts { font-size: 12px; gap: 3px 10px; bottom: 10px; }
+  .prompt kbd { padding: 1px 5px; margin-right: 4px; }
+  .spell-bar { bottom: 100px; gap: 4px; padding: 4px; }
+  .spell { width: min(82px, calc((100vw - 32px) / 4)); height: 56px; }
+  .interact-prompt, .surge-meter { bottom: 236px; }
+  .boss-bar { bottom: 290px; width: 92vw; }
+}

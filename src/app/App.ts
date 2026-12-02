@@ -52,6 +52,7 @@ import { Viewmodel } from '../render/views/Viewmodel';
 import { WorldViews, enemyDef } from '../render/views/WorldViews';
 import { newerSave, readDiskSave, writeDiskSave } from '../save/DiskSave';
 import { holdForHubVisit, loadSave, saveSlot, writeSave } from '../save/slot';
+import { loadNotice } from '../save/SaveStore';
 import type { SaveFile } from '../save/schema';
 import { BTN, type UiAction } from '../sim/commands';
 import type { Entity, EntityId } from '../sim/entity';
@@ -207,6 +208,8 @@ export class App {
   readonly stream: WorldSession | null;
   /** The player is held behind the loading veil until their cells have colliders (plan §3.2). */
   private groundWait = false;
+  /** The lost-context error panel's id while it is up (Panels.hideError). */
+  private contextError = 0;
   /** QA teleport waiting for the target cell's heights, to set the player down on the ground. */
   private pendingDrop: { x: number; z: number } | null = null;
   private frameCount = 0;
@@ -465,15 +468,19 @@ export class App {
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
       if (this.state === 'playing') this.pause();
-      this.panels.showVeil('Restoring graphics…');
+      // Its own veil: the loading veil or error panel already up stays when the context comes back.
+      this.panels.setGraphicsVeil(true);
+      window.clearTimeout(this.contextTimer);
       this.contextTimer = window.setTimeout(() => {
-        this.panels.showError('The graphics device was lost and did not come back.', 'Reload', () => location.reload());
+        this.panels.setGraphicsVeil(false);
+        this.contextError = this.panels.showError('The graphics device was lost and did not come back.', 'Reload', () => location.reload());
       }, CONTEXT_RESTORE_TIMEOUT_MS);
     });
     canvas.addEventListener('webglcontextrestored', () => {
       window.clearTimeout(this.contextTimer);
-      this.panels.hideVeil();
-      this.panels.hideError();
+      this.panels.setGraphicsVeil(false);
+      if (this.contextError) this.panels.hideError(this.contextError);
+      this.contextError = 0;
     });
   }
 
@@ -496,11 +503,7 @@ export class App {
       r = { save: null, fromBackup: false, error: errorText(err) };
     }
     this.bootSave = r.save;
-    const notice = r.save && r.fromBackup
-      ? 'Your last save was damaged; loaded the backup.'
-      : !r.save && r.error
-        ? "Your save couldn't be loaded; starting fresh."
-        : '';
+    const notice = loadNotice(r);
     if (r.error) console.warn('[save]', r.error);
     this.menus.setSave(!!r.save, notice);
     // The disk file mirrors this browser's own slot only: a hub account's save never goes to it.
@@ -624,9 +627,12 @@ export class App {
         return;
       }
     }
+    // Held out here so a failure part way through can release what was built (below).
+    let sim: SimWorld | null = null;
+    let view: PlayerView | null = null;
     try {
       const region = this.stream?.region;
-      const sim = new SimWorld(region ? worldLevel(region.manifest, overworldBounds()) : SANDBOX, 1);
+      sim = new SimWorld(region ? worldLevel(region.manifest, overworldBounds()) : SANDBOX, 1);
       const entity = sim.spawnPlayer(LOCAL_PLAYER, undefined, undefined, save?.player.class ?? cls);
       // The sandbox's dummies and Brute (bare test worlds stay empty), the wave runner, or
       // Sproutvale's villagers, shrines, chest and training yard (its camps arrive in M4). A save
@@ -648,7 +654,7 @@ export class App {
         this.stream.attach(sim);
         this.groundWait = true;
       }
-      const view = new PlayerView(this.assets, classOf(entity.progress?.class).model);
+      view = new PlayerView(this.assets, classOf(entity.progress?.class).model);
       const staff = this.staffModel(entity.progress?.equipment.staff);
       // The world boots with a staff's small model; the full one swaps in once things are calm.
       // Rootcleaver has no small model of its own. A save that has it out still becomes playable
@@ -685,7 +691,16 @@ export class App {
       this.hud.visible = !this.groundWait;
       this.input.requestLock();
     } catch (err) {
+      // Release the half-built session (its SimWorld, the stream attached to it, the ground wait,
+      // the player model), as Quit to title does; nothing is saved from a session that never began.
+      if (sim && this.sim !== sim) this.sim = sim;
+      if (view && this.player !== view) {
+        this.player?.dispose();
+        this.player = view;
+      }
+      this.quitToTitle();
       this.state = 'error';
+      this.nav.reset(null);
       this.panels.showError(`The game could not start: ${errorText(err)}`, 'Back to title', () => {
         this.panels.hideError();
         this.toTitle();
@@ -728,11 +743,16 @@ export class App {
     if (this.input.pad.device === 'kbm') this.input.requestLock();
   }
 
+  /** Leaving a session (quit, page exit, Return to Hub): save it, never while dead or held behind the loading veil. */
+  private saveOnExit(): void {
+    const me = this.sim?.playerEntity(LOCAL_PLAYER);
+    if ((this.state === 'playing' || this.state === 'paused') && me && me.combat?.action?.kind !== 'dead' && !this.groundWait) this.writeSaveNow();
+  }
+
   quitToTitle(): void {
     // Quit keeps what was earned since the last autosave (kills, loot, buys), as Return to Hub does.
     // Never while dead or held behind the loading veil, as the autosave.
-    const me = this.sim?.playerEntity(LOCAL_PLAYER);
-    if ((this.state === 'playing' || this.state === 'paused') && me && me.combat?.action?.kind !== 'dead' && !this.groundWait) this.writeSaveNow();
+    this.saveOnExit();
     this.renderer.setCave(false);
     this.questLead = null;
     this.commands.clearUi();
@@ -744,6 +764,7 @@ export class App {
     this.fx.clear();
     this.gunFx.clear();
     this.numbers.clear();
+    this.hud.clearToasts();
     this.polish.end();
     this.bossHud.update(null, 0);
     this.endCardPending = false;
@@ -1376,7 +1397,7 @@ export class App {
       this.polish.event(view, e, this.playerId);
       // First-time hints teach the world's rules as they come up (not in the yard or the sandbox).
       if (this.mode === 'world') {
-        const tip = this.tutorial.tip(e, this.playerId, this.input.pad.device === 'gamepad' ? 'pad' : 'kbm');
+        const tip = this.tutorial.tip(e, this.playerId, this.input.pad.device === 'gamepad' ? 'pad' : 'kbm', this.input.pad.style);
         if (tip) this.hud.toast(tip);
       }
     }
@@ -2101,7 +2122,12 @@ export class App {
   /** Settle this page's hub visit, then load the save it owns (src/save/slot.ts). Off the boot path. */
   private connectHub(): Promise<HubLink | null> {
     if (this.hubLoad) return this.hubLoad;
-    window.addEventListener('pagehide', () => saveSlot.flushOnExit());
+    // Closing the tab or leaving the page keeps what was earned since the last autosave, as Quit
+    // to title does: the browser's save is written at once, an account's is then sent with keepalive.
+    window.addEventListener('pagehide', () => {
+      this.saveOnExit();
+      saveSlot.flushOnExit();
+    });
     window.addEventListener('pageshow', (e) => {
       if (e.persisted) saveSlot.pageShown();
     });
@@ -2362,6 +2388,8 @@ export function startPhysics(): Promise<void> {
  */
 function compassWidth(): number {
   const w = window.innerWidth;
+  // Narrow windows put it right of the vitals (styles.css), in what is left of the top row.
+  if (w <= 560) return Math.max(120, Math.min(200, w - 200));
   return Math.max(200, Math.min(440, Math.round(w * 0.6), w - 590));
 }
 

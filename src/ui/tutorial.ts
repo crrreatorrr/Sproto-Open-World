@@ -1,3 +1,6 @@
+import { KEYS, PAD } from '../input/bindings';
+import type { PadStyle } from '../input/Gamepad';
+import { promptLabel } from '../input/glyphs';
 import type { Combat } from '../sim/entity';
 import type { SimEvent } from '../sim/events';
 
@@ -7,10 +10,15 @@ import type { SimEvent } from '../sim/events';
  */
 export type TipId = 'lockOn' | 'unblockable' | 'resisted' | 'weak' | 'noMana' | 'blocked' | 'parried' | 'newSpell';
 
-const BUTTONS = {
-  pad: { lock: 'RS', dodge: 'B', heavy: 'RT', block: 'LB', cast: 'LT + a face button' },
-  kbm: { lock: 'T', dodge: 'C', heavy: 'right mouse', block: 'Q', cast: '1–4' },
-} as const;
+/** The buttons a tip names, read from the live bindings (a rebind shows in the next tip). */
+function buttons(device: 'pad' | 'kbm', style: PadStyle) {
+  const dev = device === 'pad' ? 'gamepad' : 'kbm';
+  const label = (a: keyof typeof KEYS & keyof typeof PAD) => promptLabel(dev, style, KEYS[a], PAD[a]);
+  const cast = device === 'pad'
+    ? `${promptLabel(dev, style, [], PAD.spellModifier)} + a face button`
+    : [KEYS.spell1, KEYS.spell2, KEYS.spell3, KEYS.spell4].map((k) => promptLabel(dev, style, k, [])).join(' ');
+  return { lock: label('lock'), dodge: label('dodge'), heavy: label('heavy'), block: label('block'), cast };
+}
 
 /** Which tip this event earns, if any. `me` is the local player's entity id. */
 export function tipFor(e: SimEvent, me: number | null): TipId | null {
@@ -34,8 +42,8 @@ export function tipFor(e: SimEvent, me: number | null): TipId | null {
   }
 }
 
-export function tipText(id: TipId, device: 'pad' | 'kbm'): string {
-  const b = BUTTONS[device];
+export function tipText(id: TipId, device: 'pad' | 'kbm', style: PadStyle = 'xbox'): string {
+  const b = buttons(device, style);
   switch (id) {
     case 'lockOn':
       return `Enemy! Press ${b.lock} to lock on.`;
@@ -73,10 +81,10 @@ export class Tutorial {
   private readonly seen = new Set<TipId>();
 
   /** The text to show for this event, once per tip; null otherwise. */
-  tip(e: SimEvent, me: number | null, device: 'pad' | 'kbm'): string | null {
+  tip(e: SimEvent, me: number | null, device: 'pad' | 'kbm', style: PadStyle = 'xbox'): string | null {
     const id = tipFor(e, me);
     if (!id || this.seen.has(id)) return null;
     this.seen.add(id);
-    return tipText(id, device);
+    return tipText(id, device, style);
   }
 }
