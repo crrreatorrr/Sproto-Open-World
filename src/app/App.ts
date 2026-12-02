@@ -208,6 +208,8 @@ export class App {
   readonly stream: WorldSession | null;
   /** The player is held behind the loading veil until their cells have colliders (plan §3.2). */
   private groundWait = false;
+  /** The lost-context error panel's id while it is up (Panels.hideError). */
+  private contextError = 0;
   /** QA teleport waiting for the target cell's heights, to set the player down on the ground. */
   private pendingDrop: { x: number; z: number } | null = null;
   private frameCount = 0;
@@ -466,15 +468,19 @@ export class App {
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
       if (this.state === 'playing') this.pause();
-      this.panels.showVeil('Restoring graphics…');
+      // Its own veil: the loading veil or error panel already up stays when the context comes back.
+      this.panels.setGraphicsVeil(true);
+      window.clearTimeout(this.contextTimer);
       this.contextTimer = window.setTimeout(() => {
-        this.panels.showError('The graphics device was lost and did not come back.', 'Reload', () => location.reload());
+        this.panels.setGraphicsVeil(false);
+        this.contextError = this.panels.showError('The graphics device was lost and did not come back.', 'Reload', () => location.reload());
       }, CONTEXT_RESTORE_TIMEOUT_MS);
     });
     canvas.addEventListener('webglcontextrestored', () => {
       window.clearTimeout(this.contextTimer);
-      this.panels.hideVeil();
-      this.panels.hideError();
+      this.panels.setGraphicsVeil(false);
+      if (this.contextError) this.panels.hideError(this.contextError);
+      this.contextError = 0;
     });
   }
 
