@@ -2388,6 +2388,8 @@ export function startPhysics(): Promise<void> {
  */
 function compassWidth(): number {
   const w = window.innerWidth;
+  // Narrow windows put it right of the vitals (styles.css), in what is left of the top row.
+  if (w <= 560) return Math.max(120, Math.min(200, w - 200));
   return Math.max(200, Math.min(440, Math.round(w * 0.6), w - 590));
 }
 
