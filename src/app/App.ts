@@ -627,9 +627,12 @@ export class App {
         return;
       }
     }
+    // Held out here so a failure part way through can release what was built (below).
+    let sim: SimWorld | null = null;
+    let view: PlayerView | null = null;
     try {
       const region = this.stream?.region;
-      const sim = new SimWorld(region ? worldLevel(region.manifest, overworldBounds()) : SANDBOX, 1);
+      sim = new SimWorld(region ? worldLevel(region.manifest, overworldBounds()) : SANDBOX, 1);
       const entity = sim.spawnPlayer(LOCAL_PLAYER, undefined, undefined, save?.player.class ?? cls);
       // The sandbox's dummies and Brute (bare test worlds stay empty), the wave runner, or
       // Sproutvale's villagers, shrines, chest and training yard (its camps arrive in M4). A save
@@ -651,7 +654,7 @@ export class App {
         this.stream.attach(sim);
         this.groundWait = true;
       }
-      const view = new PlayerView(this.assets, classOf(entity.progress?.class).model);
+      view = new PlayerView(this.assets, classOf(entity.progress?.class).model);
       const staff = this.staffModel(entity.progress?.equipment.staff);
       // The world boots with a staff's small model; the full one swaps in once things are calm.
       // Rootcleaver has no small model of its own. A save that has it out still becomes playable
@@ -688,7 +691,16 @@ export class App {
       this.hud.visible = !this.groundWait;
       this.input.requestLock();
     } catch (err) {
+      // Release the half-built session (its SimWorld, the stream attached to it, the ground wait,
+      // the player model), as Quit to title does; nothing is saved from a session that never began.
+      if (sim && this.sim !== sim) this.sim = sim;
+      if (view && this.player !== view) {
+        this.player?.dispose();
+        this.player = view;
+      }
+      this.quitToTitle();
       this.state = 'error';
+      this.nav.reset(null);
       this.panels.showError(`The game could not start: ${errorText(err)}`, 'Back to title', () => {
         this.panels.hideError();
         this.toTitle();
@@ -731,11 +743,16 @@ export class App {
     if (this.input.pad.device === 'kbm') this.input.requestLock();
   }
 
+  /** Leaving a session (quit, page exit, Return to Hub): save it, never while dead or held behind the loading veil. */
+  private saveOnExit(): void {
+    const me = this.sim?.playerEntity(LOCAL_PLAYER);
+    if ((this.state === 'playing' || this.state === 'paused') && me && me.combat?.action?.kind !== 'dead' && !this.groundWait) this.writeSaveNow();
+  }
+
   quitToTitle(): void {
     // Quit keeps what was earned since the last autosave (kills, loot, buys), as Return to Hub does.
     // Never while dead or held behind the loading veil, as the autosave.
-    const me = this.sim?.playerEntity(LOCAL_PLAYER);
-    if ((this.state === 'playing' || this.state === 'paused') && me && me.combat?.action?.kind !== 'dead' && !this.groundWait) this.writeSaveNow();
+    this.saveOnExit();
     this.renderer.setCave(false);
     this.questLead = null;
     this.commands.clearUi();
@@ -747,6 +764,7 @@ export class App {
     this.fx.clear();
     this.gunFx.clear();
     this.numbers.clear();
+    this.hud.clearToasts();
     this.polish.end();
     this.bossHud.update(null, 0);
     this.endCardPending = false;
@@ -2104,7 +2122,12 @@ export class App {
   /** Settle this page's hub visit, then load the save it owns (src/save/slot.ts). Off the boot path. */
   private connectHub(): Promise<HubLink | null> {
     if (this.hubLoad) return this.hubLoad;
-    window.addEventListener('pagehide', () => saveSlot.flushOnExit());
+    // Closing the tab or leaving the page keeps what was earned since the last autosave, as Quit
+    // to title does: the browser's save is written at once, an account's is then sent with keepalive.
+    window.addEventListener('pagehide', () => {
+      this.saveOnExit();
+      saveSlot.flushOnExit();
+    });
     window.addEventListener('pageshow', (e) => {
       if (e.persisted) saveSlot.pageShown();
     });
