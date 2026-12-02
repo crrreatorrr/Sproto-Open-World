@@ -91,18 +91,24 @@ async function teleport(x, z) {
   await settle();
 }
 
-/** Walk with the left stick toward (x, z) until the player's cell changes. Returns veil frames seen. */
+/**
+ * Walk with the left stick toward (x, z) until the player's cell changes. Returns veil frames seen,
+ * and whether the player died on the way: a respawn moves them to another cell behind the veil, which
+ * is the veil doing its job, not a hitch at the edge, so a walk with a death in it never counts as a
+ * crossing.
+ */
 async function walkAcrossEdge(toX, toZ) {
   const start = await state();
   const cellOf = (p) => `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`;
   const from = cellOf(start.player.pos);
   await page.evaluate(() => {
     const app = window.__qa.app;
-    const seen = { frames: 0, on: true };
+    const seen = { frames: 0, died: false, on: true };
     window.__veilWatch = seen;
     const f = () => {
       if (!seen.on) return;
       if (app.groundWait) seen.frames++;
+      if (app.sim.playerEntity(0)?.combat?.action?.kind === 'dead') seen.died = true;
       requestAnimationFrame(f);
     };
     requestAnimationFrame(f);
@@ -122,11 +128,11 @@ async function walkAcrossEdge(toX, toZ) {
   await frames(12);
   await page.evaluate(() => window.__pad.axes(0, 0));
   await frames(4);
-  const veil = await page.evaluate(() => {
+  const { frames: veil, died } = await page.evaluate(() => {
     window.__veilWatch.on = false;
-    return window.__veilWatch.frames;
+    return window.__veilWatch;
   });
-  return { crossed, veil };
+  return { crossed: crossed && !died, veil, died };
 }
 
 try {
@@ -172,6 +178,13 @@ try {
   check(s.staffMounted, 'the full staff is in hand after a calm moment');
 
   console.log('  -- a failed model recovers by itself');
+  // The Orchard's Grunts fight the player here and give chase into the walks below. Healing from
+  // here runs only between page round trips, and on a loaded runner's software GPU many sim ticks
+  // pass in one: the Grunts could kill the player, and the respawn at the start (behind the veil,
+  // rightly) was counted as a veil at a cell edge. God mode, the game's own testing switch, keeps
+  // the player alive on every tick.
+  await page.evaluate(() => window.__qa.app.setGodMode(true));
+  await page.waitForFunction(() => window.__qa.app.sim.playerEntity(0)?.progress?.god === true, null, { timeout: 30000, polling: 100 });
   await teleport(70, 84);
   await page.waitForFunction(() => window.__qa.state().enemies.some((e) => e.def === 'grunt_orchard' && e.viewShown), null, { timeout: 300000, polling: 250 });
   check(!(await page.evaluate(() => window.__qa.app.assets.isReal('grunt'))), 'with its file blocked, the Grunt is a stand-in');
@@ -199,12 +212,15 @@ try {
   ];
   let veilFrames = 0;
   let crossings = 0;
+  let deaths = 0;
   for (const [x, z, toX, toZ] of ROUTES) {
     await teleport(x, z);
     const r = await walkAcrossEdge(toX, toZ);
     if (r.crossed) crossings++;
+    if (r.died) deaths++;
     veilFrames += r.veil;
   }
+  check(deaths === 0, 'the player stays alive on every walk', `${deaths} of ${ROUTES.length} walks had a death`);
   check(crossings === ROUTES.length, 'every walk crossed its cell edge', `${crossings} of ${ROUTES.length}`);
   check(veilFrames === 0, 'no veil frames while walking across cell edges', `${veilFrames} frames`);
 
