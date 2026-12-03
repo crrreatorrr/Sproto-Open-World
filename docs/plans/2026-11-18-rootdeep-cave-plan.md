@@ -18,7 +18,7 @@
 - Every entrance is **hidden in a wall that already exists**. A sealed entrance has no model, no prompt, no compass marker and no map pin.
 - The opening quest comes from **Collector Pepe** (`collector_pepe`, Sprout Hollow) and its only prerequisite is `{ questDone: 'q_relics' }`.
 - No save schema bump: all new state fits in existing `world.flags`, `openedChests`, `inventory` and `quests`.
-- Quest 1 continues on the branch `grok/rootdeep-cave`, which already holds this plan. Each later quest is its own branch from the latest `main` once the quest before it has merged, named `grok/rootdeep-<n>-<slug>`. Every quest gets its own pull request, reviewed by a different agent.
+- Quest 1 continues on the branch `grok/rootdeep-cave`, which already holds this plan. Each later quest is its own branch from the latest `main` once the quest before it has merged, named `grok/rootdeep-<n>-<slug>`. Every quest gets its own pull request.
 - Run every check in `AGENTS.md` before each pull request, and report any you could not run.
 
 ## Review Focus

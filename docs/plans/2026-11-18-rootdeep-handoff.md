@@ -199,7 +199,7 @@ For each quest:
 2. Follow the plan's steps in order. Write the failing test first.
 3. Run every check in `AGENTS.md`.
 4. Play the change in the running game when it can be seen.
-5. Open a pull request and get it reviewed by a different agent.
+5. Review your own work, then open a pull request.
 
 **Never push to `main`.**
 
