@@ -835,7 +835,7 @@ npm run check:assets && npm run budgets && npm run gen:moves -- --check && npm r
 ```
 
 The AGENTS.md also states the workspace workflow: `agent-task new Sproto-Open-World <slug> --agent
-<name>`, a PR to `main`, a different agent reviews, and checks before the PR. It also states the pins
+<name>`, a PR to `main`, and checks before the PR. It also states the pins
 (content fingerprint, goldens) and the rule that `player.glb`, `player.melee.json` and
 `content/generated/*` are never edited by hand. M0 adds this repo to the table in
 the workspace `AGENTS.md`.
@@ -844,7 +844,7 @@ the workspace `AGENTS.md`.
 
 ## 9. Milestones (1 unit ≈ one focused engineer-week)
 
-Each milestone ends in a playable build and a PR reviewed by another agent. **Every milestone's
+Each milestone ends in a playable build and a PR. **Every milestone's
 acceptance includes a pad-only run of that milestone's content** (owner's answer 2), on the latest
 desktop Chrome, Firefox and Safari. The fun gates (M1a, M1b, M5) are **signed off by the owner**.
 Other playtesters are optional extras, never a gate.
