@@ -495,7 +495,7 @@ export const BELL_REGION: Partial<RegionContent> = {
   npcs: [
     { id: 'mayor_gilda', npc: 'mayor_gilda', pos: [772, Y, 238], yaw: Math.PI * 0.5 },
     { id: 'pip', npc: 'pip', pos: [758, Y, 250], yaw: Math.PI },
-    { id: 'wren', npc: 'wren', pos: [1090, 8.2, 142], yaw: Math.PI },
+    { id: 'wren', npc: 'wren', pos: [1140, 8.2, 150], yaw: Math.PI },
     { id: 'old_tolly', npc: 'old_tolly', pos: [790, Y, 308], yaw: Math.PI },
     { id: 'sergeant_brass', npc: 'sergeant_brass', pos: [1428, 30, 296], yaw: Math.PI * 0.5 },
   ],
