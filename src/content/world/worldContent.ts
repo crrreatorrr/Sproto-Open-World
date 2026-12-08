@@ -1,14 +1,32 @@
 /**
- * Everything the streamed world spawns: Sproutvale and the Rootdeep together.
+ * Everything the streamed world spawns: Sproutvale, the Rootdeep, and every expansion pack's region.
  * `SPROUTVALE_CONTENT` itself stays the valley, because its tests count that region alone.
  */
 import { DUNGEON_PORTALS, OVERWORLD_MIX_CAMPS, WEAPON_BOX_SHOPS } from '../packs/overworldMix';
+import { BELL_REGION } from '../packs/bellmere';
+import { DREAM_REGION } from '../packs/dreamersPath';
+import { FROST_REGION } from '../packs/frostspine';
+import { LIFE_REGION } from '../packs/life';
+import { MAPLE_REGION } from '../packs/maple';
+import { PACHA_REGION } from '../packs/pacha';
+import { WILLOW_REGION } from '../packs/willowrun';
 import { ROOTDEEP_CONTENT } from '../packs/rootdeep';
 import { EXTRA_SHRINE_PLACEMENTS } from '../packs/shrines';
 import { SPROUTVALE_CONTENT, type Placement, type RegionContent } from './sproutvaleContent';
 
-function join<T>(a: readonly T[] | undefined, b: readonly T[] | undefined): T[] {
-  return [...(a ?? []), ...(b ?? [])];
+function join<T>(...lists: (readonly T[] | undefined)[]): T[] {
+  return lists.flatMap((l) => l ?? []);
+}
+
+/** Every region the world streams, the valley first. */
+const SOURCES: readonly Partial<RegionContent>[] = [
+  SPROUTVALE_CONTENT, ROOTDEEP_CONTENT,
+  DREAM_REGION, BELL_REGION, WILLOW_REGION, MAPLE_REGION, FROST_REGION, LIFE_REGION, PACHA_REGION,
+];
+
+/** One field of every region, in order. */
+function all<K extends keyof RegionContent>(key: K): NonNullable<RegionContent[K]> {
+  return join(...SOURCES.map((s) => s[key] as readonly unknown[] | undefined)) as NonNullable<RegionContent[K]>;
 }
 
 const DUNGEON_PORTAL_PLACEMENTS: Placement[] = DUNGEON_PORTALS.map((p) => ({
@@ -25,14 +43,14 @@ const WEAPON_BOX_PLACEMENTS = WEAPON_BOX_SHOPS.map((b) => ({
 }));
 
 export const WORLD_CONTENT: RegionContent = {
-  npcs: [...join(SPROUTVALE_CONTENT.npcs, ROOTDEEP_CONTENT.npcs), ...WEAPON_BOX_PLACEMENTS],
-  shrines: [...join(SPROUTVALE_CONTENT.shrines, ROOTDEEP_CONTENT.shrines), ...EXTRA_SHRINE_PLACEMENTS],
-  chests: join(SPROUTVALE_CONTENT.chests, ROOTDEEP_CONTENT.chests),
-  mounts: join(SPROUTVALE_CONTENT.mounts, ROOTDEEP_CONTENT.mounts),
-  objects: join(SPROUTVALE_CONTENT.objects, ROOTDEEP_CONTENT.objects),
-  obstacles: join(SPROUTVALE_CONTENT.obstacles, ROOTDEEP_CONTENT.obstacles),
-  enemies: join(SPROUTVALE_CONTENT.enemies, ROOTDEEP_CONTENT.enemies),
-  camps: [...join(SPROUTVALE_CONTENT.camps, ROOTDEEP_CONTENT.camps), ...OVERWORLD_MIX_CAMPS],
-  triggers: join(SPROUTVALE_CONTENT.triggers, ROOTDEEP_CONTENT.triggers),
-  portals: [...join(SPROUTVALE_CONTENT.portals, ROOTDEEP_CONTENT.portals), ...DUNGEON_PORTAL_PLACEMENTS],
+  npcs: [...all('npcs'), ...WEAPON_BOX_PLACEMENTS],
+  shrines: [...all('shrines'), ...EXTRA_SHRINE_PLACEMENTS],
+  chests: all('chests'),
+  mounts: all('mounts'),
+  objects: all('objects'),
+  obstacles: all('obstacles'),
+  enemies: all('enemies'),
+  camps: [...all('camps'), ...OVERWORLD_MIX_CAMPS],
+  triggers: all('triggers'),
+  portals: [...all('portals'), ...DUNGEON_PORTAL_PLACEMENTS],
 };

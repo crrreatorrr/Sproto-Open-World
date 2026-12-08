@@ -295,6 +295,12 @@ export const WILLOW_QUESTS: Record<string, QuestDef> = {
   },
 };
 
+/** Quest-log clues for the two quests that award an item (merged into quests.ts's QUEST_CLUES). */
+export const WILLOW_QUEST_CLUES: Record<string, string> = {
+  q_willowrun_first_storm: 'The hilltop stone still sings for a hand that brings it thunder.',
+  q_willowrun_bos_flock: 'A lamb in the knolls left a tuft of wool that keeps a body light on its feet.',
+};
+
 // ---------------------------------------------------------------- dialogue (docs/dialogue-drafts/willowrun.md)
 
 export const WILLOW_DIALOGUE: Record<string, DialogueGraph> = {

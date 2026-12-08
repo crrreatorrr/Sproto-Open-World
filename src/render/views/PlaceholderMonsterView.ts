@@ -246,3 +246,8 @@ export class PlaceholderMonsterView implements EntityView {
     this.root.removeFromParent();
   }
 }
+
+/** The view for a `model: 'placeholder'` enemy (its def's `placeholder` spec); null for any other. */
+export function placeholderViewFor(def: EnemyDef | undefined): EntityView | null {
+  return def?.model === 'placeholder' ? new PlaceholderMonsterView(def) : null;
+}
