@@ -98,7 +98,7 @@ export const WILLOW_ENEMIES: Record<string, EnemyDef> = {
   }),
   // A Mudback the size of a cart, with a key in its belly. Sits in the weir; rolls to crush. Weak to chill.
   old_mudgut: creature('old_mudgut', 'Old Mudgut', 10, { shape: 'blob', color: 0x6a4c30, boss: true }, {
-    hp: 1400, poise: 150, xp: 600, elite: true, body: { radius: 1.1, height: 1.5 }, moveSpeed: 2.6, staggerTicks: 90, aggroRange: 20, leashRange: 32, respawnTicks: 900,
+    hp: 1400, poise: 150, xp: 600, elite: true, body: { radius: 1.1, height: 2.0 }, moveSpeed: 2.6, staggerTicks: 90, aggroRange: 20, leashRange: 32, respawnTicks: 900,
     defense: { physical: 4, arcane: 0 },
     profile: { damage: { physical: 'resist', arcane: 'normal' }, status: { burn: 'normal', chill: 'weak', shock: 'normal' } },
     moves: [
@@ -118,7 +118,7 @@ export const WILLOW_ENEMIES: Record<string, EnemyDef> = {
   }),
   // A huge hare with a mane of lightning. Leaps between the knolls and calls lightning down. Weak to chill.
   hare_king: creature('hare_king', 'The Hare King', 11, { shape: 'quadruped', color: 0xe8c030, glow: 0xfff0a0, boss: true, dream: true }, {
-    hp: 1300, poise: 120, xp: 650, elite: true, body: { radius: 0.7, height: 1.2 }, moveSpeed: 5.0, staggerTicks: 80, aggroRange: 24, leashRange: 40, respawnTicks: 900,
+    hp: 1300, poise: 120, xp: 650, elite: true, body: { radius: 0.8, height: 2.0 }, moveSpeed: 5.0, staggerTicks: 80, aggroRange: 24, leashRange: 40, respawnTicks: 900,
     defense: { physical: 2, arcane: 2 },
     profile: { damage: NORMAL, status: { burn: 'normal', chill: 'weak', shock: 'resist' } },
     moves: [
