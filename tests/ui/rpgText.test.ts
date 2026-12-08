@@ -119,6 +119,12 @@ describe('prompts, level-up, shop, inventory', () => {
     expect(shopStock('nobody', {})).toEqual([]);
   });
 
+  it('shows a Weapon Box gun at the box\'s price (OW-002)', () => {
+    const s = shopStock('weapon_box_sproutvale', {});
+    expect(s.find((l) => l.item.id === 'gun_shotgun')).toMatchObject({ left: 1, price: 120 });
+    expect(s.find((l) => l.item.id === 'gun_handgun')).toMatchObject({ left: 1, price: 70 });
+  });
+
   it('groups owned items, counting equipped gear', () => {
     const g = inventoryGroups(progress({ inventory: { charm_iron_root: 1, sprout_seed: 2 } }));
     expect(g.map((x) => x.kind)).toEqual(['staff', 'robe', 'charm', 'quest']);

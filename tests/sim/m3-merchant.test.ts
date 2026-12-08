@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ITEMS } from '../../src/content/items';
-import { MERCHANTS } from '../../src/content/loot';
+import { MERCHANTS, merchantPrice } from '../../src/content/loot';
+import { WEAPON_BOX_SHOPS } from '../../src/content/packs/overworldMix';
 import type { UiAction } from '../../src/sim/commands';
 import { BTN } from './combatHelpers';
 import { choose, evs, interact, standBy, tick1, ui, village } from './m3Helpers';
@@ -118,5 +119,56 @@ describe('the merchant (plan §5)', () => {
     expect(evs(e, 'refused')).toMatchObject([{ action: 'buy', reason: 'Not enough Sprouts.' }]);
     expect(prog().sprouts).toBe(0);
     w.dispose();
+  });
+});
+
+/** QA OW-002: a Weapon Box charges the price on its stock line and holds back guns above your level. */
+describe('the Weapon Box (OW-002)', () => {
+  const box = WEAPON_BOX_SHOPS.find((b) => b.id === 'weapon_box_sproutvale')!;
+  const buyGun = (item: string): UiAction => ({ kind: 'buy', merchant: box.id, item });
+
+  async function boxOpen(sprouts: number, level: number) {
+    const v = await village();
+    v.prog().sprouts = sprouts;
+    v.prog().level = level;
+    v.prog().shop = box.id; // the box's dialogue opens it; the sim only checks the open shop
+    return v;
+  }
+
+  it('every Weapon Box gun costs its listed price', async () => {
+    for (const g of box.guns) {
+      const { w, prog } = await boxOpen(1000, 30);
+      const e = tick1(w, ui([buyGun(g.item)]));
+      expect(evs(e, 'bought')).toMatchObject([{ merchant: box.id, item: g.item, price: g.price }]);
+      expect(prog().sprouts).toBe(1000 - g.price);
+      expect(prog().inventory[g.item]).toBe(1);
+      w.dispose();
+    }
+  });
+
+  it('a gun is not free with no Sprouts', async () => {
+    const { w, prog } = await boxOpen(0, 30);
+    const e = tick1(w, ui([buyGun('gun_handgun')]));
+    expect(evs(e, 'bought')).toEqual([]);
+    expect(evs(e, 'refused')).toMatchObject([{ action: 'buy', reason: 'Not enough Sprouts.' }]);
+    expect(prog().inventory.gun_handgun).toBeUndefined();
+    w.dispose();
+  });
+
+  it('a gun above your level is refused and changes nothing', async () => {
+    const { w, prog } = await boxOpen(1000, 2);
+    const e = tick1(w, ui([buyGun('gun_shotgun')])); // minLevel 3
+    expect(evs(e, 'refused')).toMatchObject([{ action: 'buy', reason: 'Reach level 3 first.' }]);
+    expect(prog().sprouts).toBe(1000);
+    expect(prog().inventory.gun_shotgun).toBeUndefined();
+    expect(w.world.flags[`bought:${box.id}:gun_shotgun`] ?? 0).toBe(0);
+    expect(evs(tick1(w, ui([buyGun('gun_machinepistol')])), 'bought')).toMatchObject([{ price: 110 }]); // minLevel 2
+    w.dispose();
+  });
+
+  it('every item any merchant stocks has a price', () => {
+    for (const [id, m] of Object.entries(MERCHANTS)) {
+      for (const item of Object.keys(m.stock)) expect(merchantPrice(id, item), `${id} ${item}`).toBeGreaterThan(0);
+    }
   });
 });
