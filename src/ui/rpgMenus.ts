@@ -1,4 +1,6 @@
 import { DIALOGUE, type DialogueNode } from '../content/dialogue';
+import { DREAMCATCHER } from '../content/dream';
+import { isRootdeep } from '../content/packs/rootdeep';
 import { NPCS } from '../content/npcs';
 import { GEAR_LOCK_TICKS } from '../content/progression';
 import { WORLD_CONTENT } from '../content/world/worldContent';
@@ -159,7 +161,7 @@ export class RpgMenus {
         return `${p.shop}|${p.sprouts}|${JSON.stringify(flags)}|${JSON.stringify(p.inventory)}`;
       }
       case this.shrine:
-        return `${p.atShrine}|${p.points}|${this.shrineNote}`;
+        return `${p.atShrine}|${p.points}|${this.shrineNote}|${this.shrineDream()}`;
       case this.phone:
         return `${p.discoveredShrines.join(',')}|${p.lastShrine}|${!!p.god}|${this.inCombat()}`;
       default:
@@ -269,8 +271,12 @@ export class RpgMenus {
       if (this.shrineNote) s.append(el('p', 'note', this.shrineNote));
       const list = el('div', 'list');
       const points = p?.points ?? 0;
+      // In a dream the shrine wakes you instead of resting you; awake, the Dreamcatcher adds Sleep.
+      const dream = this.shrineDream();
       list.append(
-        button('Rest', () => this.src.send({ kind: 'rest' })),
+        ...(dream === 'dreaming'
+          ? [button('Wake', () => this.src.send({ kind: 'wake' }))]
+          : [button('Rest', () => this.src.send({ kind: 'rest' })), ...(dream === 'sleep' ? [button('Sleep', () => this.src.send({ kind: 'sleep' }))] : [])]),
         button(points > 0 ? `Skills (${points} ${points === 1 ? 'point' : 'points'})` : 'Skills', () => this.src.openMenu('skills')),
         button('Powers (free swaps here)', () => this.src.openMenu('powers')),
         button('Leave', () => this.src.send({ kind: 'closeMenu' })),
@@ -278,6 +284,20 @@ export class RpgMenus {
       s.append(list);
     };
     return { el: s, render, onBack: () => this.src.send({ kind: 'closeMenu' }) };
+  }
+
+  /**
+   * What the shrine offers for dreaming: Wake while dreaming, Sleep with the Dreamcatcher at an
+   * overworld shrine (sim/systems/dream.ts decides; this only hides what it would refuse).
+   */
+  private shrineDream(): 'dreaming' | 'sleep' | 'none' {
+    const view = this.src.view();
+    if (view?.dreaming) return 'dreaming';
+    const p = this.progress();
+    if (!p?.atShrine || (p.inventory[DREAMCATCHER] ?? 0) <= 0) return 'none';
+    const at = view?.locate(p.atShrine);
+    // TODO(pacha): `zoneAt(x, z) === 'overworld'` once T0.1 lands.
+    return at && !isRootdeep(at.x) ? 'sleep' : 'none';
   }
 
   // --- Brick Phone ------------------------------------------------------------------------------

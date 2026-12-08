@@ -8,6 +8,7 @@
  * also has a mark in `world-src/sproutvale/placements.json` that keeps props off it (a content
  * test checks both agree).
  */
+import { DREAM_STAIRS } from '../dream';
 import type { ChestDef } from '../loot';
 import { C4_WORLD } from '../packs/c4';
 import { addDeepSeamContent } from '../packs/c5';
@@ -174,6 +175,7 @@ function addContent(into: RegionContent, pack: Partial<RegionContent>): void {
 }
 
 addContent(SPROUTVALE_CONTENT, C4_WORLD);
+addContent(SPROUTVALE_CONTENT, { obstacles: DREAM_STAIRS });
 addScrapjawContent(SPROUTVALE_CONTENT);
 addDeepSeamContent(SPROUTVALE_CONTENT);
 addDrakeContent(SPROUTVALE_CONTENT);

@@ -3,6 +3,7 @@ import type { AssetLoader } from '../assets/AssetLoader';
 import { TEXTURES } from '../assets/manifest';
 import type { LevelDef } from '../content/sandbox';
 import { DAY_HAZE, sunCastsShadow, worldLight } from './caveLook';
+import { dreamGrade, stepGrade } from './dreamLook';
 import { snapToShadowTexels } from './shadowSnap';
 
 /** Draw calls and triangles of the last frame, split into the shadow pass and the main pass. */
@@ -65,6 +66,10 @@ export class Renderer {
   private resolution = 1;
   private yardSky: THREE.Texture | null = null;
   private daySky: THREE.Texture | null = null;
+  private dreamSky: THREE.Texture | null = null;
+  /** The dream grade (render/dreamLook.ts), 0 awake to 1 dreaming, and where it is going. */
+  private dream = 0;
+  private dreamTarget = 0;
 
   constructor(readonly canvas: HTMLCanvasElement, private readonly assets: AssetLoader) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -182,15 +187,35 @@ export class Renderer {
     else this.applyStormTint();
   }
 
-  /** Sun, hemisphere, fog and torch from the storm, the cave and the quality, together. */
+  /** The dream grade now: 0 awake, 1 dreaming (QA reads it). */
+  get dreamGrade(): number {
+    return this.dream;
+  }
+
+  /** The local player fell asleep or woke: the grade tweens there (`stepDream`, once a frame). */
+  setDream(on: boolean): void {
+    this.dreamTarget = on ? 1 : 0;
+  }
+
+  /** Move the dream grade on. Only the lights, fog and sky move: no pass of its own, at any quality. */
+  stepDream(dt: number): void {
+    if (this.dream === this.dreamTarget) return;
+    this.dream = stepGrade(this.dream, this.dreamTarget, dt);
+    if (this.daylight || this.cave) this.applyComposed();
+  }
+
+  /** Sun, hemisphere, fog and torch from the storm, the cave, the quality and the dream, together. */
   private applyComposed(): void {
     const fog = this.surfaceFog;
-    const light = worldLight(
+    const light = dreamGrade(worldLight(
       { storm: this.storm, cave: this.cave, shadows: this.shadowsWanted },
       { near: fog.near * this.fogReach[0], far: fog.far * this.fogReach[1], farPlane: fog.farPlane },
-    );
+    ), this.dream);
     if (light.background === 'cave') this.scene.background = this.caveSky;
-    else {
+    else if (light.background === 'dream') {
+      this.dreamSky ??= dreamSkyTexture();
+      this.scene.background = this.dreamSky;
+    } else {
       this.daySky ??= daySkyTexture();
       this.scene.background = this.daySky;
     }
@@ -359,6 +384,25 @@ function daySkyTexture(): THREE.Texture {
   grad.addColorStop(0.42, '#8fbfe6');
   grad.addColorStop(0.5, `#${SKY_HAZE.getHexString()}`);
   grad.addColorStop(1, '#b9cdb0');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, c.width, c.height);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  return tex;
+}
+
+/** The dream's sky: deep violet overhead to a pale lilac horizon, the fog's colour between. */
+function dreamSkyTexture(): THREE.Texture {
+  const c = document.createElement('canvas');
+  c.width = 4;
+  c.height = 256;
+  const g = c.getContext('2d')!;
+  const grad = g.createLinearGradient(0, 0, 0, c.height);
+  grad.addColorStop(0, '#1c1240');
+  grad.addColorStop(0.38, '#4a3488');
+  grad.addColorStop(0.5, '#6a4fa8');
+  grad.addColorStop(1, '#3a2a5a');
   g.fillStyle = grad;
   g.fillRect(0, 0, c.width, c.height);
   const tex = new THREE.CanvasTexture(c);

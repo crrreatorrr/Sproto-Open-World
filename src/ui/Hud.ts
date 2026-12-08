@@ -9,6 +9,7 @@ import { GUN_KEYS, GUN_PAD, KEYS, PAD } from '../input/bindings';
 import { keyLabel, promptLabel } from '../input/glyphs';
 import { ICONS, type IconId } from './icons';
 import type { RevealKey } from './Reveals';
+import { LucidityMeter } from './LucidityMeter';
 
 export interface HudVitals {
   hp: number;
@@ -171,6 +172,8 @@ export class Hud {
   private readonly hp = bar('hp');
   private readonly stamina = bar('stamina');
   private readonly mana = bar('mana');
+  /** Only while dreaming (`ui_lucidity_meter`). */
+  readonly lucidity = new LucidityMeter();
   private readonly enemy: HTMLElement;
   private readonly enemyName: HTMLElement;
   private readonly enemyBar = bar('enemy-hp');
@@ -253,7 +256,7 @@ export class Hud {
     this.counterTime = document.createElement('div');
     this.counterTime.className = 'time';
     this.counterEl.append(this.counterKey, this.counterText, this.counterTime);
-    this.root.append(vitals, this.enemy, this.reticle, this.crosshair, this.waveInfo, this.banner, this.toastEl, this.counterEl, this.spellBar, this.prompts, this.clickHint);
+    this.root.append(vitals, this.lucidity.root, this.enemy, this.reticle, this.crosshair, this.waveInfo, this.banner, this.toastEl, this.counterEl, this.spellBar, this.prompts, this.clickHint);
     const pauseButton = document.createElement('button');
     pauseButton.className = 'shrine-touch-pause';
     pauseButton.type = 'button';
