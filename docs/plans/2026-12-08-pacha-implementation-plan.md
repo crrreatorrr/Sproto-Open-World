@@ -157,6 +157,7 @@ Wave 4  WS-Q QA and release
 | WS-C5 The Frostspine | `claude/pacha-frostspine` | C5.1–C5.3 | §5.4, §10.6 | 1.5 | WS-M |
 | WS-C6 Life content | `claude/pacha-life-content` | C6.1–C6.3 | §5.6, §10.8 | 2.5 | WS-L; each region's C pack for its `world-src` |
 | WS-P Pacha | `claude/pacha-<task>` (one PR per task) | P1–P5 | §6, §10.7 | 10 | WS-M, WS-D, WS-G, spell attunement |
+| WS-X Placeholder assets | `claude/pacha-placeholder-assets` | one registry (`src/content/expansionAssets.ts`) giving every §10 item, prop, effect, sound and UI id a placeholder | §9, §10 | 1 | – (added 2026-12-08, by the owner's ask for placeholder content assets) |
 | WS-Q QA and release | none (reports) | Q1–Q3 | §7 "Done when" | – | everything |
 
 **External work to watch.** The Scout re-checks before every wave.
