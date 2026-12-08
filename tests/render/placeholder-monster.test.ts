@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import type { EnemyDef, PlaceholderShape, PlaceholderSpec } from '../../src/content/enemies';
 import type { Entity } from '../../src/sim/entity';
-import { PlaceholderMonsterView, buildPlaceholderMonster } from '../../src/render/views/PlaceholderMonsterView';
+import { PlaceholderMonsterView, buildPlaceholderMonster, placeholderViewFor } from '../../src/render/views/PlaceholderMonsterView';
 
 // The glint's star texture is drawn on a canvas; there is none under node.
 vi.mock('../../src/render/fx/textures', async (orig) => {
@@ -79,5 +79,13 @@ describe('PlaceholderMonsterView', () => {
     v.update(entity({ kind: 'hitstun', t: 1, dur: 10, knockdown: false }), 1, 1 / 60);
     expect(v.squash.scale.y).toBeLessThan(1);
     v.dispose();
+  });
+});
+
+describe('placeholderViewFor', () => {
+  it('gives a placeholder enemy the placeholder view, and anything else none', () => {
+    expect(placeholderViewFor(testDef)).toBeInstanceOf(PlaceholderMonsterView);
+    expect(placeholderViewFor({ ...testDef, model: 'brute' } as EnemyDef)).toBeNull();
+    expect(placeholderViewFor(undefined)).toBeNull();
   });
 });

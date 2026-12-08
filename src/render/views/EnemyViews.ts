@@ -11,7 +11,6 @@ import { HitReaction } from '../fx/HitReaction';
 import { glowTexture } from '../fx/textures';
 import { BodyGlow, type GlowStatus } from './BodyGlow';
 import { placeEntity, spring } from './interp';
-import { PlaceholderMonsterView } from './PlaceholderMonsterView';
 
 /** One drawn sim entity (an enemy or a projectile); WorldViews makes and drops them. */
 export interface EntityView {
@@ -432,10 +431,6 @@ export class CoinView implements EntityView {
   }
 }
 
-/** The view for a `model: 'placeholder'` enemy (its def's `placeholder` spec); null for any other. */
-export function placeholderViewFor(def: EnemyDef | undefined): EntityView | null {
-  return def?.model === 'placeholder' ? new PlaceholderMonsterView(def) : null;
-}
 
 /** Anything without a view of its own yet: a capsule the size of its body. */
 export class FallbackView implements EntityView {
