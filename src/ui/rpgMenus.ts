@@ -268,7 +268,7 @@ export class RpgMenus {
       s.replaceChildren(el('h2', '', this.shrineNames.get(id) ?? shrineLabel(id)));
       if (this.shrineNote) s.append(el('p', 'note', this.shrineNote));
       const list = el('div', 'list');
-      const points = p?.points ?? 0;
+      const points = (p?.points ?? 0) + (p?.mastery?.points ?? 0);
       list.append(
         button('Rest', () => this.src.send({ kind: 'rest' })),
         button(points > 0 ? `Skills (${points} ${points === 1 ? 'point' : 'points'})` : 'Skills', () => this.src.openMenu('skills')),

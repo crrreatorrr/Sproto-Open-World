@@ -22,6 +22,7 @@ import { defaultAbilities, defaultAmmo, type Entity, type InteractKind, type Pro
 import type { SimEvent } from '../events';
 import type { Vec3 } from '../math';
 import { affixXp } from './affixes';
+import { masteryManaMult } from './mastery';
 import { computeClassModifiers } from './classSkills';
 import { setGod } from './god';
 import { fastTravel, godWarp, openPhone } from './travel';
@@ -95,7 +96,7 @@ export function recompute(e: Entity): void {
   const baseHp = PLAYER_STATS.hp + GROWTH.hpPerLevel * above + SKILL_EFFECT.defenseHp * sk.defense;
   const hpMax = Math.round(baseHp * mods.maxHpMult);
   const stMax = PLAYER_STATS.stamina + GROWTH.staminaPerLevel * above + SKILL_EFFECT.staminaMax * sk.stamina;
-  const mpMax = PLAYER_STATS.mana + GROWTH.manaPerLevel * above + SKILL_EFFECT.focusMana * sk.focus;
+  const mpMax = Math.round((PLAYER_STATS.mana + GROWTH.manaPerLevel * above + SKILL_EFFECT.focusMana * sk.focus) * masteryManaMult(p));
   // Growing a maximum grows the current value with it (a level-up feels like one). The dead stay at 0.
   if (c.action?.kind !== 'dead') v.hp = Math.min(hpMax, v.hp + Math.max(0, hpMax - v.hpMax));
   v.stamina = Math.min(stMax, v.stamina + Math.max(0, stMax - v.staminaMax));

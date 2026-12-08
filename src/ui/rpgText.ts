@@ -12,6 +12,7 @@ import { STAFF_TRAITS, staffTrait } from '../content/packs/c2';
 import { SHRINE_TITLES } from '../content/packs/shrines';
 import { NPCS } from '../content/npcs';
 import { OBJECTS } from '../content/objects';
+import { MASTERY_MAX_RANK, MASTERY_XP } from '../content/mastery';
 import { LEVEL_CAP, SKILL_EFFECT, xpForLevel, xpToNext, type SkillId } from '../content/progression';
 import { SPELL_BASE, SPELLS, SWAP_MIN_COOLDOWN, type SpellId } from '../content/spells';
 import { TICK_HZ } from '../content/tuning';
@@ -26,6 +27,17 @@ export function levelProgress(level: number, xp: number): { frac: number; into: 
   const need = xpToNext(level);
   const into = Math.max(0, xp - xpForLevel(level));
   return { frac: Math.min(1, into / Math.max(1, need)), into, need, capped: false };
+}
+
+/**
+ * The Skills tab's Magic Mastery badge (expansion plan §6.4), beside the level: the rank, the XP to the
+ * next one, and the Magic-only points still to spend. A progress without `mastery` is rank 1.
+ */
+export function masteryBadge(p: Readonly<Progress>): { rank: number; points: number; text: string } {
+  const m = p.mastery ?? { rank: 1, xp: 0, points: 0 };
+  const next = m.rank < MASTERY_MAX_RANK ? `${m.xp - MASTERY_XP[m.rank - 1]} / ${MASTERY_XP[m.rank] - MASTERY_XP[m.rank - 1]} XP` : 'highest rank';
+  const pts = m.points > 0 ? ` · ${m.points} Magic ${m.points === 1 ? 'point' : 'points'}` : '';
+  return { rank: m.rank, points: m.points, text: `Level ${p.level} · Magic Mastery ${m.rank} (${next})${pts}` };
 }
 
 /** "Straw Dummy" → "Straw Dummies", "Grunt" → "Grunts" (English only; strings move to content with localization). */

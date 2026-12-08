@@ -60,6 +60,7 @@ import { vitals } from './systems/vitals';
 import { edgeWardens } from './systems/edgeWarden';
 import { godVitals } from './systems/god';
 import { SHRINE_ARRIVE_OFFSET, wieldsPhone } from './systems/travel';
+import { masteryTick } from './systems/mastery';
 import type { ReadonlySimView } from './view';
 
 /** The wave runner's state (`?sandbox=1`). */
@@ -940,6 +941,7 @@ export class SimWorld {
       if (entity.combat?.action?.kind !== 'dead') kill(ctx, entity, this.byId.get(source) ?? null);
     }
     vitals(this.entities, frozen, this.now);
+    masteryTick({ entities: this.entities, events: this.events, world: this.world, get: (id) => this.byId.get(id), recompute });
     godVitals(this.entities);
     // Kills feed XP and loot; then pickups, triggers and the quest runtime see this tick's events.
     for (const ev of [...this.events]) {

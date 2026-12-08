@@ -286,6 +286,11 @@ export interface Progress {
   god?: boolean;
   /** The Brick Phone is open (its shrine list), like `atShrine`: a menu the sim opened. Never saved. */
   phone?: boolean;
+  /**
+   * Magic Mastery (expansion plan §6.4, systems/mastery.ts): the rank (1–10), the mastery XP earned,
+   * and the Magic-only points its ranks gave that are still to spend. Absent: rank 1 (an older save).
+   */
+  mastery?: { rank: number; xp: number; points: number };
 }
 
 /** Session clocks for relics. Not saved: a load starts them over. */
