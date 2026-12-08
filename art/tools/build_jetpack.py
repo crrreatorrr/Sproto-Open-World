@@ -31,7 +31,7 @@ REPO = os.path.abspath(os.path.join(TOOLS, '..', '..'))
 OUT = os.path.join(REPO, 'public', 'assets', 'models', 'gear', 'jetpack.glb')
 
 NAME = 'jetpack'
-MAX_TRIS = 7000
+MAX_TRIS = 4000
 
 # Core housing: half extents (x, y, z) and its bevel.
 HULL = (0.125, 0.06, 0.2)
@@ -43,8 +43,8 @@ POD_Z0, POD_Z1 = -0.17, 0.16
 NOZ_R0, NOZ_R1 = 0.046, 0.066
 NOZ_Z0, NOZ_Z1 = -0.25, -0.185
 # Segments round a pod and its nozzle, and round the reactor.
-ROUND = 28
-REACTOR = 24
+ROUND = 20
+REACTOR = 16
 
 PALETTE = {
     # name: (base colour, metallic, roughness, emission strength)
@@ -193,25 +193,25 @@ def prism(name, outline, y0, y1, mat, parent, bevel=0.0):
 
 def build_core(mats, root):
     hx, hy, hz = HULL
-    parts = [box('jetpack_hull', HULL, (0, 0, 0), mats['hull'], root, HULL_BEVEL, 3)]
+    parts = [box('jetpack_hull', HULL, (0, 0, 0), mats['hull'], root, HULL_BEVEL, 2)]
     # The back panel (toward the camera), set into the housing, with three vents across its top.
     parts.append(box('jetpack_panel', (hx - 0.03, 0.008, hz - 0.045), (0, hy + 0.002, -0.005), mats['panel'], root, 0.008, 2))
     for i, z in enumerate((0.135, 0.115, 0.095)):
-        parts.append(box(f'jetpack_vent{i}', (0.06, 0.006, 0.005), (0, hy + 0.012, z), mats['nozzle'], root, 0.002, 1))
+        parts.append(box(f'jetpack_vent{i}', (0.06, 0.006, 0.005), (0, hy + 0.012, z), mats['nozzle'], root))
     # The reactor: a silver ring with a glowing core, and a light strip running down from it.
     up = (math.pi / 2, 0, 0)
     parts.append(cylinder('jetpack_reactor_ring', 0.052, 0.022, (0, hy + 0.014, 0.02), mats['trim'], root, REACTOR, up))
     parts.append(cylinder('jetpack_reactor_seat', 0.042, 0.02, (0, hy + 0.02, 0.02), mats['nozzle'], root, REACTOR, up))
     parts.append(cylinder('jetpack_reactor_core', 0.032, 0.012, (0, hy + 0.028, 0.02), mats['glow'], root, REACTOR, up))
-    parts.append(box('jetpack_strip', (0.01, 0.004, 0.06), (0, hy + 0.012, -0.1), mats['glow'], root, 0.003, 1))
+    parts.append(box('jetpack_strip', (0.01, 0.004, 0.06), (0, hy + 0.012, -0.1), mats['glow'], root))
     # Two short glow ticks either side of the strip.
     for side in (-1, 1):
-        parts.append(box(f'jetpack_tick{side}', (0.022, 0.004, 0.005), (side * 0.045, hy + 0.012, -0.135), mats['glow'], root, 0.002, 1))
+        parts.append(box(f'jetpack_tick{side}', (0.022, 0.004, 0.005), (side * 0.045, hy + 0.012, -0.135), mats['glow'], root))
     # A cowl across the top, bridging the pods, with a light bar along its back edge.
     cw = POD_X + 0.01
     cowl = [(-cw, hz - 0.02), (cw, hz - 0.02), (cw - 0.03, hz + 0.035), (-cw + 0.03, hz + 0.035)]
     parts.append(prism('jetpack_cowl', cowl, -hy + 0.005, hy + 0.03, mats['hull'], root, 0.012))
-    parts.append(box('jetpack_lightbar', (0.07, 0.004, 0.006), (0, hy + 0.032, hz + 0.008), mats['glow'], root, 0.002, 1))
+    parts.append(box('jetpack_lightbar', (0.07, 0.004, 0.006), (0, hy + 0.032, hz + 0.008), mats['glow'], root))
     # A harness plate on the front, against the wearer's back.
     parts.append(box('jetpack_harness', (hx - 0.01, 0.01, hz - 0.03), (0, -hy - 0.004, 0), mats['panel'], root, 0.01, 2))
     return parts
@@ -223,7 +223,7 @@ def build_pod(mats, root, side):
     parts = []
     # The pod: a sleek body of revolution, tapering into the engine at the bottom, straight through
     # the middle and drawn up to an ogive nose.
-    nose = [(POD_R * math.cos(a) ** 0.6, POD_Z1 + 0.085 * math.sin(a)) for a in (math.pi / 2 * i / 7 for i in range(1, 7))]
+    nose = [(POD_R * math.cos(a) ** 0.6, POD_Z1 + 0.085 * math.sin(a)) for a in (math.pi / 2 * i / 5 for i in range(1, 5))]
     body = [(POD_R * 0.9, POD_Z0), (POD_R, POD_Z0 + 0.05)] + [(POD_R, POD_Z1)] + nose
     parts.append(lathe(f'jetpack_pod_{tag}', body, (x, POD_Y, 0), mats['pod'], root, ROUND, cap_top=True))
     # A dark intake band under the nose, silver bands, and the cyan ring between them.
@@ -233,12 +233,12 @@ def build_pod(mats, root, side):
     parts.append(cylinder(f'jetpack_ring_{tag}', POD_R + 0.004, 0.012, (x, POD_Y, 0.03), mats['glow'], root, ROUND))
     # Glowing slits down the back of the pod (toward the camera).
     for i, z in enumerate((-0.02, -0.055)):
-        parts.append(box(f'jetpack_slit{i}_{tag}', (0.006, 0.01, 0.012), (x, POD_Y + POD_R - 0.004, z), mats['glow'], root, 0.002, 1))
+        parts.append(box(f'jetpack_slit{i}_{tag}', (0.006, 0.01, 0.012), (x, POD_Y + POD_R - 0.004, z), mats['glow'], root))
     # The collar the nozzle hangs from, tapering down to the throat.
     parts.append(lathe(f'jetpack_collar_{tag}', [(NOZ_R0 + 0.01, NOZ_Z1), (POD_R - 0.004, POD_Z0 - 0.012), (POD_R, POD_Z0 + 0.001)],
                        (x, POD_Y, 0), mats['trim'], root, ROUND))
     # A flared bell, walled: up the outside, in at the throat, down the hot inside, and out across a lip.
-    n = 6
+    n = 4
     outer = [(NOZ_R0 + 0.006 + (NOZ_R1 - NOZ_R0) * t ** 1.6, NOZ_Z1 - (NOZ_Z1 - NOZ_Z0) * t) for t in (1 - i / n for i in range(n + 1))]
     inner = [(r - 0.006, z) for r, z in reversed(outer)]
     lip = [(NOZ_R1 + 0.012, NOZ_Z0 - 0.002), (NOZ_R1 + 0.012, NOZ_Z0 + 0.012)]
@@ -259,7 +259,7 @@ def build_pod(mats, root, side):
     if side < 0:
         edge.reverse()
     parts.append(prism(f'jetpack_finedge_{tag}', edge, POD_Y - 0.009, POD_Y + 0.009, mats['accent'], root, 0.002))
-    parts.append(box(f'jetpack_fintip_{tag}', (0.006, 0.011, 0.03), (out + side * 0.127, POD_Y, -0.045), mats['glow'], root, 0.003, 1))
+    parts.append(box(f'jetpack_fintip_{tag}', (0.006, 0.011, 0.03), (out + side * 0.127, POD_Y, -0.045), mats['glow'], root))
     # Where the flame starts: the mouth of the nozzle.
     nozzle = bpy.data.objects.new(f'nozzle_{tag}', None)
     bpy.context.scene.collection.objects.link(nozzle)
