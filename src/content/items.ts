@@ -87,9 +87,9 @@ export const ITEMS: Record<string, ItemDef> = {
   charm_ember_heart: { id: 'charm_ember_heart', name: 'Ember Heart', kind: 'charm', rarity: 'epic', blurb: 'A parry sets the attacker burning.', charm: { burnOnParry: true } },
   // A prototype, for trying the mechanics: worn in the charm slot, nowhere to buy or find it (god mode hands it out).
   charm_jetpack: { id: 'charm_jetpack', name: 'Jetpack', kind: 'charm', rarity: 'epic', blurb: 'Hold Jump in the air to fly. Fuel refills on the ground.', charm: { jetpack: true } },
-  // Its parts (content/jetpack.ts): installed from the Gear tab, for good. God mode hands them out too.
-  jet_fuel_cell: { id: 'jet_fuel_cell', name: 'Fuel Cell', kind: 'part', rarity: 'rare', blurb: 'Jetpack part: +1 s of fuel.', stacks: true },
-  jet_fuel_purifier: { id: 'jet_fuel_purifier', name: 'Fuel Purifier', kind: 'part', rarity: 'rare', blurb: 'Jetpack part: +12% flying speed.', stacks: true },
+  // Its parts (content/jetpack.ts): the village merchant sells them, and they install from the Gear tab, for good.
+  jet_fuel_cell: { id: 'jet_fuel_cell', name: 'Fuel Cell', kind: 'part', rarity: 'rare', blurb: 'Jetpack part: +1 s of fuel.', stacks: true, price: 60 },
+  jet_fuel_purifier: { id: 'jet_fuel_purifier', name: 'Fuel Purifier', kind: 'part', rarity: 'rare', blurb: 'Jetpack part: +12% flying speed.', stacks: true, price: 90 },
   // Consumables and quest items.
   tonic_upgrade: { id: 'tonic_upgrade', name: 'Tonic Flask', kind: 'consumable', rarity: 'rare', blurb: '+1 Sprout Tonic charge, for good.', price: 150 },
   heart: { id: 'heart', name: 'Heart', kind: 'consumable', rarity: 'common', blurb: 'A little health.', stacks: true },

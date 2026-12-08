@@ -92,7 +92,8 @@ export interface MerchantDef {
 }
 
 export const MERCHANTS: Record<string, MerchantDef> = {
-  merchant_village: { id: 'merchant_village', stock: { staff_nobu: 1, charm_quick_step: 1, charm_second_wind: 1, tonic_upgrade: 1, staff_brick_phone: 1 } },
+  // The Jetpack's parts: as many of each as fit on it (content/jetpack.ts).
+  merchant_village: { id: 'merchant_village', stock: { staff_nobu: 1, charm_quick_step: 1, charm_second_wind: 1, tonic_upgrade: 1, staff_brick_phone: 1, jet_fuel_cell: 5, jet_fuel_purifier: 5 } },
 };
 
 Object.assign(MERCHANTS, PACHA_MERCHANTS);

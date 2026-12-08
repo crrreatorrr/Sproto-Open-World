@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ITEMS } from '../../src/content/items';
+import { JET_PARTS } from '../../src/content/jetpack';
 import { MERCHANTS, merchantPrice } from '../../src/content/loot';
 import { WEAPON_BOX_SHOPS } from '../../src/content/packs/overworldMix';
 import type { UiAction } from '../../src/sim/commands';
@@ -24,8 +25,21 @@ async function shopOpen(sprouts = 1000) {
 }
 
 describe('the merchant (plan §5)', () => {
-  it('sells Nobu, two charms, +1 Tonic charge and (after Scrapjaw) the Seeker Swarm tome', () => {
-    expect(Object.keys(MERCHANTS.merchant_village.stock).sort()).toEqual(['charm_quick_step', 'charm_second_wind', 'staff_brick_phone', 'staff_nobu', 'tome_seeker_swarm', 'tonic_upgrade']);
+  it('sells Nobu, two charms, +1 Tonic charge, the Jetpack parts and (after Scrapjaw) the Seeker Swarm tome', () => {
+    expect(Object.keys(MERCHANTS.merchant_village.stock).sort()).toEqual(['charm_quick_step', 'charm_second_wind', 'jet_fuel_cell', 'jet_fuel_purifier', 'staff_brick_phone', 'staff_nobu', 'tome_seeker_swarm', 'tonic_upgrade']);
+  });
+
+  it('sells as many of each Jetpack part as fit on the Jetpack, then is sold out', async () => {
+    const { w, prog } = await shopOpen();
+    for (const [item, price] of [['jet_fuel_cell', 60], ['jet_fuel_purifier', 90]] as const) {
+      expect(MERCHANTS.merchant_village.stock[item]).toBe(JET_PARTS[item].max);
+      const before = prog().sprouts;
+      for (let i = 0; i < JET_PARTS[item].max; i++) expect(evs(tick1(w, ui([buy(item)])), 'bought')).toMatchObject([{ item, price }]);
+      expect(prog().inventory[item]).toBe(JET_PARTS[item].max);
+      expect(prog().sprouts).toBe(before - price * JET_PARTS[item].max);
+      expect(evs(tick1(w, ui([buy(item)])), 'refused')).toMatchObject([{ action: 'buy', reason: 'Sold out.' }]);
+    }
+    w.dispose();
   });
 
   it('buy is refused while the shop is closed, even standing next to the merchant', async () => {
