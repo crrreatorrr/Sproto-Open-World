@@ -11,6 +11,7 @@ import { HitReaction } from '../fx/HitReaction';
 import { glowTexture } from '../fx/textures';
 import { BodyGlow, type GlowStatus } from './BodyGlow';
 import { placeEntity, spring } from './interp';
+import { PlaceholderMonsterView } from './PlaceholderMonsterView';
 
 /** One drawn sim entity (an enemy or a projectile); WorldViews makes and drops them. */
 export interface EntityView {
@@ -83,7 +84,7 @@ const SINK_TICKS = 70;
 const SINK_DEPTH = 1.6;
 
 /** Fade the body out and down over the sink (shared by the Brute and the fallback capsule). */
-function sinkFor(t: number, delay = SINK_DELAY): number {
+export function sinkFor(t: number, delay = SINK_DELAY): number {
   return Math.min(1, Math.max(0, (t - delay) / SINK_TICKS));
 }
 
@@ -429,6 +430,11 @@ export class CoinView implements EntityView {
     this.mat.dispose();
     this.root.removeFromParent();
   }
+}
+
+/** The view for a `model: 'placeholder'` enemy (its def's `placeholder` spec); null for any other. */
+export function placeholderViewFor(def: EnemyDef | undefined): EntityView | null {
+  return def?.model === 'placeholder' ? new PlaceholderMonsterView(def) : null;
 }
 
 /** Anything without a view of its own yet: a capsule the size of its body. */
