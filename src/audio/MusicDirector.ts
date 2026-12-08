@@ -18,6 +18,31 @@ export class MusicDirector {
   private fighting = false;
   private volume = 0.7;
   private duck = 1;
+  /** The tab is hidden: the track is paused (see the constructor). */
+  private hidden = false;
+
+  constructor() {
+    // A hidden tab runs no frames, so the pause menu's duck (Polish.mix, from the frame loop) never
+    // reaches the music: it follows the page's visibility itself, like Ambience (QA OW-020).
+    if (typeof document === 'undefined') return;
+    this.hidden = document.hidden;
+    document.addEventListener('visibilitychange', () => this.setHidden(document.hidden));
+  }
+
+  private setHidden(hidden: boolean): void {
+    if (hidden === this.hidden) return;
+    this.hidden = hidden;
+    const h = this.howl;
+    const id = this.playing;
+    if (!h || id === null) return;
+    try {
+      // Pausing ends a fade where it was going, so a track fading out stops here as usual.
+      if (hidden) h.pause(id);
+      else if (this.fighting) h.play(id);
+    } catch {
+      // Audio is optional.
+    }
+  }
 
   /** Fetch the track ahead of the first fight. */
   warm(): void {
@@ -54,6 +79,8 @@ export class MusicDirector {
     this.playing = id;
     h.rate(1, id);
     h.fade(from, this.target, FADE_IN_MS, id);
+    // A fight that starts in a hidden tab waits for the tab to come back.
+    if (this.hidden) h.pause(id);
   }
 
   private fadeOut(): void {

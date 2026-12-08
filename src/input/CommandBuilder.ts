@@ -1,9 +1,8 @@
 import { BTN, type AimRay, type ButtonName, type InputCommand, type UiAction } from '../sim/commands';
-import { DUAL_TAP, GAMEPAD, GUN_KEYS, GUN_PAD, KEYS, MELEE_HOLD_HEAVY, PAD } from './bindings';
+import { DUAL_TAP, GAMEPAD, GUN_KEYS, GUN_PAD, KEYS, MELEE_HOLD_HEAVY, PAD, SPELL_FACE } from './bindings';
 import { shapeStick } from './Gamepad';
 import type { Input } from './Input';
 
-const SPELL_FACE = { spell1: 'x', spell2: 'y', spell3: 'b', spell4: 'a' } as const;
 const WEAPON_SLOT_KEYS = ['slot1', 'slot2', 'slot3', 'slot4'] as const;
 
 /**

@@ -60,14 +60,13 @@ describe('BTN bitmask extensions', () => {
 });
 
 describe('CommandBuilder gunplay bindings', () => {
-  it('latches keyboard reload, swapWeapon, grapple, toggleView, slide, and dash', () => {
+  it('latches keyboard reload, swapWeapon, grapple, slide, and dash', () => {
     const cases: [string, number][] = [
       ['KeyR', BTN.reload],
       ['Tab', BTN.swapWeapon],
       ['KeyG', BTN.grapple],
-      ['KeyB', BTN.toggleView],
-      ['ControlLeft', BTN.slide],
-      ['AltLeft', BTN.dash],
+      ['KeyB', BTN.slide],
+      ['Digit5', BTN.dash],
     ];
     for (const [code, bit] of cases) {
       const f = fakeInput();
