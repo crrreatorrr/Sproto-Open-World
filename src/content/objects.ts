@@ -7,6 +7,7 @@ import { C4_OBJECTS } from './packs/c4';
 import { C6_OBJECTS } from './packs/c6';
 import { QUARRY_GATE_LOCK } from './packs/m5';
 import { ROOTDEEP_OBJECTS } from './packs/rootdeep';
+import type { FindingTag } from './finding';
 import type { Condition, Effect } from './quests';
 
 export interface ObjectDef {
@@ -21,6 +22,8 @@ export interface ObjectDef {
   /** It can be used only when these hold; otherwise `refusal` is said and it stays unused. */
   requires?: Condition[];
   refusal?: string;
+  /** A Ley Stone or a grove's heart, for the finding tools (content/finding.ts, sim/systems/finding.ts). */
+  tag?: FindingTag;
 }
 
 export const OBJECTS: Record<string, ObjectDef> = {

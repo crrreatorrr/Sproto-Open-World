@@ -61,6 +61,7 @@ import { edgeWardens } from './systems/edgeWarden';
 import { godVitals } from './systems/god';
 import { SHRINE_ARRIVE_OFFSET, wieldsPhone } from './systems/travel';
 import { masteryTick } from './systems/mastery';
+import { findingTick, type Findings } from './systems/finding';
 import type { ReadonlySimView } from './view';
 
 /** The wave runner's state (`?sandbox=1`). */
@@ -103,6 +104,8 @@ const MOUNT_BODY = [MOUNT.bodyHalfWidth, MOUNT.bodyHalfLength, MOUNT.bodyHeight 
 const MOUNT_OVERLAP = 0.03;
 /** Settling content placements: rays start this high (m; above any terrain or prop) and go down twice as far. */
 const SETTLE_FROM_Y = 200;
+/** The view's `revealed` before any tick has run, or for a player with no Seer's Eye. */
+const NOTHING_REVEALED: ReadonlySet<string> = new Set();
 /** Most colliders created per tick when cells stream in (plan §3.2); a heightfield counts as one. */
 export const CELL_COLLIDERS_PER_TICK = 96;
 
@@ -207,6 +210,8 @@ export class SimWorld {
   private readonly byId = new Map<EntityId, Entity>();
   private readonly players = new Map<PlayerId, EntityId>();
   private readonly roView: ReadonlySimView;
+  /** What each player's finding tools show, from the last tick (systems/finding.ts). Derived, never saved. */
+  private findings = new Map<PlayerId, Findings>();
 
   constructor(readonly level: LevelDef, readonly seed = 1) {
     this.rng = new Rng(seed);
@@ -230,6 +235,12 @@ export class SimWorld {
       hash: () => this.hash(),
       get wave() {
         return get().wave;
+      },
+      get revealed() {
+        return get().findings.get(0)?.revealed ?? NOTHING_REVEALED;
+      },
+      get leyTarget() {
+        return get().findings.get(0)?.leyTarget ?? null;
       },
       cellAnchors: () => this.cellAnchors(),
       cellReady: (cx, cz) => this.cellReady(cx, cz),
@@ -318,7 +329,7 @@ export class SimWorld {
     for (const s of content.shrines) this.addInteractable(s.id, 'shrine', s.pos, s.yaw, false);
     for (const c of content.chests) {
       this.chests.set(c.id, { items: c.chest.items, sprouts: c.chest.sprouts });
-      this.addInteractable(c.id, 'chest', c.pos, c.yaw, this.world.openedChests.includes(c.id));
+      this.addInteractable(c.id, 'chest', c.pos, c.yaw, this.world.openedChests.includes(c.id), c.hidden);
     }
     for (const m of content.mounts ?? []) {
       const pos = { x: m.pos[0], y: m.pos[1], z: m.pos[2] };
@@ -331,7 +342,7 @@ export class SimWorld {
       this.physics.placeMountBody(this.nextId - 1, pos, MOUNT_BODY, m.yaw, false);
       this.physics.addMountRunner(this.nextId - 1, MOUNT_RUNNER, pos);
     }
-    for (const o of content.objects ?? []) this.addInteractable(o.id, 'object', o.pos, o.yaw, (this.world.flags[usedFlag(o.id)] ?? 0) !== 0);
+    for (const o of content.objects ?? []) this.addInteractable(o.id, 'object', o.pos, o.yaw, (this.world.flags[usedFlag(o.id)] ?? 0) !== 0, o.hidden);
     // Hidden until syncPortals. A portal's `used` means sealed, not spent.
     for (const p of content.portals ?? []) this.addInteractable(p.id, 'portal', p.pos, p.yaw, true);
     for (const o of content.obstacles ?? []) this.addObstacle(o);
@@ -378,11 +389,11 @@ export class SimWorld {
     }
   }
 
-  private addInteractable(id: string, kind: 'shrine' | 'chest' | 'object' | 'portal', p: [number, number, number], yaw: number, used: boolean): void {
+  private addInteractable(id: string, kind: 'shrine' | 'chest' | 'object' | 'portal', p: [number, number, number], yaw: number, used: boolean, hidden?: 'illusion'): void {
     const pos = { x: p[0], y: p[1], z: p[2] };
     this.add({
       id: this.nextId++, kind: 'interactable', tf: { pos, prevPos: { ...pos }, yaw, prevYaw: yaw, vel: { x: 0, y: 0, z: 0 } },
-      interactable: { id, kind, used }, view: { model: kind === 'object' ? (OBJECTS[id]?.model ?? 'object') : kind },
+      interactable: { id, kind, used, ...(hidden ? { hidden } : {}) }, view: { model: kind === 'object' ? (OBJECTS[id]?.model ?? 'object') : kind },
       ...(this.streamed ? { settle: true as const } : {}),
     });
     this.places.set(id, { ...pos });
@@ -405,7 +416,7 @@ export class SimWorld {
     const pos = { x: o.pos[0], y: o.pos[1], z: o.pos[2] };
     this.add({
       id: this.nextId++, kind: 'area', tf: { pos, prevPos: { ...pos }, yaw: o.yaw, prevYaw: o.yaw, vel: { x: 0, y: 0, z: 0 } },
-      obstacle: { id: o.id, shape: o.shape, openFlag: o.openFlag, breakable: o.breakable, broken: false }, view: { model: o.model },
+      obstacle: { id: o.id, shape: o.shape, openFlag: o.openFlag, breakable: o.breakable, broken: false, ...(o.hidden ? { hidden: o.hidden } : {}) }, view: { model: o.model },
       ...(this.streamed ? { settle: true as const } : {}),
     });
   }
@@ -422,7 +433,8 @@ export class SimWorld {
       live.add(e.id);
       // An opened gate reads as broken for good (its view fades, and a fight's reset can't shut it).
       if (o.openFlag && this.world.flags[o.openFlag]) o.broken = true;
-      const stands = !e.settle && !o.broken;
+      // An illusion wall (systems/finding.ts) never stands: it only looks like one.
+      const stands = !e.settle && !o.broken && !o.hidden;
       if (stands && !this.physics.hasObstacle(e.id)) this.physics.addObstacle(e.id, e.tf.pos, o.shape);
       else if (!stands) this.physics.removeObstacle(e.id);
     }
@@ -942,6 +954,7 @@ export class SimWorld {
     }
     vitals(this.entities, frozen, this.now);
     masteryTick({ entities: this.entities, events: this.events, world: this.world, get: (id) => this.byId.get(id), recompute });
+    this.findings = findingTick({ entities: this.entities, events: this.events, world: this.world });
     godVitals(this.entities);
     // Kills feed XP and loot; then pickups, triggers and the quest runtime see this tick's events.
     for (const ev of [...this.events]) {

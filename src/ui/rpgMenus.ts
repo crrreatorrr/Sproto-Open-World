@@ -9,7 +9,7 @@ import type { ReadonlySimView } from '../sim/view';
 import type { MenuNav, Screen } from './MenuNav';
 import type { MenuTab } from './gameMenu';
 import { shrineLabel } from './mapTab';
-import { dungeonShrineGroups, itemStats, shopStock, shrineGroups } from './rpgText';
+import { dungeonShrineGroups, itemStats, shopStock, shrineGroups, waystoneLabel } from './rpgText';
 import './phone.css';
 import './portrait.css';
 
@@ -269,10 +269,12 @@ export class RpgMenus {
       if (this.shrineNote) s.append(el('p', 'note', this.shrineNote));
       const list = el('div', 'list');
       const points = (p?.points ?? 0) + (p?.mastery?.points ?? 0);
+      const waystone = p ? waystoneLabel(p, this.src.view()?.locate(id) ?? null) : null;
       list.append(
         button('Rest', () => this.src.send({ kind: 'rest' })),
         button(points > 0 ? `Skills (${points} ${points === 1 ? 'point' : 'points'})` : 'Skills', () => this.src.openMenu('skills')),
         button('Powers (free swaps here)', () => this.src.openMenu('powers')),
+        ...(waystone ? [button(waystone, () => this.src.send({ kind: 'waystone' }))] : []),
         button('Leave', () => this.src.send({ kind: 'closeMenu' })),
       );
       s.append(list);

@@ -18,6 +18,11 @@ export interface Placement {
   id: string;
   pos: [number, number, number];
   yaw: number;
+  /**
+   * Behind an illusion (expansion plan §6.6): the Seer's Eye shows it. A hidden chest or object can't
+   * be used until it is shown; an illusion wall (an obstacle) never stands, you walk through it.
+   */
+  hidden?: 'illusion';
 }
 
 /** A static collider that can open (a gate barrier, by world flag) or break (a boss's pillar). */

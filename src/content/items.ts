@@ -8,6 +8,7 @@ import { C4_ITEMS } from './packs/c4';
 import { C5_ITEMS } from './packs/c5';
 import { C6_ITEMS } from './packs/c6';
 import { ROOTDEEP_ITEMS } from './packs/rootdeep';
+import type { FindingTool } from './finding';
 import type { SpellId } from './spells';
 
 export type ItemKind = 'staff' | 'robe' | 'charm' | 'consumable' | 'quest';
@@ -51,6 +52,8 @@ export interface ItemDef {
   stacks?: boolean;
   /** A tome: buying it teaches this spell at once, and no item goes in the bags. */
   teaches?: SpellId;
+  /** One of the Grand Wizard's finding tools (content/finding.ts): carried, or worn for the Seer's Eye. */
+  tool?: FindingTool;
 }
 
 export const ITEMS: Record<string, ItemDef> = {
@@ -86,6 +89,11 @@ export const ITEMS: Record<string, ItemDef> = {
   rim_moss: { id: 'rim_moss', name: 'Rim-Moss', kind: 'quest', rarity: 'rare', blurb: 'It only greens when the valley is behind you.' },
   // The fast-travel device. Wielded in the staff slot: Light attack opens it, to call a shrine you have used and go there.
   staff_brick_phone: { id: 'staff_brick_phone', name: 'Brick Phone', kind: 'staff', rarity: 'epic', blurb: 'Light attack: call a shrine you have used, and go.', staff: { damage: 6, spellPower: 0.5, model: 'staff_brick_phone' }, price: 150, anyClass: true },
+  // The Grand Wizard's finding tools (expansion plan §6.6). He gives them; no one sells them.
+  charm_seers_eye: { id: 'charm_seers_eye', name: "Seer's Eye", kind: 'charm', rarity: 'epic', blurb: 'While worn, shows illusion walls and hidden caches nearby.', charm: {}, tool: 'seersEye' },
+  ley_compass: { id: 'ley_compass', name: 'Ley Compass', kind: 'quest', rarity: 'epic', blurb: "Its needle points to the nearest Ley Stone you haven't touched.", tool: 'leyCompass' },
+  starlit_map: { id: 'starlit_map', name: 'Starlit Map', kind: 'quest', rarity: 'epic', blurb: 'Marks the groves and Ley Stones you have been near.', tool: 'starlitMap' },
+  waystone: { id: 'waystone', name: 'Waystone', kind: 'quest', rarity: 'epic', blurb: 'At a shrine: to the Waking Glade, and back.', tool: 'waystone' },
   ...C2_ITEMS,
 };
 
@@ -94,6 +102,9 @@ Object.assign(ITEMS, C5_ITEMS);
 Object.assign(ITEMS, C6_ITEMS);
 Object.assign(ITEMS, ROOTDEEP_ITEMS);
 Object.assign(ITEMS, GUN_ITEMS);
+
+/** The item that is this finding tool. */
+export const findingToolItem = (tool: FindingTool): string | undefined => Object.values(ITEMS).find((d) => d.tool === tool)?.id;
 
 /** The fast-travel device: wield it, and Light attack opens its shrine list (sim/systems/travel.ts). */
 export const TRAVEL_DEVICE = 'staff_brick_phone';

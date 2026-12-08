@@ -278,12 +278,15 @@ function bound(s: SaveFile): SaveFile {
     const objectives = QUESTS[id].steps[q.step]?.objectives ?? [];
     return [id, { ...q, progress: q.progress.map((n, i) => (objectives[i] ? upTo(n, objectiveTarget(objectives[i])) : n)) }];
   }));
-  const { mastery: _m, ...rest } = p;
+  const { mastery: _m, lastOverworldShrine: _w, ...rest } = p;
   void _m;
+  void _w;
   const mastery = boundMastery(p.mastery);
   const player = {
     ...rest,
     ...(mastery ? { mastery } : {}),
+    // The Waystone's way back (optional, like `mastery`): a shrine's name, or nothing.
+    ...(isName(p.lastOverworldShrine) ? { lastOverworldShrine: p.lastOverworldShrine } : {}),
     xp: upTo(p.xp, SAVE_LIMITS.xp),
     sprouts: upTo(p.sprouts, SAVE_LIMITS.sprouts),
     // No more points than ranks left to buy: every rank costs one, and a respec gives them all back.

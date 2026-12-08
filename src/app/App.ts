@@ -1367,6 +1367,9 @@ export class App {
     let marker: HudRpgState['compass']['marker'] = null;
     const at = tracker?.marker ? view.locate(tracker.marker) : null;
     if (at) marker = { offset: compassOffset(this.rig.yaw, headingTo(p.tf.pos, at)), dist: Math.hypot(at.x - p.tf.pos.x, at.z - p.tf.pos.z) };
+    // The Ley Compass needle (systems/finding.ts): the nearest Ley Stone not yet touched.
+    const leyAt = view.leyTarget;
+    const ley = leyAt ? { offset: compassOffset(this.rig.yaw, headingTo(p.tf.pos, leyAt)), dist: Math.hypot(leyAt.x - p.tf.pos.x, leyAt.z - p.tf.pos.z) } : null;
     let prompt: HudRpgState['prompt'] = null;
     const t = inMenu || p.combat?.action?.kind === 'dead' ? null : view.interactTarget(LOCAL_PLAYER);
     if (t) {
@@ -1377,7 +1380,7 @@ export class App {
       // Flying, the same button is the throttle.
       ? { key: promptLabel(this.input.pad.device, this.input.pad.style, KEYS.sprint, PAD.sprint), text: p.riding.flight ? (p.riding.gallop ? 'Cruise' : 'Boost') : gallopLabel(p.riding.gallop) }
       : null;
-    this.rpgHud.update({ level: pr.level, xp: pr.xp, points: pr.points, sprouts: pr.sprouts, tonics: pr.tonics, tracker, compass: { camYaw: this.rig.yaw, marker }, prompt, ride }, dt);
+    this.rpgHud.update({ level: pr.level, xp: pr.xp, points: pr.points, sprouts: pr.sprouts, tonics: pr.tonics, tracker, compass: { camYaw: this.rig.yaw, marker, ley }, prompt, ride }, dt);
   }
 
   /** World x of the local player, or 0 before one exists. */

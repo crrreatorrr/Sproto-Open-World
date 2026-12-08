@@ -22,6 +22,7 @@ import { defaultAbilities, defaultAmmo, type Entity, type InteractKind, type Pro
 import type { SimEvent } from '../events';
 import type { Vec3 } from '../math';
 import { affixXp } from './affixes';
+import { useWaystone } from './finding';
 import { masteryManaMult } from './mastery';
 import { computeClassModifiers } from './classSkills';
 import { setGod } from './god';
@@ -374,6 +375,8 @@ export function interactTarget(player: Entity, entities: readonly Entity[]): { e
       id = MOUNT.id;
       name = `Ride ${MOUNT.name}`;
     } else if (e.interactable && !(e.interactable.kind !== 'shrine' && e.interactable.used)) {
+      // Behind an illusion: only while the Seer's Eye shows it (systems/finding.ts).
+      if (e.interactable.hidden && !e.interactable.revealed) continue;
       // A rider must never travel: teleport only cancels a mount in progress, and the bull follows.
       if (e.interactable.kind === 'portal' && player.riding) continue;
       kind = e.interactable.kind;
@@ -610,6 +613,9 @@ export function playerRpg(ctx: RpgCtx, e: Entity, pressed: number, ui: readonly 
         break;
       case 'godWarp':
         godWarp(ctx, e, a.x, a.z);
+        break;
+      case 'waystone':
+        useWaystone(ctx, e);
         break;
       case 'closeMenu':
         p.shop = null;

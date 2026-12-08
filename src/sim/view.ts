@@ -46,6 +46,10 @@ export interface ReadonlySimView {
   questOffers(player: PlayerId): QuestOffer[];
   /** Gear changes are refused now: an enemy targeted the player in the last 5 s and they're not at a shrine. */
   gearLocked(player: PlayerId): boolean;
+  /** The illusion placements (ids) the local player's Seer's Eye shows now (systems/finding.ts). */
+  readonly revealed: ReadonlySet<string>;
+  /** Where the local player's Ley Compass points (world x, z), or null. */
+  readonly leyTarget: { x: number; z: number } | null;
   /** The wave runner's state (`?sandbox=1`), or null. */
   readonly wave: Readonly<{ index: number; loop: number; enemiesLeft: number; nextIn: number }> | null;
 }
