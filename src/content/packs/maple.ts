@@ -74,11 +74,11 @@ const SHADOW_IN_BAMBOO: EnemyDef = {
   profile: { damage: NORMAL, status: { ...STATUS, burn: 'weak' } },
   level: 8, moveSpeed: 4.0, turnRate: Math.PI * 1.1, staggerTicks: 70, aggroRange: 20, leashRange: 30, respawnTicks: 600, usesTokens: true,
   moves: [
-    { ...melee, id: 'rake', windup: 24, active: 6, recovery: 26, damage: 24, poise: 20, hitbox: { forward: 1.6, up: 1.4, radius: 0.9 }, range: 2.8, weight: 3, cooldown: 0, trackUntil: 0.65, hitstop: 5, token: { pool: 'melee', cost: 1 } },
+    { ...melee, id: 'rake', windup: 24, active: 6, recovery: 26, damage: 24, poise: 20, hitbox: { forward: 1.3, up: 1.4, radius: 1.0 }, range: 2.5, weight: 3, cooldown: 0, trackUntil: 0.65, hitstop: 5, token: { pool: 'melee', cost: 1 } },
     // It vanishes between lunges: a long wind-up you can hear, then a fast one.
     { ...melee, id: 'vanish_lunge', windup: 34, active: 16, recovery: 40, damage: 30, poise: 26, hitbox: { forward: 1, up: 1.3, radius: 0.8 }, range: 12, minRange: 4, weight: 2.5, cooldown: 180, trackUntil: 0.5, hitstop: 6, decal: 'circle', leap: { distance: 9 }, token: { pool: 'melee', cost: 2 } },
-    { ...melee, id: 'cross_slash', windup: 28, active: 6, recovery: 10, damage: 18, poise: 14, hitbox: { forward: 1.7, up: 1.2, radius: 1 }, range: 2.9, weight: 1.5, cooldown: 120, trackUntil: 0.7, hitstop: 4, followUp: 'cross_slash2', token: { pool: 'melee', cost: 2 } },
-    { ...melee, id: 'cross_slash2', chainOnly: true, windup: 18, active: 6, recovery: 34, damage: 18, poise: 16, hitbox: { forward: 1.7, up: 1.2, radius: 1 }, range: 2.9, weight: 0, cooldown: 0, trackUntil: 0.7, hitstop: 4, token: { pool: 'melee', cost: 2 } },
+    { ...melee, id: 'cross_slash', windup: 28, active: 6, recovery: 10, damage: 18, poise: 14, hitbox: { forward: 1.3, up: 1.2, radius: 1.0 }, range: 2.5, weight: 1.5, cooldown: 120, trackUntil: 0.7, hitstop: 4, followUp: 'cross_slash2', token: { pool: 'melee', cost: 2 } },
+    { ...melee, id: 'cross_slash2', chainOnly: true, windup: 18, active: 6, recovery: 34, damage: 18, poise: 16, hitbox: { forward: 1.3, up: 1.2, radius: 1.0 }, range: 2.5, weight: 0, cooldown: 0, trackUntil: 0.7, hitstop: 4, token: { pool: 'melee', cost: 2 } },
   ],
 };
 
@@ -100,7 +100,7 @@ const STONE_KOI: EnemyDef = {
 const SHRINE_LION: EnemyDef = {
   id: 'shrine_lion', name: 'Shrine Lion', model: 'placeholder',
   placeholder: { shape: 'quadruped', color: 0x9a968c, glow: 0x2a2620, scale: 1, boss: true },
-  xp: 800, hp: 1700, poise: 160, elite: true, body: { radius: 0.9, height: 1.5 },
+  xp: 800, hp: 1700, poise: 160, elite: true, body: { radius: 0.9, height: 2.0 },
   defense: { physical: 6, arcane: 0 },
   profile: { damage: { physical: 'resist', arcane: 'weak' }, status: STATUS },
   level: 10, moveSpeed: 3.2, turnRate: Math.PI * 0.8, staggerTicks: 90, aggroRange: 18, leashRange: 28, respawnTicks: 600, usesTokens: true,
