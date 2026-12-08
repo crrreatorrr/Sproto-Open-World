@@ -19,7 +19,7 @@ import { makeBurrowmotherView } from './BurrowmotherView';
 import { DrakeFlyover, makeDrakeView } from './DrakeViews';
 import { EdgeWardenView } from './EdgeWardenView';
 import { BlastOrbView, BoltView,
-  BulletView, BruteView, CoinView, DummyView, FallbackView, HexView, HumanoidEnemyView, isHumanoidModel, type EntityView } from './EnemyViews';
+  BulletView, BruteView, CoinView, DummyView, FallbackView, HexView, HumanoidEnemyView, isHumanoidModel, placeholderViewFor, type EntityView } from './EnemyViews';
 import { portalShown } from '../portalShown';
 import { ChestView, NpcView, PickupView, PortalView, ShrineView, objectView } from './RpgViews';
 import { RubberBulletView } from './EnemyViews';
@@ -506,6 +506,8 @@ export class WorldViews {
     }
     if (e.pickup) return new PickupView(e, this.assets);
     const def = scaledDef(enemyDef(e), e.view.scale ?? 1);
+    const ph = placeholderViewFor(def);
+    if (ph) return ph;
     switch (e.view.model) {
       case 'brute':
       case 'gatekeeper':
