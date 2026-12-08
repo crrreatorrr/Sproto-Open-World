@@ -121,7 +121,7 @@ const voice = (id: string, extra: Partial<EnemyMoveDef>): EnemyMoveDef => ({
   id, windup: 46, active: 30, recovery: 50, damage: 26, kind: 'arcane', poise: 18, hitbox: { forward: 0.6, up: 2, radius: 0.3 }, range: 26, weight: 3, cooldown: 120, hyperArmor: true, trackUntil: 1, hitstop: 4, ...extra,
 });
 
-/** The Choir Wraith: three voices, one a phase. Silence each in turn. Authored at 1.5 m and grown ×1.6. */
+/** The Choir Wraith: three voices, one a phase. Silence each in turn. Authored at 1.5 m and grown ×1.65. */
 const CHOIR_WRAITH: EnemyDef = {
   id: 'choir_wraith',
   name: 'The Choir Wraith',
@@ -143,7 +143,7 @@ const CHOIR_WRAITH: EnemyDef = {
   leashRange: 55,
   respawnTicks: 600,
   hover: 1.5,
-  lockPoint: { up: 2.4 },
+  lockPoint: { up: 1.8 },
   cameraScale: 1.3,
   moves: [
     // First voice, from the front: three shots in a fan.
@@ -201,7 +201,7 @@ const OLD_HOARFROST: EnemyDef = {
     { id: 'smash', phases: [1, 2, 3], windup: 44, active: 8, recovery: 50, damage: 46, kind: 'physical', poise: 40, hitbox: { forward: 3, up: 1.6, radius: 2.2 }, range: 5, weight: 3, cooldown: 90, knockback: 2, trackUntil: 0.55, hitstop: 8 },
     // The ice slam: a ring round its feet, and from phase 3 it leaves a patch behind.
     {
-      id: 'slam', windup: 54, active: 8, recovery: 56, damage: 52, kind: 'physical', poise: 50, hitbox: { forward: 0, up: 0.6, radius: 5.2 }, range: 8, weight: 2.5, cooldown: 260, unblockable: true, hyperArmor: true,
+      id: 'slam', windup: 54, active: 8, recovery: 56, damage: 52, kind: 'physical', poise: 50, hitbox: { forward: 0, up: 0.6, radius: 5.6 }, range: 7, weight: 2.5, cooldown: 260, unblockable: true, hyperArmor: true,
       trackUntil: 0, decal: 'jagged', hitstop: 10, burnPatch: true,
     },
     { id: 'shards', phases: [2, 3], kind: 'arcane', windup: 46, active: 50, recovery: 56, damage: 24, poise: 18, hitbox: { forward: 2, up: 4, radius: 0.3 }, range: 26, minRange: 8, weight: 2, cooldown: 300, hyperArmor: true, trackUntil: 1, hitstop: 4, projectile: { speed: 15, radius: 0.5, range: 30, count: 5, interval: 10, spread: 0.18, status: FREEZE, reflectBonus: { hpFrac: 0.03, stagger: 70 } } },
@@ -242,7 +242,7 @@ export const FROST_ELEMENTS: Record<string, SpellElement | null> = {
 };
 
 /** Bosses stand 1.6 to 2 times their authored size (enemyScale.ts). */
-export const FROST_SIZES: Record<string, number> = { choir_wraith: 1.6, old_hoarfrost: 1.7 };
+export const FROST_SIZES: Record<string, number> = { choir_wraith: 1.65, old_hoarfrost: 1.7 };
 
 /** Each fighter's AI style, named by an existing AI_STYLES key. */
 export const FROST_AI_STYLES: Record<string, string> = {
