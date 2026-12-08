@@ -9,7 +9,8 @@ import * as THREE from 'three';
 import { createPvpClient, type PvpClient, type PvpTransport } from '../net/pvpClient';
 import { ARENA_R, ARENA_SOLIDS, ARENA_WALL_H } from '../sim/pvp/arena';
 import { DT, MATCH_TICKS, PVP_SIM_VERSION, PVP_TUNING, STOCK_GUNS } from '../sim/pvp/rules';
-import { createMatch, stepMatch, yawTo, type PartialPvpWish, type PvpMatchState, type PvpShotEvent } from '../sim/pvp/sim';
+import { createMatch, stepMatch, type PartialPvpWish, type PvpShotEvent } from '../sim/pvp/sim';
+import { createSparringBot } from './pvpBot';
 
 function createWsTransport(url: string): { transport: PvpTransport; close: () => void } {
   const ws = new WebSocket(url);
@@ -49,30 +50,6 @@ function createWsTransport(url: string): { transport: PvpTransport; close: () =>
       },
     },
     close: () => ws.close(),
-  };
-}
-
-function botWish(state: PvpMatchState): PartialPvpWish {
-  const me = state.players[1];
-  const opp = state.players[0];
-  const dx = opp.x - me.x;
-  const dz = opp.z - me.z;
-  const dist = Math.hypot(dx, dz) || 1;
-  const yaw = yawTo(me, opp);
-  const dy = (opp.y + 1.1) - (me.y + 1.6);
-  const pitch = Math.atan2(dy, dist);
-  const strafe = Math.sin(state.tick * 0.05) >= 0 ? 1 : -1;
-  const advance = dist > 18 ? 1 : dist < 9 ? -0.6 : 0;
-  return {
-    yaw,
-    pitch,
-    moveX: strafe * 0.75,
-    moveZ: advance,
-    fire: dist < 34 && state.tick % 6 < 3,
-    dash: dist < 14 && state.tick % 90 === 0,
-    jump: state.tick % 75 === 0,
-    reload: me.mag[me.slot] === 0,
-    slot: dist > 26 ? 2 : dist < 10 ? 1 : 0,
   };
 }
 
@@ -154,6 +131,7 @@ export function startPvpArena(host: HTMLElement): () => void {
 
   let seed = 7;
   let state = createMatch(seed);
+  let bot = createSparringBot();
   let yaw = state.players[0].yaw;
   let pitch = 0;
   let slot = 0;
@@ -172,6 +150,7 @@ export function startPvpArena(host: HTMLElement): () => void {
   const resetMatch = () => {
     seed += 1;
     state = createMatch(seed);
+    bot = createSparringBot();
     yaw = state.players[0].yaw;
     pitch = 0;
     slot = 0;
@@ -330,7 +309,7 @@ export function startPvpArena(host: HTMLElement): () => void {
       acc -= DT;
       if (state.phase === 'live') {
         const events: PvpShotEvent[] = [];
-        stepMatch(state, [localWish, botWish(state)], events);
+        stepMatch(state, [localWish, bot(state)], events);
         if (events.some((ev) => ev.shooter === 0 && ev.hits > 0)) hitFlash = 0.14;
       }
     }
