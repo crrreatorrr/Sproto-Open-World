@@ -121,14 +121,14 @@ const voice = (id: string, extra: Partial<EnemyMoveDef>): EnemyMoveDef => ({
   id, windup: 46, active: 30, recovery: 50, damage: 26, kind: 'arcane', poise: 18, hitbox: { forward: 0.6, up: 2, radius: 0.3 }, range: 26, weight: 3, cooldown: 120, hyperArmor: true, trackUntil: 1, hitstop: 4, ...extra,
 });
 
-/** The Choir Wraith: three voices, one a phase. Silence each in turn. Authored at 1.5 m and grown ×1.65. */
+/** The Choir Wraith: three voices (fan, ring, chase). A camp elite that comes back when the player rests, never `unique`. Authored at 1.5 m and grown ×1.5. */
 const CHOIR_WRAITH: EnemyDef = {
   id: 'choir_wraith',
   name: 'The Choir Wraith',
   model: 'placeholder',
   placeholder: { shape: 'floater', color: 0xc8d8f0, glow: 0x8fb0ff, dream: true, boss: true },
   xp: 1800,
-  hp: 4200,
+  hp: 3200,
   poise: 300,
   elite: true,
   body: { radius: 1.1, height: 2.8 },
@@ -139,7 +139,7 @@ const CHOIR_WRAITH: EnemyDef = {
   turnRate: Math.PI * 0.8,
   staggerTicks: 120,
   brokenDamage: 1.3,
-  aggroRange: 30,
+  aggroRange: 20,
   leashRange: 55,
   respawnTicks: 600,
   hover: 1.5,
@@ -147,39 +147,22 @@ const CHOIR_WRAITH: EnemyDef = {
   cameraScale: 1.3,
   moves: [
     // First voice, from the front: three shots in a fan.
-    voice('voice_fan', { phases: [1, 2, 3], projectile: { speed: 11, radius: 0.5, range: 30, count: 3, interval: 10, spread: 0.14, status: FREEZE, reflectBonus: { hpFrac: 0.03, stagger: 60 } } }),
+    voice('voice_fan', { projectile: { speed: 11, radius: 0.5, range: 30, count: 3, interval: 10, spread: 0.14, status: FREEZE, reflectBonus: { hpFrac: 0.03, stagger: 60 } } }),
     // Second voice, from all round: a ring you step out of.
-    voice('voice_ring', { phases: [2, 3], windup: 56, active: 6, recovery: 46, damage: 40, hitbox: { forward: 0, up: 0.5, radius: 0 }, range: 14, minRange: 0, area: { radius: 6 }, decal: 'circle', unblockable: true, trackUntil: 0, weight: 2.5, cooldown: 200 }),
+    voice('voice_ring', { windup: 56, active: 6, recovery: 46, damage: 40, hitbox: { forward: 0, up: 0.5, radius: 0 }, range: 14, minRange: 0, area: { radius: 6 }, decal: 'circle', unblockable: true, trackUntil: 0, weight: 2.5, cooldown: 200 }),
     // Third voice, from behind and above: slow shots that turn toward you.
-    voice('voice_chase', { phases: [3], damage: 22, weight: 3, cooldown: 160, projectile: { speed: 9, radius: 0.5, range: 32, count: 4, interval: 14, spread: 0.2, homing: 2.2, status: FREEZE, reflectBonus: { hpFrac: 0.03, stagger: 60 } } }),
-    { id: 'roar', chainOnly: true, kind: 'arcane', windup: 30, active: 40, recovery: 30, damage: 0, poise: 0, hitbox: { forward: 0, up: 3, radius: 0.1 }, range: 0, weight: 0, cooldown: 0, hyperArmor: true, trackUntil: 1, hitstop: 0, noHit: true },
+    voice('voice_chase', { damage: 22, weight: 3, cooldown: 160, projectile: { speed: 9, radius: 0.5, range: 32, count: 4, interval: 14, spread: 0.2, homing: 2.2, status: FREEZE, reflectBonus: { hpFrac: 0.03, stagger: 60 } } }),
   ],
-  boss: {
-    title: 'Three Voices on the Ridge',
-    arenaRadius: 24,
-    introTicks: 120,
-    phase2: 0.66,
-    phase3: 0.33,
-    enrage: 1.15,
-    summon: { def: 'whisper_wraith', count: 0, below: 0 },
-    roar: 'roar',
-    stunTicks: 0,
-    gapTicks: 40,
-    rocks: { ticks: 0, fuse: 1, radius: 1, damage: 0 },
-    burnPatch: { radius: 0, ticks: 0 },
-    // `spawnUnique: choir_wraith` (the Eyrie step of Voices on the Ridge) wakes it.
-    wakeFlag: 'unique:choir_wraith',
-  },
 };
 
-/** Old Hoarfrost: ice slams that leave patches. Resists chill and physical, weak to burn. Authored at 4.6 m and grown ×1.7. */
+/** Old Hoarfrost: ice slams. A camp elite that comes back when the player rests, never `unique`. Resists chill and physical, weak to burn. Authored at 4.6 m and grown ×1.5. */
 const OLD_HOARFROST: EnemyDef = {
   id: 'old_hoarfrost',
   name: 'Old Hoarfrost',
   model: 'placeholder',
   placeholder: { shape: 'crystal', color: 0xb8e4ff, glow: 0x3d9bff, boss: true },
   xp: 2800,
-  hp: 6500,
+  hp: 4800,
   poise: 420,
   elite: true,
   body: { radius: 1.6, height: 4.6 },
@@ -190,7 +173,7 @@ const OLD_HOARFROST: EnemyDef = {
   turnRate: Math.PI * 0.8,
   staggerTicks: 160,
   brokenDamage: 1.3,
-  aggroRange: 30,
+  aggroRange: 20,
   leashRange: 50,
   respawnTicks: 600,
   // The glowing blue heart, in its chest.
@@ -198,30 +181,14 @@ const OLD_HOARFROST: EnemyDef = {
   lockPoint: { up: 3 },
   cameraScale: 1.7,
   moves: [
-    { id: 'smash', phases: [1, 2, 3], windup: 44, active: 8, recovery: 50, damage: 46, kind: 'physical', poise: 40, hitbox: { forward: 3, up: 1.6, radius: 2.2 }, range: 5, weight: 3, cooldown: 90, knockback: 2, trackUntil: 0.55, hitstop: 8 },
-    // The ice slam: a ring round its feet, and from phase 3 it leaves a patch behind.
+    { id: 'smash', windup: 44, active: 8, recovery: 50, damage: 46, kind: 'physical', poise: 40, hitbox: { forward: 3, up: 1.6, radius: 2.2 }, range: 5, weight: 3, cooldown: 90, knockback: 2, trackUntil: 0.55, hitstop: 8 },
+    // The ice slam: a ring round its feet.
     {
       id: 'slam', windup: 54, active: 8, recovery: 56, damage: 52, kind: 'physical', poise: 50, hitbox: { forward: 0, up: 0.6, radius: 5.6 }, range: 7, weight: 2.5, cooldown: 260, unblockable: true, hyperArmor: true,
-      trackUntil: 0, decal: 'jagged', hitstop: 10, burnPatch: true,
+      trackUntil: 0, decal: 'jagged', hitstop: 10,
     },
-    { id: 'shards', phases: [2, 3], kind: 'arcane', windup: 46, active: 50, recovery: 56, damage: 24, poise: 18, hitbox: { forward: 2, up: 4, radius: 0.3 }, range: 26, minRange: 8, weight: 2, cooldown: 300, hyperArmor: true, trackUntil: 1, hitstop: 4, projectile: { speed: 15, radius: 0.5, range: 30, count: 5, interval: 10, spread: 0.18, status: FREEZE, reflectBonus: { hpFrac: 0.03, stagger: 70 } } },
-    { id: 'roar', chainOnly: true, kind: 'physical', windup: 30, active: 36, recovery: 30, damage: 0, poise: 0, hitbox: { forward: 0, up: 3, radius: 0.1 }, range: 0, weight: 0, cooldown: 0, hyperArmor: true, trackUntil: 1, hitstop: 0, noHit: true, shove: { radius: 12, distance: 3 } },
+    { id: 'shards', kind: 'arcane', windup: 46, active: 50, recovery: 56, damage: 24, poise: 18, hitbox: { forward: 2, up: 4, radius: 0.3 }, range: 26, minRange: 8, weight: 2, cooldown: 300, hyperArmor: true, trackUntil: 1, hitstop: 4, projectile: { speed: 15, radius: 0.5, range: 30, count: 5, interval: 10, spread: 0.18, status: FREEZE, reflectBonus: { hpFrac: 0.03, stagger: 70 } } },
   ],
-  boss: {
-    title: 'The Ice Giant of the Gorge',
-    arenaRadius: 22,
-    introTicks: 150,
-    phase2: 0.65,
-    phase3: 0.3,
-    enrage: 1.2,
-    summon: { def: 'snowburrow', count: 0, below: 0 },
-    roar: 'roar',
-    stunTicks: 0,
-    gapTicks: 30,
-    rocks: { ticks: 0, fuse: 1, radius: 1, damage: 0 },
-    burnPatch: { radius: 4.5, ticks: 420 },
-    wakeFlag: 'unique:old_hoarfrost',
-  },
 };
 
 export const FROST_ENEMIES: Record<string, EnemyDef> = {
@@ -241,22 +208,23 @@ export const FROST_ELEMENTS: Record<string, SpellElement | null> = {
   old_hoarfrost: 'ice',
 };
 
-/** Bosses stand 1.6 to 2 times their authored size (enemyScale.ts). */
-export const FROST_SIZES: Record<string, number> = { choir_wraith: 1.65, old_hoarfrost: 1.7 };
+/** Both bosses are elites, so they stand 1.5 times their authored size (enemyScale.ts). */
+export const FROST_SIZES: Record<string, number> = { choir_wraith: 1.5, old_hoarfrost: 1.5 };
 
 /** Each fighter's AI style, named by an existing AI_STYLES key. */
 export const FROST_AI_STYLES: Record<string, string> = {
   snowburrow: 'grunt_vet',
   rime_hawk: 'grunt_vet',
   whisper_wraith: 'wisp',
-  // Bosses are driven by the boss brain; the style only covers footwork between moves.
+  choir_wraith: 'gatekeeper',
+  old_hoarfrost: 'gatekeeper',
 };
 
 export const FROST_DROPS: Record<string, DropTable> = {
   snowburrow: { sprouts: [10, 16], heartChance: 0.2 },
   rime_hawk: { sprouts: [10, 16], heartChance: 0.2 },
   whisper_wraith: { sprouts: [14, 22], heartChance: 0.25 },
-  // A boss's drop is the quest item: the fight is for it.
+  // A boss's drop is the quest item (the boss returns on rest, so it can be fetched again).
   choir_wraith: { sprouts: [150, 220], heartChance: 1, items: [{ item: 'itm_frozen_locket', chance: 1 }] },
   old_hoarfrost: { sprouts: [260, 360], heartChance: 1, items: [{ item: 'itm_heart_of_hoarfrost', chance: 1 }] },
 };
@@ -296,7 +264,8 @@ const AT = {
   cache: [478, 2278], fire: [464, 2272], ice: [446, 2432],
   cairns: [[236, 2300], [150, 2380], [300, 2470], [560, 2450]],
 } as const;
-export const FROST_CAIRN_CACHE_AT = AT.cairns[3];
+/** The cache sits just south of the last cairn, clear of its boulders. */
+export const FROST_CAIRN_CACHE_AT = [560, 2454.5] as const;
 
 const PACKS = AT.packs.map((_, i) => `prop_abandoned_pack_${i + 1}`);
 const WOODPILES = AT.woodpiles.map((_, i) => `prop_woodpile_${i + 1}`);
@@ -363,7 +332,7 @@ export const FROST_REGION: Partial<RegionContent> = {
     objectAt('bld_signal_fire', AT.fire, 0),
     ...WOODPILES.map((id, i) => objectAt(id, AT.woodpiles[i], i * 1.1)),
     objectAt('bld_singing_ice', AT.ice, 0),
-    objectAt('prop_cairn_cache', AT.cairns[3], 0),
+    objectAt('prop_cairn_cache', FROST_CAIRN_CACHE_AT, 0),
   ],
   camps: [
     // Snowburrow ground: the abandoned packs lie beside the burrows.
@@ -379,8 +348,8 @@ export const FROST_REGION: Partial<RegionContent> = {
     { id: 'frost_wraiths_stair', pos: [270, Y, 2350], members: ring('whisper_wraith', 2, 5) },
     { id: 'frost_wraiths_rim', pos: [392, Y, 2380], members: ring('whisper_wraith', 2, 5, 1) },
     // The bosses.
-    { id: 'frost_choir', pos: [305, Y, 2282], members: [{ def: 'choir_wraith', at: [0, 0], yaw: Math.PI / 2, unique: 'choir_wraith' }] },
-    { id: 'frost_hoarfrost', pos: [426, Y, 2455], members: [{ def: 'old_hoarfrost', at: [0, 0], yaw: Math.PI, unique: 'old_hoarfrost' }] },
+    { id: 'frost_choir', pos: [305, Y, 2282], members: [{ def: 'choir_wraith', at: [0, 0], yaw: Math.PI / 2 }] },
+    { id: 'frost_hoarfrost', pos: [426, Y, 2455], members: [{ def: 'old_hoarfrost', at: [0, 0], yaw: Math.PI }] },
   ],
   triggers: [
     { id: 'frost_lowpine_meadow', pos: [330, Y, 1735], radius: 14 },
@@ -430,23 +399,23 @@ export const FROST_QUESTS: Record<string, QuestDef> = {
     id: 'q_frost_voices_on_ridge', title: 'Voices on the Ridge', giver: 'old_flint', kind: 'main',
     prereq: [{ questDone: 'q_frost_watch_fire' }],
     steps: [
-      { id: 'eyrie', text: 'Climb to the Eyrie shelf.', objectives: [reachLabel('frost_eyrie', 'The Eyrie')], marker: 'frost_eyrie', onComplete: [{ spawnUnique: 'choir_wraith' }] },
+      { id: 'eyrie', text: 'Climb to the Eyrie shelf.', objectives: [reachLabel('frost_eyrie', 'The Eyrie')], marker: 'frost_eyrie' },
       { id: 'locket', text: "Take Juno's Frozen Locket back from the Choir Wraith.", objectives: [{ kind: 'collect', item: 'itm_frozen_locket', count: 1 }], marker: 'frost_eyrie' },
       { id: 'juno', text: 'Return the locket to Climber Juno.', objectives: [{ kind: 'talk', npc: 'climber_juno', node: 'q4_done' }], marker: 'climber_juno' },
     ],
-    rewards: [{ xp: 1600 }, { currency: 120 }, { skillPoints: 1 }],
+    rewards: [{ xp: 1600 }, { currency: 120 }],
   },
   q_frost_the_frozen_song: {
     id: 'q_frost_the_frozen_song', title: 'The Frozen Song', giver: 'climber_juno', kind: 'main',
     prereq: [{ questDone: 'q_frost_voices_on_ridge' }],
     steps: [
-      { id: 'saddle', text: 'Go down to the gorge saddle.', objectives: [reachLabel('frost_gorge_saddle', 'Gorge Saddle')], marker: 'frost_gorge_saddle', onComplete: [{ spawnUnique: 'old_hoarfrost' }] },
+      { id: 'saddle', text: 'Go down to the gorge saddle.', objectives: [reachLabel('frost_gorge_saddle', 'Gorge Saddle')], marker: 'frost_gorge_saddle' },
       { id: 'heart', text: 'Take the Heart of Hoarfrost from Old Hoarfrost.', objectives: [{ kind: 'collect', item: 'itm_heart_of_hoarfrost', count: 1 }], marker: 'frost_gorge_saddle' },
       { id: 'ice', text: 'Bring the Heart of Hoarfrost to the singing ice.', objectives: [{ kind: 'interact', object: 'bld_singing_ice' }], marker: 'bld_singing_ice' },
       { id: 'juno', text: 'Tell Climber Juno the song has stopped.', objectives: [{ kind: 'talk', npc: 'climber_juno', node: 'q5_done' }], marker: 'climber_juno' },
     ],
     // The Verse of Frost is delivered by this quest's own completion.
-    rewards: [{ xp: 2600 }, { currency: 250 }, { give: 'itm_junos_crampons' }, { setFlag: VERSE_FROST_FLAG }, { skillPoints: 1 }],
+    rewards: [{ xp: 2600 }, { currency: 250 }, { give: 'itm_junos_crampons' }, { setFlag: VERSE_FROST_FLAG }],
   },
   q_frost_firewood: {
     id: 'q_frost_firewood', title: 'Firewood for Tarnhollow', giver: 'cook_pottage', kind: 'side',

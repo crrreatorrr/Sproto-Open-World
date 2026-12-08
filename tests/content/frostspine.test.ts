@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ENEMIES } from '../../src/content/enemies';
-import { DIALOGUE } from '../../src/content/dialogue';
+import { DIALOGUE, type DialogueGraph } from '../../src/content/dialogue';
 import { DROPS } from '../../src/content/loot';
 import { ITEMS } from '../../src/content/items';
 import { NPCS } from '../../src/content/npcs';
@@ -81,7 +81,9 @@ describe('the Frostspine pack', () => {
   });
 
   it('every boss drops its quest item', () => {
-    const bosses = Object.values(FROST_ENEMIES).filter((d) => d.boss);
+    // Both are camp elites that come back when the player rests: no boss brain, never `unique`, so a
+    // felled boss can never leave a quest without its item.
+    const bosses = Object.values(FROST_ENEMIES).filter((d) => d.placeholder?.boss);
     expect(bosses.map((b) => b.id).sort()).toEqual(['choir_wraith', 'old_hoarfrost']);
     const collected = new Set(quests.flatMap((q) => q.steps.flatMap((s) => s.objectives.flatMap((o) => (o.kind === 'collect' ? [o.item] : [])))));
     const expected: Record<string, string> = { choir_wraith: 'itm_frozen_locket', old_hoarfrost: 'itm_heart_of_hoarfrost' };
@@ -90,12 +92,16 @@ describe('the Frostspine pack', () => {
       expect(collected.has(item), `${item} is asked for`).toBe(true);
       expect(DROPS[boss.id]).toBe(FROST_DROPS[boss.id]);
       expect(DROPS[boss.id].items).toContainEqual({ item, chance: 1 });
+      expect(boss.elite, `${boss.id} is an elite`).toBe(true);
+      expect(boss.boss, `${boss.id} has no boss brain`).toBeUndefined();
       const member = camps.flatMap((c) => c.members).find((m) => m.def === boss.id);
-      expect(member?.unique, `${boss.id} is a placed unique`).toBe(boss.id);
-      // It sleeps until the quest's `spawnUnique` wakes it.
-      expect(boss.boss!.wakeFlag).toBe(`unique:${boss.id}`);
-      expect(quests.some((q) => effectsOfQuest(q).some((e) => 'spawnUnique' in e && e.spawnUnique === boss.id))).toBe(true);
+      expect(member, `${boss.id} is placed`).toBeDefined();
+      expect(member?.unique, `${boss.id} is not unique`).toBeUndefined();
+      // Nothing wakes or spawns it: it simply stands in its camp.
+      expect(quests.some((q) => effectsOfQuest(q).some((e) => 'spawnUnique' in e))).toBe(false);
     }
+    // No quest hands out skill points.
+    for (const q of quests) expect(effectsOfQuest(q).some((e) => 'skillPoints' in e), q.id).toBe(false);
     // Quest fights are for an item, never a count.
     for (const q of quests) for (const s of q.steps) for (const o of s.objectives) expect(o.kind).not.toBe('kill');
   });
@@ -118,18 +124,18 @@ describe('the Frostspine pack', () => {
   });
 
   it('the dialogue matches the approved draft', () => {
+    // Evaluate each `const x: DialogueGraph = {...};` block of the draft and compare it whole.
     const md = readFileSync('docs/dialogue-drafts/frostspine.md', 'utf8');
-    const draft: Record<string, string[]> = {};
-    let graph = '';
-    for (const line of md.split('\n')) {
-      const g = /^const (\w+): DialogueGraph = \{$/.exec(line);
-      if (g) { graph = g[1]; draft[graph] = []; continue; }
-      const n = /^ {4}(\w+): \{$/.exec(line);
-      if (n && graph) draft[graph].push(n[1]);
-    }
+    const blocks = [...md.matchAll(/^const (\w+): DialogueGraph = (\{[\s\S]*?^\});$/gm)];
+    const draft: Record<string, DialogueGraph> = {};
+    for (const [, name, body] of blocks) draft[name] = new Function(`return (${body});`)() as DialogueGraph;
     expect(Object.keys(draft).sort()).toEqual(Object.keys(FROST_DIALOGUE).sort());
-    for (const [id, nodes] of Object.entries(draft)) {
-      expect(Object.keys(FROST_DIALOGUE[id].nodes).sort(), id).toEqual([...nodes].sort());
+    // The one documented difference: the verse is the quest's own completion, so the draft's
+    // `verse.frost` flag leaves Juno's `q5_done3` (the pack sets it in the quest rewards).
+    const verse = draft.climber_juno.nodes.q5_done3;
+    verse.do = (verse.do ?? []).filter((e) => !('setFlag' in e && e.setFlag === VERSE_FROST_FLAG));
+    for (const [id, want] of Object.entries(draft)) {
+      expect(FROST_DIALOGUE[id], id).toEqual(want);
       expect(DIALOGUE[id], id).toBe(FROST_DIALOGUE[id]);
     }
     // Every entry rule and choice leads to a node that exists, and every line fits the box.

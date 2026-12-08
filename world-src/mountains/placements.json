@@ -2831,7 +2831,7 @@
     {"id": "bld_singing_ice", "kind": "object", "at": [446,2432], "yaw": 0, "clear": 3},
     {"id": "bld_signal_fire", "kind": "object", "at": [464,2272], "yaw": 0, "clear": 2.5},
     {"id": "prop_firewood_cache", "kind": "object", "at": [478,2278], "yaw": 0, "clear": 2.5},
-    {"id": "prop_cairn_cache", "kind": "object", "at": [560,2452], "yaw": 0, "clear": 2.5},
+    {"id": "prop_cairn_cache", "kind": "object", "at": [560,2454.5], "yaw": 0, "clear": 2.5},
     {"id": "prop_abandoned_pack_1", "kind": "object", "at": [200,1790], "yaw": 0, "clear": 2.5},
     {"id": "prop_abandoned_pack_2", "kind": "object", "at": [236,1850], "yaw": 0, "clear": 2.5},
     {"id": "prop_abandoned_pack_3", "kind": "object", "at": [176,1905], "yaw": 0, "clear": 2.5},

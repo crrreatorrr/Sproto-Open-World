@@ -123,7 +123,7 @@ async function useObject(id) {
   await frames(8);
 }
 
-/** Wake and fell a boss: its health at 1, one Light attack, then walk over what it drops. */
+/** Fell a camp-elite boss: its health at 1, one Light attack, then walk over what it drops. */
 async function fellBoss(def, item) {
   const info = () => page.evaluate((d) => {
     const e = window.__qa.app.sim.entities.find((x) => x.brain?.def === d);
@@ -131,18 +131,19 @@ async function fellBoss(def, item) {
   }, def);
   let b = await info();
   if (!b) throw new Error(`${def} is not in the world`);
-  for (let i = 0; i < 40 && !(await page.evaluate((d) => window.__qa.app.sim.world.killedUniques.includes(d), def)); i++) {
-    b = await info();
-    if (!b) break;
+  // Felled: the entity is gone, or its health is spent (it is a camp member, not a unique).
+  const felled = async () => { const i = await info(); return !i || i.hp <= 0; };
+  for (let i = 0; i < 40 && !(await felled()); i++) {
+    b = (await info()) ?? b;
     await teleport(b.x - 2, b.z);
     await page.evaluate((d) => {
       const e = window.__qa.app.sim.entities.find((x) => x.brain?.def === d);
-      if (e && e.boss?.state === 'fight') e.vitals.hp = 1;
+      if (e) e.vitals.hp = 1;
     }, def);
     await press('rb');
     await frames(20);
   }
-  check(await page.evaluate((d) => window.__qa.app.sim.world.killedUniques.includes(d), def), `${def} is felled`);
+  check(await felled(), `${def} is felled`);
   for (let i = 0; i < 12 && !(await has(item)); i++) {
     await teleport(b.x + (i % 3) - 1, b.z + (i % 2));
     await frames(20);
@@ -204,7 +205,6 @@ try {
   check((await questOf('q_frost_voices_on_ridge'))?.status === 'active', 'Flint sends you to the Eyrie');
   await teleport(326, 2246);
   check(await stepOf('q_frost_voices_on_ridge') === 1, 'the Eyrie is reached');
-  check(((await progress()).flags['unique:choir_wraith'] ?? 0) === 1, 'the Choir Wraith is woken');
   await fellBoss('choir_wraith', 'itm_frozen_locket');
   await shot('04-choir');
   await talkTo('climber_juno');
