@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { DIALOGUE } from '../../src/content/dialogue';
 import { ITEMS } from '../../src/content/items';
 import { DROPS, MERCHANTS } from '../../src/content/loot';
 import { EXPANSION_PACKS } from '../../src/content/packs/expansion';
+import { OBJECTS } from '../../src/content/objects';
 import { PACHA_SPELL_IDS } from '../../src/content/packs/pacha/spells';
 import { QUESTS } from '../../src/content/quests';
+import { WORLD_CONTENT } from '../../src/content/world/worldContent';
 
 type AnyObjective = { kind: string };
 type AnyEffect = { give?: string; learnSpell?: string };
@@ -37,8 +40,11 @@ describe('expansion rules', () => {
   });
 
   it('Pacha spells are sold only by the Grand Wizard', () => {
-    const tomes = Object.entries(ITEMS).filter(([, it]) => it.teaches && PACHA_SPELL_IDS.includes(it.teaches));
-    for (const [id, item] of tomes) {
+    const tomeIds = Object.entries(ITEMS)
+      .filter(([, it]) => it.teaches && PACHA_SPELL_IDS.includes(it.teaches))
+      .map(([id]) => id);
+    // Each tome is on the Grand Wizard's stock, and on no other merchant's.
+    for (const id of tomeIds) {
       expect(MERCHANTS.grand_wizard?.stock, `${id} in grand_wizard stock`).toHaveProperty(id);
       for (const [mid, m] of Object.entries(MERCHANTS)) {
         if (mid !== 'grand_wizard') expect(m.stock, `${id} in ${mid}`).not.toHaveProperty(id);
@@ -46,16 +52,25 @@ describe('expansion rules', () => {
       for (const [did, d] of Object.entries(DROPS)) {
         expect((d.items ?? []).map((i) => i.item), `${id} dropped by ${did}`).not.toContain(id);
       }
-      for (const pack of EXPANSION_PACKS) {
-        for (const c of pack.region.chests ?? []) {
-          expect(c.chest.items.map((i) => i.item), `${id} in chest ${c.id}`).not.toContain(id);
-        }
+      for (const c of WORLD_CONTENT.chests) {
+        expect(c.chest.items.map((i) => i.item), `${id} in chest ${c.id}`).not.toContain(id);
       }
-      for (const q of Object.values(QUESTS)) {
-        for (const e of effectsOf(q)) {
-          expect(e.give, `${q.id} gives ${id}`).not.toBe(id);
-          expect(e.learnSpell, `${q.id} teaches ${item.teaches}`).not.toBe(item.teaches);
-        }
+    }
+    // No quest, dialogue line or object gives a tome or teaches a Pacha spell, tome or no tome.
+    const sources: [string, unknown][] = [
+      ...Object.entries(QUESTS).map(([id, q]): [string, unknown] => [`quest ${id}`, q]),
+      ...Object.entries(DIALOGUE).map(([id, g]): [string, unknown] => [`dialogue ${id}`, g]),
+      ...Object.entries(OBJECTS).map(([id, o]): [string, unknown] => [`object ${id}`, o]),
+    ];
+    for (const [name, src] of sources) {
+      for (const e of effectsOf(src)) {
+        if (e.give) expect(tomeIds, `${name} gives ${e.give}`).not.toContain(e.give);
+        if (e.learnSpell) expect(PACHA_SPELL_IDS, `${name} teaches ${e.learnSpell}`).not.toContain(e.learnSpell);
+      }
+    }
+    for (const id of PACHA_SPELL_IDS) {
+      for (const [name, src] of sources) {
+        for (const e of effectsOf(src)) expect(e.learnSpell, `${name} teaches ${id}`).not.toBe(id);
       }
     }
   });
