@@ -88,7 +88,7 @@ export const BELL_ENEMIES: Record<string, EnemyDef> = {
   },
   hush_queen: {
     id: 'hush_queen', name: 'The Hush Queen', model: 'placeholder', placeholder: { shape: 'floater', color: 0x6c6490, glow: 0x302850, scale: 1.5, dream: true, boss: true },
-    xp: 500, hp: 900, poise: 110, elite: true, body: { radius: 1.1, height: 2.2 }, hover: 1.6,
+    xp: 500, hp: 1150, poise: 110, elite: true, body: { radius: 1.1, height: 2.2 }, hover: 1.6,
     defense: { physical: 0, arcane: 2 }, profile: { damage: PLAIN, status: { ...NEUTRAL, burn: 'weak' } },
     level: 9, moveSpeed: 3.4, turnRate: Math.PI * 0.9, staggerTicks: 80, aggroRange: 24, leashRange: 40, respawnTicks: 900, usesTokens: true,
     // Silent waves of moths.
@@ -488,15 +488,15 @@ const crate = (n: number, z: number) => ({ id: `sunken_crate_${n}`, pos: [798.5,
 
 /**
  * Bellmere's placements. The clock tower (786, 262) is a 31 m box, so the bell frame, the new bell and
- * the Jays' nest sit at its foot; the foundry is north of it. y values are first guesses (the sim
+ * the Jays' nest sit at its foot; the foundry is well north of it, and the Hush Queen's lair further still, out of reach of every earlier quest spot. y values are first guesses (the sim
  * settles every placement onto the terrain).
  */
 export const BELL_REGION: Partial<RegionContent> = {
   npcs: [
     { id: 'mayor_gilda', npc: 'mayor_gilda', pos: [772, Y, 238], yaw: Math.PI * 0.5 },
-    { id: 'pip', npc: 'pip', pos: [780, Y, 252], yaw: Math.PI },
-    { id: 'wren', npc: 'wren', pos: [1104, 8.2, 104], yaw: Math.PI },
-    { id: 'old_tolly', npc: 'old_tolly', pos: [790, Y, 288], yaw: Math.PI },
+    { id: 'pip', npc: 'pip', pos: [758, Y, 250], yaw: Math.PI },
+    { id: 'wren', npc: 'wren', pos: [1090, 8.2, 142], yaw: Math.PI },
+    { id: 'old_tolly', npc: 'old_tolly', pos: [790, Y, 308], yaw: Math.PI },
     { id: 'sergeant_brass', npc: 'sergeant_brass', pos: [1428, 30, 296], yaw: Math.PI * 0.5 },
   ],
   chests: [
@@ -507,23 +507,23 @@ export const BELL_REGION: Partial<RegionContent> = {
     { id: 'bell_frame', pos: [781, Y, 257], yaw: 0 },
     { id: 'great_bell_new', pos: [790.5, Y, 254], yaw: 0 },
     { id: 'great_bell_true', pos: [793, Y, 256], yaw: 0 },
-    { id: 'rubble_pile', pos: [657, 24, 388], yaw: 0 },
-    { id: 'foundry_bellows', pos: [782, Y, 291], yaw: Math.PI },
-    { id: 'casting_mould', pos: [797, Y, 291], yaw: Math.PI },
+    { id: 'rubble_pile', pos: [649, 24, 385], yaw: 0 },
+    { id: 'foundry_bellows', pos: [782, Y, 311], yaw: Math.PI },
+    { id: 'casting_mould', pos: [797, Y, 311], yaw: Math.PI },
   ],
   camps: [
     { id: 'bell_market_flock', pos: [772, Y, 184], members: [{ def: 'jay_matriarch', at: [0, 0], yaw: Math.PI }, ...ring('pilfer_jay', 2, 5, 0.6)] },
     { id: 'bell_tower_nest', pos: [779, Y, 273], members: ring('pilfer_jay', 3, 4.5, 0.3) },
     { id: 'bell_canal_steps', pos: [794, 13, 248], members: [{ def: 'canal_lurker', at: [0, -5], yaw: -Math.PI / 2 }, { def: 'canal_lurker', at: [-2, 0], yaw: -Math.PI / 2 }, { def: 'canal_lurker', at: [0, 5], yaw: -Math.PI / 2 }] },
     { id: 'bell_terraces', pos: [664, 24, 396], members: ring('cobblewalker', 3, 4.5) },
-    { id: 'bell_hush_lair', pos: [790, Y, 279], members: [{ def: 'hush_queen', at: [0, 0], yaw: Math.PI }, ...ring('hush_moth', 3, 5, 0.5)] },
+    { id: 'bell_hush_lair', pos: [790, Y, 352], members: [{ def: 'hush_queen', at: [0, 0], yaw: Math.PI }, ...ring('hush_moth', 3, 5, 0.5)] },
     { id: 'bell_keep_lesson', pos: [1410, 30, 308], members: [{ def: 'cobblewalker', at: [0, 0], yaw: Math.PI }] },
     { id: 'bell_old_mortar', pos: [1316, 22, 245], members: [{ def: 'old_mortar', at: [0, 0], yaw: Math.PI }, ...ring('cobblewalker', 2, 6, 0.4)] },
   ],
   triggers: [
     { id: 'bell_clock_tower', pos: [786, Y, 262], radius: 14 },
     { id: 'bell_market_rooftops', pos: [772, Y, 190], radius: 26 },
-    { id: 'bell_hush_lair', pos: [790, Y, 279], radius: 12 },
+    { id: 'bell_hush_lair', pos: [790, Y, 352], radius: 12 },
     { id: 'bell_keep_lesson', pos: [1410, 30, 308], radius: 10 },
     { id: 'bell_old_mortar', pos: [1316, 22, 245], radius: 14 },
   ],
