@@ -1,5 +1,6 @@
 import { canWield, classOf, isClassId } from '../content/classes';
-import { ITEMS, STARTING_GEAR } from '../content/items';
+import { DUNGEONS } from '../content/dungeons/catalog';
+import { ITEMS, STARTING_GEAR, TONIC } from '../content/items';
 import { emptyRelics } from '../content/relics';
 import { LEVEL_CAP, SKILL_IDS, SKILL_MAX_RANK, pointsForLevel } from '../content/progression';
 import { QUESTS } from '../content/quests';
@@ -95,7 +96,7 @@ export function migrate(raw: unknown): SaveFile {
     if (!step) throw new SaveError(`no migration from schema ${s.schema}`);
     s = step(s);
   }
-  return reconcile(validate(retireGunfire(s)));
+  return bound(reconcile(validate(retireGunfire(s))));
 }
 
 /**
@@ -129,7 +130,8 @@ function validate(s: Raw): SaveFile {
     validWeapons(p.weapons) && validActiveWeaponSlot(p.activeWeaponSlot) && validGuns(p.guns) &&
     validAmmo(p.ammo) && validAbilities(p.abilities) && validDungeonProgress(p.dungeonProgress) &&
     isTable(p.inventory) && Object.values(p.inventory).every(isCount) && isTable(p.quests) &&
-    isTable(p.tonics) && isCount(p.tonics.charges) && isCount(p.tonics.max) && Array.isArray(p.discoveredShrines) &&
+    isTable(p.tonics) && isCount(p.tonics.charges) && isCount(p.tonics.max) && (p.tonics.owed === undefined || isCount(p.tonics.owed)) &&
+    Array.isArray(p.discoveredShrines) &&
     validRelicProgress(p.relics) && (p.class === undefined || isClassId(p.class)) &&
     isTable(w.flags) && Array.isArray(w.openedChests) && Array.isArray(w.killedUniques);
   if (!ok) throw new SaveError('missing fields');
@@ -189,6 +191,98 @@ function reconcile(s: SaveFile): SaveFile {
   // a step, or with a bonus flag set before the relics read it) is handed what it already won.
   const relics = reconcileRelics(p.relics ?? emptyRelics(), quests, s.world.flags);
   return { ...s, player: { ...p, inventory, equipment, weapons, activeWeaponSlot, guns, quests, tracked, relics } };
+}
+
+/**
+ * The most a save may hold (QA OW-018). Play never comes near these; a hand-edited save, or a cloud
+ * save from a tampered client, is held to them on load instead of carrying 1e15 Sprouts or 9999
+ * tonics, or lists long enough to slow every lookup the sim makes in them.
+ */
+export const SAVE_LIMITS = Object.freeze({
+  sprouts: 999_999_999,
+  xp: 999_999_999,
+  /** Tonic charges: the base flask, the most any charm adds, and the flask upgrade. */
+  tonics: TONIC.charges + Math.max(0, ...Object.values(ITEMS).map((d) => d.charm?.tonicCharges ?? 0)) + 1,
+  /** One item's count. */
+  stack: 9_999,
+  /** One ammo reserve, or one magazine. */
+  ammo: 9_999,
+  /** Guns in the procedural stash. */
+  guns: 64,
+  /** Found shrines, opened chests, killed uniques: each list. */
+  ids: 1_024,
+  /** A shrine, chest, unique or flag name. */
+  idLength: 128,
+  /** World flags. */
+  flags: 1_024,
+  /** A flag's value, either way (flags count rests, buys and stages). */
+  flagValue: 1_000_000_000,
+  /** A dungeon's best time in 60 Hz ticks: a day. */
+  ticks: 60 * 60 * 60 * 24,
+});
+
+const upTo = (n: number, max: number): number => Math.min(n, max);
+const isName = (v: unknown): v is string => typeof v === 'string' && v.length > 0 && v.length <= SAVE_LIMITS.idLength;
+/** Names only, each once, at most `SAVE_LIMITS.ids` of them (first kept). Garbage is let go. */
+const names = (v: readonly unknown[]): string[] => [...new Set(v.filter(isName))].slice(0, SAVE_LIMITS.ids);
+const objectiveTarget = (o: { kind: string; count?: number }): number => (o.kind === 'kill' || o.kind === 'collect' || o.kind === 'feat' ? o.count ?? 1 : 1);
+
+/**
+ * Hold a sound save to SAVE_LIMITS (after reconcile, so only content the game has is left to bound).
+ * Amounts are clamped, lists filtered to what they may hold and cut to length: the save plays on.
+ */
+function bound(s: SaveFile): SaveFile {
+  const p = s.player;
+  const spent = SKILL_IDS.reduce((a, k) => a + p.skills[k], 0);
+  const tonicMax = upTo(p.tonics.max, SAVE_LIMITS.tonics);
+  const tonics = { ...p.tonics, max: tonicMax, charges: upTo(p.tonics.charges, tonicMax) };
+  // A debt is charges a smaller flask took: never more than the biggest flask holds.
+  if (tonics.owed !== undefined) tonics.owed = upTo(tonics.owed, SAVE_LIMITS.tonics);
+  const inventory = Object.fromEntries(Object.entries(p.inventory).map(([id, n]) => [id, upTo(n, SAVE_LIMITS.stack)]));
+  const a = p.ammo;
+  const ammo = a && { ...a, light: upTo(a.light, SAVE_LIMITS.ammo), shells: upTo(a.shells, SAVE_LIMITS.ammo), sniper: upTo(a.sniper, SAVE_LIMITS.ammo), rockets: upTo(a.rockets, SAVE_LIMITS.ammo) };
+  const guns = p.guns?.slice(0, SAVE_LIMITS.guns).map((g) => ({ ...g, level: upTo(g.level, LEVEL_CAP), ammoInMag: upTo(g.ammoInMag, SAVE_LIMITS.ammo) }));
+  // Never validated before v6 grew it; the sim repairs a bad entry, but not a list that isn't one.
+  const mags = Array.isArray(p.mags)
+    ? p.mags.slice(0, WEAPON_SLOTS).map((m) => (isTable(m) && typeof m.id === 'string' && typeof m.n === 'number' && Number.isFinite(m.n)
+      ? { id: m.id, n: Math.max(0, upTo(Math.floor(m.n), SAVE_LIMITS.ammo)) }
+      : null))
+    : p.mags === undefined ? undefined : [];
+  const dungeonProgress = p.dungeonProgress && Object.fromEntries(Object.entries(p.dungeonProgress)
+    .filter(([id]) => Object.hasOwn(DUNGEONS, id))
+    .map(([id, d]) => [id, d.bestTimeTicks === undefined ? d : { ...d, bestTimeTicks: upTo(d.bestTimeTicks, SAVE_LIMITS.ticks) }]));
+  const quests = Object.fromEntries(Object.entries(p.quests).map(([id, q]) => {
+    if (q.status !== 'active' || !Array.isArray(q.progress)) return [id, q];
+    const objectives = QUESTS[id].steps[q.step]?.objectives ?? [];
+    return [id, { ...q, progress: q.progress.map((n, i) => (objectives[i] ? upTo(n, objectiveTarget(objectives[i])) : n)) }];
+  }));
+  const player = {
+    ...p,
+    xp: upTo(p.xp, SAVE_LIMITS.xp),
+    sprouts: upTo(p.sprouts, SAVE_LIMITS.sprouts),
+    // No more points than ranks left to buy: every rank costs one, and a respec gives them all back.
+    points: upTo(p.points, Math.max(0, SKILL_IDS.length * SKILL_MAX_RANK - spent)),
+    tonics,
+    inventory,
+    spells: [...new Set(p.spells)],
+    lastShrine: isName(p.lastShrine) ? p.lastShrine : null,
+    discoveredShrines: names(p.discoveredShrines),
+    quests,
+    ...(ammo ? { ammo } : {}),
+    ...(guns ? { guns } : {}),
+    ...(mags ? { mags } : {}),
+    ...(dungeonProgress ? { dungeonProgress } : {}),
+  };
+  const flags: Record<string, number> = {};
+  let kept = 0;
+  for (const [k, v] of Object.entries(s.world.flags)) {
+    if (kept >= SAVE_LIMITS.flags) break;
+    if (!isName(k) || typeof v !== 'number' || !Number.isFinite(v)) continue;
+    flags[k] = Math.max(-SAVE_LIMITS.flagValue, upTo(v, SAVE_LIMITS.flagValue));
+    kept++;
+  }
+  const world = { ...s.world, flags, openedChests: names(s.world.openedChests), killedUniques: names(s.world.killedUniques) };
+  return { ...s, player, world };
 }
 
 /** Every skill present, an integer rank 0–10. */
