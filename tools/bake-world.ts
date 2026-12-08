@@ -20,6 +20,8 @@ import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { EXPANSION_FILES } from '../src/assets/manifest';
+import { expansionProp, placeholderPropPath } from '../src/content/expansionAssets';
 import { encodeCellBin, decodeCellBin, sampleHeight } from '../src/content/world/codec';
 import { CELL_RES, CELL_SIZE, type CellData, type CellEntry, type PropCollider, type PropKind, type RegionManifest, type WaterBody } from '../src/content/world/format';
 
@@ -516,6 +518,18 @@ function buildTerrain(src: TerrainSrc, ow: Overworld | null = null): Terrain {
 
 // ------------------------------------------------------------------ props
 
+/**
+ * A prop model's path under public/assets. A Pacha expansion prop id (src/content/expansionAssets.ts)
+ * is its real file once EXPANSION_FILES lists one (or `models/props/<id>.glb` exists), else
+ * `placeholder:<id>`, which the client's prop instancer builds from primitives.
+ */
+const propHasFile = (m: string): boolean =>
+  Boolean(EXPANSION_FILES[m]) || fs.existsSync(path.join(ROOT, 'public/assets/models/props', `${m}.glb`));
+function propModelPath(m: string): string {
+  if (expansionProp(m) && !fs.existsSync(path.join(ROOT, 'public/assets/models/props', `${m}.glb`))) return EXPANSION_FILES[m] ?? placeholderPropPath(m);
+  return `models/props/${m}.glb`;
+}
+
 interface Instance { key: string; x: number; z: number; yaw: number; scale: number; y: number }
 
 async function readPropBounds(models: string[]): Promise<Map<string, { min: number[]; max: number[] }>> {
@@ -523,7 +537,14 @@ async function readPropBounds(models: string[]): Promise<Map<string, { min: numb
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
   const out = new Map<string, { min: number[]; max: number[] }>();
   for (const m of models) {
-    const file = path.join(ROOT, 'public/assets/models/props', `${m}.glb`);
+    const file = path.join(ROOT, 'public/assets', propModelPath(m));
+    const placeholder = expansionProp(m);
+    if (placeholder && !propHasFile(m)) {
+      // A Pacha expansion placeholder (src/content/expansionAssets.ts): its primitive's box.
+      const [w, h, d] = placeholder.placeholder.size;
+      out.set(m, { min: [-w / 2, 0, -d / 2], max: [w / 2, h, d / 2] });
+      continue;
+    }
     if (!fs.existsSync(file)) throw new Error(`prop model missing: ${file} (run npm run import:assets)`);
     const doc = await io.read(file);
     const b = getBounds(doc.getRoot().listScenes()[0]);
@@ -876,9 +897,9 @@ async function bakeRegion(region: string): Promise<{ files: Map<string, Uint8Arr
   const props: Record<string, PropKind> = {};
   for (const key of usedKeys) {
     const k = placeSrc.kinds[key];
-    const lod1 = `models/props/${k.model}-lod1.glb`;
-    const entry: PropKind = { path: `models/props/${k.model}.glb`, collider: k.collider, capacity: capacity(key) };
-    if (fs.existsSync(path.join(ROOT, 'public/assets', lod1))) entry.lod1Path = lod1;
+    const lod1 = propModelPath(k.model).replace(/\.glb$/, '-lod1.glb');
+    const entry: PropKind = { path: propModelPath(k.model), collider: k.collider, capacity: capacity(key) };
+    if (lod1.endsWith('-lod1.glb') && fs.existsSync(path.join(ROOT, 'public/assets', lod1))) entry.lod1Path = lod1;
     if (k.landmark) entry.landmark = true;
     props[key] = { path: entry.path, ...(entry.lod1Path ? { lod1Path: entry.lod1Path } : {}), collider: entry.collider, ...(entry.landmark ? { landmark: true } : {}), capacity: entry.capacity };
   }

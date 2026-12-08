@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import type { AssetLoader, ModelInstance } from '../../assets/AssetLoader';
-import { MODELS, type ModelEntry, type ModelKey } from '../../assets/manifest';
+import { EXPANSION_FILES, MODELS, type ModelEntry, type ModelKey } from '../../assets/manifest';
 import { CHEST_OPEN_ANGLE, chestLidAngle } from '../../content/chest';
+import { expansionProp, resolveExpansionAsset } from '../../content/expansionAssets';
 import { ITEMS } from '../../content/items';
 import { NPCS } from '../../content/npcs';
 import { TICK_HZ } from '../../content/tuning';
@@ -13,6 +14,7 @@ import { GateLockView } from './BossViews';
 import { drakeObjectView } from './DrakeViews';
 import type { EntityView } from './EnemyViews';
 import { placeEntity } from './interp';
+import { buildPlaceholderProp, placeholderPropScene, tintModel } from '../../world/placeholderProps';
 
 /**
  * Views for the world objects (plan §5, M4): villagers, shrines, chests, pickups and one-use
@@ -372,9 +374,10 @@ export class ChestView implements EntityView {
   /** Quest shimmer 0..1, or null for the chest's own twinkle. */
   private clue: number | null = null;
 
-  constructor(assets: AssetLoader | null = null) {
+  /** `tint`: an expansion cache re-tints the chest (content/expansionAssets.ts `reuse: chest`). */
+  constructor(assets: AssetLoader | null = null, tint?: number) {
     const g = shared();
-    const wood = new THREE.MeshStandardMaterial({ color: 0x7a4a26, roughness: 0.85 });
+    const wood = new THREE.MeshStandardMaterial({ color: tint ?? 0x7a4a26, roughness: 0.85 });
     const iron = new THREE.MeshStandardMaterial({ color: 0x5a5a60, roughness: 0.5, metalness: 0.6 });
     this.mats = [wood, iron];
     const base = mesh(g.chestBase, wood, 0.25);
@@ -400,6 +403,7 @@ export class ChestView implements EntityView {
       }
       this.lid = lid;
       this.greybox.visible = false;
+      if (tint !== undefined) tintModel(m.root, tint, false, this.mats);
       this.root.add(m.root);
     });
   }
@@ -769,10 +773,79 @@ export class PortalView implements EntityView {
   }
 }
 
-/** An `object` interactable's view by its model key (beacon, lever, tome; anything else reads as a tome). */
-export function objectView(model: string): EntityView {
+/** The tint of a chest whose model is an expansion cache (`reuse: chest`), or undefined for the plain chest. */
+export function chestTint(model: string | undefined): number | undefined {
+  const reuse = model ? expansionProp(model)?.placeholder.reuse : undefined;
+  return reuse?.model === 'chest' ? reuse.tint : undefined;
+}
+
+/**
+ * A Pacha expansion prop used as an `object` interactable (content/expansionAssets.ts kind P): its
+ * primitive at once, swapped for its real file or re-used mesh when that loads (world/placeholderProps.ts).
+ * It glints until used, then dims.
+ */
+export class PlaceholderPropView implements EntityView {
+  readonly root = new THREE.Group();
+  readonly height: number;
+  private readonly glint: THREE.Sprite;
+  private body: THREE.Object3D;
+  private disposed = false;
+  private t = 0;
+
+  constructor(id: string, assets: AssetLoader | null = null) {
+    const p = expansionProp(id)!.placeholder;
+    this.height = p.size[1];
+    this.body = buildPlaceholderProp(p);
+    this.glint = glowSprite(p.glow ?? 0xffe08a, Math.max(0.5, p.size[0] * 0.8), 0.4);
+    this.glint.position.y = this.height * 0.6;
+    this.root.add(this.body, this.glint);
+    const r = resolveExpansionAsset(id, EXPANSION_FILES);
+    if (!assets || (r?.source !== 'file' && !p.reuse)) return;
+    void placeholderPropScene(id, (path) => assets.gltf(path, 'later').then((g) => g.scene)).then((scene) => {
+      if (this.disposed) return disposeTree(scene);
+      disposeTree(this.body);
+      this.body.removeFromParent();
+      this.body = scene;
+      this.root.add(scene);
+    });
+  }
+
+  update(e: Readonly<Entity>, alpha: number, dt: number): void {
+    placeEntity(this.root, e, alpha);
+    this.t += dt;
+    const used = e.interactable?.used ?? false;
+    this.glint.visible = !used;
+    this.glint.material.opacity = 0.25 + 0.2 * Math.sin(this.t * 3);
+  }
+
+  dispose(): void {
+    this.disposed = true;
+    disposeTree(this.body);
+    disposeSprite(this.glint);
+    this.root.removeFromParent();
+  }
+}
+
+/** Free a tree's geometry, materials and textures (a placeholder's primitives, or a loaded scene this view owns). */
+function disposeTree(root: THREE.Object3D): void {
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    m.geometry.dispose();
+    for (const x of Array.isArray(m.material) ? m.material : [m.material]) {
+      for (const v of Object.values(x)) if (v instanceof THREE.Texture) v.dispose();
+      x.dispose();
+    }
+  });
+}
+
+/** An `object` interactable's view by its model key (beacon, lever, tome, an expansion prop id; anything else reads as a tome). */
+export function objectView(model: string, assets: AssetLoader | null = null): EntityView {
   const drakeQuest = drakeObjectView(model);
   if (drakeQuest) return drakeQuest;
+  const tint = chestTint(model);
+  if (tint !== undefined) return new ChestView(assets, tint);
+  if (expansionProp(model)) return new PlaceholderPropView(model, assets);
   if (model === 'beacon') return new BeaconView();
   if (model === 'lever') return new LeverView();
   if (model === 'gate_lock') return new GateLockView();

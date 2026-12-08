@@ -21,7 +21,7 @@ import { EdgeWardenView } from './EdgeWardenView';
 import { BlastOrbView, BoltView,
   BulletView, BruteView, CoinView, DummyView, FallbackView, HexView, HumanoidEnemyView, isHumanoidModel, type EntityView } from './EnemyViews';
 import { portalShown } from '../portalShown';
-import { ChestView, NpcView, PickupView, PortalView, ShrineView, objectView } from './RpgViews';
+import { ChestView, NpcView, PickupView, PortalView, ShrineView, chestTint, objectView } from './RpgViews';
 import { RubberBulletView } from './EnemyViews';
 import { TelegraphDecal, type DecalShape } from './TelegraphDecal';
 import { TOTEM_FADE_TICKS } from '../../content/relics';
@@ -494,8 +494,8 @@ export class WorldViews {
       this.shrines.set(e.interactable.id, v);
       return v;
     }
-    if (kind === 'chest') return new ChestView(this.assets);
-    if (kind === 'object') return objectView(e.view.model);
+    if (kind === 'chest') return new ChestView(this.assets, chestTint(e.view.model));
+    if (kind === 'object') return objectView(e.view.model, this.assets);
     if (kind === 'portal') {
       const ia = e.interactable!;
       const look = portalShown(ia.id, ia.used, this.drawFlags, e.tf.pos, this.drawPlayer);

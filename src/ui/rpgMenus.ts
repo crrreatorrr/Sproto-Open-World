@@ -9,6 +9,7 @@ import type { ReadonlySimView } from '../sim/view';
 import type { MenuNav, Screen } from './MenuNav';
 import type { MenuTab } from './gameMenu';
 import { shrineLabel } from './mapTab';
+import { itemIconHtml } from './icons';
 import { dungeonShrineGroups, itemStats, shopStock, shrineGroups } from './rpgText';
 import './phone.css';
 import './portrait.css';
@@ -247,7 +248,7 @@ export class RpgMenus {
         const sold = line.left <= 0;
         const poor = !sold && (p?.sprouts ?? 0) < line.price;
         const b = button('', () => this.src.send({ kind: 'buy', merchant, item: line.item.id }), `btn item-row ${line.item.rarity}${poor ? ' poor' : ''}`);
-        b.innerHTML = `<span class="name">${line.item.name}</span><span class="price">${sold ? 'Sold out' : `${line.price} Sprouts`}</span><span class="blurb">${line.item.blurb}${stats ? ` · ${stats}` : ''}</span>`;
+        b.innerHTML = `<span class="name">${itemIconHtml(line.item.id) ?? ''}${line.item.name}</span><span class="price">${sold ? 'Sold out' : `${line.price} Sprouts`}</span><span class="blurb">${line.item.blurb}${stats ? ` · ${stats}` : ''}</span>`;
         b.dataset.item = line.item.id;
         if (sold) b.disabled = true;
         list.append(b);

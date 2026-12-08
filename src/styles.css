@@ -282,6 +282,10 @@ h2 { margin: 0 0 4px; font-size: 34px; }
 .list.wide { width: min(620px, 94vw); }
 .btn.item-row, .item-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; text-align: left; }
 .item-row .name { font-weight: 700; }
+/* An expansion item's icon (ui/icons.ts itemIconHtml): a coloured glyph, or its real icon. */
+.item-ico { display: inline-block; width: 1.15em; height: 1.15em; margin-right: 6px; vertical-align: -0.2em; }
+.item-ico svg { width: 100%; height: 100%; display: block; }
+img.item-ico { object-fit: contain; }
 .item-row .price { font-size: 15px; color: var(--accent); white-space: nowrap; }
 .btn.item-row.focused .price { color: var(--accent-ink); }
 .item-row .blurb, .item-row .obj { grid-column: 1 / -1; font-size: 14px; opacity: 0.85; }

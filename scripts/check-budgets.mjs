@@ -63,6 +63,8 @@ for (const c of villageRing) {
 }
 for (const key of [...villageProps].sort()) {
   const k = region.props[key];
+  // A Pacha expansion placeholder prop (`placeholder:<id>`) is built from primitives: no file.
+  if (k.path.startsWith('placeholder:')) continue;
   critical.push(`assets/${k.path}`);
   if (k.lod1Path) critical.push(`assets/${k.lod1Path}`);
 }

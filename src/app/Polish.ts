@@ -4,6 +4,7 @@ import { EVENT_SOUNDS, eventSound } from '../audio/eventSounds';
 import { MusicDirector } from '../audio/MusicDirector';
 import { ZONE_SURFACE, zoneAt, type ZoneId } from '../audio/zones';
 import type { HitFx, SparkStyle } from '../render/fx/HitFx';
+import { ExpansionFx } from '../render/fx/expansionFx';
 import { ImpactFx } from '../render/fx/ImpactFx';
 import { MomentFx } from '../render/fx/MomentFx';
 import { applyQuality } from '../render/quality';
@@ -49,6 +50,8 @@ export interface PolishDeps {
  */
 export class Polish {
   readonly screens: ScreenFades;
+  /** The Pacha expansion's effects by id (content/expansionAssets.ts kind V): `expansion.play(id, pos)`. */
+  readonly expansion: ExpansionFx;
   private readonly music = new MusicDirector();
   private readonly ambience = new Ambience();
   private readonly impact: ImpactFx;
@@ -63,7 +66,8 @@ export class Polish {
     this.screens = new ScreenFades(d.host);
     this.impact = new ImpactFx(d.fx, d.world.spells);
     this.moments = new MomentFx(d.fx);
-    d.fx.root.add(this.impact.root, this.moments.root);
+    this.expansion = new ExpansionFx(d.fx);
+    d.fx.root.add(this.impact.root, this.moments.root, this.expansion.root);
     d.world.status.onThaw = (p) => this.impact.shatter(p, 12);
   }
 
@@ -99,6 +103,7 @@ export class Polish {
     this.screens.clear();
     this.impact.clear();
     this.moments.clear();
+    this.expansion.clear();
   }
 
   /** The death screen is up (QA). */
@@ -183,6 +188,7 @@ export class Polish {
   frame(view: ReadonlySimView, p: Readonly<Entity>, dt: number): void {
     this.impact.update(dt);
     this.moments.update(dt);
+    this.expansion.update(dt);
     this.fighting = view.entities.some((e) => e.boss?.state === 'intro' || e.boss?.state === 'fight');
     this.music.setFight(this.fighting);
     this.zoneClock -= dt;
