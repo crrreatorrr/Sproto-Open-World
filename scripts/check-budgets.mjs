@@ -100,6 +100,9 @@ for (const id of fs.readdirSync(WORLD).sort()) {
   regionRows.push([`region ${id}`, walk(path.join(WORLD, id)), 30 * MiB]);
 }
 
+// Pacha (x 5120+) is its own region, 30 MiB like the rest; until it is baked it counts as 0.
+if (!regionRows.some(([name]) => name === 'region pacha')) regionRows.push(['region pacha', 0, 30 * MiB]);
+
 const rows = [
   ['title shell (gzip)', shell, 150 * KiB],
   ['deferred wildlife code (gzip)', lifeJs, 8 * KiB],
