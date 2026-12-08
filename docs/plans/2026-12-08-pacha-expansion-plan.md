@@ -1,10 +1,11 @@
 # Sproto Open World: Expansion Plan — Pacha and the Dreamer's Path
 
-Status: **plan only, nothing built.** Revision 4, 2026-12-08. Based on `main` at `e7fa028`.
+Status: **plan only, nothing built.** Revision 5, 2026-12-08. Based on `main` at `e7fa028`.
 
-Revision 4 adds two things: the existing quests get their collection spots spread across the map
-(§5.5), and Pacha's spell shop is built on the spell unlock, switch and buy mechanic being made in
-another session (§6.5).
+Revision 5 adds life to every region (§5.6): named residents with barks and tips, background
+crowds, travellers on the roads, ground and water animals, and a camp of people in the Veilfalls.
+Revision 4 spread the existing quests' collection spots across the map (§5.5) and built Pacha's
+spell shop on the spell unlock, switch and buy mechanic being made in another session (§6.5).
 
 ## 0. The owner's direction
 
@@ -25,6 +26,8 @@ another session (§6.5).
   with a design brief (§10); no art is made yet.
 - **The existing quests spread out.** Where a quest has you collect or find things, those spots move
   to other parts of the map, so the quest sends you exploring. No dialogue changes.
+- **More characters and life in every environment**: residents going about their day, crowds,
+  travellers and animals in every region, including the ones without a questline (§5.6).
 - **Spells are unlocked, switched and bought** with the mechanic being added in another session.
   Pacha's new spells are bought there, and only there.
 - Cut, by the owner's call: the new regions, the extra caves, longer and new shooting levels, and
@@ -119,6 +122,9 @@ time; their verses only matter once you are in Pacha.
 | **Collected once per place** (§5.5) | an item a camp's monster always drops can come from that camp only once (`dropOnce`), so a quest that needs three needs three places | small |
 | **Seven staff traits** (§6.7) | the Pacha staffs' traits | 1 unit |
 | **Placeholder monsters** (§9) | eight primitive shapes for new creatures | 1 unit |
+| **Wander routes and barks** (§5.6) | sim NPCs walk a loop, stop at points and face a task, and pause when talked to; a one-line bark when you pass; travellers move to their next stop when you rest | 1 unit |
+| **AmbientCrowd** (§5.6) | render-only, instanced greybox crowds that walk a path or loop a task and step aside for you | 1 unit |
+| **Ground and water animals** (§5.6) | `AmbientLife` grows ground and water habitats, grazing, hopping, swimming and fleeing, and six animal placeholder shapes | 1 unit |
 
 ## 4. Act One: The Dreamer's Path (Sproutvale and the Rootdeep, levels 5–10)
 
@@ -426,6 +432,162 @@ to its far corners. If it names nothing, the spot can go anywhere that fits the 
 - Assets: none new. The wrecks, haystacks, decoys, dig sites and Bramble camps reuse today's models;
   a dig site is a re-tinted rubble pile.
 
+### 5.6 Life in every region (Phase L)
+
+The quest hubs give each region a few people with something to say. This section fills in **the
+rest of each place**: residents going about their day, crowds in the busy spots, travellers on the
+roads, and animals. The aim is that no stretch of the map feels empty, including the regions without
+a questline (the Veilfalls) and the places between hubs.
+
+**What exists today:** `src/world/AmbientLife.ts` and `BirdFlight.ts` draw render-only wildlife at
+fixed habitats: four insects (orchard butterflies, Veilfalls dragonflies, Rootdeep fireflies,
+Frostspine moths) and five birds (ptarmigan, kingfisher, heron, owl, swift), up to 8 at a time. There
+are no ground animals, no crowds, and every NPC stands still. There is no day-and-night clock, so
+nothing here depends on the time of day.
+
+#### Four kinds of life
+
+| Kind | What it is | Sim or render | New code |
+|---|---|---|---|
+| **Residents** | named people you can talk to. Each has a one-line **bark** when you pass, and 2–4 lines of talk. Many give a tip: a creature's weakness, a hint toward a Ley Stone or a dream secret, where a hub is | sim NPCs (`NpcDef`), greybox placeholders | **wander routes** (walk a loop, stop at points, face a task, pause while talked to) and **barks** |
+| **Crowds** | the market crowd, field workers, monks sweeping, pilgrims on the stairs. You can't talk to them | render-only, like `AmbientLife` | **AmbientCrowd**: instanced greybox figures that walk a path or loop a task (sweep, hoe, fish, sit, carry), stepping aside when you come through |
+| **Travellers** | named people who move between regions: a bard, a pedlar's caravan, a courier | sim NPCs on long routes | the same wander routes, plus moving to the next stop each time you rest at a shrine |
+| **Animals** | ground and water life: grazing, hopping, swimming, fleeing when you run at them. Never hostile, never in combat | render-only, extending `AmbientLife` | ground and water habitats, flee and graze behaviour, more actors per quality setting |
+
+- **Barks and talk are new lines for new characters only.** No existing dialogue changes. All of it
+  goes to the owner for approval with the questlines' dialogue.
+- **Placeholders:** residents and travellers are `NpcView` greyboxes (their own height and tint); crowd
+  figures are instanced greybox capsules with a prop in hand (a broom, a hoe, a basket); animals are
+  primitive shapes from a small kit (§9) at their real size.
+- **Budgets:** crowds and animals are capped per quality setting (for example 6 / 12 / 20 crowd
+  figures and 8 / 14 / 20 animals) and drawn instanced, so they add only a few draw calls. The perf
+  test and `check-budgets` cover them.
+
+#### Sproutvale
+
+| Resident | Where | Does | Placeholder |
+|---|---|---|---|
+| **Dill and Bean** | round the village well | two Sprout children playing tag on a loop; they shout who is "it" | greybox 1.1 m, green and yellow |
+| **Honey Pepe the Beekeeper** | by the honey logs in the Orchard | tends the hives in a veil; says the bees go quiet whenever someone nearby is dreaming | greybox, honey yellow |
+| **Baker Rye** | a new bread oven by the green | kneads, pulls pies from the oven; knows every pie Farmer Broccoli has promised you | greybox, flour white |
+| **Fisher Reed** | the Millrun bridge | fishes, says the river "runs backward in dreams" (a nod to Act One) | greybox, reed green |
+| **Postie Clover** | the road from the village to Bellmere (traveller) | walks the road with a satchel, says where she is going next | greybox, red cap |
+
+- **Crowds:** two farm hands in the Orchard rows; villagers at the shrine.
+- **Animals:** hens round the village, rabbits in the Orchard, bees at the honey logs, cows by the
+  barn, crows on the scarecrows, frogs at the Millrun.
+
+#### Bellmere
+
+| Resident | Where | Does | Placeholder |
+|---|---|---|---|
+| **Lark the Busker** | the plaza fountain | plays a fiddle and asks for a coin; the tune changes after the bell rings true | greybox, patchwork tint |
+| **Coral the Fishmonger** | the harbour quay | calls out the catch of the day; warns about the Canal Lurkers | greybox, sea green |
+| **Ferro the Boatman** | the Bell Canal (on a route) | punts a boat up and down the canal | greybox, striped |
+| **Miss Quill and her class** | the streets of the Old Town (on a route) | a teacher walking a line of children past the landmarks, naming them | greybox; the children are a crowd |
+| **Sweeper Tib** | the market | sweeps, and knows who stole what (a hint toward the Jays' nest) | greybox, grey |
+
+- **Crowds:** shoppers at the market stalls, people crossing the plaza, guards on the keep walls,
+  laundry hung out by the balcony planters.
+- **Animals:** pigeons on the plaza that burst up when you run through, cats on the roofs, gulls at
+  the harbour, fish in the canal.
+
+#### The Willowrun
+
+| Resident | Where | Does | Placeholder |
+|---|---|---|---|
+| **Tuck, the mill apprentice** | the watermill | carries sacks between the mill and the cart | greybox 1.4 m, flour white |
+| **Suds the Washerwoman** | the riverbank | washes and wrings laundry; knows the river's moods | greybox, blue apron |
+| **The dock kids** | the river dock | two children fishing off the end; one has caught nothing, ever | greybox 1.1 m |
+
+- **Crowds:** farmers hoeing and harvesting in the fields, a cart on the road.
+- **Animals:** Shepherd Bo's sheep grazing on the knolls, cows in the pasture, ducks on the river,
+  deer at the birch knolls, fish jumping.
+
+#### The Maple Terraces
+
+| Resident | Where | Does | Placeholder |
+|---|---|---|---|
+| **Brushwell the Painter** | the koi bridge | paints the pagoda, and keeps painting a door that isn't there (a hint toward Pacha) | greybox, paint-spattered |
+| **Brother Rake** | the gravel garden | rakes the gravel into lines, then starts again | greybox, grey robe |
+| **Pilgrim Sage** | the stair flights (on a route) | climbs to the temple a step at a time, resting on each landing | greybox, white |
+
+- **Crowds:** monks sweeping the terraces, pilgrims on the stairs, a line at the temple gate.
+- **Animals:** koi moving in the ponds, egrets by the water, deer at the
+  torii that dip their heads as you pass, red squirrels in the maples.
+
+#### The Frostspine
+
+| Resident | Where | Does | Placeholder |
+|---|---|---|---|
+| **Herder Brindle** | the Lowpine Meadow | herds goats; says which trails are iced over | greybox, goat-wool brown |
+| **Old Rook the Hermit** | a ledge below the Eyrie | lives alone in a rock hollow; hears the ice sing every night | greybox 1.6 m, ash grey |
+| **The ice fishers** | the Tarn | two fishers at holes in the ice, arguing about whose is luckier | greybox, wool tints |
+
+- **Crowds:** porters carrying packs up the Frost Trail, people warming their hands at Tarnhollow's
+  fires.
+- **Animals:** mountain goats on the cliffs, marmots that pop up and whistle, snow hares, a high
+  eagle.
+
+#### The Veilfalls (no questline: a settlement of its own)
+
+The Veilfalls gets **Mistwatch**, a small camp of tents and drying racks at Lowveil, so the region
+has people even without a questline.
+
+| Resident | Where | Does | Placeholder |
+|---|---|---|---|
+| **Easel the Painter** | the stair top | paints the falls; has painted them 400 times and never got the mist right | greybox, paint-spattered |
+| **Splash the Cliff-diver** | the amphitheatre | dives from the shelf into the pool, climbs back, dives again | greybox, swim stripes |
+| **Knotwell** | the rope bridge | keeps the bridge's knots; won't cross it herself | greybox, rope tan |
+| **Old Murmur** | behind the spray of the tall falls | an old woman who talks of "the world on the other side of sleep" (a Pacha hint) | greybox 1.5 m, mist white |
+
+- **Two small side errands** (optional, following the same rule: no kill counts):
+  - **"The Painter's Pigment"** (Easel): `interact` 3 amber mineral fans on the cliffs, one guarded by
+    a camp. Reward: Easel's painting of the falls (a keepsake) and Sprouts.
+  - **"The Diver's Ring"** (Splash): `interact` the glint at the bottom of the shelf, under the spray.
+    Reward: Sprouts and a charm.
+- **Crowds:** travellers resting at Mistwatch, someone cooking.
+- **Animals:** otters in the pool, salmon leaping the cascade steps, more herons.
+
+#### The Rootdeep
+
+| Resident | Where | Does | Placeholder |
+|---|---|---|---|
+| **Truffle the Forager** | Fungus Crossing | picks mushrooms in the dark; names each one | greybox 1.3 m, mushroom brown |
+| **Wick the Lamp-keeper** | the Lantern Hall shrine | keeps the hall's lamps; the only person who sleeps in the cave on purpose | greybox, lamp-oil tint |
+
+- **Animals:** bat flocks that scatter from your torch, glowing snails on the walls, pale cave fish in
+  the pools.
+
+#### Pacha
+
+| Resident | Where | Does | Placeholder |
+|---|---|---|---|
+| **Apprentices Fizz, Mira and Spud** | the Spellcourt | three of the Grand Wizard's apprentices practising (and mostly failing) spells; each gives a tip about one element | greybox, apprentice-robe tints, each with a spell effect |
+| **The Talking Mushrooms** | the Waking Glade | a ring of mushrooms with opinions; a bark each | small greybox, glowing caps |
+
+- **Crowds:** floating lantern spirits drifting along the paths.
+- **Animals:** dream-fish swimming through the air, sky-whales drifting far overhead (silhouettes),
+  mote-sprites that follow you for a moment and scatter.
+
+#### Travellers across the map
+
+| Traveller | Route | Does |
+|---|---|---|
+| **Bard Tamberly** | a different hub each time you rest at a shrine: Sproutvale, Bellmere, the Willowrun hamlet, the Maple Terraces' gate, Tarnhollow, Mistwatch | sings **a fragment of the old song**, a different one in each place, so the verses are heard before they are found |
+| **Mags the Pedlar and her mule** | walks the roads between Sproutvale, Bellmere and the Willowrun hamlet | a shop on the move: tonics and simple charms, at fair prices |
+| **Postie Clover** | the road from Sproutvale to Bellmere and back | a courier; her barks say what's news in each town (which quests are open) |
+
+#### Size
+
+| Piece | Units |
+|---|---|
+| Wander routes and barks for sim NPCs | 1 |
+| AmbientCrowd (render-only crowds) | 1 |
+| Ground and water animals (extending `AmbientLife`) and the animal shape kit | 1 |
+| Content: 34 residents and travellers, their barks and talk, crowds and animals placed in every region, Mistwatch and its two errands | 2.5 |
+| **Total** | **5.5** |
+
 ## 6. Act Two and the trials: Pacha (the only new area)
 
 ### 6.1 Where it is
@@ -658,11 +820,13 @@ so no new area is needed.
 | 1 | The new systems (§3): placeholder monsters, warded and immune, the dream layer, Mastery, the finding tools | 5 | 0 |
 | 2 | Act One: The Dreamer's Path (5 quests) | 2 | 1 (the dream layer) |
 | 3 | The four regional questlines (28 quests, 19 characters, 25 creatures and bosses) | 6 | 1 |
+| L | Life in every region (§5.6): wander routes and barks, AmbientCrowd, ground and water animals, 34 residents and travellers, Mistwatch and its two errands | 5.5 | 0; the residents in Pacha wait for Phase 4's map |
 | 4 | Pacha: the region and look, the Grand Wizard and his lessons, 8 spells, 7 staffs and traits, 16 creatures and 8 bosses, the hidden places, 22 quests | 10 | 1; the spell buy mechanic from the other session (or the tome fallback); the trials need Phase 3's verses (flags stand in until then) |
-| | **Total** | **≈ 25** | |
+| | **Total** | **≈ 30.5** | |
 | Art | Replace placeholders from the asset list (§10), in any order, one manifest line each | separate track | – |
 
-After Phase 1, Phases 2, 3 and 4 touch different files and can run side by side: one content pack
+Phase L can run beside every other phase: its code is in the world renderer and the NPC sim, and its
+content goes in its own pack (`src/content/packs/life.ts`). After Phase 1, Phases 2, 3 and 4 touch different files and can run side by side: one content pack
 per story (`src/content/packs/dreamers_path.ts`, `bellmere.ts`, `willowrun.ts`, `maple.ts`,
 `frostspine.ts`, `pacha.ts`), each registered with one line per shared table, as `c4`–`c6` already
 are. Dialogue for each questline is drafted and sent to the owner for approval before it is built,
@@ -675,6 +839,9 @@ as Sproutvale's was.
 - No existing dialogue line changed in Phase A; a test compares `dialogue.ts` with `main`.
 - Every new asset shows its placeholder, and replacing one is a manifest change only.
 - The budgets pass with Pacha baked, and the world tests are on.
+- Every region has residents, crowds and animals, and a walk from Sproutvale to the Frostspine never
+  goes a minute without seeing someone or something alive; the perf test passes on low, medium and
+  high with every crowd and animal cap full.
 
 ## 8. Risks
 
@@ -688,6 +855,11 @@ as Sproutvale's was.
 - **Other agents in the repo**: each pack, and `world-src/pacha`, is claimed by one task at a time.
   The spell mechanic belongs to the other session; Phase 4 builds on it and never edits it in
   parallel.
+- **Crowds and animals cost frames**: they are render-only and instanced, with a cap per quality
+  setting, and a region with too many drops its farthest actors first. The perf test runs the busiest
+  spot (the Bellmere market, every cap full) on low.
+- **Too many voices**: 34 new people with barks can bury the quest-givers. Barks only fire on the
+  first pass and then rarely, and quest-givers keep their marker so they stand out.
 - **Moved collection spots and levels**: a spot moved into Bellmere or the Willowrun puts an early
   quest near stronger camps. The quest's own monsters keep today's levels; the route there is the
   risk, so check each one with a level-appropriate run.
@@ -703,6 +875,14 @@ as Sproutvale's was.
   lunge, hit, death), and the existing telegraphs and `BodyGlow` show the attacks. Dream-touched and
   Pacha creatures glow violet and shed motes. A boss is its creature's shape, bigger, with a crown of
   light.
+- **Residents and crowds:** residents are the same greybox villagers. Crowd figures are instanced
+  greybox capsules in the region's tints, each holding a prop from §10.8 (a broom, a hoe, a basket).
+- **Animals (new code, small):** six primitive shapes at real size, with a colour: **grazer** (cows,
+  sheep, goats, deer), **small runner** (rabbits, hares, marmots, squirrels, cats, otters), **ground
+  bird** (hens, pigeons, ducks, crows, gulls, egrets), **fish** (koi, salmon, canal and cave fish,
+  dream-fish), **crawler** (frogs, snails) and **flyer** (bats and eagles, through `BirdFlight`).
+  Bees and Pacha's mote-sprites use `AmbientLife`'s insect swarms; sky-whales are a flat silhouette
+  card.
 - **Buildings and structures:** greybox boxes and cylinders with the right footprint and height, so
   the layout and collision are final even before the art.
 - **Items and staffs:** existing props and staff meshes, re-tinted; icons are coloured glyphs.
@@ -934,17 +1114,131 @@ brief is its row in §6.8: the shape, the colour of its land, and what it does.
 | `sfx_spell_<spell>` ×8 | A | a sound per new spell |
 | `vo_grand_wizard` | A | voice blips for his lines (the game has no voice acting) |
 
-### 10.8 Totals
+### 10.8 Life in every region
+
+**Residents and travellers (C):** every one is new and a greybox villager, its height and tint as in
+§5.6. The brief is the art pass's.
+
+| Id | Placeholder | Design brief |
+|---|---|---|
+| `npc_dill`, `npc_bean` | greybox 1.1 m, green and yellow | two Sprout children, one with a twig sword, one with a missing tooth |
+| `npc_baker_rye` | greybox, flour white | a broad baker with flour to the elbows and a pie on a paddle |
+| `npc_fisher_reed` | greybox, reed green | a thin, still fisher in a reed hat, a pipe that never goes out |
+| `npc_postie_clover` | greybox, red cap | a quick courier with a red cap and a satchel bursting with letters |
+| `npc_honey_pepe` | greybox, honey yellow | a beekeeper Pepe in a veiled hat with a smoker |
+| `npc_lark_busker` | greybox, patchwork | a street fiddler in a patchwork coat, a hat at her feet |
+| `npc_coral_fishmonger` | greybox, sea green | a loud fishmonger in rubber boots with a cleaver and a tray of fish |
+| `npc_ferro_boatman` | greybox, striped | a lanky boatman in a striped shirt, standing in a punt with a pole |
+| `npc_miss_quill` | greybox, plum | a tall, strict teacher with a quill behind her ear and a pointer stick |
+| `npc_sweeper_tib` | greybox, grey | a small, sharp-eyed sweeper leaning on a broom twice his height |
+| `npc_tuck` | greybox 1.4 m, flour white | a scrawny mill apprentice with a sack on each shoulder |
+| `npc_suds` | greybox, blue apron | a strong washerwoman with sleeves rolled up and a washboard |
+| `npc_dock_kid_a`, `npc_dock_kid_b` | greybox 1.1 m | two children on the dock, one with a full bucket, one with an empty one |
+| `npc_brushwell` | greybox, paint-spattered | an elderly painter with a beret and a long brush |
+| `npc_brother_rake` | greybox, grey robe | a calm monk with a wooden rake |
+| `npc_pilgrim_sage` | greybox, white | an old pilgrim with a staff, a straw hat and prayer beads |
+| `npc_herder_brindle` | greybox, wool brown | a weathered herder in a sheepskin coat with a crook |
+| `npc_old_rook` | greybox 1.6 m, ash grey | a hermit wrapped in furs, a raven-feather cloak, a cracked lantern |
+| `npc_ice_fisher_a`, `npc_ice_fisher_b` | greybox, wool tints | two bundled fishers on stools, one tall, one round |
+| `npc_easel` | greybox, paint-spattered | a young painter, all elbows, with too many canvases |
+| `npc_splash` | greybox, swim stripes | a wiry cliff-diver in a striped swimsuit, always dripping |
+| `npc_knotwell` | greybox, rope tan | a rope-keeper with coils of rope over both shoulders |
+| `npc_old_murmur` | greybox 1.5 m, mist white | a very old woman who seems half-made of mist, eyes always closed |
+| `npc_truffle` | greybox 1.3 m, mushroom brown | a round forager with a basket of glowing mushrooms and a head lamp |
+| `npc_wick` | greybox, lamp-oil amber | a gaunt lamp-keeper with a long taper and soot on his face |
+| `npc_fizz`, `npc_mira`, `npc_spud` | greybox, apprentice robes | three young apprentices: one singed, one serious with a book, one with a pot on his head |
+| `npc_talking_mushrooms` | small greybox ring, glowing caps | a ring of five mushrooms with faces, each a different size |
+| `npc_bard_tamberly` | greybox, wine red | a travelling bard in a feathered hat with a lute on her back |
+| `npc_mags_pedlar` | greybox, patched brown | a stout pedlar in a patched coat, pots and charms hanging off her |
+
+**Crowds (C, render-only):** each is a greybox capsule in the region's tints with a prop.
+
+| Id | Where | Design brief |
+|---|---|---|
+| `crowd_villager` | Sproutvale, Bellmere | an ordinary Sprout or Pepe walking, carrying a basket |
+| `crowd_farmhand` | Sproutvale, the Willowrun | a farmer with a hoe or a scythe |
+| `crowd_shopper` | Bellmere market | a shopper with a bag, stopping at stalls |
+| `crowd_child` | Bellmere (Miss Quill's class), Sproutvale | a small child in a line or running |
+| `crowd_guard` | Bellmere keep | a guard walking the wall with a spear |
+| `crowd_monk` | the Maple Terraces | a monk sweeping or bowing |
+| `crowd_pilgrim` | the Maple Terraces, the roads | a pilgrim with a staff and a pack |
+| `crowd_porter` | the Frostspine | a porter bent under a big pack |
+| `crowd_traveller` | Mistwatch, the inns | someone sitting, eating or warming their hands |
+| `crowd_lantern_spirit` | Pacha | a small floating lantern with a face of light |
+
+**Animals (M, render-only):** each uses one of the six shapes in §9.
+
+| Id | Shape | Where | Design brief |
+|---|---|---|---|
+| `amb_hen` | ground bird | Sproutvale | a plump hen that pecks and flaps away |
+| `amb_rabbit` | small runner | Sproutvale Orchard | a brown rabbit that freezes, then bolts |
+| `amb_cow` | grazer | Sproutvale, the Willowrun | a patched cow that grazes and swishes its tail |
+| `amb_crow` | ground bird | Sproutvale scarecrows | a black crow that hops and caws |
+| `amb_frog` | crawler | the Millrun | a green frog that jumps into the water |
+| `amb_pigeon` | ground bird | Bellmere plaza | a grey pigeon; the flock bursts up when you run through |
+| `amb_cat` | small runner | Bellmere roofs | a ginger cat that naps and stretches |
+| `amb_gull` | ground bird | Bellmere harbour | a gull on the posts that squawks |
+| `amb_canal_fish` | fish | Bell Canal | a dull silver fish under the surface |
+| `amb_sheep` | grazer | the Willowrun knolls | a woolly sheep in a flock |
+| `amb_duck` | ground bird | the Willowrun river | a duck paddling with ducklings behind |
+| `amb_deer` | grazer | the Willowrun, the Maple Terraces | a deer that lifts its head and bounds off; at the torii it dips its head |
+| `amb_jump_fish` | fish | the Willowrun | a fish that leaps out and back in |
+| `amb_bee` | insect swarm (`AmbientLife`'s) | the Sproutvale Orchard | a bee swarm around the honey logs |
+| `amb_koi` | fish | the Maple Terraces ponds | orange and white koi circling slowly |
+| `amb_egret` | ground bird | the Maple Terraces | a white egret standing on one leg |
+| `amb_squirrel` | small runner | the Maple Terraces | a red squirrel that runs up a trunk |
+| `amb_goat` | grazer | the Frostspine | a mountain goat on a cliff ledge |
+| `amb_marmot` | small runner | the Frostspine | a marmot that pops up, whistles, and drops down |
+| `amb_snow_hare` | small runner | the Frostspine | a white hare, seen when it moves |
+| `amb_eagle` | flyer | the Frostspine | an eagle circling very high |
+| `amb_otter` | small runner | the Veilfalls pool | an otter floating on its back |
+| `amb_salmon` | fish | the Veilfalls cascades | a salmon leaping up the steps of the falls |
+| `amb_bat` | flyer | the Rootdeep | a bat flock that scatters from your light |
+| `amb_glow_snail` | crawler | the Rootdeep walls | a snail with a glowing shell |
+| `amb_cave_fish` | fish | the Rootdeep pools | a pale, blind fish |
+| `amb_dream_fish` | fish | Pacha | a see-through fish swimming through the air |
+| `amb_sky_whale` | silhouette card | Pacha | a huge whale shape drifting far overhead |
+| `amb_mote_sprite` | insect swarm, glowing | Pacha | a tiny light that follows you, then scatters |
+
+**Structures, props, items, effects and audio:**
+
+| Id | Kind | New / reuse | Placeholder | Design brief |
+|---|---|---|---|---|
+| `bld_mistwatch_camp` | B | new | greybox tents | three canvas tents, a drying rack, a cookfire and a lookout post at Lowveil |
+| `bld_rooks_hollow` | B | new | greybox | a rock hollow with a hide door below the Eyrie |
+| `bld_ice_holes` | B | new | flat discs | two holes cut in the Tarn's ice, with stools beside them |
+| `bld_mushroom_ring` | B | new | greybox | the Talking Mushrooms' ring in the Waking Glade |
+| `prop_broom`, `prop_hoe`, `prop_rake`, `prop_basket`, `prop_sack`, `prop_pack` | P | new | primitives | the props the crowds hold |
+| `prop_fishing_rod`, `prop_fiddle`, `prop_lute`, `prop_satchel`, `prop_washboard`, `prop_bee_smoker` | P | new | primitives | the residents' props |
+| `prop_bread_oven` | P | new | greybox dome | Rye's round clay bread oven on Sproutvale's green |
+| `prop_easel`, `prop_canvas` | P | new | primitives | a painter's easel and canvas (Brushwell and Easel) |
+| `prop_punt` | P | new | a flat box | Ferro's canal boat |
+| `prop_pedlar_cart`, `amb_mule` | P, M | new | box on wheels; grazer | Mags's cart of pots and charms, pulled by a patient grey mule |
+| `prop_laundry_line` | P | new | a line of cards | laundry strung between Bellmere balconies and on the Willowrun bank |
+| `prop_amber_fan` | P | new | a glowing card | an amber mineral fan on the Veilfalls cliffs (The Painter's Pigment) |
+| `prop_ring_glint` | P | new | a sparkle | the glint of the ring under the spray (The Diver's Ring) |
+| `itm_amber_pigment`, `itm_veilfalls_painting`, `itm_divers_ring` | I | new | icons | a pinch of amber powder; a small painting of the falls; a silver ring with a blue stone |
+| `itm_pedlar_tonic`, `itm_pedlar_charm` | I | new | icons | Mags's tonics and simple charms |
+| `vfx_pigeon_scatter`, `vfx_salmon_splash`, `vfx_apprentice_fizzle` | V | new | particles | feathers; a splash; a spell that fizzles into smoke |
+| `ui_bark_bubble` | U | new | a text bubble | the one-line bark over a resident's head |
+| `sfx_song_fragment_1`–`_6` | A | new | a hummed tune | Tamberly's six fragments of the old song, one per hub |
+| `sfx_fiddle_busk` | A | new | an existing tune | Lark's fiddle, which changes once the bell rings true |
+| `amb_crowd_market`, `amb_crowd_temple`, `amb_crowd_camp` | A | new | murmur loops | the sound of a busy market, a quiet temple, a camp at night |
+| `sfx_animals` | A | new | about 15 sounds | clucks, moos, bleats, quacks, caws, croaks, a marmot whistle, an eagle cry, a gull, bats, a splash |
+
+### 10.9 Totals
 
 | Kind | Count (about) |
 |---|---|
-| Characters | 24 (Act One 2, regions 19, Pacha 3), 23 models: the Voice shares the Grand Wizard's |
+| Characters | 58: 24 for the stories (Act One 2, regions 19, Pacha 3; 23 models, the Voice shares the Grand Wizard's) and 34 residents and travellers (§5.6) |
+| Crowd figures | 10 types |
+| Animals | 30 (29 kinds and the mule), six placeholder shapes |
 | Creatures and bosses | 52 (Act One 3, regions 25, Pacha 24) |
-| Buildings, structures and places | about 60 (including 12 Ley Stones, 6 dream secrets, 5 groves) |
-| Props and interactables | about 40 |
-| Items | about 100 |
-| Effects | about 30 |
-| Audio | about 30 |
+| Buildings, structures and places | about 65 (including 12 Ley Stones, 6 dream secrets, 5 groves, and Mistwatch) |
+| Props and interactables | about 65 |
+| Items | about 105 |
+| Effects | about 35 |
+| Audio | about 55 |
 
 ## 11. Questions for the owner
 
@@ -955,5 +1249,7 @@ brief is its row in §6.8: the shape, the colour of its land, and what it does.
 3. **Spell prices**: Sprouts (as planned, with no new code), or a currency only Pacha drops?
 4. **Names**: Granny Nod, the Fadelings, Pacha's lands, and every new character and creature are
    first drafts. Keep or rename?
-5. **Levels 21–30**: should Mastery 7–10, the Rank trials and the hunts be tuned for 20–30, so Pacha
+5. **Residents' lines**: the 34 new people in §5.6 need barks and talk. Should they be drafted with
+   the questlines' dialogue and approved together, or as their own batch?
+6. **Levels 21–30**: should Mastery 7–10, the Rank trials and the hunts be tuned for 20–30, so Pacha
    is also the end-game?
