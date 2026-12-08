@@ -67,7 +67,8 @@ export async function writeDiskSave(save: SaveFile, fetchFn: FetchLike = fetch):
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(save),
-      // The write still lands when it was started just before the tab closed (a save is ~20 KB).
+      // The write still lands when it was started just before the tab closed (a save is a few KB,
+      // well inside keepalive's 64 KB).
       keepalive: true,
     });
     return res.ok;

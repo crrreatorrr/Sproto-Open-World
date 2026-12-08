@@ -1,6 +1,8 @@
 /**
  * The save file (plan §2.8): one slot in localStorage (`sow.save`, previous good write in
- * `sow.save.bak`). JSON, about 20 KB at most. Enemy positions are never saved. Pure.
+ * `sow.save.bak`). JSON: about 1 KB new, about 5 KB with every quest done, under 12 KB topped up past
+ * anything play reaches (tests/sim/quests-playthrough.test.ts), inside the hub's 16,384-byte cloud
+ * save. Enemy positions are never saved. Pure.
  */
 import type { Progress, WorldState } from '../sim/entity';
 
