@@ -1,0 +1,344 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { DIALOGUE } from '../../src/content/dialogue';
+import { ANCHOR_LUCIDITY, DREAMCATCHER, LUCIDITY_DRAIN_PER_S, LUCIDITY_START } from '../../src/content/dream';
+import { OBJECTS } from '../../src/content/objects';
+import { CELL_RES, type CellColliders } from '../../src/content/world/format';
+import type { RegionContent } from '../../src/content/world/sproutvaleContent';
+import { migrate } from '../../src/save/migrations';
+import type { SaveFile } from '../../src/save/schema';
+import { resolveHit, type HitInfo } from '../../src/sim/combat/hits';
+import { idleInput, type InputCommand } from '../../src/sim/commands';
+import type { SimWorld } from '../../src/sim/SimWorld';
+import { SIM_HZ } from '../../src/sim/combat/ballistics';
+import { evs, interact, stand, standBy, tick1, ui, village, VILLAGE_Y, type Village } from './m3Helpers';
+
+/**
+ * The dream layer (expansion plan §4.1; implementation plan D1, Review Focus 2 and 4): Sleep at an
+ * overworld shrine with the Dreamcatcher, lucidity drains, layered placements swap, dreams never kill.
+ */
+
+const META = { savedAt: '2026-12-08T12:00:00.000Z', build: 'test', region: 'sproutvale' };
+
+/** Test fixtures: a reality-check sign and a dream anchor (real ones are C1's content). */
+const SIGN = 'test_dream_sign';
+const ANCHOR = 'test_dream_anchor';
+const BRIDGE = 'test_dream_bridge';
+const BRIDGE_AT = { x: 250, z: 30 };
+
+const CONTENT: RegionContent = {
+  npcs: [{ id: 'elder_pepe', npc: 'elder_pepe', pos: [262, VILLAGE_Y, 68], yaw: Math.PI, layer: 'waking' }],
+  shrines: [{ id: 'shrine_first_light', pos: [240, VILLAGE_Y, 62], yaw: 0 }],
+  chests: [],
+  objects: [
+    { id: SIGN, pos: [230, VILLAGE_Y, 80], yaw: 0 },
+    { id: ANCHOR, pos: [220, VILLAGE_Y, 80], yaw: 0, layer: 'dream' },
+  ],
+  obstacles: [{ id: BRIDGE, model: 'dream_stairs', pos: [BRIDGE_AT.x, VILLAGE_Y, BRIDGE_AT.z], yaw: 0, shape: { kind: 'box', half: [2, 1.5, 2], yaw: 0 }, layer: 'dream' }],
+  enemies: [],
+  triggers: [],
+};
+
+beforeAll(() => {
+  OBJECTS[SIGN] = { id: SIGN, name: 'Signpost', verb: 'Read', model: 'signpost', dreamNode: 'dream', effects: [{ setFlag: 'test.sign.read' }] };
+  OBJECTS[ANCHOR] = { id: ANCHOR, name: 'Dream Anchor', verb: 'Hold', model: 'dream_anchor', dreamAnchor: true };
+  DIALOGUE[SIGN] = { id: SIGN, entry: [], nodes: { dream: { speaker: 'Signpost', text: 'THE WORDS WILL NOT HOLD STILL.' } } };
+});
+
+afterAll(() => {
+  delete OBJECTS[SIGN];
+  delete OBJECTS[ANCHOR];
+  delete DIALOGUE[SIGN];
+});
+
+const sleep = (): InputCommand => ui([{ kind: 'sleep' }]);
+const wake = (): InputCommand => ui([{ kind: 'wake' }]);
+const refusals = (ev: ReturnType<typeof tick1>, action: string) => evs(ev, 'refused').filter((r) => r.action === action);
+
+async function dreamWorld(seed = 1): Promise<Village> {
+  return village({ content: structuredClone(CONTENT), seed });
+}
+
+/** Give the Dreamcatcher (test setup, as the debug hook does). */
+function giveDreamcatcher(v: Village): void {
+  v.prog().inventory[DREAMCATCHER] = 1;
+}
+
+/** Stand at the shrine with its menu open. */
+function atShrine(w: SimWorld): void {
+  standBy(w, 'shrine_first_light');
+  tick1(w, interact());
+}
+
+/** Fall asleep at the Shrine of First Light. */
+function fallAsleep(v: Village): ReturnType<typeof tick1> {
+  giveDreamcatcher(v);
+  atShrine(v.w);
+  return tick1(v.w, sleep());
+}
+
+/** The highest point under (x, z), from above. */
+function topAt(w: SimWorld, x: number, z: number): number {
+  const hit = w.view().raycast({ x, y: VILLAGE_Y + 30, z }, { x: 0, y: -1, z: 0 }, 60);
+  return hit ? hit.point.y : -Infinity;
+}
+
+const elder = (w: SimWorld) => w.entities.find((e) => e.npc?.id === 'elder_pepe')!;
+
+describe('Sleep at a shrine', () => {
+  it('sleep is refused without the Dreamcatcher', async () => {
+    const v = await dreamWorld();
+    atShrine(v.w);
+    const ev = tick1(v.w, sleep());
+    expect(refusals(ev, 'sleep')).toHaveLength(1);
+    expect(v.w.view().dreaming).toBe(false);
+    v.w.dispose();
+  });
+
+  it('refused away from a shrine', async () => {
+    const v = await dreamWorld();
+    giveDreamcatcher(v);
+    stand(v.w, 280, 100);
+    const ev = tick1(v.w, sleep());
+    expect(refusals(ev, 'sleep')).toHaveLength(1);
+    expect(v.w.view().dreaming).toBe(false);
+    v.w.dispose();
+  });
+
+  it('sleeping starts a dream at that shrine', async () => {
+    const v = await dreamWorld();
+    const ev = fallAsleep(v);
+    expect(evs(ev, 'dreamStart')).toEqual([{ type: 'dreamStart', entity: v.p.id, shrine: 'shrine_first_light' }]);
+    expect(v.w.view().dreaming).toBe(true);
+    // It starts full; the tick you fell asleep on is already a tick of dreaming.
+    expect(v.w.view().lucidity).toBeCloseTo(LUCIDITY_START - LUCIDITY_DRAIN_PER_S / SIM_HZ, 9);
+    expect(v.p.dream?.shrine).toBe('shrine_first_light');
+    // Sleeping is resting there: it is the respawn point, and the shrine's menu is closed.
+    expect(v.prog().lastShrine).toBe('shrine_first_light');
+    expect(v.prog().atShrine).toBeNull();
+    v.w.dispose();
+  });
+});
+
+describe('lucidity', () => {
+  it('lucidity drains 1 a second and wakes you at the shrine at 0', async () => {
+    const v = await dreamWorld();
+    fallAsleep(v);
+    expect(LUCIDITY_START).toBe(100);
+    expect(LUCIDITY_DRAIN_PER_S).toBe(1);
+    stand(v.w, 280, 100);
+    // A second of dreaming, counting the tick you fell asleep on.
+    for (let i = 1; i < SIM_HZ; i++) tick1(v.w);
+    expect(v.w.view().lucidity).toBeCloseTo(LUCIDITY_START - 1, 6);
+    let ended: ReturnType<typeof evs<'dreamEnd'>> = [];
+    let ticks = SIM_HZ;
+    while (!ended.length && ticks < SIM_HZ * 101) {
+      ended = evs(tick1(v.w), 'dreamEnd');
+      ticks++;
+    }
+    expect(ended).toEqual([{ type: 'dreamEnd', entity: v.p.id, reason: 'lucidity', shrine: 'shrine_first_light' }]);
+    expect(ticks).toBeGreaterThanOrEqual(SIM_HZ * 100 - 1);
+    expect(ticks).toBeLessThanOrEqual(SIM_HZ * 100);
+    expect(v.w.view().dreaming).toBe(false);
+    expect(v.w.view().lucidity).toBe(0);
+    const shrine = v.w.locate('shrine_first_light')!;
+    expect(Math.hypot(v.p.tf.pos.x - shrine.x, v.p.tf.pos.z - shrine.z)).toBeLessThan(3);
+    v.w.dispose();
+  });
+
+  it('a dream anchor gives 30, never above 100', async () => {
+    expect(ANCHOR_LUCIDITY).toBe(30);
+    const v = await dreamWorld();
+    fallAsleep(v);
+    for (let i = 1; i < 40 * SIM_HZ; i++) tick1(v.w);
+    const before = v.w.view().lucidity;
+    expect(before).toBeCloseTo(60, 3);
+    standBy(v.w, ANCHOR);
+    const ev = tick1(v.w, interact());
+    expect(evs(ev, 'interact').map((e) => e.object)).toContain(ANCHOR);
+    expect(v.w.view().lucidity).toBeCloseTo(before + ANCHOR_LUCIDITY - LUCIDITY_DRAIN_PER_S / SIM_HZ, 6);
+    // Spent for this dream: a second press does nothing.
+    tick1(v.w);
+    const after = v.w.view().lucidity;
+    tick1(v.w, interact());
+    expect(v.w.view().lucidity).toBeLessThan(after);
+    v.w.dispose();
+
+    // At 90 an anchor fills to 100 and no more.
+    const v2 = await dreamWorld();
+    fallAsleep(v2);
+    v2.p.dream!.lucidity = 90;
+    standBy(v2.w, ANCHOR);
+    tick1(v2.w, interact());
+    expect(v2.w.view().lucidity).toBeLessThanOrEqual(LUCIDITY_START);
+    expect(v2.w.view().lucidity).toBeCloseTo(LUCIDITY_START - LUCIDITY_DRAIN_PER_S / SIM_HZ, 6);
+    v2.w.dispose();
+  });
+});
+
+describe('layers', () => {
+  it('a dream-only bridge is solid only in a dream', async () => {
+    const v = await dreamWorld();
+    for (let i = 0; i < 3; i++) tick1(v.w);
+    expect(topAt(v.w, BRIDGE_AT.x, BRIDGE_AT.z)).toBeCloseTo(VILLAGE_Y, 1);
+    fallAsleep(v);
+    tick1(v.w);
+    expect(topAt(v.w, BRIDGE_AT.x, BRIDGE_AT.z)).toBeGreaterThan(VILLAGE_Y + 1);
+    tick1(v.w, ui([{ kind: 'closeMenu' }]));
+    atShrine(v.w);
+    tick1(v.w, wake());
+    tick1(v.w);
+    expect(topAt(v.w, BRIDGE_AT.x, BRIDGE_AT.z)).toBeCloseTo(VILLAGE_Y, 1);
+    v.w.dispose();
+  });
+
+  it('a waking-only villager is gone in a dream', async () => {
+    const v = await dreamWorld();
+    for (let i = 0; i < 3; i++) tick1(v.w);
+    const e = elder(v.w);
+    expect(e.offLayer).toBeFalsy();
+    expect(v.w.physics.hasCharacter(e.id)).toBe(true);
+    standBy(v.w, 'elder_pepe');
+    expect(v.w.view().interactTarget(0)?.id).toBe('elder_pepe');
+    fallAsleep(v);
+    tick1(v.w);
+    expect(e.offLayer).toBe(true);
+    expect(v.w.physics.hasCharacter(e.id)).toBe(false);
+    standBy(v.w, 'elder_pepe');
+    expect(v.w.view().interactTarget(0)).toBeNull();
+    v.w.dispose();
+  });
+
+  it('a reality-check object answers with dreamNode only while dreaming', async () => {
+    const v = await dreamWorld();
+    // In a dream: it answers with its dream line, and is never used up.
+    fallAsleep(v);
+    standBy(v.w, SIGN);
+    const ev = tick1(v.w, interact());
+    expect(evs(ev, 'talk')).toEqual([{ type: 'talk', entity: v.p.id, npc: SIGN, node: 'dream' }]);
+    expect(evs(ev, 'interact').map((e) => e.object)).toEqual([SIGN]);
+    expect(v.prog().dialogue).toEqual({ npc: SIGN, node: 'dream' });
+    expect(v.w.world.flags['test.sign.read']).toBeUndefined();
+    tick1(v.w, ui([{ kind: 'closeMenu' }]));
+    expect(v.w.view().interactTarget(0)?.id).toBe(SIGN);
+    // Awake: an ordinary object, with its effects and no dream line.
+    atShrine(v.w);
+    tick1(v.w, wake());
+    tick1(v.w, ui([{ kind: 'closeMenu' }]));
+    standBy(v.w, SIGN);
+    const awake = tick1(v.w, interact());
+    expect(evs(awake, 'talk')).toEqual([]);
+    expect(v.w.world.flags['test.sign.read']).toBe(1);
+    v.w.dispose();
+  });
+});
+
+describe('dreams never kill you', () => {
+  it('lethal damage in a dream wakes you with full HP instead of killing you', async () => {
+    const v = await dreamWorld();
+    fallAsleep(v);
+    stand(v.w, 290, 110);
+    const g = v.w.spawnEnemy('grunt', { x: 290, y: VILLAGE_Y, z: 112 }, Math.PI);
+    v.p.vitals!.hp = 5;
+    const events: ReturnType<typeof tick1> = [];
+    resolveHit({ now: v.w.now, entities: v.w.entities, get: (id) => v.w.get(id), events, motion: new Map(), frozen: new Set() }, g, v.p, {
+      move: 'swipe', base: 500, kind: 'physical', poise: 5, from: { ...g.tf.pos },
+    } as HitInfo);
+    expect(evs(events, 'death')).toEqual([]);
+    expect(v.p.combat!.action?.kind).not.toBe('dead');
+    const ev = tick1(v.w);
+    expect(evs(ev, 'dreamEnd')).toEqual([{ type: 'dreamEnd', entity: v.p.id, reason: 'hurt', shrine: 'shrine_first_light' }]);
+    expect(evs(ev, 'death')).toEqual([]);
+    expect(v.p.vitals!.hp).toBe(v.p.vitals!.hpMax);
+    expect(v.w.view().dreaming).toBe(false);
+    const shrine = v.w.locate('shrine_first_light')!;
+    expect(Math.hypot(v.p.tf.pos.x - shrine.x, v.p.tf.pos.z - shrine.z)).toBeLessThan(3);
+    v.w.dispose();
+  });
+});
+
+describe('leaving a dream', () => {
+  it('travel while dreaming is refused with reason dreaming', async () => {
+    const v = await dreamWorld();
+    fallAsleep(v);
+    v.prog().discoveredShrines.push('shrine_first_light');
+    stand(v.w, 280, 100);
+    const ev = tick1(v.w, ui([{ kind: 'fastTravel', shrine: 'shrine_first_light' }]));
+    const r = refusals(ev, 'fastTravel');
+    expect(r).toHaveLength(1);
+    expect(r[0].code).toBe('dreaming');
+    expect(evs(ev, 'travel')).toEqual([]);
+    expect(v.w.view().dreaming).toBe(true);
+    v.w.dispose();
+  });
+
+  it('a save made in a dream loads awake at the shrine', async () => {
+    const v = await dreamWorld();
+    fallAsleep(v);
+    stand(v.w, 290, 110);
+    for (let i = 0; i < 30; i++) tick1(v.w);
+    const save: SaveFile = JSON.parse(JSON.stringify(v.w.toSave(META)));
+    expect(JSON.stringify(save)).not.toContain('lucidity');
+    // Into a new world, and into the same one still dreaming.
+    const fresh = await dreamWorld();
+    fresh.w.applySave(migrate(save));
+    v.w.applySave(migrate(save));
+    for (const w of [fresh.w, v.w]) {
+      tick1(w);
+      expect(w.view().dreaming).toBe(false);
+      const me = w.playerEntity(0)!;
+      expect(me.dream).toBeUndefined();
+      const shrine = w.locate('shrine_first_light')!;
+      expect(Math.hypot(me.tf.pos.x - shrine.x, me.tf.pos.z - shrine.z)).toBeLessThan(3);
+      expect(elder(w).offLayer).toBeFalsy();
+      w.dispose();
+    }
+  });
+
+  it('two replays of the same commands give the same hash', async () => {
+    const play = async () => {
+      const v = await dreamWorld(7);
+      giveDreamcatcher(v);
+      standBy(v.w, 'shrine_first_light');
+      const script: InputCommand[] = [interact(), sleep(), ...Array.from({ length: 200 }, (_, i) => {
+        const c = idleInput(0);
+        c.move = { x: Math.sin(i / 20) * 0.5, y: 1 };
+        return c;
+      })];
+      const hashes: number[] = [];
+      let dreamt = false;
+      for (const c of script) {
+        tick1(v.w, c);
+        dreamt ||= v.w.view().dreaming;
+        hashes.push(v.w.hash());
+      }
+      expect(dreamt).toBe(true);
+      v.w.dispose();
+      return hashes;
+    };
+    const a = await play();
+    const b = await play();
+    expect(a).toEqual(b);
+  });
+});
+
+/** A flat cell for a test world far east, in the Rootdeep. */
+function flatCell(cx: number, cz: number, h: number): CellColliders {
+  return { cx, cz, heights: new Float32Array(CELL_RES * CELL_RES).fill(h), shapes: [] };
+}
+
+describe('only in the overworld', () => {
+  it('sleep is refused at a shrine in the Rootdeep', async () => {
+    const v = await village({ content: { ...structuredClone(CONTENT), shrines: [{ id: 'shrine_rootdeep_lantern', pos: [4200, 0, 40], yaw: 0 }] } });
+    for (let cx = 65; cx <= 66; cx++) for (let cz = 0; cz <= 1; cz++) v.w.loadCell(flatCell(cx, cz, 0));
+    giveDreamcatcher(v);
+    v.w.teleportPlayer(0, { x: 4200, y: 0.05, z: 38.5 });
+    v.p.tf.yaw = v.p.tf.prevYaw = 0;
+    for (let i = 0; i < 4; i++) tick1(v.w);
+    tick1(v.w, interact());
+    expect(v.prog().atShrine).toBe('shrine_rootdeep_lantern');
+    const ev = tick1(v.w, sleep());
+    expect(refusals(ev, 'sleep')).toHaveLength(1);
+    expect(v.w.view().dreaming).toBe(false);
+    v.w.dispose();
+  });
+});

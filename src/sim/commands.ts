@@ -69,6 +69,10 @@ export type UiAction =
   /** Refund every rank for Sprouts; only at a shrine. */
   | { kind: 'respecSkills' }
   | { kind: 'rest' }
+  /** At an overworld shrine, with the Dreamcatcher: sleep there and dream (sim/systems/dream.ts). */
+  | { kind: 'sleep' }
+  /** At a shrine in a dream: wake up at the shrine you slept at. */
+  | { kind: 'wake' }
   | { kind: 'closeMenu' }
   /** Testing: god mode on (every item, spell and relic, level 99, can't die) or off. */
   | { kind: 'godMode'; on: boolean }

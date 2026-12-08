@@ -18,6 +18,11 @@ export interface Placement {
   id: string;
   pos: [number, number, number];
   yaw: number;
+  /**
+   * The dream layer (expansion plan §4.1): there only while dreaming (`dream`), or gone while
+   * dreaming (`waking`). Its collider follows. Absent: in both.
+   */
+  layer?: 'dream' | 'waking';
 }
 
 /** A static collider that can open (a gate barrier, by world flag) or break (a boss's pillar). */
@@ -164,6 +169,7 @@ function addContent(into: RegionContent, pack: Partial<RegionContent>): void {
   into.chests.push(...(pack.chests ?? []));
   (into.objects ??= []).push(...(pack.objects ?? []));
   (into.camps ??= []).push(...(pack.camps ?? []));
+  (into.obstacles ??= []).push(...(pack.obstacles ?? []));
   into.triggers.push(...(pack.triggers ?? []));
 }
 

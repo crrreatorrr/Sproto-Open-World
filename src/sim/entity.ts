@@ -696,6 +696,15 @@ export interface Entity {
   relicRun?: RelicRuntime;
   /** The totem this player has standing in the world. */
   placedTotem?: PlacedTotem;
+  /**
+   * Dreaming (sim/systems/dream.ts): lucidity left, and the shrine slept at, where you wake. Never
+   * saved. `hurt`: a blow that would have killed you landed this tick, so you wake instead.
+   */
+  dream?: { lucidity: number; shrine: string; hurt?: true };
+  /** A placement's dream layer (`Placement.layer`): absent means both. */
+  layer?: 'dream' | 'waking';
+  /** Out of the layer showing now: no collider, no interact, no view (and an enemy is held offstage). */
+  offLayer?: true;
   /** Presentation hint only: which model to draw. */
   view: { model: string; tint?: number; scale?: number };
 }
