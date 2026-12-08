@@ -52,6 +52,7 @@ import { Viewmodel } from '../render/views/Viewmodel';
 import { WorldViews, enemyDef } from '../render/views/WorldViews';
 import { newerSave, readDiskSave, writeDiskSave } from '../save/DiskSave';
 import { dungeonReturnSave, overworldUrl } from '../save/dungeonReturn';
+import { bindExitSave } from '../save/exitSave';
 import { holdForHubVisit, loadSave, saveSlot, writeSave } from '../save/slot';
 import { loadNotice } from '../save/SaveStore';
 import type { SaveFile } from '../save/schema';
@@ -2160,15 +2161,10 @@ export class App {
   /** Settle this page's hub visit, then load the save it owns (src/save/slot.ts). Off the boot path. */
   private connectHub(): Promise<HubLink | null> {
     if (this.hubLoad) return this.hubLoad;
-    // Closing the tab or leaving the page keeps what was earned since the last autosave, as Quit
-    // to title does: the browser's save is written at once, an account's is then sent with keepalive.
-    window.addEventListener('pagehide', () => {
-      this.saveOnExit();
-      saveSlot.flushOnExit();
-    });
-    window.addEventListener('pageshow', (e) => {
-      if (e.persisted) saveSlot.pageShown();
-    });
+    // Hiding the tab, closing it or leaving the page keeps what was earned since the last autosave,
+    // as Quit to title does (QA OW-014): the browser's save is written at once; an account's is
+    // pushed at once on hide, and sent with keepalive on page exit (src/save/exitSave.ts).
+    bindExitSave(() => this.saveOnExit(), saveSlot);
     this.hubLoad = import('../hub/link')
       .then(async (m) => {
         const visit = m.pageHubVisit();
