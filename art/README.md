@@ -246,3 +246,16 @@ original single-sided outline hulls.
 
 The opaque instanced props share `public/assets/textures/environment/brush-grain.jpg`,
 a 192 px ImageGen gouache grain. It repeats in metre space and adds no material slot or UV stream.
+
+## Jetpack
+
+`tools/build_jetpack.py` builds the Jetpack charm's pack from nothing, with no source file to keep:
+
+```bash
+/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python art/tools/build_jetpack.py
+```
+
+It writes `public/assets/models/gear/jetpack.glb`, one mesh under 7,000 triangles. The game
+(`src/render/views/JetpackModel.ts`) hangs it on the player's back. The flames start at the
+`nozzle_L` and `nozzle_R` nodes and point down, and the burn brightens the `jetpack_glow`
+material. Keep those three names.

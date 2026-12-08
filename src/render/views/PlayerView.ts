@@ -102,7 +102,7 @@ export class PlayerView {
   private readonly reaction = new HitReaction();
   private readonly glow = new BodyGlow();
   /** The Jetpack charm on the back, while it is worn. */
-  private readonly jetpack = new JetpackModel();
+  private readonly jetpack: JetpackModel;
   animator: Animator | null = null;
   private model: ModelInstance | null = null;
   private staff: ModelInstance | null = null;
@@ -155,6 +155,7 @@ export class PlayerView {
       else if (key === this.staffKey) void this.setStaff(key);
     });
     this.root.add(this.pivot);
+    this.jetpack = new JetpackModel(assets);
     this.pivot.add(this.jetpack.root);
   }
 
@@ -423,7 +424,8 @@ export class PlayerView {
       this.leftOpen = THREE.MathUtils.damp(this.leftOpen, leftHandGrips(anim.upperClip) ? 0 : 1, FINGER_RATE, dt);
       relaxHand(body, 'Left', this.leftOpen);
     }
-    this.jetpack.update(isJetpack(e.progress?.equipment.charm), !!e.loco?.jet?.on, this.pivot, body, dt);
+    const jet = e.loco?.jet;
+    this.jetpack.update(isJetpack(e.progress?.equipment.charm), jet?.on ? (jet.hover ? 'hover' : 'thrust') : null, this.pivot, body, dt);
     this.reaction.update(dt);
     this.lean += (this.driveLean(e) - this.lean) * (1 - Math.exp(-DRIVE_LEAN_SHARPNESS * dt));
     this.reaction.apply(this.pivot, this.lean);
