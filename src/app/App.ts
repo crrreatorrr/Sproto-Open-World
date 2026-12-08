@@ -1978,7 +1978,8 @@ export class App {
     const def = enemyDef(view.get(e.target));
     if (!def) return;
     this.reveals.reveal(def.id, e.kind, e.affinity);
-    if (e.affinity !== 'normal' && this.reveals.firstToast(e.affinity)) this.hud.toast(affinityToast(def, e.kind, e.affinity));
+    // Warded and immune have no toast yet (the HUD hook is the hit event's `warded` flag).
+    if ((e.affinity === 'weak' || e.affinity === 'resist') && this.reveals.firstToast(e.affinity)) this.hud.toast(affinityToast(def, e.kind, e.affinity));
   }
 
   private shake(amount: number): void {

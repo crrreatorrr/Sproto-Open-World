@@ -14,8 +14,8 @@ import { DUEL_BOSS_ENEMIES } from './packs/duelBosses';
 import { SHOOTER_ENEMIES } from './shooterEnemies';
 import type { StatusId } from './statuses';
 
-export type Affinity = 'weak' | 'normal' | 'resist';
-export const AFFINITY_MULT: Record<Affinity, number> = { weak: 1.5, normal: 1, resist: 0.5 };
+export type Affinity = 'weak' | 'normal' | 'resist' | 'warded' | 'immune';
+export const AFFINITY_MULT: Record<Affinity, number> = { weak: 1.5, normal: 1, resist: 0.5, warded: 0.1, immune: 0 };
 
 /**
  * A weak spot (expansion plan §3.3): a sphere in the enemy's facing frame, checked only when damage

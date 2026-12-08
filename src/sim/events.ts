@@ -32,6 +32,8 @@ export type SimEvent =
       affinity: Affinity;
       /** The element chart's verdict (content/elements.ts), when it changed the damage. Not shown yet. */
       elemental?: Affinity;
+      /** The target's affinity for this hit's damage kind is warded or immune: the HUD's hook to say so. */
+      warded?: true;
       crit: boolean;
       heavy: boolean;
       pos: Vec3;
