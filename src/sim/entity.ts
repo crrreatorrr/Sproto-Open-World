@@ -41,6 +41,24 @@ export interface Locomotion {
   speed: number;
   /** Ticks since the last landing (0 while airborne). */
   landedTicks: number;
+  /** The Jetpack charm's state (sim/systems/jetpack.ts), once one has been worn. */
+  jet?: JetState;
+}
+
+/** A jetpack's tank and burner. */
+export interface JetState {
+  /** Fuel left, 0–1 of a tank. */
+  fuel: number;
+  /** Burning this tick: thrusting or hovering. */
+  on: boolean;
+  /** Hovering this tick (fighting in the air without Jump held). */
+  hover: boolean;
+  /** Ticks Jump has been held since leaving the ground (or since it was pressed in the air). */
+  held: number;
+  /** The jet has burned since the player last stood on the ground. */
+  flown: boolean;
+  /** Ticks since the player last fought in the air (a swing, spell, guard or shot). */
+  sinceFight: number;
 }
 
 export interface Vitals {
@@ -258,6 +276,8 @@ export interface Progress {
   dungeonProgress?: Record<string, DungeonProgressEntry>;
   /** Item id → count. */
   inventory: Record<string, number>;
+  /** Jetpack parts installed, by item id (content/jetpack.ts). Absent: none. */
+  jetParts?: Record<string, number>;
   /** Known spells. */
   spells: SpellId[];
   /**

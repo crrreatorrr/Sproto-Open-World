@@ -99,6 +99,11 @@ h2 { margin: 0 0 4px; font-size: 34px; }
 .bar.stamina .fill { background: linear-gradient(#d9f07a, #8fbf2c); }
 .bar.mana { width: 180px; }
 .bar.mana .fill { background: linear-gradient(#7fc4ff, #3570d8); }
+/* The Jetpack's fuel, beside the mana bar (the rows under the bars are placed absolutely). */
+.bar.jet { display: none; position: absolute; left: 190px; bottom: 1px; width: 80px; height: 10px; }
+.bar.jet.active { display: block; }
+.bar.jet .fill { background: linear-gradient(#ffd27a, #ff7a2c); }
+.bar.jet .label { position: absolute; left: 6px; top: -1px; font: 700 8px/12px system-ui, sans-serif; letter-spacing: 0.08em; color: rgba(0, 0, 0, 0.7); }
 .bar.flash { animation: bar-flash 0.45s ease-out; }
 @keyframes bar-flash {
   0%, 40% { border-color: #fff; box-shadow: 0 0 0 2px #ff5040, 0 0 14px #ff5040; }

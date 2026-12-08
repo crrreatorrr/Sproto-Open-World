@@ -89,6 +89,8 @@ export type SimEvent =
   | { type: 'totemPlaced'; entity: EntityId; item: string; pos: Vec3 }
   | { type: 'currency'; entity: EntityId; amount: number; total: number }
   | { type: 'equip'; entity: EntityId; item: string; slot: 'staff' | 'robe' | 'charm' }
+  /** A Jetpack part went on (content/jetpack.ts): `count` of that part are installed now. */
+  | { type: 'jetPart'; entity: EntityId; item: string; count: number }
   | { type: 'bought'; entity: EntityId; merchant: string; item: string; price: number }
   | { type: 'refused'; entity: EntityId; action: string; reason: string }
   | { type: 'drink'; entity: EntityId; charges: number }
