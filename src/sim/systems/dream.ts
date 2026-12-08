@@ -1,4 +1,5 @@
 import { ANCHOR_LUCIDITY, DREAMCATCHER, LUCIDITY_DRAIN_PER_S, LUCIDITY_START } from '../../content/dream';
+import { DUNGEON_OF_SHRINE } from '../../content/dungeons/catalog';
 import { OBJECTS } from '../../content/objects';
 import { isRootdeep } from '../../content/packs/rootdeep';
 import { DT } from '../../content/tuning';
@@ -38,8 +39,12 @@ const refuse = (events: SimEvent[], e: Entity, action: string, reason: string, d
  * A player's menu intents, before the RPG layer sees them: Sleep and Wake are handled here, and in a
  * dream a rest or fast travel is refused (reason code `dreaming`). Returns the intents left over.
  */
+/** Shared by every tick with no menu intents, so that tick allocates nothing. Never mutated. */
+const NO_ACTIONS: UiAction[] = [];
+
 export function dreamActions(ctx: RpgCtx, e: Entity, ui: readonly UiAction[], host: DreamHost): UiAction[] {
-  if (!ui.length || !e.progress) return [...ui];
+  if (!ui.length) return NO_ACTIONS;
+  if (!e.progress) return [...ui];
   const left: UiAction[] = [];
   for (const a of ui) {
     if (a.kind === 'sleep') sleep(ctx, e, host);
@@ -64,7 +69,7 @@ export function sleepRefusal(e: Readonly<Entity>, place: (id: string) => Vec3 | 
   const at = p.atShrine ? place(p.atShrine) : null;
   if (!p.atShrine || !at) return 'Sleep at a shrine.';
   // TODO(pacha): `zoneAt(x, z) === 'overworld'` once T0.1 lands.
-  if (isRootdeep(at.x)) return 'Nothing dreams down here.';
+  if (isRootdeep(at.x) || DUNGEON_OF_SHRINE[p.atShrine]) return 'Nothing dreams down here.';
   return null;
 }
 

@@ -1,5 +1,6 @@
 import { DIALOGUE, type DialogueNode } from '../content/dialogue';
 import { DREAMCATCHER } from '../content/dream';
+import { DUNGEON_OF_SHRINE } from '../content/dungeons/catalog';
 import { isRootdeep } from '../content/packs/rootdeep';
 import { NPCS } from '../content/npcs';
 import { GEAR_LOCK_TICKS } from '../content/progression';
@@ -296,8 +297,9 @@ export class RpgMenus {
     const p = this.progress();
     if (!p?.atShrine || (p.inventory[DREAMCATCHER] ?? 0) <= 0) return 'none';
     const at = view?.locate(p.atShrine);
+    // The sim's sleepRefusal (systems/dream.ts) decides; this only keeps the button off where it refuses.
     // TODO(pacha): `zoneAt(x, z) === 'overworld'` once T0.1 lands.
-    return at && !isRootdeep(at.x) ? 'sleep' : 'none';
+    return at && !isRootdeep(at.x) && !DUNGEON_OF_SHRINE[p.atShrine] ? 'sleep' : 'none';
   }
 
   // --- Brick Phone ------------------------------------------------------------------------------

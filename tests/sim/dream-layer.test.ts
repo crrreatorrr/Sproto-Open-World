@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DIALOGUE } from '../../src/content/dialogue';
+import { getDungeon } from '../../src/content/dungeons/catalog';
+import { SANDBOX } from '../../src/content/sandbox';
 import { ANCHOR_LUCIDITY, DREAMCATCHER, LUCIDITY_DRAIN_PER_S, LUCIDITY_START } from '../../src/content/dream';
 import { OBJECTS } from '../../src/content/objects';
 import { CELL_RES, type CellColliders } from '../../src/content/world/format';
@@ -8,9 +10,10 @@ import { migrate } from '../../src/save/migrations';
 import type { SaveFile } from '../../src/save/schema';
 import { resolveHit, type HitInfo } from '../../src/sim/combat/hits';
 import { idleInput, type InputCommand } from '../../src/sim/commands';
-import type { SimWorld } from '../../src/sim/SimWorld';
+import { initPhysics } from '../../src/sim/physics/PhysicsWorld';
+import { SimWorld } from '../../src/sim/SimWorld';
 import { SIM_HZ } from '../../src/sim/combat/ballistics';
-import { evs, interact, stand, standBy, tick1, ui, village, VILLAGE_Y, type Village } from './m3Helpers';
+import { evs, interact, stand, standBy, tick1, ui, village, yawTo, VILLAGE_Y, type Village } from './m3Helpers';
 
 /**
  * The dream layer (expansion plan §4.1; implementation plan D1, Review Focus 2 and 4): Sleep at an
@@ -340,5 +343,26 @@ describe('only in the overworld', () => {
     expect(refusals(ev, 'sleep')).toHaveLength(1);
     expect(v.w.view().dreaming).toBe(false);
     v.w.dispose();
+  });
+
+  it('sleep is refused at a shrine inside a Campaign Dungeon', async () => {
+    await initPhysics();
+    const w = new SimWorld(SANDBOX, 1);
+    w.spawnPlayer(0);
+    w.startDungeon('L01');
+    for (let i = 0; i < 3; i++) tick1(w);
+    w.playerEntity(0)!.progress!.inventory[DREAMCATCHER] = 1;
+    const shrine = getDungeon('L01').shrines[0].id;
+    const at = w.locate(shrine)!;
+    w.teleportPlayer(0, { x: at.x, y: at.y + 0.1, z: at.z - 1.5 });
+    const e = w.playerEntity(0)!;
+    e.tf.yaw = e.tf.prevYaw = yawTo(at.x, at.z - 1.5, at.x, at.z);
+    for (let i = 0; i < 3; i++) tick1(w);
+    tick1(w, interact());
+    expect(w.playerEntity(0)!.progress!.atShrine).toBe(shrine);
+    const ev = tick1(w, sleep());
+    expect(refusals(ev, 'sleep')).toHaveLength(1);
+    expect(w.view().dreaming).toBe(false);
+    w.dispose();
   });
 });
