@@ -18,7 +18,6 @@ import { WILLOW_REGION } from '../packs/willowrun';
 import { MAPLE_REGION } from '../packs/maple';
 import { FROST_REGION } from '../packs/frostspine';
 import { LIFE_REGION } from '../packs/life';
-import { PACHA_REGION } from '../packs/pacha';
 import { addScrapjawContent } from '../packs/m5';
 
 export interface Placement {
@@ -181,7 +180,6 @@ addContent(SPROUTVALE_CONTENT, WILLOW_REGION);
 addContent(SPROUTVALE_CONTENT, MAPLE_REGION);
 addContent(SPROUTVALE_CONTENT, FROST_REGION);
 addContent(SPROUTVALE_CONTENT, LIFE_REGION);
-addContent(SPROUTVALE_CONTENT, PACHA_REGION);
 addScrapjawContent(SPROUTVALE_CONTENT);
 addDeepSeamContent(SPROUTVALE_CONTENT);
 addDrakeContent(SPROUTVALE_CONTENT);
