@@ -118,6 +118,7 @@ export type SimEvent =
   | { type: 'spellLearned'; entity: EntityId; spell: string }
   // The loadout and the skill tree (C1).
   | { type: 'spellEquipped'; entity: EntityId; slot: number; spell: string | null; cooldown: number; free: boolean }
+  | { type: 'spellAttuned'; entity: EntityId; spell: string; on: boolean }
   | { type: 'skillSpent'; entity: EntityId; skill: string; rank: number }
   | { type: 'skillPoints'; entity: EntityId; amount: number; total: number }
   | { type: 'skillsReset'; entity: EntityId; refunded: number; cost: number }

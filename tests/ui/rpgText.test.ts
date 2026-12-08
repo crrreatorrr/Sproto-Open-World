@@ -9,7 +9,7 @@ import {
 function progress(over: Partial<Progress> = {}): Progress {
   return {
     level: 1, xp: 0, skills: noSkills(), points: 0, sprouts: 0,
-    equipment: { staff: 'staff_sproto', robe: 'robe_apprentice', charm: null }, inventory: {}, spells: ['bolt'], loadout: ['bolt', null, null, null],
+    equipment: { staff: 'staff_sproto', robe: 'robe_apprentice', charm: null }, inventory: {}, spells: ['bolt'], attuned: ['bolt'], loadout: ['bolt', null, null, null],
     tonics: { charges: 3, max: 3 }, quests: {}, tracked: null, lastShrine: null, discoveredShrines: [], dialogue: null, shop: null, atShrine: null,
     ...over,
   };
