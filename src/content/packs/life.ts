@@ -23,6 +23,8 @@ export const LIFE_NPCS: Record<string, NpcDef> = {};
 export const LIFE_ITEMS: Record<string, ItemDef> = {};
 export const LIFE_OBJECTS: Record<string, ObjectDef> = {};
 export const LIFE_QUESTS: Record<string, QuestDef> = {};
+/** Each quest's log clue (merged into quests.ts's QUEST_CLUES); every quest that awards a new item needs one. */
+export const LIFE_QUEST_CLUES: Record<string, string> = {};
 export const LIFE_DIALOGUE: Record<string, DialogueGraph> = {};
 export const LIFE_DROPS: Record<string, DropTable> = {};
 export const LIFE_REGION: Partial<RegionContent> = {};

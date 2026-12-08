@@ -19,7 +19,9 @@ describe('expansion packs', () => {
     for (const pack of EXPANSION_PACKS) {
       for (const [table, registry] of shared) {
         for (const [key, def] of Object.entries(pack[table] as Record<string, unknown>)) {
-          expect(registry[key], `${pack.id}.${table}.${key}`).toBe(def);
+          // An elite or boss with a size entry is registered as its scaled copy (enemyScale.ts), so match the id.
+          if (table === 'enemies') expect((registry[key] as { id?: string } | undefined)?.id, `${pack.id}.${table}.${key}`).toBe((def as { id: string }).id);
+          else expect(registry[key], `${pack.id}.${table}.${key}`).toBe(def);
         }
       }
     }
@@ -51,6 +53,7 @@ describe('expansion packs', () => {
       vi.doMock(`../../src/content/packs/${file}`, () => ({
         [`${P}_ENEMIES`]: {}, [`${P}_NPCS`]: {}, [`${P}_ITEMS`]: {}, [`${P}_OBJECTS`]: {}, [`${P}_QUESTS`]: {},
         [`${P}_DIALOGUE`]: {}, [`${P}_DROPS`]: {}, [`${P}_REGION`]: {}, PACHA_MERCHANTS: {}, PACHA_SPELL_IDS: [],
+        [`${P}_ELEMENTS`]: {}, [`${P}_SIZES`]: {}, [`${P}_AI_STYLES`]: {}, [`${P}_QUEST_CLUES`]: {},
       }));
     }
     try {

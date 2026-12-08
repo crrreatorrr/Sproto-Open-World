@@ -23,6 +23,8 @@ export const MAPLE_NPCS: Record<string, NpcDef> = {};
 export const MAPLE_ITEMS: Record<string, ItemDef> = {};
 export const MAPLE_OBJECTS: Record<string, ObjectDef> = {};
 export const MAPLE_QUESTS: Record<string, QuestDef> = {};
+/** Each quest's log clue (merged into quests.ts's QUEST_CLUES); every quest that awards a new item needs one. */
+export const MAPLE_QUEST_CLUES: Record<string, string> = {};
 export const MAPLE_DIALOGUE: Record<string, DialogueGraph> = {};
 export const MAPLE_DROPS: Record<string, DropTable> = {};
 export const MAPLE_REGION: Partial<RegionContent> = {};
