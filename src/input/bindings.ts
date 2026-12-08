@@ -77,10 +77,18 @@ export const GUN_KEYS = {
   reload: ['KeyR'],
   swapWeapon: ['Tab'],
   grapple: ['KeyG'],
-  /** Toggle 3P / 1P camera view (`KeyV` stays on `callMount`). */
-  toggleView: ['KeyB'],
-  slide: ['ControlLeft'],
-  dash: ['AltLeft'],
+  /**
+   * Toggle 3P / 1P camera view. Nothing reads it (the game is third person only), so it ships with
+   * no key: B went to Slide.
+   */
+  toggleView: [] as string[],
+  /**
+   * Not Left Ctrl and Left Alt any more (QA OW-015): Ctrl pressed with W is Ctrl+W, which closes the
+   * tab on Windows and Linux and cannot be cancelled by a page, and Alt alone focuses the browser's
+   * menu in some browsers. Both can still be chosen in Settings → Controls.
+   */
+  slide: ['KeyB'],
+  dash: ['Digit5'],
   slot1: ['Digit1'],
   slot2: ['Digit2'],
   slot3: ['Digit3'],

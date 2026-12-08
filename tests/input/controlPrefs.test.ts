@@ -67,7 +67,7 @@ describe('gun control prefs', () => {
 
   it('a gun action may share a key with a staff-only action, not with one both layouts use', () => {
     // Heavy attack (right mouse) is replaced by the gun layout, so fire may sit on it.
-    expect(bindGunKey(defaultControlPrefs(), 'grapple', 1, 'Digit5').ok).toBe(true);
+    expect(bindGunKey(defaultControlPrefs(), 'grapple', 1, 'Digit6').ok).toBe(true);
     expect(defaultControlPrefs().keys.spell2).toContain('KeyR');
     const jump = bindGunKey(defaultControlPrefs(), 'reload', 0, 'Space');
     expect(jump.ok).toBe(false);
@@ -120,7 +120,7 @@ describe('gun control prefs', () => {
     expect(GUN_KEYS.fire).toEqual(['KeyK']);
     expect(GUN_PAD.melee).toEqual(['left']);
     expect(back.gunPad.grapple).toEqual([]);
-    expect(GUN_KEYS.toggleView).toEqual(['KeyB']);
+    expect(GUN_KEYS.toggleView).toEqual([]);
   });
 
   it('an old save with no gun layout gets the shipped one, giving way to its own keys', () => {

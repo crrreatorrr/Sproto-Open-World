@@ -125,6 +125,14 @@ export interface ControlPrefs {
 }
 
 export const CONTROLS_STORAGE_KEY = 'sow.controls';
+/**
+ * The saved layout's version. 2: Slide and Dash moved off Left Ctrl and Left Alt (QA OW-015). A
+ * version-1 save holds the whole layout, so an untouched Slide or Dash reads as the old default;
+ * `sanitizeControlPrefs` moves just those to the new keys.
+ */
+const CONTROLS_VERSION = 2;
+/** The shipped gun keys that version 2 changed: what a version-1 save holds when left alone. */
+const V1_GUN_KEYS: Partial<Record<GunKeyAction, readonly string[]>> = { slide: ['ControlLeft'], dash: ['AltLeft'] };
 
 const controlsTable = KEYS as Record<KeyAction, string[]>;
 const padTable = PAD as Record<PadAction, string[]>;
@@ -289,7 +297,8 @@ function repairClashes(p: ControlPrefs): void {
 export function sanitizeControlPrefs(raw: unknown): ControlPrefs {
   const out = defaultControlPrefs();
   if (!raw || typeof raw !== 'object') return out;
-  const r = raw as { keys?: unknown; pad?: unknown; gunKeys?: unknown; gunPad?: unknown; moveDeadzone?: unknown };
+  const r = raw as { v?: unknown; keys?: unknown; pad?: unknown; gunKeys?: unknown; gunPad?: unknown; moveDeadzone?: unknown };
+  const v1 = !(typeof r.v === 'number' && r.v >= CONTROLS_VERSION);
   if (r.keys && typeof r.keys === 'object') {
     const seen = new Set<string>();
     const saved = r.keys as Record<string, unknown>;
@@ -336,8 +345,18 @@ export function sanitizeControlPrefs(raw: unknown): ControlPrefs {
     const taken = sharedKeys(out);
     const seen = new Set<string>();
     const saved = (r.gunKeys && typeof r.gunKeys === 'object' ? r.gunKeys : {}) as Record<string, unknown>;
+    // A version-1 save on the old Slide or Dash default takes the new one, where nothing in that
+    // save uses it; a key the player chose stays.
+    const savedCodes = (except: string) => GUN_KEY_ACTIONS.filter((a) => a !== except).flatMap((a) => (Array.isArray(saved[a]) ? (saved[a] as unknown[]) : []));
+    const usedByKeys = new Set(KEY_ACTIONS.flatMap((a) => out.keys[a]));
+    const onV1Default = (a: GunKeyAction) => {
+      const old = V1_GUN_KEYS[a];
+      const list = Array.isArray(saved[a]) ? (saved[a] as unknown[]).filter(Boolean) : null;
+      return !!old && !!list && list.length === old.length && old.every((c, i) => list[i] === c);
+    };
     for (const a of GUN_KEY_ACTIONS) {
-      const list = Array.isArray(saved[a]) ? (saved[a] as unknown[]).slice(0, KEY_SLOTS) : DEFAULT_GUN_KEYS[a];
+      const moved = v1 && onV1Default(a) && DEFAULT_GUN_KEYS[a].every((c) => !usedByKeys.has(c) && !savedCodes(a).includes(c));
+      const list = moved ? DEFAULT_GUN_KEYS[a] : Array.isArray(saved[a]) ? (saved[a] as unknown[]).slice(0, KEY_SLOTS) : DEFAULT_GUN_KEYS[a];
       out.gunKeys[a] = slots(list.map((c) => {
         if (!isKeyCode(c) || !gunKeyAllowed(a, c) || taken.has(c) || seen.has(c)) return '';
         seen.add(c);
@@ -395,7 +414,7 @@ export function loadControlPrefs(storage: StorageLike | null = defaultStorage())
 
 export function saveControlPrefs(p: ControlPrefs, storage: StorageLike | null = defaultStorage()): void {
   try {
-    storage?.setItem(CONTROLS_STORAGE_KEY, JSON.stringify({ v: 1, ...p }));
+    storage?.setItem(CONTROLS_STORAGE_KEY, JSON.stringify({ v: CONTROLS_VERSION, ...p }));
   } catch {
     // Not critical: the change still applies for this visit.
   }
