@@ -246,7 +246,7 @@ export const WILLOW_QUESTS: Record<string, QuestDef> = {
         objectives: [{ kind: 'interact', object: 'willow_weir_lever' }],
       },
     ],
-    rewards: [{ xp: 450 }, { currency: 80 }, { skillPoints: 1 }],
+    rewards: [{ xp: 450 }, { currency: 80 }],
   },
   q_willowrun_lightning: {
     id: 'q_willowrun_lightning', title: 'Catch the Lightning', giver: 'hazel', kind: 'main',
@@ -261,7 +261,7 @@ export const WILLOW_QUESTS: Record<string, QuestDef> = {
         objectives: [{ kind: 'interact', object: 'willow_mill_rod' }],
       },
     ],
-    rewards: [{ xp: 550 }, { currency: 90 }, { skillPoints: 1 }],
+    rewards: [{ xp: 550 }, { currency: 90 }],
   },
   q_willowrun_first_storm: {
     id: 'q_willowrun_first_storm', title: 'The First Storm in a Year', giver: 'granny_fern', kind: 'main',
@@ -275,7 +275,7 @@ export const WILLOW_QUESTS: Record<string, QuestDef> = {
       },
     ],
     // The quest's own completion sets verse.storms (the Pacha trial of Storms reads it).
-    rewards: [{ setFlag: 'verse.storms' }, { xp: 900 }, { currency: 150 }, { skillPoints: 1 }, { give: 'itm_verse_of_storms' }, { give: 'itm_ferns_rain_shawl' }],
+    rewards: [{ setFlag: 'verse.storms' }, { xp: 900 }, { currency: 150 }, { give: 'itm_verse_of_storms' }, { give: 'itm_ferns_rain_shawl' }],
   },
   q_willowrun_bos_flock: {
     id: 'q_willowrun_bos_flock', title: "Bo's Flock", giver: 'shepherd_bo', kind: 'side',
@@ -396,7 +396,7 @@ export const WILLOW_DIALOGUE: Record<string, DialogueGraph> = {
       verse_sung: {
         speaker: 'Granny Fern',
         text: 'Rain! On my face! I had forgotten how it feels. And listen, the stone is singing. I think it never stopped.',
-        do: [{ setFlag: 'verse.storms' }, { setFlag: 'willowrun.verse_sung' }],
+        do: [{ setFlag: 'willowrun.verse_sung' }],
         next: 'verse_sung2',
       },
       verse_sung2: {
@@ -541,14 +541,14 @@ export const WILLOW_REGION: Partial<RegionContent> = {
     { id: 'willow_beetle_barn', pos: [640, G, 586], members: ring('blight_beetle', 5, 5) },
     { id: 'willow_beetle_furrows', pos: [654, G, 712], members: ring('blight_beetle', 5, 5, 0.5) },
     { id: 'willow_husks_posts', pos: [620, G, 764], members: ring('scarecrow_husk', 4, 5) },
-    { id: 'willow_weir', pos: [1034, G, 820], members: [{ def: 'old_mudgut', at: [0, 0], yaw: Math.PI, unique: 'old_mudgut' }, ...ring('mudback', 2, 8, 1)] },
+    { id: 'willow_weir', pos: [1034, G, 820], members: [{ def: 'old_mudgut', at: [0, 0], yaw: Math.PI }, ...ring('mudback', 2, 8, 1)] },
     { id: 'willow_ford', pos: [905, G, 692], members: ring('mudback', 4, 5) },
-    { id: 'willow_storm_hill', pos: [700, 24, 1060], members: [{ def: 'hollow_scarecrow', at: [0, 0], yaw: Math.PI, unique: 'hollow_scarecrow' }] },
+    { id: 'willow_storm_hill', pos: [700, 24, 1060], members: [{ def: 'hollow_scarecrow', at: [0, 0], yaw: Math.PI }] },
     { id: 'willow_lamb_husks_1', pos: [1205, G, 1176], members: ring('scarecrow_husk', 2, 3) },
     { id: 'willow_lamb_husks_2', pos: [1250, G, 1206], members: ring('scarecrow_husk', 2, 3, 1) },
     { id: 'willow_lamb_husks_3', pos: [1220, G, 1221], members: ring('scarecrow_husk', 2, 3, 2) },
     { id: 'willow_lamb_husks_4', pos: [1262, G, 1171], members: ring('scarecrow_husk', 2, 3, 3) },
-    { id: 'willow_hare_king', pos: [1210, G, 1330], members: [{ def: 'hare_king', at: [0, 0], yaw: Math.PI, unique: 'hare_king' }, ...ring('spark_hare', 4, 8)] },
+    { id: 'willow_hare_king', pos: [1210, G, 1330], members: [{ def: 'hare_king', at: [0, 0], yaw: Math.PI }, ...ring('spark_hare', 4, 8)] },
   ],
   triggers: [
     { id: 'willow_blight_fields', pos: [630, G, 720], radius: 45 },

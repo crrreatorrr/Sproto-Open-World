@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { DIALOGUE, DIALOGUE_LINE_LIMIT } from '../../src/content/dialogue';
+import { DIALOGUE, DIALOGUE_LINE_LIMIT, type DialogueGraph } from '../../src/content/dialogue';
 import { ENEMIES } from '../../src/content/enemies';
 import { ENEMY_ELEMENTS } from '../../src/content/elements';
 import { ENEMY_SIZES } from '../../src/content/enemyScale';
@@ -83,7 +83,9 @@ describe('the Willowrun pack', () => {
       const item = DROPS[b.id].items?.find((i) => i.item === wanted[b.id]);
       expect(item?.chance, `${b.id} drops ${wanted[b.id]}`).toBe(1);
       expect(collected.has(wanted[b.id])).toBe(true);
-      expect(camps.some((c) => c.members.some((m) => m.def === b.id && m.unique === b.id)), `${b.id} has a unique camp`).toBe(true);
+      // Not unique: a killed unique never returns, and a lost drop would lock quests 3 to 5. A rest brings the boss back.
+      expect(camps.some((c) => c.members.some((m) => m.def === b.id)), `${b.id} has a camp`).toBe(true);
+      expect(camps.some((c) => c.members.some((m) => m.def === b.id && m.unique)), `${b.id} is not unique`).toBe(false);
       expect(ENEMY_SIZES[b.id], `${b.id} size`).toBe(1.5);
       expect(b.elite).toBe(true);
     }
@@ -107,29 +109,37 @@ describe('the Willowrun pack', () => {
     }
   });
 
-  it('the dialogue matches the approved draft', () => {
+  it('the dialogue matches the approved draft: every node text, entry rule and effect', () => {
     const md = readFileSync(new URL('../../docs/dialogue-drafts/willowrun.md', import.meta.url), 'utf8');
-    const drafted: Record<string, string[]> = {};
+    const drafted: Record<string, DialogueGraph> = {};
     for (const block of md.matchAll(/```ts\n([\s\S]*?)```/g)) {
-      const graph = /^(\w+): \{/m.exec(block[1])![1];
-      const nodes = block[1].split('  nodes: {')[1];
-      drafted[graph] = [...nodes.matchAll(/^ {4}(\w+): \{/gm)].map((m) => m[1]);
+      const body = block[1].trim().replace(/,$/, '');
+      Object.assign(drafted, new Function(`return ({ ${body} });`)() as Record<string, DialogueGraph>);
     }
     expect(Object.keys(WILLOW_DIALOGUE).sort()).toEqual(Object.keys(drafted).sort());
-    for (const [graph, ids] of Object.entries(drafted)) {
-      expect(Object.keys(WILLOW_DIALOGUE[graph].nodes), graph).toEqual(ids);
-      for (const [id, n] of Object.entries(WILLOW_DIALOGUE[graph].nodes)) expect(n.text.length, `${graph}.${id}`).toBeLessThanOrEqual(DIALOGUE_LINE_LIMIT);
+    // The one documented change: the quest's own rewards set verse.storms (so the song cannot key on it),
+    // and the verse has its own once-flag. The draft's verse_sung node set verse.storms itself.
+    const fern = drafted.granny_fern;
+    fern.entry[0] = { if: [{ quest: 'q_willowrun_first_storm', status: 'complete' }, { not: { flag: 'willowrun.verse_sung' } }], node: 'verse_sung' };
+    fern.nodes.verse_sung.do = [{ setFlag: 'willowrun.verse_sung' }];
+    for (const [graph, def] of Object.entries(drafted)) {
+      expect(WILLOW_DIALOGUE[graph].id, graph).toBe(def.id);
+      expect(WILLOW_DIALOGUE[graph].entry, `${graph} entry`).toEqual(def.entry);
+      expect(Object.keys(WILLOW_DIALOGUE[graph].nodes), graph).toEqual(Object.keys(def.nodes));
+      for (const [id, n] of Object.entries(def.nodes)) {
+        expect(WILLOW_DIALOGUE[graph].nodes[id], `${graph}.${id}`).toEqual(n);
+        expect(n.text.length, `${graph}.${id}`).toBeLessThanOrEqual(DIALOGUE_LINE_LIMIT);
+      }
       expect(DIALOGUE[graph]).toBe(WILLOW_DIALOGUE[graph]);
     }
-    // The talk targets the draft names.
-    expect(WILLOW_DIALOGUE.doctor_sprig.nodes.wilting_report).toBeDefined();
-    expect(WILLOW_DIALOGUE.doctor_sprig.nodes.samples_done).toBeDefined();
     for (const id of Object.keys(WILLOW_NPCS)) expect(WILLOW_DIALOGUE[id], id).toBeDefined();
   });
 
   it('the Verse of Storms quest sets verse.storms itself, with its rewards', () => {
     const q = QUESTS.q_willowrun_first_storm;
     expect(q.rewards).toContainEqual({ setFlag: 'verse.storms' });
+    expect(JSON.stringify(WILLOW_DIALOGUE)).not.toContain("setFlag\":\"verse.storms");
+    for (const id of ['q_willowrun_wheel', 'q_willowrun_lightning', 'q_willowrun_first_storm']) expect(JSON.stringify(QUESTS[id].rewards)).not.toContain('skillPoints');
     expect(q.rewards).toContainEqual({ give: 'itm_verse_of_storms' });
     expect(q.rewards).toContainEqual({ give: 'itm_ferns_rain_shawl' });
     expect(QUESTS.q_willowrun_bos_flock.rewards).toContainEqual({ give: 'itm_wool_charm' });

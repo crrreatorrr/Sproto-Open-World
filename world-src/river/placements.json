@@ -8064,6 +8064,10 @@
   {"id": "willow_weir", "kind": "camp", "at": [1034, 820], "yaw": 0, "clear": 10},
   {"id": "willow_ford", "kind": "camp", "at": [905, 692], "yaw": 0, "clear": 8},
   {"id": "willow_storm_hill", "kind": "camp", "at": [700, 1060], "yaw": 0, "clear": 8},
+  {"id": "willow_lamb_husks_1", "kind": "camp", "at": [1205, 1176], "yaw": 0, "clear": 6},
+  {"id": "willow_lamb_husks_2", "kind": "camp", "at": [1250, 1206], "yaw": 0, "clear": 6},
+  {"id": "willow_lamb_husks_3", "kind": "camp", "at": [1220, 1221], "yaw": 0, "clear": 6},
+  {"id": "willow_lamb_husks_4", "kind": "camp", "at": [1262, 1171], "yaw": 0, "clear": 6},
   {"id": "willow_hare_king", "kind": "camp", "at": [1210, 1330], "yaw": 0, "clear": 12}
  ]
 }
