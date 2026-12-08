@@ -23,6 +23,8 @@ export const WILLOW_NPCS: Record<string, NpcDef> = {};
 export const WILLOW_ITEMS: Record<string, ItemDef> = {};
 export const WILLOW_OBJECTS: Record<string, ObjectDef> = {};
 export const WILLOW_QUESTS: Record<string, QuestDef> = {};
+/** Each quest's log clue (merged into quests.ts's QUEST_CLUES); every quest that awards a new item needs one. */
+export const WILLOW_QUEST_CLUES: Record<string, string> = {};
 export const WILLOW_DIALOGUE: Record<string, DialogueGraph> = {};
 export const WILLOW_DROPS: Record<string, DropTable> = {};
 export const WILLOW_REGION: Partial<RegionContent> = {};

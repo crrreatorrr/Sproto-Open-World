@@ -23,6 +23,8 @@ export const BELL_NPCS: Record<string, NpcDef> = {};
 export const BELL_ITEMS: Record<string, ItemDef> = {};
 export const BELL_OBJECTS: Record<string, ObjectDef> = {};
 export const BELL_QUESTS: Record<string, QuestDef> = {};
+/** Each quest's log clue (merged into quests.ts's QUEST_CLUES); every quest that awards a new item needs one. */
+export const BELL_QUEST_CLUES: Record<string, string> = {};
 export const BELL_DIALOGUE: Record<string, DialogueGraph> = {};
 export const BELL_DROPS: Record<string, DropTable> = {};
 export const BELL_REGION: Partial<RegionContent> = {};

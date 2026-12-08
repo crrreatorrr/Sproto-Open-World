@@ -780,3 +780,9 @@ const cook_pottage: DialogueGraph = {
 };
 
 export const FROST_DIALOGUE: Record<string, DialogueGraph> = { guide_hollis, innkeeper_marrow, climber_juno, old_flint, cook_pottage };
+
+/** The quest-log hints for the two quests that award something new. */
+export const FROST_QUEST_CLUES: Record<string, string> = {
+  q_frost_the_frozen_song: 'Whoever hums it down off the ice never slips again.',
+  q_frost_firewood: 'A bowl in Tarnhollow sticks to the ribs, and to the elbows.',
+};

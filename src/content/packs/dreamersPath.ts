@@ -23,6 +23,8 @@ export const DREAM_NPCS: Record<string, NpcDef> = {};
 export const DREAM_ITEMS: Record<string, ItemDef> = {};
 export const DREAM_OBJECTS: Record<string, ObjectDef> = {};
 export const DREAM_QUESTS: Record<string, QuestDef> = {};
+/** Each quest's log clue (merged into quests.ts's QUEST_CLUES); every quest that awards a new item needs one. */
+export const DREAM_QUEST_CLUES: Record<string, string> = {};
 export const DREAM_DIALOGUE: Record<string, DialogueGraph> = {};
 export const DREAM_DROPS: Record<string, DropTable> = {};
 export const DREAM_REGION: Partial<RegionContent> = {};
