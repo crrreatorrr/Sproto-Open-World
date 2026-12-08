@@ -1,0 +1,28 @@
+/* The quick spell wheel (SpellWheel.ts): a ring of attuned spells over the game, which keeps running. */
+.spell-wheel { display: none; position: absolute; inset: 0; z-index: 30; pointer-events: none; align-items: center; justify-content: center; flex-direction: column; gap: 18px; background: radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.15) 60%, transparent 75%); text-shadow: 0 1px 3px #000; }
+.spell-wheel.open { display: flex; }
+.wheel-ring { position: relative; width: 480px; height: 480px; }
+.wheel-item { position: absolute; left: calc(50% - 46px); top: calc(50% - 34px); width: 92px; min-height: 68px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border-radius: 12px; background: rgba(8, 14, 22, 0.78); border: 2px solid rgba(255, 255, 255, 0.18); font-size: 11px; font-weight: 700; text-align: center; }
+.wheel-item .ico { width: 26px; height: 26px; color: #9fe8ff; }
+.wheel-item.on { border-color: rgba(159, 232, 255, 0.5); }
+.wheel-item.picked { border-color: #e8ff8a; box-shadow: 0 0 14px rgba(232, 255, 138, 0.7); background: rgba(30, 40, 20, 0.9); }
+.wheel-item .tag { position: absolute; top: -9px; right: -6px; font-size: 10px; padding: 0 5px; border-radius: 5px; background: #1b2a38; border: 1px solid rgba(255, 255, 255, 0.3); }
+.wheel-item .cd { font-size: 10px; color: #ffcf8a; }
+.wheel-main { display: flex; align-items: center; gap: 64px; }
+.wheel-hub { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: 150px; text-align: center; font-size: 18px; font-weight: 800; color: #e8ff8a; }
+.wheel-card { width: 270px; }
+.wheel-foot { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.wheel-slots { display: flex; gap: 8px; }
+.wheel-slot { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px; background: rgba(8, 14, 22, 0.8); border: 1px solid rgba(255, 255, 255, 0.18); font-size: 12px; font-weight: 700; }
+.wheel-slot .ico { width: 18px; height: 18px; color: #9fe8ff; }
+.wheel-slot kbd { font: inherit; font-size: 11px; padding: 0 5px; border-radius: 4px; background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.25); }
+.wheel-slot.picked { border-color: #e8ff8a; }
+.wheel-hint { margin: 0; font-size: 12px; opacity: 0.85; }
+@media (max-height: 720px), (max-width: 900px) {
+  .wheel-ring { transform: scale(0.72); margin: -67px -67px; }
+  .wheel-card { width: 240px; }
+}
+@media (max-width: 640px) {
+  .wheel-main { flex-direction: column; }
+  .wheel-card { display: none; }
+}
