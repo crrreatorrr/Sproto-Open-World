@@ -85,8 +85,8 @@ export const ITEMS: Record<string, ItemDef> = {
   charm_iron_root: { id: 'charm_iron_root', name: 'Iron Root', kind: 'charm', rarity: 'rare', blurb: '+10% defense.', charm: { defense: 1.1 } },
   charm_spark_catcher: { id: 'charm_spark_catcher', name: 'Spark Catcher', kind: 'charm', rarity: 'rare', blurb: '+2 mana per melee hit.', charm: { manaPerHit: 2 } },
   charm_ember_heart: { id: 'charm_ember_heart', name: 'Ember Heart', kind: 'charm', rarity: 'epic', blurb: 'A parry sets the attacker burning.', charm: { burnOnParry: true } },
-  // A prototype, for trying the mechanics: worn in the charm slot, nowhere to buy or find it (god mode hands it out).
-  charm_jetpack: { id: 'charm_jetpack', name: 'Jetpack', kind: 'charm', rarity: 'epic', blurb: 'Hold Jump in the air to fly. Fuel refills on the ground.', charm: { jetpack: true } },
+  // A prototype, for trying the mechanics: worn in the charm slot. The village merchant sells it (god mode hands it out too).
+  charm_jetpack: { id: 'charm_jetpack', name: 'Jetpack', kind: 'charm', rarity: 'epic', blurb: 'Hold Jump in the air to fly. Fuel refills on the ground.', charm: { jetpack: true }, price: 300 },
   // Its parts (content/jetpack.ts): the village merchant sells them, and they install from the Gear tab, for good.
   jet_fuel_cell: { id: 'jet_fuel_cell', name: 'Fuel Cell', kind: 'part', rarity: 'rare', blurb: 'Jetpack part: +1 s of fuel.', stacks: true, price: 60 },
   jet_fuel_purifier: { id: 'jet_fuel_purifier', name: 'Fuel Purifier', kind: 'part', rarity: 'rare', blurb: 'Jetpack part: +12% flying speed.', stacks: true, price: 90 },

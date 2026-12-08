@@ -25,8 +25,18 @@ async function shopOpen(sprouts = 1000) {
 }
 
 describe('the merchant (plan §5)', () => {
-  it('sells Nobu, two charms, +1 Tonic charge, the Jetpack parts and (after Scrapjaw) the Seeker Swarm tome', () => {
-    expect(Object.keys(MERCHANTS.merchant_village.stock).sort()).toEqual(['charm_quick_step', 'charm_second_wind', 'jet_fuel_cell', 'jet_fuel_purifier', 'staff_brick_phone', 'staff_nobu', 'tome_seeker_swarm', 'tonic_upgrade']);
+  it('sells Nobu, two charms, +1 Tonic charge, the Jetpack and its parts and (after Scrapjaw) the Seeker Swarm tome', () => {
+    expect(Object.keys(MERCHANTS.merchant_village.stock).sort()).toEqual(['charm_jetpack', 'charm_quick_step', 'charm_second_wind', 'jet_fuel_cell', 'jet_fuel_purifier', 'staff_brick_phone', 'staff_nobu', 'tome_seeker_swarm', 'tonic_upgrade']);
+  });
+
+  it('sells one Jetpack for 300 Sprouts, and it flies in the charm slot', async () => {
+    const { w, prog } = await shopOpen();
+    expect(evs(tick1(w, ui([buy('charm_jetpack')])), 'bought')).toMatchObject([{ item: 'charm_jetpack', price: 300 }]);
+    expect(prog().sprouts).toBe(700);
+    expect(evs(tick1(w, ui([buy('charm_jetpack')])), 'refused')).toMatchObject([{ action: 'buy', reason: 'Sold out.' }]);
+    tick1(w, ui([{ kind: 'equip', item: 'charm_jetpack' }]));
+    expect(prog().equipment.charm).toBe('charm_jetpack');
+    w.dispose();
   });
 
   it('sells as many of each Jetpack part as fit on the Jetpack, then is sold out', async () => {
