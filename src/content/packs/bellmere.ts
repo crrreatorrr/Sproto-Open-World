@@ -35,7 +35,7 @@ export const BELL_ENEMIES: Record<string, EnemyDef> = {
   },
   jay_matriarch: {
     id: 'jay_matriarch', name: 'Jay Matriarch', model: 'placeholder', placeholder: { shape: 'floater', color: 0x2a5fb0, glow: 0x6a4a10, scale: 1.4, boss: true },
-    xp: 150, hp: 520, poise: 90, elite: true, body: { radius: 0.9, height: 1.6 }, hover: 1.4,
+    xp: 150, hp: 520, poise: 90, elite: true, body: { radius: 0.9, height: 1.95 }, hover: 1.4,
     defense: { physical: 2, arcane: 0 }, profile: { damage: PLAIN, status: { ...NEUTRAL, shock: 'weak' } },
     level: 5, moveSpeed: 4.2, turnRate: Math.PI * 1.1, staggerTicks: 70, aggroRange: 22, leashRange: 36, respawnTicks: 600, usesTokens: true,
     // She calls the flock: a bell, and the Pilfer Jays dive at once.
@@ -231,6 +231,13 @@ export const BELL_QUESTS: Record<string, QuestDef> = {
     ],
     rewards: [{ give: 'itm_keep_guard_robe' }, { xp: 300 }, { currency: 60 }],
   },
+};
+
+/** Each quest's log clue (merged into quests.ts's QUEST_CLUES); every quest that awards a new item needs one. */
+export const BELL_QUEST_CLUES: Record<string, string> = {
+  q_bellmere_ring_true: 'Old bronze keeps its words under the soot, until a true bell asks.',
+  q_bellmere_pips_purse: 'A child sees the town best from the roofs.',
+  q_bellmere_keeps_watch: 'The keep issues its own cloth, and it does not itch. Much.',
 };
 
 export const BELL_DIALOGUE: Record<string, DialogueGraph> = {

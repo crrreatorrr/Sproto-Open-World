@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DIALOGUE, DIALOGUE_LINE_LIMIT, QUEST_BOSS_BARKS, type DialogueNode } from '../../src/content/dialogue';
+import { EXPANSION_PACKS } from '../../src/content/packs/expansion';
 import { QUEST_CLUES, QUESTS } from '../../src/content/quests';
 
 /** Approved myth lines that must still be spoken, word for word. */
@@ -30,7 +31,12 @@ const NODES: Record<string, string[]> = {
 };
 
 // No relic or totem: pumpkins pay a staff, the map pays a shard that is spent, and the sword is the chest.
-const NO_NEW_ITEM = ['q_pumpkins', 'q_pumpkin_strength', 'q_collectors_map', 'q_rootdeep'];
+const BASE_NO_NEW_ITEM = ['q_pumpkins', 'q_pumpkin_strength', 'q_collectors_map', 'q_rootdeep'];
+/** An expansion pack's quest awards an item when one of its rewards gives one. */
+const PACK_NO_NEW_ITEM = EXPANSION_PACKS.flatMap((p) => Object.values(p.quests))
+  .filter((q) => !q.rewards.some((r) => 'give' in r))
+  .map((q) => q.id);
+const NO_NEW_ITEM = [...BASE_NO_NEW_ITEM, ...PACK_NO_NEW_ITEM];
 
 /** Modern and crypto talk the valley does not use (Lore Master). Whole words only. */
 const BANNED = /\b(sats|fud|frens?|jeet|hodl|bitcoin|crypto|nfts?|wallet|blockchain|berachain|testnet|hopium|emilokan|glowie|coomer|boomerang|liquidity|rocket|candle|chart)\b/i;
