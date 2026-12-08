@@ -23,6 +23,8 @@ export const FROST_NPCS: Record<string, NpcDef> = {};
 export const FROST_ITEMS: Record<string, ItemDef> = {};
 export const FROST_OBJECTS: Record<string, ObjectDef> = {};
 export const FROST_QUESTS: Record<string, QuestDef> = {};
+/** Each quest's log clue (merged into quests.ts's QUEST_CLUES); every quest that awards a new item needs one. */
+export const FROST_QUEST_CLUES: Record<string, string> = {};
 export const FROST_DIALOGUE: Record<string, DialogueGraph> = {};
 export const FROST_DROPS: Record<string, DropTable> = {};
 export const FROST_REGION: Partial<RegionContent> = {};

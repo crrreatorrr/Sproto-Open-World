@@ -288,6 +288,13 @@ export const MAPLE_QUESTS: Record<string, QuestDef> = {
   },
 };
 
+/** Each quest's log clue, for the quests that award an item (merged into quests.ts's QUEST_CLUES). */
+export const MAPLE_QUEST_CLUES: Record<string, string> = {
+  q_maple_light_kept_out: 'A hood warmed by the lanterns waits for whoever lights them all.',
+  q_maple_bonsai_bamboo: 'Small, neat and well kept: a pie for one who picks without bending.',
+  q_maple_still_mind: 'A stone that sat beside a monk for forty winters, for one who stays calm.',
+};
+
 // ---- Dialogue: the approved draft (docs/dialogue-drafts/maple.md), as written. ----
 
 const keeper_juniper: DialogueGraph = {
