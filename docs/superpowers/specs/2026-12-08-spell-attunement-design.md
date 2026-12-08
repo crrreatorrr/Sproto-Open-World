@@ -38,8 +38,17 @@ how it compares, so the shrine choice is an informed one.
 - A newly learned spell joins the set when there is room, then a free button as before.
 - The swap rule is unchanged: away from a shrine, a spell brought onto a button waits
   max(remaining, max(its cooldown, 3 s)); at a shrine swaps are free.
-- Saves: `attuned` is optional. An older save gets its loadout's spells first, then the rest it
-  knows, up to 9. No schema bump.
+- Saves: schema v7 adds `attuned`. An older save gets its loadout's spells first, then the rest it
+  knows, up to 9.
+
+## Elements
+
+Every spell that hits enemies has an element; support spells (Mirror Ward, Healing Bloom, Seeker
+Swarm) have none. The owner named Fire, Earth, Water, Air, Spirit and Lightning; I added Ice,
+Nature, Arcane, Shadow and Light. Today's spells use Arcane (Bolt), Fire (Blast, Ember Breath), Ice
+(Frost Nova), Lightning (Chain Zap, Static Snare) and Nature (Bramble Wall, Vine Pull, Sprout
+Surge); the rest wait for Pacha's spells. Elements are shown on the card only: no enemy is weak or
+resistant to one yet.
 
 ## Stats (my calls)
 
@@ -61,7 +70,7 @@ how it compares, so the shrine choice is an informed one.
 - **Keyboard:** hold **L** (rebindable). The mouse picks; the cast keys of the current layout put it
   on that slot. Releasing L closes it.
 - While it is open, the camera doesn't turn and the cast buttons don't cast. Movement still works.
-- It shows each attuned spell with its icon and the selected spell's card (category and stats).
+- It shows each attuned spell in a ring, with the picked spell's card beside it.
 
 ## Where things are shown
 
@@ -73,3 +82,4 @@ how it compares, so the shrine choice is an informed one.
 ## Non-goals
 
 - New spells. Selling spells (Pacha). Co-op specifics beyond the sim rules holding per player.
+- Spell boosters (upgrading a spell's stats): raised by the owner, then set aside.
