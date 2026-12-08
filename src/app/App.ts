@@ -23,6 +23,8 @@ import { DT, PLAYER_BODY } from '../content/tuning';
 import { worldLevel } from '../content/world/level';
 import { overworldBounds } from '../content/world/regions';
 import { WORLD_CONTENT } from '../content/world/worldContent';
+import { inExpansionRegion, isExpansionRegistered } from '../content/expansionState';
+import { CELL_SIZE } from '../content/world/format';
 import { frameDataLines, targetLines } from '../debug/frameData';
 import { Overlay } from '../debug/Overlay';
 import { QA_LOG_ENABLED, qaLog } from '../debug/qaLog';
@@ -83,6 +85,9 @@ import { FixedLoop } from './loop';
 import { Polish } from './Polish';
 import { powerFeedback } from './powerFeedback';
 import { WorldSession } from './WorldSession';
+import { loadExpansion, loadExpansionContent } from './expansion';
+import { saveNeedsExpansion } from '../save/expansionHold';
+import { migrate } from '../save/migrations';
 
 export type AppState = 'title' | 'loading' | 'playing' | 'paused' | 'error';
 
@@ -106,6 +111,10 @@ const RECOIL = { maxRad: (25 * Math.PI) / 180, settleRad: (9 * Math.PI) / 180, s
 const CONTEXT_RESTORE_TIMEOUT_MS = 10_000;
 /** The enemy bar stays on the enemy you hit last for this long (ms) when nothing is locked. */
 const ENEMY_BAR_MS = 6000;
+/** A failed expansion load tries again this often while the session lasts. */
+const EXPANSION_RETRY_MS = 10_000;
+/** The expansion's regions hold their ground until its packs are in (WorldSession.attach). */
+const expansionCell = (cx: number, cz: number): boolean => inExpansionRegion((cx + 0.5) * CELL_SIZE, (cz + 0.5) * CELL_SIZE);
 /** Combat sounds, loaded when play starts so the first hit isn't the one that waits on a file. */
 const COMBAT_SOUNDS = [
   'clash', 'hurt', 'dodge', 'shieldBlock', 'shieldPerfect', 'shieldUp', 'rugWhoosh', 'carpetWhoosh', 'pillarHit', 'lockBeep', 'stunCharge', 'bossSlam',
@@ -633,6 +642,34 @@ export class App {
         return;
       }
     }
+    // A save that names the expansion's content, or wakes in one of its regions, waits for its packs
+    // (src/app/expansion.ts), then migrates again in full: nothing it holds is let go meanwhile.
+    if (save && saveNeedsExpansion(save)) {
+      try {
+        await loadExpansion();
+        save = migrate(save);
+      } catch (err) {
+        this.state = 'error';
+        this.panels.showChoice(`The world's content could not load: ${errorText(err)}`, [
+          {
+            label: 'Retry',
+            run: () => {
+              this.panels.hideError();
+              this.state = 'title';
+              void this.play(save, cls, godCarry);
+            },
+          },
+          {
+            label: 'Back to title',
+            run: () => {
+              this.panels.hideError();
+              this.toTitle();
+            },
+          },
+        ]);
+        return;
+      }
+    }
     // Held out here so a failure part way through can release what was built (below).
     let sim: SimWorld | null = null;
     let view: PlayerView | null = null;
@@ -655,10 +692,13 @@ export class App {
       } else if (WAVE_SANDBOX) sim.startWaves();
       else if (this.stream) sim.populateWorld(WORLD_CONTENT);
       else sim.populate();
+      // The streamed world starts without the expansion when it isn't in yet: it joins once loaded.
+      const joinLater = !DUNGEON_ID && !WAVE_SANDBOX && !!this.stream && !isExpansionRegistered();
+      sim.contentPending = joinLater;
       // A dungeon is played by the saved character too: it keeps the dungeon's entrance (QA OW-001).
       if (save && (this.stream || DUNGEON_ID)) sim.applySave(save);
       if (this.stream) {
-        this.stream.attach(sim);
+        this.stream.attach(sim, joinLater ? expansionCell : undefined);
         this.groundWait = true;
       }
       view = new PlayerView(this.assets, classOf(entity.progress?.class).model);
@@ -691,6 +731,7 @@ export class App {
       this.godPending = this.godWanted && GOD_ALLOWED && !!this.stream;
       this.rpgHud.clearFeed();
       this.state = 'playing';
+      if (joinLater) this.joinExpansion(sim);
       this.stream?.loadFarHorizons();
       this.stream?.setPlaying(true);
       if (this.groundWait) this.showGroundVeil(entity.tf.pos.x, entity.tf.pos.z);
@@ -956,6 +997,7 @@ export class App {
     if (!menu && this.mode === 'world') {
       if (this.input.wasPressed(KEYS.questLog) || pad.wasPressed(PAD.questLog)) return this.openFromPlay('quests');
       if (this.input.wasPressed(KEYS.inventory)) return this.openFromPlay('gear');
+      if ((this.input.wasPressed(KEYS.interact) || pad.wasPressed(PAD.interact)) && simView.interactTarget(LOCAL_PLAYER)) this.toastWhileJoining(sim);
     }
     if (this.overlay.open) {
       if (pad.wasPressed(['right'])) this.cycleClip(1);
@@ -1277,9 +1319,53 @@ export class App {
 
   /** The tabbed menu straight from play on a tab (J and pad View: Quests; I: Gear): paused, Back returns to play. */
   private openFromPlay(tab: MenuTab): void {
+    // The quest log and the bags read the expansion's quests and items: they wait for it to join.
+    if (this.sim?.contentPending) {
+      this.menuAfterJoin = tab;
+      this.toastWhileJoining(this.sim);
+      return;
+    }
     this.pause();
     this.gameMenu.open(tab);
     this.nav.reset(this.gameMenu.screen);
+  }
+
+  /** The tab asked for while the expansion was joining, opened when it has. */
+  private menuAfterJoin: MenuTab | null = null;
+  private joinToastShown = false;
+
+  /** Something waits for the expansion: say so once. */
+  private toastWhileJoining(sim: SimWorld): void {
+    if (!sim.contentPending || this.joinToastShown) return;
+    this.joinToastShown = true;
+    this.hud.toast('Loading…');
+  }
+
+  /**
+   * The expansion's packs load behind play: once they are in, the running world spawns their
+   * placements, the held regions' ground comes in, and a held talk or menu goes on. A failed load
+   * tries again while this session lasts.
+   */
+  private joinExpansion(sim: SimWorld): void {
+    this.menuAfterJoin = null;
+    this.joinToastShown = false;
+    loadExpansionContent().then(
+      (content) => {
+        if (this.sim !== sim) return;
+        sim.addContent(content);
+        this.stream?.releaseHeld();
+        const tab = this.menuAfterJoin;
+        this.menuAfterJoin = null;
+        if (this.nav.top) this.nav.refresh();
+        else if (tab && this.state === 'playing') this.openFromPlay(tab);
+      },
+      (err: unknown) => {
+        console.warn('[expansion] could not load; trying again', err);
+        window.setTimeout(() => {
+          if (this.sim === sim) this.joinExpansion(sim);
+        }, EXPANSION_RETRY_MS);
+      },
+    );
   }
 
   /** While paused, queued menu intents (equip, track) get one tick so the menu shows the result. */
@@ -2380,6 +2466,7 @@ export class App {
       rpg: p?.progress ? JSON.parse(JSON.stringify(p.progress)) : null,
       rpgWorld: this.sim ? JSON.parse(JSON.stringify(this.sim.view().world)) : null,
       interact: this.sim?.view().interactTarget(LOCAL_PLAYER) ?? null,
+      expansion: { registered: isExpansionRegistered(), pending: this.sim?.contentPending ?? false },
       choices: this.sim?.view().dialogueChoices(LOCAL_PLAYER) ?? [],
       typing: this.rpgMenus.typing,
       feedbackHeld: this.feedbackHold !== null,

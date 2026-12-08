@@ -7,13 +7,6 @@
  */
 import type { EnemyDef, EnemyMoveDef, WeakSpotDef } from './enemies';
 import { DUEL_BOSS_SIZES } from './packs/duelBosses';
-import { DREAM_SIZES } from './packs/dreamersPath';
-import { BELL_SIZES } from './packs/bellmere';
-import { WILLOW_SIZES } from './packs/willowrun';
-import { MAPLE_SIZES } from './packs/maple';
-import { FROST_SIZES } from './packs/frostspine';
-import { LIFE_SIZES } from './packs/life';
-import { PACHA_SIZES } from './packs/pacha';
 import { MOVE, PLAYER_BODY, TICK_HZ } from './tuning';
 
 /** Every elite and boss, by how many times its authored size it is drawn and fought at. */
@@ -37,13 +30,6 @@ export const ENEMY_SIZES: Readonly<Record<string, number>> = {
   mega_tinubu: 1.6,
   hex_sahil: 1.6,
   ...DUEL_BOSS_SIZES,
-  ...DREAM_SIZES,
-  ...BELL_SIZES,
-  ...WILLOW_SIZES,
-  ...MAPLE_SIZES,
-  ...FROST_SIZES,
-  ...LIFE_SIZES,
-  ...PACHA_SIZES,
 };
 
 /** An area circle must stay outrunnable: this much slack (m) on a sprint out of it during the wind-up. */

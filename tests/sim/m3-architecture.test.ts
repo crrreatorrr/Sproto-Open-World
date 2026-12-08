@@ -48,6 +48,8 @@ const WRITE_RULES: [string, RegExp][] = [
 /** SimWorld members a client may use: lifecycle, streaming, save, the dev teleport, and reads. */
 const ALLOWED_SIM = new Set([
   'tick', 'loadCell', 'unloadCell', 'populate', 'populateWorld', 'startWaves', 'startDungeon', 'toSave', 'applySave', 'spawnPlayer', 'teleportPlayer', 'view', 'dispose',
+  // The expansion's late join (src/app/expansion.ts): the world waits for it, then gets its placements.
+  'contentPending', 'addContent',
   // read-only
   'now', 'entities', 'events', 'get', 'playerEntity', 'hash', 'cellReady', 'cellAnchors', 'waitingForGround', 'world', 'wave', 'locate', 'level', 'seed', 'streamed', 'gunRuntime', 'gunEvents', 'movementTech', 'dungeonEvents',
 ]);
