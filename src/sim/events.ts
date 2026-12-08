@@ -111,6 +111,8 @@ export type SimEvent =
   | { type: 'notice'; entity: EntityId; text: string }
   /** A boss or elite bark, once as a fight starts. A toast, not a dialogue. */
   | { type: 'bark'; entity: EntityId; speaker: string; text: string }
+  /** A resident's one line as you pass (Pacha L1): `node` is in its dialogue. A bubble over its head. */
+  | { type: 'npcBark'; npc: string; node: string }
   | { type: 'dialogueEnd'; entity: EntityId; npc: string }
   | { type: 'shrineRest'; entity: EntityId; shrine: string }
   | { type: 'questStarted'; entity: EntityId; quest: string }
