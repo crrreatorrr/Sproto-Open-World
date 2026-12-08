@@ -30,6 +30,8 @@ export type SimEvent =
       damage: number;
       kind: DamageKind;
       affinity: Affinity;
+      /** The element chart's verdict (content/elements.ts), when it changed the damage. Not shown yet. */
+      elemental?: Affinity;
       crit: boolean;
       heavy: boolean;
       pos: Vec3;
