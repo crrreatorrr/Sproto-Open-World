@@ -12,7 +12,7 @@ const fixture = (name: string): Record<string, unknown> => JSON.parse(fs.readFil
 
 describe('save migrations (M3 acceptance 2)', () => {
   it(`the current schema is ${SAVE_SCHEMA} and has a fixture`, () => {
-    expect(SAVE_SCHEMA).toBe(6);
+    expect(SAVE_SCHEMA).toBe(7);
     expect(fixture(`save-v${SAVE_SCHEMA}.json`).schema).toBe(SAVE_SCHEMA);
   });
 
@@ -126,14 +126,35 @@ describe('save migrations (M3 acceptance 2)', () => {
   });
 
   it('the current schema passes unchanged', () => {
+    const v7 = fixture('save-v7.json');
+    expect(migrate(structuredClone(v7))).toEqual(v7);
+  });
+
+  it('v6 → v7: the attuned set is the loadout\'s spells, then the rest known, at most 9', () => {
     const v6 = fixture('save-v6.json');
-    expect(migrate(structuredClone(v6))).toEqual(v6);
+    expect(migrate(structuredClone(v6))).toEqual(fixture('save-v7.json'));
+    const many = structuredClone(v6) as { player: Record<string, unknown> };
+    many.player.spells = ['bolt', 'blast', 'frostNova', 'chainZap', 'mirrorWard', 'staticSnare', 'seekerSwarm', 'brambleWall', 'vinePull', 'healingBloom', 'emberBreath'];
+    many.player.loadout = [null, 'emberBreath', 'healingBloom', null];
+    const att = migrate(many).player.attuned;
+    expect(att).toEqual(['emberBreath', 'healingBloom', 'bolt', 'blast', 'frostNova', 'chainZap', 'mirrorWard', 'staticSnare', 'seekerSwarm']);
+  });
+
+  it('a saved attuned set keeps only known spells, once each, and always the loadout\'s', () => {
+    const v7 = fixture('save-v7.json') as { player: Record<string, unknown> };
+    const bad = structuredClone(v7);
+    bad.player.attuned = ['blast', 'blast', 'nope', 7];
+    const s = migrate(bad);
+    const equipped = s.player.loadout.filter((x) => x !== null);
+    expect(new Set(s.player.attuned).size).toBe(s.player.attuned.length);
+    for (const x of equipped) expect(s.player.attuned).toContain(x);
+    for (const x of s.player.attuned) expect(s.player.spells).toContain(x);
   });
 
   it('v4 → v6: an old save is a Wizard\'s (no class field) and grows v6 defaults', () => {
     const v4 = fixture('save-v4.json');
     const s = migrate(structuredClone(v4));
-    expect(s.schema).toBe(6);
+    expect(s.schema).toBe(SAVE_SCHEMA);
     expect(s.player.class).toBeUndefined();
     expect(s.player.skills).toMatchObject({ marksmanship: 0, handling: 0, logistics: 0 });
     expect(s.player.weapons).toEqual([s.player.equipment.staff, null, null, null]);
@@ -158,7 +179,7 @@ it('a saved Gunfire becomes the Soldier\'s Arcane Bolt, and is dropped for anyon
   it('v5 → v6: preserves class, adds Gunslinger skills & weapon bar, and allows any owned weapon on any class', () => {
     const v5 = fixture('save-v5.json');
     const migrated = migrate(structuredClone(v5));
-    expect(migrated.schema).toBe(6);
+    expect(migrated.schema).toBe(SAVE_SCHEMA);
     expect(migrated.player.class).toBe('soldier');
     expect(migrated.player.skills).toEqual({
       spellPower: 2, protection: 0, focus: 1,

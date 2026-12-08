@@ -61,8 +61,10 @@ export type UiAction =
   | { kind: 'equipRelic'; item: string; socket?: number }
   | { kind: 'clearRelic'; socket: number }
   | { kind: 'equipTotem'; item: string }
-  /** Put a known spell (or nothing) in loadout slot 0–3. A spell already in another slot moves. */
+  /** Put an attuned spell (or nothing) in loadout slot 0–3. A spell already in another slot moves. */
   | { kind: 'equipSpell'; slot: number; spell: SpellId | null }
+  /** At a shrine: add a known spell to the attuned set (`on`), or take it out. */
+  | { kind: 'attuneSpell'; spell: SpellId; on: boolean }
   | { kind: 'spendSkill'; skill: SkillId }
   /** Refund every rank for Sprouts; only at a shrine. */
   | { kind: 'respecSkills' }

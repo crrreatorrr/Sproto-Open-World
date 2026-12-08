@@ -2,7 +2,7 @@ import { ENEMIES } from '../../content/enemies';
 import {
   GEAR_LOCK_TICKS, PERK_IDS, PERKS, RESPEC_SPROUTS_PER_LEVEL, SKILL_IDS, SKILL_MAX_RANK, hasPerk, noSkills, ranksSpent, type SkillId,
 } from '../../content/progression';
-import { LOADOUT_SLOTS, SPELLS, SPELL_BY_SLOT, SWAP_MIN_COOLDOWN, type SpellId } from '../../content/spells';
+import { ATTUNE_SLOTS, LOADOUT_SLOTS, SPELLS, SPELL_BY_SLOT, SWAP_MIN_COOLDOWN, type SpellId } from '../../content/spells';
 import type { Entity, Progress } from '../entity';
 import type { SimEvent } from '../events';
 import { recompute } from './rpg';
@@ -30,12 +30,32 @@ export function slotSpell(e: Entity, slot: number): SpellId | null {
   return e.progress.loadout[slot] ?? null;
 }
 
-/** A newly learned spell goes to its home slot if that's free, else the first free slot, else nowhere. */
+/**
+ * A newly learned spell joins the attuned set if it has room, then goes to its home slot if that's
+ * free, else the first free slot, else nowhere. With the set full it waits in the spell book.
+ */
 export function learnIntoLoadout(p: Progress, spell: SpellId): void {
+  if (!p.attuned.includes(spell)) {
+    if (p.attuned.length >= ATTUNE_SLOTS) return;
+    p.attuned.push(spell);
+  }
   if (p.loadout.includes(spell)) return;
   const home = SPELLS[spell].slot - 1;
   const at = p.loadout[home] === null ? home : p.loadout.indexOf(null);
   if (at >= 0) p.loadout[at] = spell;
+}
+
+/**
+ * The attuned set a save plays with. A save from before attunement has none: its loadout's spells,
+ * then the rest it knows, up to ATTUNE_SLOTS. Any set keeps only known spells, each once, always
+ * holds the loadout's, and drops spells from its end (never a loadout's) to fit.
+ */
+export function attunedSet(saved: unknown, known: readonly SpellId[], loadout: readonly (SpellId | null)[]): SpellId[] {
+  const equipped = loadout.filter((x): x is SpellId => x !== null);
+  const given = Array.isArray(saved) ? saved.filter((x): x is SpellId => typeof x === 'string' && known.includes(x as SpellId)) : [...equipped, ...known];
+  const list = [...new Set([...given, ...equipped])];
+  for (let i = list.length - 1; list.length > ATTUNE_SLOTS && i >= 0; i--) if (!equipped.includes(list[i])) list.splice(i, 1);
+  return list;
 }
 
 /**
@@ -52,6 +72,13 @@ export function equipSpell(ctx: Ctx, e: Entity, slot: number, spell: SpellId | n
   if (c?.action?.kind === 'dead') return refuse(ctx, e, 'equipSpell', "You can't change powers now.");
   if (c?.action?.kind === 'cast') return refuse(ctx, e, 'equipSpell', 'Finish casting first.');
   if (spell !== null && !p.spells.includes(spell)) return refuse(ctx, e, 'equipSpell', `You haven't learned ${SPELLS[spell].name} yet.`);
+  if (spell !== null && !p.attuned.includes(spell)) {
+    // At a shrine, putting a known spell on a button attunes it first.
+    if (!p.atShrine) return refuse(ctx, e, 'equipSpell', `Attune ${SPELLS[spell].name} at a shrine first.`);
+    if (p.attuned.length >= ATTUNE_SLOTS) return refuse(ctx, e, 'equipSpell', `All ${ATTUNE_SLOTS} attunement slots are full.`);
+    p.attuned.push(spell);
+    ctx.events.push({ type: 'spellAttuned', entity: e.id, spell, on: true });
+  }
   if (p.loadout[slot] === spell) return;
   const wasIn = spell === null ? -1 : p.loadout.indexOf(spell);
   if (wasIn >= 0) p.loadout[wasIn] = null;
@@ -65,6 +92,33 @@ export function equipSpell(ctx: Ctx, e: Entity, slot: number, spell: SpellId | n
     if (cooldown > 0) c.cooldowns[spell] = cooldown;
   }
   ctx.events.push({ type: 'spellEquipped', entity: e.id, slot, spell, cooldown, free });
+}
+
+/**
+ * Attune a known spell (`on`) or let it go, at a shrine only (spell attunement design). The set
+ * holds ATTUNE_SLOTS. A spell let go also leaves its button.
+ */
+export function attuneSpell(ctx: Ctx, e: Entity, spell: SpellId, on: boolean): void {
+  const p = e.progress!;
+  if (!Object.hasOwn(SPELLS, spell)) return refuse(ctx, e, 'attuneSpell', 'There is no such power.');
+  if (!p.atShrine) return refuse(ctx, e, 'attuneSpell', 'Attune spells at a shrine.');
+  if (e.combat?.action?.kind === 'cast') return refuse(ctx, e, 'attuneSpell', 'Finish casting first.');
+  if (!p.spells.includes(spell)) return refuse(ctx, e, 'attuneSpell', `You haven't learned ${SPELLS[spell].name} yet.`);
+  const at = p.attuned.indexOf(spell);
+  if (on) {
+    if (at >= 0) return;
+    if (p.attuned.length >= ATTUNE_SLOTS) return refuse(ctx, e, 'attuneSpell', `All ${ATTUNE_SLOTS} attunement slots are full.`);
+    p.attuned.push(spell);
+  } else {
+    if (at < 0) return;
+    p.attuned.splice(at, 1);
+    const slot = p.loadout.indexOf(spell);
+    if (slot >= 0) {
+      p.loadout[slot] = null;
+      ctx.events.push({ type: 'spellEquipped', entity: e.id, slot, spell: null, cooldown: 0, free: true });
+    }
+  }
+  ctx.events.push({ type: 'spellAttuned', entity: e.id, spell, on });
 }
 
 // ---------------------------------------------------------------- the gear lock

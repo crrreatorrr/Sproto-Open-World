@@ -8,7 +8,7 @@ import type { Progress, WorldState } from '../sim/entity';
 
 export const SAVE_KEY = 'sow.save';
 export const SAVE_BAK_KEY = 'sow.save.bak';
-export const SAVE_SCHEMA = 6;
+export const SAVE_SCHEMA = 7;
 
 export interface SaveFile {
   schema: number;
