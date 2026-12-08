@@ -232,7 +232,8 @@ Credits`, plus `Error`.
 ### 2.8 Saving (main session's call: one slot)
 
 - `localStorage`: `sow.save` and `sow.save.bak` (the previous good write), plus `sow.settings` and
-  `sow.controls`. The save is JSON of about 20 KB or less.
+  `sow.controls`. The save is JSON of a few KB: about 5 KB with every quest done, and a test keeps
+  it under 12 KB, inside the hub's 16 KB cloud save.
 - `SaveFile { schema; savedAt; build; player{level, xp, attrs, potions, equipment, inventory, spells,
   slots}; quests; flags; world{lastShrine, openedChests, killedUniques, discoveredShrines} }`.
   Enemy positions are never saved.

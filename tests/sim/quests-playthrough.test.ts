@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { DUNGEON_IDS } from '../../src/content/dungeons/catalog';
 import { ITEMS } from '../../src/content/items';
 import { NPCS } from '../../src/content/npcs';
 import { QUESTS } from '../../src/content/quests';
 import { SPELLS } from '../../src/content/spells';
 import { SPROUTVALE_CONTENT as C } from '../../src/content/world/sproutvaleContent';
+import { accountSaveCloudBody } from '../../src/save/accountSave';
 import { migrate } from '../../src/save/migrations';
 import type { SimWorld } from '../../src/sim/SimWorld';
 import { bakedWorld, buy, die, hunt, playQuest, prog, reload, rest, statusOf, talk, tick, use } from './quests-helpers';
@@ -48,7 +50,24 @@ describe('every quest, start to finish, on the baked world', () => {
       expect(p.inventory[item], item).toBe(1);
     }
     // The finished game is a save the game will load.
-    expect(() => migrate(JSON.parse(JSON.stringify(w.toSave({ savedAt: 'test', build: 'test', region: 'sproutvale' }))))).not.toThrow();
+    const done = w.toSave({ savedAt: '2026-12-08T00:00:00.000Z', build: '0.0.1+0123abc', region: 'sproutvale' });
+    expect(() => migrate(JSON.parse(JSON.stringify(done)))).not.toThrow();
+    // Its size (QA OW-023): a few KB, well inside the hub's 16,384-byte cloud save. Topped up past
+    // anything play reaches (every shrine found, every item owned, every dungeon cleared, every power),
+    // its cloud body stays under 12 KB.
+    const max = structuredClone(done);
+    const shrines = w.view().entities.filter((e) => e.interactable?.kind === 'shrine').map((e) => e.interactable!.id);
+    max.player.discoveredShrines = [...new Set([...max.player.discoveredShrines, ...shrines])];
+    for (const id of Object.keys(ITEMS)) max.player.inventory[id] ??= 1;
+    max.player.dungeonProgress = Object.fromEntries(DUNGEON_IDS.map((id) => [id, { cleared: true, bestTimeTicks: 123_456 }]));
+    max.player.abilities = { slide: true, dash: true, doubleJump: true, grapple: true };
+    max.player.sprouts = 999_999_999;
+    max.player.xp = 999_999_999;
+    const bytes = (v: unknown) => new TextEncoder().encode(JSON.stringify(v)).length;
+    const body = (save: typeof done) => bytes(accountSaveCloudBody({ seq: 2 ** 40, save }));
+    expect(shrines.length, 'shrines in the world').toBeGreaterThan(10);
+    expect(body(done), 'the finished game').toBeLessThan(8 * 1024);
+    expect(body(migrate(JSON.parse(JSON.stringify(max)))), 'topped up').toBeLessThan(12 * 1024);
     w.dispose();
   }, 300_000);
 
