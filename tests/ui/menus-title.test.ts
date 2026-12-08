@@ -1,0 +1,128 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { defaultControlPrefs } from '../../src/input/controlPrefs';
+import type { Input } from '../../src/input/Input';
+import type { MenuNav, Screen } from '../../src/ui/MenuNav';
+import { Menus, hubChipText, type HubChip, type MenuActions } from '../../src/ui/menus';
+import type { Settings } from '../../src/ui/settings';
+
+/**
+ * The title while a hub visit signs in (QA OW-ON-012): on a `#t=` visit the title offered Play for as
+ * long as the hub module took to load, and a new game begun then replaced the account's cloud save
+ * without the Replace question. The pause menu says a refused cloud save (QA OW-025).
+ */
+
+interface FakeEl {
+  tag: string;
+  className: string;
+  textContent: string;
+  id: string;
+  type: string;
+  disabled: boolean;
+  dataset: Record<string, string>;
+  children: FakeEl[];
+  click(): void;
+}
+
+function fakeEl(tag: string): FakeEl {
+  const clicks: Array<() => void> = [];
+  const e = {
+    tag, className: '', textContent: '', id: '', type: '', disabled: false, dataset: {} as Record<string, string>, children: [] as FakeEl[],
+    style: { setProperty() {} },
+    append: (...kids: FakeEl[]) => void e.children.push(...kids),
+    appendChild: (kid: FakeEl) => void e.children.push(kid),
+    replaceChildren: (...kids: FakeEl[]) => void (e.children = [...kids]),
+    addEventListener: (type: string, fn: () => void) => void (type === 'click' && clicks.push(fn)),
+    setAttribute() {},
+    focus() {},
+    click: () => clicks.forEach((fn) => fn()),
+  };
+  return e;
+}
+
+const all = (e: FakeEl): FakeEl[] => [e, ...e.children.flatMap(all)];
+const buttons = (s: Screen) => all(s.el as unknown as FakeEl).filter((e) => e.tag === 'button');
+const labels = (s: Screen) => buttons(s).map((b) => b.textContent);
+const press = (s: Screen, label: string) => buttons(s).find((b) => b.textContent === label)!.click();
+const texts = (s: Screen) => all(s.el as unknown as FakeEl).map((e) => e.textContent).join(' | ');
+
+function makeMenus(owner: () => 'device' | 'pending' | 'account') {
+  const stack: Screen[] = [];
+  const nav = {
+    get top() {
+      return stack.at(-1) ?? null;
+    },
+    reset: (s: Screen | null) => {
+      stack.length = 0;
+      if (s) stack.push(s);
+      s?.render?.();
+    },
+    push: (s: Screen) => {
+      stack.push(s);
+      s.render?.();
+    },
+    pop: () => void stack.pop(),
+    refresh: () => stack.at(-1)?.render?.(),
+    has: (s: Screen) => stack.includes(s),
+    focusWhere() {},
+    move() {},
+  };
+  const actions = {
+    play: vi.fn(), continueGame: vi.fn(), resume() {}, journalAvailable: () => false, journal() {}, tracked: () => null,
+    quitToTitle() {}, returnToHub() {}, settingsChanged() {}, controlsChanged() {}, saveOwner: owner,
+  } satisfies MenuActions;
+  const input = { onKeyDown() {}, pad: { style: 'xbox' } } as unknown as Input;
+  const menus = new Menus(fakeEl('div') as unknown as HTMLElement, nav as unknown as MenuNav, input, actions, {} as Settings, defaultControlPrefs());
+  return { menus, nav, actions };
+}
+
+describe('the title during a hub sign-in (QA OW-ON-012)', () => {
+  beforeEach(() => vi.stubGlobal('document', { createElement: fakeEl }));
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('a held visit offers no Play on the first title render, before the hub chip has heard of it', () => {
+    let owner: 'device' | 'pending' | 'account' = 'pending';
+    const { menus, nav } = makeMenus(() => owner);
+    // App's first frame: the slot holds for the visit; nothing has told the chip yet.
+    nav.reset(menus.title);
+    expect(labels(menus.title)).not.toContain('Play');
+    expect(labels(menus.title)).not.toContain('New game');
+    expect(texts(menus.title)).toContain('Loading your hub save');
+    // The visit settled on this browser's save: Play is back.
+    owner = 'device';
+    nav.refresh();
+    expect(labels(menus.title)).toContain('Play');
+  });
+
+  it('a class screen opened just before the hold cannot begin a new game over the account save', () => {
+    let owner: 'device' | 'pending' | 'account' = 'device';
+    const { menus, nav, actions } = makeMenus(() => owner);
+    nav.reset(menus.title);
+    press(menus.title, 'Play');
+    expect(nav.top).toBe(menus.classes);
+    owner = 'pending';
+    press(menus.classes, 'Begin adventure');
+    expect(actions.play).not.toHaveBeenCalled();
+    expect(nav.top).toBe(menus.title);
+  });
+
+  it('the chip reads "Signing in" while the slot is held', () => {
+    const chip: HubChip = { status: 'connecting', label: '', error: '', owner: 'pending', sync: 'local' };
+    expect(hubChipText(chip)).toBe('Signing in to the hub…');
+    expect(hubChipText({ ...chip, status: 'error', error: 'session_closed', owner: 'account', sync: 'error' })).toMatch(/^Hub: visit ended/);
+  });
+});
+
+describe('the pause menu and a refused cloud save (QA OW-025)', () => {
+  beforeEach(() => vi.stubGlobal('document', { createElement: fakeEl }));
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('says the refusal and its reason while it lasts', () => {
+    const { menus, nav } = makeMenus(() => 'account');
+    nav.reset(menus.pause);
+    expect(texts(menus.pause)).not.toMatch(/refused/);
+    menus.setHub({ status: 'connected', label: 'ken', error: '', owner: 'account', sync: 'error', refusal: 'save_too_large' });
+    expect(texts(menus.pause)).toMatch(/hub save was refused \(save too large\)\. Progress is kept on this browser/);
+    menus.setHub({ status: 'connected', label: 'ken', error: '', owner: 'account', sync: 'synced', refusal: null });
+    expect(texts(menus.pause)).not.toMatch(/refused/);
+  });
+});
