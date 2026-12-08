@@ -188,7 +188,7 @@ export const MAPLE_OBJECTS: Record<string, ObjectDef> = {
   },
   maple_scroll_altar: {
     id: 'maple_scroll_altar', name: 'Scroll Case', verb: 'Open', model: 'tome',
-    requires: [{ hasItem: 'itm_temple_key' }], refusal: 'The scroll case is locked. A lacquered key would fit.',
+    requires: [{ hasItem: 'itm_temple_key' }, { quest: 'q_maple_light_kept_out', status: 'active', step: 0 }], refusal: 'The scroll case is shut tight. It is not yet time to read it, and the key is only half the answer.',
     effects: [{ give: 'itm_verse_of_embers' }],
   },
 };
@@ -568,7 +568,7 @@ const master_still: DialogueGraph = {
     },
     done2: {
       speaker: 'Master Still',
-      text: 'It will not make you still. It will remind you that you can be. And the stamina comes back faster. That helps too.',
+      text: 'It will not make you still. It will remind you that you can be. And rolling costs less stamina. That helps too.',
       do: [{ setFlag: 'dialogue.q_maple_still_mind.done' }],
     },
     after: {
@@ -607,7 +607,7 @@ export const MAPLE_REGION: Partial<RegionContent> = {
   npcs: [
     { ...at('keeper_juniper', 252, G, 992, Math.PI), npc: 'keeper_juniper' },
     // "By the east pond": the east bank of the garden's koi pond.
-    { ...at('lamplighter_ember', 224, G, 950, -Math.PI / 2), npc: 'lamplighter_ember' },
+    { ...at('lamplighter_ember', 236, G, 946, -Math.PI / 2), npc: 'lamplighter_ember' },
     { ...at('gardener_bonsai', 203, G, 1020, Math.PI / 2), npc: 'gardener_bonsai' },
     { ...at('master_still', 405, E, 1163, Math.PI / 2), npc: 'master_still' },
   ],
@@ -627,12 +627,12 @@ export const MAPLE_REGION: Partial<RegionContent> = {
     at('maple_bamboo_shoot_4', 185, 30, 1050), at('maple_bamboo_shoot_5', 138, 30, 950), at('maple_bamboo_shoot_6', 142, 30, 1040),
   ],
   camps: [
-    { id: 'maple_terrace_moths', pos: [262, S, 918], members: ring('lantern_moth', 3, 3.5) },
+    { id: 'maple_terrace_moths', pos: [275, S, 925], members: ring('lantern_moth', 3, 3.5) },
     { id: 'maple_koi_pond', pos: [213, G, 960], members: ring('stone_koi', 3, 4.5, 0.5) },
     { id: 'maple_grove_north', pos: [155, 30, 935], members: ring('bamboo_stalker', 4, 4) },
     { id: 'maple_shadow_grove', pos: [135, 30, 1000], members: [{ def: 'shadow_in_bamboo', at: [0, 0], yaw: Math.PI / 2 }] },
     { id: 'maple_grove_south', pos: [155, 30, 1062], members: ring('bamboo_stalker', 3, 4, 1.6) },
-    { id: 'maple_wick_court', pos: [268, P, 1052], members: [{ def: 'wick_eater', at: [0, 0], yaw: Math.PI }, ...ring('lantern_moth', 2, 6, 0.4)] },
+    { id: 'maple_wick_court', pos: [262, P, 1049], members: [{ def: 'wick_eater', at: [0, 0], yaw: Math.PI }, ...ring('lantern_moth', 2, 6, 0.4)] },
     { id: 'maple_lion_court', pos: [385, E, 1168], members: [{ def: 'shrine_lion', at: [0, 0], yaw: Math.PI }] },
   ],
   triggers: [

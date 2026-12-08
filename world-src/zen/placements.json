@@ -8240,8 +8240,8 @@
    "id": "lamplighter_ember",
    "kind": "npc",
    "at": [
-    224,
-    950
+    236,
+    946
    ],
    "yaw": 0,
    "clear": 2.5
@@ -8440,8 +8440,8 @@
    "id": "maple_terrace_moths",
    "kind": "camp",
    "at": [
-    262,
-    918
+    275,
+    925
    ],
    "yaw": 0,
    "clear": 4
@@ -8490,8 +8490,8 @@
    "id": "maple_wick_court",
    "kind": "camp",
    "at": [
-    268,
-    1052
+    262,
+    1049
    ],
    "yaw": 0,
    "clear": 4
