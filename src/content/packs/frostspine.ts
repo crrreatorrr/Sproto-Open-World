@@ -17,7 +17,7 @@ import type { SpellElement } from '../spells';
 import type { CampDef, RegionContent } from '../world/sproutvaleContent';
 
 /** The flag Juno's quest sets when it completes (read by the Trial of Frost). */
-export const VERSE_FROST_FLAG = 'verse.frost';
+export const FROST_VERSE_FLAG = 'verse.frost';
 
 // ---------------------------------------------------------------- creatures
 
@@ -249,7 +249,7 @@ export const FROST_ITEMS: Record<string, ItemDef> = {
   itm_heart_of_hoarfrost: { id: 'itm_heart_of_hoarfrost', name: 'Heart of Hoarfrost', kind: 'quest', rarity: 'epic', blurb: 'A glowing blue heart. It hums along with the ice.' },
   itm_verse_of_frost: { id: 'itm_verse_of_frost', name: 'Verse of Frost', kind: 'quest', rarity: 'epic', blurb: 'A shard of the singing ice. It remembers a song.' },
   itm_junos_crampons: { id: 'itm_junos_crampons', name: "Juno's Crampons", kind: 'charm', rarity: 'epic', blurb: 'They never slipped on her. Rolls cost 10% less stamina.', charm: { dodgeStamina: 0.9 } },
-  itm_tarnhollow_stew: { id: 'itm_tarnhollow_stew', name: 'Tarnhollow Stew', kind: 'consumable', rarity: 'rare', blurb: 'Sticks to the ribs and a little to the elbows. A bigger tonic, for good.' },
+  itm_tarnhollow_stew: { id: 'itm_tarnhollow_stew', name: 'Tarnhollow Stew', kind: 'consumable', rarity: 'rare', blurb: 'Sticks to the ribs and a little to the elbows.' },
 };
 
 // ---------------------------------------------------------------- places
@@ -267,17 +267,16 @@ const AT = {
 /** The cache sits just south of the last cairn, clear of its boulders. */
 export const FROST_CAIRN_CACHE_AT = [560, 2454.5] as const;
 
-const PACKS = AT.packs.map((_, i) => `prop_abandoned_pack_${i + 1}`);
+/** The first two packs are searchable objects; the last one is a chest (it stays shut on a full bag, so the journal cannot be lost). */
+const PACKS = AT.packs.map((_, i) => (i === AT.packs.length - 1 ? 'chest_junos_pack' : `prop_abandoned_pack_${i + 1}`));
 const WOODPILES = AT.woodpiles.map((_, i) => `prop_woodpile_${i + 1}`);
 const CAIRNS = AT.cairns.map((_, i) => `frost_cairn_${i + 1}`);
 
 export const FROST_OBJECTS: Record<string, ObjectDef> = {
-  ...Object.fromEntries(PACKS.map((id, i): [string, ObjectDef] => [id, {
+  ...Object.fromEntries(PACKS.filter((id) => !id.startsWith('chest_')).map((id): [string, ObjectDef] => [id, {
     id, name: 'Abandoned Pack', verb: 'Search', model: 'prop_abandoned_pack',
     requires: [{ quest: 'q_frost_tracks_in_snow', status: 'active', step: 0 }],
     refusal: 'Somebody left it in a hurry. Marrow would want to hear about it first.',
-    // The journal is in the last pack.
-    ...(i === PACKS.length - 1 ? { effects: [{ give: 'itm_junos_journal' }] } : {}),
   }])),
   prop_firewood_cache: {
     id: 'prop_firewood_cache', name: 'Firewood Cache', verb: 'Open', model: 'prop_firewood_cache',
@@ -326,8 +325,12 @@ export const FROST_REGION: Partial<RegionContent> = {
     npcAt('old_flint', AT.flint, Math.PI / 2),
     npcAt('climber_juno', AT.juno, -Math.PI / 2),
   ],
+  // The journal is in the last pack: a chest, so a full bag leaves it shut to be opened again.
+  chests: [
+    { id: 'chest_junos_pack', pos: [AT.packs[2][0], Y, AT.packs[2][1]], yaw: 3.4, chest: { id: 'chest_junos_pack', items: [{ item: 'itm_junos_journal', count: 1 }] } },
+  ],
   objects: [
-    ...PACKS.map((id, i) => objectAt(id, AT.packs[i], i * 1.7)),
+    ...PACKS.flatMap((id, i) => (id.startsWith('chest_') ? [] : [objectAt(id, AT.packs[i], i * 1.7)])),
     objectAt('prop_firewood_cache', AT.cache, 0),
     objectAt('bld_signal_fire', AT.fire, 0),
     ...WOODPILES.map((id, i) => objectAt(id, AT.woodpiles[i], i * 1.1)),
@@ -343,12 +346,12 @@ export const FROST_REGION: Partial<RegionContent> = {
     { id: 'frost_hawks_climb_a', pos: [252, Y, 2065], members: ring('rime_hawk', 2, 5) },
     { id: 'frost_hawks_climb_b', pos: [236, Y, 2150], members: ring('rime_hawk', 2, 5, 1) },
     // The Ruined Watch is their nest.
-    { id: 'frost_hawks_watch', pos: [490, Y, 2285], members: ring('rime_hawk', 3, 5) },
+    { id: 'frost_hawks_watch', pos: [505, Y, 2300], members: ring('rime_hawk', 3, 5) },
     // Dream-touched wraiths, on the way up to the Eyrie and toward the saddle.
     { id: 'frost_wraiths_stair', pos: [270, Y, 2350], members: ring('whisper_wraith', 2, 5) },
     { id: 'frost_wraiths_rim', pos: [392, Y, 2380], members: ring('whisper_wraith', 2, 5, 1) },
     // The bosses.
-    { id: 'frost_choir', pos: [305, Y, 2282], members: [{ def: 'choir_wraith', at: [0, 0], yaw: Math.PI / 2 }] },
+    { id: 'frost_choir', pos: [290, Y, 2292], members: [{ def: 'choir_wraith', at: [0, 0], yaw: Math.PI / 2 }] },
     { id: 'frost_hoarfrost', pos: [426, Y, 2455], members: [{ def: 'old_hoarfrost', at: [0, 0], yaw: Math.PI }] },
   ],
   triggers: [
@@ -415,7 +418,7 @@ export const FROST_QUESTS: Record<string, QuestDef> = {
       { id: 'juno', text: 'Tell Climber Juno the song has stopped.', objectives: [{ kind: 'talk', npc: 'climber_juno', node: 'q5_done' }], marker: 'climber_juno' },
     ],
     // The Verse of Frost is delivered by this quest's own completion.
-    rewards: [{ xp: 2600 }, { currency: 250 }, { give: 'itm_junos_crampons' }, { setFlag: VERSE_FROST_FLAG }],
+    rewards: [{ xp: 2600 }, { currency: 250 }, { give: 'itm_junos_crampons' }, { setFlag: FROST_VERSE_FLAG }],
   },
   q_frost_firewood: {
     id: 'q_frost_firewood', title: 'Firewood for Tarnhollow', giver: 'cook_pottage', kind: 'side',
@@ -423,8 +426,7 @@ export const FROST_QUESTS: Record<string, QuestDef> = {
       { id: 'wood', text: 'Gather 5 woodpiles on the forest climb, under the Rime Hawks.', clue: 'footprints', objectives: WOODPILES.map((object) => ({ kind: 'interact' as const, object })) },
       { id: 'pottage', text: 'Bring the firewood to Cook Pottage.', objectives: [{ kind: 'talk', npc: 'cook_pottage', node: 'done' }], marker: 'cook_pottage' },
     ],
-    // The stew is the tonic upgrade: the flask is what the sim counts.
-    rewards: [{ xp: 700 }, { give: 'itm_tarnhollow_stew' }, { give: 'tonic_upgrade' }],
+    rewards: [{ xp: 700 }, { currency: 120 }, { give: 'itm_tarnhollow_stew' }],
   },
   q_frost_hollis_route: {
     id: 'q_frost_hollis_route', title: "Hollis's Old Route", giver: 'guide_hollis', kind: 'side',
@@ -621,7 +623,7 @@ const climber_juno: DialogueGraph = {
     },
     q5_busy: {
       speaker: 'Climber Juno',
-      text: 'Down to the gorge saddle. Hug the wall, and stay off the frost patches. The giant\'s slams leave them behind.',
+      text: 'Down to the gorge saddle. Hug the wall, and mind the giant\'s slam. It rings all round its feet.',
     },
     q5_busy_ice: {
       speaker: 'Climber Juno',

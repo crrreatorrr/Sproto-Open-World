@@ -7,7 +7,7 @@ import { ITEMS } from '../../src/content/items';
 import { NPCS } from '../../src/content/npcs';
 import { OBJECTS } from '../../src/content/objects';
 import {
-  FROST_DIALOGUE, FROST_DROPS, FROST_ENEMIES, FROST_NPCS, FROST_OBJECTS, FROST_QUESTS, FROST_REGION, VERSE_FROST_FLAG,
+  FROST_DIALOGUE, FROST_DROPS, FROST_ENEMIES, FROST_NPCS, FROST_OBJECTS, FROST_QUESTS, FROST_REGION, FROST_VERSE_FLAG,
 } from '../../src/content/packs/frostspine';
 import { QUESTS, type Condition, type Effect } from '../../src/content/quests';
 import { regionAt } from '../../src/content/world/regions';
@@ -15,7 +15,7 @@ import { regionAt } from '../../src/content/world/regions';
 const quests = Object.values(FROST_QUESTS);
 const camps = FROST_REGION.camps ?? [];
 const triggers = new Set((FROST_REGION.triggers ?? []).map((t) => t.id));
-const placedObjects = new Set((FROST_REGION.objects ?? []).map((o) => o.id));
+const placedObjects = new Set([...(FROST_REGION.objects ?? []), ...(FROST_REGION.chests ?? [])].map((o) => o.id));
 const placedNpcs = new Set((FROST_REGION.npcs ?? []).map((n) => n.npc));
 const placedDefs = new Set(camps.flatMap((c) => c.members.map((m) => m.def)));
 
@@ -46,7 +46,7 @@ describe('the Frostspine pack', () => {
   it("every objective's target exists", () => {
     // What the player can hold by a step: gifts from objects, effects and boss drops.
     const droppedBy = (item: string) => Object.entries(FROST_DROPS).some(([enemy, t]) => placedDefs.has(enemy) && (t.items ?? []).some((i) => i.item === item));
-    const givenByObject = (item: string) => Object.values(FROST_OBJECTS).some((o) => placedObjects.has(o.id) && (o.effects ?? []).some((e) => 'give' in e && e.give === item));
+    const givenByObject = (item: string) => (FROST_REGION.chests ?? []).some((c) => c.chest.items.some((i) => i.item === item));
     for (const q of quests) {
       for (const s of q.steps) {
         for (const o of s.objectives) {
@@ -59,7 +59,8 @@ describe('the Frostspine pack', () => {
           } else if (o.kind === 'reach') {
             expect(triggers.has(o.trigger), `${where} trigger ${o.trigger}`).toBe(true);
           } else if (o.kind === 'interact') {
-            expect(OBJECTS[o.object], where).toBeDefined();
+            // An interact objective names a placed object or a placed chest.
+            expect(OBJECTS[o.object] ?? (FROST_REGION.chests ?? []).find((c) => c.id === o.object), where).toBeDefined();
             expect(placedObjects.has(o.object), `${where} placed ${o.object}`).toBe(true);
           } else if (o.kind === 'collect') {
             expect(ITEMS[o.item], where).toBeDefined();
@@ -72,12 +73,24 @@ describe('the Frostspine pack', () => {
     }
     for (const o of Object.values(FROST_OBJECTS)) expect(OBJECTS[o.id]).toBe(o);
     // The Verse of Frost is the quest's own completion, and nothing in the dialogue sets it.
-    expect(FROST_QUESTS.q_frost_the_frozen_song.rewards).toContainEqual({ setFlag: VERSE_FROST_FLAG });
+    expect(FROST_QUESTS.q_frost_the_frozen_song.rewards).toContainEqual({ setFlag: FROST_VERSE_FLAG });
     for (const g of Object.values(FROST_DIALOGUE)) {
       for (const n of Object.values(g.nodes)) {
-        for (const e of [...(n.do ?? []), ...(n.choices ?? []).flatMap((c) => c.do ?? [])]) expect(e, `${g.id} sets the verse`).not.toEqual({ setFlag: VERSE_FROST_FLAG });
+        for (const e of [...(n.do ?? []), ...(n.choices ?? []).flatMap((c) => c.do ?? [])]) expect(e, `${g.id} sets the verse`).not.toEqual({ setFlag: FROST_VERSE_FLAG });
       }
     }
+  });
+
+  it('a quest item is never given by a one-use object (a full bag would lose it), only by a chest or a drop', () => {
+    // An object is marked used before its gift is given, and a full bag refuses the gift. A chest stays
+    // shut on a full bag (rpg.ts openChest) and can be opened again.
+    // (The Verse of Frost shard from the singing ice is a keepsake no step asks for, so it may come from an object.)
+    const asked = new Set(quests.flatMap((q) => q.steps.flatMap((s) => s.objectives.flatMap((o) => (o.kind === 'collect' ? [o.item] : [])))));
+    for (const o of Object.values(FROST_OBJECTS)) {
+      for (const e of o.effects ?? []) if ('give' in e) expect(asked.has(e.give), `${o.id} gives ${e.give}, which a step asks for`).toBe(false);
+    }
+    const chest = (FROST_REGION.chests ?? []).find((c) => c.id === 'chest_junos_pack');
+    expect(chest?.chest.items).toEqual([{ item: 'itm_junos_journal', count: 1 }]);
   });
 
   it('every boss drops its quest item', () => {
@@ -130,10 +143,13 @@ describe('the Frostspine pack', () => {
     const draft: Record<string, DialogueGraph> = {};
     for (const [, name, body] of blocks) draft[name] = new Function(`return (${body});`)() as DialogueGraph;
     expect(Object.keys(draft).sort()).toEqual(Object.keys(FROST_DIALOGUE).sort());
-    // The one documented difference: the verse is the quest's own completion, so the draft's
-    // `verse.frost` flag leaves Juno's `q5_done3` (the pack sets it in the quest rewards).
+    // The documented differences: the verse is the quest's own completion, so the draft's `verse.frost`
+    // flag leaves Juno's `q5_done3` (the pack sets it in the quest rewards), and Old Hoarfrost leaves no
+    // frost patches, so Juno's `q5_busy` no longer warns about them.
     const verse = draft.climber_juno.nodes.q5_done3;
-    verse.do = (verse.do ?? []).filter((e) => !('setFlag' in e && e.setFlag === VERSE_FROST_FLAG));
+    verse.do = (verse.do ?? []).filter((e) => !('setFlag' in e && e.setFlag === FROST_VERSE_FLAG));
+    draft.climber_juno.nodes.q5_busy.text = FROST_DIALOGUE.climber_juno.nodes.q5_busy.text;
+    expect(FROST_DIALOGUE.climber_juno.nodes.q5_busy.text).not.toMatch(/patch/);
     for (const [id, want] of Object.entries(draft)) {
       expect(FROST_DIALOGUE[id], id).toEqual(want);
       expect(DIALOGUE[id], id).toBe(FROST_DIALOGUE[id]);

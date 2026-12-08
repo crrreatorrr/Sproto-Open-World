@@ -184,7 +184,7 @@ try {
 
   // 2. Tracks in the Snow
   console.log('Tracks in the Snow');
-  for (const id of ['prop_abandoned_pack_1', 'prop_abandoned_pack_2', 'prop_abandoned_pack_3']) await useObject(id);
+  for (const id of ['prop_abandoned_pack_1', 'prop_abandoned_pack_2', 'chest_junos_pack']) await useObject(id);
   check(await has('itm_junos_journal'), "the last pack holds Juno's Journal");
   check(await stepOf('q_frost_tracks_in_snow') === 1, 'the packs are searched');
   await talkTo('innkeeper_marrow');
