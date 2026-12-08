@@ -1,0 +1,86 @@
+{
+  "_doc": "Written by tools/build-greybox-props.mjs. Greybox placeholder props this repo builds itself; scripts/check-assets.mjs reads it.",
+  "props": {
+    "pacha_arena_ember": {
+      "landmark": false
+    },
+    "pacha_arena_frost": {
+      "landmark": false
+    },
+    "pacha_arena_ink": {
+      "landmark": false
+    },
+    "pacha_arena_storm": {
+      "landmark": false
+    },
+    "pacha_ember_flowers": {
+      "landmark": false
+    },
+    "pacha_ember_vent": {
+      "landmark": false
+    },
+    "pacha_fennel_workshop": {
+      "landmark": false
+    },
+    "pacha_floating_tomes": {
+      "landmark": false
+    },
+    "pacha_frozen_pool": {
+      "landmark": false
+    },
+    "pacha_glow_flowers": {
+      "landmark": false
+    },
+    "pacha_glow_mushrooms": {
+      "landmark": false
+    },
+    "pacha_heartwood_tree": {
+      "landmark": true
+    },
+    "pacha_hedge_wall": {
+      "landmark": false
+    },
+    "pacha_ice_petals": {
+      "landmark": false
+    },
+    "pacha_illusion_hedge": {
+      "landmark": false
+    },
+    "pacha_library_shelf": {
+      "landmark": false
+    },
+    "pacha_library_wall": {
+      "landmark": false
+    },
+    "pacha_mist_bridge": {
+      "landmark": false
+    },
+    "pacha_moon_gate": {
+      "landmark": false
+    },
+    "pacha_root_bridge": {
+      "landmark": false
+    },
+    "pacha_spellbook_stall": {
+      "landmark": false
+    },
+    "pacha_spellcourt": {
+      "landmark": false
+    },
+    "pacha_spores": {
+      "landmark": false
+    },
+    "pacha_storm_rock": {
+      "landmark": false
+    },
+    "pacha_target_post": {
+      "landmark": false
+    },
+    "pacha_thistle_spire": {
+      "landmark": false
+    },
+    "pacha_wizards_spire": {
+      "landmark": true
+    }
+  }
+}

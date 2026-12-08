@@ -86,8 +86,9 @@ describe('the shrine network', () => {
   it('reaches every region: at least four shrines each, fifty in all', () => {
     expect(shrines.length).toBeGreaterThanOrEqual(50);
     const groups = shrineGroups(shrines);
-    expect(groups.map((g) => g.title)).toEqual(['Sproutvale', 'Bellmere', 'The Maple Terraces', 'The Willowrun', 'The Frostspine', 'The Veilfalls', 'The Rootdeep']);
-    for (const g of groups) expect(g.shrines.length, g.title).toBeGreaterThanOrEqual(4);
+    expect(groups.map((g) => g.title)).toEqual(['Sproutvale', 'Bellmere', 'The Maple Terraces', 'The Willowrun', 'The Frostspine', 'The Veilfalls', 'The Rootdeep', 'Pacha']);
+    // Pacha has the Waking Glade's shrine alone: you arrive there, and the Waystone goes there (spec §6.6).
+    for (const g of groups) expect(g.shrines.length, g.title).toBeGreaterThanOrEqual(g.title === 'Pacha' ? 1 : 4);
     expect(groups.reduce((n, g) => n + g.shrines.length, 0)).toBe(shrines.length);
   });
 

@@ -12,6 +12,7 @@
  */
 import { DUNGEON_LIST } from '../dungeons/catalog';
 import type { Placement } from '../world/sproutvaleContent';
+import { PACHA_SHRINES } from './pacha/region';
 import { RD_X } from './rootdeep';
 
 export interface ShrineDef {
@@ -81,8 +82,9 @@ export const EXTRA_SHRINES: readonly ShrineDef[] = [
 
 export const EXTRA_SHRINE_PLACEMENTS: Placement[] = EXTRA_SHRINES.map((s) => ({ id: s.id, pos: [s.pos[0], s.pos[1], s.pos[2]], yaw: 0 }));
 
-/** Display names of these shrines and of the ones inside the Campaign Dungeons, by id. */
+/** Display names of these shrines, Pacha's, and the ones inside the Campaign Dungeons, by id. */
 export const SHRINE_TITLES: Readonly<Record<string, string>> = Object.fromEntries([
   ...EXTRA_SHRINES.map((s) => [s.id, s.name] as const),
+  ...PACHA_SHRINES.map((s) => [s.id, s.name] as const),
   ...DUNGEON_LIST.flatMap((d) => d.shrines.map((s) => [s.id, s.name] as const)),
 ]);

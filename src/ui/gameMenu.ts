@@ -5,7 +5,7 @@ import { staffCostMult } from '../content/packs/c2';
 import { BRANCHES, BRANCH_IDS, PERKS, PERK_IDS, SKILL_MAX_RANK, branchTotal, classPerkDef, classSkillDef, hasPerk, RESPEC_SPROUTS_PER_LEVEL, type Branch } from '../content/progression';
 import { QUESTS, type QuestOffer } from '../content/quests';
 import { SPELLS, type SpellId } from '../content/spells';
-import { CAVE_AREAS, SURFACE_AREAS, type AreaDef } from '../content/world/areas';
+import { CAVE_AREAS, PACHA_AREAS, SURFACE_AREAS, type AreaDef } from '../content/world/areas';
 import { WORLD_CONTENT } from '../content/world/worldContent';
 import type { UiAction } from '../sim/commands';
 import type { Entity, Progress } from '../sim/entity';
@@ -607,5 +607,6 @@ export class GameMenu {
     const area = (a: AreaDef) => ({ name: a.name, act: { kind: 'godWarp', x: a.x, z: a.z } as UiAction });
     group('Areas: Sproutvale (god mode)', SURFACE_AREAS.map(area));
     group('Areas: the Rootdeep (god mode)', CAVE_AREAS.map(area));
+    group('Areas: Pacha (god mode)', PACHA_AREAS.map(area));
   }
 }
