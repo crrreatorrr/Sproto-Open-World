@@ -10,6 +10,7 @@ export const CROWD_REACH: Readonly<Record<QualityLevel, number>> = { low: 40, me
 /** A figure gives way when the player is closer than this (m). */
 export const STEP_ASIDE_M = 1.5;
 const WALK_SPEED = 0.9;
+const byDistance = (a: { d2: number }, b: { d2: number }): number => a.d2 - b.d2;
 const STEP_RATE = 8;
 
 type Ground = (x: number, z: number) => number | null;
@@ -84,8 +85,18 @@ export function crowdGeometry(type: CrowdType): THREE.BufferGeometry {
   return mergeGeometries(parts)!;
 }
 
+interface Extent {
+  /** Path length: round the loop if walking, else end to end. Measured once. */
+  length: number;
+  closed: boolean;
+  cx: number;
+  cz: number;
+  /** The farthest a figure can be from (cx, cz), including a step aside. */
+  radius: number;
+}
 interface Figure {
   spot: CrowdSpot;
+  extent: Extent;
   /** This figure's share of the way round or along the path, 0 to 1. */
   phase: number;
   /** Where the figure is drawn now, and the offset it took to step aside. */
@@ -106,8 +117,7 @@ const lengthOf = (path: readonly [number, number][], closed: boolean): number =>
   return l;
 };
 /** The point `dist` metres along a path (wrapping when closed), and the direction there. */
-function along(path: readonly [number, number][], dist: number, closed: boolean, out: { x: number; z: number; heading: number }): void {
-  const total = lengthOf(path, closed);
+function along(path: readonly [number, number][], total: number, dist: number, closed: boolean, out: { x: number; z: number; heading: number }): void {
   if (total <= 0) { out.x = path[0][0]; out.z = path[0][1]; out.heading = 0; return; }
   let d = closed ? ((dist % total) + total) % total : Math.min(total, Math.max(0, dist));
   const n = path.length - (closed ? 0 : 1);
@@ -132,6 +142,7 @@ function along(path: readonly [number, number][], dist: number, closed: boolean,
  */
 export class AmbientCrowd {
   private readonly figures: Figure[] = [];
+  private readonly near: Figure[] = [];
   private readonly batches = new Map<CrowdType, Batch>();
   private readonly root = new THREE.Group();
   private readonly scratch = new THREE.Object3D();
@@ -143,32 +154,50 @@ export class AmbientCrowd {
   private shown = 0;
   private drawCalls = 0;
 
-  constructor(scene: THREE.Scene, options: CrowdOptions = {}) {
+  constructor(scene: THREE.Object3D, options: CrowdOptions = {}) {
     this.isLoaded = options.isLoaded ?? (() => true);
     this.ground = options.ground;
     this.root.name = 'Ambient crowd';
     for (const spot of options.spots ?? CROWD_SPOTS) {
       if (spot.path.length === 0) continue;
+      const closed = spot.task === 'walk' && spot.path.length > 2;
+      let cx = 0, cz = 0;
+      for (const [px, pz] of spot.path) { cx += px; cz += pz; }
+      cx /= spot.path.length; cz /= spot.path.length;
+      let radius = 0;
+      for (const [px, pz] of spot.path) radius = Math.max(radius, Math.hypot(px - cx, pz - cz));
+      const extent: Extent = { length: lengthOf(spot.path, closed), closed, cx, cz, radius: radius + STEP_ASIDE_M + 1 };
       for (let k = 0; k < spot.count; k++) {
-        this.figures.push({ spot, phase: k / spot.count, x: 0, y: 0, z: 0, heading: 0, bx: 0, bz: 0, ox: 0, oz: 0, d2: 0 });
+        this.figures.push({ spot, extent, phase: k / spot.count, x: 0, y: 0, z: 0, heading: 0, bx: 0, bz: 0, ox: 0, oz: 0, d2: 0 });
       }
     }
     scene.add(this.root);
   }
 
-  update(dt: number, player: { x: number; z: number; y?: number }, quality: QualityLevel): void {
+  update(dt: number, player: { x: number; z: number; y?: number }, quality: QualityLevel, hidden = false): void {
+    this.root.visible = !hidden;
+    if (hidden) {
+      this.shown = this.drawCalls = 0;
+      for (const b of this.batches.values()) { b.count = b.mesh.count = 0; b.mesh.visible = false; }
+      return;
+    }
     this.clock += Math.max(0, dt);
     const reach = CROWD_REACH[quality], reach2 = reach * reach;
-    const near: Figure[] = [];
+    const near = this.near;
+    near.length = 0;
     for (const f of this.figures) {
+      // Skip a spot wholly out of reach before any path maths.
+      const e = f.extent, r = reach + e.radius;
+      if ((e.cx - player.x) ** 2 + (e.cz - player.z) ** 2 > r * r) continue;
       this.place(f);
-      const gy = this.ground ? this.ground(f.x, f.z) : (player.y ?? 0);
-      if (gy === null || !this.isLoaded(f.x, f.z)) continue;
+      f.d2 = (f.bx - player.x) ** 2 + (f.bz - player.z) ** 2;
+      if (f.d2 > reach2 || !this.isLoaded(f.bx, f.bz)) continue;
+      const gy = this.ground ? this.ground(f.bx, f.bz) : (player.y ?? 0);
+      if (gy === null) continue;
       f.y = gy;
-      f.d2 = (f.x - player.x) ** 2 + (f.z - player.z) ** 2;
-      if (f.d2 <= reach2) near.push(f);
+      near.push(f);
     }
-    near.sort((a, b) => a.d2 - b.d2);
+    near.sort(byDistance);
     near.length = Math.min(near.length, CROWD_CAP[quality]);
 
     for (const b of this.batches.values()) b.count = 0;
@@ -211,14 +240,13 @@ export class AmbientCrowd {
   /** The figure's spot on its path now, before any stepping aside. */
   private place(f: Figure): void {
     const { path, task } = f.spot;
-    const closed = task === 'walk' && path.length > 2;
+    const { length: total, closed } = f.extent;
     const p = this.pos;
     if (task === 'walk') {
-      along(path, (f.phase * lengthOf(path, closed)) + this.clock * WALK_SPEED, closed, p);
+      along(path, total, (f.phase * total) + this.clock * WALK_SPEED, closed, p);
     } else {
-      const total = lengthOf(path, false);
       const u = 0.5 + 0.5 * Math.sin(this.clock * 0.25 + f.phase * 6.283);
-      along(path, (f.phase * 0.6 + u * 0.4) * total, false, p);
+      along(path, total, (f.phase * 0.6 + u * 0.4) * total, false, p);
       if (task !== 'sit' && task !== 'fish') p.heading += Math.sin(this.clock * 0.25 + f.phase * 6.283) > 0 ? 0 : Math.PI;
     }
     f.x = p.x + f.ox;

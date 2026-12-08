@@ -84,6 +84,7 @@ const RUN_SPEED = 3.5;
 const FLEE_SPEED = { grazer: 4, smallRunner: 5.5, groundBird: 3.6, crawler: 1.2, fish: 0, flyer: 0 };
 /** A bolting animal calms again past this distance from the player. */
 const CALM_RADIUS = 10;
+const byAnimalDistance = (a: { dist2: number }, b: { dist2: number }): number => a.dist2 - b.dist2;
 
 export const LIFE_MAX = 8;
 const DISTANCE = { low: 22, medium: 28, high: 34 };
@@ -117,6 +118,8 @@ interface AnimalSlot {
   heading: number;
   state: AnimalState;
   dist2: number;
+  /** A flyer's orbit, built once. */
+  flight?: BirdHabitat;
 }
 interface AnimalBatch {
   mesh: THREE.InstancedMesh;
@@ -295,7 +298,7 @@ export class AmbientLife {
         if (s.dist2 <= reach2) choices.push(s);
       }
     }
-    choices.sort((a, b) => a.dist2 - b.dist2);
+    choices.sort(byAnimalDistance);
 
     for (const b of this.animalBatches.values()) b.count = 0;
     this.animalsShown = 0;
@@ -317,8 +320,8 @@ export class AmbientLife {
         y = (h.surface ?? homeY) - 0.3 - 0.12 * (1 + Math.sin(a * 2 + s.index));
         roll = 0.1 * Math.sin(a * 5);
       } else if (sp.shape === 'flyer') {
-        const flight = { species: 'bellmere-swift', x: h.x, z: h.z, radius: h.radius, height: h.height ?? 3, turn: s.seed, count: h.count } as const;
-        const pose = sampleBirdFlight(flight, now, s.seed, s.index, this.birdPose);
+        s.flight ??= { species: 'bellmere-swift', x: h.x, z: h.z, radius: h.radius, height: h.height ?? 3, turn: s.seed, count: h.count };
+        const pose = sampleBirdFlight(s.flight, now, s.seed, s.index, this.birdPose);
         const gy = ground(pose.x, pose.z);
         if (gy === null) continue;
         s.x = pose.x; s.z = pose.z; s.heading = pose.heading;

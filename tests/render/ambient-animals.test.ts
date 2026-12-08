@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { describe, expect, it, vi } from 'vitest';
+import type { WaterBody } from '../../src/content/world/format';
 import { waterPieces } from '../../src/world/Water';
 import { ANIMAL_SHAPES, ANIMAL_SPECIES, animalGeometry } from '../../src/world/animalShapes';
 import { ANIMAL_COUNTS, ANIMAL_HABITATS, FLEE_RADIUS, AmbientLife, type AnimalHabitat } from '../../src/world/AmbientLife';
@@ -70,7 +72,10 @@ describe('ambient animals', () => {
 
   it('fish stay under the water surface', () => {
     const koi = ANIMAL_HABITATS.find((h) => h.species === 'koi')!;
-    const pool = waterPieces([{ id: 'koi_pond_s', kind: 'pool', center: [koi.x, koi.z], radius: 8.38, y: koi.surface! }])[0].geometry;
+    // The surface is the baked pool's own height, not the habitat's copy of it.
+    const baked = (JSON.parse(readFileSync('public/world/zen/region.json', 'utf8')) as { water: WaterBody[] }).water;
+    const koiPond = baked.find((w) => w.id === 'koi_pond_s' && w.kind === 'pool')!;
+    const pool = waterPieces([koiPond])[0].geometry;
     const surface = Math.max(...Array.from(pool.getAttribute('position').array).filter((_, i) => i % 3 === 1));
     const l = life();
     const sp = ANIMAL_SPECIES.koi, geo = animalGeometry(sp.shape, sp.body, sp.accent);

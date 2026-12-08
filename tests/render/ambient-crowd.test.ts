@@ -6,9 +6,9 @@ import { AmbientCrowd, CROWD_CAP } from '../../src/world/AmbientCrowd';
 const spot = (id: string, type: CrowdSpot['type'], at: [number, number], count: number): CrowdSpot => ({
   id, type, count, task: 'walk', path: [[at[0] - 4, at[1] - 4], [at[0] + 4, at[1] - 4], [at[0] + 4, at[1] + 4], [at[0] - 4, at[1] + 4]],
 });
-const crowd = (spots: readonly CrowdSpot[], isLoaded?: (x: number, z: number) => boolean) => {
+const crowd = (spots: readonly CrowdSpot[], isLoaded?: (x: number, z: number) => boolean, ground?: (x: number, z: number) => number | null) => {
   const scene = new THREE.Scene();
-  return { scene, crowd: new AmbientCrowd(scene, { spots, isLoaded }) };
+  return { scene, crowd: new AmbientCrowd(scene, { spots, isLoaded, ground }) };
 };
 const drawn = (scene: THREE.Scene): THREE.Vector3[] => {
   const out: THREE.Vector3[] = [];
@@ -84,6 +84,33 @@ describe('ambient crowd', () => {
     c.update(0.1, { x: 52, z: 52 }, 'high');
     expect(c.stats().draws).toBe(2);
     expect(meshes(scene)).toHaveLength(2);
+    c.dispose();
+  });
+
+  it("a figure's height comes from the ground, not the player", () => {
+    const hill = (x: number) => 20 + x * 0.1;
+    const { crowd: c, scene } = crowd([spot('a', 'villager', [50, 50], 3)], undefined, (x) => hill(x));
+    c.update(0.1, { x: 50, z: 50, y: 99 }, 'high');
+    const points = drawn(scene);
+    expect(points).toHaveLength(3);
+    for (const p of points) expect(Math.abs(p.y - hill(p.x))).toBeLessThan(0.1);
+    // A jump changes nothing; ground that is not loaded draws nothing.
+    c.update(0.1, { x: 50, z: 50, y: 140 }, 'high');
+    for (const p of drawn(scene)) expect(Math.abs(p.y - hill(p.x))).toBeLessThan(0.1);
+    c.dispose();
+    const none = crowd([spot('a', 'villager', [50, 50], 3)], undefined, () => null);
+    none.crowd.update(0.1, { x: 50, z: 50 }, 'high');
+    expect(drawn(none.scene)).toHaveLength(0);
+    none.crowd.dispose();
+  });
+
+  it('draws nothing while hidden', () => {
+    const { crowd: c, scene } = crowd([spot('a', 'villager', [50, 50], 3)]);
+    c.update(0.1, { x: 50, z: 50 }, 'high', true);
+    expect(c.stats()).toEqual({ figures: 0, draws: 0 });
+    expect(drawn(scene)).toHaveLength(0);
+    c.update(0.1, { x: 50, z: 50 }, 'high', false);
+    expect(drawn(scene)).toHaveLength(3);
     c.dispose();
   });
 
