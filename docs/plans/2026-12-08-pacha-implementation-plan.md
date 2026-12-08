@@ -160,6 +160,10 @@ Wave 4  WS-Q QA and release
 | WS-Q QA and release | none (reports) | Q1–Q3 | §7 "Done when" | – | everything |
 
 **External work to watch.** The Scout re-checks before every wave.
+- **PR #94 (`claude/element-chart`)** carries the attunement commit plus the element chart
+  (`src/content/elements.ts`, every enemy's element). Wherever this plan says "spell
+  attunement merged", it means #94. Once #94 merges, every new creature (M2's test enemy, the C
+  packs, P4) also needs its element entry, and T0.3 gains a test for it.
 - `claude/spell-attunement` changes `SimWorld.ts`, `entity.ts`, `events.ts`, `commands.ts`,
   `systems/loadout.ts`, `systems/rpg.ts`, `src/save/*`, `ui/rpgMenus.ts`, `ui/gameMenu.ts`,
   `App.ts`, `input/*`. Nothing in Wave 1 that locks those files starts until it is merged.
