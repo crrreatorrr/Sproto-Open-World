@@ -1,4 +1,4 @@
-import { GAMEPAD, GUN_KEYS, GUN_PAD, KEYS, PAD } from './bindings';
+import { GAMEPAD, GUN_KEYS, GUN_PAD, KEYS, PAD, SPELL_FACE } from './bindings';
 import { PAD_BUTTONS, type PadButton } from './Gamepad';
 import { keyLabel } from './glyphs';
 
@@ -71,8 +71,8 @@ export const GUN_ACTION_LABELS: Record<GunAction, string> = {
 };
 
 /**
- * The staff layout's actions that the gun layout replaces. Only these may share a key or button
- * with a gun action: everything else works in both layouts, so it must not.
+ * The staff layout's actions that the gun layout replaces: the gun layout does not read them, so a
+ * gun-only action may share their key or button (see `bindingClash` for the whole rule).
  */
 const STAFF_ONLY_KEYS: ReadonlySet<string> = new Set(['light', 'heavy', 'block', 'spell1', 'spell2', 'spell3', 'spell4']);
 const STAFF_ONLY_PAD: ReadonlySet<string> = new Set(['light', 'heavy', 'block', 'spellModifier']);
@@ -178,25 +178,107 @@ function sharedPad(p: ControlPrefs): Map<string, PadAction> {
 }
 
 /**
- * Why `p` cannot be used: a key or button would do two things at once with a gun in hand. Null when
- * the layout is fine.
+ * One input, one action (QA OW-008). This mirrors what `CommandBuilder` reads in each layout, and
+ * on the pad with the spell modifier up and held: within one of those states no key or button may
+ * belong to two actions, or one press would send both.
+ *
+ * - The staff layout also reads the gun table's Next weapon, Grapple, Slide and Dash (they work with
+ *   a staff in hand), so those may not share a key or button with any staff-layout action, staff-only
+ *   ones included. It reads Reload and the view toggle too, but the sim does nothing with them unless
+ *   a gun is in hand (the view toggle: never), so they are left out: R is both Spell 2 and Reload in
+ *   the shipped layout.
+ * - While the spell modifier is held the face buttons cast spells 1–4, so an action read in both
+ *   modifier states may not sit on a face button. Jump, Dodge, Interact and Reload are read only
+ *   while it is up, so they may.
  */
-export function gunClash(p: ControlPrefs): string | null {
-  const keys = sharedKeys(p);
-  for (const g of GUN_KEY_ACTIONS) {
-    for (const c of p.gunKeys[g]) {
-      const a = c ? keys.get(c) : undefined;
-      if (a) return `${keyLabel(c)} would be both ${ACTION_LABELS[a]} and ${GUN_ACTION_LABELS[g]} with a gun in hand. Move one of them first.`;
+type Table = 'keys' | 'pad' | 'gunKeys' | 'gunPad';
+interface Holder {
+  /** 'spell' is a face button's spell under the modifier: fixed, never moved. */
+  table: Table | 'spell';
+  action: string;
+}
+interface Clash {
+  code: string;
+  where: string;
+  /** Registered first: it keeps the input when a saved layout is repaired. */
+  keeps: Holder;
+  loses: Holder & { table: Table };
+}
+/** Gun-table actions the staff layout reads and the sim uses with a staff in hand. */
+const STAFF_READS_GUN: readonly string[] = ['swapWeapon', 'grapple', 'slide', 'dash'];
+/** Pad actions read only while the spell modifier is up. */
+const MODIFIER_UP_PAD: ReadonlySet<string> = new Set(['jump', 'dodge', 'interact']);
+const MODIFIER_UP_GUN_PAD: ReadonlySet<string> = new Set(['reload']);
+
+function holderLabel(h: Holder): string {
+  if (h.table === 'gunKeys' || h.table === 'gunPad') return GUN_ACTION_LABELS[h.action as GunAction];
+  return ACTION_LABELS[h.action as ControlAction];
+}
+
+/** Every input that two actions read in the same state, in a fixed order (gun layout first). */
+function findClashes(p: ControlPrefs): Clash[] {
+  const out: Clash[] = [];
+  const check = (where: string, holders: [Holder, readonly string[]][]) => {
+    const seen = new Map<string, Holder>();
+    for (const [h, codes] of holders) {
+      for (const c of codes) {
+        if (!c) continue;
+        const first = seen.get(c);
+        if (!first) seen.set(c, h);
+        else if (first.table !== h.table || first.action !== h.action) out.push({ code: c, where, keeps: first, loses: h as Clash['loses'] });
+      }
     }
+  };
+  const key = (a: KeyAction): [Holder, readonly string[]] => [{ table: 'keys', action: a }, p.keys[a]];
+  const gunKey = (a: GunKeyAction): [Holder, readonly string[]] => [{ table: 'gunKeys', action: a }, p.gunKeys[a]];
+  const pad = (a: PadAction): [Holder, readonly string[]] => [{ table: 'pad', action: a }, p.pad[a]];
+  const gunPad = (a: GunPadAction): [Holder, readonly string[]] => [{ table: 'gunPad', action: a }, p.gunPad[a]];
+  const spells = Object.entries(SPELL_FACE).map(([s, face]): [Holder, readonly string[]] => [{ table: 'spell', action: s }, [face]]);
+
+  check('with a gun in hand', [...KEY_ACTIONS.filter((a) => !STAFF_ONLY_KEYS.has(a)).map(key), ...GUN_KEY_ACTIONS.map(gunKey)]);
+  check('with a staff in hand', [...KEY_ACTIONS.map(key), ...GUN_KEY_ACTIONS.filter((a) => STAFF_READS_GUN.includes(a)).map(gunKey)]);
+  const gunAlways = [...PAD_ACTIONS.filter((a) => !STAFF_ONLY_PAD.has(a) && !MODIFIER_UP_PAD.has(a)).map(pad), ...GUN_PAD_ACTIONS.filter((a) => !MODIFIER_UP_GUN_PAD.has(a)).map(gunPad)];
+  check('with a gun in hand', [...gunAlways, ...PAD_ACTIONS.filter((a) => MODIFIER_UP_PAD.has(a)).map(pad), ...GUN_PAD_ACTIONS.filter((a) => MODIFIER_UP_GUN_PAD.has(a)).map(gunPad)]);
+  check('with a gun in hand while the spell modifier is held', [...spells, ...gunAlways]);
+  const staffAlways = [...PAD_ACTIONS.filter((a) => !MODIFIER_UP_PAD.has(a)).map(pad), ...GUN_PAD_ACTIONS.filter((a) => STAFF_READS_GUN.includes(a)).map(gunPad)];
+  check('with a staff in hand', [...staffAlways, ...PAD_ACTIONS.filter((a) => MODIFIER_UP_PAD.has(a)).map(pad)]);
+  check('with a staff in hand while the spell modifier is held', [...spells, ...staffAlways]);
+  return out;
+}
+
+/**
+ * Why `p` cannot be used: one key or button would do two things at once. Null when the layout is
+ * fine.
+ */
+export function bindingClash(p: ControlPrefs): string | null {
+  const c = findClashes(p)[0];
+  if (!c) return null;
+  const label = c.loses.table === 'pad' || c.loses.table === 'gunPad' ? c.code.toUpperCase() : keyLabel(c.code);
+  return `${label} would be both ${holderLabel(c.keeps)} and ${holderLabel(c.loses)} ${c.where}. Move one of them first.`;
+}
+
+/**
+ * Take apart what an older build let through (it checked less): the action registered later loses
+ * the input and, if left with nothing, gets its shipped binding back where that clashes with nothing.
+ */
+function repairClashes(p: ControlPrefs): void {
+  for (let guard = 0; guard < 256; guard++) {
+    const c = findClashes(p)[0];
+    if (!c) return;
+    const { table, action } = c.loses;
+    const isKeys = table === 'keys' || table === 'gunKeys';
+    const lists = p[table] as Record<string, string[]>;
+    const before = lists[action];
+    lists[action] = isKeys ? before.map((x) => (x === c.code ? '' : x)) : before.filter((x) => x !== c.code);
+    if (lists[action].some(Boolean)) continue;
+    if (table === 'gunPad' && GUN_PAD_OPTIONAL.has(action as GunPadAction)) continue;
+    const shipped = { keys: DEFAULT_KEYS, pad: DEFAULT_PAD, gunKeys: DEFAULT_GUN_KEYS, gunPad: DEFAULT_GUN_PAD }[table] as Record<string, string[]>;
+    const empty = lists[action];
+    lists[action] = isKeys ? slots(shipped[action]) : [...shipped[action]];
+    const loses = (x: Clash) => x.loses.table === table && x.loses.action === action;
+    const keeps = (x: Clash) => x.keeps.table === table && x.keeps.action === action;
+    if (findClashes(p).some((x) => loses(x) || keeps(x))) lists[action] = empty;
   }
-  const pad = sharedPad(p);
-  for (const g of GUN_PAD_ACTIONS) {
-    for (const b of p.gunPad[g]) {
-      const a = pad.get(b);
-      if (a) return `${b.toUpperCase()} would be both ${ACTION_LABELS[a]} and ${GUN_ACTION_LABELS[g]} with a gun in hand. Move one of them first.`;
-    }
-  }
-  return null;
 }
 
 /**
@@ -286,6 +368,7 @@ export function sanitizeControlPrefs(raw: unknown): ControlPrefs {
       out.gunPad[a].forEach((b) => seen.add(b));
     }
   }
+  repairClashes(out);
   if (typeof r.moveDeadzone === 'number' && Number.isFinite(r.moveDeadzone)) out.moveDeadzone = clampDeadzone(r.moveDeadzone);
   return out;
 }
@@ -370,7 +453,7 @@ export function bindKey(p: ControlPrefs, action: KeyAction, slot: number, code: 
     break;
   }
   next.keys[action][slot] = code;
-  const clash = gunClash(next);
+  const clash = bindingClash(next);
   if (clash) return { ok: false, reason: clash };
   return { ok: true, prefs: next, swapped };
 }
@@ -399,7 +482,7 @@ export function bindPad(p: ControlPrefs, action: PadAction, button: string): Bin
     swapped = other;
   }
   next.pad[action] = [button];
-  const clash = gunClash(next);
+  const clash = bindingClash(next);
   if (clash) return { ok: false, reason: clash };
   return { ok: true, prefs: next, swapped };
 }
@@ -434,7 +517,7 @@ export function bindGunKey(p: ControlPrefs, action: GunKeyAction, slot: number, 
     break;
   }
   next.gunKeys[action][slot] = code;
-  const clash = gunClash(next);
+  const clash = bindingClash(next);
   if (clash) return { ok: false, reason: clash };
   return { ok: true, prefs: next, swapped };
 }
@@ -465,7 +548,7 @@ export function bindGunPad(p: ControlPrefs, action: GunPadAction, button: string
     swapped = other;
   }
   next.gunPad[action] = [button];
-  const clash = gunClash(next);
+  const clash = bindingClash(next);
   if (clash) return { ok: false, reason: clash };
   return { ok: true, prefs: next, swapped };
 }

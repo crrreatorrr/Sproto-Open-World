@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { GUN_KEYS, GUN_PAD, KEYS, PAD } from '../../src/input/bindings';
 import {
-  applyControlPrefs, bindGunKey, bindGunPad, bindKey, bindPad, clearGunKey, clearGunPad, clearKey, gunClash, defaultControlPrefs, loadControlPrefs, sanitizeControlPrefs, saveControlPrefs,
+  applyControlPrefs, bindGunKey, bindGunPad, bindKey, bindPad, clearGunKey, clearGunPad, clearKey, bindingClash, defaultControlPrefs, loadControlPrefs, sanitizeControlPrefs, saveControlPrefs,
 } from '../../src/input/controlPrefs';
 
 describe('control prefs', () => {
@@ -55,7 +55,7 @@ describe('gun control prefs', () => {
   beforeEach(() => applyControlPrefs(defaultControlPrefs()));
 
   it('the shipped layout has no key or button doing two things with a gun out', () => {
-    expect(gunClash(defaultControlPrefs())).toBeNull();
+    expect(bindingClash(defaultControlPrefs())).toBeNull();
   });
 
   it('a gun key rebinds, and one used by another gun action swaps', () => {
@@ -75,8 +75,10 @@ describe('gun control prefs', () => {
     // The other way round: a both-layouts action may not take a gun key.
     expect(bindKey(defaultControlPrefs(), 'jump', 1, 'KeyR').ok).toBe(false);
     expect(bindPad(defaultControlPrefs(), 'jump', 'x').ok).toBe(false);
-    // A staff-only action still may.
-    expect(bindKey(defaultControlPrefs(), 'block', 1, 'KeyG').ok).toBe(true);
+    // A staff-only action still may share a gun-only action's key (Reload works only with a gun)...
+    expect(bindKey(defaultControlPrefs(), 'block', 1, 'KeyR').ok).toBe(true);
+    // ...but not Grapple's: the staff layout reads Grapple too (OW-008).
+    expect(bindKey(defaultControlPrefs(), 'block', 1, 'KeyG').ok).toBe(false);
   });
 
   it('reserved keys are refused, except Tab where it ships', () => {
@@ -128,6 +130,6 @@ describe('gun control prefs', () => {
     expect(p.keys.jump[0]).toBe('KeyG');
     expect(p.gunKeys.grapple).toEqual(['', '']);
     expect(p.gunKeys.reload[0]).toBe('KeyR');
-    expect(gunClash(p)).toBeNull();
+    expect(bindingClash(p)).toBeNull();
   });
 });

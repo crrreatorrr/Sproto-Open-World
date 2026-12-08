@@ -34,6 +34,9 @@ export const KEYS = {
   pause: ['Escape'],
 };
 
+/** While the spell modifier is held, these face buttons cast spells 1–4 (in both layouts). */
+export const SPELL_FACE = { spell1: 'x', spell2: 'y', spell3: 'b', spell4: 'a' } as const;
+
 export const PAD = {
   sprint: ['l3'],
   jump: ['a'],
