@@ -231,7 +231,9 @@ export const CAMP_AFFIX_POOLS: Record<string, AffixId[]> = {
   salvage_east: ['swift', 'hardy'],
   salvage_far: ['swift', 'hardy'],
   bramble_west: ['swift', 'hardy'],
-  bramble_east: ['swift', 'hardy'],
+  // Spec §5.5: the east Bramble camp moved to Bellmere, and a third stands in the Willowrun (overworldMix.ts).
+  bramble_bellmere: ['swift', 'hardy'],
+  bramble_willowrun: ['swift', 'hardy'],
 };
 
 // ---------------------------------------------------------------- items, drops and the shop
@@ -244,17 +246,21 @@ export const C4_ITEMS: Record<string, ItemDef> = {
 };
 
 export const C4_DROPS: Record<string, DropTable> = {
-  rivet_gunner: { sprouts: [10, 18], heartChance: 0.25, items: [{ item: 'rivet', chance: 0.8 }] },
+  // Spec §5.5: Rivets come from the wrecks at the salvage camps now, not from the Gunners.
+  rivet_gunner: { sprouts: [10, 18], heartChance: 0.25 },
   lens_warden: { sprouts: [40, 70], heartChance: 1 },
   hollow_giant: { sprouts: [100, 160], heartChance: 1 },
   bramble_colossus: { sprouts: [60, 90], heartChance: 1, items: [{ item: 'giant_pumpkin', chance: 1, when: 'stagger', otherwise: 0.35 }] },
   bramble_thrall: { sprouts: [6, 10], heartChance: 0.2 },
+  // Spec §5.5: a Hex Wisp's table, plus the Thorn Seed it gives to a spell's kill (A7). Only these four carry one.
+  wisp_seeded: { sprouts: [5, 9], heartChance: 0.15, items: [{ item: 'charm_iron_root', chance: 0.03 }, { item: 'thorn_seed', chance: 1, when: 'spell' }] },
 };
 
-/** Extra items on drop tables that already exist: A7's Thorn Seeds come from Hex Wisps. */
-export const C4_EXTRA_DROPS: Record<string, { item: string; chance: number; when?: 'spell' | 'stagger' }[]> = {
-  wisp: [{ item: 'thorn_seed', chance: 0.45, when: 'spell' }],
-};
+/**
+ * Extra items on drop tables that already exist. None today: A7's Thorn Seeds moved off every Hex
+ * Wisp onto the four seed-bearing ones (`wisp_seeded`, spec §5.5).
+ */
+export const C4_EXTRA_DROPS: Record<string, { item: string; chance: number; when?: 'spell' | 'stagger' }[]> = {};
 
 /** Added to Trader Pepe's stock. */
 export const C4_STOCK: Record<string, number> = { tome_seeker_swarm: 1 };
@@ -271,8 +277,20 @@ export const C4_NPCS: Record<string, NpcDef> = {
   weaver_tansy: { id: 'weaver_tansy', name: 'Tansy the Weaver', model: 'npc_weaver', dialogue: 'weaver_tansy', body: BODY },
 };
 
+/**
+ * A3's wrecks (spec §5.5): one at each salvage camp, each good for one Rivet while Iron Gallery is
+ * under way. Four stand in Sproutvale (below); the Willowrun ford's is placed in overworldMix.ts.
+ * The lever mesh is a stand-in until the wreck has a view of its own.
+ */
+export const RIVET_WRECKS = ['rivet_wreck_yard', 'rivet_wreck_midway', 'rivet_wreck_east', 'rivet_wreck_far', 'rivet_wreck_ford'] as const;
+
 export const C4_OBJECTS: Record<string, ObjectDef> = {
   mill_lens: { id: 'mill_lens', name: "Warden's Lens", verb: 'Study', model: 'tome', effects: [{ setFlag: 'mill.lens.studied' }] },
+  ...Object.fromEntries(RIVET_WRECKS.map((id): [string, ObjectDef] => [id, {
+    id, name: 'Gunner Wreck', verb: 'Search', model: 'lever',
+    requires: [{ quest: 'q_iron_gallery', status: 'active' }],
+    effects: [{ give: 'rivet' }],
+  }])),
 };
 
 // ---------------------------------------------------------------- quests (plan §4.2)
@@ -319,7 +337,7 @@ export const C4_QUESTS: Record<string, QuestDef> = {
         id: 'gunners', text: 'Destroy 8 Rivet Gunners at the salvage camps.', objectives: [{ kind: 'kill', tag: 'rivet_gunner', count: 8 }], marker: 'salvage_yard_gate',
         bonus: { flag: 'bonus.q_iron_gallery.reflect', objective: { kind: 'feat', feat: 'reflectKill', count: 2, against: 'rivet_gunner', sourceMove: 'charged_shot', fatal: true } },
       },
-      { id: 'rivets', text: 'Collect 5 Rivets from the wrecks.', objectives: [{ kind: 'collect', item: 'rivet', count: 5, consume: true }], marker: 'salvage_yard_gate' },
+      { id: 'rivets', text: 'Collect 5 Rivets from the wrecks, one at each salvage camp: the Orchard yard, the three camps past the village and the Willowrun ford.', objectives: [{ kind: 'collect', item: 'rivet', count: 5, consume: true }], marker: 'salvage_yard_gate' },
       { id: 'return', text: 'Bring the Rivets to the Watch Captain.', objectives: [{ kind: 'talk', npc: 'watch_captain', node: 'a3_done' }], marker: 'watch_captain' },
     ],
     rewards: [{ give: 'staff_shooter' }, { xp: 360 }, { currency: 80 }],
@@ -332,7 +350,7 @@ export const C4_QUESTS: Record<string, QuestDef> = {
     kind: 'side',
     prereq: [{ questDone: 'q_pumpkins' }],
     steps: [
-      { id: 'pumpkins', text: 'Take 3 Giant Pumpkins from the Bramble camps. A Colossus always drops one if you stagger it, and sometimes even if you do not.', objectives: [{ kind: 'collect', item: 'giant_pumpkin', count: 3, consume: true }], marker: 'bramble_fields' },
+      { id: 'pumpkins', text: "Take 3 Giant Pumpkins from the Bramble camps in Sproutvale, Bellmere and the Willowrun. A staggered Colossus always drops one; others only sometimes.", objectives: [{ kind: 'collect', item: 'giant_pumpkin', count: 3, consume: true }], marker: 'bramble_fields' },
       { id: 'return', text: 'Bring the pumpkins to Farmer Broccoli.', objectives: [{ kind: 'talk', npc: 'farmer_broccoli', node: 'a4_done' }], marker: 'farmer_broccoli' },
     ],
     rewards: [{ learnSpell: spell('vinePull') }, { xp: 300 }, { currency: 40 }],
@@ -365,7 +383,7 @@ export const C4_QUESTS: Record<string, QuestDef> = {
     prereq: [{ flag: 'boss.scrapjaw.dead' }],
     steps: [
       { id: 'brief', text: 'Hear out Tansy the Weaver.', objectives: [{ kind: 'talk', npc: 'weaver_tansy', node: 'a7_brief' }], marker: 'weaver_tansy' },
-      { id: 'seeds', text: 'Collect 4 Thorn Seeds from Hex Wisps in the Thornwood.', objectives: [{ kind: 'collect', item: 'thorn_seed', count: 4, consume: true }], marker: 'wisp_wood' },
+      { id: 'seeds', text: "Collect 4 Thorn Seeds from the Hex Wisps that carry them: by the Thornwood's west perch, in its middle patrol, its east grove and at its south edge.", objectives: [{ kind: 'collect', item: 'thorn_seed', count: 4, consume: true }], marker: 'wisp_wood' },
       { id: 'return', text: 'Bring the seeds to Tansy.', objectives: [{ kind: 'talk', npc: 'weaver_tansy', node: 'a7_done' }], marker: 'weaver_tansy', onComplete: [{ give: 'relic_surgebriar' }] },
     ],
     rewards: [{ learnSpell: spell('brambleWall') }, { xp: 1100 }, { currency: 90 }],
@@ -578,11 +596,16 @@ export const C4_WORLD: Required<Pick<RegionContent, 'npcs' | 'chests' | 'objects
     { id: 'ranger_moss', npc: 'ranger_moss', pos: [246, G, 318], yaw: -Math.PI * 0.5 },
     { id: 'weaver_tansy', npc: 'weaver_tansy', pos: [284, 13.5, 88], yaw: -Math.PI * 0.5 },
   ],
-  chests: [
-    // A4's third pumpkin is guaranteed: the two Colossi drop one each, this holds the last.
-    { id: 'chest_bramble', pos: [72, G, 466], yaw: 0, chest: { id: 'chest_bramble', items: [{ item: 'giant_pumpkin', count: 1 }], sprouts: 20 } },
+  // Spec §5.5: A4's three pumpkins come from three camps, so the chest that guaranteed the third is gone.
+  chests: [],
+  objects: [
+    { id: 'mill_lens', pos: [474, G, 306], yaw: Math.PI },
+    // A3's wrecks, beside each Sproutvale salvage camp (clear of its members).
+    { id: 'rivet_wreck_yard', pos: [130, G, 84], yaw: 0.3 },
+    { id: 'rivet_wreck_midway', pos: [310, G, 162], yaw: 1.9 },
+    { id: 'rivet_wreck_east', pos: [345, G, 70], yaw: -0.8 },
+    { id: 'rivet_wreck_far', pos: [470, G, 93], yaw: 2.6 },
   ],
-  objects: [{ id: 'mill_lens', pos: [474, G, 306], yaw: Math.PI }],
   camps: [
     // The Orchard's salvage: 3 Gunners, which with the Drake overhead is the 3 × 3 budget.
     {
@@ -600,14 +623,10 @@ export const C4_WORLD: Required<Pick<RegionContent, 'npcs' | 'chests' | 'objects
     { id: 'mill_loft', pos: [470, G, 300], members: [{ def: 'lens_warden', at: [0, 0], yaw: Math.PI }] },
     // A6: the far west of the Thornwood.
     { id: 'giant_hollow', pos: [36, G, 292], members: [{ def: 'hollow_giant', at: [0, 0], yaw: Math.PI / 2 }] },
-    // A4: the Bramble camps, at opposite corners of the wood.
+    // A4: the far west Bramble camp. The other two are in Bellmere and the Willowrun (overworldMix.ts).
     {
       id: 'bramble_west', pos: [60, G, 472],
       members: [{ def: 'bramble_colossus', at: [0, 0], yaw: Math.PI }, { def: 'bramble_thrall', at: [-5, -3] }, { def: 'bramble_thrall', at: [5, -3] }],
-    },
-    {
-      id: 'bramble_east', pos: [476, G, 386],
-      members: [{ def: 'bramble_colossus', at: [0, 0], yaw: -Math.PI / 2 }, { def: 'bramble_thrall', at: [-5, 3] }, { def: 'bramble_thrall', at: [-5, -3] }],
     },
   ],
   triggers: [

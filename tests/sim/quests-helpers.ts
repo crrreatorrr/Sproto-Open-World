@@ -5,8 +5,9 @@ import { ENEMIES } from '../../src/content/enemies';
 import { NPCS } from '../../src/content/npcs';
 import { QUESTS, type Objective } from '../../src/content/quests';
 import { cellColliders, decodeCellBin } from '../../src/content/world/codec';
-import type { CellColliders, CellData, RegionManifest } from '../../src/content/world/format';
+import { cellOf, type CellColliders, type CellData, type RegionManifest } from '../../src/content/world/format';
 import { worldLevel } from '../../src/content/world/level';
+import { regionAt } from '../../src/content/world/regions';
 import { WORLD_CONTENT } from '../../src/content/world/worldContent';
 import type { SaveFile } from '../../src/save/schema';
 import { BTN, idleInput, type InputCommand } from '../../src/sim/commands';
@@ -19,12 +20,19 @@ import { SimWorld } from '../../src/sim/SimWorld';
  * Plays quests on the real baked world by commands. Teleports stand in for walking and enemies
  * are finished with a Burn in the player's name (the fights have their own tests); talking, using
  * things, standing in volumes and picking things up all go through the same commands the game sends.
- * The Rootdeep's cells are loaded too, so a portal can set the player down on the cave floor.
+ * The Rootdeep's cells are loaded too, so a portal can set the player down on the cave floor, and so
+ * are the few cells elsewhere that hold a collection spot (spec §5.5).
  */
 const PUBLIC = path.resolve(__dirname, '../../public');
 
-function loadBaked(regionDir: string): { manifest: RegionManifest; baked: CellColliders[] } {
+/** Where a collect objective's item comes from: an enemy to hunt. */
+const SOURCES: Record<string, string> = { stolen_pumpkin: 'grunt_orchard', giant_pumpkin: 'bramble_colossus', thorn_seed: 'wisp_seeded' };
+/** Or the things to use that hold it, by id prefix: the wrecks, the dig sites and the decoys. */
+const SPOTS: Record<string, string> = { rivet: 'rivet_wreck_', seal_shard: 'dig_site_', sheep_decoy: 'sheep_decoy_' };
+
+function loadBaked(regionDir: string, keep: (cx: number, cz: number) => boolean = () => true): { manifest: RegionManifest; baked: CellColliders[] } {
   const manifest = JSON.parse(fs.readFileSync(path.join(PUBLIC, regionDir, 'region.json'), 'utf8')) as RegionManifest;
+  manifest.cells = manifest.cells.filter((c) => keep(c.cx, c.cz));
   const baked = manifest.cells.map((c) => {
     const { heights } = decodeCellBin(fs.readFileSync(path.join(PUBLIC, c.bin)), manifest.heightRange);
     return cellColliders(JSON.parse(fs.readFileSync(path.join(PUBLIC, c.json), 'utf8')) as CellData, heights, manifest);
@@ -32,10 +40,28 @@ function loadBaked(regionDir: string): { manifest: RegionManifest; baked: CellCo
   return { manifest, baked };
 }
 
+/**
+ * Collection spots outside Sproutvale and the Rootdeep (a Bramble camp in Bellmere, the ford's wreck,
+ * a dig site), by region: the cells within 8 m of each, so the spot and its guards stand on ground.
+ */
+const spotCells = new Map<string, Set<string>>();
+for (const p of [
+  ...WORLD_CONTENT.chests.filter((c) => c.chest.items.some((i) => SPOTS[i.item])),
+  ...(WORLD_CONTENT.objects ?? []).filter((o) => Object.values(SPOTS).some((k) => o.id.startsWith(k))),
+  ...(WORLD_CONTENT.camps ?? []).filter((c) => c.members.some((m) => Object.values(SOURCES).includes(m.def))),
+]) {
+  const region = regionAt(p.pos[0], p.pos[2]).id;
+  if (region === 'sproutvale' || region === 'rootdeep') continue;
+  const cells = spotCells.get(region) ?? new Set<string>();
+  for (const dx of [-8, 8]) for (const dz of [-8, 8]) cells.add(cellOf(p.pos[0] + dx, p.pos[2] + dz).join(','));
+  spotCells.set(region, cells);
+}
+
 const sproutvale = loadBaked('world/sproutvale');
 const rootdeep = loadBaked('world/rootdeep');
-const baked = [...sproutvale.baked, ...rootdeep.baked];
-const bakedCells = [...sproutvale.manifest.cells, ...rootdeep.manifest.cells];
+const spots = [...spotCells].map(([region, cells]) => loadBaked(`world/${region}`, (cx, cz) => cells.has(`${cx},${cz}`)));
+const baked = [...sproutvale.baked, ...rootdeep.baked, ...spots.flatMap((r) => r.baked)];
+const bakedCells = [...sproutvale.manifest.cells, ...rootdeep.manifest.cells, ...spots.flatMap((r) => r.manifest.cells)];
 
 /** A world on the baked terrain with every cell built and every placement settled. */
 export async function bakedWorld(seed = 1, save?: SaveFile): Promise<SimWorld> {
@@ -204,9 +230,9 @@ const matches = (e: Entity, tag: string) => {
 
 /** Kill one living enemy matching `tag`, resting at a shrine to bring the camps back if none is left. */
 export function hunt(w: SimWorld, tag: string, leaveLoot = false): SimEvent[] {
-  const inLoadedRegion = (x: number, z: number) => (x >= 0 && x < 512 && z >= 0 && z < 512) || x >= 4096;
+  const loaded = (x: number, z: number) => w.cellReady(...cellOf(x, z));
   const find = () => w.entities.find(
-    (e) => e.brain && alive(e) && matches(e, tag) && !e.brain.summoned && !e.brain.held && inLoadedRegion(e.brain.home.x, e.brain.home.z),
+    (e) => e.brain && alive(e) && matches(e, tag) && !e.brain.summoned && !e.brain.held && loaded(e.brain.home.x, e.brain.home.z),
   );
   let target = find();
   const out: SimEvent[] = [];
@@ -216,7 +242,7 @@ export function hunt(w: SimWorld, tag: string, leaveLoot = false): SimEvent[] {
   }
   if (!target) throw new Error(`no ${tag} left in the world, even after a rest`);
   standAt(w, target.brain!.home.x + 5, target.brain!.home.z + 5);
-  if (tag === 'wisp') return [...out, ...tick(w), ...spellSlay(w, target, leaveLoot)];
+  if (tag === 'wisp' || tag === 'wisp_seeded') return [...out, ...tick(w), ...spellSlay(w, target, leaveLoot)];
   if (tag === 'bramble_colossus') {
     target.combat!.action = { kind: 'stagger', t: 0, dur: 80, reason: 'broken' };
     target.brain!.wasStaggered = true;
@@ -249,9 +275,6 @@ function spellSlay(w: SimWorld, e: Entity, leaveLoot: boolean): SimEvent[] {
   }
   return out;
 }
-
-/** Where a collect objective's item comes from. */
-const SOURCES: Record<string, string> = { stolen_pumpkin: 'grunt_orchard', rivet: 'rivet_gunner', giant_pumpkin: 'bramble_colossus', thorn_seed: 'wisp' };
 
 /** The swinging dummy's swing, parried. */
 function parry(w: SimWorld): void {
@@ -296,9 +319,9 @@ function doObjective(w: SimWorld, o: Objective): void {
       break;
     case 'collect': {
       if ((prog(w).inventory[o.item] ?? 0) >= o.count) break;
-      if (o.item === 'sheep_decoy') {
-        const next = w.entities.find((e) => e.interactable?.id.startsWith('sheep_decoy') && !e.interactable.used);
-        if (!next) throw new Error('no Sheep Decoy left to take');
+      if (SPOTS[o.item]) {
+        const next = w.entities.find((e) => e.interactable?.id.startsWith(SPOTS[o.item]) && !e.interactable.used);
+        if (!next) throw new Error(`no ${o.item} left to take`);
         use(w, next.interactable!.id);
       } else if (SOURCES[o.item]) hunt(w, SOURCES[o.item]);
       else throw new Error(`nowhere to get ${o.item}`);

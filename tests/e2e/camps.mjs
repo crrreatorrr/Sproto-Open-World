@@ -85,6 +85,9 @@ const CAMPS = [
   ['thorn_patrol_a', 90, 330, 3], ['thorn_patrol_b', 300, 330, 3], ['thorn_patrol_c', 360, 380, 3],
   ['thorn_veterans', 140, 440, 3], ['thorn_perch_west', 130, 280, 2], ['thorn_perch_far', 50, 395, 2],
   ['thornwood_clearing', 222, 384, 1], ['quarry_ravine', 300, 402, 4],
+  // Spec §5.5: today's quests spread across the map (the Bellmere and Willowrun ones are in overworldMix.ts).
+  ['orchard_far_west', 36, 157, 2], ['orchard_barn_path', 190, 60, 1], ['dig_site_quarry_guard', 486, 486, 2], ['bramble_west', 60, 472, 3],
+  ['bramble_bellmere', 640, 70, 3], ['dig_site_bellmere_guard', 548, 200, 2], ['bramble_willowrun', 1300, 860, 3],
 ];
 
 try {
@@ -112,7 +115,7 @@ try {
     // The Skyfire Drake waits unseen high above the Orchard until its bait is set.
     const near = s.enemies.filter((e) => Math.hypot(e.pos.x - x, e.pos.z - z) < 50 && e.def !== 'dummy_straw' && e.def !== 'dummy_swing' && e.def !== 'skyfire_drake');
     const heights = await page.evaluate((list) => list.map((e) => window.__qa.app.stream.heightAt(e.pos.x, e.pos.z)), near);
-    const off = near.filter((e, i) => heights[i] === null || Math.abs(e.pos.y - heights[i]) > GROUND_SLACK + (e.def === 'wisp' ? 1 : 0));
+    const off = near.filter((e, i) => heights[i] === null || Math.abs(e.pos.y - heights[i]) > GROUND_SLACK + (e.def === 'wisp' || e.def === 'wisp_seeded' ? 1 : 0));
     check(near.length >= count, `${id}: its ${count} enemies are there`, `${near.length} within 50 m`);
     check(off.length === 0, `${id}: every enemy stands on the terrain`, off.map((e) => `${e.def} y ${e.pos.y.toFixed(1)}`).join(', '));
     check(near.every((e) => e.viewShown), `${id}: every enemy is drawn`, near.filter((e) => !e.viewShown).map((e) => e.def).join(','));

@@ -2,7 +2,7 @@
  * Everything the streamed world spawns: Sproutvale and the Rootdeep together.
  * `SPROUTVALE_CONTENT` itself stays the valley, because its tests count that region alone.
  */
-import { DUNGEON_PORTALS, OVERWORLD_MIX_CAMPS, WEAPON_BOX_SHOPS } from '../packs/overworldMix';
+import { DUNGEON_PORTALS, OVERWORLD_MIX_CAMPS, OVERWORLD_QUEST_SPOTS, WEAPON_BOX_SHOPS } from '../packs/overworldMix';
 import { ROOTDEEP_CONTENT } from '../packs/rootdeep';
 import { EXTRA_SHRINE_PLACEMENTS } from '../packs/shrines';
 import { SPROUTVALE_CONTENT, type Placement, type RegionContent } from './sproutvaleContent';
@@ -27,9 +27,9 @@ const WEAPON_BOX_PLACEMENTS = WEAPON_BOX_SHOPS.map((b) => ({
 export const WORLD_CONTENT: RegionContent = {
   npcs: [...join(SPROUTVALE_CONTENT.npcs, ROOTDEEP_CONTENT.npcs), ...WEAPON_BOX_PLACEMENTS],
   shrines: [...join(SPROUTVALE_CONTENT.shrines, ROOTDEEP_CONTENT.shrines), ...EXTRA_SHRINE_PLACEMENTS],
-  chests: join(SPROUTVALE_CONTENT.chests, ROOTDEEP_CONTENT.chests),
+  chests: [...join(SPROUTVALE_CONTENT.chests, ROOTDEEP_CONTENT.chests), ...OVERWORLD_QUEST_SPOTS.chests],
   mounts: join(SPROUTVALE_CONTENT.mounts, ROOTDEEP_CONTENT.mounts),
-  objects: join(SPROUTVALE_CONTENT.objects, ROOTDEEP_CONTENT.objects),
+  objects: [...join(SPROUTVALE_CONTENT.objects, ROOTDEEP_CONTENT.objects), ...OVERWORLD_QUEST_SPOTS.objects],
   obstacles: join(SPROUTVALE_CONTENT.obstacles, ROOTDEEP_CONTENT.obstacles),
   enemies: join(SPROUTVALE_CONTENT.enemies, ROOTDEEP_CONTENT.enemies),
   camps: [...join(SPROUTVALE_CONTENT.camps, ROOTDEEP_CONTENT.camps), ...OVERWORLD_MIX_CAMPS],
