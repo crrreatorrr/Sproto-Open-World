@@ -60,7 +60,7 @@ export interface WeaponBoxGunStock {
   item: GunItemId;
   /** Price in Sprouts (never Run Tickets). */
   price: number;
-  /** Optional recommended player level hint. */
+  /** Player level needed before the box sells it (enforced by `buy`). */
   minLevel?: number;
 }
 

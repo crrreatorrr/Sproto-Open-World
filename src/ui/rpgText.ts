@@ -7,7 +7,7 @@ import { DUNGEON_LIST } from '../content/dungeons/catalog';
 import type { DungeonShrineDef } from '../content/dungeons/types';
 import { ENEMIES } from '../content/enemies';
 import { ITEMS, type ItemDef, type ItemKind } from '../content/items';
-import { MERCHANTS } from '../content/loot';
+import { MERCHANTS, merchantPrice } from '../content/loot';
 import { STAFF_TRAITS, staffTrait } from '../content/packs/c2';
 import { SHRINE_TITLES } from '../content/packs/shrines';
 import { NPCS } from '../content/npcs';
@@ -394,7 +394,7 @@ export function shopStock(merchant: string, flags: Readonly<Record<string, numbe
   if (!m) return [];
   return Object.entries(m.stock)
     .filter(([id]) => !m.after?.[id] || !!flags[m.after[id]])
-    .map(([id, count]) => ({ item: ITEMS[id], price: ITEMS[id]?.price ?? 0, left: Math.max(0, count - (flags[`bought:${merchant}:${id}`] ?? 0)) }))
+    .map(([id, count]) => ({ item: ITEMS[id], price: merchantPrice(merchant, id) ?? 0, left: Math.max(0, count - (flags[`bought:${merchant}:${id}`] ?? 0)) }))
     .filter((l) => !!l.item);
 }
 

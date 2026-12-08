@@ -2,6 +2,7 @@
  * Drop tables (plan §5, rng stream `loot`): Sprouts always, a heart 15% of the time, then items from
  * a short list. Chests have fixed contents. The merchant's stock.
  */
+import { ITEMS } from './items';
 import { C4_DROPS, C4_EXTRA_DROPS, C4_STOCK, C4_STOCK_AFTER } from './packs/c4';
 import { DUEL_BOSS_LOOT } from './packs/duelBosses';
 import { WEAPON_BOX_SHOPS } from './packs/overworldMix';
@@ -70,6 +71,10 @@ export interface MerchantDef {
   stock: Record<string, number>;
   /** Stock that is only on sale once this world flag is set (item → flag). */
   after?: Record<string, string>;
+  /** This merchant's own price for an item (item → Sprouts), over the item's `price`. */
+  prices?: Record<string, number>;
+  /** The player level an item needs before this merchant sells it (item → level). */
+  minLevel?: Record<string, number>;
 }
 
 export const MERCHANTS: Record<string, MerchantDef> = {
@@ -79,5 +84,15 @@ export const MERCHANTS: Record<string, MerchantDef> = {
 Object.assign(MERCHANTS.merchant_village.stock, C4_STOCK);
 MERCHANTS.merchant_village.after = { ...MERCHANTS.merchant_village.after, ...C4_STOCK_AFTER };
 for (const b of WEAPON_BOX_SHOPS) {
-  MERCHANTS[b.id] = { id: b.id, stock: Object.fromEntries(b.guns.map((g) => [g.item, 1])) };
+  MERCHANTS[b.id] = {
+    id: b.id,
+    stock: Object.fromEntries(b.guns.map((g) => [g.item, 1])),
+    prices: Object.fromEntries(b.guns.map((g) => [g.item, g.price])),
+    minLevel: Object.fromEntries(b.guns.filter((g) => g.minLevel).map((g) => [g.item, g.minLevel!])),
+  };
+}
+
+/** What `item` costs at `merchant` in Sprouts: its stock line's price, else the item's. Undefined is a content error. */
+export function merchantPrice(merchant: string, item: string): number | undefined {
+  return MERCHANTS[merchant]?.prices?.[item] ?? ITEMS[item]?.price;
 }
