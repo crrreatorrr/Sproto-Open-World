@@ -4,6 +4,8 @@ import { TEXTURES } from '../assets/manifest';
 import type { LevelDef } from '../content/sandbox';
 import { DAY_HAZE, sunCastsShadow, worldLight } from './caveLook';
 import { snapToShadowTexels } from './shadowSnap';
+import type { QualityLevel } from './quality';
+import { AmbientCrowd } from '../world/AmbientCrowd';
 
 /** Draw calls and triangles of the last frame, split into the shadow pass and the main pass. */
 export interface FrameStats {
@@ -30,6 +32,10 @@ const SKY_HAZE = new THREE.Color(DAY_HAZE);
 export class Renderer {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
+  /** Render-only crowd figures (spec §5.6); the graphics quality caps them. */
+  private readonly crowd = new AmbientCrowd(this.scene);
+  private crowdQuality: QualityLevel = 'high';
+  private crowdAt = 0;
   readonly camera: THREE.PerspectiveCamera;
   readonly sun: THREE.DirectionalLight;
   readonly hemi: THREE.HemisphereLight;
@@ -131,6 +137,7 @@ export class Renderer {
   setFogReach(reach: readonly [number, number]): void {
     if (reach[0] === this.fogReach[0] && reach[1] === this.fogReach[1]) return;
     this.fogReach = reach;
+    this.crowdQuality = reach[0] < 0.7 ? 'low' : reach[0] < 0.9 ? 'medium' : 'high';
     if (this.daylight || this.cave) this.applyComposed();
   }
 
@@ -284,6 +291,14 @@ export class Renderer {
     this.sun.target.position.set(at.x, at.y, at.z);
     this.sun.position.copy(this.sun.target.position).add(this.sunOffset);
     this.torch.position.set(target.x, target.y + 2, target.z);
+    const now = performance.now() / 1000;
+    this.crowd.update(this.crowdAt ? Math.min(0.1, now - this.crowdAt) : 0, target, this.crowdQuality);
+    this.crowdAt = now;
+  }
+
+  /** Free the crowd's geometry and material. */
+  dispose(): void {
+    this.crowd.dispose();
   }
 
   /** Compile an object's programs against this scene's lights and fog without stalling a frame. */

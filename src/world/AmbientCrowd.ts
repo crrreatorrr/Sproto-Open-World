@@ -1,0 +1,272 @@
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { CROWD_SPOTS, type CrowdSpot, type CrowdType } from '../content/world/crowds';
+import type { QualityLevel } from '../render/quality';
+
+/** Most figures drawn at once, per graphics quality (spec §5.6). */
+export const CROWD_CAP: Readonly<Record<QualityLevel, number>> = { low: 6, medium: 12, high: 20 };
+/** A figure is only drawn this close to the player, and only where the ground is loaded. */
+export const CROWD_REACH: Readonly<Record<QualityLevel, number>> = { low: 40, medium: 55, high: 70 };
+/** A figure gives way when the player is closer than this (m). */
+export const STEP_ASIDE_M = 1.5;
+const WALK_SPEED = 0.9;
+const STEP_RATE = 8;
+
+type Ground = (x: number, z: number) => number | null;
+export interface CrowdOptions {
+  /** The spots to draw (the sample spots in `content/world/crowds.ts` by default). */
+  spots?: readonly CrowdSpot[];
+  /** False for a point whose cell is not loaded: nothing is drawn there. Everything is loaded by default. */
+  isLoaded?: (x: number, z: number) => boolean;
+  /** Terrain height; a null answer means the ground there is not loaded. Without it, figures stand at the player's height. */
+  ground?: Ground;
+}
+
+interface Look {
+  height: number;
+  body: number;
+  head: number;
+  prop: number;
+  /** The small primitive held by the figure. */
+  kind: 'basket' | 'hoe' | 'bag' | 'broom' | 'spear' | 'staff' | 'pack' | 'none' | 'glow';
+}
+const SKIN = 0xe6c39b;
+/** Greybox capsules in each region's tints, each with a prop in hand (spec §9, §10.8). */
+const LOOKS: Readonly<Record<CrowdType, Look>> = {
+  villager: { height: 1.55, body: 0x6f9f58, head: SKIN, prop: 0xb98a4e, kind: 'basket' },
+  farmhand: { height: 1.65, body: 0x9a7b4f, head: SKIN, prop: 0x6b5233, kind: 'hoe' },
+  shopper: { height: 1.55, body: 0xc2685a, head: SKIN, prop: 0xe7d8a8, kind: 'bag' },
+  child: { height: 1.05, body: 0xe2c64a, head: SKIN, prop: 0x8c6a3d, kind: 'none' },
+  guard: { height: 1.8, body: 0x5a6f93, head: SKIN, prop: 0x9aa3ad, kind: 'spear' },
+  monk: { height: 1.6, body: 0x7a7a7a, head: SKIN, prop: 0x8c6a3d, kind: 'broom' },
+  pilgrim: { height: 1.6, body: 0xe9e4d6, head: SKIN, prop: 0x6b5233, kind: 'staff' },
+  porter: { height: 1.5, body: 0x7b5a3a, head: SKIN, prop: 0xa07840, kind: 'pack' },
+  traveller: { height: 1.55, body: 0x4f6f7a, head: SKIN, prop: 0xcda24c, kind: 'bag' },
+  lanternSpirit: { height: 0.7, body: 0xffd98a, head: 0xfff1c9, prop: 0xfff1c9, kind: 'glow' },
+};
+
+function paint(geo: THREE.BufferGeometry, color: number, at: THREE.Vector3, rot?: THREE.Euler): THREE.BufferGeometry {
+  if (rot) geo.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(rot));
+  geo.translate(at.x, at.y, at.z);
+  const c = new THREE.Color(color);
+  const n = geo.getAttribute('position').count;
+  const arr = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) arr.set([c.r, c.g, c.b], i * 3);
+  geo.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+  return geo;
+}
+
+/** One merged, vertex-coloured greybox figure of a type: a capsule, a head and a prop. Faces +z. */
+export function crowdGeometry(type: CrowdType): THREE.BufferGeometry {
+  const look = LOOKS[type], h = look.height;
+  const r = Math.min(0.24, h * 0.15);
+  const parts: THREE.BufferGeometry[] = [];
+  if (look.kind === 'glow') {
+    parts.push(paint(new THREE.SphereGeometry(0.22, 10, 8), look.body, new THREE.Vector3(0, 0.45, 0)));
+    parts.push(paint(new THREE.SphereGeometry(0.08, 8, 6), look.prop, new THREE.Vector3(0, 0.45, 0.2)));
+    return mergeGeometries(parts)!;
+  }
+  parts.push(paint(new THREE.CapsuleGeometry(r, h - 0.3 - 2 * r + 0.1, 3, 8), look.body, new THREE.Vector3(0, (h - 0.3) / 2, 0)));
+  parts.push(paint(new THREE.SphereGeometry(r * 0.8, 8, 6), look.head, new THREE.Vector3(0, h - 0.15, 0)));
+  const hand = new THREE.Vector3(r + 0.1, 0.5 * h, 0.05);
+  switch (look.kind) {
+    case 'basket': parts.push(paint(new THREE.CylinderGeometry(0.14, 0.11, 0.16, 8), look.prop, new THREE.Vector3(r + 0.12, 0.55 * h, 0.1))); break;
+    case 'bag': parts.push(paint(new THREE.BoxGeometry(0.2, 0.24, 0.1), look.prop, new THREE.Vector3(r + 0.12, 0.5 * h, 0.05))); break;
+    case 'pack': parts.push(paint(new THREE.BoxGeometry(0.5, 0.6, 0.35), look.prop, new THREE.Vector3(0, 0.62 * h, -r - 0.15))); break;
+    case 'hoe': parts.push(paint(new THREE.CylinderGeometry(0.02, 0.02, 1.5, 4), look.prop, hand.clone().setY(0.75), new THREE.Euler(0.25, 0, 0)));
+      parts.push(paint(new THREE.BoxGeometry(0.2, 0.04, 0.12), 0x9aa3ad, hand.clone().setY(1.4).setZ(0.25))); break;
+    case 'broom': parts.push(paint(new THREE.CylinderGeometry(0.02, 0.02, 1.3, 4), look.prop, hand.clone().setY(0.65), new THREE.Euler(0.3, 0, 0)));
+      parts.push(paint(new THREE.BoxGeometry(0.28, 0.14, 0.1), 0xc9a24c, hand.clone().setY(0.08).setZ(-0.1))); break;
+    case 'spear': parts.push(paint(new THREE.CylinderGeometry(0.02, 0.02, 2.1, 4), look.prop, hand.clone().setY(1.05))); break;
+    case 'staff': parts.push(paint(new THREE.CylinderGeometry(0.025, 0.025, 1.7, 4), look.prop, hand.clone().setY(0.85))); break;
+    default: break;
+  }
+  return mergeGeometries(parts)!;
+}
+
+interface Figure {
+  spot: CrowdSpot;
+  /** This figure's share of the way round or along the path, 0 to 1. */
+  phase: number;
+  /** Where the figure is drawn now, and the offset it took to step aside. */
+  x: number; y: number; z: number; heading: number;
+  /** Where its path puts it now, before it steps aside. */
+  bx: number; bz: number;
+  ox: number; oz: number;
+  d2: number;
+}
+interface Batch { mesh: THREE.InstancedMesh; count: number }
+
+const lengthOf = (path: readonly [number, number][], closed: boolean): number => {
+  let l = 0;
+  for (let i = 0; i < path.length - (closed ? 0 : 1); i++) {
+    const a = path[i], b = path[(i + 1) % path.length];
+    l += Math.hypot(b[0] - a[0], b[1] - a[1]);
+  }
+  return l;
+};
+/** The point `dist` metres along a path (wrapping when closed), and the direction there. */
+function along(path: readonly [number, number][], dist: number, closed: boolean, out: { x: number; z: number; heading: number }): void {
+  const total = lengthOf(path, closed);
+  if (total <= 0) { out.x = path[0][0]; out.z = path[0][1]; out.heading = 0; return; }
+  let d = closed ? ((dist % total) + total) % total : Math.min(total, Math.max(0, dist));
+  const n = path.length - (closed ? 0 : 1);
+  for (let i = 0; i < n; i++) {
+    const a = path[i], b = path[(i + 1) % path.length];
+    const seg = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (d <= seg || i === n - 1) {
+      const t = seg > 0 ? Math.min(1, d / seg) : 0;
+      out.x = a[0] + (b[0] - a[0]) * t;
+      out.z = a[1] + (b[1] - a[1]) * t;
+      out.heading = Math.atan2(b[0] - a[0], b[1] - a[1]);
+      return;
+    }
+    d -= seg;
+  }
+}
+
+/**
+ * Render-only crowds: greybox figures that walk a path or loop a task, one `InstancedMesh` (so one
+ * draw) per figure type, capped per graphics quality, and stepping aside when the player comes
+ * within 1.5 m. They have no sim, no collision and no talk.
+ */
+export class AmbientCrowd {
+  private readonly figures: Figure[] = [];
+  private readonly batches = new Map<CrowdType, Batch>();
+  private readonly root = new THREE.Group();
+  private readonly scratch = new THREE.Object3D();
+  private readonly pos = { x: 0, z: 0, heading: 0 };
+  private readonly material = new THREE.MeshLambertMaterial({ vertexColors: true });
+  private readonly isLoaded: (x: number, z: number) => boolean;
+  private readonly ground: Ground | undefined;
+  private clock = 0;
+  private shown = 0;
+  private drawCalls = 0;
+
+  constructor(scene: THREE.Scene, options: CrowdOptions = {}) {
+    this.isLoaded = options.isLoaded ?? (() => true);
+    this.ground = options.ground;
+    this.root.name = 'Ambient crowd';
+    for (const spot of options.spots ?? CROWD_SPOTS) {
+      if (spot.path.length === 0) continue;
+      for (let k = 0; k < spot.count; k++) {
+        this.figures.push({ spot, phase: k / spot.count, x: 0, y: 0, z: 0, heading: 0, bx: 0, bz: 0, ox: 0, oz: 0, d2: 0 });
+      }
+    }
+    scene.add(this.root);
+  }
+
+  update(dt: number, player: { x: number; z: number; y?: number }, quality: QualityLevel): void {
+    this.clock += Math.max(0, dt);
+    const reach = CROWD_REACH[quality], reach2 = reach * reach;
+    const near: Figure[] = [];
+    for (const f of this.figures) {
+      this.place(f);
+      const gy = this.ground ? this.ground(f.x, f.z) : (player.y ?? 0);
+      if (gy === null || !this.isLoaded(f.x, f.z)) continue;
+      f.y = gy;
+      f.d2 = (f.x - player.x) ** 2 + (f.z - player.z) ** 2;
+      if (f.d2 <= reach2) near.push(f);
+    }
+    near.sort((a, b) => a.d2 - b.d2);
+    near.length = Math.min(near.length, CROWD_CAP[quality]);
+
+    for (const b of this.batches.values()) b.count = 0;
+    const k = 1 - Math.exp(-STEP_RATE * Math.max(0, dt));
+    for (const f of near) {
+      this.stepAside(f, player, k);
+      const batch = this.batch(f.spot.type);
+      const o = this.scratch;
+      const walking = f.spot.task === 'walk';
+      const bob = walking ? Math.abs(Math.sin(this.clock * 5 + f.phase * 20)) * 0.04 : 0;
+      const lean = walking ? 0 : Math.sin(this.clock * 1.6 + f.phase * 9) * 0.12;
+      const float = f.spot.type === 'lanternSpirit' ? 0.5 + Math.sin(this.clock * 1.4 + f.phase * 7) * 0.12 : 0;
+      o.position.set(f.x, f.y + bob + float, f.z);
+      o.rotation.set(lean, f.heading, 0, 'YXZ');
+      o.updateMatrix();
+      batch.mesh.setMatrixAt(batch.count++, o.matrix);
+    }
+    this.shown = near.length;
+    this.drawCalls = 0;
+    for (const b of this.batches.values()) {
+      b.mesh.count = b.count;
+      b.mesh.visible = b.count > 0;
+      if (b.count > 0) { b.mesh.instanceMatrix.needsUpdate = true; this.drawCalls++; }
+    }
+  }
+
+  /** Figures drawn and instanced draws used by the last update. */
+  stats(): { figures: number; draws: number } {
+    return { figures: this.shown, draws: this.drawCalls };
+  }
+
+  dispose(): void {
+    for (const b of this.batches.values()) { b.mesh.geometry.dispose(); b.mesh.dispose(); }
+    this.batches.clear();
+    this.material.dispose();
+    this.root.clear();
+    this.root.removeFromParent();
+  }
+
+  /** The figure's spot on its path now, before any stepping aside. */
+  private place(f: Figure): void {
+    const { path, task } = f.spot;
+    const closed = task === 'walk' && path.length > 2;
+    const p = this.pos;
+    if (task === 'walk') {
+      along(path, (f.phase * lengthOf(path, closed)) + this.clock * WALK_SPEED, closed, p);
+    } else {
+      const total = lengthOf(path, false);
+      const u = 0.5 + 0.5 * Math.sin(this.clock * 0.25 + f.phase * 6.283);
+      along(path, (f.phase * 0.6 + u * 0.4) * total, false, p);
+      if (task !== 'sit' && task !== 'fish') p.heading += Math.sin(this.clock * 0.25 + f.phase * 6.283) > 0 ? 0 : Math.PI;
+    }
+    f.x = p.x + f.ox;
+    f.z = p.z + f.oz;
+    f.heading = p.heading;
+    f.bx = p.x;
+    f.bz = p.z;
+  }
+
+  /** Slide the figure out of the player's way: smoothly, never closer than 1.5 m once drawn. */
+  private stepAside(f: Figure, player: { x: number; z: number }, k: number): void {
+    let dx = f.bx - player.x, dz = f.bz - player.z;
+    let d = Math.hypot(dx, dz);
+    let tx = 0, tz = 0;
+    if (d < STEP_ASIDE_M) {
+      if (d < 1e-4) { dx = Math.cos(f.heading); dz = -Math.sin(f.heading); d = 1; }
+      const push = (STEP_ASIDE_M + 0.15 - Math.hypot(f.bx - player.x, f.bz - player.z));
+      tx = (dx / (d || 1)) * push;
+      tz = (dz / (d || 1)) * push;
+    }
+    f.ox += (tx - f.ox) * k;
+    f.oz += (tz - f.oz) * k;
+    f.x = f.bx + f.ox;
+    f.z = f.bz + f.oz;
+    // Never draw one inside the circle, however far the smoothing has got.
+    const ex = f.x - player.x, ez = f.z - player.z, e = Math.hypot(ex, ez);
+    if (e < STEP_ASIDE_M) {
+      const edge = STEP_ASIDE_M + 0.01;
+      f.x = e > 1e-4 ? player.x + (ex / e) * edge : player.x + edge;
+      f.z = e > 1e-4 ? player.z + (ez / e) * edge : player.z;
+      f.ox = f.x - f.bx;
+      f.oz = f.z - f.bz;
+    }
+  }
+
+  private batch(type: CrowdType): Batch {
+    let b = this.batches.get(type);
+    if (!b) {
+      const mesh = new THREE.InstancedMesh(crowdGeometry(type), this.material, CROWD_CAP.high);
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      mesh.frustumCulled = false;
+      mesh.castShadow = false;
+      mesh.name = `crowd:${type}`;
+      mesh.count = 0;
+      this.root.add(mesh);
+      b = { mesh, count: 0 };
+      this.batches.set(type, b);
+    }
+    return b;
+  }
+}
