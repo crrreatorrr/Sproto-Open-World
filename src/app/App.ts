@@ -51,6 +51,7 @@ import { PlayerView } from '../render/views/PlayerView';
 import { Viewmodel } from '../render/views/Viewmodel';
 import { WorldViews, enemyDef } from '../render/views/WorldViews';
 import { newerSave, readDiskSave, writeDiskSave } from '../save/DiskSave';
+import { dungeonReturnSave, overworldUrl } from '../save/dungeonReturn';
 import { holdForHubVisit, loadSave, saveSlot, writeSave } from '../save/slot';
 import { loadNotice } from '../save/SaveStore';
 import type { SaveFile } from '../save/schema';
@@ -124,6 +125,8 @@ const DUNGEON_SHRINE = PARAMS.get('shrine') ?? undefined;
  */
 export type GameMode = 'world' | 'yard' | 'waves' | 'dungeon';
 const MODE: GameMode = DUNGEON_ID ? 'dungeon' : WAVE_SANDBOX ? 'waves' : PARAMS.get('yard') === '1' ? 'yard' : 'world';
+/** The modes that play the saved character: the overworld, and a dungeon entered from it (QA OW-001). */
+const SAVED_MODE = MODE === 'world' || MODE === 'dungeon';
 /**
  * God mode (testing: can't die, every item, travel anywhere). The menu offers it in dev and QA
  * builds; `?god=1` offers it in any build and turns it on at the start of play.
@@ -240,6 +243,8 @@ export class App {
   private questLead: QuestOffer | null = null;
   /** The save found at boot (or on returning to the title): Continue loads it. */
   private bootSave: SaveFile | null = null;
+  /** On the way back to the overworld page from a dungeon: leave once. */
+  private leavingDungeon = false;
   /** An event asked for a save; written once after this frame's ticks. */
   private saveWanted = false;
   /** Seconds of play since the last save (the 5-minute autosave). */
@@ -321,7 +326,7 @@ export class App {
         const progress = this.sim?.playerEntity(LOCAL_PLAYER)?.progress;
         return this.questLead ? leadLine(this.questLead) : progress ? trackedQuest(progress) : null;
       },
-      quitToTitle: () => this.quitToTitle(),
+      quitToTitle: () => this.quitFromMenu(),
       returnToHub: () => void this.returnToHub(),
       openPvp: () => {
         const url = new URL(window.location.href);
@@ -366,7 +371,7 @@ export class App {
       godAllowed: () => GOD_ALLOWED && this.mode === 'world',
       setGod: (on) => this.setGodMode(on),
       resume: () => this.closeGameMenu(),
-      quitToTitle: () => this.quitToTitle(),
+      quitToTitle: () => this.quitFromMenu(),
       openSettings: () => this.menus.openSettings(),
     });
     this.panels = new Panels(ui);
@@ -487,7 +492,7 @@ export class App {
   private toTitle(): void {
     this.state = 'title';
     this.hud.visible = false;
-    if (MODE === 'world') this.readSave();
+    if (SAVED_MODE) this.readSave();
     this.nav.reset(this.menus.title);
   }
 
@@ -649,7 +654,8 @@ export class App {
       } else if (WAVE_SANDBOX) sim.startWaves();
       else if (this.stream) sim.populateWorld(WORLD_CONTENT);
       else sim.populate();
-      if (save && this.stream) sim.applySave(save);
+      // A dungeon is played by the saved character too: it keeps the dungeon's entrance (QA OW-001).
+      if (save && (this.stream || DUNGEON_ID)) sim.applySave(save);
       if (this.stream) {
         this.stream.attach(sim);
         this.groundWait = true;
@@ -747,6 +753,38 @@ export class App {
   private saveOnExit(): void {
     const me = this.sim?.playerEntity(LOCAL_PLAYER);
     if ((this.state === 'playing' || this.state === 'paused') && me && me.combat?.action?.kind !== 'dead' && !this.groundWait) this.writeSaveNow();
+  }
+
+  /** Quit to title from a menu: a dungeon's goes back to the overworld's title (QA OW-001). */
+  private quitFromMenu(): void {
+    if (MODE === 'dungeon') this.leaveDungeon(false);
+    else this.quitToTitle();
+  }
+
+  /**
+   * Leave a Campaign Dungeon for the overworld page (QA OW-001). After a clear the save is written
+   * first: the clear, its rewards and unlocks. Quit leaves without saving the run, back to the save
+   * written as the portal was used.
+   */
+  private leaveDungeon(withSave: boolean): void {
+    if (this.leavingDungeon) return;
+    const sim = this.sim;
+    if (withSave && sim && !this.godUsed) {
+      let ok = false;
+      try {
+        const meta = { savedAt: new Date().toISOString(), build: __BUILD_ID__, region: this.bootSave?.region ?? 'sproutvale' };
+        ok = writeSave(dungeonReturnSave(sim.toSave(meta), this.bootSave));
+      } catch (err) {
+        console.warn('[save] could not write', err);
+      }
+      if (!ok) {
+        // Stay: leaving now would lose the clear. Quit still leaves.
+        this.hud.toast("Couldn't save: the browser's storage is full or blocked.");
+        return;
+      }
+    }
+    this.leavingDungeon = true;
+    window.location.assign(overworldUrl(window.location.href));
   }
 
   quitToTitle(): void {
@@ -1415,7 +1453,7 @@ export class App {
         } else if (ev.type === 'dungeonCleared') {
           const bonus = ev.unlockAbility ? ` Unlocked ${ev.unlockAbility}!` : '';
           this.hud.toast(`Dungeon cleared! +${ev.rewardXp} XP, +${ev.rewardSprouts} Sprouts.${bonus}`);
-        }
+        } else if (ev.type === 'returnToOverworld') this.leaveDungeon(true);
       }
     }
     if (this.sim?.gunEvents.length) {
@@ -2141,7 +2179,7 @@ export class App {
         const link = await visit.ready;
         await saveSlot.followHub(link);
         // The title now shows that owner's save (the account's, or this browser's).
-        if (this.state === 'title' && MODE === 'world') this.readSave();
+        if (this.state === 'title' && SAVED_MODE) this.readSave();
         show();
         return link;
       })
@@ -2149,7 +2187,7 @@ export class App {
         console.warn('[hub] not connected', err);
         // No hub after all: the browser's own save.
         void saveSlot.followHub(null).then(() => {
-          if (this.state === 'title' && MODE === 'world') this.readSave();
+          if (this.state === 'title' && SAVED_MODE) this.readSave();
         });
         return null;
       });
