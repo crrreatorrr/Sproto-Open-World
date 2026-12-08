@@ -107,21 +107,28 @@ than 10 agents per wave, counting their reviewers.
 - [ ] 5. The owner merges; the orchestrator never does. After the merge, rebase every open
       workstream branch on `main`.
 
-### Owner gates (the orchestrator stops and asks)
+### Owner decisions (2026-12-08)
 
-- **Kickoff:** a standing OK to push `claude/pacha-*` branches and open PRs. Without one, ask
-  for each PR.
-- **Dialogue:** each `docs/dialogue-drafts/<pack>.md`, before that pack's build task starts.
-- **Tuning:** the first-draft Mastery XP table (G1) and spell prices (P2), after QA's balance run.
-- **World tests back on (T0.5):** confirm, because AGENTS.md says they stay off until "the
-  exhaustive world pass".
-- **The questions in the spec's §11**, before the tasks that depend on them:
-  - Q1 (who the Grand Wizard is) before P5.1.
-  - Q2 (gun classes in Pacha) before P5.
-  - Q3 (spell prices) before P2.
-  - Q4 (names) before each Writer task.
-  - Q5 (residents' lines) before C6.1.
-  - Q6 (levels 21–30) before P4.
+The owner answered the gates up front, so the orchestrator works on its own from here.
+
+- **Pushing and PRs:** standing OK for every `claude/pacha-*` branch. The orchestrator pushes
+  and opens each PR itself, without asking; the owner merges.
+- **Dialogue:** reviewed later, all together. Each Writer draft goes into its pack straight
+  away, and `docs/dialogue-drafts/<pack>.md` stays as the owner's review list. No build waits
+  on it.
+- **Tuning:** the orchestrator's call. It sets the Mastery XP table (G1) and spell prices (P2)
+  from QA's balance run.
+- **World tests:** stay off. T0.5 only adds Pacha to the budgets; `vitest.config.ts` and
+  `test:e2e` keep their exclusions.
+- **The spec's §11 questions, decided by the orchestrator:**
+  1. The Grand Wizard **is the first Sproto**, grown old in Pacha. It is the final reveal of P5;
+     until then his lines never say so.
+  2. In Pacha, **Gunfire becomes Arcane Bolt** for the gun classes (P5, with M1's warded test).
+  3. Spells cost **Sprouts**, so no new currency is needed.
+  4. The draft names are **kept**.
+  5. The residents' lines are **their own batch** (C6.1), reviewed later with everything else.
+  6. **Yes.** `LEVEL_CAP` is already 30, so Mastery 7–10, the Rank trials and the hunts are tuned
+     for levels 20–30 (P4 and P5), and Pacha is the end-game.
 
 ## 2. Waves and dependencies
 
@@ -186,7 +193,7 @@ The orchestrator keeps this table current in this file's checkboxes and in its o
 | `src/render/views/EnemyViews.ts`, `WorldViews.ts` | M2, D2, L1 (bark bubble) | M2 → D2 → L1 |
 | `world-src/<region>/*` and its bake | the region's C pack, then C6 | C2 town, C3 river, C4 zen, C5 mountains, then C6; C1 for Sproutvale and the Rootdeep, then C6 |
 | `world-src/pacha/*` | P1 | – |
-| `vitest.config.ts`, `scripts/check-budgets.mjs` | T0.5 | – |
+| `scripts/check-budgets.mjs` | T0.5 | – |
 
 The registry files (`dialogue.ts`, `enemies.ts`, `items.ts`, `loot.ts`, `npcs.ts`,
 `objects.ts`, `quests.ts`, `worldContent.ts`) need no lock for content. T0.2 registers every
@@ -312,22 +319,16 @@ new pack once, and after that, content goes only in the pack's own file.
       hash tests). Expected: PASS and unchanged hashes.
 - [ ] **Step 3: Commit** `chore(sim): hooks for the expansion systems`.
 
-#### Task T0.5: World tests on, the dungeon region data, budgets for Pacha
+#### Task T0.5: Budgets for Pacha (world tests stay off, by the owner's call)
 
 **Files:**
-- Modify: `vitest.config.ts` (remove the `tests/world`, `tests/content/world-*` and
-  `tests/sim/riding-streaming.test.ts` exclusions), `package.json` (add `tests/e2e/world.mjs`
-  to `test:e2e`), `scripts/check-budgets.mjs` (a `pacha` region at 30 MiB), and whatever the
-  re-enabled tests show is wrong in the Rootdeep's region data.
+- Modify: `scripts/check-budgets.mjs`
 
-**Owner gate:** confirm before starting.
+**Changed by the owner:** the world tests stay off. This task now only adds a `pacha` region
+at 30 MiB to `scripts/check-budgets.mjs`.
 
-- [ ] **Step 1: Remove** the exclusions. Run `npm test`, and record every failure in the
-      report.
-- [ ] **Step 2: Fix** each failure in the data or the test. A test is changed only when the
-      test, not the game, is wrong, and the report says which and why.
-- [ ] **Step 3: Run** `npm run budgets` and `node tests/e2e/world.mjs`. Expected: PASS.
-- [ ] **Step 4: Commit** `test(world): world tests back on; budgets know Pacha`.
+- [ ] **Step 1: Add** the region. Run `npm run budgets`. Expected: PASS.
+- [ ] **Step 2: Commit** `chore(budgets): Pacha's region budget`.
 
 ### WS-A Spread today's quests (one Sonnet implementer; starts when T0.2 lands)
 
@@ -518,7 +519,7 @@ new pack once, and after that, content goes only in the pack's own file.
 
 **Files:**
 - Create: `src/content/mastery.ts` (`MASTERY_XP`, the cumulative XP for ranks 1–10, a first
-  draft for the owner to confirm; `PACHA_MASTERY_MULT = 3`; `MANA_PER_RANK = 0.05`)
+  draft the orchestrator tunes after Q1; `PACHA_MASTERY_MULT = 3`; `MANA_PER_RANK = 0.05`)
 - Modify: `src/sim/entity.ts` (`Progress.mastery?: { rank: number; xp: number; points: number }`),
   `src/sim/combat/hits.ts` (spell-kill credit: the killing hit's source is a spell),
   `src/sim/systems/mastery.ts`, the Magic branch spend (`mastery.points` is spent only on Magic
@@ -621,7 +622,7 @@ new pack once, and after that, content goes only in the pack's own file.
   `CrowdSpot { id; type: CrowdType; path: [number, number][]; count; task }`, where `CrowdType`
   is the ten types in spec §10.8)
 - Modify: `src/render/Renderer.ts` (one construct and one update call)
-- Test: `tests/world/ambient-crowd.test.ts`
+- Test: `tests/render/ambient-crowd.test.ts`
 
 **Locks:** `Renderer.ts`.
 
@@ -647,7 +648,7 @@ new pack once, and after that, content goes only in the pack's own file.
   `{ low: 8, medium: 14, high: 20 }` for animals, with insects and birds kept as they are)
 - Create: `src/world/animalShapes.ts`, the six shapes from spec §9: grazer, small runner,
   ground bird, fish, crawler, and flyer through `BirdFlight`
-- Test: `tests/world/ambient-animals.test.ts`
+- Test: `tests/render/ambient-animals.test.ts`
 
 **Locks:** `AmbientLife.ts`, `Renderer.ts`.
 
@@ -673,7 +674,7 @@ own `world-src` region (under that region's lock), and its own tests.
 
 **Task Cn.1: Draft (Writer).** Write `docs/dialogue-drafts/<pack>.md` from the spec sections:
 every dialogue graph, every bark, and every quest-log step text, in `dialogue.ts`'s voice.
-Then stop: **owner gate.**
+The build uses it as is, and the owner reviews it later.
 
 **Task Cn.2: Build (implementer).**
 - Fill the pack with the spec's characters, creatures, objects, items, drops, quests, the
@@ -722,7 +723,7 @@ merged.
 | **P5 Quests, hidden places, trials, residents** | Opus | `pacha/quests.ts`, Pacha's characters and residents, the groves and Library Pages, the 12 Ley Stones and 6 dream secrets in their regions (under those regions' locks) | §6.6, §6.7, §6.10, §5.6 (Pacha) | P1–P4, G2, the regional verses (flags stand in until C2–C5 merge) |
 
 P2, P3 and P4 own separate files in `pacha/`, so they run in parallel once P1 has merged. P5
-follows the Writer pattern: P5.1 drafts, then an owner gate, then the build, then
+follows the Writer pattern: P5.1 drafts, then the build, then
 `tests/e2e/pacha.mjs`.
 
 P2's tests are:
@@ -777,13 +778,13 @@ node lengths. Output only `docs/dialogue-drafts/<pack>.md`.
 - [ ] **Q1 Balance.**
   - Run the bot balance check (`tests/balance`) with Mastery 10, and with each class.
   - Report the damage and time-to-kill against today's numbers.
-  - Owner gate: the Mastery XP table and spell prices.
+  - The orchestrator sets the Mastery XP table and spell prices from it.
 - [ ] **Q2 Perf and budgets.**
   - Run `SMOKE_STRICT_LONGTASKS=1 npm run test:e2e` on a machine with a GPU, at the busiest
     spot (the Bellmere market with every crowd and animal cap full) on low, medium and high.
   - Run `npm run budgets` with Pacha baked.
 - [ ] **Q3 The whole thing.**
-  - Run every check in AGENTS.md, every story's e2e, and `tests/e2e/world.mjs`.
+  - Run every check in AGENTS.md, and every story's e2e (the world tests stay off).
   - Report against the spec's §7 "Done when" list, line by line.
   - Then the owner playtests.
 

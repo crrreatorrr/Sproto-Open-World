@@ -1242,6 +1242,10 @@ brief is its row in §6.8: the shape, the colour of its land, and what it does.
 
 ## 11. Questions for the owner
 
+**Decided 2026-12-08** (the owner left them to the orchestrator): 1 yes, the first Sproto; 2 Arcane
+Bolt; 3 Sprouts; 4 keep the names; 5 their own batch; 6 yes, tuned for 20–30. Details are in
+`2026-12-08-pacha-implementation-plan.md` §1, "Owner decisions".
+
 1. **Is the Grand Wizard the first Sproto**, grown old in Pacha, or someone else who knew him? The
    plan leaves it open, so either can be the final reveal.
 2. **Gun classes in Pacha**: should Gunfire become Arcane Bolt there (recommended), or should guns
