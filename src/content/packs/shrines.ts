@@ -4,8 +4,9 @@
  * tests that count them). Each is a rest, a respawn point and a Brick Phone destination.
  *
  * Every spot was checked against the baked terrain: level ground, clear of props and water, and
- * well away from any camp. `tests/content/shrines.test.ts` keeps that true. The y here is the
- * baked ground height; a streamed world settles each shrine onto the terrain anyway.
+ * well away from any camp, with its sanctuary outside every boss arena.
+ * `tests/content/shrines.test.ts` keeps that true. The y here is the baked ground height; a
+ * streamed world settles each shrine onto the terrain anyway.
  *
  * Pure content module: no three.js, DOM, Math.random, timers, or Rapier.
  */
@@ -21,7 +22,9 @@ export interface ShrineDef {
 
 export const EXTRA_SHRINES: readonly ShrineDef[] = [
   // Sproutvale: the orchard, the mill stream, the wood and the beanstalk.
-  { id: 'shrine_orchard', name: 'Orchard Shrine', pos: [100, 9.86, 160] },
+  // West of the Orchard's field: 46 m from the Skyfire Drake's bait post, so its sanctuary (8 m)
+  // ends 8 m outside the drake's arena (30 m). At 100, 160 it sat inside the fight (QA OW-011).
+  { id: 'shrine_orchard', name: 'Orchard Shrine', pos: [80, 9.94, 160] },
   { id: 'shrine_millrun', name: 'Millrun Shrine', pos: [424, 9.88, 176] },
   { id: 'shrine_thornwood', name: 'Thornwood Shrine', pos: [216, 11.18, 354] },
   { id: 'shrine_beanstalk', name: 'Beanstalk Shrine', pos: [90, 9.15, 430] },

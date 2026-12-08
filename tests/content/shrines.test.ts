@@ -2,11 +2,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { DUNGEON_LIST } from '../../src/content/dungeons/catalog';
+import { ENEMIES } from '../../src/content/enemies';
 import { EXTRA_SHRINES, SHRINE_TITLES } from '../../src/content/packs/shrines';
 import { decodeCellBin, sampleHeight } from '../../src/content/world/codec';
 import type { CellData, RegionManifest, WaterBody } from '../../src/content/world/format';
 import { REGIONS } from '../../src/content/world/regions';
 import { WORLD_CONTENT } from '../../src/content/world/worldContent';
+import { SANCTUARY_RADIUS } from '../../src/sim/systems/sanctuary';
 import { shrineGroups, shrineLabel } from '../../src/ui/rpgText';
 
 /**
@@ -117,6 +119,36 @@ describe('the shrine network', () => {
       for (const p of baked.props) expect(Math.hypot(p.x - x, p.z - z) - p.r, `${s.id} / ${p.key}`).toBeGreaterThan(3);
       expect(waterEdge(x, z), `${s.id} water`).toBeGreaterThan(5);
     }
+  });
+});
+
+describe('shrines and boss arenas', () => {
+  /** Every boss in the open world, placed alone or in a camp: its home and its sealed arena. */
+  const arenas = [
+    ...WORLD_CONTENT.enemies.map((e) => ({ id: e.id, def: e.def, x: e.pos[0], z: e.pos[2] })),
+    ...(WORLD_CONTENT.camps ?? []).flatMap((c) => c.members.map((m) => ({ id: c.id, def: m.def, x: c.pos[0] + m.at[0], z: c.pos[2] + m.at[1] }))),
+  ].flatMap((b) => {
+    const boss = ENEMIES[b.def]?.boss;
+    return boss ? [{ ...b, r: boss.arenaRadius }] : [];
+  });
+
+  it('finds the bosses', () => {
+    expect(arenas.length).toBeGreaterThanOrEqual(10);
+    expect(arenas.some((a) => a.def === 'skyfire_drake')).toBe(true);
+  });
+
+  it('keeps every shrine\'s sanctuary out of every boss arena (QA OW-011)', () => {
+    // Inside a sanctuary no enemy targets or hurts the player, and resting is allowed: one inside an
+    // arena is a place to stand in the middle of a fight that the boss cannot touch.
+    const margin = 2;
+    const inside: string[] = [];
+    for (const s of shrines) {
+      for (const a of arenas) {
+        const d = Math.hypot(s.pos[0] - a.x, s.pos[2] - a.z);
+        if (d < a.r + SANCTUARY_RADIUS + margin) inside.push(`${s.id} is ${d.toFixed(1)} m from ${a.def} (${a.id}), arena ${a.r} m`);
+      }
+    }
+    expect(inside).toEqual([]);
   });
 });
 
