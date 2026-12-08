@@ -627,7 +627,7 @@ export const MAPLE_REGION: Partial<RegionContent> = {
     at('maple_bamboo_shoot_4', 185, 30, 1050), at('maple_bamboo_shoot_5', 138, 30, 950), at('maple_bamboo_shoot_6', 142, 30, 1040),
   ],
   camps: [
-    { id: 'maple_terrace_moths', pos: [275, S, 925], members: ring('lantern_moth', 3, 3.5) },
+    { id: 'maple_terrace_moths', pos: [220, T, 893], members: ring('lantern_moth', 3, 3.5) },
     { id: 'maple_koi_pond', pos: [213, G, 960], members: ring('stone_koi', 3, 4.5, 0.5) },
     { id: 'maple_grove_north', pos: [155, 30, 935], members: ring('bamboo_stalker', 4, 4) },
     { id: 'maple_shadow_grove', pos: [135, 30, 1000], members: [{ def: 'shadow_in_bamboo', at: [0, 0], yaw: Math.PI / 2 }] },
