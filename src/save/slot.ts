@@ -51,6 +51,11 @@ export interface SaveSlot {
    */
   flushOnExit(): boolean;
   pageShown(): void;
+  /**
+   * The tab was hidden (src/save/exitSave.ts): send an account save to the cloud now, with a normal
+   * push (the page is still alive), instead of after the push delay. Nothing outside an account.
+   */
+  pushNow(): Promise<void>;
   subscribe(fn: () => void): () => void;
 }
 
@@ -186,6 +191,12 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
 
     pageShown() {
       exitFlushed = false;
+    },
+
+    pushNow() {
+      if (owner !== 'account') return Promise.resolve();
+      // A failed push is the store's to retry (and onError's to report).
+      return store.flush().catch(() => {});
     },
 
     subscribe(fn) {
