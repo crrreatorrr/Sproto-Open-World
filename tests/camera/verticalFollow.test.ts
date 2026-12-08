@@ -83,3 +83,23 @@ describe('the camera follows the ground without passing its bumps on', () => {
     }
   });
 });
+
+/** QA OW-004: the Deep Seam floor is at y −6; the camera used to be held at y 0.3, 6 m above the player. */
+describe('the camera keeps its offset below y 0', () => {
+  it('sits as far above feet at y −6 as above feet at y 10', () => {
+    const high = walk(() => 10, 60);
+    const low = walk(() => -6, 60);
+    expect(low.cam[59] - low.feet[59]).toBeCloseTo(high.cam[59] - high.feet[59], 3);
+  });
+
+  it('casts the aim ray from there too', () => {
+    const rays = [10, -6].map((y) => {
+      const rig = new CameraRig(new THREE.PerspectiveCamera(62, 16 / 9, 0.1, 500));
+      const feet = new THREE.Vector3(0, y, 0);
+      rig.snap(feet, 0);
+      for (let i = 0; i < 60; i++) rig.update(DT, feet, open, false);
+      return rig.aimRay()!.from.y - y;
+    });
+    expect(rays[1]).toBeCloseTo(rays[0], 3);
+  });
+});

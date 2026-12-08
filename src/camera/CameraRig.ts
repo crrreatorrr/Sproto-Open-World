@@ -435,7 +435,7 @@ export class CameraRig {
     const rx = -Math.cos(this.yaw), rz = Math.sin(this.yaw);
     const from = {
       x: this.pivot.x + rx * this.shoulder - dir.x * this.distance,
-      y: Math.max(0.3, this.pivot.y - dir.y * this.distance + this.rise),
+      y: this.pivot.y - dir.y * this.distance + this.rise,
       z: this.pivot.z + rz * this.shoulder - dir.z * this.distance,
     };
     return { from, dir };
@@ -725,8 +725,9 @@ export class CameraRig {
     // Eased both ways; only a ceiling stops it at once.
     this.closeUp.to(Math.min(closeRise, ceiling), CAM.sideResponse, dt);
     if (this.closeUp.x > ceiling) this.closeUp.set(ceiling);
+    // No world-height floor: the boom's sphere casts keep it out of the ground, and floors go below
+    // y 0 (the Deep Seam is at y −6, OW-004).
     cam.position.y += this.rise;
-    if (cam.position.y < 0.3) cam.position.y = 0.3;
 
     const shake = this.trauma * this.trauma;
     const t = this.time * 38;
