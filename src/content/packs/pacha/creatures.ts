@@ -6,4 +6,6 @@ import type { SpellElement } from '../../spells';
 export const PACHA_CREATURES: Record<string, EnemyDef> = {};
 /** Each creature's element (null is neutral); every id in PACHA_CREATURES needs one. */
 export const PACHA_CREATURE_ELEMENTS: Record<string, SpellElement | null> = {};
+export const PACHA_CREATURE_SIZES: Record<string, number> = {};
+export const PACHA_CREATURE_AI_STYLES: Record<string, string> = {};
 export const PACHA_CREATURE_DROPS: Record<string, DropTable> = {};

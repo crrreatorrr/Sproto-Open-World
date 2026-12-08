@@ -3,6 +3,13 @@
  * it closes a gap. Pure data, keyed by enemy id; the brain is `sim/ai/brain.ts`. Distances are metres,
  * times are ticks (60 a second) and speeds are fractions of the enemy's own move speed.
  */
+import { DREAM_AI_STYLES } from './dreamersPath';
+import { BELL_AI_STYLES } from './bellmere';
+import { WILLOW_AI_STYLES } from './willowrun';
+import { MAPLE_AI_STYLES } from './maple';
+import { FROST_AI_STYLES } from './frostspine';
+import { LIFE_AI_STYLES } from './life';
+import { PACHA_AI_STYLES } from './pacha';
 
 export interface AiStyle {
   /** Melee: the gap it hovers in between attacks, measured from its shortest reach. */
@@ -223,6 +230,22 @@ Object.assign(AI_STYLES, {
   floret_sprout: AI_STYLES.slinger,
   glowie_agent: AI_STYLES.slinger,
 });
+
+/** The expansion packs' fighters, each named by an existing style key; one line per pack. */
+function addPackStyles(styles: Record<string, string>): void {
+  for (const [id, key] of Object.entries(styles)) {
+    const style = AI_STYLES[key];
+    if (!style) throw new Error(`AI style '${key}' for '${id}' does not exist`);
+    AI_STYLES[id] = style;
+  }
+}
+addPackStyles(DREAM_AI_STYLES);
+addPackStyles(BELL_AI_STYLES);
+addPackStyles(WILLOW_AI_STYLES);
+addPackStyles(MAPLE_AI_STYLES);
+addPackStyles(FROST_AI_STYLES);
+addPackStyles(LIFE_AI_STYLES);
+addPackStyles(PACHA_AI_STYLES);
 
 /** The style of an enemy type. */
 export const aiStyle = (id: string): AiStyle => AI_STYLES[id] ?? DEFAULT_AI_STYLE;

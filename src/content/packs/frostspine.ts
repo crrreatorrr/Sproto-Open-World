@@ -15,6 +15,10 @@ import type { RegionContent } from '../world/sproutvaleContent';
 export const FROST_ENEMIES: Record<string, EnemyDef> = {};
 /** Each enemy's element (null is neutral); every id in FROST_ENEMIES needs one. */
 export const FROST_ELEMENTS: Record<string, SpellElement | null> = {};
+/** Each elite and boss's size multiple (merged into enemyScale.ts's ENEMY_SIZES); every one needs an entry. */
+export const FROST_SIZES: Record<string, number> = {};
+/** Each fighter's AI style, named by an existing AI_STYLES key such as 'grunt_vet' or 'slinger' (merged in aiStyles.ts). */
+export const FROST_AI_STYLES: Record<string, string> = {};
 export const FROST_NPCS: Record<string, NpcDef> = {};
 export const FROST_ITEMS: Record<string, ItemDef> = {};
 export const FROST_OBJECTS: Record<string, ObjectDef> = {};
