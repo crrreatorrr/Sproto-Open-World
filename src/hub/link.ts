@@ -88,9 +88,28 @@ export function hubExitUrl(page = hubPageUrl()): string {
   return `${page.replace(/\/$/, '')}/#from=${HUB_GAME_ID}`;
 }
 
-/** Nakama's HTTP origin (VITE_NAKAMA_URL; the hub's compose default in dev). */
+export const LOCAL_NAKAMA_URL = 'http://127.0.0.1:7350';
+
+/**
+ * Nakama's HTTP origin. VITE_NAKAMA_URL when set. A production build without it (or with it empty)
+ * uses the page's own origin: Caddy proxies /v2 and /ws on play.<domain>, and the dev hub proxies
+ * them for the builds it serves. Only `vite dev` without the variable uses the hub's local compose
+ * Nakama, never a production build.
+ */
+export function nakamaUrlFor(opts: { envUrl?: string; prod?: boolean; origin?: string }): string {
+  const configured = opts.envUrl?.trim();
+  if (configured) return configured.replace(/\/$/, '');
+  if (configured === '' || opts.prod) return opts.origin ?? '';
+  return LOCAL_NAKAMA_URL;
+}
+
+/** Nakama's HTTP origin for this page. */
 export function nakamaUrl(): string {
-  return (import.meta.env.VITE_NAKAMA_URL || 'http://127.0.0.1:7350').replace(/\/$/, '');
+  return nakamaUrlFor({
+    envUrl: import.meta.env.VITE_NAKAMA_URL,
+    prod: import.meta.env.PROD,
+    origin: typeof location !== 'undefined' ? location.origin : '',
+  });
 }
 
 export class HubLink {
