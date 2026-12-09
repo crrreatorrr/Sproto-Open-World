@@ -35,6 +35,7 @@ export const ACTION_LABELS: Record<ControlAction, string> = {
   interact: 'Interact',
   potion: 'Potion',
   callMount: 'Call the Pepe Bull',
+  spellWheel: 'Spell wheel (hold)',
   questLog: 'Quest log',
   inventory: 'Gear',
   pause: 'Pause',
