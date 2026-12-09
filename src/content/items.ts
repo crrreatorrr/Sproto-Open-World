@@ -37,11 +37,7 @@ export interface ItemDef {
   /** One line for the inventory. */
   blurb: string;
   /** Staff: melee damage and spell power (plan §4.6 table); model key for the view. */
-  staff?: {
-    damage: number; spellPower: number; model: string;
-    /** Re-tint the model (an expansion staff re-uses an existing mesh: content/expansionAssets.ts `held`). */
-    tint?: number;
-  };
+  staff?: { damage: number; spellPower: number; model: string };
   /** A gun (content/classes.ts): it is held in the staff slot by the gun classes, and its own trigger fires it. */
   gun?: GunDef;
   /** A weapon-slot tool every class can hold (the Brick Phone), not a staff or a gun. */

@@ -9,13 +9,14 @@ type P3 = { x: number; y: number; z: number };
 const MAX_FILE_SPRITES = 8;
 const FILE_LIFE = 0.6;
 
-type FileSprite = THREE.Sprite & { fx: { age: number; life: number; size: number } };
+type FileSprite = THREE.Sprite & { fx: { born: number; life: number; size: number } };
 
 /**
  * The Pacha expansion's effects (content/expansionAssets.ts kind V): each id plays an existing effect
  * re-tinted (HitFx's sparks, flashes and rings) until its real art exists. A real file in
  * EXPANSION_FILES (a sprite texture under public/assets) is drawn instead, as a billboard in the
- * effect's colour. Everything comes from fixed pools: playing one allocates nothing.
+ * effect's colour. Everything comes from fixed pools: playing one allocates nothing. The sprites
+ * animate as they are drawn, so nothing has to tick them.
  */
 export class ExpansionFx {
   readonly root = new THREE.Group();
@@ -26,6 +27,7 @@ export class ExpansionFx {
     private readonly fx: HitFx,
     private readonly texture: (path: string) => THREE.Texture = loadTexture,
     private readonly files: Readonly<Record<string, string>> = EXPANSION_FILES,
+    private readonly now: () => number = () => performance.now() / 1000,
   ) {}
 
   /** Play an effect at `p` (feet height); `scale` sizes it. False for an id that is not an expansion effect. */
@@ -44,13 +46,14 @@ export class ExpansionFx {
       tex = this.texture(file);
       this.textures.set(file, tex);
     }
-    let s = this.sprites.find((x) => x.fx.age >= x.fx.life);
+    let s = this.sprites.find((x) => !x.visible);
     if (!s) {
       if (this.sprites.length >= MAX_FILE_SPRITES) s = this.sprites[0];
       else {
         const mat = new THREE.SpriteMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
-        s = Object.assign(new THREE.Sprite(mat), { fx: { age: 0, life: 0, size: 1 } });
-        this.sprites.push(s);
+        const sprite = Object.assign(new THREE.Sprite(mat), { fx: { born: 0, life: 0, size: 1 } });
+        sprite.onBeforeRender = () => this.step(sprite);
+        this.sprites.push((s = sprite));
         this.root.add(s);
       }
     }
@@ -58,24 +61,23 @@ export class ExpansionFx {
     s.material.color.setHex(v.color);
     s.material.needsUpdate = true;
     s.position.set(p.x, p.y + 1, p.z);
-    s.fx.age = 0;
+    s.fx.born = this.now();
     s.fx.life = FILE_LIFE;
     s.fx.size = (v.size ?? 1.5) * scale;
+    s.scale.setScalar(s.fx.size * 0.7);
+    s.material.opacity = 1;
     s.visible = true;
   }
 
-  update(dt: number): void {
-    for (const s of this.sprites) {
-      if (!s.visible) continue;
-      s.fx.age += dt;
-      const k = s.fx.age / s.fx.life;
-      if (k >= 1) {
-        s.visible = false;
-        continue;
-      }
-      s.material.opacity = 1 - k;
-      s.scale.setScalar(s.fx.size * (0.7 + 0.3 * k));
+  /** A sprite's frame: it fades and grows over its life, then hides. */
+  step(s: FileSprite): void {
+    const k = (this.now() - s.fx.born) / s.fx.life;
+    if (k >= 1) {
+      s.visible = false;
+      return;
     }
+    s.material.opacity = 1 - k;
+    s.scale.setScalar(s.fx.size * (0.7 + 0.3 * k));
   }
 
   clear(): void {
@@ -84,6 +86,8 @@ export class ExpansionFx {
 
   dispose(): void {
     for (const s of this.sprites) s.material.dispose();
+    for (const t of this.textures.values()) t.dispose();
+    this.textures.clear();
     this.root.removeFromParent();
   }
 }
@@ -160,4 +164,16 @@ export function playPlaceholderVfx(fx: HitFx, v: VfxPlaceholder, p: P3, scale = 
       fx.flash(at(1.5), c, 6 * scale, 0.8);
       return;
   }
+}
+
+const BY_FX = new WeakMap<HitFx, ExpansionFx>();
+/** The expansion effects drawn with this HitFx (one set each, under its root). */
+export function expansionFx(fx: HitFx): ExpansionFx {
+  let out = BY_FX.get(fx);
+  if (!out) {
+    out = new ExpansionFx(fx);
+    fx.root.add(out.root);
+    BY_FX.set(fx, out);
+  }
+  return out;
 }

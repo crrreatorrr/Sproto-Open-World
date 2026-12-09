@@ -1,3 +1,4 @@
+import { Howl } from 'howler';
 import { EXPANSION_FILES } from '../assets/manifest';
 import { expansionSound, resolveExpansionAsset, type AmbienceBed, type ShippedSound } from '../content/expansionAssets';
 import type { AudioManager, SoundId } from './AudioManager';
@@ -40,7 +41,30 @@ export function expansionSoundPlan(id: string, files: Readonly<Record<string, st
 export function playExpansionSound(audio: AudioManager, id: string, rate = 1, volume = 1): boolean {
   const plan = expansionSoundPlan(id);
   if (!plan) return false;
-  if (plan.via === 'file') return audio.playFile(plan.base, rate, volume);
+  if (plan.via === 'file') return playFile(audio, plan.base, rate, volume);
   if (plan.via === 'sfx') return audio.play(plan.sound, plan.rate * rate, plan.volume * volume);
   return false;
+}
+
+const FILES = new Map<string, Howl>();
+/**
+ * Play a real sound file by its path under public/assets, without its extension (the .webm and .m4a
+ * are both tried), at the effects volume. Loaded on first play.
+ */
+function playFile(audio: AudioManager, base: string, rate: number, volume: number): boolean {
+  try {
+    let h = FILES.get(base);
+    if (!h) {
+      const src = `${import.meta.env.BASE_URL}assets/${base}`;
+      h = new Howl({ src: [`${src}.webm`, `${src}.m4a`], preload: true });
+      FILES.set(base, h);
+    }
+    const n = h.play();
+    h.rate(rate, n);
+    h.volume(0.5 * volume * audio.sfx, n);
+    return true;
+  } catch {
+    // Audio is optional.
+    return false;
+  }
 }

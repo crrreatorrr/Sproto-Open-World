@@ -48,11 +48,11 @@ export type SoundId = keyof typeof SOUNDS;
  */
 export class AudioManager {
   private readonly howls = new Map<SoundId, Howl>();
-  private readonly files = new Map<string, Howl>();
   private readonly base = import.meta.env.BASE_URL + 'assets/audio/';
   /** The master volume (everything), and the effects volume (these sounds). */
   volume = 1;
-  private sfx = 1;
+  /** Read by audio/expansionSounds.ts, which plays the expansion's own sound files. */
+  sfx = 1;
 
   /** Play a sound; true if it was started (or queued until its file loads). */
   play(id: SoundId, rate = 1, volume = 1): boolean {
@@ -76,28 +76,6 @@ export class AudioManager {
       } catch {
         // Audio is optional.
       }
-    }
-  }
-
-  /**
-   * Play a sound file by its path under public/assets, without its extension (the .webm and .m4a
-   * are both tried): the expansion's real sounds (audio/expansionSounds.ts). Loaded on first play.
-   */
-  playFile(base: string, rate = 1, volume = 1): boolean {
-    try {
-      let h = this.files.get(base);
-      if (!h) {
-        const src = `${import.meta.env.BASE_URL}assets/${base}`;
-        h = new Howl({ src: [`${src}.webm`, `${src}.m4a`], preload: true });
-        this.files.set(base, h);
-      }
-      const n = h.play();
-      h.rate(rate, n);
-      h.volume(0.5 * volume * this.sfx, n);
-      return true;
-    } catch {
-      // Audio is optional.
-      return false;
     }
   }
 

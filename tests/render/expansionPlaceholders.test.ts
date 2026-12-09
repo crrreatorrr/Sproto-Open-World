@@ -5,10 +5,33 @@ import type { AudioManager } from '../../src/audio/AudioManager';
 import { EXPANSION_ASSETS } from '../../src/content/expansionAssets';
 import { ExpansionFx } from '../../src/render/fx/expansionFx';
 import type { HitFx } from '../../src/render/fx/HitFx';
-import { chestTint } from '../../src/render/views/RpgViews';
-import { GLYPHS, itemIconHtml } from '../../src/ui/icons';
-import { buildPlaceholderProp, placeholderPropScene } from '../../src/world/placeholderProps';
+import type { AssetLoader } from '../../src/assets/AssetLoader';
+import { loadPlaceholders, PLACEHOLDER_PATH } from '../../src/render/placeholderLoader';
+import { CacheView, PlaceholderPropView, chestLook, expansionView } from '../../src/render/views/expansionViews';
+import { ChestView, DeferredView, chestView, objectView } from '../../src/render/views/RpgViews';
+import { PLACEHOLDER_PROP_PREFIX } from '../../src/content/expansionAssets';
+import { GLYPHS, itemIconHtml } from '../../src/ui/expansionIcons';
+import { itemIconHtml as menuIconHtml } from '../../src/ui/icons';
+import { buildPlaceholderProp, placeholderPropScene, tintStaff } from '../../src/world/placeholderProps';
 import { SECTION_10_IDS } from '../content/fixtures/pachaSection10Ids';
+
+// The glow sprite's canvas texture needs a DOM; a plain texture does here.
+vi.mock('../../src/render/fx/textures', async () => {
+  const T = await import('three');
+  const glow = new T.Texture();
+  return { glowTexture: () => glow, starTexture: () => glow };
+});
+
+/** An asset loader that records what a view asks it for and never resolves (nothing to draw here). */
+function fakeAssets(): { assets: AssetLoader; asked: string[] } {
+  const asked: string[] = [];
+  const never = new Promise<never>(() => {});
+  const assets = {
+    instance: (key: string) => (asked.push(`instance:${key}`), never),
+    gltf: (path: string) => (asked.push(`gltf:${path}`), never),
+  } as unknown as AssetLoader;
+  return { assets, asked };
+}
 
 /** A HitFx that only counts what it is asked to draw. */
 function fakeFx(): { fx: HitFx; calls: string[] } {
@@ -69,9 +92,77 @@ describe('Pacha expansion placeholders, drawn and played', () => {
   });
 
   it('caches that re-use the chest give their tint to the chest view', () => {
-    expect(chestTint('prop_dreamers_cache')).toBe(0xd8d0e8);
-    expect(chestTint('prop_bread_oven')).toBeUndefined();
-    expect(chestTint('chest')).toBeUndefined();
+    expect(chestLook('prop_dreamers_cache', {})).toEqual({ tint: 0xd8d0e8 });
+    expect(chestLook('prop_bread_oven', {})).toBeUndefined();
+    expect(chestLook('chest', {})).toBeUndefined();
+  });
+
+  it('an HD file for a cache wins over the re-tinted chest', () => {
+    const file = 'models/props/pacha/dreamers_cache.glb';
+    for (const kind of ['chest', 'object'] as const) {
+      const plain = fakeAssets();
+      const tinted = expansionView('prop_dreamers_cache', kind, plain.assets, {});
+      expect(tinted).toBeInstanceOf(CacheView);
+      expect((tinted as CacheView).look).toEqual({ tint: 0xd8d0e8 });
+      expect(plain.asked).toEqual(['instance:chest']);
+      const hd = fakeAssets();
+      const real = expansionView('prop_dreamers_cache', kind, hd.assets, { prop_dreamers_cache: file });
+      expect(real).toBeInstanceOf(CacheView);
+      expect((real as CacheView).look).toEqual({ file });
+      expect(hd.asked).toEqual([`gltf:${file}`]);
+      tinted.dispose();
+      real.dispose();
+    }
+    expect(chestLook('prop_dreamers_cache', { prop_dreamers_cache: file })).toEqual({ file });
+  });
+
+  it('a prop interactable draws its primitive, shared per prop, or its file', () => {
+    const a = new PlaceholderPropView('prop_bread_oven', null, {});
+    const b = new PlaceholderPropView('prop_bread_oven', null, {});
+    const geo = (v: PlaceholderPropView) => {
+      const out: THREE.BufferGeometry[] = [];
+      v.root.traverse((o) => { if ((o as THREE.Mesh).isMesh) out.push((o as THREE.Mesh).geometry); });
+      return out;
+    };
+    expect(geo(a)).toEqual(geo(b));
+    const freed = vi.fn();
+    for (const g of geo(a)) g.addEventListener('dispose', freed);
+    a.dispose();
+    expect(freed).not.toHaveBeenCalled();
+    b.dispose();
+    const hd = fakeAssets();
+    const v = expansionView('prop_bread_oven', 'object', hd.assets, { prop_bread_oven: 'models/props/pacha/bread_oven.glb' });
+    expect(v).toBeInstanceOf(PlaceholderPropView);
+    expect(hd.asked).toEqual(['gltf:models/props/pacha/bread_oven.glb']);
+    expect(expansionView('prop_not_in_registry', 'chest', null, {})).toBeInstanceOf(ChestView);
+  });
+
+  it('views, icons and props of the expansion wait for the deferred chunk', async () => {
+    expect(PLACEHOLDER_PATH).toBe(PLACEHOLDER_PROP_PREFIX);
+    const chest = chestView('prop_dreamers_cache');
+    const obj = objectView('prop_bread_oven');
+    expect(chest).toBeInstanceOf(DeferredView);
+    expect(obj).toBeInstanceOf(DeferredView);
+    expect(chestView('chest')).toBeInstanceOf(ChestView);
+    await loadPlaceholders();
+    await Promise.resolve();
+    expect((chest as DeferredView).view).toBeInstanceOf(CacheView);
+    expect((obj as DeferredView).view).toBeInstanceOf(PlaceholderPropView);
+    expect(obj.root.children).toHaveLength(1);
+    expect(menuIconHtml('itm_lucid_shard')).toContain('<svg');
+    chest.dispose();
+    obj.dispose();
+  });
+
+  it('an expansion staff re-tints the mesh it re-uses; any other item leaves it be', () => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+    const own: THREE.Material[] = [];
+    tintStaff('itm_staff_glowcap', mesh, own);
+    expect(own).toHaveLength(1);
+    expect((mesh.material as THREE.MeshStandardMaterial).color.getHex()).toBe(0x9fe0c8);
+    tintStaff('staff_sproto', mesh, own);
+    tintStaff('itm_lucid_shard', mesh, own);
+    expect(own).toHaveLength(1);
   });
 
   it('every effect id plays an existing effect in its colour', () => {
@@ -82,6 +173,16 @@ describe('Pacha expansion placeholders, drawn and played', () => {
       expect(calls.length, id).toBeGreaterThan(0);
     }
     expect(new ExpansionFx(fakeFx().fx, () => new THREE.Texture(), {}).play('prop_bread_oven', { x: 0, y: 0, z: 0 })).toBe(false);
+  });
+
+  it('disposing the effects frees the textures they loaded', () => {
+    const tex = new THREE.Texture();
+    const freed = vi.fn();
+    tex.addEventListener('dispose', freed);
+    const fxs = new ExpansionFx(fakeFx().fx, () => tex, { vfx_bell_ring: 'textures/expansion/bell_ring.webp' });
+    fxs.play('vfx_bell_ring', { x: 0, y: 0, z: 0 });
+    fxs.dispose();
+    expect(freed).toHaveBeenCalledTimes(1);
   });
 
   it('a real effect texture replaces the re-tinted effect', () => {
@@ -105,7 +206,7 @@ describe('Pacha expansion placeholders, drawn and played', () => {
 
   it('a one-shot plays its alias through the audio manager', () => {
     const play = vi.fn(() => true);
-    const audio = { play, playFile: vi.fn(() => true) } as unknown as AudioManager;
+    const audio = { play, sfx: 1 } as unknown as AudioManager;
     expect(playExpansionSound(audio, 'sfx_warded_thud')).toBe(true);
     expect(play).toHaveBeenCalledWith('shieldBlock', 0.8, 1);
     expect(playExpansionSound(audio, 'amb_pacha')).toBe(false);

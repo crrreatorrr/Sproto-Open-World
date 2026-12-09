@@ -1,8 +1,7 @@
 import * as THREE from 'three';
 import type { AssetLoader, ModelInstance } from '../../assets/AssetLoader';
-import { EXPANSION_FILES, MODELS, type ModelEntry, type ModelKey } from '../../assets/manifest';
+import { MODELS, type ModelEntry, type ModelKey } from '../../assets/manifest';
 import { CHEST_OPEN_ANGLE, chestLidAngle } from '../../content/chest';
-import { expansionProp, resolveExpansionAsset } from '../../content/expansionAssets';
 import { ITEMS } from '../../content/items';
 import { NPCS } from '../../content/npcs';
 import { TICK_HZ } from '../../content/tuning';
@@ -14,7 +13,7 @@ import { GateLockView } from './BossViews';
 import { drakeObjectView } from './DrakeViews';
 import type { EntityView } from './EnemyViews';
 import { placeEntity } from './interp';
-import { buildPlaceholderProp, placeholderPropScene, tintModel } from '../../world/placeholderProps';
+import { isExpansionModel, loadPlaceholders } from '../placeholderLoader';
 
 /**
  * Views for the world objects (plan §5, M4): villagers, shrines, chests, pickups and one-use
@@ -69,7 +68,7 @@ function mesh(g: THREE.BufferGeometry, m: THREE.Material, y = 0): THREE.Mesh {
   return out;
 }
 
-function glowSprite(color: number, size: number, opacity: number): THREE.Sprite {
+export function glowSprite(color: number, size: number, opacity: number): THREE.Sprite {
   const mat = new THREE.SpriteMaterial({ map: glowTexture(), color, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending });
   const s = new THREE.Sprite(mat);
   s.scale.setScalar(size);
@@ -102,7 +101,7 @@ function nameTag(text: string): THREE.Sprite {
   return s;
 }
 
-function disposeSprite(s: THREE.Sprite): void {
+export function disposeSprite(s: THREE.Sprite): void {
   const m = s.material;
   if (m.map && m.map !== glowTexture()) m.map.dispose();
   m.dispose();
@@ -365,19 +364,18 @@ export class ChestView implements EntityView {
   readonly root = new THREE.Group();
   readonly height = 0.9;
   private lid: THREE.Object3D = new THREE.Group();
-  private readonly mats: THREE.Material[];
+  protected readonly mats: THREE.Material[];
   private readonly glint: THREE.Sprite;
-  private readonly greybox = new THREE.Group();
+  protected readonly greybox = new THREE.Group();
   private readonly slot: ModelSlot;
   private open = 0;
   private t = 0;
   /** Quest shimmer 0..1, or null for the chest's own twinkle. */
   private clue: number | null = null;
 
-  /** `tint`: an expansion cache re-tints the chest (content/expansionAssets.ts `reuse: chest`). */
-  constructor(assets: AssetLoader | null = null, tint?: number) {
+  constructor(assets: AssetLoader | null = null) {
     const g = shared();
-    const wood = new THREE.MeshStandardMaterial({ color: tint ?? 0x7a4a26, roughness: 0.85 });
+    const wood = new THREE.MeshStandardMaterial({ color: 0x7a4a26, roughness: 0.85 });
     const iron = new THREE.MeshStandardMaterial({ color: 0x5a5a60, roughness: 0.5, metalness: 0.6 });
     this.mats = [wood, iron];
     const base = mesh(g.chestBase, wood, 0.25);
@@ -394,18 +392,18 @@ export class ChestView implements EntityView {
     this.glint = glowSprite(0xffe08a, 0.9, 0.5);
     this.glint.position.y = 0.75;
     this.root.add(this.greybox, this.glint);
-    this.slot = new ModelSlot(assets, 'chest', (m) => {
-      const lid = m.root.getObjectByName(CHEST_LID);
-      if (!lid) {
-        // An older chest without a split lid: keep the greybox, which can open.
-        m.dispose();
-        return;
-      }
-      this.lid = lid;
-      this.greybox.visible = false;
-      if (tint !== undefined) tintModel(m.root, tint, false, this.mats);
-      this.root.add(m.root);
-    });
+    // An older chest without a split lid: keep the greybox, which can open.
+    this.slot = new ModelSlot(assets, 'chest', (m) => this.useModel(m.root) || m.dispose());
+  }
+
+  /** Draw a loaded chest with its lid (render/views/expansionViews.ts's caches tint it first); false without a lid. */
+  protected useModel(root: THREE.Object3D): boolean {
+    const lid = root.getObjectByName(CHEST_LID);
+    if (!lid) return false;
+    this.lid = lid;
+    this.greybox.visible = false;
+    this.root.add(root);
+    return true;
   }
 
   update(e: Readonly<Entity>, alpha: number, dt: number, tick: number): void {
@@ -773,79 +771,68 @@ export class PortalView implements EntityView {
   }
 }
 
-/** The tint of a chest whose model is an expansion cache (`reuse: chest`), or undefined for the plain chest. */
-export function chestTint(model: string | undefined): number | undefined {
-  const reuse = model ? expansionProp(model)?.placeholder.reuse : undefined;
-  return reuse?.model === 'chest' ? reuse.tint : undefined;
-}
-
 /**
- * A Pacha expansion prop used as an `object` interactable (content/expansionAssets.ts kind P): its
- * primitive at once, swapped for its real file or re-used mesh when that loads (world/placeholderProps.ts).
- * It glints until used, then dims.
+ * A `chest` or `object` interactable whose model is a Pacha expansion prop (`prop_*`): its view comes
+ * from the deferred placeholder chunk (render/placeholderLoader.ts), which this asks for. Nothing is
+ * drawn until it resolves; if it fails to load, the plain chest or the tome stands in.
  */
-export class PlaceholderPropView implements EntityView {
+export class DeferredView implements EntityView {
   readonly root = new THREE.Group();
-  readonly height: number;
-  private readonly glint: THREE.Sprite;
-  private body: THREE.Object3D;
+  private inner: EntityView | null = null;
+  private clue: number | null = null;
   private disposed = false;
-  private t = 0;
 
-  constructor(id: string, assets: AssetLoader | null = null) {
-    const p = expansionProp(id)!.placeholder;
-    this.height = p.size[1];
-    this.body = buildPlaceholderProp(p);
-    this.glint = glowSprite(p.glow ?? 0xffe08a, Math.max(0.5, p.size[0] * 0.8), 0.4);
-    this.glint.position.y = this.height * 0.6;
-    this.root.add(this.body, this.glint);
-    const r = resolveExpansionAsset(id, EXPANSION_FILES);
-    if (!assets || (r?.source !== 'file' && !p.reuse)) return;
-    void placeholderPropScene(id, (path) => assets.gltf(path, 'later').then((g) => g.scene)).then((scene) => {
-      if (this.disposed) return disposeTree(scene);
-      disposeTree(this.body);
-      this.body.removeFromParent();
-      this.body = scene;
-      this.root.add(scene);
+  constructor(model: string, kind: 'chest' | 'object', assets: AssetLoader | null) {
+    void loadPlaceholders().then(
+      (m) => m.expansionView(model, kind, assets),
+      (): EntityView => (kind === 'chest' ? new ChestView(assets) : new TomeView()),
+    ).then((v) => {
+      if (this.disposed) return v.dispose();
+      this.inner = v;
+      v.shimmer?.(this.clue);
+      this.root.add(v.root);
     });
   }
 
-  update(e: Readonly<Entity>, alpha: number, dt: number): void {
-    placeEntity(this.root, e, alpha);
-    this.t += dt;
-    const used = e.interactable?.used ?? false;
-    this.glint.visible = !used;
-    this.glint.material.opacity = 0.25 + 0.2 * Math.sin(this.t * 3);
+  /** The view it waits for, once there. */
+  get view(): EntityView | null {
+    return this.inner;
+  }
+
+  get height(): number {
+    return this.inner?.height ?? 0.9;
+  }
+
+  update(e: Readonly<Entity>, alpha: number, dt: number, tick: number): void {
+    this.inner?.update(e, alpha, dt, tick);
+  }
+
+  shimmer(strength: number | null): void {
+    this.clue = strength;
+    this.inner?.shimmer?.(strength);
+  }
+
+  lanternTwinkle(): void {
+    if (this.inner instanceof ChestView) this.inner.lanternTwinkle();
   }
 
   dispose(): void {
     this.disposed = true;
-    disposeTree(this.body);
-    disposeSprite(this.glint);
+    this.inner?.dispose();
     this.root.removeFromParent();
   }
 }
 
-/** Free a tree's geometry, materials and textures (a placeholder's primitives, or a loaded scene this view owns). */
-function disposeTree(root: THREE.Object3D): void {
-  root.traverse((o) => {
-    const m = o as THREE.Mesh;
-    if (!m.isMesh) return;
-    m.geometry.dispose();
-    for (const x of Array.isArray(m.material) ? m.material : [m.material]) {
-      for (const v of Object.values(x)) if (v instanceof THREE.Texture) v.dispose();
-      x.dispose();
-    }
-  });
+/** A `chest` interactable's view: the chest, or an expansion cache's (DeferredView). */
+export function chestView(model: string | undefined, assets: AssetLoader | null = null): EntityView {
+  return isExpansionModel(model) ? new DeferredView(model, 'chest', assets) : new ChestView(assets);
 }
 
 /** An `object` interactable's view by its model key (beacon, lever, tome, an expansion prop id; anything else reads as a tome). */
 export function objectView(model: string, assets: AssetLoader | null = null): EntityView {
   const drakeQuest = drakeObjectView(model);
   if (drakeQuest) return drakeQuest;
-  const tint = chestTint(model);
-  if (tint !== undefined) return new ChestView(assets, tint);
-  if (expansionProp(model)) return new PlaceholderPropView(model, assets);
+  if (isExpansionModel(model)) return new DeferredView(model, 'object', assets);
   if (model === 'beacon') return new BeaconView();
   if (model === 'lever') return new LeverView();
   if (model === 'gate_lock') return new GateLockView();

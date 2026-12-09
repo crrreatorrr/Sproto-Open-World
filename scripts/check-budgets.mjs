@@ -10,6 +10,10 @@
  *     Enemies, other staffs and the full starter staff load later, by distance or when calm, so they don't count.
  *     Each class (content/classes.ts) boots with its own body and weapon, so the budget holds for each: the
  *     Wizard's player.glb and small staff, the Soldier's and Pepe's bodies with the Toy MG.
+ *     Nor do the Pacha expansion's placeholder assets (content/expansionAssets.ts and what draws them): one
+ *     lazy chunk, `ExpansionPlaceholders-*`, that render/placeholderLoader.ts loads after Play.
+ *   - Deferred code, gzip: the wildlife (AmbientLife-*) ≤ 8 KiB; the expansion placeholders
+ *     (ExpansionPlaceholders-*) ≤ 16 KiB (measured at 8.6 KiB with all 217 placeholders, 2026-12-08).
  *   - World (plan §3.1, §3.5): every cell (bin + json) ≤ 120 KB; each region under world/ ≤ 30 MiB.
  * Prints the Rapier chunk size, which the plan asked M0 to measure.
  */
@@ -26,11 +30,15 @@ const files = fs.readdirSync(build);
 const html = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
 const entry = [...html.matchAll(/(?:src|href)="\.\/build\/([^"]+)"/g)].map((m) => m[1]);
 const shell = gz(path.join(DIST, 'index.html')) + entry.reduce((n, f) => n + gz(path.join(build, f)), 0);
-// These chunks load only in another mode or after Play. Wildlife is delayed by WorldSession;
-// neither its chunk nor the local creature GLBs are needed to reach playable ground.
-const optional = /^(PvpArenaMode|DungeonView|AmbientLife)-/;
+// These chunks load only in another mode or after Play. Wildlife is delayed by WorldSession, and the
+// expansion placeholders by render/placeholderLoader.ts; neither is needed to reach playable ground.
+const optional = /^(PvpArenaMode|DungeonView|AmbientLife|ExpansionPlaceholders)-/;
 const allJs = files.filter((f) => f.endsWith('.js') && !optional.test(f)).reduce((n, f) => n + gz(path.join(build, f)), 0);
 const lifeJs = files.filter((f) => /^AmbientLife-.*\.js$/.test(f)).reduce((n, f) => n + gz(path.join(build, f)), 0);
+const placeholderChunks = files.filter((f) => /^ExpansionPlaceholders-.*\.js$/.test(f));
+const placeholderJs = placeholderChunks.reduce((n, f) => n + gz(path.join(build, f)), 0);
+// Only a dynamic import() may reach it: a static one would put it back on the way to Play, uncounted.
+const placeholderStatic = files.filter((f) => f.endsWith('.js') && !optional.test(f) && /from\s*["']\.\/ExpansionPlaceholders-/.test(fs.readFileSync(path.join(build, f), 'utf8')));
 const rapier = files.filter((f) => f.startsWith('rapier') && f.endsWith('.js')).reduce((n, f) => n + gz(path.join(build, f)), 0);
 // The class's own body and starting weapon (one class plays at a time).
 const CLASS_BOOT = {
@@ -105,6 +113,11 @@ for (const id of fs.readdirSync(WORLD).sort()) {
 const rows = [
   ['title shell (gzip)', shell, 150 * KiB],
   ['deferred wildlife code (gzip)', lifeJs, 8 * KiB],
+  // A build without the chunk would mean the placeholders went back on the critical path: that fails.
+  [
+    `deferred expansion placeholders (gzip)${!placeholderChunks.length ? ': no ExpansionPlaceholders chunk' : placeholderStatic.length ? `: imported statically by ${placeholderStatic.join(', ')}` : ''}`,
+    placeholderChunks.length && !placeholderStatic.length ? placeholderJs : Infinity, 16 * KiB,
+  ],
   ...classRows,
   ...regionRows,
 ];

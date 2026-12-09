@@ -671,7 +671,7 @@ export class App {
       }
       view = new PlayerView(this.assets, classOf(entity.progress?.class).model);
       const staff = this.staffModel(entity.progress?.equipment.staff);
-      view.setStaffTint(ITEMS[entity.progress?.equipment.staff ?? '']?.staff?.tint ?? null);
+      view.setStaffItem(entity.progress?.equipment.staff ?? null);
       // The world boots with a staff's small model; the full one swaps in once things are calm.
       // Rootcleaver has no small model of its own. A save that has it out still becomes playable
       // on the starter's small staff, and the sword downloads once play has started.
@@ -1337,7 +1337,7 @@ export class App {
     const id = p.progress?.equipment.staff;
     if (!id || !this.player) return;
     const key = this.staffModel(id);
-    this.player.setStaffTint(ITEMS[id]?.staff?.tint ?? null);
+    this.player.setStaffItem(id);
     if (key === this.staffShown) return;
     this.staffShown = key;
     this.staffToSharpen = null;

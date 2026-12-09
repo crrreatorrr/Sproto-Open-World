@@ -15,7 +15,7 @@ import { HitReaction } from '../fx/HitReaction';
 import { BodyGlow } from './BodyGlow';
 import { glowStatusOf } from './EnemyViews';
 import { placeEntity } from './interp';
-import { tintModel } from '../../world/placeholderProps';
+import { loadPlaceholders } from '../placeholderLoader';
 
 /** The block clip holds on this clip tick while the guard is up (plan §4.3). */
 const BLOCK_HOLD = PLAYER_MOVE_TIMING.block.holdFrom;
@@ -121,8 +121,8 @@ export class PlayerView {
   private saddleMean = 0;
 
   private staffKey: ModelKey | null = null;
-  /** The staff item's tint (an expansion staff re-tints an existing mesh: ItemDef.staff.tint), or null. */
-  private staffTint: number | null = null;
+  /** The staff item in hand: an expansion staff (`itm_staff_*`) re-tints the mesh it re-uses. */
+  private staffItem: string | null = null;
   /** The tinted copies of the staff's materials (the template's own are shared), freed with it. */
   private staffTintMats: THREE.Material[] = [];
   /** Seconds the gun stays raised after a shot. */
@@ -270,16 +270,18 @@ export class PlayerView {
     for (const m of this.staffTintMats) m.dispose();
     this.staffTintMats = [];
     this.staff = next;
-    if (this.staffTint !== null && !gun) tintModel(next.root, this.staffTint, false, this.staffTintMats);
+    // An expansion staff's tint comes from the deferred placeholder chunk (render/placeholderLoader.ts).
+    const item = this.staffItem;
+    if (item?.startsWith('itm_staff_') && !gun) void loadPlaceholders().then((m) => this.staff === next && m.tintStaff(item, next.root, this.staffTintMats), () => {});
     socket.add(next.root);
     this.staffMounted = true;
     this.gunInHand = gun;
   }
 
-  /** Tint the staff in hand (and every staff mounted after) by its item; null for the mesh's own colours. */
-  setStaffTint(tint: number | null): void {
-    if (tint === this.staffTint) return;
-    this.staffTint = tint;
+  /** The staff item in hand, for an expansion staff's tint (content/expansionAssets.ts `held`). */
+  setStaffItem(item: string | null): void {
+    if (item === this.staffItem) return;
+    this.staffItem = item;
     if (this.staffKey && this.staff) void this.setStaff(this.staffKey);
   }
 

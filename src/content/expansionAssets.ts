@@ -6,8 +6,11 @@
  * Each id's design brief, for the art pass, is in content/expansionBriefs.ts, apart so the game never
  * downloads it. Each id resolves to its placeholder until the real art exists. Real art replaces a placeholder
  * with one line in `EXPANSION_FILES` (src/assets/manifest.ts), id → file under public/assets; the
- * resolvers (ui/icons.ts `itemIconHtml`, render/views/PlaceholderPropView.ts, world/PropInstancer.ts,
- * render/fx/expansionFx.ts, audio/expansionSounds.ts) then load the file instead.
+ * resolvers (ui/expansionIcons.ts, render/views/expansionViews.ts, world/placeholderProps.ts,
+ * render/fx/expansionFx.ts, audio/expansionSounds.ts) then load the file instead. All of them, and
+ * this registry, load after Play in one deferred chunk (render/placeholderLoader.ts): import this
+ * module only from inside that chunk (tests/architecture-placeholders.test.ts), so content packs
+ * name these assets by their id strings.
  *
  * Ids written in the plan as a pattern (`itm_tome_<spell>` ×8) are spelled out here; the names are
  * the plan's own (§6.5 spells, §6.8 bosses, §6.9 staffs, §6.10 lessons).
@@ -15,7 +18,7 @@
 
 export type ExpansionAssetKind = 'I' | 'P' | 'V' | 'A' | 'U';
 
-/** The coloured glyphs an item icon or an interface placeholder is drawn with (ui/icons.ts GLYPHS). */
+/** The coloured glyphs an item icon or an interface placeholder is drawn with (ui/expansionIcons.ts GLYPHS). */
 export type Glyph =
   | 'ring' | 'feather' | 'thread' | 'page' | 'crystal' | 'seed' | 'incense' | 'bell' | 'ingot' | 'heart'
   | 'stone' | 'wing' | 'purse' | 'key' | 'scroll' | 'fork' | 'robe' | 'map' | 'shell' | 'straw' | 'jar'
@@ -422,8 +425,9 @@ export const placeholderPropId = (path: string): string | null =>
   path.startsWith(PLACEHOLDER_PROP_PREFIX) && expansionProp(path.slice(PLACEHOLDER_PROP_PREFIX.length)) ? path.slice(PLACEHOLDER_PROP_PREFIX.length) : null;
 
 /**
- * The model and tint a held or worn expansion item is drawn with (an ItemDef's `staff.model` and
- * `staff.tint`, or `robe.tint`). Undefined for anything else.
+ * The model and tint a held or worn expansion item is drawn with: a staff's ItemDef gives the
+ * `staff.model`, and PlayerView tints it by the item's id (world/placeholderProps.ts tintStaff); a
+ * robe's ItemDef copies the `robe.tint`. Undefined for anything else.
  */
 export const expansionHeld = (id: string): IconPlaceholder['held'] => expansionItem(id)?.placeholder.held;
 

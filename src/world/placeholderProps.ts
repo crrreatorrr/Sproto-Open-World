@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { EXPANSION_FILES } from '../assets/manifest';
-import { expansionProp, resolveExpansionAsset, type PropPlaceholder } from '../content/expansionAssets';
+import { expansionHeld, expansionProp, resolveExpansionAsset, type PropPlaceholder } from '../content/expansionAssets';
 
 /**
  * The Pacha expansion's placeholder props (content/expansionAssets.ts §10 kind P), built from
  * primitives or from an existing mesh re-tinted. Used by the world's prop instancer for baked props
- * (a `placeholder:<id>` path) and by render/views/PlaceholderPropView.ts for interactables. The
+ * (a `placeholder:<id>` path) and by render/views/expansionViews.ts for interactables. It loads after Play, in the
+ * deferred chunk (render/ExpansionPlaceholders.ts). The
  * model's feet are at y = 0 and it faces +Z, like every prop.
  */
 
@@ -134,4 +135,13 @@ export async function placeholderPropScene(
     console.warn(`[props] ${id}: its model failed to load; drawing its placeholder`, err);
   }
   return buildPlaceholderProp(p);
+}
+
+/**
+ * Tint an expansion staff's mesh (it re-uses an existing staff: content/expansionAssets.ts `held`)
+ * in place, its tinted material copies pushed to `own` for the caller to free. Any other item: nothing.
+ */
+export function tintStaff(item: string, root: THREE.Object3D, own: THREE.Material[]): void {
+  const held = expansionHeld(item);
+  if (held?.slot === 'staff') tintModel(root, held.tint, false, own);
 }
