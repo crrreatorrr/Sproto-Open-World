@@ -7,6 +7,7 @@ import {
 } from '../input/controlPrefs';
 import type { Input } from '../input/Input';
 import { keyLabel } from '../input/glyphs';
+import { refusalText } from '../save/syncNotice';
 import type { MenuNav, Screen } from './MenuNav';
 import type { Settings } from './settings';
 import { SETTING_GROUPS, settingRow } from './settingsRows';
@@ -23,6 +24,11 @@ export interface MenuActions {
   quitToTitle(): void;
   /** Leave for the hub plaza (its ring for this game), signed in or not. */
   returnToHub(): void;
+  /**
+   * Whose save the game uses right now (src/save/slot.ts). `pending` while a hub visit signs in:
+   * the title offers no Play then, even before the hub chip has heard of the visit (QA OW-ON-012).
+   */
+  saveOwner?(): 'device' | 'pending' | 'account';
   /** Enter the Free 1v1 PvP Arena (Sim v3, no Second Wind). */
   openPvp?(): void;
   settingsChanged(s: Settings): void;
@@ -46,6 +52,8 @@ export interface HubChip {
   /** Whose save the title shows: the account's (cloud) or this browser's. */
   owner: 'device' | 'pending' | 'account';
   sync: 'local' | 'syncing' | 'synced' | 'offline' | 'error';
+  /** Why the cloud refused the save, when `sync` is `error` (QA OW-025). */
+  refusal?: string | null;
 }
 
 const SYNC_TEXT: Record<HubChip['sync'], string> = {
@@ -59,7 +67,7 @@ const SYNC_TEXT: Record<HubChip['sync'], string> = {
 /** The chip's text: who is signed in and where the save lives. */
 export function hubChipText(h: HubChip): string {
   if (h.status === 'connecting' || h.owner === 'pending') return 'Signing in to the hub…';
-  const account = h.status === 'error' ? `Hub: ${h.error === 'timeout' ? 'no answer' : h.error || 'error'}` : h.status === 'offline' ? 'Not signed in' : h.label;
+  const account = h.status === 'error' ? `Hub: ${h.error === 'timeout' ? 'no answer' : h.error === 'session_closed' ? 'visit ended' : h.error || 'error'}` : h.status === 'offline' ? 'Not signed in' : h.label;
   const where = h.owner === 'account' ? SYNC_TEXT[h.sync] : 'saves on this browser';
   return where ? `${account} · ${where}` : account;
 }
@@ -143,7 +151,12 @@ export class Menus {
   setHub(hub: HubChip): void {
     const same = JSON.stringify(hub) === JSON.stringify(this.hub);
     this.hub = hub;
-    if (!same && this.nav.top === this.title) this.nav.refresh();
+    if (!same && (this.nav.top === this.title || this.nav.top === this.pause)) this.nav.refresh();
+  }
+
+  /** A hub visit is still signing in: whose save this is isn't known yet (QA OW-ON-012). */
+  private signingIn(): boolean {
+    return this.hub.owner === 'pending' || this.actions.saveOwner?.() === 'pending';
   }
 
   private hubChip(): HTMLElement {
@@ -164,7 +177,7 @@ export class Menus {
       s.append(this.hubChip());
       const list = el('div', 'list');
       // While a hub visit signs in, whose save this is isn't known yet: no Play over it.
-      if (this.hub.owner === 'pending') list.append(el('p', 'note hub-wait', 'Loading your hub save…'));
+      if (this.signingIn()) list.append(el('p', 'note hub-wait', 'Loading your hub save…'));
       // A new game picks its class first.
       else if (canContinue) list.append(button('Continue', () => this.actions.continueGame()), button('New game', () => this.openClasses()));
       else list.append(button('Play', () => this.openClasses()));
@@ -176,6 +189,8 @@ export class Menus {
   }
 
   private openClasses(): void {
+    // A new game waits for the sign-in: it could replace the account's save without asking.
+    if (this.signingIn()) return this.nav.refresh();
     this.chosen = 'wizard';
     this.nav.push(this.classes);
   }
@@ -202,7 +217,8 @@ export class Menus {
       detail.setAttribute('aria-live', 'polite');
       detail.append(el('strong', '', selected.name), el('span', '', selected.blurb + ' ' + passive.name + ': ' + passive.text));
       const begin = button('Begin adventure', () => {
-        if (this.titleSave.canContinue) this.nav.push(this.replaceSave);
+        if (this.signingIn()) this.nav.reset(this.title);
+        else if (this.titleSave.canContinue) this.nav.push(this.replaceSave);
         else this.actions.play(this.chosen);
       });
       begin.dataset.begin = '';
@@ -221,7 +237,10 @@ export class Menus {
       panel.append(el('h2', '', 'Replace this adventure?'),
         el('p', '', 'Beginning as ' + CLASSES[this.chosen].name + ' replaces your current saved adventure.'),
         button('Keep existing save', () => this.nav.pop()),
-        button('Replace and begin', () => this.actions.play(this.chosen)));
+        button('Replace and begin', () => {
+          if (this.signingIn()) this.nav.reset(this.title);
+          else this.actions.play(this.chosen);
+        }));
       s.replaceChildren(panel);
     } };
   }
@@ -234,6 +253,8 @@ export class Menus {
       if (this.actions.journalAvailable()) left.append(button('Journal', () => this.actions.journal()));
       left.append(button('Settings', () => this.openSettings()),
         button('Quit to title', () => this.actions.quitToTitle()), button('Return to Hub', () => this.actions.returnToHub()));
+      // The cloud refused the account's save for good: said here as long as it lasts (QA OW-025).
+      if (this.hub.owner === 'account' && this.hub.sync === 'error') left.append(el('p', 'note save-warning', refusalText(this.hub.refusal ?? null)));
       const q = this.actions.tracked();
       const right = el('div', 'quest-inscription');
       right.append(el('strong', '', q?.title ?? 'No tracked quest'));
