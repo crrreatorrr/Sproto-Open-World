@@ -1,0 +1,37 @@
+/* A spell's card: category, element, blurb and stats out of 100 (spellCard.ts). */
+.spell-card { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 10px; background: rgba(8, 14, 22, 0.82); border: 1px solid rgba(255, 255, 255, 0.16); min-width: 240px; }
+.spell-card.empty { visibility: hidden; }
+.spell-card-head { display: flex; align-items: center; gap: 8px; }
+.spell-card-head .ico { width: 26px; height: 26px; color: #9fe8ff; }
+.spell-card-head .name { font-weight: 800; font-size: 17px; }
+.spell-card .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.spell-card .chip { font-size: 11px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; padding: 1px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); }
+.spell-card .chip.el { color: var(--el); border: 1px solid var(--el); background: transparent; }
+.spell-card .blurb { margin: 0; font-size: 13px; opacity: 0.85; }
+.spell-card .stats { display: grid; gap: 4px; }
+.spell-card .stat { display: grid; grid-template-columns: 78px 1fr 84px; align-items: center; gap: 8px; font-size: 12px; }
+.spell-card .stat .label { font-weight: 700; opacity: 0.85; }
+.spell-card .stat .value { text-align: right; font-variant-numeric: tabular-nums; opacity: 0.9; }
+.spell-card .track { height: 7px; border-radius: 4px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.spell-card .track i { display: block; height: 100%; border-radius: 4px; background: #9fe8ff; }
+.spell-card .stat.rating .track i { background: #e8ff8a; }
+.spell-card .stat.rating.heal .track i { background: #7dff9a; }
+.spell-card .stat.rating.stun .track i { background: #ffe04d; }
+.spell-card .stat.rating.defense .track i { background: #8fb8ff; }
+.spell-card .stat.mana .track i { background: #5a8cff; }
+.spell-card .stat.cd .track i { background: #ffb36b; }
+.spell-card .chip.cat.damage { color: #ffb3a0; }
+.spell-card .chip.cat.heal { color: #8affa8; }
+.spell-card .chip.cat.stun { color: #ffe680; }
+.spell-card .chip.cat.defense { color: #a8c8ff; }
+.spell-card .chip.cat.mobility { color: #c8f0ff; }
+.spell-card .chip.cat.buff { color: #e0b8ff; }
+
+/* The Powers tab: the card of the focused spell beside the grids. */
+.powers-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; align-items: start; width: 100%; }
+.powers-layout .spell-card { position: sticky; top: 0; }
+.btn.power-card.unattuned { opacity: 0.75; border-style: dashed; }
+.btn.power-card.attuned-mark .state::before { content: '✓ '; color: #8affa8; }
+@media (max-width: 760px) {
+  .powers-layout { grid-template-columns: 1fr; }
+}
