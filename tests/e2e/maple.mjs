@@ -133,6 +133,11 @@ try {
   await press('a');
   await press('a'); // Begin adventure with the selected class.
   await page.waitForFunction(() => window.__qa.state().state === 'playing' && !window.__qa.state().groundWait, null, { timeout: 180000 });
+  // The packs load after Play in their own chunk (src/app/expansion.ts); the Terraces join the world then.
+  await page.waitForFunction(() => {
+    const e = window.__qa.state().expansion;
+    return e?.registered === true && e.pending === false;
+  }, null, { timeout: 120000 });
   await frames(30);
 
   // 1. The Dark Terrace.
