@@ -50,6 +50,10 @@ export interface ReadonlySimView {
   readonly revealed: ReadonlySet<string>;
   /** Where the local player's Ley Compass points (world x, z), or null. */
   readonly leyTarget: { x: number; z: number } | null;
+  /** The local player is dreaming (sim/systems/dream.ts): the dream layer is showing. */
+  readonly dreaming: boolean;
+  /** The local player's lucidity in a dream (0 to 100), 0 when awake. */
+  readonly lucidity: number;
   /** The wave runner's state (`?sandbox=1`), or null. */
   readonly wave: Readonly<{ index: number; loop: number; enemiesLeft: number; nextIn: number }> | null;
 }

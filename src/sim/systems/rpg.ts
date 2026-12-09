@@ -26,6 +26,7 @@ import { affixXp } from './affixes';
 import { useWaystone } from './finding';
 import { masteryManaMult } from './mastery';
 import { computeClassModifiers } from './classSkills';
+import { holdAnchor, refuseDreamTravel } from './dream';
 import { setGod } from './god';
 import { fastTravel, godWarp, openPhone } from './travel';
 import { attuneSpell, equipSpell, gearLocked, grantSkillPoints, learnIntoLoadout, respecSkills, spendSkill } from './loadout';
@@ -363,6 +364,7 @@ export function interactTarget(player: Entity, entities: readonly Entity[]): { e
   let best: { e: Entity; id: string; kind: 'npc' | 'mount' | InteractKind; name: string } | null = null;
   let bestD = Infinity;
   for (const e of entities) {
+    if (e.offLayer) continue;
     let kind: 'npc' | 'mount' | InteractKind;
     let id: string;
     let name: string;
@@ -501,6 +503,7 @@ function openChest(ctx: RpgCtx, e: Entity, chest: Entity, contents: { items: { i
 function usePortal(ctx: RpgCtx, e: Entity, portal: Entity): void {
   const ia = portal.interactable;
   if (!ia) return;
+  if (refuseDreamTravel(ctx.events, e, 'portal')) return;
   const dp = DUNGEON_PORTAL_BY_PORTAL_ID[ia.id];
   if (dp) {
     ctx.world.flags[dp.fastTravel.discoverFlag] = 1;
@@ -523,6 +526,12 @@ function useObject(ctx: RpgCtx, e: Entity, obj: Entity): void {
   if (def && !checkAll(def.requires, e.progress!, ctx.world)) {
     ctx.events.push({ type: 'refused', entity: e.id, action: 'interact', reason: def.refusal ?? "You can't use that yet." });
     return;
+  }
+  // In a dream a reality check answers with its dream line, and an anchor steadies you (systems/dream.ts).
+  if (e.dream && def?.dreamAnchor) return holdAnchor(ctx.events, e, obj);
+  if (e.dream && def?.dreamNode) {
+    ctx.events.push({ type: 'interact', entity: e.id, object: ia.id, kind: 'object' });
+    return enterNode(ctx, e, ia.id, def.dreamNode);
   }
   ia.used = true;
   ctx.world.flags[usedFlag(ia.id)] = 1;

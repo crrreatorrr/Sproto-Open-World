@@ -81,8 +81,11 @@ export const EXTRA_SHRINES: readonly ShrineDef[] = [
 
 export const EXTRA_SHRINE_PLACEMENTS: Placement[] = EXTRA_SHRINES.map((s) => ({ id: s.id, pos: [s.pos[0], s.pos[1], s.pos[2]], yaw: 0 }));
 
-/** Display names of these shrines and of the ones inside the Campaign Dungeons, by id. */
-export const SHRINE_TITLES: Readonly<Record<string, string>> = Object.fromEntries([
+/**
+ * Display names of these shrines and of the ones inside the Campaign Dungeons, by id. The expansion
+ * packs add theirs after Play (`expansionRegistry.ts`, a pack's `shrineTitles`).
+ */
+export const SHRINE_TITLES: Record<string, string> = Object.fromEntries([
   ...EXTRA_SHRINES.map((s) => [s.id, s.name] as const),
   ...DUNGEON_LIST.flatMap((d) => d.shrines.map((s) => [s.id, s.name] as const)),
 ]);

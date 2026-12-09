@@ -9,7 +9,7 @@ import { leyFlag, seenFlag } from '../content/finding';
 import { ITEMS } from '../content/items';
 import { NPCS } from '../content/npcs';
 import { OBJECTS } from '../content/objects';
-import { CAVE_AREAS, SURFACE_AREAS } from '../content/world/areas';
+import { CAVE_AREAS, PACHA_AREAS, SURFACE_AREAS } from '../content/world/areas';
 import { leadLine, placeName, questPlaces, questSteps, shrineLabel, trackedQuest, type QuestPlace, type QuestStepLine } from './rpgText';
 import './mapTab.css';
 
@@ -57,6 +57,7 @@ export const OVERWORLD_LABELS: Partial<Record<RegionId, readonly { name: string;
     { name: 'The Rimecleft', x: 400, z: 2150 },
     { name: 'The Old Watch', x: 472, z: 2262 },
   ],
+  pacha: PACHA_AREAS,
 };
 
 /** The picture a world point belongs on: its region's map, baked by tools/bake-map.mjs. */

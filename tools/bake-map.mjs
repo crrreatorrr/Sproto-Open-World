@@ -33,6 +33,8 @@ const BUILDINGS = new Set(['market_stall', 'fountain', 'grove_shed', 'grove_barn
 /** The environment kits' props by name (art/tools/env). */
 const KIT_TREE = /_(pine|pine_small|maple_red|maple_orange|willow|birch|birch_pair|bamboo)$/;
 const KIT_BUILT = /_(house_[a-z]+|clock_tower|keep|mill|temple|pagoda|torii|bridge|market_stall|watchtower_ruin|dock|rope_bridge)$/;
+/** Pacha's greybox buildings (tools/build-greybox-props.mjs). */
+const GREYBOX_BUILT = /^pacha_(wizards_spire|spellbook_stall|fennel_workshop|heartwood_tree|library_wall|library_shelf|root_bridge|mist_bridge|hedge_wall|illusion_hedge)$/;
 const KIT_ROCK = /_(peak_[ab]|cliff_[ab]|basalt_cliff|basalt_cliff_low|rock_large)$/;
 const ROCK = [118, 112, 128];
 const CONTOUR_M = 4;
@@ -64,10 +66,10 @@ for (const c of manifest.cells) {
   }
   const json = JSON.parse(fs.readFileSync(path.resolve('public', c.json), 'utf8'));
   for (const [kind, packed] of Object.entries(json.props ?? {})) {
-    const tree = TREES.has(kind) || KIT_TREE.test(kind), built = BUILDINGS.has(kind) || KIT_BUILT.test(kind), rock = KIT_ROCK.test(kind);
+    const tree = TREES.has(kind) || KIT_TREE.test(kind), built = BUILDINGS.has(kind) || KIT_BUILT.test(kind) || GREYBOX_BUILT.test(kind), rock = KIT_ROCK.test(kind);
     const paint = tree ? TREE : built ? BUILT : rock ? ROCK : null;
     if (!paint) continue;
-    const r = kind === 'grove_pines' ? 3 : /peak/.test(kind) ? 26 : /cliff/.test(kind) ? 10 : /house|temple|mill|clock|keep|pagoda/.test(kind) ? 4.5 : tree ? 1.8 : 2.4;
+    const r = kind === 'grove_pines' ? 3 : /peak/.test(kind) ? 26 : /cliff/.test(kind) ? 10 : /house|temple|mill|clock|keep|pagoda/.test(kind) ? 4.5 : kind === 'pacha_heartwood_tree' ? 13 : kind === 'pacha_wizards_spire' ? 7 : kind === 'pacha_fennel_workshop' ? 5 : tree ? 1.8 : 2.4;
     for (let p = 0; p + 4 < packed.length; p += 5) placed.push({ x: packed[p] - ox, z: packed[p + 2] - oz, r: r * Math.sqrt(packed[p + 4]), paint });
   }
 }

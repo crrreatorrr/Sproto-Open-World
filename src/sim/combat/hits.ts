@@ -352,6 +352,12 @@ export function enemyMove(e: Entity, id: string): EnemyMoveDef | undefined {
 
 export function kill(ctx: CombatCtx, target: Entity, killer: Entity | null): void {
   if (target.brain?.held) return;
+  // A dream never kills: you wake at its shrine instead, whole (sim/systems/dream.ts).
+  if (target.dream) {
+    target.vitals!.hp = target.vitals!.hpMax;
+    target.dream.hurt = true;
+    return;
+  }
   // God mode (testing): never dies.
   if (target.progress?.god) {
     target.vitals!.hp = target.vitals!.hpMax;

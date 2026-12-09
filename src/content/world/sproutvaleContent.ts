@@ -8,6 +8,7 @@
  * also has a mark in `world-src/sproutvale/placements.json` that keeps props off it (a content
  * test checks both agree).
  */
+import { DREAM_STAIRS } from '../dream';
 import type { ChestDef } from '../loot';
 import { C4_WORLD } from '../packs/c4';
 import { addDeepSeamContent } from '../packs/c5';
@@ -23,6 +24,11 @@ export interface Placement {
    * be used until it is shown; an illusion wall (an obstacle) never stands, you walk through it.
    */
   hidden?: 'illusion';
+  /**
+   * The dream layer (expansion plan §4.1): there only while dreaming (`dream`), or gone while
+   * dreaming (`waking`). Its collider follows. Absent: in both.
+   */
+  layer?: 'dream' | 'waking';
 }
 
 /** A static collider that can open (a gate barrier, by world flag) or break (a boss's pillar). */
@@ -183,10 +189,12 @@ function addContent(into: RegionContent, pack: Partial<RegionContent>): void {
   into.chests.push(...(pack.chests ?? []));
   (into.objects ??= []).push(...(pack.objects ?? []));
   (into.camps ??= []).push(...(pack.camps ?? []));
+  (into.obstacles ??= []).push(...(pack.obstacles ?? []));
   into.triggers.push(...(pack.triggers ?? []));
 }
 
 addContent(SPROUTVALE_CONTENT, C4_WORLD);
+addContent(SPROUTVALE_CONTENT, { obstacles: DREAM_STAIRS });
 addScrapjawContent(SPROUTVALE_CONTENT);
 addDeepSeamContent(SPROUTVALE_CONTENT);
 addDrakeContent(SPROUTVALE_CONTENT);

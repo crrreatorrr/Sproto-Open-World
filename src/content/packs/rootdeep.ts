@@ -20,11 +20,14 @@ export const isRootdeep = (x: number): boolean => x >= RD_X && x < PACHA_X;
 /** Set when the Collector's Map reveals the main door. Hedge North opens on this alone. */
 export const DOOR_REVEALED_FLAG = 'rootdeep.door.revealed';
 
-/** One mouth of the cave, on the surface or inside a hall. */
+/**
+ * One mouth of the cave, on the surface or inside a hall, or one end of the Dreamgate between the
+ * Echo Pit and Pacha (`gate`).
+ */
 export interface PortalDef {
   id: string;
   key: string;
-  side: 'surface' | 'cave';
+  side: 'surface' | 'cave' | 'gate';
   pos: [number, number, number];
   yaw: number;
   /** The portal id travel goes to. */
@@ -33,6 +36,8 @@ export interface PortalDef {
   arrive: [number, number];
   /** The interact prompt, already a verb. */
   verb: string;
+  /** A gate end that only opens with this world flag (or once either end has been used). */
+  needs?: string;
 }
 
 /** `rootdeep.open.<key>`: set by using either mouth, which unseals the surface side. */
@@ -45,6 +50,7 @@ export const portalOpenFlag = (key: string): string => `rootdeep.open.${key}`;
 export function portalUsable(def: PortalDef, flags: Readonly<Record<string, number>>): boolean {
   if (def.side === 'cave') return true;
   if ((flags[portalOpenFlag(def.key)] ?? 0) !== 0) return true;
+  if (def.side === 'gate') return !def.needs || (flags[def.needs] ?? 0) !== 0;
   return def.key === 'hedge_north' && (flags[DOOR_REVEALED_FLAG] ?? 0) !== 0;
 }
 
@@ -96,8 +102,42 @@ function buildPortals(): Record<string, PortalDef> {
   return out;
 }
 
-/** Both mouths of every entrance, keyed by entity id. */
-export const ROOTDEEP_PORTALS: Record<string, PortalDef> = buildPortals();
+/**
+ * Set when the Dreamgate stays open in the waking world: the reward of Act One's "The Deep Door"
+ * (spec §4.4 A5), which the Dreamer's Path pack sets. Until then the Echo Pit's end is sealed.
+ * Pacha's end is always open, so whoever reaches Pacha another way (the Waystone, a god's warp)
+ * can always come back, and using either end keeps both open from then on.
+ */
+export const DREAMGATE_OPEN_FLAG = 'act1.done';
+
+/** The Echo Pit's end of the Dreamgate: on the pit's east floor, 4 m in from its wall, facing in. */
+export const ECHO_PIT_GATE: readonly [number, number] = [RD_X + 162, 256];
+/**
+ * Pacha's end, the moon gate at the south of the Waking Glade, facing north into the Glade. Pacha's
+ * region pack places the gate's arch and the shrine beside it (`packs/pacha/region.ts`).
+ */
+export const PACHA_GLADE_GATE: readonly [number, number] = [PACHA_X + 384, 64];
+
+/** The entity ids of the Dreamgate's two ends: quests and the Dreamer's Path name them, never retype them. */
+export const DREAMGATE_ECHO_PIT = 'pacha_dreamgate';
+export const DREAMGATE_GLADE = 'pacha_glade_gate';
+/** Their shared key: `portalOpenFlag(DREAMGATE_KEY)` is set once either end has been used. */
+export const DREAMGATE_KEY = 'dreamgate';
+
+/** The Dreamgate: one key, two ends, keyed by entity id. */
+export const DREAMGATE_PORTALS: Readonly<Record<string, PortalDef>> = {
+  [DREAMGATE_ECHO_PIT]: {
+    id: DREAMGATE_ECHO_PIT, key: DREAMGATE_KEY, side: 'gate', pos: [ECHO_PIT_GATE[0], 0, ECHO_PIT_GATE[1]], yaw: -Math.PI / 2,
+    to: DREAMGATE_GLADE, arrive: [ECHO_PIT_GATE[0] - 3, ECHO_PIT_GATE[1]], verb: 'Step through the Dreamgate', needs: DREAMGATE_OPEN_FLAG,
+  },
+  [DREAMGATE_GLADE]: {
+    id: DREAMGATE_GLADE, key: DREAMGATE_KEY, side: 'gate', pos: [PACHA_GLADE_GATE[0], 0, PACHA_GLADE_GATE[1]], yaw: 0,
+    to: DREAMGATE_ECHO_PIT, arrive: [PACHA_GLADE_GATE[0], PACHA_GLADE_GATE[1] + 4], verb: 'Step back into the Rootdeep',
+  },
+};
+
+/** Both mouths of every entrance, and both ends of the Dreamgate, keyed by entity id. */
+export const ROOTDEEP_PORTALS: Record<string, PortalDef> = { ...buildPortals(), ...DREAMGATE_PORTALS };
 
 const portals: Placement[] = Object.values(ROOTDEEP_PORTALS).map((p) => ({ id: p.id, pos: p.pos, yaw: p.yaw }));
 

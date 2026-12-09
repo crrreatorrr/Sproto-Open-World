@@ -32,3 +32,9 @@ export const CAVE_AREAS: readonly AreaDef[] = [
   { name: 'Echo Pit', x: RD_X + 148, z: 256 },
   { name: 'Vault', x: RD_X + 256, z: 256 },
 ];
+
+/**
+ * Pacha's named places: its map's labels and god mode's warps. Empty until the expansion loads after
+ * Play, when `expansionRegistry.ts` adds the Pacha pack's `mapAreas` (`packs/pacha/region.ts`).
+ */
+export const PACHA_AREAS: AreaDef[] = [];

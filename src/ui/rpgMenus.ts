@@ -1,7 +1,10 @@
 import { DIALOGUE, type DialogueNode } from '../content/dialogue';
+import { DREAMCATCHER } from '../content/dream';
+import { DUNGEON_OF_SHRINE } from '../content/dungeons/catalog';
 import { NPCS } from '../content/npcs';
 import { GEAR_LOCK_TICKS } from '../content/progression';
 import { WORLD_CONTENT } from '../content/world/worldContent';
+import { zoneAt } from '../content/world/zones';
 import type { UiAction } from '../sim/commands';
 import type { Entity, Progress } from '../sim/entity';
 import type { SimEvent } from '../sim/events';
@@ -158,7 +161,7 @@ export class RpgMenus {
         return `${p.shop}|${p.sprouts}|${JSON.stringify(flags)}|${JSON.stringify(p.inventory)}`;
       }
       case this.shrine:
-        return `${p.atShrine}|${p.points}|${this.shrineNote}`;
+        return `${p.atShrine}|${p.points}|${this.shrineNote}|${this.shrineDream()}`;
       case this.phone:
         return `${p.discoveredShrines.join(',')}|${p.lastShrine}|${!!p.god}|${this.inCombat()}`;
       default:
@@ -269,8 +272,12 @@ export class RpgMenus {
       const list = el('div', 'list');
       const points = (p?.points ?? 0) + (p?.mastery?.points ?? 0);
       const waystone = p ? waystoneLabel(p, this.src.view()?.locate(id) ?? null) : null;
+      // In a dream the shrine wakes you instead of resting you; awake, the Dreamcatcher adds Sleep.
+      const dream = this.shrineDream();
       list.append(
-        button('Rest', () => this.src.send({ kind: 'rest' })),
+        ...(dream === 'dreaming'
+          ? [button('Wake', () => this.src.send({ kind: 'wake' }))]
+          : [button('Rest', () => this.src.send({ kind: 'rest' })), ...(dream === 'sleep' ? [button('Sleep', () => this.src.send({ kind: 'sleep' }))] : [])]),
         button(points > 0 ? `Skills (${points} ${points === 1 ? 'point' : 'points'})` : 'Skills', () => this.src.openMenu('skills')),
         button('Attune spells', () => this.src.openMenu('powers')),
         ...(waystone ? [button(waystone, () => this.src.send({ kind: 'waystone' }))] : []),
@@ -279,6 +286,20 @@ export class RpgMenus {
       s.append(list);
     };
     return { el: s, render, onBack: () => this.src.send({ kind: 'closeMenu' }) };
+  }
+
+  /**
+   * What the shrine offers for dreaming: Wake while dreaming, Sleep with the Dreamcatcher at an
+   * overworld shrine (sim/systems/dream.ts decides; this only hides what it would refuse).
+   */
+  private shrineDream(): 'dreaming' | 'sleep' | 'none' {
+    const view = this.src.view();
+    if (view?.dreaming) return 'dreaming';
+    const p = this.progress();
+    if (!p?.atShrine || (p.inventory[DREAMCATCHER] ?? 0) <= 0) return 'none';
+    const at = view?.locate(p.atShrine);
+    // The sim's sleepRefusal (systems/dream.ts) decides; this only keeps the button off where it refuses.
+    return at && zoneAt(at.x, at.z) === 'overworld' && !DUNGEON_OF_SHRINE[p.atShrine] ? 'sleep' : 'none';
   }
 
   // --- Brick Phone ------------------------------------------------------------------------------
