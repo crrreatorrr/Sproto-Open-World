@@ -8,9 +8,50 @@ import type { StatusId } from './statuses';
 
 export type SpellId = 'bolt' | 'blast' | 'frostNova' | 'chainZap' | C3SpellId;
 
+/** What a spell is for (the shrine's spell book and the quick wheel group and rate by it). */
+export type SpellCategory = 'damage' | 'stun' | 'heal' | 'defense' | 'mobility' | 'buff';
+
+export const SPELL_CATEGORIES: Record<SpellCategory, { name: string }> = {
+  damage: { name: 'Damage' },
+  stun: { name: 'Stun' },
+  heal: { name: 'Heal' },
+  defense: { name: 'Defense' },
+  mobility: { name: 'Mobility' },
+  buff: { name: 'Buff' },
+};
+
+/**
+ * The element of a spell that hits enemies (the owner's six, plus Ice, Nature, Arcane, Shadow and
+ * Light). Shown on the spell card; the elements no spell uses yet are for Pacha's spells.
+ */
+export type SpellElement = 'fire' | 'earth' | 'water' | 'air' | 'spirit' | 'lightning' | 'ice' | 'nature' | 'arcane' | 'shadow' | 'light';
+
+export const SPELL_ELEMENTS: Record<SpellElement, { name: string; color: string }> = {
+  fire: { name: 'Fire', color: '#ff7a3d' },
+  earth: { name: 'Earth', color: '#b08550' },
+  water: { name: 'Water', color: '#3d9bff' },
+  air: { name: 'Air', color: '#cfe8f0' },
+  spirit: { name: 'Spirit', color: '#b9a4ff' },
+  lightning: { name: 'Lightning', color: '#ffe04d' },
+  ice: { name: 'Ice', color: '#9fe7ff' },
+  nature: { name: 'Nature', color: '#6fd36a' },
+  arcane: { name: 'Arcane', color: '#d77dff' },
+  shadow: { name: 'Shadow', color: '#8a6aa8' },
+  light: { name: 'Light', color: '#fff3b0' },
+};
+
 export interface SpellDef {
   id: SpellId;
   name: string;
+  /**
+   * What it is for, and how good it is at that (0–100), set by hand: Defense, Mobility and Buff
+   * have no one number to compute it from. The other stats are computed (content/spellStats.ts).
+   */
+  category: { kind: SpellCategory; rating: number };
+  /** One line for the spell card. */
+  blurb: string;
+  /** Every spell that hits enemies has one; support spells (a ward, a heal, a buff) have none. */
+  element?: SpellElement;
   /** Home slot 1–4: where it's equipped when learned, if free. The loadout decides what casts. */
   slot: 1 | 2 | 3 | 4;
   cost: number;
@@ -55,19 +96,19 @@ export const CAST_WALK_SCALE = 0.6;
 
 export const SPELLS: Record<SpellId, SpellDef> = {
   bolt: {
-    id: 'bolt', name: 'Arcane Bolt', slot: 1, cost: 6, release: 10, wovenRelease: 5, cooldown: 8, mv: 0.6, clip: 'cast', recovery: 8,
+    id: 'bolt', element: 'arcane', name: 'Arcane Bolt', category: { kind: 'damage', rating: 15 }, blurb: 'A quick shot of arcane force. Interrupts ranged wind-ups.', slot: 1, cost: 6, release: 10, wovenRelease: 5, cooldown: 8, mv: 0.6, clip: 'cast', recovery: 8,
     projectile: { speed: 40, radius: 0.22, range: 30 }, interruptsRanged: true, poise: 6,
   },
   blast: {
-    id: 'blast', name: 'Blast', slot: 2, cost: 30, release: 24, wovenRelease: 12, cooldown: 180, mv: 2.0, clip: 'cast_big', recovery: 14,
+    id: 'blast', element: 'fire', name: 'Blast', category: { kind: 'damage', rating: 50 }, blurb: 'A slow orb that bursts, burns and knocks down.', slot: 2, cost: 30, release: 24, wovenRelease: 12, cooldown: 180, mv: 2.0, clip: 'cast_big', recovery: 14,
     projectile: { speed: 14, radius: 0.35, range: 25, explodeRadius: 3.5 }, knockdown: true, status: { id: 'burn', stacks: 1 }, poise: 30,
   },
   frostNova: {
-    id: 'frostNova', name: 'Frost Nova', slot: 3, cost: 25, release: 14, wovenRelease: 7, cooldown: 480, mv: 0.8, clip: 'cast_big', recovery: 12,
+    id: 'frostNova', element: 'ice', name: 'Frost Nova', category: { kind: 'stun', rating: 45 }, blurb: 'A ring of frost around you. Chills and pushes back.', slot: 3, cost: 25, release: 14, wovenRelease: 7, cooldown: 480, mv: 0.8, clip: 'cast_big', recovery: 12,
     nova: { radius: 5, push: 2 }, status: { id: 'chill', stacks: 2 }, poise: 15,
   },
   chainZap: {
-    id: 'chainZap', name: 'Chain Zap', slot: 4, cost: 35, release: 18, wovenRelease: 9, cooldown: 360, mv: 1.0, clip: 'cast', recovery: 10,
+    id: 'chainZap', element: 'lightning', name: 'Chain Zap', category: { kind: 'damage', rating: 60 }, blurb: 'Lightning that jumps to up to three more enemies. Shocks.', slot: 4, cost: 35, release: 18, wovenRelease: 9, cooldown: 360, mv: 1.0, clip: 'cast', recovery: 10,
     chain: { range: 15, jumps: 3, jumpRange: 8, falloff: 0.7 }, status: { id: 'shock', stacks: 1 }, poise: 12,
   },
   ...C3_SPELLS,
@@ -76,8 +117,11 @@ export const SPELLS: Record<SpellId, SpellDef> = {
 /** Each spell's home slot: where a newly learned spell goes when that slot is free (and the v2 save layout). */
 export const SPELL_BY_SLOT: Record<1 | 2 | 3 | 4, SpellId> = { 1: 'bolt', 2: 'blast', 3: 'frostNova', 4: 'chainZap' };
 
-/** The loadout (expansion plan §1.1): four slots you fill from the spells you know. */
+/** The loadout (expansion plan §1.1): four slots you fill from the spells you have attuned. */
 export const LOADOUT_SLOTS = 4;
+
+/** How many known spells a shrine lets you attune: the set the quick wheel puts on the buttons. */
+export const ATTUNE_SLOTS = 9;
 export type Loadout = (SpellId | null)[];
 
 /** A power swapped into the loadout waits max(remaining, max(full cooldown, this)) ticks: at least 3 s. */
