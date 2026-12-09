@@ -22,14 +22,15 @@ const reachFor = (e: Readonly<Entity>): number => Math.min(TALL_REACH, Math.max(
  * Is this drawn near the player only? Enemies, gate barriers and a boss's pillars are, and so are
  * villagers, interactables and pickups: everything settles as its cell streams in, so after a walk
  * round the map they would all be drawn, chests and shrines hundreds of metres off included.
- * Portals (portalShown has their own reach), the beacon (a lit landmark on its prop), mounts
- * (WorldViews hides a far bull) and projectiles keep drawing however far.
+ * Portals (portalShown has their own reach), the shrines and the beacon (the few landmarks players
+ * steer by), mounts (WorldViews hides a far bull) and projectiles keep drawing however far.
  */
 function nearOnly(e: Readonly<Entity>): boolean {
   if (e.brain || e.obstacle) return true;
   if (e.kind === 'npc' || e.kind === 'pickup') return true;
   if (e.kind !== 'interactable') return false;
-  return e.interactable?.kind !== 'portal' && e.view.model !== 'beacon';
+  const kind = e.interactable?.kind;
+  return kind !== 'portal' && kind !== 'shrine' && e.view.model !== 'beacon';
 }
 
 /**

@@ -29,7 +29,7 @@ describe('wantsView', () => {
   it('draws settled villagers, objects and pickups by the same ranges as enemies', () => {
     // A tour of the map settles every chest, shrine and villager it passes; drawn however far, they
     // took the village view past its draw-call budget (camps e2e, orchard_barn_path: 244).
-    for (const extra of [{ kind: 'npc' }, { kind: 'interactable', interactable: { kind: 'chest' } }, { kind: 'interactable', interactable: { kind: 'shrine' } }, { kind: 'pickup' }] as Partial<Entity>[]) {
+    for (const extra of [{ kind: 'npc' }, { kind: 'interactable', interactable: { kind: 'chest' } }, { kind: 'interactable', interactable: { kind: 'object' }, view: { model: 'haystack' } }, { kind: 'pickup' }] as Partial<Entity>[]) {
       expect(wantsView(at(VIEW_MAKE_RANGE - 1, extra), player, false), extra.kind).toBe(true);
       expect(wantsView(at(VIEW_MAKE_RANGE + 1, extra), player, false), extra.kind).toBe(false);
       expect(wantsView(at(VIEW_DROP_RANGE - 1, extra), player, true), extra.kind).toBe(true);
@@ -38,8 +38,9 @@ describe('wantsView', () => {
     }
   });
 
-  it('keeps drawing what has a reach of its own however far: portals, the beacon, mounts and projectiles', () => {
+  it('keeps drawing what has a reach of its own however far: portals, shrines, the beacon, mounts and projectiles', () => {
     expect(wantsView(at(5000, { kind: 'interactable', interactable: { kind: 'portal' } } as Partial<Entity>), player, true)).toBe(true);
+    expect(wantsView(at(5000, { kind: 'interactable', interactable: { kind: 'shrine' } } as Partial<Entity>), player, false)).toBe(true);
     expect(wantsView(at(5000, { kind: 'interactable', interactable: { kind: 'object' }, view: { model: 'beacon' } } as Partial<Entity>), player, true)).toBe(true);
     expect(wantsView(at(5000, { kind: 'mount' }), player, true)).toBe(true);
     expect(wantsView(at(5000, { kind: 'projectile' }), player, true)).toBe(true);
