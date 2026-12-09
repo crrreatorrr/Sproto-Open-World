@@ -209,7 +209,9 @@
     "frostspine_snowberry": {"model": "frostspine_snowberry", "collider": {"kind": "none"}, "footprint": 0.86},
     "frostspine_snow_scree": {"model": "frostspine_snow_scree", "collider": {"kind": "none"}, "footprint": 0.93},
     "alpine_hoarfrost_root": {"model": "alpine_hoarfrost_root", "collider": {"kind": "none"}, "footprint": 1.85},
-    "alpine_prism_spire": {"model": "alpine_prism_spire", "collider": {"kind": "cylinder", "radius": 0.47, "height": 1.75}, "footprint": 1.2}
+    "alpine_prism_spire": {"model": "alpine_prism_spire", "collider": {"kind": "cylinder", "radius": 0.47, "height": 1.75}, "footprint": 1.2},
+    "town_house_red": {"model": "town_house_red", "collider": {"kind": "box", "half": [3.6, 4.2, 4.3]}, "footprint": 6.2},
+    "market_stall": {"model": "market_stall", "collider": {"kind": "box", "half": [1.35, 1.2, 0.85]}, "footprint": 1.8}
   },
   "place": [
     {
@@ -2275,6 +2277,23 @@
     {"key": "alpine_prism_spire", "at": [435.22, 2433.47], "yaw": -23.7, "scale": 0.96, "ground": "min", "dy": -0.035},
     {"key": "alpine_prism_spire", "at": [455.73, 2361.06], "yaw": -158.7, "scale": 1.03, "ground": "min", "dy": -0.035},
     {"key": "alpine_prism_spire", "at": [488.38, 2365.92], "yaw": 18.4, "scale": 1.08, "ground": "min", "dy": -0.035}
+,
+    {"_": "Tarnhollow Inn (bld_tarnhollow_inn):  the red house stands in for the greybox, scaled to its 12 x 10 m footprint.", "key": "town_house_red", "at": [432,1908], "yaw": 90, "scale": 1.4, "ground": "min", "groundRadius": 6},
+    {"_": "The Eyrie camp (bld_eyrie_camp):  a climbers tent, two stalls.", "key": "market_stall", "at": [342,2254], "yaw": 200, "scale": 1.2, "ground": "min", "groundRadius": 2},
+    {"key": "market_stall", "at": [348,2246], "yaw": 250, "scale": 1, "ground": "min", "groundRadius": 2},
+    {"_": "The singing ice (bld_singing_ice):  a tall prism spire at the quest object.", "key": "alpine_prism_spire", "at": [446,2435], "yaw": 20, "scale": 4, "ground": "min", "dy": -0.035},
+    {"_": "bld_cairns:  four cairns of stacked flat boulders on the high ridges.", "key": "mtn_boulder_flat", "at": [236,2300], "yaw": 0, "scale": 1.3, "ground": "min", "groundRadius": 1.5},
+    {"key": "mtn_boulder_flat", "at": [236.1,2300], "yaw": 30, "scale": 0.9, "ground": "min", "groundRadius": 1, "dy": 0.55},
+    {"key": "mtn_boulder_flat", "at": [236,2300.1], "yaw": 60, "scale": 0.6, "ground": "min", "groundRadius": 1, "dy": 1},
+    {"key": "mtn_boulder_flat", "at": [150,2380], "yaw": 40, "scale": 1.3, "ground": "min", "groundRadius": 1.5},
+    {"key": "mtn_boulder_flat", "at": [150.1,2380], "yaw": 70, "scale": 0.9, "ground": "min", "groundRadius": 1, "dy": 0.55},
+    {"key": "mtn_boulder_flat", "at": [150,2380.1], "yaw": 100, "scale": 0.6, "ground": "min", "groundRadius": 1, "dy": 1},
+    {"key": "mtn_boulder_flat", "at": [300,2470], "yaw": 80, "scale": 1.3, "ground": "min", "groundRadius": 1.5},
+    {"key": "mtn_boulder_flat", "at": [300.1,2470], "yaw": 110, "scale": 0.9, "ground": "min", "groundRadius": 1, "dy": 0.55},
+    {"key": "mtn_boulder_flat", "at": [300,2470.1], "yaw": 140, "scale": 0.6, "ground": "min", "groundRadius": 1, "dy": 1},
+    {"key": "mtn_boulder_flat", "at": [560,2450], "yaw": 120, "scale": 1.3, "ground": "min", "groundRadius": 1.5},
+    {"key": "mtn_boulder_flat", "at": [560.1,2450], "yaw": 150, "scale": 0.9, "ground": "min", "groundRadius": 1, "dy": 0.55},
+    {"key": "mtn_boulder_flat", "at": [560,2450.1], "yaw": 180, "scale": 0.6, "ground": "min", "groundRadius": 1, "dy": 1}
   ],
   "lines": [],
   "zones": {
@@ -2801,6 +2820,25 @@
       ],
       "yaw": 8,
       "clear": 4
-    }
+    },
+    {"id": "guide_hollis", "kind": "npc", "at": [306,1650], "yaw": 0, "clear": 2.5},
+    {"id": "innkeeper_marrow", "kind": "npc", "at": [432,1895], "yaw": 0, "clear": 2.5},
+    {"id": "cook_pottage", "kind": "npc", "at": [446,1896], "yaw": 0, "clear": 2.5},
+    {"id": "old_flint", "kind": "npc", "at": [486,2250], "yaw": 0, "clear": 2.5},
+    {"id": "climber_juno", "kind": "npc", "at": [334,2236], "yaw": 0, "clear": 2.5},
+    {"id": "frost_choir", "kind": "camp", "at": [290,2292], "yaw": 0, "clear": 6},
+    {"id": "frost_hoarfrost", "kind": "camp", "at": [426,2455], "yaw": 0, "clear": 8},
+    {"id": "bld_singing_ice", "kind": "object", "at": [446,2432], "yaw": 0, "clear": 3},
+    {"id": "bld_signal_fire", "kind": "object", "at": [464,2272], "yaw": 0, "clear": 2.5},
+    {"id": "prop_firewood_cache", "kind": "object", "at": [478,2278], "yaw": 0, "clear": 2.5},
+    {"id": "prop_cairn_cache", "kind": "object", "at": [560,2454.5], "yaw": 0, "clear": 2.5},
+    {"id": "prop_abandoned_pack_1", "kind": "object", "at": [200,1790], "yaw": 0, "clear": 2.5},
+    {"id": "prop_abandoned_pack_2", "kind": "object", "at": [236,1850], "yaw": 0, "clear": 2.5},
+    {"id": "chest_junos_pack", "kind": "chest", "at": [176,1905], "yaw": 195, "clear": 2.5},
+    {"id": "prop_woodpile_1", "kind": "object", "at": [240,2030], "yaw": 0, "clear": 2.5},
+    {"id": "prop_woodpile_2", "kind": "object", "at": [262,2085], "yaw": 0, "clear": 2.5},
+    {"id": "prop_woodpile_3", "kind": "object", "at": [226,2125], "yaw": 0, "clear": 2.5},
+    {"id": "prop_woodpile_4", "kind": "object", "at": [272,2155], "yaw": 0, "clear": 2.5},
+    {"id": "prop_woodpile_5", "kind": "object", "at": [240,2185], "yaw": 0, "clear": 2.5}
   ]
 }
