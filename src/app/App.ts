@@ -85,7 +85,7 @@ import { FixedLoop } from './loop';
 import { Polish } from './Polish';
 import { powerFeedback } from './powerFeedback';
 import { WorldSession } from './WorldSession';
-import { loadExpansion, loadExpansionContent } from './expansion';
+import { expansionNeedsReload, loadExpansion, loadExpansionContent } from './expansion';
 import { joinExpansion as keepJoining } from './expansionJoin';
 import { saveNeedsExpansion } from '../save/expansionHold';
 import { migrate } from '../save/migrations';
@@ -665,6 +665,8 @@ export class App {
               this.toTitle();
             },
           },
+          // A chunk gone with a deploy, or a browser that doesn't name it, only comes back with the page.
+          { label: 'Reload', run: () => location.reload() },
         ]);
         return;
       }
@@ -895,8 +897,13 @@ export class App {
         },
       },
       { label: this.sim?.playerEntity(LOCAL_PLAYER)?.progress?.lastShrine ? 'Return to last shrine' : 'Return to start', run: () => this.returnToStart() },
+      // Held for an expansion that keeps failing to load: a new page fetches it afresh (expansion.ts).
+      ...(this.expansionGaveUp ? [{ label: 'Reload', run: () => location.reload() }] : []),
     ]);
   }
+
+  /** This session stopped waiting for the expansion (expansionJoin.ts): the ground veil offers a reload. */
+  private expansionGaveUp = false;
 
   private cycleClip(dir: number): void {
     const a = this.player?.animator;
@@ -1346,12 +1353,14 @@ export class App {
    * failing (expansionJoin.ts) stops holding up the base game, says so, and keeps trying.
    */
   private joinExpansion(sim: SimWorld): void {
+    this.expansionGaveUp = false;
     this.menuAfterJoin = null;
     this.joinToastShown = false;
     keepJoining({
       load: loadExpansionContent,
       alive: () => this.sim === sim,
       joined: (content) => {
+        this.expansionGaveUp = false;
         sim.addContent(content);
         this.stream?.releaseHeld();
         // God's grants hand out every item there is: again, now that there are more.
@@ -1367,7 +1376,12 @@ export class App {
         // held behind the ground veil, and the content still joins if a later try lands.
         sim.releaseContentHold();
         this.menuAfterJoin = null;
-        this.hud.toast("Part of the world couldn't load. Its far regions stay closed while it keeps trying; check your connection.");
+        this.expansionGaveUp = true;
+        // What was played so far is kept, in case the player reloads to get the rest.
+        this.saveOnExit();
+        this.hud.toast(expansionNeedsReload()
+          ? "Part of the world couldn't load. Its far regions stay closed; reload the page to load them."
+          : "Part of the world couldn't load. Its far regions stay closed while it keeps trying; if they don't open, reload the page.");
       },
       later: (ms, run) => window.setTimeout(run, ms),
     });
