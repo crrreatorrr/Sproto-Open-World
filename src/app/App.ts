@@ -55,6 +55,7 @@ import { newerSave, readDiskSave, writeDiskSave } from '../save/DiskSave';
 import { dungeonReturnSave, overworldUrl } from '../save/dungeonReturn';
 import { bindExitSave } from '../save/exitSave';
 import { holdForHubVisit, loadSave, saveSlot, writeSave } from '../save/slot';
+import { SyncNotices } from '../save/syncNotice';
 import { loadNotice } from '../save/SaveStore';
 import type { SaveFile } from '../save/schema';
 import { BTN, type UiAction } from '../sim/commands';
@@ -225,6 +226,14 @@ export class App {
   private feedbackLoad: Promise<boolean> | null = null;
   /** This page's hub visit, settling (src/hub/link.ts). */
   private hubLoad: Promise<HubLink | null> | null = null;
+  /** The visit once its module loaded: the chip shows it (before that, only the save slot's state). */
+  private hubLink: HubLink | null = null;
+  /** Toasts a cloud save the hub refused for good, once per refusal (QA OW-025). */
+  private readonly syncNotices = new SyncNotices();
+  /** The "played on another device" choice's panel id while it is up (QA OW-ON-001). */
+  private conflictPanel = 0;
+  /** "Load the newer save" is tearing the stale session down: nothing of it is saved or asked again. */
+  private droppingSession = false;
   /** Set while the feedback window holds the game: nothing ticks and the pad is ignored. */
   private feedbackHold: FeedbackHold | null = null;
   /** The feedback window's breadcrumbs: every sim event after its tick. */
@@ -320,7 +329,11 @@ export class App {
     this.applySettings(this.settings);
     this.nav = new MenuNav(this.input);
     this.menus = new Menus(ui, this.nav, this.input, {
-      play: (cls) => void this.diskReady.then(() => this.play(null, cls)),
+      play: (cls) => {
+        // No new game while a hub visit signs in: it could replace the account's save unasked (QA OW-ON-012).
+        if (saveSlot.owner() === 'pending') return;
+        void this.diskReady.then(() => this.play(null, cls));
+      },
       continueGame: () => void this.diskReady.then(() => this.play(this.bootSave)),
       resume: () => this.resume(),
       journalAvailable: () => this.mode === 'world' || this.mode === 'dungeon',
@@ -334,6 +347,7 @@ export class App {
       },
       quitToTitle: () => this.quitFromMenu(),
       returnToHub: () => void this.returnToHub(),
+      saveOwner: () => saveSlot.owner(),
       openPvp: () => {
         const url = new URL(window.location.href);
         url.searchParams.set('pvp', '1');
@@ -429,7 +443,11 @@ export class App {
 
   start(): void {
     // A portal visit (or a hub session cached in this tab): the title waits for the account's save.
+    // The chip and the title follow the save slot from the first frame, not only once the hub
+    // module has loaded: until then a held visit already reads "Signing in" with no Play (QA OW-ON-012).
     holdForHubVisit();
+    saveSlot.subscribe(() => this.onSaveSlot());
+    this.showHub();
     this.toTitle();
     void this.connectHub();
     // Warm the player model while the title is up, so Play is quick: the saved class's body for
@@ -600,6 +618,11 @@ export class App {
     if (!sim || !region) return;
     this.sinceSave = 0;
     if (this.godUsed) return;
+    // The account's save was played on elsewhere: nothing is written until the player picks (QA OW-ON-001).
+    if (saveSlot.conflict()) {
+      if (!this.droppingSession) this.askSaveConflict();
+      return;
+    }
     let ok = false;
     let save: SaveFile | null = null;
     try {
@@ -612,7 +635,8 @@ export class App {
     if (ok) {
       this.saves++;
       this.rpgHud.saved();
-    } else this.hud.toast("Couldn't save: the browser's storage is full or blocked.");
+    } else if (saveSlot.conflict()) this.askSaveConflict();
+    else this.hud.toast("Couldn't save: the browser's storage is full or blocked.");
   }
 
   /** Start a session: a new game of class `cls`, or `save` restored on top of it (Continue: the save keeps its class). */
@@ -802,7 +826,8 @@ export class App {
       }
       if (!ok) {
         // Stay: leaving now would lose the clear. Quit still leaves.
-        this.hud.toast("Couldn't save: the browser's storage is full or blocked.");
+        if (saveSlot.conflict()) this.askSaveConflict();
+        else this.hud.toast("Couldn't save: the browser's storage is full or blocked.");
         return;
       }
     }
@@ -2203,9 +2228,9 @@ export class App {
     this.hubLoad = import('../hub/link')
       .then(async (m) => {
         const visit = m.pageHubVisit();
-        const show = () => this.showHub(visit.link);
+        this.hubLink = visit.link;
+        const show = () => this.showHub();
         visit.link.subscribe(show);
-        saveSlot.subscribe(show);
         show();
         const link = await visit.ready;
         await saveSlot.followHub(link);
@@ -2225,8 +2250,77 @@ export class App {
     return this.hubLoad;
   }
 
-  private showHub(link: HubLink): void {
-    this.menus.setHub({ status: link.status, label: link.accountLabel, error: link.code ?? '', owner: saveSlot.owner(), sync: saveSlot.sync() });
+  private showHub(): void {
+    const link = this.hubLink;
+    const owner = saveSlot.owner();
+    this.menus.setHub({
+      // Before the hub module loads, a held visit is already signing in.
+      status: link ? link.status : owner === 'pending' ? 'connecting' : 'offline',
+      label: link?.accountLabel ?? '',
+      error: link?.code ?? '',
+      owner,
+      sync: saveSlot.sync(),
+      refusal: saveSlot.refusal(),
+    });
+  }
+
+  /** The save slot changed: the chip, a refusal's toast, and a save played on elsewhere. */
+  private onSaveSlot(): void {
+    this.showHub();
+    // A refusal is toasted in play (the title's chip and the pause menu say it there), once per refusal.
+    if (this.state === 'playing') {
+      const toast = this.syncNotices.next({ owner: saveSlot.owner(), sync: saveSlot.sync(), refusal: saveSlot.refusal() });
+      if (toast) this.hud.toast(toast);
+    }
+    if (!saveSlot.conflict()) return;
+    // At the title nothing is in play: the title just shows the newer save.
+    if (this.state === 'title' && SAVED_MODE) this.readSave();
+    else if (this.state === 'playing' || this.state === 'paused') this.askSaveConflict();
+    // While a session loads, its first autosave asks.
+  }
+
+  /**
+   * The account's save was played on from another device or tab since this session loaded it (hub-sdk
+   * 0.13.0 `onRemote`, QA OW-ON-001). Before, the next autosave wrote this stale session over it.
+   * Now autosave stops and the player picks: load the newer save, or keep playing this one, which
+   * then replaces it (the newer one is kept in this browser as a backup).
+   */
+  private askSaveConflict(): void {
+    if (this.conflictPanel && this.panels.errorOpen) return;
+    if (this.state === 'playing') this.pause();
+    if (this.input.locked) {
+      this.releasingLock = true;
+      this.input.releaseLock();
+    }
+    this.conflictPanel = this.panels.showChoice('This adventure was played on another device or tab since you loaded it. Load that newer save, or keep playing this one (it replaces the newer save).', [
+      {
+        label: 'Load the newer save',
+        run: () => {
+          this.panels.hideError(this.conflictPanel);
+          this.conflictPanel = 0;
+          // Nothing of this session is written: the slot refuses until the title reads the newer save.
+          this.droppingSession = true;
+          // A dungeon goes back to the overworld's title, which loads the newer save; the page is leaving.
+          if (MODE === 'dungeon') return this.leaveDungeon(false);
+          try {
+            this.quitToTitle();
+          } finally {
+            this.droppingSession = false;
+          }
+          saveSlot.resolveConflict('load');
+          if (this.bootSave) void this.play(this.bootSave);
+        },
+      },
+      {
+        label: 'Keep playing this one',
+        run: () => {
+          this.panels.hideError(this.conflictPanel);
+          this.conflictPanel = 0;
+          saveSlot.resolveConflict('keep');
+          if (this.state === 'playing' || this.state === 'paused') this.writeSaveNow();
+        },
+      },
+    ]);
   }
 
   /**

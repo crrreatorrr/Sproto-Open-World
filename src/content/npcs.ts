@@ -1,3 +1,10 @@
+import { DREAM_NPCS } from './packs/dreamersPath';
+import { BELL_NPCS } from './packs/bellmere';
+import { WILLOW_NPCS } from './packs/willowrun';
+import { MAPLE_NPCS } from './packs/maple';
+import { FROST_NPCS } from './packs/frostspine';
+import { LIFE_NPCS } from './packs/life';
+import { PACHA_NPCS } from './packs/pacha';
 import { C4_NPCS } from './packs/c4';
 import { C5_NPCS } from './packs/c5';
 import { WEAPON_BOX_SHOPS } from './packs/overworldMix';
@@ -28,6 +35,13 @@ export const NPCS: Record<string, NpcDef> = {
 };
 
 Object.assign(NPCS, C4_NPCS);
+Object.assign(NPCS, DREAM_NPCS);
+Object.assign(NPCS, BELL_NPCS);
+Object.assign(NPCS, WILLOW_NPCS);
+Object.assign(NPCS, MAPLE_NPCS);
+Object.assign(NPCS, FROST_NPCS);
+Object.assign(NPCS, LIFE_NPCS);
+Object.assign(NPCS, PACHA_NPCS);
 Object.assign(NPCS, C5_NPCS);
 for (const b of WEAPON_BOX_SHOPS) {
   NPCS[b.id] = { id: b.id, name: b.name, model: 'npc_trader', dialogue: b.id, merchant: b.id, body: BODY };
