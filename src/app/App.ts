@@ -86,6 +86,7 @@ import { Polish } from './Polish';
 import { powerFeedback } from './powerFeedback';
 import { WorldSession } from './WorldSession';
 import { loadExpansion, loadExpansionContent } from './expansion';
+import { joinExpansion as keepJoining } from './expansionJoin';
 import { saveNeedsExpansion } from '../save/expansionHold';
 import { migrate } from '../save/migrations';
 
@@ -111,8 +112,6 @@ const RECOIL = { maxRad: (25 * Math.PI) / 180, settleRad: (9 * Math.PI) / 180, s
 const CONTEXT_RESTORE_TIMEOUT_MS = 10_000;
 /** The enemy bar stays on the enemy you hit last for this long (ms) when nothing is locked. */
 const ENEMY_BAR_MS = 6000;
-/** A failed expansion load tries again this often while the session lasts. */
-const EXPANSION_RETRY_MS = 10_000;
 /** The expansion's regions hold their ground until its packs are in (WorldSession.attach). */
 const expansionCell = (cx: number, cz: number): boolean => inExpansionRegion((cx + 0.5) * CELL_SIZE, (cz + 0.5) * CELL_SIZE);
 /** Combat sounds, loaded when play starts so the first hit isn't the one that waits on a file. */
@@ -1343,29 +1342,35 @@ export class App {
 
   /**
    * The expansion's packs load behind play: once they are in, the running world spawns their
-   * placements, the held regions' ground comes in, and a held talk or menu goes on. A failed load
-   * tries again while this session lasts.
+   * placements, the held regions' ground comes in, and a held talk or menu goes on. A load that keeps
+   * failing (expansionJoin.ts) stops holding up the base game, says so, and keeps trying.
    */
   private joinExpansion(sim: SimWorld): void {
     this.menuAfterJoin = null;
     this.joinToastShown = false;
-    loadExpansionContent().then(
-      (content) => {
-        if (this.sim !== sim) return;
+    keepJoining({
+      load: loadExpansionContent,
+      alive: () => this.sim === sim,
+      joined: (content) => {
         sim.addContent(content);
         this.stream?.releaseHeld();
+        // God's grants hand out every item there is: again, now that there are more.
+        if (sim.playerEntity(LOCAL_PLAYER)?.progress?.god) this.sendUi({ kind: 'godMode', on: true });
         const tab = this.menuAfterJoin;
         this.menuAfterJoin = null;
         if (this.nav.top) this.nav.refresh();
         else if (tab && this.state === 'playing') this.openFromPlay(tab);
       },
-      (err: unknown) => {
-        console.warn('[expansion] could not load; trying again', err);
-        window.setTimeout(() => {
-          if (this.sim === sim) this.joinExpansion(sim);
-        }, EXPANSION_RETRY_MS);
+      failed: (err, n) => console.warn(`[expansion] could not load (try ${n}); trying again`, err),
+      gaveUp: () => {
+        // The base game goes on: its talks, chests, shrines and menus. The expansion's regions stay
+        // held behind the ground veil, and the content still joins if a later try lands.
+        sim.releaseContentHold();
+        this.menuAfterJoin = null;
+        this.hud.toast("Part of the world couldn't load. Its far regions stay closed while it keeps trying; check your connection.");
       },
-    );
+      later: (ms, run) => window.setTimeout(run, ms),
+    });
   }
 
   /** While paused, queued menu intents (equip, track) get one tick so the menu shows the result. */

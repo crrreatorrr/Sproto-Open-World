@@ -13,8 +13,11 @@
  *     Each class (content/classes.ts) boots with its own body and weapon, so the budget holds for each: the
  *     Wizard's player.glb and small staff, the Soldier's and Pepe's bodies with the Toy MG.
  *   - Deferred code, gzip: the wildlife (AmbientLife-*) ≤ 8 KiB; the expansion content (ExpansionContent-*) ≤ 128 KiB.
- *     The four region packs alone came to 27 KiB; with the Dreamer's Path, life and Pacha the whole expansion
- *     is about 80 KiB, and the budget is half again over that.
+ *     Measured: 27 KiB with the four region packs filled (Bellmere, Willowrun, Maple, Frostspine, from their
+ *     branches on 2026-12-08), about 7 KiB each; the Dreamer's Path, life and Pacha were still empty. Those three
+ *     are estimates, not measurements: Dreamer's Path about one region pack (~7), life about two (~15, 34
+ *     residents), Pacha about four (~30, spells, staffs, creatures, quests), so about 80 KiB in all. 128 KiB is
+ *     that estimate times 1.5, rounded up to a power of two; re-measure once those packs fill.
  *   - World (plan §3.1, §3.5): every cell (bin + json) ≤ 120 KB; each region under world/ ≤ 30 MiB.
  * Prints the Rapier chunk size, which the plan asked M0 to measure.
  */

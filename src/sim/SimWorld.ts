@@ -307,7 +307,8 @@ export class SimWorld {
   populateWorld(content: RegionContent): void {
     this.spawnContent(content);
     this.rollCampAffixes();
-    this.triggerList = content.triggers;
+    // A copy: the caller's lists may grow later (WORLD_CONTENT does when the expansion registers).
+    this.triggerList = [...content.triggers];
     for (const t of content.triggers) this.places.set(t.id, { x: t.pos[0], y: t.pos[1], z: t.pos[2] });
   }
 
@@ -324,24 +325,32 @@ export class SimWorld {
     const added = this.entities.filter((e) => !before.has(e.id));
     this.rollCampAffixes(added);
     for (const x of added) if (x.brain?.unique && this.world.killedUniques.includes(x.brain.unique)) this.remove(x.id);
-    const triggers = content.triggers ?? [];
+    // A trigger the world already has (by id) is not added twice.
+    const known = new Set(this.triggerList.map((t) => t.id));
+    const triggers = (content.triggers ?? []).filter((t) => !known.has(t.id));
     this.triggerList = [...this.triggerList, ...triggers];
     for (const t of triggers) this.places.set(t.id, { x: t.pos[0], y: t.pos[1], z: t.pos[2] });
-    if (this.contentPending) {
-      this.contentPending = false;
-      for (const id of this.heldInteracts) this.releasedInteracts.add(id);
-      this.heldInteracts.clear();
-    }
+    this.releaseContentHold();
   }
 
   /**
-   * While the expansion's content is still on its way, an interact press (a talk, a chest, a shrine,
-   * an object, a portal) is held, not resolved, so it never meets a graph or a hook the expansion
-   * changes. `addContent` ends the wait and the held press resolves on the next tick.
+   * While the expansion's content is still on its way, an interact press at something (a talk, a
+   * chest, a shrine, an object, a portal) is held, not resolved, so it never meets a graph or a hook
+   * the expansion changes. `addContent` ends the wait, and the held press resolves on the next tick
+   * if the player still faces the same thing; otherwise it is dropped. A press at nothing passes.
    */
   contentPending = false;
-  private readonly heldInteracts = new Set<PlayerId>();
-  private readonly releasedInteracts = new Set<PlayerId>();
+  /** The thing each player's held press was at. */
+  private readonly heldInteracts = new Map<PlayerId, EntityId>();
+  private readonly releasedInteracts = new Map<PlayerId, EntityId>();
+
+  /** The wait is over (the content joined, or the app gave up on it for now): held presses go on. */
+  releaseContentHold(): void {
+    if (!this.contentPending) return;
+    this.contentPending = false;
+    for (const [player, target] of this.heldInteracts) this.releasedInteracts.set(player, target);
+    this.heldInteracts.clear();
+  }
 
   private spawnContent(content: Partial<RegionContent>): void {
     for (const n of content.npcs ?? []) {
@@ -921,11 +930,16 @@ export class SimWorld {
         if (next !== undefined && next !== cur) uiActions = [...uiActions, { kind: 'selectWeaponSlot', slot: next }];
       }
       let pressed = cmd?.pressed ?? 0;
-      if (this.releasedInteracts.delete(e.owner)) pressed |= BTN.interact;
+      const released = this.releasedInteracts.get(e.owner);
+      if (released !== undefined) {
+        this.releasedInteracts.delete(e.owner);
+        if (interactTarget(e, this.entities)?.e.id === released) pressed |= BTN.interact;
+      }
       // Held until the expansion is in (addContent); a mount isn't content, so it goes now.
-      if (this.contentPending && (pressed & BTN.interact) && interactTarget(e, this.entities)?.kind !== 'mount') {
+      const at = this.contentPending && (pressed & BTN.interact) ? interactTarget(e, this.entities) : null;
+      if (at && at.kind !== 'mount') {
         pressed &= ~BTN.interact;
-        this.heldInteracts.add(e.owner);
+        this.heldInteracts.set(e.owner, at.e.id);
       }
       const busy = playerRpg(rpg, e, pressed, uiActions, this.chests, cmd?.held ?? 0);
       if (busy) effective.set(e.owner, { ...idleInput(cmd?.camYaw ?? e.tf.yaw) });

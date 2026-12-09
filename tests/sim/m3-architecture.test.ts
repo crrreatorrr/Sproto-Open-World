@@ -49,7 +49,7 @@ const WRITE_RULES: [string, RegExp][] = [
 const ALLOWED_SIM = new Set([
   'tick', 'loadCell', 'unloadCell', 'populate', 'populateWorld', 'startWaves', 'startDungeon', 'toSave', 'applySave', 'spawnPlayer', 'teleportPlayer', 'view', 'dispose',
   // The expansion's late join (src/app/expansion.ts): the world waits for it, then gets its placements.
-  'contentPending', 'addContent',
+  'contentPending', 'addContent', 'releaseContentHold',
   // read-only
   'now', 'entities', 'events', 'get', 'playerEntity', 'hash', 'cellReady', 'cellAnchors', 'waitingForGround', 'world', 'wave', 'locate', 'level', 'seed', 'streamed', 'gunRuntime', 'gunEvents', 'movementTech', 'dungeonEvents',
 ]);

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DIALOGUE } from '../../src/content/dialogue';
 import { usedFlag } from '../../src/content/objects';
 import { CAMP_AFFIX_POOLS, CAMP_GENERATION_FLAG } from '../../src/content/packs/c4';
@@ -10,7 +10,7 @@ import { migrate } from '../../src/save/migrations';
 import type { SaveFile } from '../../src/save/schema';
 import type { Entity } from '../../src/sim/entity';
 import type { SimWorld } from '../../src/sim/SimWorld';
-import { interact, standBy, tick1, village } from './m3Helpers';
+import { interact, stand, standBy, tick1, ui, village } from './m3Helpers';
 
 /**
  * The expansion packs load after Play (src/app/expansion.ts) and join a world already running
@@ -120,4 +120,88 @@ describe('the expansion joins a running world', () => {
     }
   });
 
+
+  it('the real path: WORLD_CONTENT grows when the packs register, and the late join adds each placement once', async () => {
+    // A fresh module graph: the base game before the packs load, its WORLD_CONTENT the very list the
+    // world was populated from. A probe stands in for a pack's region.
+    vi.resetModules();
+    try {
+      const fresh = await import('./m3Helpers');
+      const { WORLD_CONTENT: world } = await import('../../src/content/world/worldContent');
+      const { isExpansionRegistered } = await import('../../src/content/expansionState');
+      expect(isExpansionRegistered()).toBe(false);
+      const { DREAM_REGION } = await import('../../src/content/packs/dreamersPath');
+      DREAM_REGION.triggers = [{ id: 'probe_reach', pos: [230, 13.5, 30], radius: 3 }];
+      DREAM_REGION.npcs = [{ id: 'probe_villager', npc: 'elder_pepe', pos: [236, 13.5, 30], yaw: 0 }];
+
+      const running = (await fresh.village({ populate: false })).w;
+      worlds.push(running);
+      running.populateWorld(world);
+      const before = world.triggers.length;
+      const { registerExpansion, EXPANSION_CONTENT } = await import('../../src/content/expansionRegistry');
+      registerExpansion();
+      expect(world.triggers.length, 'WORLD_CONTENT itself grew').toBe(before + 1);
+      running.addContent(EXPANSION_CONTENT);
+
+      const from = (await fresh.village({ populate: false })).w;
+      worlds.push(from);
+      from.populateWorld(world);
+
+      const list = (w: SimWorld) => (w as unknown as { triggerList: { id: string }[] }).triggerList.map((t) => t.id);
+      expect(list(running).filter((id) => id === 'probe_reach')).toHaveLength(1);
+      expect(list(running).sort()).toEqual(list(from).sort());
+      expect(running.entities.filter((e) => e.npc?.id === 'probe_villager')).toHaveLength(1);
+      expect(census(running)).toEqual(census(from));
+    } finally {
+      vi.resetModules();
+    }
+  });
+
+  it('a press at nothing is not held, and does not fire later at whatever is near', async () => {
+    const { w } = await village();
+    worlds.push(w);
+    w.contentPending = true;
+    stand(w, 300, 120);
+    expect(w.view().interactTarget(0)).toBeNull();
+    tick1(w, interact());
+    standBy(w, 'elder_pepe');
+    w.addContent({});
+    tick1(w);
+    tick1(w);
+    expect(w.playerEntity(0)!.progress!.dialogue).toBeNull();
+  });
+
+  it('a held press is dropped when the player has turned to something else, or walked away', async () => {
+    for (const away of [(w: SimWorld) => standBy(w, 'shrine_first_light'), (w: SimWorld) => stand(w, 300, 120)]) {
+      const { w } = await village();
+      worlds.push(w);
+      w.contentPending = true;
+      standBy(w, 'elder_pepe');
+      tick1(w, interact());
+      away(w);
+      w.addContent({});
+      tick1(w);
+      const p = w.playerEntity(0)!.progress!;
+      expect(p.dialogue).toBeNull();
+      expect(p.atShrine).toBeNull();
+    }
+  });
+
+  it('when the app stops waiting (the chunk keeps failing), a held press goes on against the base game', async () => {
+    const { w } = await village();
+    worlds.push(w);
+    w.contentPending = true;
+    standBy(w, 'elder_pepe');
+    tick1(w, interact());
+    expect(w.playerEntity(0)!.progress!.dialogue).toBeNull();
+    w.releaseContentHold();
+    expect(w.contentPending).toBe(false);
+    tick1(w);
+    expect(w.playerEntity(0)!.progress!.dialogue?.npc).toBe('elder_pepe');
+    // And later presses are not held.
+    tick1(w, ui([{ kind: 'closeMenu' }]));
+    tick1(w);
+    tick1(w, interact());
+    expect(w.playerEntity(0)!.progress!.dialogue?.npc).toBe('elder_pepe');
+  });
 });
