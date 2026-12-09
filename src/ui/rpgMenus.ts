@@ -279,7 +279,7 @@ export class RpgMenus {
           ? [button('Wake', () => this.src.send({ kind: 'wake' }))]
           : [button('Rest', () => this.src.send({ kind: 'rest' })), ...(dream === 'sleep' ? [button('Sleep', () => this.src.send({ kind: 'sleep' }))] : [])]),
         button(points > 0 ? `Skills (${points} ${points === 1 ? 'point' : 'points'})` : 'Skills', () => this.src.openMenu('skills')),
-        button('Powers (free swaps here)', () => this.src.openMenu('powers')),
+        button('Attune spells', () => this.src.openMenu('powers')),
         button('Leave', () => this.src.send({ kind: 'closeMenu' })),
       );
       s.append(list);
