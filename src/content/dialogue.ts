@@ -3,13 +3,6 @@
  * `dialogueChoose`; the sim checks conditions and applies effects. Strings live here, keyed, for
  * later localization.
  */
-import { DREAM_DIALOGUE } from './packs/dreamersPath';
-import { BELL_DIALOGUE } from './packs/bellmere';
-import { WILLOW_DIALOGUE } from './packs/willowrun';
-import { MAPLE_DIALOGUE } from './packs/maple';
-import { FROST_DIALOGUE } from './packs/frostspine';
-import { LIFE_DIALOGUE } from './packs/life';
-import { PACHA_DIALOGUE } from './packs/pacha';
 import { C4_DIALOGUE, C4_DIALOGUE_PATCHES } from './packs/c4';
 import { registerC5Dialogue } from './packs/c5';
 import { registerDrakeDialogue } from './packs/c6';
@@ -298,13 +291,6 @@ export const DIALOGUE: Record<string, DialogueGraph> = {
 };
 
 Object.assign(DIALOGUE, C4_DIALOGUE);
-Object.assign(DIALOGUE, DREAM_DIALOGUE);
-Object.assign(DIALOGUE, BELL_DIALOGUE);
-Object.assign(DIALOGUE, WILLOW_DIALOGUE);
-Object.assign(DIALOGUE, MAPLE_DIALOGUE);
-Object.assign(DIALOGUE, FROST_DIALOGUE);
-Object.assign(DIALOGUE, LIFE_DIALOGUE);
-Object.assign(DIALOGUE, PACHA_DIALOGUE);
 // A pack's additions to an existing graph: the first passing entry rule wins, so where they go matters.
 for (const patch of C4_DIALOGUE_PATCHES) {
   const graph = DIALOGUE[patch.graph];

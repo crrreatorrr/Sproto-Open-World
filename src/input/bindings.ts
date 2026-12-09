@@ -28,6 +28,8 @@ export const KEYS = {
   potion: ['KeyH'],
   /** Whistle for the Pepe Bull. */
   callMount: ['KeyV'],
+  /** Hold: the quick spell wheel (put an attuned spell on a button). On a pad: spell modifier + D-pad Left. */
+  spellWheel: ['KeyL'],
   /** Straight to the tabbed menu's Quests / Gear tab. */
   questLog: ['KeyJ'],
   inventory: ['KeyI'],
@@ -61,6 +63,9 @@ export const PAD = {
  * `KEYS`/`PAD`). Kept in a dedicated table so existing RPG `controlPrefs`, `callMount` (`KeyV`),
  * and E2E scripts stay intact without key conflicts.
  */
+/** With the spell modifier held, this opens the quick spell wheel (it stays open while the modifier is held). */
+export const SPELL_WHEEL_PAD = 'left';
+
 export const GUN_KEYS = {
   /**
    * The layout while a gun is in hand (gun shooting design §3): the left button fires, the right

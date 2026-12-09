@@ -6,7 +6,7 @@ Rules the drafts follow:
 
 1. **Quest ids** belong to the pack that owns the region: `q_bellmere_*`, `q_willowrun_*`, `q_maple_*`, `q_frost_*`, plus the Dreamer's Path and Pacha ids. Any other file that refers to a quest uses the owner's id.
 2. **Graph ids** are the spec's npc id without `npc_` (`npc_wren` is graph `wren`). Additions to a graph that already exists use its real id: `elder_pepe`, `collector_pepe` and `weaver_tansy` are in `src/content` (`dialogue.ts`, `packs/c4.ts`); `granny_nod` and `pip` are defined by `dreamersPath.md` and `bellmere.md`, and `pacha.md` adds nodes to them.
-3. **Verse flags** are `verse.bells`, `verse.storms`, `verse.embers` and `verse.frost`, each set once, in the regional file, by the node where the giver delivers the verse.
+3. **Verse flags** are `verse.bells`, `verse.storms`, `verse.embers` and `verse.frost`, each set once, by its questline's last quest's own `rewards` in the regional pack (see the decisions at the end). The giver's verse node only plays the reading; its one-time showing uses its own once-flag (`dialogue.bellmere.verse_read`, `willowrun.verse_sung`).
 4. **Mastery flags** are `mastery.<n>` for n = 2 to 10, set by the sim (implementation plan, Task G1).
 5. **Shops** are `grand_wizard` and `mags_pedlar` (and `fennel`, see the merchants table). **Shrine** id for the Waking Glade is `shrine_pacha_glade`.
 
@@ -152,10 +152,10 @@ Sets and reads are dialogue nodes (`graph.node`, or `graph entry` for an entry r
 
 | Flag | Set by | Read by |
 |---|---|---|
-| `verse.bells` | `mayor_gilda.verse_read` (once) | `mayor_gilda entry` (one-shot reading); `grand_wizard entry` (`verse_bells`), `grand_wizard.hunts_info2`; quest data: `q_trial_bells` prerequisite |
-| `verse.embers` | `keeper_juniper.q5_done3` (once) | `grand_wizard entry` (`verse_embers`); quest data: `q_trial_embers` prerequisite |
-| `verse.frost` | `climber_juno.q5_done3` (once) | `grand_wizard entry` (`verse_frost`); quest data: `q_trial_frost` prerequisite |
-| `verse.storms` | `granny_fern.verse_sung` (once) | `granny_fern entry` (one-shot song); `grand_wizard entry` (`verse_storms`), `grand_wizard.hunts_info2`; quest data: `q_trial_storms` prerequisite |
+| `verse.bells` | `q_bellmere_ring_true` rewards (reading once-flag: `dialogue.bellmere.verse_read`) | `mayor_gilda entry` (one-shot reading); `grand_wizard entry` (`verse_bells`), `grand_wizard.hunts_info2`; quest data: `q_trial_bells` prerequisite |
+| `verse.embers` | `q_maple_light_kept_out` rewards | `grand_wizard entry` (`verse_embers`); quest data: `q_trial_embers` prerequisite |
+| `verse.frost` | the Frostspine's last quest's rewards | `grand_wizard entry` (`verse_frost`); quest data: `q_trial_frost` prerequisite |
+| `verse.storms` | `q_willowrun_first_storm` rewards (song once-flag: `willowrun.verse_sung`) | `granny_fern entry` (one-shot song); `grand_wizard entry` (`verse_storms`), `grand_wizard.hunts_info2`; quest data: `q_trial_storms` prerequisite |
 | `mastery.2` | the sim, when rank 2 is reached (G1) | quest data: `q_trial_embers`; the shop's `after` gates |
 | `mastery.3` | the sim, when rank 3 is reached (G1) | `grand_wizard.work_menu`; `grand_wizard.mt_menu`; quest data: `q_mastery_trial_3`, `q_trial_frost`; the shop's `after` gates |
 | `mastery.4` | the sim, when rank 4 is reached (G1) | `grand_wizard.mt_menu`; quest data: `q_mastery_trial_4`, `q_trial_storms`; the shop's `after` gates |
