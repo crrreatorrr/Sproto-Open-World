@@ -12,6 +12,7 @@
  */
 import { feedbackTransportFromSdk, installFeedback, type FeedbackContext, type FeedbackHandle, type FeedbackTransport } from '@metaverse/hub-sdk/feedback';
 import type { HubSdk } from '@metaverse/hub-sdk/core';
+import { earlyErrors } from '../app/earlyErrors';
 import type { SimEvent } from '../sim/events';
 import type { EntityId } from '../sim/entity';
 
@@ -150,6 +151,8 @@ export function installGameFeedback(host: FeedbackHost, sdk: HubSdk | null): boo
       },
       context: () => host.snapshot(),
       canvases: () => [host.canvas()],
+      // The window loads after play starts: the errors from before then come from boot's buffer.
+      errors: () => earlyErrors(),
       theme: FEEDBACK_THEME,
     });
   } catch (err) {
