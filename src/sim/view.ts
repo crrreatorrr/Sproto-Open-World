@@ -46,6 +46,10 @@ export interface ReadonlySimView {
   questOffers(player: PlayerId): QuestOffer[];
   /** Gear changes are refused now: an enemy targeted the player in the last 5 s and they're not at a shrine. */
   gearLocked(player: PlayerId): boolean;
+  /** The local player is dreaming (sim/systems/dream.ts): the dream layer is showing. */
+  readonly dreaming: boolean;
+  /** The local player's lucidity in a dream (0 to 100), 0 when awake. */
+  readonly lucidity: number;
   /** The wave runner's state (`?sandbox=1`), or null. */
   readonly wave: Readonly<{ index: number; loop: number; enemiesLeft: number; nextIn: number }> | null;
 }

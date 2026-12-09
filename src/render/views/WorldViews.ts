@@ -13,6 +13,7 @@ import type { PowerFx } from '../fx/powers';
 import { SpellFx } from '../fx/SpellFx';
 import type { StatusFx } from '../fx/StatusFx';
 import { BodyGlow } from './BodyGlow';
+import { DreamStairsView } from './DreamViews';
 import { LATE_RETRY_SEC, loadLateViews, needsLateView, needsStandIn } from './lateViewModels';
 import type { DrakeFlyover } from './DrakeViews';
 import { BlastOrbView, BoltView,
@@ -225,8 +226,9 @@ export class WorldViews {
         this.views.delete(e.id);
         v = undefined;
       }
-      // Not drawn (far away, not set down yet, a faded corpse): the sweep below drops any old view.
-      if (!wantsView(e, me, v !== undefined)) continue;
+      // Not drawn (far away, not set down yet, a faded corpse, out of the dream layer showing): the
+      // sweep below drops any old view.
+      if (e.offLayer || !wantsView(e, me, v !== undefined)) continue;
       // A mouth's look follows the flags. Sealed (and motes out of range) returns null and is not cached.
       if (e.interactable?.kind === 'portal' && v instanceof PortalView) {
         const look = portalShown(e.interactable.id, e.interactable.used, this.drawFlags, e.tf.pos, this.drawPlayer);
@@ -561,6 +563,7 @@ export class WorldViews {
       return pv;
     }
     if (e.pickup) return new PickupView(e, this.assets);
+    if (e.view.model === 'dream_stairs') return new DreamStairsView(e);
     const def = scaledDef(enemyDef(e), e.view.scale ?? 1);
     const ph = placeholderViewFor(def);
     if (ph) return ph;

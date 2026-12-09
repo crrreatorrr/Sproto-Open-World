@@ -57,6 +57,7 @@ import { relicSlowTick } from './systems/relics';
 import { mountCalls, MOUNT_RUNNER } from './systems/mountCall';
 import { cancelMount, followRiders, ridingMotion } from './systems/riding';
 import { vitals } from './systems/vitals';
+import { dreamActions, isDreaming, stepDream, syncLayer, type DreamHost } from './systems/dream';
 import { wander } from './systems/wander';
 import { edgeWardens } from './systems/edgeWarden';
 import { godVitals } from './systems/god';
@@ -239,6 +240,12 @@ export class SimWorld {
       get world() {
         return get().world;
       },
+      get dreaming() {
+        return !!get().playerEntity(0)?.dream;
+      },
+      get lucidity() {
+        return get().playerEntity(0)?.dream?.lucidity ?? 0;
+      },
       aimTarget: (pl, ray) => {
         const p = this.playerEntity(pl);
         return p ? (resolveAim(this.entities, this.physics, p, ray).target?.id ?? null) : null;
@@ -354,19 +361,21 @@ export class SimWorld {
   }
 
   private spawnContent(content: Partial<RegionContent>): void {
+    const from = this.entities.length;
     for (const n of content.npcs ?? []) {
       const def = NPCS[n.npc];
       const pos = { x: n.pos[0], y: n.pos[1], z: n.pos[2] };
       this.add({
         id: this.nextId++, kind: 'npc', tf: { pos, prevPos: { ...pos }, yaw: n.yaw, prevYaw: n.yaw, vel: { x: 0, y: 0, z: 0 } },
         body: { ...def.body }, npc: { id: n.id }, view: { model: def.model }, ...(this.streamed ? { settle: true as const } : {}),
+        ...(n.layer ? { layer: n.layer } : {}),
       });
       this.places.set(n.id, { ...pos });
     }
-    for (const s of content.shrines ?? []) this.addInteractable(s.id, 'shrine', s.pos, s.yaw, false);
+    for (const s of content.shrines ?? []) this.addInteractable(s.id, 'shrine', s.pos, s.yaw, false, s.layer);
     for (const c of content.chests ?? []) {
       this.chests.set(c.id, { items: c.chest.items, sprouts: c.chest.sprouts });
-      this.addInteractable(c.id, 'chest', c.pos, c.yaw, this.world.openedChests.includes(c.id));
+      this.addInteractable(c.id, 'chest', c.pos, c.yaw, this.world.openedChests.includes(c.id), c.layer);
     }
     for (const m of content.mounts ?? []) {
       const pos = { x: m.pos[0], y: m.pos[1], z: m.pos[2] };
@@ -379,11 +388,14 @@ export class SimWorld {
       this.physics.placeMountBody(this.nextId - 1, pos, MOUNT_BODY, m.yaw, false);
       this.physics.addMountRunner(this.nextId - 1, MOUNT_RUNNER, pos);
     }
-    for (const o of content.objects ?? []) this.addInteractable(o.id, 'object', o.pos, o.yaw, (this.world.flags[usedFlag(o.id)] ?? 0) !== 0);
+    for (const o of content.objects ?? []) this.addInteractable(o.id, 'object', o.pos, o.yaw, (this.world.flags[usedFlag(o.id)] ?? 0) !== 0, o.layer);
     // Hidden until syncPortals. A portal's `used` means sealed, not spent.
-    for (const p of content.portals ?? []) this.addInteractable(p.id, 'portal', p.pos, p.yaw, true);
+    for (const p of content.portals ?? []) this.addInteractable(p.id, 'portal', p.pos, p.yaw, true, p.layer);
     for (const o of content.obstacles ?? []) this.addObstacle(o);
-    for (const en of content.enemies ?? []) this.spawnEnemy(en.def, { x: en.pos[0], y: en.pos[1], z: en.pos[2] }, en.yaw);
+    for (const en of content.enemies ?? []) {
+      const e = this.spawnEnemy(en.def, { x: en.pos[0], y: en.pos[1], z: en.pos[2] }, en.yaw);
+      if (en.layer) e.layer = en.layer;
+    }
     // Camps (M4): members around the camp centre; each stays dead until a rest or a respawn.
     for (const camp of content.camps ?? []) {
       for (const m of camp.members) {
@@ -402,6 +414,9 @@ export class SimWorld {
         }
       }
     }
+    // Layered placements start in or out of the layer showing now (a pack added mid-dream too).
+    const dreaming = isDreaming(this.entities);
+    for (const e of this.entities.slice(from)) if (e.layer) syncLayer(e, dreaming);
   }
 
   /**
@@ -423,12 +438,13 @@ export class SimWorld {
     }
   }
 
-  private addInteractable(id: string, kind: 'shrine' | 'chest' | 'object' | 'portal', p: [number, number, number], yaw: number, used: boolean): void {
+  private addInteractable(id: string, kind: 'shrine' | 'chest' | 'object' | 'portal', p: [number, number, number], yaw: number, used: boolean, layer?: 'dream' | 'waking'): void {
     const pos = { x: p[0], y: p[1], z: p[2] };
     this.add({
       id: this.nextId++, kind: 'interactable', tf: { pos, prevPos: { ...pos }, yaw, prevYaw: yaw, vel: { x: 0, y: 0, z: 0 } },
       interactable: { id, kind, used }, view: { model: kind === 'object' ? (OBJECTS[id]?.model ?? 'object') : kind },
       ...(this.streamed ? { settle: true as const } : {}),
+      ...(layer ? { layer } : {}),
     });
     this.places.set(id, { ...pos });
   }
@@ -438,7 +454,7 @@ export class SimWorld {
     for (const e of this.entities) {
       const interaction = e.interactable;
       if (interaction?.kind !== 'shrine' && interaction?.kind !== 'chest') continue;
-      if (e.settle || !this.cellReady(...cellOf(e.tf.pos.x, e.tf.pos.z))) continue;
+      if (e.settle || e.offLayer || !this.cellReady(...cellOf(e.tf.pos.x, e.tf.pos.z))) continue;
       live.add(e.id);
       this.physics.placeFixture(e.id, interaction.kind, e.tf.pos, e.tf.yaw, chestLidAngle(interaction.used, interaction.openedAt, tick));
     }
@@ -452,6 +468,7 @@ export class SimWorld {
       id: this.nextId++, kind: 'area', tf: { pos, prevPos: { ...pos }, yaw: o.yaw, prevYaw: o.yaw, vel: { x: 0, y: 0, z: 0 } },
       obstacle: { id: o.id, shape: o.shape, openFlag: o.openFlag, breakable: o.breakable, broken: false }, view: { model: o.model },
       ...(this.streamed ? { settle: true as const } : {}),
+      ...(o.layer ? { layer: o.layer } : {}),
     });
   }
 
@@ -467,7 +484,7 @@ export class SimWorld {
       live.add(e.id);
       // An opened gate reads as broken for good (its view fades, and a fight's reset can't shut it).
       if (o.openFlag && this.world.flags[o.openFlag]) o.broken = true;
-      const stands = !e.settle && !o.broken;
+      const stands = !e.settle && !o.broken && !e.offLayer;
       if (stands && !this.physics.hasObstacle(e.id)) this.physics.addObstacle(e.id, e.tf.pos, o.shape);
       else if (!stands) this.physics.removeObstacle(e.id);
     }
@@ -512,16 +529,28 @@ export class SimWorld {
     },
   };
 
+  /** What the dream layer asks of the world (systems/dream.ts). */
+  private readonly dreamHost: DreamHost = ((w: SimWorld): DreamHost => ({
+    // Read through: each tick starts a new event list.
+    get events() {
+      return w.events;
+    },
+    place: (id) => w.locate(id),
+    teleport: (e, pos) => {
+      if (e.owner !== undefined) w.teleportPlayer(e.owner, pos);
+    },
+  }))(this);
+
   /** Underground, or a camp's dead whose body has faded: there is nothing to see, so nothing to bump into. */
   private unseen(e: Entity): boolean {
     const a = e.combat?.action;
-    return !!e.boss?.under || !!e.brain?.held || (!!e.brain?.camp && a?.kind === 'dead' && a.t > CAMP_CORPSE_TICKS);
+    return !!e.boss?.under || !!e.brain?.held || !!e.offLayer || (!!e.brain?.camp && a?.kind === 'dead' && a.t > CAMP_CORPSE_TICKS);
   }
 
   /** What can't be seen has no collider; it gets its collider back when it can be. */
   private syncUnseen(): void {
     for (const e of this.entities) {
-      if ((!e.boss && !e.brain?.camp) || !e.body) continue;
+      if ((!e.boss && !e.brain?.camp && !e.layer) || !e.body) continue;
       const solid = this.physics.hasCharacter(e.id);
       if (this.unseen(e) && solid) this.physics.removeCharacter(e.id);
       else if (!this.unseen(e) && !solid) this.physics.addCharacter(e.id, e.body, e.tf.pos);
@@ -627,6 +656,10 @@ export class SimWorld {
     e.vitals!.hp = e.vitals!.hpMax;
     e.vitals!.mana = e.vitals!.manaMax;
     e.vitals!.stamina = e.vitals!.staminaMax;
+    // A dream is never saved: a save loads awake, at the shrine it was made from (Review Focus 2).
+    delete e.dream;
+    const dreaming = isDreaming(this.entities);
+    for (const x of this.entities) if (x.layer) syncLayer(x, dreaming);
     const at = e.progress.lastShrine ? this.places.get(e.progress.lastShrine) : undefined;
     if (at) this.teleportPlayer(player, { x: at.x + 1.5, y: at.y + 0.05, z: at.z + 1.5 });
   }
@@ -953,6 +986,7 @@ export class SimWorld {
         pressed &= ~BTN.interact;
         this.heldInteracts.set(e.owner, at.e.id);
       }
+      uiActions = dreamActions(rpg, e, uiActions, this.dreamHost);
       const busy = playerRpg(rpg, e, pressed, uiActions, this.chests, cmd?.held ?? 0);
       if (busy) effective.set(e.owner, { ...idleInput(cmd?.camYaw ?? e.tf.yaw) });
       // The Brick Phone and equipped guns never swing on Light attack: Light triggers phone or gun fire.
@@ -1009,6 +1043,7 @@ export class SimWorld {
       if (entity.combat?.action?.kind !== 'dead') kill(ctx, entity, this.byId.get(source) ?? null);
     }
     vitals(this.entities, frozen, this.now);
+    stepDream(this.entities, this.now, this.dreamHost);
     wander({
       now: this.now, entities: this.entities, events: this.events, world: this.world, physics: this.physics, still: noGround, streamed: this.streamed,
       locate: (id) => this.places.get(id) ?? null, moved: (id, pos) => this.movePlace(id, pos),

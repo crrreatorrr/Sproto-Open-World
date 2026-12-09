@@ -1056,6 +1056,9 @@ export class App {
     if (this.state === 'playing' && !this.groundWait) this.startLateLoads();
     // The camera is where this frame shows it: the props in its view go into their buffers now.
     this.stream?.present();
+    // The dream's grade follows the local player's sleep, in any state (render/dreamLook.ts).
+    this.renderer.setDream(this.mode === 'world' && !!this.sim?.view().dreaming);
+    this.renderer.stepDream(dt);
     this.renderer.render();
     // Under a menu the cursor is free on purpose: no "click to look around".
     this.hud.update(pad, this.input.locked || this.nav.open, this.state === 'playing' && this.commands.gunLayout, this.commands.dualWield);
@@ -1238,6 +1241,7 @@ export class App {
     this.renderer.camera.updateMatrixWorld();
     this.numbers.update(dt, this.project);
     this.hud.combat(this.hudCombat(simView, p), dt);
+    this.hud.lucidity.update(simView.dreaming ? simView.lucidity : null);
     this.surgeMeter.update(!!p.progress?.spells.includes('sproutSurge'), (p.powers?.surge ?? 0) / POWER.surge.max);
     this.weaponBarFrame(p, activeGun, aiming, !!menu);
     this.rpgFrame(simView, p, dt, !!menu);
@@ -2073,6 +2077,26 @@ export class App {
       case 'bark':
         this.hud.toast(`${e.speaker}: ${e.text}`);
         return;
+      case 'dreamStart':
+        this.hud.toast('You fall asleep at the shrine, and dream.');
+        return;
+      case 'dreamEnd': {
+        this.hud.toast(e.reason === 'hurt' ? 'The dream breaks. You wake at the shrine, whole.' : e.reason === 'lucidity' ? 'The dream fades. You wake at the shrine.' : 'You wake at the shrine.');
+        // The sim has set you down at the shrine: the camera goes too, as after a fast travel.
+        const who = view.get(e.entity);
+        if (who) {
+          this.target.set(who.tf.pos.x, who.tf.pos.y, who.tf.pos.z);
+          this.player?.root.position.copy(this.target);
+          this.rig.snap(this.target, this.rig.yaw);
+          if (this.stream) {
+            this.groundWait = true;
+            this.hud.visible = false;
+            this.showGroundVeil(who.tf.pos.x, who.tf.pos.z);
+          }
+        }
+        this.saveWanted = true;
+        return;
+      }
       case 'shrineRest':
         this.world.event(view, e);
         hud.feed('Rested: health and tonics restored', 'info');

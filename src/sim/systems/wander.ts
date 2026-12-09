@@ -63,7 +63,8 @@ export function wander(ctx: WanderCtx): void {
       else if (def.route?.points.length && !e.settle && !ctx.still.has(e.id)) walkRoute(ctx, e, def, walk);
       if (e.tf.pos.x !== x || e.tf.pos.y !== y || e.tf.pos.z !== z) ctx.moved(e.npc.id, e.tf.pos);
     }
-    if (def.bark && bark(ctx, e, def.bark, barkShowing, players)) barkShowing = true;
+    // Out of the layer showing (a waking villager while you dream, sim/systems/dream.ts): it walks on, unheard.
+    if (def.bark && !e.offLayer && bark(ctx, e, def.bark, barkShowing, players)) barkShowing = true;
   }
 }
 

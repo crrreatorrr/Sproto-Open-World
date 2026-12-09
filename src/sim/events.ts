@@ -94,7 +94,8 @@ export type SimEvent =
   /** A Jetpack part went on (content/jetpack.ts): `count` of that part are installed now. */
   | { type: 'jetPart'; entity: EntityId; item: string; count: number }
   | { type: 'bought'; entity: EntityId; merchant: string; item: string; price: number }
-  | { type: 'refused'; entity: EntityId; action: string; reason: string }
+  /** `reason` is the line to show; `code` says why for code (`dreaming`: not while in a dream). */
+  | { type: 'refused'; entity: EntityId; action: string; reason: string; code?: 'dreaming' }
   | { type: 'drink'; entity: EntityId; charges: number }
   | { type: 'pickup'; entity: EntityId; kind: 'sprouts' | 'heart' | 'item'; item?: string; amount: number }
   | { type: 'mount'; entity: EntityId; mount: EntityId; phase: 'start' | 'seated' | 'dismount' | 'off' }
@@ -119,6 +120,10 @@ export type SimEvent =
   | { type: 'npcBark'; npc: string; node: string }
   | { type: 'dialogueEnd'; entity: EntityId; npc: string }
   | { type: 'shrineRest'; entity: EntityId; shrine: string }
+  /** Asleep at `shrine`: a dream of the same place begins (sim/systems/dream.ts). */
+  | { type: 'dreamStart'; entity: EntityId; shrine: string }
+  /** Awake again at `shrine`: lucidity ran out, you chose to wake, or a blow would have killed you. */
+  | { type: 'dreamEnd'; entity: EntityId; reason: 'lucidity' | 'wake' | 'hurt'; shrine: string }
   | { type: 'questStarted'; entity: EntityId; quest: string }
   | { type: 'questProgress'; entity: EntityId; quest: string; step: number; progress: number[] }
   | { type: 'questStep'; entity: EntityId; quest: string; step: number }
