@@ -131,4 +131,11 @@ describe('prompts, level-up, shop, inventory', () => {
     expect(g[0].items[0]).toMatchObject({ equipped: true, count: 1 });
     expect(g[3].items[0]).toMatchObject({ count: 2 });
   });
+
+  it('lists Jetpack parts in their own group, and keeps one listed once every one is installed', () => {
+    const g = inventoryGroups(progress({ inventory: { charm_jetpack: 1, jet_fuel_cell: 2 }, jetParts: { jet_fuel_cell: 1, jet_fuel_purifier: 5 } }));
+    const parts = g.find((x) => x.kind === 'part')!;
+    expect(g.map((x) => x.kind)).toEqual(['staff', 'robe', 'charm', 'part']);
+    expect(parts.items.map((x) => [x.item.id, x.count])).toEqual([['jet_fuel_cell', 2], ['jet_fuel_purifier', 0]]);
+  });
 });

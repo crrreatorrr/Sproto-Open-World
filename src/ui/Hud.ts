@@ -17,6 +17,8 @@ export interface HudVitals {
   staminaMax: number;
   mana: number;
   manaMax: number;
+  /** The Jetpack charm's fuel, 0–1, while it is worn (the bar is hidden otherwise). */
+  jetFuel?: number | null;
 }
 
 /** Something drawn at a projected screen point (px), hidden when off screen or behind the camera. */
@@ -87,6 +89,8 @@ export interface HudCombat {
   crosshair: 'off' | 'free' | 'enemy';
   spells: HudSpells | null;
   wave: HudWave | null;
+  /** A resident's bark over its head (`ui_bark_bubble`): the line, at the projected point above it. */
+  bark?: (HudPoint & { text: string }) | null;
 }
 
 interface SpellSlot {
@@ -171,6 +175,7 @@ export class Hud {
   private readonly hp = bar('hp');
   private readonly stamina = bar('stamina');
   private readonly mana = bar('mana');
+  private readonly jet = bar('jet', 'JET');
   private readonly enemy: HTMLElement;
   private readonly enemyName: HTMLElement;
   private readonly enemyBar = bar('enemy-hp');
@@ -178,6 +183,7 @@ export class Hud {
   private readonly enemyAffinity: HTMLElement;
   private readonly reticle: HTMLElement;
   private readonly crosshair: HTMLElement;
+  private readonly barkEl: HTMLElement;
   private readonly spellBar: HTMLElement;
   private readonly slots: SpellSlot[];
   private readonly waveInfo: HTMLElement;
@@ -207,7 +213,7 @@ export class Hud {
     this.root.className = 'hud';
     const vitals = document.createElement('div');
     vitals.className = 'vitals';
-    vitals.append(this.hp.root, this.stamina.root, this.mana.root);
+    vitals.append(this.hp.root, this.stamina.root, this.mana.root, this.jet.root);
     this.enemy = document.createElement('div');
     this.enemy.className = 'enemy-bar';
     this.enemyName = document.createElement('div');
@@ -225,6 +231,8 @@ export class Hud {
     this.reticle.className = 'reticle';
     this.crosshair = document.createElement('div');
     this.crosshair.className = 'crosshair';
+    this.barkEl = document.createElement('div');
+    this.barkEl.className = 'bark-bubble';
     this.prompts = document.createElement('div');
     this.prompts.className = 'prompts';
     this.clickHint = document.createElement('div');
@@ -253,7 +261,7 @@ export class Hud {
     this.counterTime = document.createElement('div');
     this.counterTime.className = 'time';
     this.counterEl.append(this.counterKey, this.counterText, this.counterTime);
-    this.root.append(vitals, this.enemy, this.reticle, this.crosshair, this.waveInfo, this.banner, this.toastEl, this.counterEl, this.spellBar, this.prompts, this.clickHint);
+    this.root.append(vitals, this.enemy, this.reticle, this.crosshair, this.barkEl, this.waveInfo, this.banner, this.toastEl, this.counterEl, this.spellBar, this.prompts, this.clickHint);
     const pauseButton = document.createElement('button');
     pauseButton.className = 'shrine-touch-pause';
     pauseButton.type = 'button';
@@ -333,6 +341,9 @@ export class Hud {
       this.setBar(this.hp, v.hp / Math.max(1, v.hpMax), dt);
       this.setBar(this.stamina, v.stamina / Math.max(1, v.staminaMax), dt);
       this.setBar(this.mana, v.mana / Math.max(1, v.manaMax), dt);
+      const worn = v.jetFuel !== undefined && v.jetFuel !== null;
+      this.jet.root.classList.toggle('active', worn);
+      if (worn) this.setBar(this.jet, v.jetFuel!, dt);
     }
     const e = c.enemy;
     const showEnemy = !!e && e.visible;
@@ -359,6 +370,13 @@ export class Hud {
     const showReticle = !!r && r.visible;
     this.reticle.classList.toggle('active', showReticle);
     if (r && showReticle) this.reticle.style.transform = `translate3d(${r.x.toFixed(1)}px, ${r.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+    const b = c.bark;
+    const showBark = !!b && b.visible;
+    this.barkEl.classList.toggle('active', showBark);
+    if (b && showBark) {
+      if (this.barkEl.textContent !== b.text) this.barkEl.textContent = b.text;
+      this.barkEl.style.transform = `translate3d(${b.x.toFixed(1)}px, ${b.y.toFixed(1)}px, 0) translate(-50%, -100%)`;
+    }
   }
 
   /** The prompt for a riposte or guard counter, with the button for the device in use and a timer bar. */

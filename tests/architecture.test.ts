@@ -38,6 +38,62 @@ function edges(f: string): { stat: string[]; dyn: string[] } {
   return { stat: files(stat), dyn: files(dyn) };
 }
 
+/**
+ * The relative imports that load with a module at run time: static imports and re-exports, but not
+ * `import type` / `export type`, imports whose every name is a type (both erased), or `import()`.
+ */
+function staticImports(src: string): string[] {
+  const out: string[] = [];
+  for (const m of src.matchAll(/\b(import|export)\s+(type\s+)?([^'";]*?)\s*from\s*['"]([^'"]+)['"]|\bimport\s*['"]([^'"]+)['"]/g)) {
+    if (m[5]) {
+      out.push(m[5]);
+      continue;
+    }
+    if (m[2]) continue;
+    const names = /\{([^}]*)\}/.exec(m[3]);
+    const onlyTypes = names && !/^[^{]*\w[^{]*\{/.test(m[3]) && names[1].split(',').map((n) => n.trim()).filter(Boolean).every((n) => n.startsWith('type '));
+    if (!onlyTypes) out.push(m[4]);
+  }
+  return out.filter((imp) => imp.startsWith('.'));
+}
+
+/** Every module that loads with these, following static imports (src/ only). */
+function staticGraph(roots: string[]): Set<string> {
+  const seen = new Set<string>();
+  const todo = roots.map((r) => path.join(SRC, r));
+  while (todo.length) {
+    const f = todo.pop()!;
+    const key = rel(f);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    for (const imp of staticImports(code(f))) {
+      const base = path.resolve(path.dirname(f), imp);
+      const hit = [base, `${base}.ts`, `${base}.tsx`, path.join(base, 'index.ts')].find((c) => /\.tsx?$/.test(c) && fs.existsSync(c));
+      if (hit) todo.push(hit);
+    }
+  }
+  return seen;
+}
+
+/**
+ * Code the first second of play doesn't need: other modes, dev tools, and what App.startLateLoads
+ * fetches once the player stands in the world (scripts/check-budgets.mjs `optional`). Each loads by
+ * `import()` only.
+ */
+const DEFERRED = [
+  // Other modes and dev tools (main.ts, App's dungeon mode).
+  'app/PvpArenaMode.ts', 'render/dungeon/DungeonView.ts', 'debug/qa.ts', 'debug/placementEditor.ts', 'debug/Overlay.ts', 'debug/frameData.ts',
+  // Wildlife (WorldSession).
+  'world/AmbientLife.ts',
+  // The tabbed menu and what only it draws (ui/gameMenuShell.ts).
+  'ui/gameMenu.ts', 'ui/mapTab.ts', 'ui/relicsTab.ts',
+  // The deferred world views (WorldViews, App's dialogue portraits).
+  'render/views/lateViews.ts', 'render/views/BossViews.ts', 'render/views/DrakeViews.ts', 'render/views/BurrowmotherView.ts',
+  'render/views/EdgeWardenView.ts', 'render/views/MountView.ts', 'render/views/EnemyBodies.ts', 'render/fx/powers.ts', 'render/fx/StatusFx.ts',
+  'render/PortraitStudio.ts',
+  // The hub feedback window.
+  'hub/feedback.ts',
+];
 
 describe('architecture', () => {
   it('sim and content use no three.js, DOM, clock, Math.random, storage or timers', () => {
@@ -109,6 +165,24 @@ describe('architecture', () => {
       for (const t of dyn) if (PACK.test(rel(t))) expect(rel(f), `${rel(f)} imports ${rel(t)}`).toBe('app/expansion.ts');
     }
     expect(edges(loader).dyn.map(rel)).toContain('content/ExpansionContent.ts');
+  });
+
+  it('deferred code is not on the boot path (main.ts, App and the hub link load it only by import())', () => {
+    // main.ts loads App at once, and App the hub link: together they are what loads before play.
+    const boot = staticGraph(['main.ts', 'app/App.ts', 'hub/link.ts']);
+    expect(boot.has('app/App.ts') && boot.has('render/views/WorldViews.ts') && boot.has('ui/gameMenuShell.ts')).toBe(true);
+    // What loads them, and what catches errors before the feedback window is here, are boot code.
+    expect(boot.has('app/lazyImport.ts') && boot.has('app/earlyErrors.ts') && boot.has('render/views/lateViewModels.ts')).toBe(true);
+    const dynamic = new Set(files(SRC).flatMap((f) => [...code(f).matchAll(/\bimport\(\s*['"]([^'"]+)['"]\s*\)/g)]
+      .map((m) => rel(path.resolve(path.dirname(f), m[1]))).map((t) => (/\.tsx?$/.test(t) ? t : `${t}.ts`))));
+    for (const d of DEFERRED) {
+      expect(fs.existsSync(path.join(SRC, d)), `${d} exists`).toBe(true);
+      expect(boot.has(d), `${d} is imported statically from the boot path`).toBe(false);
+    }
+    // Each deferred chunk's entry is fetched somewhere by import().
+    for (const d of ['app/PvpArenaMode.ts', 'render/dungeon/DungeonView.ts', 'world/AmbientLife.ts', 'ui/gameMenu.ts', 'render/views/lateViews.ts', 'hub/feedback.ts', 'debug/frameData.ts', 'debug/Overlay.ts']) {
+      expect(dynamic.has(d), `${d} is loaded by import()`).toBe(true);
+    }
   });
 
   it('generated content is never hand-edited (carries its generator header)', () => {

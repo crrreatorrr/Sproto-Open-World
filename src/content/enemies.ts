@@ -14,8 +14,8 @@ import { DUEL_BOSS_ENEMIES } from './packs/duelBosses';
 import { SHOOTER_ENEMIES } from './shooterEnemies';
 import type { StatusId } from './statuses';
 
-export type Affinity = 'weak' | 'normal' | 'resist';
-export const AFFINITY_MULT: Record<Affinity, number> = { weak: 1.5, normal: 1, resist: 0.5 };
+export type Affinity = 'weak' | 'normal' | 'resist' | 'warded' | 'immune';
+export const AFFINITY_MULT: Record<Affinity, number> = { weak: 1.5, normal: 1, resist: 0.5, warded: 0.1, immune: 0 };
 
 /**
  * A weak spot (expansion plan §3.3): a sphere in the enemy's facing frame, checked only when damage
@@ -418,6 +418,8 @@ export const ENEMIES: Record<string, EnemyDef> = {
 // Gatekeeper (the unique elite before the boss: a weaving exam).
 ENEMIES.grunt_orchard = { ...ENEMIES.grunt, id: 'grunt_orchard', tags: ['grunt'] };
 ENEMIES.grunt_vet = { ...ENEMIES.grunt, id: 'grunt_vet', name: 'Veteran Grunt', model: 'grunt_vet', hp: 88, poise: 28, xp: 20, level: 3, tags: ['grunt'] };
+// Spec §5.5: The Weaver's Thorns. Four of the Thornwood's Wisps carry a Thorn Seed (packs/c4.ts drops); the rest carry none.
+ENEMIES.wisp_seeded = { ...ENEMIES.wisp, id: 'wisp_seeded', tags: ['wisp'] };
 ENEMIES.big_coin = {
   ...ENEMIES.slinger, id: 'big_coin', name: 'Big Coin', model: 'big_coin', hp: 210, poise: 45, xp: 90, level: 3, body: { radius: 0.5, height: 2.3 },
   staggerTicks: 40, tags: ['slinger'],

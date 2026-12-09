@@ -1,5 +1,5 @@
 import { MOUNT } from '../../content/mounts';
-import { DT, MOVE } from '../../content/tuning';
+import { DT, JETPACK, MOVE } from '../../content/tuning';
 import { BTN, idleInput, type CommandMap } from '../commands';
 import type { Motion } from '../combat/playerCombat';
 import { wishDir } from '../combat/playerCombat';
@@ -7,9 +7,11 @@ import type { Entity } from '../entity';
 import type { SimEvent } from '../events';
 import { approach, clamp, turnToward, wrapAngle } from '../math';
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
+import { jetHover, jetLift, jetStatsOf, jetTick } from './jetpack';
 import { faceBull, flightJumps, flyBull, gallopInput, holdPaceUphill, noseStop, steerBull } from './riding';
 
 const JUMP_SPEED = Math.sqrt(2 * MOVE.gravity * MOVE.jumpHeight);
+const NO_ONE: ReadonlySet<number> = new Set();
 
 /**
  * A free runner's turn: their line swings onto the stick and keeps its speed, heading for `want`
@@ -42,6 +44,8 @@ export function locomotion(
   motion: ReadonlyMap<number, Motion>,
   frozen: ReadonlySet<number>,
   hasGround: (x: number, z: number) => boolean = () => true,
+  /** Players whose gun's trigger is held or zoom is up (the Jetpack hovers for them). */
+  shooting: ReadonlySet<number> = NO_ONE,
 ): void {
   for (const e of entities) {
     const loco = e.loco;
@@ -61,6 +65,10 @@ export function locomotion(
     }
     const m = motion.get(e.id);
     const steer = isPlayer ? (m ? m.inputScale : 1) : 0;
+    // The Jetpack charm: holding Jump in the air fires it, and fighting there hovers (sim/systems/jetpack.ts).
+    const jetStats = isPlayer ? jetStatsOf(e) : null;
+    const jet = jetStats ? jetTick(e, cmd, steer, shooting.has(e.id), jetStats) : null;
+    const jetting = jet !== null;
 
     if (steer > 0) {
       const w = wishDir(cmd);
@@ -71,11 +79,12 @@ export function locomotion(
       // The bull does the running: its gallop is the rider's toggle, whatever their stamina.
       loco.sprinting = riding ? e.riding!.gallop && w.mag >= MOVE.sprintMinStick : canSprint;
       // A bull keeps its grip over the crest of a bump: only a real jump or a fall takes it away.
-      const ground = loco.grounded || (riding && loco.coyote > 0) ? 1 : MOVE.airControl;
+      const ground = loco.grounded || (riding && loco.coyote > 0) ? 1 : jetting ? JETPACK.airControl : MOVE.airControl;
       if (riding) {
         steerBull(tf.vel, w, (loco.sprinting ? MOUNT.gallopSpeed : MOUNT.trotSpeed) * steer, ground);
       } else {
-        const top = (loco.sprinting ? MOVE.sprintSpeed : MOVE.runSpeed) * steer;
+        // Fuel Purifiers make the Jetpack fly faster (content/jetpack.ts).
+        const top = (loco.sprinting ? MOVE.sprintSpeed : MOVE.runSpeed) * steer * (jetting ? jetStats!.speed : 1);
         const turn = free && loco.grounded && w.mag > 0.1 ? carveRun(tf.vel, w, w.mag * top) : null;
         if (turn !== 'carved') {
           const tx = w.x * top, tz = w.z * top;
@@ -125,7 +134,7 @@ export function locomotion(
       if (--push.ticks <= 0) e.combat!.push = null;
     }
 
-    if (!loco.grounded) tf.vel.y = Math.max(-MOVE.maxFall, tf.vel.y - MOVE.gravity * DT);
+    if (!loco.grounded) tf.vel.y = jet === 'thrust' ? jetLift(tf.vel.y, jetStats!) : jet === 'hover' ? jetHover(tf.vel.y) : Math.max(-MOVE.maxFall, tf.vel.y - MOVE.gravity * DT);
     else tf.vel.y = 0; // snap-to-ground keeps the capsule on slopes; a downward push sinks it into the skin
 
     const want = { x: (tf.vel.x + px) * DT, y: tf.vel.y * DT, z: (tf.vel.z + pz) * DT };

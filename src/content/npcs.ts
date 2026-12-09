@@ -11,6 +11,16 @@ export interface NpcDef {
   dialogue: string;
   merchant?: string;
   body: { radius: number; height: number };
+  /**
+   * A loop it walks (expansion plan §5.6), at `WALK_SPEED`, pausing `pause` seconds at each point
+   * facing its task. World [x, z], all inside the cell it stands in; a traveller's are offsets from
+   * the stop it is at.
+   */
+  route?: { points: [number, number][]; pause?: number; task?: 'sweep' | 'hoe' | 'fish' | 'carry' | 'sit' | 'paint' | 'play' };
+  /** A node of its dialogue: the one line it says when you pass. */
+  bark?: string;
+  /** Trigger ids: a traveller goes to the next one each time a player rests at a shrine. */
+  travel?: { stops: string[] };
 }
 
 const BODY = { radius: 0.4, height: 1.8 };

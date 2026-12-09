@@ -135,8 +135,14 @@ export const C6_ITEMS: Record<string, ItemDef> = {
 
 // ---------------------------------------------------------------- objects and where they stand
 
-const HAY: readonly (readonly [number, number])[] = [[92, 122], [118, 120], [152, 118], [166, 152], [88, 176]];
-const DECOYS: readonly (readonly [number, number])[] = [[184, 138], [62, 178], [142, 216]];
+/**
+ * Spec §5.5: spread to the whole Orchard. The haystacks: the south camp, the scarecrow field, the far
+ * west edge, the north hedge, the salvage yard. The decoys: the far west, below the north hedge, the
+ * barn near the village. Each keeps its id (`burning_hay_<n>`, `sheep_decoy_<n>`), so a save that
+ * already used one still has it used.
+ */
+const HAY: readonly (readonly [number, number])[] = [[82, 110], [162, 180], [42, 146], [96, 220], [116, 104]];
+const DECOYS: readonly (readonly [number, number])[] = [[40, 180], [72, 206], [210, 72]];
 
 const hayId = (i: number) => `burning_hay_${i + 1}`;
 const decoyId = (i: number) => `sheep_decoy_${i + 1}`;
