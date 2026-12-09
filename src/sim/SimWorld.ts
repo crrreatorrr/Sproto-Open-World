@@ -511,6 +511,17 @@ export class SimWorld {
     for (const e of this.entities) if (e.brain?.summoned && e.combat?.action?.kind !== 'dead') kill(ctx, e, null);
   }
 
+  /** A walking NPC's marker follows it: the place's own vector is updated (`locate` hands out copies). */
+  private movePlace(id: string, pos: Readonly<Vec3>): void {
+    const p = this.places.get(id);
+    if (!p) this.places.set(id, { ...pos });
+    else {
+      p.x = pos.x;
+      p.y = pos.y;
+      p.z = pos.z;
+    }
+  }
+
   /** Where a content id is (NPC, shrine, chest, trigger), for markers. */
   locate(id: string): Vec3 | null {
     const p = this.places.get(id);
@@ -943,7 +954,7 @@ export class SimWorld {
     vitals(this.entities, frozen, this.now);
     wander({
       now: this.now, entities: this.entities, events: this.events, world: this.world, physics: this.physics, still: noGround, streamed: this.streamed,
-      locate: (id) => this.places.get(id) ?? null, moved: (id, pos) => this.places.set(id, { ...pos }),
+      locate: (id) => this.places.get(id) ?? null, moved: (id, pos) => this.movePlace(id, pos),
     });
     godVitals(this.entities);
     // Kills feed XP and loot; then pickups, triggers and the quest runtime see this tick's events.

@@ -25,7 +25,7 @@ export interface WanderCtx {
   streamed: boolean;
   /** Where a content id is (a traveller's stop is a trigger). */
   locate(id: string): Readonly<Vec3> | null;
-  /** An NPC moved: its quest marker follows it. */
+  /** An NPC moved: its quest marker follows it. Called only on a tick it moved. */
   moved(id: string, pos: Readonly<Vec3>): void;
 }
 
@@ -41,35 +41,43 @@ const BARK_HEIGHT = 4;
 export function wander(ctx: WanderCtx): void {
   const rested = ctx.events.some((ev) => ev.type === 'shrineRest');
   const barkTicks = BARK_SHOW_S * TICK_HZ;
-  let barkShowing = ctx.entities.some((e) => e.npc?.bark?.at !== undefined && ctx.now - e.npc.bark.at < barkTicks);
+  // One pass for the players (all the walkers and barkers look at) and the bark on screen.
+  const players: Entity[] = [];
+  let barkShowing = false;
+  for (const e of ctx.entities) {
+    if (e.progress && e.owner !== undefined) players.push(e);
+    else if (e.npc?.bark?.at !== undefined && ctx.now - e.npc.bark.at < barkTicks) barkShowing = true;
+  }
   for (const e of ctx.entities) {
     if (!e.npc) continue;
     const def = NPCS[e.npc.id];
     if (!def) continue;
     if (def.route || def.travel) {
       const walk = (e.npc.walk ??= { leg: 0, wait: 0, origin: def.travel ? [e.tf.pos.x, e.tf.pos.z] : [0, 0], stop: 0, face: e.tf.yaw, stuck: 0 });
-      if (def.travel) travel(ctx, e, def, walk, rested);
+      // A traveller sent to its next stop has moved (its marker too), wherever the walk leaves it.
+      if (def.travel && travel(ctx, e, def, walk, rested)) ctx.moved(e.npc.id, e.tf.pos);
       // Talking to it, or at its stall: it stops and faces you.
-      const talker = ctx.entities.find((p) => p.progress?.dialogue?.npc === e.npc!.id || (!!def.merchant && p.progress?.shop === def.merchant));
+      const talker = players.find((p) => p.progress!.dialogue?.npc === e.npc!.id || (!!def.merchant && p.progress!.shop === def.merchant));
+      const { x, y, z } = e.tf.pos;
       if (talker) turn(e, Math.atan2(talker.tf.pos.x - e.tf.pos.x, talker.tf.pos.z - e.tf.pos.z));
       else if (def.route?.points.length && !e.settle && !ctx.still.has(e.id)) walkRoute(ctx, e, def, walk);
-      ctx.moved(e.npc.id, e.tf.pos);
+      if (e.tf.pos.x !== x || e.tf.pos.y !== y || e.tf.pos.z !== z) ctx.moved(e.npc.id, e.tf.pos);
     }
-    if (def.bark && bark(ctx, e, def.bark, barkShowing)) barkShowing = true;
+    if (def.bark && bark(ctx, e, def.bark, barkShowing, players)) barkShowing = true;
   }
 }
 
 /** A traveller is where its stop says; a rest moves it on to the next. */
-function travel(ctx: WanderCtx, e: Entity, def: NpcDef, walk: NpcWalk, rested: boolean): void {
+function travel(ctx: WanderCtx, e: Entity, def: NpcDef, walk: NpcWalk, rested: boolean): boolean {
   const stops = def.travel!.stops;
-  if (!stops.length) return;
+  if (!stops.length) return false;
   const key = travelFlag(def.id);
   if (rested) ctx.world.flags[key] = ((ctx.world.flags[key] ?? 0) % stops.length) + 1;
   const stop = ctx.world.flags[key] ?? 0;
-  if (stop === walk.stop) return;
+  if (stop === walk.stop) return false;
   walk.stop = stop;
   const at = stop > 0 ? ctx.locate(stops[stop - 1]) : null;
-  if (!at) return;
+  if (!at) return false;
   e.tf.pos = { x: at.x, y: at.y, z: at.z };
   e.tf.prevPos = { ...e.tf.pos };
   ctx.physics.teleport(e.id, e.tf.pos);
@@ -78,6 +86,7 @@ function travel(ctx: WanderCtx, e: Entity, def: NpcDef, walk: NpcWalk, rested: b
   walk.leg = 0;
   walk.wait = 0;
   walk.stuck = 0;
+  return true;
 }
 
 function walkRoute(ctx: WanderCtx, e: Entity, def: NpcDef, walk: NpcWalk): void {
@@ -126,14 +135,14 @@ function turn(e: Entity, yaw: number): void {
  * resident that has to wait for the bubble says its line as soon as the bubble goes. Returns
  * whether it barked.
  */
-function bark(ctx: WanderCtx, e: Entity, node: string, showing: boolean): boolean {
+function bark(ctx: WanderCtx, e: Entity, node: string, showing: boolean, players: readonly Entity[]): boolean {
   const st = (e.npc!.bark ??= { near: false });
   const id = e.npc!.id;
   let near = false;
   let talking = false;
-  for (const p of ctx.entities) {
-    if (!p.progress || p.owner === undefined || p.combat?.action?.kind === 'dead') continue;
-    if (p.progress.dialogue?.npc === id) talking = true;
+  for (const p of players) {
+    if (p.combat?.action?.kind === 'dead') continue;
+    if (p.progress!.dialogue?.npc === id) talking = true;
     if (Math.hypot(p.tf.pos.x - e.tf.pos.x, p.tf.pos.z - e.tf.pos.z) <= BARK_RADIUS && Math.abs(p.tf.pos.y - e.tf.pos.y) <= BARK_HEIGHT) near = true;
   }
   if (!near) {

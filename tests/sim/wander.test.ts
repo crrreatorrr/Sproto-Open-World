@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DIALOGUE } from '../../src/content/dialogue';
-import { BARK_COOLDOWN_S, BARK_RADIUS, BARK_SHOW_S, WALK_SPEED, routeProblems, travelFlag } from '../../src/content/life';
+import { ENEMIES } from '../../src/content/enemies';
+import { BARK_COOLDOWN_S, BARK_RADIUS, BARK_SHOW_S, WALK_SPEED, routeProblems, travelFlag, type RouteGround } from '../../src/content/life';
 import { NPCS, type NpcDef } from '../../src/content/npcs';
 import { TICK_HZ } from '../../src/content/tuning';
 import type { RegionContent } from '../../src/content/world/sproutvaleContent';
@@ -184,6 +185,40 @@ describe('wander routes', () => {
     expect(problems.some((s) => s.includes('roamer') && s.includes('nowhere'))).toBe(true);
     expect(problems.some((s) => s.includes('roamer') && s.includes('stop_a'))).toBe(true);
     expect(problems).toHaveLength(4);
+  });
+
+  it('a route keeps to dry, clear, level ground, away from camps', () => {
+    // A test ground over cell (3, 0): flat at V, a 1 m ledge for x > 240, a pool at (220, 50), a
+    // prop at (200, 40), and a grunt camp at (250, 15).
+    const ground: RouteGround = {
+      heightAt: (x, z) => (x < 192 || x >= 256 || z < 0 || z >= 64 ? null : x > 240 ? V + 1 : V),
+      waterEdge: (x, z) => Math.hypot(x - 220, z - 50) - 3,
+      propEdge: (x, z) => Math.hypot(x - 200, z - 40) - 1,
+    };
+    const content: RegionContent = {
+      ...region([]),
+      camps: [{ id: 'test_camp', pos: [250, V, 15], members: [{ def: 'grunt', at: [0, 0] }] }],
+    };
+    const walker = (id: string, points: [number, number][]): NpcDef => ({ ...TEST_NPCS.test_walker, id, route: { points } });
+    const defs: Record<string, NpcDef> = {
+      fine: walker('fine', [[210, 20], [220, 20]]),
+      wet: walker('wet', [[210, 50], [230, 50]]),
+      blocked: walker('blocked', [[195, 40], [205, 40]]),
+      ledge: walker('ledge', [[235, 55], [245, 55]]),
+      campside: walker('campside', [[236, 15], [238, 15]]),
+    };
+    content.npcs = Object.keys(defs).map((id) => ({ id, npc: id, pos: [defs[id].route!.points[0][0], V, defs[id].route!.points[0][1]] as [number, number, number], yaw: 0 }));
+    const problems = routeProblems(defs, content, ground);
+    const about = (id: string) => problems.filter((s) => s.startsWith(`${id}:`));
+    expect(about('fine')).toEqual([]);
+    expect(about('wet').some((s) => s.includes('water'))).toBe(true);
+    expect(about('blocked').some((s) => s.includes('prop'))).toBe(true);
+    expect(about('ledge').some((s) => s.includes('height'))).toBe(true);
+    // A grunt sees 14 m; a route must keep 4 m more than that from any camp member.
+    expect(250 - 238).toBeLessThan(ENEMIES.grunt.aggroRange + 4);
+    expect(about('campside').some((s) => s.includes('test_camp'))).toBe(true);
+    // Without a ground the camp rule still holds; the others need the baked cells.
+    expect(routeProblems(defs, content).filter((s) => !s.startsWith('campside:'))).toEqual([]);
   });
 });
 
