@@ -120,8 +120,11 @@ export const TONIC = {
   lockTicks: 40,
 } as const;
 
-/** Inventory cap (plan §5). */
-export const INVENTORY_CAP = 60;
+/**
+ * Inventory cap (plan §5): kinds of item held at once. Raised from 60 for the expansion's packs, so
+ * a class still owns fewer kinds than this and no quest item is ever refused (tests/content/quests-content).
+ */
+export const INVENTORY_CAP = 96;
 
 /** A heart pickup heals this fraction of max HP. */
 export const HEART_HEAL = 0.15;
