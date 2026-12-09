@@ -4,13 +4,15 @@ import { NPCS } from '../content/npcs';
 import { staffCostMult } from '../content/packs/c2';
 import { BRANCHES, BRANCH_IDS, PERKS, PERK_IDS, SKILL_MAX_RANK, branchTotal, classPerkDef, classSkillDef, hasPerk, RESPEC_SPROUTS_PER_LEVEL, type Branch } from '../content/progression';
 import { QUESTS, type QuestOffer } from '../content/quests';
-import { SPELLS, type SpellId } from '../content/spells';
+import { ATTUNE_SLOTS, SPELLS, type SpellId } from '../content/spells';
 import { CAVE_AREAS, SURFACE_AREAS, type AreaDef } from '../content/world/areas';
 import { WORLD_CONTENT } from '../content/world/worldContent';
 import type { UiAction } from '../sim/commands';
 import type { Entity, Progress } from '../sim/entity';
 import type { ReadonlySimView } from '../sim/view';
 import { spellIcon } from './Hud';
+import { spellCard } from './spellCard';
+import { spellStats } from '../content/spellStats';
 import { mapSignature, renderMap, shrineLabel } from './mapTab';
 import type { MenuNav, Screen } from './MenuNav';
 import { loadRelicCopy, pressCard, relicKey, relicPad, relicsModel, renderRelics } from './relicsTab';
@@ -45,6 +47,8 @@ export interface GameMenuSource {
   prompt(keys: readonly string[], pad: readonly string[]): string;
   /** A spell slot's cast glyph (1, or LT + X). */
   slotGlyph(slot: number): string;
+  /** How to open the quick spell wheel on the active device (L, or LT + D-pad Left). */
+  wheelPrompt(): string;
   /** God mode (testing) can be turned on here: dev and QA builds, or `?god=1`. */
   godAllowed(): boolean;
   /** Turn god mode on or off (also for the sessions after this one). */
@@ -94,6 +98,8 @@ export class GameMenu {
   tab: MenuTab = 'powers';
   /** The spell selector's half-made choice: a slot picked (then a power), or a power picked (then a slot). */
   private pick: { slot: number } | { spell: SpellId | null } | null = null;
+  /** The spell whose card the Powers tab shows (the last one focused). */
+  private cardSpell: SpellId | null = null;
   private sig = '';
   /** Relics tab: the card in the detail pane, whether compare is open, and a replace waiting on a socket. */
   private relicSelected: string | null = null;
@@ -176,7 +182,7 @@ export class GameMenu {
     switch (this.tab) {
       case 'powers': {
         const cds = p.spells.map((s) => Math.ceil((e.combat?.cooldowns[s] ?? 0) / 60)).join(',');
-        return `${p.loadout.join(',')}|${p.spells.join(',')}|${cds}|${p.atShrine}|${e.combat?.action?.kind}|${this.pending}`;
+        return `${p.loadout.join(',')}|${p.attuned.join(',')}|${p.spells.join(',')}|${cds}|${p.atShrine}|${e.combat?.action?.kind}|${this.pending}`;
       }
       case 'skills':
         return `${p.points}|${JSON.stringify(p.skills)}|${p.sprouts}|${p.atShrine}|${p.level}`;
@@ -330,7 +336,19 @@ export class GameMenu {
   private powers(body: HTMLElement, p: Readonly<Progress>): void {
     const pick = this.pick;
     const casting = this.src.player()?.combat?.action?.kind === 'cast';
-    body.append(el('h3', '', 'Loadout'));
+    const costMult = staffCostMult(p.equipment.staff);
+    const layout = el('div', 'powers-layout');
+    const main = el('div', 'powers-main');
+    const card = spellCard(this.cardSpell ?? p.loadout.find((x) => x) ?? p.attuned[0] ?? null, costMult);
+    // The card follows the focus: the spell under it, else the last one shown.
+    main.addEventListener('focusin', (ev) => {
+      const t = (ev.target as HTMLElement).closest<HTMLElement>('[data-power],[data-slot],[data-book]');
+      const id = (t?.dataset.power ?? t?.dataset.book ?? (t?.dataset.slot !== undefined ? p.loadout[Number(t.dataset.slot)] : null)) as SpellId | 'none' | null | undefined;
+      if (!id || id === 'none') return;
+      this.cardSpell = id;
+      card.replaceWith(spellCard(id, costMult));
+    });
+    main.append(el('h3', '', 'Your buttons'));
     const slots = el('div', 'slot-row');
     p.loadout.forEach((id, i) => {
       const picked = !!pick && 'slot' in pick && pick.slot === i;
@@ -340,33 +358,60 @@ export class GameMenu {
       b.dataset.slot = String(i);
       slots.append(b);
     });
-    body.append(slots);
+    main.append(slots);
     const hint = pick
       ? 'slot' in pick
-        ? `Choose a power for slot ${pick.slot + 1}.`
-        : `Choose a slot for ${pick.spell ? SPELLS[pick.spell].name : 'clearing'}.`
-      : 'Pick a slot, then a power (or a power, then a slot).';
-    body.append(el('p', 'note rule', p.atShrine ? 'You are at a shrine: swaps are free.' : SWAP_RULE), el('p', 'note pick', casting ? 'Finish casting to change powers.' : hint));
-    body.append(el('h3', '', 'Powers you know'));
+        ? `Choose a spell for button ${pick.slot + 1}.`
+        : `Choose a button for ${pick.spell ? SPELLS[pick.spell].name : 'clearing'}.`
+      : `Pick a button, then a spell (or a spell, then a button). Away from here, hold ${this.src.wheelPrompt()} for the quick wheel.`;
+    main.append(el('p', 'note rule', p.atShrine ? 'You are at a shrine: swaps are free, and you can attune spells below.' : SWAP_RULE), el('p', 'note pick', casting ? 'Finish casting to change powers.' : hint));
+    main.append(el('h3', '', `Attuned · ${p.attuned.length} / ${ATTUNE_SLOTS}`));
     const grid = el('div', 'power-grid');
-    const known: (SpellId | null)[] = [...p.spells, null];
-    known.forEach((id, k) => {
+    const choices: (SpellId | null)[] = [...p.attuned, null];
+    choices.forEach((id, k) => {
       const inSlot = id ? p.loadout.indexOf(id) : -1;
       const picked = !!pick && 'spell' in pick && pick.spell === id;
       let state: string;
-      if (!id) state = 'Empty the slot';
-      else if (inSlot >= 0) state = `In slot ${inSlot + 1} · ${readyText(this.cooldown(id))}`;
+      if (!id) state = 'Empty the button';
+      else if (inSlot >= 0) state = `On button ${inSlot + 1} · ${readyText(this.cooldown(id))}`;
       else {
         const wait = swapCooldown(id, this.cooldown(id), !!p.atShrine);
         state = wait > 0 ? `Swap in: ${readyText(wait).toLowerCase()}` : 'Swap in: ready';
       }
       const def = id ? SPELLS[id] : null;
-      const html = `${spellIcon(id)}<span class="name">${def?.name ?? 'Clear slot'}</span>${def ? `<span class="cost">${def.meter ? 'Uses the Surge meter' : `${costText(def.cost * staffCostMult(p.equipment.staff))} mana · ${(def.cooldown / 60).toFixed(def.cooldown % 60 ? 1 : 0)} s`}</span>` : ''}<span class="state">${state}</span>`;
+      const html = `${spellIcon(id)}<span class="name">${def?.name ?? 'Clear button'}</span>${def ? `<span class="cost">${def.meter ? 'Uses the Surge meter' : `${costText(def.cost * costMult)} mana · ${(def.cooldown / 60).toFixed(def.cooldown % 60 ? 1 : 0)} s`}</span>` : ''}<span class="state">${state}</span>`;
       const b = cell(button(html, () => this.powerPressed(id), `btn power-card${picked ? ' picked' : ''}${inSlot >= 0 ? ' slotted' : ''}`), k % POWER_COLS, 1 + Math.floor(k / POWER_COLS));
       b.dataset.power = id ?? 'none';
       grid.append(b);
     });
-    body.append(grid);
+    main.append(grid);
+    // The spell book: every spell you know. At a shrine, A attunes or lets go.
+    const rows = 1 + Math.ceil(choices.length / POWER_COLS);
+    main.append(el('h3', '', `Spell book · ${p.spells.length} known`));
+    main.append(el('p', 'note', p.atShrine ? `Attune up to ${ATTUNE_SLOTS} spells. Letting one go takes it off its button.` : 'Change which spells are attuned at a shrine.'));
+    const book = el('div', 'power-grid book');
+    p.spells.forEach((id, k) => {
+      const on = p.attuned.includes(id);
+      const def = SPELLS[id];
+      const st = spellStats(id);
+      const press = this.src.prompt(['Enter'], ['a']);
+      const state = p.atShrine ? (on ? `Attuned · ${press} to let go` : p.attuned.length >= ATTUNE_SLOTS ? 'Not attuned · set full' : `Not attuned · ${press} to attune`) : on ? 'Attuned' : 'Not attuned';
+      const html = `${spellIcon(id)}<span class="name">${def.name}</span><span class="cost">${st.categoryName}${st.elementName ? ` · ${st.elementName}` : ''}</span><span class="state">${state}</span>`;
+      const b = cell(button(html, () => this.bookPressed(id), `btn power-card${on ? ' attuned-mark' : ' unattuned'}`), k % POWER_COLS, rows + Math.floor(k / POWER_COLS));
+      b.dataset.book = id;
+      book.append(b);
+    });
+    main.append(book);
+    layout.append(main, card);
+    body.append(layout);
+  }
+
+  private bookPressed(spell: SpellId): void {
+    const p = this.progress();
+    if (!p?.atShrine) return;
+    this.src.send({ kind: 'attuneSpell', spell, on: !p.attuned.includes(spell) });
+    this.nav.refresh();
+    this.nav.focusWhere((e) => e.dataset.book === spell);
   }
 
   private slotPressed(slot: number): void {

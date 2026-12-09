@@ -4,6 +4,13 @@
  */
 import type { DamageKind } from './combat';
 import { ENEMY_SIZES, scaleEnemy } from './enemyScale';
+import { DREAM_ENEMIES } from './packs/dreamersPath';
+import { BELL_ENEMIES } from './packs/bellmere';
+import { WILLOW_ENEMIES } from './packs/willowrun';
+import { MAPLE_ENEMIES } from './packs/maple';
+import { FROST_ENEMIES } from './packs/frostspine';
+import { LIFE_ENEMIES } from './packs/life';
+import { PACHA_ENEMIES } from './packs/pacha';
 import { C4_ENEMIES } from './packs/c4';
 import { BIG_COIN_ADD_BELOW, BIG_COIN_ADD_COUNT, BIG_COIN_ADD_DEF, DRILL_FAST_WINDUP, GATEKEEPER_STRING3_HOLD } from './packs/encounterTune';
 import { registerRootdeepEnemies } from './packs/rootdeep';
@@ -163,15 +170,34 @@ export function enemyStage(def: Pick<EnemyDef, 'stageModels' | 'stageScale'>, ph
   return Math.min(n, Math.max(1, at)) - 1;
 }
 
+/** The primitive silhouettes a placeholder monster is built from (render/views/PlaceholderMonsterView.ts). */
+export type PlaceholderShape = 'blob' | 'biped' | 'quadruped' | 'floater' | 'serpent' | 'crystal' | 'rootedPlant' | 'swarmMote';
+
+/** A stand-in look for an enemy with no art yet: a primitive shape, its colour, and a few flags. */
+export interface PlaceholderSpec {
+  shape: PlaceholderShape;
+  color: number;
+  /** Resting emissive colour. */
+  glow?: number;
+  /** Times the body height it stands (default 1). */
+  scale?: number;
+  /** Dream creature: violet emissive and drifting motes. */
+  dream?: boolean;
+  /** Boss: a ring of light crowns it. */
+  boss?: boolean;
+}
+
 export interface EnemyDef {
   id: string;
   name: string;
-  model: 'brute' | 'dummy' | 'grunt' | 'slinger' | 'wisp' | 'grunt_vet' | 'slinger_vet' | 'big_coin' | 'gatekeeper' | 'robot_shooter' | 'robot_laser' | 'scrapjaw' | 'burrowmother' | 'drake' | StageModel;
+  model: 'placeholder' | 'brute' | 'dummy' | 'grunt' | 'slinger' | 'wisp' | 'grunt_vet' | 'slinger_vet' | 'big_coin' | 'gatekeeper' | 'robot_shooter' | 'robot_laser' | 'scrapjaw' | 'burrowmother' | 'drake' | StageModel;
   /**
    * Its stages, as in Sproto Duel and Sproto Shooter, where a boss evolves as it loses health: the
    * model drawn at stage 1, 2 and 3 (keys of `MODELS`). `model` is the first of them.
    */
   stageModels?: readonly StageModel[];
+  /** The look of a `model: 'placeholder'` enemy. */
+  placeholder?: PlaceholderSpec;
   /**
    * How big each stage is drawn, as a share of the body (the hitbox never changes). This is what makes
    * an enemy staged: `stageModels` without it only lists the models of its kind (the Shooter's ordinary
@@ -438,6 +464,13 @@ ENEMIES.gatekeeper = {
 };
 
 Object.assign(ENEMIES, C4_ENEMIES, SHOOTER_ENEMIES, DUEL_BOSS_ENEMIES);
+Object.assign(ENEMIES, DREAM_ENEMIES);
+Object.assign(ENEMIES, BELL_ENEMIES);
+Object.assign(ENEMIES, WILLOW_ENEMIES);
+Object.assign(ENEMIES, MAPLE_ENEMIES);
+Object.assign(ENEMIES, FROST_ENEMIES);
+Object.assign(ENEMIES, LIFE_ENEMIES);
+Object.assign(ENEMIES, PACHA_ENEMIES);
 // M5: the boss of the Old Quarry.
 ENEMIES.scrapjaw = SCRAPJAW;
 // C5: the boss of the Deep Seam.

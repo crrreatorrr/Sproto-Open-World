@@ -26,6 +26,9 @@ const eq = (slot: number, spell: SpellId | null): UiAction => ({ kind: 'equipSpe
 async function armed(spell: SpellId, slot: number) {
   const { w, p } = await combatWorld({ pos: { x: 0, y: 0, z: 0 }, yaw: 0 });
   const dummy = w.spawnEnemy('dummy_passive', { x: 0, y: 0, z: 5 }, Math.PI);
+  // Only an attuned spell goes on a button: attune this one (a shrine would).
+  const prog = p.progress!;
+  if (!prog.attuned.includes(spell)) prog.attuned = [spell, ...prog.loadout.filter((s): s is SpellId => s !== null)];
   step(w, ui([eq(slot, spell)]));
   expect(p.progress!.loadout[slot]).toBe(spell);
   p.combat!.cooldowns = {};

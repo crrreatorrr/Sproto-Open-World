@@ -3,6 +3,7 @@ import type { KeyValue, ProgressStore, ProgressSync } from '@metaverse/hub-sdk/c
 import { HUB_GAME_ID } from '../hub/config';
 import type { HubLink } from '../hub/link';
 import { ACCOUNT_SAVE_MODEL, accountSaveCloudBody, nextAccountSave, unreadBody, type AccountSave } from './accountSave';
+import { isFinalRefusal } from './syncNotice';
 import * as device from './SaveStore';
 import type { SaveFile } from './schema';
 
@@ -56,7 +57,32 @@ export interface SaveSlot {
    * push (the page is still alive), instead of after the push delay. Nothing outside an account.
    */
   pushNow(): Promise<void>;
+  /**
+   * The code of the cloud's last refusal that a retry cannot fix (`save_too_large`, `bad_save`,
+   * `session_closed`; QA OW-025), until a later sync succeeds. The save is still kept in this
+   * browser, marked unsynced, so the next visit sends it again.
+   */
+  refusal(): string | null;
+  /**
+   * The account's save moved on past the copy the game in play was loaded from or last wrote:
+   * another device or tab played it (hub-sdk 0.13.0 `onRemote`, QA OW-ON-001). Writes are refused
+   * until `resolveConflict`, so a stale session never overwrites the newer save unasked.
+   */
+  conflict(): boolean;
+  /**
+   * The player's answer. `load`: drop the session in play (the caller reloads from `loadSave`).
+   * `keep`: the session in play goes on and its next write replaces the newer save, which is kept
+   * in this browser as `sow.account@<playerId>.bak` first.
+   */
+  resolveConflict(choice: 'load' | 'keep'): void;
   subscribe(fn: () => void): () => void;
+}
+
+/** Which copy of an account save this is: its place on the save's line and when it was written. */
+function copyId(v: AccountSave): string {
+  const kept = unreadBody(v);
+  const at = v.save ? v.save.savedAt : typeof kept?.savedAt === 'string' ? kept.savedAt : '';
+  return `${v.save ? 's' : v.future ? 'f' : v.damaged ? 'd' : '-'}:${v.seq}:${at}`;
 }
 
 export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs?: number; retryDelayMs?: number } = {}): SaveSlot {
@@ -75,6 +101,12 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
   let turn = 0;
   /** A save went to this browser's slot since the page loaded (a session plays on it). */
   let deviceWritten = false;
+  /** The account copy the game in play was loaded from or last wrote (`copyId`); null before any. */
+  let basis: string | null = null;
+  /** That copy was overtaken by another device's or tab's (see `conflict`). */
+  let stale = false;
+  /** The last refusal a retry cannot fix, until a sync succeeds. */
+  let refused: string | null = null;
 
   const kv: KeyValue | null = storage
     ? {
@@ -90,17 +122,40 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
     pushDelayMs: opts.pushDelayMs,
     retryDelayMs: opts.retryDelayMs,
     onError: (err) => {
-      console.warn('[save] cloud save failed:', (err as { code?: string })?.code ?? err);
+      const code = (err as { code?: unknown })?.code;
+      console.warn('[save] cloud save failed:', code ?? err);
+      if (typeof code === 'string' && isFinalRefusal(code)) refused = code;
       try {
         onSyncError?.(err);
       } catch {
         /* the store retries on its own */
       }
     },
+    // A sync took the cloud's copy over this browser's: another device or tab played on.
+    onRemote: (value) => {
+      if (owner === 'account' && basis !== null && copyId(value) !== basis) stale = true;
+    },
   });
-  store.subscribe(emit);
+  store.subscribe(() => {
+    if (store.sync() === 'synced') refused = null;
+    emit();
+  });
+
+  /** The game in play is based on a copy the account's save has moved on from. */
+  function overtaken(): boolean {
+    if (owner !== 'account' || basis === null) return false;
+    // Another tab of this browser may have written the account's copy since.
+    store.refresh();
+    if (copyId(store.get()) !== basis) stale = true;
+    return stale;
+  }
 
   function toAccount(save: SaveFile): boolean {
+    // Never over a newer copy from another device or tab unasked: the player picks first.
+    if (overtaken()) {
+      emit();
+      return false;
+    }
     // A copy this build can't read (a newer build's, or a damaged one) is about to be replaced:
     // keep it in this browser first, so writing over it never destroys it.
     const unread = unreadBody(store.get());
@@ -111,7 +166,7 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
         /* blocked storage: the cloud copy is all there is */
       }
     }
-    store.update((current) => nextAccountSave(current, save));
+    basis = copyId(store.update((current) => nextAccountSave(current, save)));
     // Blocked storage still has the cloud copy, unless the cloud refused it for good.
     return store.persistent() || store.sync() !== 'error';
   }
@@ -124,6 +179,9 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
       if (owner === 'device') return device.loadSave(storage);
       if (owner === 'pending') return { save: held, fromBackup: false, error: null };
       const v = store.get();
+      // The game reads its save here (the title, Continue): what it plays on from now.
+      basis = copyId(v);
+      stale = false;
       if (v.future) return { save: null, fromBackup: false, error: 'hub save made by a newer build' };
       if (v.damaged) return { save: null, fromBackup: false, error: 'hub save damaged' };
       return { save: v.save, fromBackup: false, error: null };
@@ -151,6 +209,9 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
 
     async followHub(link) {
       const mine = ++turn;
+      basis = null;
+      stale = false;
+      refused = null;
       const api = link?.api;
       // A session already playing on this browser's save keeps it: a hub session that turns up
       // later never takes the save over mid-session.
@@ -197,6 +258,30 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
       if (owner !== 'account') return Promise.resolve();
       // A failed push is the store's to retry (and onError's to report).
       return store.flush().catch(() => {});
+    },
+
+    refusal: () => (owner === 'account' ? refused : null),
+
+    conflict: () => owner === 'account' && stale,
+
+    resolveConflict(choice) {
+      if (!stale) return;
+      stale = false;
+      if (choice === 'load') {
+        // The caller reloads from loadSave, which takes the newer copy as the new basis.
+        basis = null;
+      } else {
+        const newer = store.get();
+        if (storage && playerId) {
+          try {
+            storage.setItem(`${ACCOUNT_KEY}@${playerId}.bak`, JSON.stringify(accountSaveCloudBody(newer)));
+          } catch {
+            /* blocked storage: the player chose to replace it */
+          }
+        }
+        basis = copyId(newer);
+      }
+      emit();
     },
 
     subscribe(fn) {

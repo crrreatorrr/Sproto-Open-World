@@ -119,6 +119,7 @@ describe('every field comes back', () => {
     Object.assign(p, { level: 7, xp: 1234, points: 3, sprouts: 321, tracked: null, lastShrine: 'shrine_first_light', discoveredShrines: ['shrine_first_light'] });
     p.skills.focus = 4;
     p.spells.push('blast', 'mirrorWard');
+    p.attuned = ['bolt', 'blast', 'mirrorWard'];
     p.loadout = ['mirrorWard', 'blast', null, 'bolt'];
     p.inventory.charm_second_wind = 1;
     p.equipment.charm = 'charm_second_wind';
