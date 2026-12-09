@@ -27,11 +27,28 @@ const html = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
 const entry = [...html.matchAll(/(?:src|href)="\.\/build\/([^"]+)"/g)].map((m) => m[1]);
 const shell = gz(path.join(DIST, 'index.html')) + entry.reduce((n, f) => n + gz(path.join(build, f)), 0);
 // These chunks load only in another mode or after Play. Wildlife is delayed by WorldSession;
-// neither its chunk nor the local creature GLBs are needed to reach playable ground. The Jetpack's
-// model loads the first time one is worn (src/render/views/PlayerView.ts).
-const optional = /^(PvpArenaMode|DungeonView|AmbientLife|JetpackModel)-/;
+// neither its chunk nor the local creature GLBs are needed to reach playable ground. The tabbed
+// menu (ui/gameMenuShell.ts), the deferred world views (render/views/lateViews.ts: bosses, the Edge
+// Warden, the bull, the elite and humanoid enemies' bodies, the powers' and statuses' visuals,
+// quest objects, the dialogue portraits) and the hub feedback window (with its screenshot library) load
+// once the player stands in the world (App.startLateLoads), or when first wanted. The Jetpack's model
+// loads the first time one is worn (src/render/views/PlayerView.ts).
+// A chunk by its exact name stem: `<stem>-<8-char hash>.js`, so `feedback` isn't also `feedbackFoo`.
+const chunks = (...stems) => new RegExp(`^(?:${stems.join('|')})-[A-Za-z0-9_-]{8}\\.js$`);
+const optional = chunks('PvpArenaMode', 'DungeonView', 'AmbientLife', 'gameMenu', 'lateViews', 'feedback', 'modern-screenshot', 'JetpackModel');
+const jsGz = (re) => files.filter((f) => f.endsWith('.js') && re.test(f)).reduce((n, f) => n + gz(path.join(build, f)), 0);
 const allJs = files.filter((f) => f.endsWith('.js') && !optional.test(f)).reduce((n, f) => n + gz(path.join(build, f)), 0);
-const lifeJs = files.filter((f) => /^AmbientLife-.*\.js$/.test(f)).reduce((n, f) => n + gz(path.join(build, f)), 0);
+const lifeJs = jsGz(chunks('AmbientLife'));
+// A deferred chunk that a boot chunk imports statically would load with it: then it isn't deferred.
+let staticFailures = 0;
+for (const f of files.filter((f) => f.endsWith('.js') && !optional.test(f))) {
+  const src = fs.readFileSync(path.join(build, f), 'utf8');
+  for (const m of src.matchAll(/(?:\bfrom\s*|\bimport\s*)["'`]\.\/([^"'`]+\.js)["'`]/g)) {
+    if (!optional.test(m[1])) continue;
+    staticFailures++;
+    console.log(`FAIL ${f} imports the deferred chunk ${m[1]} statically`);
+  }
+}
 const rapier = files.filter((f) => f.startsWith('rapier') && f.endsWith('.js')).reduce((n, f) => n + gz(path.join(build, f)), 0);
 // The class's own body and starting weapon (one class plays at a time).
 const CLASS_BOOT = {
@@ -104,10 +121,13 @@ for (const id of fs.readdirSync(WORLD).sort()) {
 const rows = [
   ['title shell (gzip)', shell, 150 * KiB],
   ['deferred wildlife code (gzip)', lifeJs, 8 * KiB],
+  ['deferred game menu code (gzip)', jsGz(chunks('gameMenu')), 14 * KiB],
+  ['deferred world views code (gzip)', jsGz(chunks('lateViews')), 24 * KiB],
+  ['deferred hub feedback code (gzip)', jsGz(chunks('feedback', 'modern-screenshot')), 24 * KiB],
   ...classRows,
   ...regionRows,
 ];
-let bad = cellFailures;
+let bad = cellFailures + staticFailures;
 for (const [name, bytes, cap] of rows) {
   const ok = bytes <= cap;
   if (!ok) bad++;
