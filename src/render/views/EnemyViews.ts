@@ -249,6 +249,7 @@ export class CoinView implements EntityView {
   }
 }
 
+
 /** Anything without a view of its own yet: a capsule the size of its body. */
 export class FallbackView implements EntityView {
   readonly root = new THREE.Group();

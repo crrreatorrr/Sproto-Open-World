@@ -9,12 +9,13 @@ import type { ItemDef } from '../items';
 import type { ObjectDef } from '../objects';
 import type { QuestDef } from '../quests';
 import type { CampDef, Placement, RegionContent } from '../world/sproutvaleContent';
+import { PACHA_X, ROOTDEEP_X } from '../world/zones';
 
 /** World x of local cave x 0. The cave sits east of Sproutvale, cell column 64. */
-export const RD_X = 4096;
+export const RD_X = ROOTDEEP_X;
 
-/** True on the cave's side of the world. The valley stays below this. */
-export const isRootdeep = (x: number): boolean => x >= RD_X;
+/** True on the cave's side of the world. The valley stays below this, and Pacha starts at its east edge. */
+export const isRootdeep = (x: number): boolean => x >= RD_X && x < PACHA_X;
 
 /** Set when the Collector's Map reveals the main door. Hedge North opens on this alone. */
 export const DOOR_REVEALED_FLAG = 'rootdeep.door.revealed';
@@ -234,7 +235,7 @@ export const ROOTDEEP_CONTENT: RegionContent = {
   ],
 };
 
-/** A quest item. Three of them, from the diggers, are what the hidden door asks you to spend. */
+/** A quest item. Three of them, from the diggers and two dig sites, are what the hidden door asks you to spend. */
 export const ROOTDEEP_ITEMS: Record<string, ItemDef> = {
   seal_shard: { id: 'seal_shard', name: 'Seal Shard', kind: 'quest', rarity: 'rare', blurb: 'Warm to the touch.', stacks: true },
 };
@@ -259,10 +260,12 @@ export const ROOTDEEP_QUESTS: Record<string, QuestDef> = {
       {
         id: 'diggers', text: 'Drive off the diggers working along the hedge.',
         objectives: [{ kind: 'kill', tag: 'rootdeep_digger', count: 4 }], marker: 'old_hedge_wall',
-        onComplete: [{ give: 'seal_shard', count: 3 }, { setFlag: DOOR_REVEALED_FLAG }],
+        // Spec §5.5: one shard here; the dig sites on the quarry's north slope and in Bellmere's west
+        // outskirts hold the other two (sproutvaleContent.ts, overworldMix.ts).
+        onComplete: [{ give: 'seal_shard', count: 1 }, { setFlag: DOOR_REVEALED_FLAG }],
       },
       {
-        id: 'door', text: 'The map says the leaves grow wrong where the door is hidden. Search the hedge.',
+        id: 'door', text: "Dig up two more Seal Shards, on the quarry's north slope and in Bellmere's west outskirts. Then search the hedge where the leaves grow wrong.",
         objectives: [
           { kind: 'collect', item: 'seal_shard', count: 3, consume: true },
           { kind: 'interact', object: 'rd_surface_hedge_north' },

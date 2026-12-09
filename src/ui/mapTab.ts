@@ -1,5 +1,5 @@
-import { isRootdeep } from '../content/packs/rootdeep';
 import { CELL_SIZE } from '../content/world/format';
+import { zoneAt, type Zone } from '../content/world/zones';
 import { regionAt, type RegionId } from '../content/world/regions';
 import type { QuestOffer } from '../content/quests';
 import type { Entity, Progress } from '../sim/entity';
@@ -119,14 +119,22 @@ export function mapQuest(p: Readonly<Progress>, lead: QuestOffer | null): MapQue
   return { id: q.id, title: q.title, steps: questSteps(q.id, p.quests[q.id]), places: questPlaces(q.id, p.quests[q.id]) };
 }
 
+/**
+ * How far a place is. The overworld, the cave and Pacha share no ground, so a place on another
+ * ground has no distance worth giving: it reads as where it is instead.
+ */
+export function awayText(me: { x: number; z: number }, x: number, z: number): string {
+  const from: Zone = zoneAt(me.x, me.z);
+  const to: Zone = zoneAt(x, z);
+  if (from === to) return `${Math.round(Math.hypot(x - me.x, z - me.z))} m away`;
+  if (from === 'pacha' || to === 'pacha') return 'Beyond the portal';
+  return from === 'rootdeep' ? 'Up in Sproutvale' : 'Down in the Rootdeep';
+}
+
 /** What the map shows: you, every place the followed quest's step sends you, and every shrine found so far. */
 function mapPins(view: ReadonlySimView | null, e: Readonly<Entity>, p: Readonly<Progress>, quest: MapQuest | null): Pin[] {
   const me = e.tf.pos;
-  const cave = isRootdeep(me.x);
-  // The cave and the valley share no ground, so a place on the other map has no distance worth giving.
-  const away = (x: number, z: number) => isRootdeep(x) === cave
-    ? `${Math.round(Math.hypot(x - me.x, z - me.z))} m away`
-    : cave ? 'Up in Sproutvale' : 'Down in the Rootdeep';
+  const away = (x: number, z: number) => awayText(me, x, z);
   const pins: Pin[] = [{ key: 'player', kind: 'player', title: 'You', detail: `Level ${p.level}`, x: me.x, z: me.z }];
   for (const place of quest?.places ?? []) {
     const at = view?.locate(place.id);

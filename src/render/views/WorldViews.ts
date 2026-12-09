@@ -17,6 +17,7 @@ import { LATE_RETRY_SEC, loadLateViews, needsLateView, needsStandIn } from './la
 import type { DrakeFlyover } from './DrakeViews';
 import { BlastOrbView, BoltView,
   BulletView, CoinView, DummyView, FallbackView, HexView, isHumanoidModel, type EntityView } from './EnemyViews';
+import { placeholderViewFor } from './PlaceholderMonsterView';
 import { portalShown } from '../portalShown';
 import { ChestView, NpcView, PickupView, PortalView, ShrineView, objectView } from './RpgViews';
 import { RubberBulletView } from './EnemyViews';
@@ -561,6 +562,8 @@ export class WorldViews {
     }
     if (e.pickup) return new PickupView(e, this.assets);
     const def = scaledDef(enemyDef(e), e.view.scale ?? 1);
+    const ph = placeholderViewFor(def);
+    if (ph) return ph;
     switch (e.view.model) {
       case 'brute':
       case 'gatekeeper':
