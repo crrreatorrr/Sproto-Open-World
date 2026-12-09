@@ -2,13 +2,6 @@
  * Quests (plan §5). The quest runtime (src/sim/systems/quests.ts) matches each tick's events
  * against the active step's objectives and applies effects in the sim. Pure data.
  */
-import { DREAM_QUESTS, DREAM_QUEST_CLUES } from './packs/dreamersPath';
-import { BELL_QUESTS, BELL_QUEST_CLUES } from './packs/bellmere';
-import { WILLOW_QUESTS, WILLOW_QUEST_CLUES } from './packs/willowrun';
-import { MAPLE_QUESTS, MAPLE_QUEST_CLUES } from './packs/maple';
-import { FROST_QUESTS, FROST_QUEST_CLUES } from './packs/frostspine';
-import { LIFE_QUESTS, LIFE_QUEST_CLUES } from './packs/life';
-import { PACHA_QUESTS, PACHA_QUEST_CLUES } from './packs/pacha';
 import { C4_QUESTS } from './packs/c4';
 import { C5_QUESTS } from './packs/c5';
 import { C6_QUESTS } from './packs/c6';
@@ -234,13 +227,6 @@ export const QUESTS: Record<string, QuestDef> = {
 };
 
 Object.assign(QUESTS, C4_QUESTS);
-Object.assign(QUESTS, DREAM_QUESTS);
-Object.assign(QUESTS, BELL_QUESTS);
-Object.assign(QUESTS, WILLOW_QUESTS);
-Object.assign(QUESTS, MAPLE_QUESTS);
-Object.assign(QUESTS, FROST_QUESTS);
-Object.assign(QUESTS, LIFE_QUESTS);
-Object.assign(QUESTS, PACHA_QUESTS);
 Object.assign(QUESTS, C5_QUESTS);
 Object.assign(QUESTS, C6_QUESTS);
 Object.assign(QUESTS, ROOTDEEP_QUESTS);
@@ -271,12 +257,5 @@ export const QUEST_CLUES: Record<string, string> = {
   q_skyfire: 'What fell out of the sky still softens a landing.',
 };
 
-// The expansion packs' clues, one line per pack.
-Object.assign(QUEST_CLUES, DREAM_QUEST_CLUES);
-Object.assign(QUEST_CLUES, BELL_QUEST_CLUES);
-Object.assign(QUEST_CLUES, WILLOW_QUEST_CLUES);
-Object.assign(QUEST_CLUES, MAPLE_QUEST_CLUES);
-Object.assign(QUEST_CLUES, FROST_QUEST_CLUES);
-Object.assign(QUEST_CLUES, LIFE_QUEST_CLUES);
-Object.assign(QUEST_CLUES, PACHA_QUEST_CLUES);
+// The expansion packs' clues join when the packs load (expansionRegistry.ts).
 for (const [id, clue] of Object.entries(QUEST_CLUES)) if (QUESTS[id]) QUESTS[id].clue = clue;

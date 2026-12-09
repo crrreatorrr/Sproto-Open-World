@@ -23,16 +23,19 @@ import { DT, PLAYER_BODY } from '../content/tuning';
 import { worldLevel } from '../content/world/level';
 import { overworldBounds } from '../content/world/regions';
 import { WORLD_CONTENT } from '../content/world/worldContent';
+import { inExpansionRegion, isExpansionRegistered } from '../content/expansionState';
+import { CELL_SIZE } from '../content/world/format';
 import { frameDataLines, targetLines } from '../debug/frameData';
 import { Overlay } from '../debug/Overlay';
 import { QA_LOG_ENABLED, qaLog } from '../debug/qaLog';
 import type { FeedbackHost, FeedbackSnapshot } from '../hub/feedback';
 import type { HubLink } from '../hub/link';
-import { GAMEPAD, GUN_KEYS, GUN_PAD, KEYS, PAD } from '../input/bindings';
+import { GAMEPAD, GUN_KEYS, GUN_PAD, KEYS, PAD, SPELL_WHEEL_PAD } from '../input/bindings';
 import { freshDigitChord, godChordPressed } from '../input/godChord';
 import { CommandBuilder } from '../input/CommandBuilder';
 import { applyControlPrefs, loadControlPrefs, saveControlPrefs } from '../input/controlPrefs';
-import { promptLabel } from '../input/glyphs';
+import { padGlyph } from '../input/Gamepad';
+import { keyLabel, promptLabel } from '../input/glyphs';
 import { aimAssist, assistTargetsFromView } from '../input/aimAssist';
 import { Input } from '../input/Input';
 import { CAMERA_KICK, HIT_FEEL, RUMBLE, TRAUMA, hitTier, kickScale } from '../render/fx/feedback';
@@ -54,6 +57,7 @@ import { newerSave, readDiskSave, writeDiskSave } from '../save/DiskSave';
 import { dungeonReturnSave, overworldUrl } from '../save/dungeonReturn';
 import { bindExitSave } from '../save/exitSave';
 import { holdForHubVisit, loadSave, saveSlot, writeSave } from '../save/slot';
+import { SyncNotices } from '../save/syncNotice';
 import { loadNotice } from '../save/SaveStore';
 import type { SaveFile } from '../save/schema';
 import { BTN, type UiAction } from '../sim/commands';
@@ -77,12 +81,17 @@ import { RpgMenus } from '../ui/rpgMenus';
 import { compassOffset, gallopLabel, headingTo, interactLabel, leadLine, trackedQuest } from '../ui/rpgText';
 import { loadSettings, motionScale, saveSettings, type Settings } from '../ui/settings';
 import { GUNS, gunDef, isDualWieldGun, gunRange, zoomLevelsOf, type FixedGunDef } from '../content/guns';
+import { SpellWheel } from '../ui/SpellWheel';
 import { SurgeMeter } from '../ui/SurgeMeter';
 import { WeaponBarHud, type WeaponSlotView } from '../ui/WeaponBarHud';
 import { FixedLoop } from './loop';
 import { Polish } from './Polish';
 import { powerFeedback } from './powerFeedback';
 import { WorldSession } from './WorldSession';
+import { expansionNeedsReload, loadExpansion, loadExpansionContent } from './expansion';
+import { joinExpansion as keepJoining } from './expansionJoin';
+import { saveNeedsExpansion } from '../save/expansionHold';
+import { migrate } from '../save/migrations';
 
 export type AppState = 'title' | 'loading' | 'playing' | 'paused' | 'error';
 
@@ -106,6 +115,8 @@ const RECOIL = { maxRad: (25 * Math.PI) / 180, settleRad: (9 * Math.PI) / 180, s
 const CONTEXT_RESTORE_TIMEOUT_MS = 10_000;
 /** The enemy bar stays on the enemy you hit last for this long (ms) when nothing is locked. */
 const ENEMY_BAR_MS = 6000;
+/** The expansion's regions hold their ground until its packs are in (WorldSession.attach). */
+const expansionCell = (cx: number, cz: number): boolean => inExpansionRegion((cx + 0.5) * CELL_SIZE, (cz + 0.5) * CELL_SIZE);
 /** Combat sounds, loaded when play starts so the first hit isn't the one that waits on a file. */
 const COMBAT_SOUNDS = [
   'clash', 'hurt', 'dodge', 'shieldBlock', 'shieldPerfect', 'shieldUp', 'rugWhoosh', 'carpetWhoosh', 'pillarHit', 'lockBeep', 'stunCharge', 'bossSlam',
@@ -165,6 +176,7 @@ export class App {
   readonly panels: Panels;
   readonly hud: Hud;
   readonly surgeMeter: SurgeMeter;
+  readonly spellWheel: SpellWheel;
   readonly overlay: Overlay;
   readonly audio = new AudioManager();
   readonly loop = new FixedLoop();
@@ -221,6 +233,14 @@ export class App {
   private feedbackLoad: Promise<boolean> | null = null;
   /** This page's hub visit, settling (src/hub/link.ts). */
   private hubLoad: Promise<HubLink | null> | null = null;
+  /** The visit once its module loaded: the chip shows it (before that, only the save slot's state). */
+  private hubLink: HubLink | null = null;
+  /** Toasts a cloud save the hub refused for good, once per refusal (QA OW-025). */
+  private readonly syncNotices = new SyncNotices();
+  /** The "played on another device" choice's panel id while it is up (QA OW-ON-001). */
+  private conflictPanel = 0;
+  /** "Load the newer save" is tearing the stale session down: nothing of it is saved or asked again. */
+  private droppingSession = false;
   /** Set while the feedback window holds the game: nothing ticks and the pad is ignored. */
   private feedbackHold: FeedbackHold | null = null;
   /** The feedback window's breadcrumbs: every sim event after its tick. */
@@ -301,6 +321,7 @@ export class App {
     this.numbers = new DamageNumbers(ui);
     this.hud = new Hud(ui, () => this.pause());
     this.surgeMeter = new SurgeMeter(this.hud.root);
+    this.spellWheel = new SpellWheel(this.hud.root, (a) => this.sendUi(a));
     this.rpgHud = new RpgHud(this.hud.root);
     // A Campaign Dungeon has shrines to rest at too: it shows the level, tonics and the interact prompt.
     this.rpgHud.enabled = MODE === 'world' || MODE === 'dungeon';
@@ -315,7 +336,11 @@ export class App {
     this.applySettings(this.settings);
     this.nav = new MenuNav(this.input);
     this.menus = new Menus(ui, this.nav, this.input, {
-      play: (cls) => void this.diskReady.then(() => this.play(null, cls)),
+      play: (cls) => {
+        // No new game while a hub visit signs in: it could replace the account's save unasked (QA OW-ON-012).
+        if (saveSlot.owner() === 'pending') return;
+        void this.diskReady.then(() => this.play(null, cls));
+      },
       continueGame: () => void this.diskReady.then(() => this.play(this.bootSave)),
       resume: () => this.resume(),
       journalAvailable: () => this.mode === 'world' || this.mode === 'dungeon',
@@ -329,6 +354,7 @@ export class App {
       },
       quitToTitle: () => this.quitFromMenu(),
       returnToHub: () => void this.returnToHub(),
+      saveOwner: () => saveSlot.owner(),
       openPvp: () => {
         const url = new URL(window.location.href);
         url.searchParams.set('pvp', '1');
@@ -369,6 +395,10 @@ export class App {
       gearLocked: () => this.sim?.view().gearLocked(LOCAL_PLAYER) ?? false,
       prompt: (keys, padButtons) => promptLabel(this.input.pad.device, this.input.pad.style, keys, padButtons),
       slotGlyph: (i) => spellSlotGlyph(i, this.input.pad.device, this.input.pad.style, this.commands.gunLayout),
+      wheelPrompt: () =>
+        this.input.pad.device === 'gamepad'
+          ? `${padGlyph((this.commands.gunLayout ? GUN_PAD.spellModifier : PAD.spellModifier)[0] ?? 'lt', this.input.pad.style)}+${padGlyph(SPELL_WHEEL_PAD, this.input.pad.style)}`
+          : keyLabel(KEYS.spellWheel[0] ?? ''),
       godAllowed: () => GOD_ALLOWED && this.mode === 'world',
       setGod: (on) => this.setGodMode(on),
       resume: () => this.closeGameMenu(),
@@ -408,7 +438,11 @@ export class App {
 
   start(): void {
     // A portal visit (or a hub session cached in this tab): the title waits for the account's save.
+    // The chip and the title follow the save slot from the first frame, not only once the hub
+    // module has loaded: until then a held visit already reads "Signing in" with no Play (QA OW-ON-012).
     holdForHubVisit();
+    saveSlot.subscribe(() => this.onSaveSlot());
+    this.showHub();
     this.toTitle();
     void this.connectHub();
     // Warm the player model while the title is up, so Play is quick: the saved class's body for
@@ -579,6 +613,11 @@ export class App {
     if (!sim || !region) return;
     this.sinceSave = 0;
     if (this.godUsed) return;
+    // The account's save was played on elsewhere: nothing is written until the player picks (QA OW-ON-001).
+    if (saveSlot.conflict()) {
+      if (!this.droppingSession) this.askSaveConflict();
+      return;
+    }
     let ok = false;
     let save: SaveFile | null = null;
     try {
@@ -591,7 +630,8 @@ export class App {
     if (ok) {
       this.saves++;
       this.rpgHud.saved();
-    } else this.hud.toast("Couldn't save: the browser's storage is full or blocked.");
+    } else if (saveSlot.conflict()) this.askSaveConflict();
+    else this.hud.toast("Couldn't save: the browser's storage is full or blocked.");
   }
 
   /** Start a session: a new game of class `cls`, or `save` restored on top of it (Continue: the save keeps its class). */
@@ -633,6 +673,36 @@ export class App {
         return;
       }
     }
+    // A save that names the expansion's content, or wakes in one of its regions, waits for its packs
+    // (src/app/expansion.ts), then migrates again in full: nothing it holds is let go meanwhile.
+    if (save && saveNeedsExpansion(save)) {
+      try {
+        await loadExpansion();
+        save = migrate(save);
+      } catch (err) {
+        this.state = 'error';
+        this.panels.showChoice(`The world's content could not load: ${errorText(err)}`, [
+          {
+            label: 'Retry',
+            run: () => {
+              this.panels.hideError();
+              this.state = 'title';
+              void this.play(save, cls, godCarry);
+            },
+          },
+          {
+            label: 'Back to title',
+            run: () => {
+              this.panels.hideError();
+              this.toTitle();
+            },
+          },
+          // A chunk gone with a deploy, or a browser that doesn't name it, only comes back with the page.
+          { label: 'Reload', run: () => location.reload() },
+        ]);
+        return;
+      }
+    }
     // Held out here so a failure part way through can release what was built (below).
     let sim: SimWorld | null = null;
     let view: PlayerView | null = null;
@@ -655,10 +725,13 @@ export class App {
       } else if (WAVE_SANDBOX) sim.startWaves();
       else if (this.stream) sim.populateWorld(WORLD_CONTENT);
       else sim.populate();
+      // The streamed world starts without the expansion when it isn't in yet: it joins once loaded.
+      const joinLater = !DUNGEON_ID && !WAVE_SANDBOX && !!this.stream && !isExpansionRegistered();
+      sim.contentPending = joinLater;
       // A dungeon is played by the saved character too: it keeps the dungeon's entrance (QA OW-001).
       if (save && (this.stream || DUNGEON_ID)) sim.applySave(save);
       if (this.stream) {
-        this.stream.attach(sim);
+        this.stream.attach(sim, joinLater ? expansionCell : undefined);
         this.groundWait = true;
       }
       view = new PlayerView(this.assets, classOf(entity.progress?.class).model);
@@ -691,6 +764,7 @@ export class App {
       this.godPending = this.godWanted && GOD_ALLOWED && !!this.stream;
       this.rpgHud.clearFeed();
       this.state = 'playing';
+      if (joinLater) this.joinExpansion(sim);
       this.stream?.loadFarHorizons();
       this.stream?.setPlaying(true);
       if (this.groundWait) this.showGroundVeil(entity.tf.pos.x, entity.tf.pos.z);
@@ -780,7 +854,8 @@ export class App {
       }
       if (!ok) {
         // Stay: leaving now would lose the clear. Quit still leaves.
-        this.hud.toast("Couldn't save: the browser's storage is full or blocked.");
+        if (saveSlot.conflict()) this.askSaveConflict();
+        else this.hud.toast("Couldn't save: the browser's storage is full or blocked.");
         return;
       }
     }
@@ -855,8 +930,13 @@ export class App {
         },
       },
       { label: this.sim?.playerEntity(LOCAL_PLAYER)?.progress?.lastShrine ? 'Return to last shrine' : 'Return to start', run: () => this.returnToStart() },
+      // Held for an expansion that keeps failing to load: a new page fetches it afresh (expansion.ts).
+      ...(this.expansionGaveUp ? [{ label: 'Reload', run: () => location.reload() }] : []),
     ]);
   }
+
+  /** This session stopped waiting for the expansion (expansionJoin.ts): the ground veil offers a reload. */
+  private expansionGaveUp = false;
 
   private cycleClip(dir: number): void {
     const a = this.player?.animator;
@@ -956,6 +1036,7 @@ export class App {
     if (!menu && this.mode === 'world') {
       if (this.input.wasPressed(KEYS.questLog) || pad.wasPressed(PAD.questLog)) return this.openFromPlay('quests');
       if (this.input.wasPressed(KEYS.inventory)) return this.openFromPlay('gear');
+      if ((this.input.wasPressed(KEYS.interact) || pad.wasPressed(PAD.interact)) && simView.interactTarget(LOCAL_PLAYER)) this.toastWhileJoining(sim);
     }
     if (this.overlay.open) {
       if (pad.wasPressed(['right'])) this.cycleClip(1);
@@ -970,7 +1051,19 @@ export class App {
     this.commands.gunLayout = !!gunDef(sim.playerEntity(LOCAL_PLAYER)?.progress?.equipment.staff);
     // Two guns in hand: a trigger and a bumper each.
     this.commands.dualWield = this.commands.gunLayout && !!sim.gunRuntime(LOCAL_PLAYER)?.runtime.dual;
-    if (!menu) {
+    // The quick spell wheel: while it is open the mouse and right stick pick a spell, not the view.
+    const me = sim.playerEntity(LOCAL_PLAYER);
+    const wheelOpen = this.spellWheel.frame({
+      input: this.input,
+      progress: me?.progress,
+      gunLayout: this.commands.gunLayout,
+      mouse: m,
+      blocked: !!menu || !me || me.combat?.action?.kind === 'dead',
+      costMult: staffCostMult(me?.progress?.equipment.staff),
+      cooldowns: me?.combat?.cooldowns ?? {},
+    });
+    this.commands.wheelOpen = wheelOpen;
+    if (!menu && !wheelOpen) {
       if (m.x || m.y) this.rig.rotateMouse(locked ? 0 : m.x, m.y);
       const curP = sim.playerEntity(LOCAL_PLAYER);
       const curGun = curP?.progress ? gunDef(curP.progress.equipment.staff) ?? null : null;
@@ -1277,9 +1370,66 @@ export class App {
 
   /** The tabbed menu straight from play on a tab (J and pad View: Quests; I: Gear): paused, Back returns to play. */
   private openFromPlay(tab: MenuTab): void {
+    // The quest log and the bags read the expansion's quests and items: they wait for it to join.
+    if (this.sim?.contentPending) {
+      this.menuAfterJoin = tab;
+      this.toastWhileJoining(this.sim);
+      return;
+    }
     this.pause();
     this.gameMenu.open(tab);
     this.nav.reset(this.gameMenu.screen);
+  }
+
+  /** The tab asked for while the expansion was joining, opened when it has. */
+  private menuAfterJoin: MenuTab | null = null;
+  private joinToastShown = false;
+
+  /** Something waits for the expansion: say so once. */
+  private toastWhileJoining(sim: SimWorld): void {
+    if (!sim.contentPending || this.joinToastShown) return;
+    this.joinToastShown = true;
+    this.hud.toast('Loading…');
+  }
+
+  /**
+   * The expansion's packs load behind play: once they are in, the running world spawns their
+   * placements, the held regions' ground comes in, and a held talk or menu goes on. A load that keeps
+   * failing (expansionJoin.ts) stops holding up the base game, says so, and keeps trying.
+   */
+  private joinExpansion(sim: SimWorld): void {
+    this.expansionGaveUp = false;
+    this.menuAfterJoin = null;
+    this.joinToastShown = false;
+    keepJoining({
+      load: loadExpansionContent,
+      alive: () => this.sim === sim,
+      joined: (content) => {
+        this.expansionGaveUp = false;
+        sim.addContent(content);
+        this.stream?.releaseHeld();
+        // God's grants hand out every item there is: again, now that there are more.
+        if (sim.playerEntity(LOCAL_PLAYER)?.progress?.god) this.sendUi({ kind: 'godMode', on: true });
+        const tab = this.menuAfterJoin;
+        this.menuAfterJoin = null;
+        if (this.nav.top) this.nav.refresh();
+        else if (tab && this.state === 'playing') this.openFromPlay(tab);
+      },
+      failed: (err, n) => console.warn(`[expansion] could not load (try ${n}); trying again`, err),
+      gaveUp: () => {
+        // The base game goes on: its talks, chests, shrines and menus. The expansion's regions stay
+        // held behind the ground veil, and the content still joins if a later try lands.
+        sim.releaseContentHold();
+        this.menuAfterJoin = null;
+        this.expansionGaveUp = true;
+        // What was played so far is kept, in case the player reloads to get the rest.
+        this.saveOnExit();
+        this.hud.toast(expansionNeedsReload()
+          ? "Part of the world couldn't load. Its far regions stay closed; reload the page to load them."
+          : "Part of the world couldn't load. Its far regions stay closed while it keeps trying; if they don't open, reload the page.");
+      },
+      later: (ms, run) => window.setTimeout(run, ms),
+    });
   }
 
   /** While paused, queued menu intents (equip, track) get one tick so the menu shows the result. */
@@ -2168,9 +2318,9 @@ export class App {
     this.hubLoad = import('../hub/link')
       .then(async (m) => {
         const visit = m.pageHubVisit();
-        const show = () => this.showHub(visit.link);
+        this.hubLink = visit.link;
+        const show = () => this.showHub();
         visit.link.subscribe(show);
-        saveSlot.subscribe(show);
         show();
         const link = await visit.ready;
         await saveSlot.followHub(link);
@@ -2190,8 +2340,77 @@ export class App {
     return this.hubLoad;
   }
 
-  private showHub(link: HubLink): void {
-    this.menus.setHub({ status: link.status, label: link.accountLabel, error: link.code ?? '', owner: saveSlot.owner(), sync: saveSlot.sync() });
+  private showHub(): void {
+    const link = this.hubLink;
+    const owner = saveSlot.owner();
+    this.menus.setHub({
+      // Before the hub module loads, a held visit is already signing in.
+      status: link ? link.status : owner === 'pending' ? 'connecting' : 'offline',
+      label: link?.accountLabel ?? '',
+      error: link?.code ?? '',
+      owner,
+      sync: saveSlot.sync(),
+      refusal: saveSlot.refusal(),
+    });
+  }
+
+  /** The save slot changed: the chip, a refusal's toast, and a save played on elsewhere. */
+  private onSaveSlot(): void {
+    this.showHub();
+    // A refusal is toasted in play (the title's chip and the pause menu say it there), once per refusal.
+    if (this.state === 'playing') {
+      const toast = this.syncNotices.next({ owner: saveSlot.owner(), sync: saveSlot.sync(), refusal: saveSlot.refusal() });
+      if (toast) this.hud.toast(toast);
+    }
+    if (!saveSlot.conflict()) return;
+    // At the title nothing is in play: the title just shows the newer save.
+    if (this.state === 'title' && SAVED_MODE) this.readSave();
+    else if (this.state === 'playing' || this.state === 'paused') this.askSaveConflict();
+    // While a session loads, its first autosave asks.
+  }
+
+  /**
+   * The account's save was played on from another device or tab since this session loaded it (hub-sdk
+   * 0.13.0 `onRemote`, QA OW-ON-001). Before, the next autosave wrote this stale session over it.
+   * Now autosave stops and the player picks: load the newer save, or keep playing this one, which
+   * then replaces it (the newer one is kept in this browser as a backup).
+   */
+  private askSaveConflict(): void {
+    if (this.conflictPanel && this.panels.errorOpen) return;
+    if (this.state === 'playing') this.pause();
+    if (this.input.locked) {
+      this.releasingLock = true;
+      this.input.releaseLock();
+    }
+    this.conflictPanel = this.panels.showChoice('This adventure was played on another device or tab since you loaded it. Load that newer save, or keep playing this one (it replaces the newer save).', [
+      {
+        label: 'Load the newer save',
+        run: () => {
+          this.panels.hideError(this.conflictPanel);
+          this.conflictPanel = 0;
+          // Nothing of this session is written: the slot refuses until the title reads the newer save.
+          this.droppingSession = true;
+          // A dungeon goes back to the overworld's title, which loads the newer save; the page is leaving.
+          if (MODE === 'dungeon') return this.leaveDungeon(false);
+          try {
+            this.quitToTitle();
+          } finally {
+            this.droppingSession = false;
+          }
+          saveSlot.resolveConflict('load');
+          if (this.bootSave) void this.play(this.bootSave);
+        },
+      },
+      {
+        label: 'Keep playing this one',
+        run: () => {
+          this.panels.hideError(this.conflictPanel);
+          this.conflictPanel = 0;
+          saveSlot.resolveConflict('keep');
+          if (this.state === 'playing' || this.state === 'paused') this.writeSaveNow();
+        },
+      },
+    ]);
   }
 
   /**
@@ -2380,6 +2599,7 @@ export class App {
       rpg: p?.progress ? JSON.parse(JSON.stringify(p.progress)) : null,
       rpgWorld: this.sim ? JSON.parse(JSON.stringify(this.sim.view().world)) : null,
       interact: this.sim?.view().interactTarget(LOCAL_PLAYER) ?? null,
+      expansion: { registered: isExpansionRegistered(), pending: this.sim?.contentPending ?? false },
       choices: this.sim?.view().dialogueChoices(LOCAL_PLAYER) ?? [],
       typing: this.rpgMenus.typing,
       feedbackHeld: this.feedbackHold !== null,

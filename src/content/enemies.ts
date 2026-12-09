@@ -4,13 +4,6 @@
  */
 import type { DamageKind } from './combat';
 import { ENEMY_SIZES, scaleEnemy } from './enemyScale';
-import { DREAM_ENEMIES } from './packs/dreamersPath';
-import { BELL_ENEMIES } from './packs/bellmere';
-import { WILLOW_ENEMIES } from './packs/willowrun';
-import { MAPLE_ENEMIES } from './packs/maple';
-import { FROST_ENEMIES } from './packs/frostspine';
-import { LIFE_ENEMIES } from './packs/life';
-import { PACHA_ENEMIES } from './packs/pacha';
 import { C4_ENEMIES } from './packs/c4';
 import { BIG_COIN_ADD_BELOW, BIG_COIN_ADD_COUNT, BIG_COIN_ADD_DEF, DRILL_FAST_WINDUP, GATEKEEPER_STRING3_HOLD } from './packs/encounterTune';
 import { registerRootdeepEnemies } from './packs/rootdeep';
@@ -464,13 +457,6 @@ ENEMIES.gatekeeper = {
 };
 
 Object.assign(ENEMIES, C4_ENEMIES, SHOOTER_ENEMIES, DUEL_BOSS_ENEMIES);
-Object.assign(ENEMIES, DREAM_ENEMIES);
-Object.assign(ENEMIES, BELL_ENEMIES);
-Object.assign(ENEMIES, WILLOW_ENEMIES);
-Object.assign(ENEMIES, MAPLE_ENEMIES);
-Object.assign(ENEMIES, FROST_ENEMIES);
-Object.assign(ENEMIES, LIFE_ENEMIES);
-Object.assign(ENEMIES, PACHA_ENEMIES);
 // M5: the boss of the Old Quarry.
 ENEMIES.scrapjaw = SCRAPJAW;
 // C5: the boss of the Deep Seam.
