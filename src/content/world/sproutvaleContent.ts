@@ -12,12 +12,6 @@ import type { ChestDef } from '../loot';
 import { C4_WORLD } from '../packs/c4';
 import { addDeepSeamContent } from '../packs/c5';
 import { addDrakeContent } from '../packs/c6';
-import { DREAM_REGION } from '../packs/dreamersPath';
-import { BELL_REGION } from '../packs/bellmere';
-import { WILLOW_REGION } from '../packs/willowrun';
-import { MAPLE_REGION } from '../packs/maple';
-import { FROST_REGION } from '../packs/frostspine';
-import { LIFE_REGION } from '../packs/life';
 import { addScrapjawContent } from '../packs/m5';
 
 export interface Placement {
@@ -188,12 +182,6 @@ function addContent(into: RegionContent, pack: Partial<RegionContent>): void {
 }
 
 addContent(SPROUTVALE_CONTENT, C4_WORLD);
-addContent(SPROUTVALE_CONTENT, DREAM_REGION);
-addContent(SPROUTVALE_CONTENT, BELL_REGION);
-addContent(SPROUTVALE_CONTENT, WILLOW_REGION);
-addContent(SPROUTVALE_CONTENT, MAPLE_REGION);
-addContent(SPROUTVALE_CONTENT, FROST_REGION);
-addContent(SPROUTVALE_CONTENT, LIFE_REGION);
 addScrapjawContent(SPROUTVALE_CONTENT);
 addDeepSeamContent(SPROUTVALE_CONTENT);
 addDrakeContent(SPROUTVALE_CONTENT);

@@ -225,5 +225,14 @@ Object.assign(AI_STYLES, {
   glowie_agent: AI_STYLES.slinger,
 });
 
+/** The expansion packs' fighters, each named by an existing style key (expansionRegistry.ts calls this). */
+export function addPackStyles(styles: Record<string, string>): void {
+  for (const [id, key] of Object.entries(styles)) {
+    const style = AI_STYLES[key];
+    if (!style) throw new Error(`AI style '${key}' for '${id}' does not exist`);
+    AI_STYLES[id] = style;
+  }
+}
+
 /** The style of an enemy type. */
 export const aiStyle = (id: string): AiStyle => AI_STYLES[id] ?? DEFAULT_AI_STYLE;

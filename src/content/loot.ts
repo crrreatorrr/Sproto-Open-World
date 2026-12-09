@@ -3,13 +3,6 @@
  * a short list. Chests have fixed contents. The merchant's stock.
  */
 import { ITEMS } from './items';
-import { DREAM_DROPS } from './packs/dreamersPath';
-import { BELL_DROPS } from './packs/bellmere';
-import { WILLOW_DROPS } from './packs/willowrun';
-import { MAPLE_DROPS } from './packs/maple';
-import { FROST_DROPS } from './packs/frostspine';
-import { LIFE_DROPS } from './packs/life';
-import { PACHA_DROPS, PACHA_MERCHANTS } from './packs/pacha';
 import { C4_DROPS, C4_EXTRA_DROPS, C4_STOCK, C4_STOCK_AFTER } from './packs/c4';
 import { DUEL_BOSS_LOOT } from './packs/duelBosses';
 import { WEAPON_BOX_SHOPS } from './packs/overworldMix';
@@ -43,13 +36,6 @@ export const DROPS: Record<string, DropTable> = {
 };
 
 Object.assign(DROPS, C4_DROPS);
-Object.assign(DROPS, DREAM_DROPS);
-Object.assign(DROPS, BELL_DROPS);
-Object.assign(DROPS, WILLOW_DROPS);
-Object.assign(DROPS, MAPLE_DROPS);
-Object.assign(DROPS, FROST_DROPS);
-Object.assign(DROPS, LIFE_DROPS);
-Object.assign(DROPS, PACHA_DROPS);
 for (const [id, items] of Object.entries(C4_EXTRA_DROPS)) (DROPS[id].items ??= []).push(...items);
 
 /**
@@ -101,7 +87,6 @@ export const MERCHANTS: Record<string, MerchantDef> = {
   merchant_village: { id: 'merchant_village', stock: { staff_nobu: 1, charm_quick_step: 1, charm_second_wind: 1, tonic_upgrade: 1, staff_brick_phone: 1, charm_jetpack: 1, jet_fuel_cell: 5, jet_fuel_purifier: 5 } },
 };
 
-Object.assign(MERCHANTS, PACHA_MERCHANTS);
 Object.assign(MERCHANTS.merchant_village.stock, C4_STOCK);
 MERCHANTS.merchant_village.after = { ...MERCHANTS.merchant_village.after, ...C4_STOCK_AFTER };
 for (const b of WEAPON_BOX_SHOPS) {
