@@ -49,6 +49,12 @@ function stairs(width: number, run: number, rise: number, treads: number): Local
   return shapes;
 }
 
+/** Pacha's greybox bridges (tools/build-greybox-props.mjs): a 6 m deck 30 m long along z, with rails. */
+const greyboxBridge = (): LocalShape[] => [
+  box([0, 0.15, 0], [3, 0.15, 15]),
+  ...[-2.75, 2.75].map((x) => box([x, 0.75, 0], [0.25, 0.45, 15])),
+];
+
 const rope = (half: number, width: number, sag: number, y: number) =>
   bridge(half, width / 2, (x) => y - sag * (1 - (x / half) ** 2), 1.06, 0.075);
 
@@ -91,6 +97,8 @@ const PROFILES: Record<string, LocalShape[]> = {
   grove_hay: [box([0, 0.55, 0], [0.94, 0.55, 0.54])],
   grove_scarecrow: [post(0, 0, 0.19, 0, 2.4), box([0, 1.59, 0], [1.05, 0.13, 0.15])],
   grove_pumpkin: [post(0, 0, 0.8, -0.04, 0.95)],
+  pacha_root_bridge: greyboxBridge(),
+  pacha_mist_bridge: greyboxBridge(),
 };
 
 export function propProfile(kind: PropKind): readonly LocalShape[] | undefined {

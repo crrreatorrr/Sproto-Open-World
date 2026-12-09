@@ -22,10 +22,13 @@ const ENV_PROPS = fs.existsSync(ENV_PROPS_FILE) ? JSON.parse(fs.readFileSync(ENV
 const BIRDS = ['frostspine-ptarmigan', 'willowrun-kingfisher', 'veilfalls-heron', 'thornwood-owl', 'bellmere-swift'];
 const LIFE_MODELS = ['orchard-butterfly', 'veilfall-dragonfly', 'rootdeep-firefly', 'frostspine-moth', ...BIRDS]
   .map((name) => `models/life/${name}.glb`);
-const ENV_LANDMARKS = Object.entries(ENV_PROPS).filter(([, p]) => p.landmark).map(([name]) => name);
+/** Greybox placeholder props built by this repo (tools/build-greybox-props.mjs): owned the same way. */
+const GREYBOX_PROPS_FILE = path.resolve('art/source/greybox/GREYBOX_PROPS.json');
+const GREYBOX_PROPS = fs.existsSync(GREYBOX_PROPS_FILE) ? JSON.parse(fs.readFileSync(GREYBOX_PROPS_FILE, 'utf8')).props : {};
+const ENV_LANDMARKS = Object.entries({ ...ENV_PROPS, ...GREYBOX_PROPS }).filter(([, p]) => p.landmark).map(([name]) => name);
 const ownedEnvProp = (rel) => {
   const m = /^models\/props\/(.+?)(-lod1)?\.glb$/.exec(rel);
-  return Boolean(m && ENV_PROPS[m[1]]);
+  return Boolean(m && (ENV_PROPS[m[1]] || GREYBOX_PROPS[m[1]]));
 };
 const LANDMARKS = [...ENV_LANDMARKS, 'grove_water_tower', 'grove_tower', 'grove_beanstalk', 'grove_silo', 'skyline_crane', 'frost_beacon', 'frost_gate', 'underworks_hoist'];
 /** Triangle caps (plan §3.5, revision 2): 9k standard; 22k elites, bosses, NPCs and the player. */

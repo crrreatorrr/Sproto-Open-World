@@ -21,6 +21,13 @@ export interface ObjectDef {
   /** It can be used only when these hold; otherwise `refusal` is said and it stays unused. */
   requires?: Condition[];
   refusal?: string;
+  /**
+   * A reality check (expansion plan §4.1): while dreaming, using it opens this node of its own
+   * dialogue graph (`DIALOGUE[id]`) instead, and it is never used up. Awake it is an ordinary object.
+   */
+  dreamNode?: string;
+  /** A dream anchor: used in a dream, it gives back `ANCHOR_LUCIDITY`, once per dream (sim/systems/dream.ts). */
+  dreamAnchor?: true;
 }
 
 export const OBJECTS: Record<string, ObjectDef> = {

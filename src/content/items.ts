@@ -7,6 +7,7 @@ import { C2_ITEMS } from './packs/c2';
 import { C4_ITEMS } from './packs/c4';
 import { C5_ITEMS } from './packs/c5';
 import { C6_ITEMS } from './packs/c6';
+import { DREAM_LAYER_ITEMS } from './dream';
 import { ROOTDEEP_ITEMS } from './packs/rootdeep';
 import type { SpellId } from './spells';
 
@@ -101,6 +102,7 @@ Object.assign(ITEMS, C5_ITEMS);
 Object.assign(ITEMS, C6_ITEMS);
 Object.assign(ITEMS, ROOTDEEP_ITEMS);
 Object.assign(ITEMS, GUN_ITEMS);
+Object.assign(ITEMS, DREAM_LAYER_ITEMS);
 
 /** The fast-travel device: wield it, and Light attack opens its shrine list (sim/systems/travel.ts). */
 export const TRAVEL_DEVICE = 'staff_brick_phone';

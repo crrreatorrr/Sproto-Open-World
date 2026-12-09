@@ -1,0 +1,10 @@
+/* The lucidity meter (ui/LucidityMeter.ts): under the vitals and the level row, only while dreaming. */
+.lucidity-meter { display: none; position: absolute; top: 124px; left: 18px; align-items: center; gap: 8px; color: #e6dcff; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
+.lucidity-meter.active { display: flex; }
+.lucidity-meter .bar { width: 180px; height: 10px; border-color: rgba(214, 200, 255, 0.45); }
+.lucidity-meter .bar .fill { background: linear-gradient(#cdb8ff, #7552d6); transform-origin: left center; }
+.lucidity-meter.low .bar { animation: lucidity-low 1.2s ease-in-out infinite; }
+@keyframes lucidity-low {
+  0%, 100% { box-shadow: none; }
+  50% { box-shadow: 0 0 10px #b49cff; }
+}

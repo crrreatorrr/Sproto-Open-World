@@ -16,6 +16,7 @@ import { PACHA_NPC_DEFS, PACHA_OBJECT_DEFS, PACHA_QUEST_CLUE_DEFS, PACHA_QUEST_D
 import { PACHA_PLACEMENTS } from './region';
 import { PACHA_STAFF_ITEMS } from './staffs';
 
+export { PACHA_MAP_AREAS, PACHA_SHRINE_TITLES } from './region';
 export { PACHA_MERCHANTS } from './shop';
 export { PACHA_SPELL_IDS } from './spells';
 

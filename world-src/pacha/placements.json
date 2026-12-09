@@ -1,0 +1,1867 @@
+{
+ "seed": 20261208,
+ "kinds": {
+  "pacha_wizards_spire": {
+   "model": "pacha_wizards_spire",
+   "collider": {
+    "kind": "cylinder",
+    "radius": 6,
+    "height": 30
+   },
+   "footprint": 8,
+   "landmark": true,
+   "impostor": {
+    "shape": "cylinder",
+    "color": [
+     0.32,
+     0.27,
+     0.48
+    ]
+   }
+  },
+  "pacha_heartwood_tree": {
+   "model": "pacha_heartwood_tree",
+   "collider": {
+    "kind": "cylinder",
+    "radius": 12,
+    "height": 60
+   },
+   "footprint": 16,
+   "landmark": true,
+   "impostor": {
+    "shape": "cylinder",
+    "color": [
+     0.3,
+     0.22,
+     0.32
+    ]
+   }
+  },
+  "pacha_spellbook_stall": {
+   "model": "pacha_spellbook_stall",
+   "collider": {
+    "kind": "box",
+    "half": [
+     3,
+     1.7,
+     2
+    ]
+   },
+   "footprint": 4
+  },
+  "pacha_fennel_workshop": {
+   "model": "pacha_fennel_workshop",
+   "collider": {
+    "kind": "cylinder",
+    "radius": 5,
+    "height": 9
+   },
+   "footprint": 7
+  },
+  "pacha_moon_gate": {
+   "model": "pacha_moon_gate",
+   "collider": {
+    "kind": "none"
+   },
+   "footprint": 4
+  },
+  "pacha_spellcourt": {
+   "model": "pacha_spellcourt",
+   "collider": {
+    "kind": "none"
+   },
+   "footprint": 2
+  },
+  "pacha_target_post": {
+   "model": "pacha_target_post",
+   "collider": {
+    "kind": "cylinder",
+    "radius": 0.3,
+    "height": 2.2
+   },
+   "footprint": 0.8
+  },
+  "pacha_root_bridge": {
+   "model": "pacha_root_bridge",
+   "collider": {
+    "kind": "none"
+   },
+   "footprint": 4
+  },
+  "pacha_mist_bridge": {
+   "model": "pacha_mist_bridge",
+   "collider": {
+    "kind": "none"
+   },
+   "footprint": 4
+  },
+  "pacha_ember_flowers": {
+   "model": "pacha_ember_flowers",
+   "collider": {
+    "kind": "none"
+   },
+   "footprint": 0.9
+  },
+  "pacha_ember_vent": {
+   "model": "pacha_ember_vent",
+   "collider": {
+    "kind": "cylinder",
+    "radius": 1.4,
+    "height": 0.6
+   },
+   "footprint": 2
+  },
+  "pacha_ice_petals": {
+   "model": "pacha_ice_petals",
+   "collider": {
+    "kind": "none"
+   },
+   "footprint": 0.8
+  },
+  "pacha_frozen_pool": {
+   "model": "pacha_frozen_pool",
+   "collider": {
+    "kind": "none"
+   },
+   "footprint": 6.5
+  },
+  "pacha_thistle_spire": {
+   "model": "pacha_thistle_spire",
+   "collider": {
+    "kind": "cylinder",
+    "radius": 0.6,
+    "height": 9
+   },
+   "footprint": 2
+  },
+  "pacha_storm_rock": {
+   "model": "pacha_storm_rock",
+   "collider": {
+    "kind": "cylinder",
+    "radius": 3.2,
+    "height": 6
+   },
+   "footprint": 4.5
+  },
+  "pacha_library_wall": {
+   "model": "pacha_library_wall",
+   "collider": {
+    "kind": "box",
+    "half": [
+     6,
+     3.5,
+     0.6
+    ]
+   },
+   "footprint": 6
+  },
+  "pacha_library_shelf": {
+   "model": "pacha_library_shelf",
+   "collider": {
+    "kind": "box",
+    "half": [
+     2,
+     2,
+     0.5
+    ]
+   },
+   "footprint": 2.2
+  },
+  "pacha_floating_tomes": {
+   "model": "pacha_floating_tomes",
+   "collider": {
+    "kind": "none"
+   },
+   "footprint": 1.5
+  },
+  "pacha_hedge_wall": {
+   "model": "pacha_hedge_wall",
+   "collider": {
+    "kind": "box",
+    "half": [
+     6,
+     1.6,
+     0.8
+    ]
+   },
+   "footprint": 2
+  },
+  "pacha_illusion_hedge": {
+   "model": "pacha_illusion_hedge",
+   "collider": {
+    "kind": "none"
+   },
+   "footprint": 2
+  },
+  "pacha_glow_flowers": {
+   "model": "pacha_glow_flowers",
+   "collider": {
+    "kind": "none"
+   },
+   "footprint": 0.8
+  },
+  "pacha_glow_mushrooms": {
+   "model": "pacha_glow_mushrooms",
+   "collider": {
+    "kind": "none"
+   },
+   "footprint": 0.9
+  },
+  "pacha_spores": {
+   "model": "pacha_spores",
+   "collider": {
+    "kind": "none"
+   },
+   "footprint": 1
+  },
+  "wf_mist": {
+   "model": "wf_mist",
+   "collider": {
+    "kind": "none"
+   },
+   "footprint": 0
+  },
+  "pacha_arena_ember": {
+   "model": "pacha_arena_ember",
+   "collider": {
+    "kind": "none"
+   },
+   "footprint": 3
+  },
+  "pacha_arena_frost": {
+   "model": "pacha_arena_frost",
+   "collider": {
+    "kind": "none"
+   },
+   "footprint": 3
+  },
+  "pacha_arena_storm": {
+   "model": "pacha_arena_storm",
+   "collider": {
+    "kind": "none"
+   },
+   "footprint": 3
+  },
+  "pacha_arena_ink": {
+   "model": "pacha_arena_ink",
+   "collider": {
+    "kind": "none"
+   },
+   "footprint": 3
+  }
+ },
+ "place": [
+  {
+   "key": "pacha_moon_gate",
+   "at": [
+    5504,
+    64
+   ],
+   "yaw": 0,
+   "scale": 1,
+   "ground": "center",
+   "groundRadius": 0
+  },
+  {
+   "key": "pacha_wizards_spire",
+   "at": [
+    5570,
+    150
+   ],
+   "yaw": 200,
+   "scale": 1
+  },
+  {
+   "key": "pacha_spellbook_stall",
+   "at": [
+    5552,
+    150
+   ],
+   "yaw": -90,
+   "scale": 1
+  },
+  {
+   "key": "pacha_fennel_workshop",
+   "at": [
+    5440,
+    160
+   ],
+   "yaw": 90,
+   "scale": 1
+  },
+  {
+   "key": "pacha_spellcourt",
+   "at": [
+    5310,
+    110
+   ],
+   "yaw": 0,
+   "scale": 1,
+   "ground": "center",
+   "groundRadius": 0
+  },
+  {
+   "key": "pacha_target_post",
+   "at": [
+    5320.39,
+    116.0
+   ],
+   "yaw": -120.0,
+   "scale": 1
+  },
+  {
+   "key": "pacha_target_post",
+   "at": [
+    5310.0,
+    122.0
+   ],
+   "yaw": -180.0,
+   "scale": 1
+  },
+  {
+   "key": "pacha_target_post",
+   "at": [
+    5299.61,
+    116.0
+   ],
+   "yaw": 120.0,
+   "scale": 1
+  },
+  {
+   "key": "pacha_target_post",
+   "at": [
+    5299.61,
+    104.0
+   ],
+   "yaw": 60.0,
+   "scale": 1
+  },
+  {
+   "key": "pacha_target_post",
+   "at": [
+    5310.0,
+    98.0
+   ],
+   "yaw": 0.0,
+   "scale": 1
+  },
+  {
+   "key": "pacha_target_post",
+   "at": [
+    5320.39,
+    104.0
+   ],
+   "yaw": -60.0,
+   "scale": 1
+  },
+  {
+   "key": "pacha_heartwood_tree",
+   "at": [
+    5504,
+    420
+   ],
+   "yaw": 180,
+   "scale": 1
+  },
+  {
+   "key": "pacha_root_bridge",
+   "at": [
+    5409.0,
+    420.0
+   ],
+   "yaw": -90.0,
+   "scale": 1,
+   "ground": "center",
+   "groundRadius": 0,
+   "dy": 16
+  },
+  {
+   "key": "pacha_mist_bridge",
+   "at": [
+    5372.0,
+    420.0
+   ],
+   "yaw": -90.0,
+   "scale": 1,
+   "ground": "center",
+   "groundRadius": 0,
+   "dy": 16
+  },
+  {
+   "key": "pacha_root_bridge",
+   "at": [
+    5436.82,
+    487.18
+   ],
+   "yaw": -45.0,
+   "scale": 1,
+   "ground": "center",
+   "groundRadius": 0,
+   "dy": 16
+  },
+  {
+   "key": "pacha_mist_bridge",
+   "at": [
+    5410.66,
+    513.34
+   ],
+   "yaw": -45.0,
+   "scale": 1,
+   "ground": "center",
+   "groundRadius": 0,
+   "dy": 16
+  },
+  {
+   "key": "pacha_root_bridge",
+   "at": [
+    5571.18,
+    487.18
+   ],
+   "yaw": 45.0,
+   "scale": 1,
+   "ground": "center",
+   "groundRadius": 0,
+   "dy": 16
+  },
+  {
+   "key": "pacha_mist_bridge",
+   "at": [
+    5597.34,
+    513.34
+   ],
+   "yaw": 45.0,
+   "scale": 1,
+   "ground": "center",
+   "groundRadius": 0,
+   "dy": 16
+  },
+  {
+   "key": "pacha_root_bridge",
+   "at": [
+    5599.0,
+    420.0
+   ],
+   "yaw": 90.0,
+   "scale": 1,
+   "ground": "center",
+   "groundRadius": 0,
+   "dy": 16
+  },
+  {
+   "key": "pacha_mist_bridge",
+   "at": [
+    5636.0,
+    420.0
+   ],
+   "yaw": 90.0,
+   "scale": 1,
+   "ground": "center",
+   "groundRadius": 0,
+   "dy": 16
+  },
+  {
+   "key": "pacha_arena_ember",
+   "at": [
+    5754.0,
+    420.0
+   ],
+   "yaw": 0,
+   "scale": 1,
+   "ground": "center",
+   "groundRadius": 0
+  },
+  {
+   "key": "pacha_arena_frost",
+   "at": [
+    5254.0,
+    420.0
+   ],
+   "yaw": 0,
+   "scale": 1,
+   "ground": "center",
+   "groundRadius": 0
+  },
+  {
+   "key": "pacha_arena_storm",
+   "at": [
+    5644.43,
+    644.73
+   ],
+   "yaw": 0,
+   "scale": 1,
+   "ground": "center",
+   "groundRadius": 0
+  },
+  {
+   "key": "pacha_arena_ink",
+   "at": [
+    5320.15,
+    603.85
+   ],
+   "yaw": 0,
+   "scale": 1,
+   "ground": "center",
+   "groundRadius": 0
+  },
+  {
+   "key": "pacha_ember_vent",
+   "at": [
+    5785.95,
+    431.63
+   ],
+   "yaw": 60,
+   "scale": 1
+  },
+  {
+   "key": "pacha_ember_vent",
+   "at": [
+    5750.51,
+    459.85
+   ],
+   "yaw": 285,
+   "scale": 1
+  },
+  {
+   "key": "pacha_ember_vent",
+   "at": [
+    5718.55,
+    426.25
+   ],
+   "yaw": 150,
+   "scale": 1
+  },
+  {
+   "key": "pacha_ember_vent",
+   "at": [
+    5739.64,
+    380.53
+   ],
+   "yaw": 30,
+   "scale": 1
+  },
+  {
+   "key": "pacha_ember_vent",
+   "at": [
+    5776.98,
+    400.72
+   ],
+   "yaw": 240,
+   "scale": 1
+  },
+  {
+   "key": "pacha_ember_vent",
+   "at": [
+    5784.0,
+    471.96
+   ],
+   "yaw": 180,
+   "scale": 1
+  },
+  {
+   "key": "pacha_ember_vent",
+   "at": [
+    5699.5,
+    400.16
+   ],
+   "yaw": 240,
+   "scale": 1
+  },
+  {
+   "key": "pacha_ember_vent",
+   "at": [
+    5775.89,
+    359.86
+   ],
+   "yaw": 150,
+   "scale": 1
+  },
+  {
+   "key": "pacha_frozen_pool",
+   "at": [
+    5280.05,
+    441.85
+   ],
+   "yaw": 0,
+   "scale": 1,
+   "ground": "min"
+  },
+  {
+   "key": "pacha_frozen_pool",
+   "at": [
+    5229.57,
+    449.11
+   ],
+   "yaw": 0,
+   "scale": 0.8,
+   "ground": "min"
+  },
+  {
+   "key": "pacha_frozen_pool",
+   "at": [
+    5223.36,
+    394.29
+   ],
+   "yaw": 0,
+   "scale": 1.2,
+   "ground": "min"
+  },
+  {
+   "key": "pacha_frozen_pool",
+   "at": [
+    5277.14,
+    392.42
+   ],
+   "yaw": 0,
+   "scale": 0.9,
+   "ground": "min"
+  },
+  {
+   "key": "pacha_frozen_pool",
+   "at": [
+    5254.0,
+    482.0
+   ],
+   "yaw": 0,
+   "scale": 1.1,
+   "ground": "min"
+  },
+  {
+   "key": "pacha_frozen_pool",
+   "at": [
+    5254.0,
+    360.0
+   ],
+   "yaw": 0,
+   "scale": 1,
+   "ground": "min"
+  },
+  {
+   "key": "pacha_storm_rock",
+   "at": [
+    5670.41,
+    659.73
+   ],
+   "yaw": 30,
+   "scale": 1
+  },
+  {
+   "key": "pacha_storm_rock",
+   "at": [
+    5627.43,
+    674.17
+   ],
+   "yaw": 120,
+   "scale": 1.2
+  },
+  {
+   "key": "pacha_storm_rock",
+   "at": [
+    5618.45,
+    629.73
+   ],
+   "yaw": 210,
+   "scale": 0.9
+  },
+  {
+   "key": "pacha_storm_rock",
+   "at": [
+    5662.43,
+    613.55
+   ],
+   "yaw": 300,
+   "scale": 1.1
+  },
+  {
+   "key": "pacha_storm_rock",
+   "at": [
+    5592.75,
+    663.54
+   ],
+   "yaw": 160,
+   "scale": 1.3
+  },
+  {
+   "key": "pacha_storm_rock",
+   "at": [
+    5693.29,
+    626.94
+   ],
+   "yaw": 340,
+   "scale": 1
+  },
+  {
+   "key": "pacha_library_wall",
+   "at": [
+    5302.15,
+    627.85
+   ],
+   "yaw": 0,
+   "scale": 1
+  },
+  {
+   "key": "pacha_library_wall",
+   "at": [
+    5316.15,
+    627.85
+   ],
+   "yaw": 0,
+   "scale": 1
+  },
+  {
+   "key": "pacha_library_wall",
+   "at": [
+    5334.15,
+    627.85
+   ],
+   "yaw": 0,
+   "scale": 1
+  },
+  {
+   "key": "pacha_library_wall",
+   "at": [
+    5302.15,
+    579.85
+   ],
+   "yaw": 0,
+   "scale": 1
+  },
+  {
+   "key": "pacha_library_wall",
+   "at": [
+    5338.15,
+    579.85
+   ],
+   "yaw": 0,
+   "scale": 1
+  },
+  {
+   "key": "pacha_library_wall",
+   "at": [
+    5346.15,
+    589.85
+   ],
+   "yaw": 90,
+   "scale": 1
+  },
+  {
+   "key": "pacha_library_wall",
+   "at": [
+    5346.15,
+    617.85
+   ],
+   "yaw": 90,
+   "scale": 1
+  },
+  {
+   "key": "pacha_library_wall",
+   "at": [
+    5294.15,
+    589.85
+   ],
+   "yaw": 90,
+   "scale": 1
+  },
+  {
+   "key": "pacha_library_wall",
+   "at": [
+    5294.15,
+    603.85
+   ],
+   "yaw": 90,
+   "scale": 1
+  },
+  {
+   "key": "pacha_library_wall",
+   "at": [
+    5294.15,
+    617.85
+   ],
+   "yaw": 90,
+   "scale": 1
+  },
+  {
+   "key": "pacha_library_shelf",
+   "at": [
+    5304.15,
+    625.45
+   ],
+   "yaw": 180,
+   "scale": 1
+  },
+  {
+   "key": "pacha_library_shelf",
+   "at": [
+    5311.15,
+    625.45
+   ],
+   "yaw": 180,
+   "scale": 1
+  },
+  {
+   "key": "pacha_library_shelf",
+   "at": [
+    5326.15,
+    625.45
+   ],
+   "yaw": 180,
+   "scale": 1
+  },
+  {
+   "key": "pacha_library_shelf",
+   "at": [
+    5332.15,
+    625.45
+   ],
+   "yaw": 180,
+   "scale": 1
+  },
+  {
+   "key": "pacha_library_shelf",
+   "at": [
+    5296.55,
+    595.85
+   ],
+   "yaw": 90,
+   "scale": 1
+  },
+  {
+   "key": "pacha_library_shelf",
+   "at": [
+    5296.55,
+    609.85
+   ],
+   "yaw": 90,
+   "scale": 1
+  },
+  {
+   "key": "pacha_floating_tomes",
+   "at": [
+    5300.15,
+    619.85
+   ],
+   "yaw": 220,
+   "scale": 1,
+   "ground": "center",
+   "groundRadius": 0,
+   "dy": 3.2
+  },
+  {
+   "key": "pacha_floating_tomes",
+   "at": [
+    5314.15,
+    621.85
+   ],
+   "yaw": 318,
+   "scale": 1,
+   "ground": "center",
+   "groundRadius": 0,
+   "dy": 3.2
+  },
+  {
+   "key": "pacha_floating_tomes",
+   "at": [
+    5330.15,
+    620.85
+   ],
+   "yaw": 70,
+   "scale": 1,
+   "ground": "center",
+   "groundRadius": 0,
+   "dy": 3.2
+  },
+  {
+   "key": "pacha_floating_tomes",
+   "at": [
+    5340.15,
+    589.85
+   ],
+   "yaw": 140,
+   "scale": 1,
+   "ground": "center",
+   "groundRadius": 0,
+   "dy": 3.2
+  },
+  {
+   "key": "pacha_floating_tomes",
+   "at": [
+    5299.15,
+    593.85
+   ],
+   "yaw": 213,
+   "scale": 1,
+   "ground": "center",
+   "groundRadius": 0,
+   "dy": 3.2
+  },
+  {
+   "key": "pacha_floating_tomes",
+   "at": [
+    5322.15,
+    584.85
+   ],
+   "yaw": 14,
+   "scale": 1,
+   "ground": "center",
+   "groundRadius": 0,
+   "dy": 3.2
+  },
+  {
+   "key": "pacha_illusion_hedge",
+   "at": [
+    5612.0,
+    78.8
+   ],
+   "yaw": 0,
+   "scale": 1.15
+  },
+  {
+   "key": "pacha_hedge_wall",
+   "at": [
+    5605.2,
+    72.0
+   ],
+   "yaw": 90,
+   "scale": 1.15
+  },
+  {
+   "key": "pacha_hedge_wall",
+   "at": [
+    5612.0,
+    65.2
+   ],
+   "yaw": 0,
+   "scale": 1.15
+  },
+  {
+   "key": "pacha_hedge_wall",
+   "at": [
+    5618.8,
+    72.0
+   ],
+   "yaw": 90,
+   "scale": 1.15
+  },
+  {
+   "key": "pacha_hedge_wall",
+   "at": [
+    5170.0,
+    336.8
+   ],
+   "yaw": 0,
+   "scale": 1.15
+  },
+  {
+   "key": "pacha_hedge_wall",
+   "at": [
+    5163.2,
+    330.0
+   ],
+   "yaw": 90,
+   "scale": 1.15
+  },
+  {
+   "key": "pacha_hedge_wall",
+   "at": [
+    5170.0,
+    323.2
+   ],
+   "yaw": 0,
+   "scale": 1.15
+  },
+  {
+   "key": "pacha_illusion_hedge",
+   "at": [
+    5176.8,
+    330.0
+   ],
+   "yaw": 90,
+   "scale": 1.15
+  },
+  {
+   "key": "pacha_hedge_wall",
+   "at": [
+    5170.0,
+    726.8
+   ],
+   "yaw": 0,
+   "scale": 1.15
+  },
+  {
+   "key": "pacha_hedge_wall",
+   "at": [
+    5163.2,
+    720.0
+   ],
+   "yaw": 90,
+   "scale": 1.15
+  },
+  {
+   "key": "pacha_hedge_wall",
+   "at": [
+    5170.0,
+    713.2
+   ],
+   "yaw": 0,
+   "scale": 1.15
+  },
+  {
+   "key": "pacha_illusion_hedge",
+   "at": [
+    5176.8,
+    720.0
+   ],
+   "yaw": 90,
+   "scale": 1.15
+  },
+  {
+   "key": "pacha_hedge_wall",
+   "at": [
+    5699.43,
+    671.53
+   ],
+   "yaw": 0,
+   "scale": 1.15
+  },
+  {
+   "key": "pacha_hedge_wall",
+   "at": [
+    5692.63,
+    664.73
+   ],
+   "yaw": 90,
+   "scale": 1.15
+  },
+  {
+   "key": "pacha_illusion_hedge",
+   "at": [
+    5699.43,
+    657.93
+   ],
+   "yaw": 0,
+   "scale": 1.15
+  },
+  {
+   "key": "pacha_hedge_wall",
+   "at": [
+    5706.23,
+    664.73
+   ],
+   "yaw": 90,
+   "scale": 1.15
+  },
+  {
+   "key": "pacha_hedge_wall",
+   "at": [
+    5850.0,
+    336.8
+   ],
+   "yaw": 0,
+   "scale": 1.15
+  },
+  {
+   "key": "pacha_illusion_hedge",
+   "at": [
+    5843.2,
+    330.0
+   ],
+   "yaw": 90,
+   "scale": 1.15
+  },
+  {
+   "key": "pacha_hedge_wall",
+   "at": [
+    5850.0,
+    323.2
+   ],
+   "yaw": 0,
+   "scale": 1.15
+  },
+  {
+   "key": "pacha_hedge_wall",
+   "at": [
+    5856.8,
+    330.0
+   ],
+   "yaw": 90,
+   "scale": 1.15
+  }
+ ],
+ "lines": [],
+ "zones": {
+  "glade": {
+   "circle": [
+    5504,
+    130,
+    120
+   ],
+   "falloff": 20
+  },
+  "heartwood": {
+   "circle": [
+    5504,
+    420,
+    70
+   ],
+   "falloff": 6
+  },
+  "mistwalk": {
+   "circle": [
+    5504,
+    420,
+    118
+   ],
+   "falloff": 0
+  },
+  "embers": {
+   "circle": [
+    5754.0,
+    420.0,
+    120
+   ],
+   "falloff": 20
+  },
+  "frost": {
+   "circle": [
+    5254.0,
+    420.0,
+    120
+   ],
+   "falloff": 20
+  },
+  "storms": {
+   "circle": [
+    5644.43,
+    644.73,
+    110
+   ],
+   "falloff": 10
+  },
+  "arena_embers": {
+   "circle": [
+    5754.0,
+    420.0,
+    17
+   ]
+  },
+  "arena_frost": {
+   "circle": [
+    5254.0,
+    420.0,
+    17
+   ]
+  },
+  "arena_storms": {
+   "circle": [
+    5644.43,
+    644.73,
+    17
+   ]
+  },
+  "library": {
+   "rect": [
+    5292.15,
+    577.85,
+    5348.15,
+    629.85
+   ]
+  },
+  "spellcourt": {
+   "circle": [
+    5310,
+    110,
+    22
+   ]
+  },
+  "gate": {
+   "circle": [
+    5504,
+    64,
+    10
+   ]
+  },
+  "grove_glade": {
+   "circle": [
+    5612,
+    72,
+    10
+   ]
+  },
+  "grove_frost": {
+   "circle": [
+    5170,
+    330,
+    10
+   ]
+  },
+  "grove_bells": {
+   "circle": [
+    5170,
+    720,
+    10
+   ]
+  },
+  "grove_storms": {
+   "circle": [
+    5699.43,
+    664.73,
+    10
+   ]
+  },
+  "grove_embers": {
+   "circle": [
+    5850,
+    330,
+    10
+   ]
+  }
+ },
+ "scatter": [
+  {
+   "key": "pacha_ember_flowers",
+   "perHectare": 45,
+   "scale": [
+    0.8,
+    1.3
+   ],
+   "maxSlope": 30,
+   "clearPaths": 1.5,
+   "minBorder": 26,
+   "avoidSplines": [
+    [
+     "chasm_moat",
+     13
+    ],
+    [
+     "chasm_ring",
+     11
+    ],
+    [
+     "chasm_sw",
+     11
+    ],
+    [
+     "chasm_w",
+     11
+    ],
+    [
+     "chasm_n",
+     11
+    ],
+    [
+     "chasm_e",
+     11
+    ],
+    [
+     "chasm_se",
+     11
+    ],
+    [
+     "ramp_sw",
+     7
+    ],
+    [
+     "ramp_se",
+     7
+    ],
+    [
+     "ramp_moat",
+     7
+    ]
+   ],
+   "in": [
+    "embers"
+   ],
+   "avoid": [
+    "arena_embers",
+    "grove_glade",
+    "grove_frost",
+    "grove_bells",
+    "grove_storms",
+    "grove_embers"
+   ]
+  },
+  {
+   "key": "pacha_ice_petals",
+   "perHectare": 45,
+   "scale": [
+    0.8,
+    1.3
+   ],
+   "maxSlope": 30,
+   "clearPaths": 1.5,
+   "minBorder": 26,
+   "avoidSplines": [
+    [
+     "chasm_moat",
+     13
+    ],
+    [
+     "chasm_ring",
+     11
+    ],
+    [
+     "chasm_sw",
+     11
+    ],
+    [
+     "chasm_w",
+     11
+    ],
+    [
+     "chasm_n",
+     11
+    ],
+    [
+     "chasm_e",
+     11
+    ],
+    [
+     "chasm_se",
+     11
+    ],
+    [
+     "ramp_sw",
+     7
+    ],
+    [
+     "ramp_se",
+     7
+    ],
+    [
+     "ramp_moat",
+     7
+    ]
+   ],
+   "in": [
+    "frost"
+   ],
+   "avoid": [
+    "arena_frost",
+    "grove_glade",
+    "grove_frost",
+    "grove_bells",
+    "grove_storms",
+    "grove_embers"
+   ]
+  },
+  {
+   "key": "pacha_thistle_spire",
+   "perHectare": 9,
+   "scale": [
+    0.8,
+    1.4
+   ],
+   "maxSlope": 42,
+   "clearPaths": 1.5,
+   "minBorder": 26,
+   "avoidSplines": [
+    [
+     "chasm_moat",
+     13
+    ],
+    [
+     "chasm_ring",
+     11
+    ],
+    [
+     "chasm_sw",
+     11
+    ],
+    [
+     "chasm_w",
+     11
+    ],
+    [
+     "chasm_n",
+     11
+    ],
+    [
+     "chasm_e",
+     11
+    ],
+    [
+     "chasm_se",
+     11
+    ],
+    [
+     "ramp_sw",
+     7
+    ],
+    [
+     "ramp_se",
+     7
+    ],
+    [
+     "ramp_moat",
+     7
+    ]
+   ],
+   "in": [
+    "storms"
+   ],
+   "avoid": [
+    "arena_storms",
+    "grove_glade",
+    "grove_frost",
+    "grove_bells",
+    "grove_storms",
+    "grove_embers"
+   ]
+  },
+  {
+   "key": "pacha_glow_flowers",
+   "perHectare": 22,
+   "scale": [
+    0.8,
+    1.2
+   ],
+   "maxSlope": 30,
+   "clearPaths": 1.5,
+   "minBorder": 26,
+   "avoidSplines": [
+    [
+     "chasm_moat",
+     13
+    ],
+    [
+     "chasm_ring",
+     11
+    ],
+    [
+     "chasm_sw",
+     11
+    ],
+    [
+     "chasm_w",
+     11
+    ],
+    [
+     "chasm_n",
+     11
+    ],
+    [
+     "chasm_e",
+     11
+    ],
+    [
+     "chasm_se",
+     11
+    ],
+    [
+     "ramp_sw",
+     7
+    ],
+    [
+     "ramp_se",
+     7
+    ],
+    [
+     "ramp_moat",
+     7
+    ]
+   ],
+   "in": [
+    "glade",
+    "heartwood",
+    "mistwalk"
+   ],
+   "avoid": [
+    "spellcourt",
+    "gate",
+    "grove_glade",
+    "grove_frost",
+    "grove_bells",
+    "grove_storms",
+    "grove_embers"
+   ]
+  },
+  {
+   "key": "pacha_glow_mushrooms",
+   "perHectare": 14,
+   "scale": [
+    0.8,
+    1.6
+   ],
+   "maxSlope": 30,
+   "clearPaths": 1.5,
+   "minBorder": 26,
+   "avoidSplines": [
+    [
+     "chasm_moat",
+     13
+    ],
+    [
+     "chasm_ring",
+     11
+    ],
+    [
+     "chasm_sw",
+     11
+    ],
+    [
+     "chasm_w",
+     11
+    ],
+    [
+     "chasm_n",
+     11
+    ],
+    [
+     "chasm_e",
+     11
+    ],
+    [
+     "chasm_se",
+     11
+    ],
+    [
+     "ramp_sw",
+     7
+    ],
+    [
+     "ramp_se",
+     7
+    ],
+    [
+     "ramp_moat",
+     7
+    ]
+   ],
+   "in": [
+    "glade",
+    "frost",
+    "heartwood"
+   ],
+   "avoid": [
+    "spellcourt",
+    "gate",
+    "arena_frost",
+    "grove_glade",
+    "grove_frost",
+    "grove_bells",
+    "grove_storms",
+    "grove_embers"
+   ]
+  },
+  {
+   "key": "pacha_glow_mushrooms",
+   "perHectare": 6,
+   "scale": [
+    1,
+    1.8
+   ],
+   "maxSlope": 30,
+   "clearPaths": 1.5,
+   "minBorder": 26,
+   "avoidSplines": [
+    [
+     "chasm_moat",
+     13
+    ],
+    [
+     "chasm_ring",
+     11
+    ],
+    [
+     "chasm_sw",
+     11
+    ],
+    [
+     "chasm_w",
+     11
+    ],
+    [
+     "chasm_n",
+     11
+    ],
+    [
+     "chasm_e",
+     11
+    ],
+    [
+     "chasm_se",
+     11
+    ],
+    [
+     "ramp_sw",
+     7
+    ],
+    [
+     "ramp_se",
+     7
+    ],
+    [
+     "ramp_moat",
+     7
+    ]
+   ],
+   "avoid": [
+    "library",
+    "spellcourt",
+    "gate",
+    "arena_embers",
+    "arena_frost",
+    "arena_storms",
+    "grove_glade",
+    "grove_frost",
+    "grove_bells",
+    "grove_storms",
+    "grove_embers"
+   ]
+  },
+  {
+   "key": "pacha_spores",
+   "perHectare": 10,
+   "scale": [
+    0.8,
+    1.4
+   ],
+   "maxSlope": 30,
+   "clearPaths": 1.5,
+   "minBorder": 26,
+   "avoidSplines": [
+    [
+     "chasm_moat",
+     13
+    ],
+    [
+     "chasm_ring",
+     11
+    ],
+    [
+     "chasm_sw",
+     11
+    ],
+    [
+     "chasm_w",
+     11
+    ],
+    [
+     "chasm_n",
+     11
+    ],
+    [
+     "chasm_e",
+     11
+    ],
+    [
+     "chasm_se",
+     11
+    ],
+    [
+     "ramp_sw",
+     7
+    ],
+    [
+     "ramp_se",
+     7
+    ],
+    [
+     "ramp_moat",
+     7
+    ]
+   ],
+   "in": [
+    "heartwood",
+    "glade"
+   ],
+   "avoid": [
+    "gate"
+   ],
+   "dy": 0.5
+  },
+  {
+   "key": "wf_mist",
+   "perHectare": 30,
+   "scale": [
+    1.4,
+    2.0
+   ],
+   "maxSlope": 25,
+   "clearPaths": 0,
+   "minBorder": 12,
+   "near": [
+    "chasm_moat",
+    0,
+    4
+   ],
+   "dy": 1
+  },
+  {
+   "key": "wf_mist",
+   "perHectare": 30,
+   "scale": [
+    1.4,
+    2.0
+   ],
+   "maxSlope": 25,
+   "clearPaths": 0,
+   "minBorder": 12,
+   "near": [
+    "chasm_ring",
+    0,
+    4
+   ],
+   "dy": 1
+  },
+  {
+   "key": "wf_mist",
+   "perHectare": 30,
+   "scale": [
+    1.4,
+    2.0
+   ],
+   "maxSlope": 25,
+   "clearPaths": 0,
+   "minBorder": 12,
+   "near": [
+    "chasm_sw",
+    0,
+    4
+   ],
+   "dy": 1
+  },
+  {
+   "key": "wf_mist",
+   "perHectare": 30,
+   "scale": [
+    1.4,
+    2.0
+   ],
+   "maxSlope": 25,
+   "clearPaths": 0,
+   "minBorder": 12,
+   "near": [
+    "chasm_w",
+    0,
+    4
+   ],
+   "dy": 1
+  },
+  {
+   "key": "wf_mist",
+   "perHectare": 30,
+   "scale": [
+    1.4,
+    2.0
+   ],
+   "maxSlope": 25,
+   "clearPaths": 0,
+   "minBorder": 12,
+   "near": [
+    "chasm_n",
+    0,
+    4
+   ],
+   "dy": 1
+  },
+  {
+   "key": "wf_mist",
+   "perHectare": 30,
+   "scale": [
+    1.4,
+    2.0
+   ],
+   "maxSlope": 25,
+   "clearPaths": 0,
+   "minBorder": 12,
+   "near": [
+    "chasm_e",
+    0,
+    4
+   ],
+   "dy": 1
+  },
+  {
+   "key": "wf_mist",
+   "perHectare": 30,
+   "scale": [
+    1.4,
+    2.0
+   ],
+   "maxSlope": 25,
+   "clearPaths": 0,
+   "minBorder": 12,
+   "near": [
+    "chasm_se",
+    0,
+    4
+   ],
+   "dy": 1
+  }
+ ],
+ "marks": [
+  {
+   "id": "pacha_start",
+   "kind": "playerStart",
+   "at": [
+    5504,
+    68
+   ],
+   "yaw": 0
+  },
+  {
+   "id": "pacha_glade_gate",
+   "kind": "portal",
+   "at": [
+    5504,
+    64
+   ],
+   "clear": 4
+  },
+  {
+   "id": "shrine_pacha_glade",
+   "kind": "shrine",
+   "at": [
+    5486,
+    86
+   ],
+   "clear": 4
+  },
+  {
+   "id": "pacha_grove_glade",
+   "kind": "grove",
+   "at": [
+    5612,
+    72
+   ],
+   "clear": 5
+  },
+  {
+   "id": "pacha_grove_frost",
+   "kind": "grove",
+   "at": [
+    5170,
+    330
+   ],
+   "clear": 5
+  },
+  {
+   "id": "pacha_grove_bells",
+   "kind": "grove",
+   "at": [
+    5170,
+    720
+   ],
+   "clear": 5
+  },
+  {
+   "id": "pacha_grove_storms",
+   "kind": "grove",
+   "at": [
+    5699.43,
+    664.73
+   ],
+   "clear": 5
+  },
+  {
+   "id": "pacha_grove_embers",
+   "kind": "grove",
+   "at": [
+    5850,
+    330
+   ],
+   "clear": 5
+  }
+ ]
+}
