@@ -3,6 +3,8 @@ import { DIALOGUE } from '../../src/content/dialogue';
 import { getDungeon } from '../../src/content/dungeons/catalog';
 import { SANDBOX } from '../../src/content/sandbox';
 import { ANCHOR_LUCIDITY, DREAMCATCHER, LUCIDITY_DRAIN_PER_S, LUCIDITY_START } from '../../src/content/dream';
+import { BARK_RADIUS } from '../../src/content/life';
+import { NPCS, type NpcDef } from '../../src/content/npcs';
 import { OBJECTS } from '../../src/content/objects';
 import { portalOpenFlag, ROOTDEEP_PORTALS } from '../../src/content/packs/rootdeep';
 import { CELL_RES, type CellColliders } from '../../src/content/world/format';
@@ -234,6 +236,50 @@ describe('layers', () => {
     expect(free.brain!.held, 'the layer released its own hold').toBeUndefined();
     expect(held.brain!.held, 'a hold the layer did not make stays').toBe(true);
     v.w.dispose();
+  });
+
+  it('a waking-only villager does not bark at a dreamer; awake it barks, and routes walk on after waking', async () => {
+    const BODY = { radius: 0.4, height: 1.8 };
+    const extra: Record<string, NpcDef> = {
+      test_dream_barker: { id: 'test_dream_barker', name: 'Barker', model: 'npc_test_dream_barker', dialogue: 'test_dream_npc', body: BODY, bark: 'bark' },
+      test_dream_walker: { id: 'test_dream_walker', name: 'Walker', model: 'npc_test_dream_walker', dialogue: 'test_dream_npc', body: BODY, route: { points: [[210, 20], [220, 20], [220, 30]], pause: 1, task: 'sweep' } },
+    };
+    Object.assign(NPCS, extra);
+    DIALOGUE.test_dream_npc = { id: 'test_dream_npc', entry: [{ node: 'hi' }], nodes: { hi: { speaker: 'Test', text: 'Hello.' }, bark: { speaker: 'Test', text: 'Lovely day.' } } };
+    try {
+      const npcs = [
+        ...structuredClone(CONTENT).npcs,
+        { id: 'test_dream_barker', npc: 'test_dream_barker', pos: [290, VILLAGE_Y, 30] as [number, number, number], yaw: 0, layer: 'waking' as const },
+        { id: 'test_dream_walker', npc: 'test_dream_walker', pos: [210, VILLAGE_Y, 20] as [number, number, number], yaw: 0 },
+      ];
+      const near = (v: Village, ticks: number) => {
+        let n = 0;
+        for (let i = 0; i < ticks; i++) {
+          stand(v.w, 290, 30 - (BARK_RADIUS - 2));
+          n += evs(tick1(v.w), 'npcBark').length;
+        }
+        return n;
+      };
+      const v = await village({ content: { ...structuredClone(CONTENT), npcs } });
+      fallAsleep(v);
+      expect(near(v, 60), 'no bark from a villager who is not in the dream').toBe(0);
+      // Wake at the shrine: the walker walks its route.
+      atShrine(v.w);
+      tick1(v.w, wake());
+      expect(v.w.view().dreaming).toBe(false);
+      const walker = v.w.entities.find((e) => e.npc?.id === 'test_dream_walker')!;
+      const from = { ...walker.tf.pos };
+      for (let i = 0; i < 120; i++) tick1(v.w);
+      expect(Math.hypot(walker.tf.pos.x - from.x, walker.tf.pos.z - from.z), 'the route runs awake').toBeGreaterThan(0.5);
+      v.w.dispose();
+      // Awake from the start, the same villager barks: the silence above is the dream's.
+      const awake = await village({ content: { ...structuredClone(CONTENT), npcs } });
+      expect(near(awake, 60)).toBe(1);
+      awake.w.dispose();
+    } finally {
+      for (const id of Object.keys(extra)) delete NPCS[id];
+      delete DIALOGUE.test_dream_npc;
+    }
   });
 
   it('a reality-check object answers with dreamNode only while dreaming', async () => {
