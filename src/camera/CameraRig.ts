@@ -3,7 +3,7 @@ import { GAMEPAD, MOUSE } from '../input/bindings';
 import { MOUNT } from '../content/mounts';
 import type { AimRay } from '../sim/commands';
 import type { ReadonlySimView } from '../sim/view';
-import { Eased, smoothstep, trail } from './ease';
+import { Eased, smoothstep, trail, Trailing } from './ease';
 
 /** Tuning, from sproto-duel's camera (pulled back a little for melee: you need to see around you). */
 export const CAM = {
@@ -40,6 +40,14 @@ export const CAM = {
   jumpMaxLag: 0.6,
   dropSharpness: 10,
   dropMaxLead: 0.6,
+  /**
+   * Flying the Jetpack there are no bumps to smooth, and the player is aiming from the air: the
+   * height follows this much tighter, so the crosshair keeps its place on the body through a climb,
+   * a hover and a burst. Eased in and out at `jetResponse` (spring, 1/s).
+   */
+  jetSharpness: 36,
+  jetMaxLag: 0.3,
+  jetResponse: 8,
   /** Hard lock (plan §4.1): the pivot sits this far from the player toward the target (0.3 = 70% toward the player). */
   lockPivot: 0.3,
   /**
@@ -217,6 +225,9 @@ export class CameraRig {
   /** Sliding in FPS / scope mode (App sets it): drops eye height to `CAM.fpsSlideHeight`. */
   sliding = false;
   private readonly ride = new Eased(0);
+  /** Flying the Jetpack (App sets it): the height follows tighter, eased. */
+  jetFlight = false;
+  private readonly jet = new Eased(0);
   /** Flying the bull (App sets it): its heading and nose pitch, for the chase camera. */
   flight: { yaw: number; pitch: number } | null = null;
   /** Seconds since the player last turned the camera. */
@@ -246,7 +257,7 @@ export class CameraRig {
   private readonly clear = new Eased(0);
   private clearFresh = true;
   /** The pivot's eased height, before that rise. */
-  private readonly follow = new Eased(0);
+  private readonly follow = new Trailing(0);
   private readonly lockShiftX = new Eased(0);
   private readonly lockShiftZ = new Eased(0);
   private readonly lockYaw = new Eased(0);
@@ -597,6 +608,7 @@ export class CameraRig {
     const tall = body && Math.abs(body.y - target.y) < body.height ? (body.height - CAM.lockTallFrom) * CAM.lockTallLift : 0;
     this.lift.to(Math.min(CAM.lockTallMax, Math.max(0, tall)), CAM.liftResponse, dt);
     this.ride.to(this.riding ? 1 : 0, CAM.rideResponse, dt);
+    const jet = Math.min(1, Math.max(0, this.jet.to(this.jetFlight ? 1 : 0, CAM.jetResponse, dt)));
     this.height.to(this.targetHeight(), CAM.modeResponse, dt);
     this.sinceLook += dt;
     if (this.flight && !lockOn && this.sinceLook > CAM.flyChaseAfter) {
@@ -648,8 +660,9 @@ export class CameraRig {
     this.pivot.z = damp(this.pivot.z, goal.z, CAM.followSharpness, dt);
     // The height trails: lazily up, a little faster down, and never far from its place either way.
     const ty = goal.y;
-    if (ty > this.follow.x) trail(this.follow, ty, CAM.jumpRiseSharpness, CAM.jumpMaxLag, dt);
-    else trail(this.follow, ty, CAM.dropSharpness, CAM.dropMaxLead, dt);
+    const mix = (ground: number, air: number) => ground + (air - ground) * jet;
+    if (ty > this.follow.x) trail(this.follow, ty, mix(CAM.jumpRiseSharpness, CAM.jetSharpness), mix(CAM.jumpMaxLag, CAM.jetMaxLag), dt);
+    else trail(this.follow, ty, mix(CAM.dropSharpness, CAM.jetSharpness), mix(CAM.dropMaxLead, CAM.jetMaxLag), dt);
 
     const cp = Math.cos(this.pitch);
     this.forward.set(Math.sin(this.yaw) * cp, Math.sin(this.pitch), Math.cos(this.yaw) * cp);

@@ -43,6 +43,9 @@ function playToDoor(w: SimWorld): void {
   talk(w, 'collector_pepe', 'q_collectors_map');
   reach(w, 'old_hedge_wall');
   for (let i = 0; i < 4; i++) hunt(w, 'rootdeep_digger');
+  // The other two Seal Shards are dug up on the quarry's north slope and in Bellmere's west outskirts.
+  use(w, 'dig_site_quarry');
+  use(w, 'dig_site_bellmere');
   const q = prog(w).quests.q_collectors_map;
   if (!q || q.status !== 'active' || QUESTS.q_collectors_map.steps[q.step]?.id !== 'door') {
     throw new Error(`expected the hidden-door step, got ${q?.status} step ${q?.step}`);
