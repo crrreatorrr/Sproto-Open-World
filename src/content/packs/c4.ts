@@ -289,6 +289,7 @@ export const C4_OBJECTS: Record<string, ObjectDef> = {
   ...Object.fromEntries(RIVET_WRECKS.map((id): [string, ObjectDef] => [id, {
     id, name: 'Gunner Wreck', verb: 'Search', model: 'lever',
     requires: [{ quest: 'q_iron_gallery', status: 'active' }],
+    refusal: 'Rusted shut. Nothing worth prying loose.',
     effects: [{ give: 'rivet' }],
   }])),
 };

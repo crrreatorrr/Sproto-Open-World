@@ -86,7 +86,7 @@ const CAMPS = [
   ['thorn_veterans', 140, 440, 3], ['thorn_perch_west', 130, 280, 2], ['thorn_perch_far', 50, 395, 2],
   ['thornwood_clearing', 222, 384, 1], ['quarry_ravine', 300, 402, 4],
   // Spec §5.5: today's quests spread across the map (the Bellmere and Willowrun ones are in overworldMix.ts).
-  ['orchard_far_west', 36, 157, 2], ['orchard_barn_path', 190, 60, 1], ['dig_site_quarry_guard', 486, 486, 2], ['bramble_west', 60, 472, 3],
+  ['orchard_far_west', 36, 157, 2], ['orchard_barn_path', 190, 60, 1], ['dig_site_quarry_guard', 330, 490, 2], ['bramble_west', 60, 472, 3],
   ['bramble_bellmere', 640, 70, 3], ['dig_site_bellmere_guard', 548, 200, 2], ['bramble_willowrun', 1300, 860, 3],
 ];
 

@@ -92,8 +92,9 @@ export const SPROUTVALE_CONTENT: RegionContent = {
     { id: 'relic_rootarch', pos: [176, G, 360], yaw: 0.5, chest: { id: 'relic_rootarch', items: [], sprouts: 15 } },
     { id: 'relic_beanstalk', pos: [106, G, 400], yaw: -0.6, chest: { id: 'relic_beanstalk', items: [], sprouts: 15 } },
     // The Collector's Last Map (spec §5.5): a guarded dig site on the quarry's north slope holds one
-    // Seal Shard. The other two are the hedge diggers' and Bellmere's west outskirts' (overworldMix.ts).
-    { id: 'dig_site_quarry', pos: [486, G, 486], yaw: Math.PI, chest: { id: 'dig_site_quarry', items: [{ item: 'seal_shard', count: 1 }] } },
+    // Seal Shard. It is outside the quarry wall (x 347), so it needs no Quarry Key and no Scrapjaw fight.
+    // The other two are the hedge diggers' and Bellmere's west outskirts' (overworldMix.ts).
+    { id: 'dig_site_quarry', pos: [330, G, 490], yaw: Math.PI, chest: { id: 'dig_site_quarry', items: [{ item: 'seal_shard', count: 1 }] } },
   ],
   // The Pepe Bull waits just east of where you wake up.
   mounts: [{ id: 'pepe_bull', pos: [272, V, 58], yaw: -Math.PI / 2 }],
@@ -159,8 +160,8 @@ export const SPROUTVALE_CONTENT: RegionContent = {
     { id: 'thornwood_clearing', pos: [222, G, 384], members: [{ def: 'gatekeeper', at: [0, 0], yaw: Math.PI, unique: 'gatekeeper' }] },
     // The Quarry Ravine: a Brute and three Grunts on the path below the gate shrine.
     { id: 'quarry_ravine', pos: [300, G, 402], members: [{ def: 'brute', at: [0, 0] }, ...ring('grunt', 3, 4)] },
-    // The Collector's dig site on the quarry's north slope, and its two guards.
-    { id: 'dig_site_quarry_guard', pos: [486, G, 486], members: ring('grunt_vet', 2, 4, 0.6) },
+    // The Collector's dig site on the quarry's north slope, outside its wall, and its two guards.
+    { id: 'dig_site_quarry_guard', pos: [330, G, 490], members: ring('grunt_vet', 2, 4, 0.6) },
   ],
   triggers: [
     { id: 'training_yard', pos: [256, V, 92], radius: 7 },
