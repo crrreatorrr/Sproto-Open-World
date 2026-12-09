@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { SANDBOX } from '../../src/content/sandbox';
 import { ENEMIES, type EnemyDef, type EnemyMoveDef } from '../../src/content/enemies';
 import { ENEMY_SIZES, affixedMove, scaleEnemy } from '../../src/content/enemyScale';
+import { EXPANSION_PACKS } from '../../src/content/packs/expansion';
 import { AFFIXES, C4_ENEMIES } from '../../src/content/packs/c4';
 import { BURROWMOTHER } from '../../src/content/packs/c5';
 import { DRAKE } from '../../src/content/packs/c6';
@@ -39,8 +40,11 @@ const AUTHORED: Record<string, { height: number; radius: number }> = {
   blue_monster: { height: 3.2, radius: 1 },
   sproto_beast: { height: 2.4, radius: 0.75 },
 };
+// The expansion packs' elites and bosses, at the size their pack authored them.
+const PACK_STRONG = EXPANSION_PACKS.flatMap((p) => Object.values(p.enemies)).filter((d) => d.elite || d.boss);
+for (const d of PACK_STRONG) AUTHORED[d.id] = { height: d.body.height, radius: d.body.radius };
 const STRONG = Object.keys(AUTHORED);
-const BOSSES = ['scrapjaw', 'burrowmother', 'skyfire_drake', 'mega_tinubu', 'hex_sahil', 'duel_obama', 'broccoli_head', 'glowie', 'blue_monster', 'sproto_beast'];
+const BOSSES = [...PACK_STRONG.filter((d) => d.boss).map((d) => d.id), 'scrapjaw', 'burrowmother', 'skyfire_drake', 'mega_tinubu', 'hex_sahil', 'duel_obama', 'broccoli_head', 'glowie', 'blue_monster', 'sproto_beast'];
 const GROUND_FIGHTERS = STRONG.filter((id) => id !== 'skyfire_drake');
 /** An empty yard: nothing in the way of a capsule this size. */
 const YARD = { ...SANDBOX, enemies: [], shapes: [], ground: { size: 400, color: 0 } };

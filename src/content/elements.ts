@@ -78,6 +78,7 @@ export const ENEMY_ELEMENTS: Record<string, SpellElement | null> = {
   skyfire_drake: 'fire',
   deep_warden: 'earth',
 };
+// The expansion packs' enemies join this table when the packs load (expansionRegistry.ts).
 
 /** How an enemy of element `defender` takes a hit of element `attack`. Either missing is normal. */
 export function elementAffinity(attack: SpellElement | null | undefined, defender: SpellElement | null | undefined): ElementAffinity {
