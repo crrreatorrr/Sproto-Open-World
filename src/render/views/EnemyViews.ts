@@ -83,7 +83,7 @@ const SINK_TICKS = 70;
 const SINK_DEPTH = 1.6;
 
 /** Fade the body out and down over the sink (shared by the Brute and the fallback capsule). */
-function sinkFor(t: number, delay = SINK_DELAY): number {
+export function sinkFor(t: number, delay = SINK_DELAY): number {
   return Math.min(1, Math.max(0, (t - delay) / SINK_TICKS));
 }
 
@@ -430,6 +430,7 @@ export class CoinView implements EntityView {
     this.root.removeFromParent();
   }
 }
+
 
 /** Anything without a view of its own yet: a capsule the size of its body. */
 export class FallbackView implements EntityView {
