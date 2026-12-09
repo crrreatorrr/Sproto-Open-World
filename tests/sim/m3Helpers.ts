@@ -1,3 +1,4 @@
+import type { ClassId } from '../../src/content/classes';
 import { CELL_RES, type CellColliders } from '../../src/content/world/format';
 import { worldLevel } from '../../src/content/world/level';
 import { SPROUTVALE_CONTENT, type RegionContent } from '../../src/content/world/sproutvaleContent';
@@ -29,10 +30,11 @@ export interface Village {
  * The village: a streamed world with flat ground at y 13.5 over cells cx 3–4, cz 0–1 (x 192–320,
  * z 0–128), built, then the region content populated. `content` defaults to SPROUTVALE_CONTENT.
  */
-export async function village(opts: { seed?: number; content?: RegionContent; populate?: boolean } = {}): Promise<Village> {
+export async function village(opts: { seed?: number; content?: RegionContent; populate?: boolean; cls?: ClassId } = {}): Promise<Village> {
   await initPhysics();
   const w = new SimWorld(worldLevel({ id: 'sproutvale', playerStart: { pos: VILLAGE_START, yaw: 0 } }), opts.seed ?? 1);
-  w.spawnPlayer(0);
+  if (opts.cls) w.spawnPlayer(0, undefined, undefined, opts.cls);
+  else w.spawnPlayer(0);
   for (let cx = 3; cx <= 4; cx++) for (let cz = 0; cz <= 1; cz++) w.loadCell(flatCell(cx, cz, VILLAGE_Y));
   for (let i = 0; i < 3; i++) w.tick(new Map([[0, idleInput(0)]]));
   if (opts.populate !== false) w.populateWorld(opts.content ?? SPROUTVALE_CONTENT);
