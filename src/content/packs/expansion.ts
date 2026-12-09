@@ -10,6 +10,7 @@ import type { NpcDef } from '../npcs';
 import type { ObjectDef } from '../objects';
 import type { QuestDef } from '../quests';
 import type { SpellElement } from '../spells';
+import type { AreaDef } from '../world/areas';
 import type { RegionContent } from '../world/sproutvaleContent';
 import { DREAM_AI_STYLES, DREAM_DIALOGUE, DREAM_DROPS, DREAM_ELEMENTS, DREAM_ENEMIES, DREAM_ITEMS, DREAM_NPCS, DREAM_OBJECTS, DREAM_QUESTS, DREAM_QUEST_CLUES, DREAM_REGION, DREAM_SIZES } from './dreamersPath';
 import { BELL_AI_STYLES, BELL_DIALOGUE, BELL_DROPS, BELL_ELEMENTS, BELL_ENEMIES, BELL_ITEMS, BELL_NPCS, BELL_OBJECTS, BELL_QUESTS, BELL_QUEST_CLUES, BELL_REGION, BELL_SIZES } from './bellmere';
@@ -17,7 +18,7 @@ import { WILLOW_AI_STYLES, WILLOW_DIALOGUE, WILLOW_DROPS, WILLOW_ELEMENTS, WILLO
 import { MAPLE_AI_STYLES, MAPLE_DIALOGUE, MAPLE_DROPS, MAPLE_ELEMENTS, MAPLE_ENEMIES, MAPLE_ITEMS, MAPLE_NPCS, MAPLE_OBJECTS, MAPLE_QUESTS, MAPLE_QUEST_CLUES, MAPLE_REGION, MAPLE_SIZES } from './maple';
 import { FROST_AI_STYLES, FROST_DIALOGUE, FROST_DROPS, FROST_ELEMENTS, FROST_ENEMIES, FROST_ITEMS, FROST_NPCS, FROST_OBJECTS, FROST_QUESTS, FROST_QUEST_CLUES, FROST_REGION, FROST_SIZES } from './frostspine';
 import { LIFE_AI_STYLES, LIFE_DIALOGUE, LIFE_DROPS, LIFE_ELEMENTS, LIFE_ENEMIES, LIFE_ITEMS, LIFE_NPCS, LIFE_OBJECTS, LIFE_QUESTS, LIFE_QUEST_CLUES, LIFE_REGION, LIFE_SIZES } from './life';
-import { PACHA_AI_STYLES, PACHA_DIALOGUE, PACHA_DROPS, PACHA_ELEMENTS, PACHA_ENEMIES, PACHA_ITEMS, PACHA_MERCHANTS, PACHA_NPCS, PACHA_OBJECTS, PACHA_QUESTS, PACHA_QUEST_CLUES, PACHA_REGION, PACHA_SIZES } from './pacha';
+import { PACHA_AI_STYLES, PACHA_DIALOGUE, PACHA_DROPS, PACHA_ELEMENTS, PACHA_ENEMIES, PACHA_ITEMS, PACHA_MAP_AREAS, PACHA_MERCHANTS, PACHA_NPCS, PACHA_OBJECTS, PACHA_QUESTS, PACHA_QUEST_CLUES, PACHA_REGION, PACHA_SHRINE_TITLES, PACHA_SIZES } from './pacha';
 
 export interface ExpansionPack {
   id: string;
@@ -39,6 +40,10 @@ export interface ExpansionPack {
   clues: Record<string, string>;
   /** New merchants (loot.ts's MERCHANTS). */
   merchants: Record<string, MerchantDef>;
+  /** New shrines' display names (packs/shrines.ts's SHRINE_TITLES). */
+  shrineTitles?: Record<string, string>;
+  /** Pacha's named places (world/areas.ts's PACHA_AREAS): its map's labels and god mode's warps. */
+  mapAreas?: readonly AreaDef[];
 }
 
 export const EXPANSION_PACKS: readonly ExpansionPack[] = [
@@ -69,5 +74,6 @@ export const EXPANSION_PACKS: readonly ExpansionPack[] = [
   {
     id: 'pacha', enemies: PACHA_ENEMIES, npcs: PACHA_NPCS, items: PACHA_ITEMS, objects: PACHA_OBJECTS, quests: PACHA_QUESTS, dialogue: PACHA_DIALOGUE,
     drops: PACHA_DROPS, region: PACHA_REGION, elements: PACHA_ELEMENTS, sizes: PACHA_SIZES, aiStyles: PACHA_AI_STYLES, clues: PACHA_QUEST_CLUES, merchants: PACHA_MERCHANTS,
+    shrineTitles: PACHA_SHRINE_TITLES, mapAreas: PACHA_MAP_AREAS,
   },
 ];

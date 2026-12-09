@@ -420,6 +420,61 @@ export class GateBarrierView implements EntityView {
   }
 }
 
+/**
+ * One of Pacha's root walls (bld_root_walls, a greybox placeholder): a block of tangled roots the
+ * size of its collider, sunk the same 1 m into the ground, that withers away once its verse opens it.
+ */
+export class RootWallView implements EntityView {
+  readonly root = new THREE.Group();
+  readonly height: number;
+  private readonly geos: THREE.BufferGeometry[] = [];
+  private readonly mats: THREE.MeshStandardMaterial[];
+  private on = 1;
+
+  constructor(e: Readonly<Entity>) {
+    const shape = e.obstacle?.shape;
+    const [hx, hy, hz] = shape?.kind === 'box' ? shape.half : [6, 5, 2];
+    this.height = hy * 2 - 1;
+    const wood = new THREE.MeshStandardMaterial({ color: 0x6e4a30, roughness: 0.95, transparent: true });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x4a3222, roughness: 0.95, transparent: true });
+    this.mats = [wood, dark];
+    const block = new THREE.BoxGeometry(hx * 2, hy * 2, hz * 2);
+    block.translate(0, hy - 1, 0);
+    this.geos.push(block);
+    const body = new THREE.Mesh(block, wood);
+    body.castShadow = body.receiveShadow = true;
+    // Thick roots across the face, so it reads as grown rather than built.
+    const rootGeo = new THREE.CylinderGeometry(0.7, 0.9, hx * 2.2, 7);
+    rootGeo.rotateZ(Math.PI / 2);
+    this.geos.push(rootGeo);
+    const group = new THREE.Group();
+    group.add(body);
+    for (let i = 0; i < 4; i++) {
+      for (const side of [-1, 1]) {
+        const r = new THREE.Mesh(rootGeo, dark);
+        r.position.set(0, 1 + i * 2.1, side * (hz + 0.3));
+        r.rotation.y = (i % 2 ? 0.12 : -0.12) * side;
+        group.add(r);
+      }
+    }
+    // The shape's yaw turns the collider; the entity's own yaw is the same, and placeEntity applies it.
+    this.root.add(group);
+  }
+
+  update(e: Readonly<Entity>, alpha: number, dt: number): void {
+    placeEntity(this.root, e, alpha);
+    this.on += ((e.obstacle?.broken ? 0 : 1) - this.on) * (1 - Math.exp(-2 * dt));
+    this.root.visible = this.on > 0.01;
+    for (const m of this.mats) m.opacity = this.on;
+  }
+
+  dispose(): void {
+    for (const g of this.geos) g.dispose();
+    for (const m of this.mats) m.dispose();
+    this.root.removeFromParent();
+  }
+}
+
 /** The Quarry Gate's lock (an `object` interactable): a stone post with a keyhole that glows until it is used. */
 export class GateLockView implements EntityView {
   readonly root = new THREE.Group();
@@ -480,6 +535,8 @@ export function makeBossView(e: Readonly<Entity>, assets: AssetLoader, fx: HitFx
       return new PillarView(assets, fx);
     case 'gate_barrier':
       return new GateBarrierView(e);
+    case 'pacha_root_wall':
+      return new RootWallView(e);
     default:
       return null;
   }

@@ -5,7 +5,9 @@
  * the Maple Terraces and the Willowrun north of those, the Frostspine and the Veilfalls along the
  * top. Neighbouring regions meet with no cliff between them (tools/bake-world.ts blends their
  * terrain into the same heights along the seam). The Rootdeep is a cave far to the east, reached by
- * its portals. Each region's rectangle must match its world-src/<id>/terrain.json.
+ * its portals, and Pacha (cells 80–91 × 0–11, x 5120–5888) lies past it, reached through the
+ * Dreamgate in the Rootdeep's Echo Pit. Neither is part of the overworld: each has its own edge.
+ * Each region's rectangle must match its world-src/<id>/terrain.json.
  *
  *          x 0       512      768         1536 m
  *   z 2560 +--------------------------------+
@@ -19,7 +21,7 @@
  */
 import { CELL_SIZE, type WorldBounds } from './format';
 
-export type RegionId = 'sproutvale' | 'town' | 'zen' | 'river' | 'mountains' | 'waterfalls' | 'rootdeep';
+export type RegionId = 'sproutvale' | 'town' | 'zen' | 'river' | 'mountains' | 'waterfalls' | 'rootdeep' | 'pacha';
 
 export interface RegionDef {
   id: RegionId;
@@ -28,7 +30,7 @@ export interface RegionDef {
   /** SW cell and size in cells. */
   origin: readonly [number, number];
   size: readonly [number, number];
-  /** Part of the walkable overworld (its horizon is drawn), or the cave. */
+  /** Part of the walkable overworld (its horizon is drawn), or off the map (the cave, Pacha). */
   overworld: boolean;
   /** Manifest path under public/. */
   manifest: string;
@@ -38,7 +40,7 @@ const def = (id: RegionId, name: string, origin: [number, number], size: [number
   id, name, origin, size, overworld, manifest: `world/${id}/region.json`,
 });
 
-/** Load order: Sproutvale first (the player start, and the title screen's view), the cave last. */
+/** Load order: Sproutvale first (the player start, and the title screen's view), the off-map regions last. */
 export const REGIONS: readonly RegionDef[] = [
   def('sproutvale', 'Sproutvale', [0, 0], [8, 8]),
   def('town', 'Bellmere', [8, 0], [16, 8]),
@@ -47,6 +49,7 @@ export const REGIONS: readonly RegionDef[] = [
   def('mountains', 'the Frostspine', [0, 24], [12, 16]),
   def('waterfalls', 'the Veilfalls', [12, 24], [12, 16]),
   def('rootdeep', 'the Rootdeep', [64, 0], [8, 8], false),
+  def('pacha', 'Pacha', [80, 0], [12, 12], false),
 ];
 
 /** The region whose rectangle holds this world point (Sproutvale when none does). */

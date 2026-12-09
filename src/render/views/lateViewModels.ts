@@ -16,7 +16,7 @@ export const LATE_VIEW_MODELS: ReadonlySet<string> = new Set([
   // DrakeViews.ts
   'drake', 'fireball',
   // BossViews.ts
-  'scrapjaw', 'scrap', 'hazard_rock', 'hazard_burn', 'quarry_pillar', 'gate_barrier',
+  'scrapjaw', 'scrap', 'hazard_rock', 'hazard_burn', 'quarry_pillar', 'gate_barrier', 'pacha_root_wall',
 ]);
 
 /** The elites' models (EnemyBodies' BruteView); the humanoids are EnemyViews' HUMANOID_MODELS. */

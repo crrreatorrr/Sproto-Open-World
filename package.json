@@ -21,6 +21,7 @@
     "gen:moves": "vite-node tools/gen-player-moves.ts --",
     "bake:world": "vite-node tools/bake-world.ts --",
     "bake:map": "node tools/bake-map.mjs",
+    "build:greybox": "node tools/build-greybox-props.mjs",
     "import:assets": "node tools/import-sibling-assets.mjs",
     "postimport:assets": "node tools/finish-env-props.mjs",
     "check:assets": "node scripts/check-assets.mjs",

@@ -1,5 +1,5 @@
 import { DUNGEON_PORTAL_BY_PORTAL_ID } from '../content/packs/overworldMix';
-import { DOOR_REVEALED_FLAG, ROOTDEEP_PORTALS, portalOpenFlag } from '../content/packs/rootdeep';
+import { DOOR_REVEALED_FLAG, ROOTDEEP_PORTALS, portalOpenFlag, portalUsable } from '../content/packs/rootdeep';
 
 /** What a portal draws. Null means draw nothing, and the caller must not cache a view. */
 export type PortalDraw = 'motes' | 'opening' | 'column';
@@ -9,8 +9,8 @@ const MOTE_RANGE = 5;
 
 /**
  * A sealed mouth draws nothing. Once the Collector's Map reveals the main door it shows motes
- * within 5 m, until that mouth is opened. An open mouth is a dark gap. A cave mouth is a column.
- * `used` is the sim's "hidden" flag.
+ * within 5 m, until that mouth is opened. An open mouth is a dark gap. A cave mouth is a column, and
+ * so is an open end of the Dreamgate (a sealed one draws nothing). `used` is the sim's "hidden" flag.
  */
 export function portalShown(
   id: string,
@@ -23,6 +23,7 @@ export function portalShown(
   const def = ROOTDEEP_PORTALS[id];
   if (!def) return null;
   if (def.side === 'cave') return 'column';
+  if (def.side === 'gate') return portalUsable(def, flags) ? 'column' : null;
   if ((flags[portalOpenFlag(def.key)] ?? 0) !== 0) return 'opening';
   if (def.key === 'hedge_north' && (flags[DOOR_REVEALED_FLAG] ?? 0) !== 0) {
     if (!player) return 'motes';
