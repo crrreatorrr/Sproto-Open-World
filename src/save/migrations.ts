@@ -1,6 +1,7 @@
 import { canWield, classOf, isClassId } from '../content/classes';
 import { DUNGEONS } from '../content/dungeons/catalog';
 import { ITEMS, STARTING_GEAR, TONIC } from '../content/items';
+import { installed, isJetPart } from '../content/jetpack';
 import { emptyRelics } from '../content/relics';
 import { LEVEL_CAP, SKILL_IDS, SKILL_MAX_RANK, pointsForLevel } from '../content/progression';
 import { QUESTS } from '../content/quests';
@@ -144,6 +145,7 @@ function validate(s: Raw): SaveFile {
     validWeapons(p.weapons) && validActiveWeaponSlot(p.activeWeaponSlot) && validGuns(p.guns) &&
     validAmmo(p.ammo) && validAbilities(p.abilities) && validDungeonProgress(p.dungeonProgress) &&
     isTable(p.inventory) && Object.values(p.inventory).every(isCount) && isTable(p.quests) &&
+    (p.jetParts === undefined || (isTable(p.jetParts) && Object.values(p.jetParts).every(isCount))) &&
     isTable(p.tonics) && isCount(p.tonics.charges) && isCount(p.tonics.max) && (p.tonics.owed === undefined || isCount(p.tonics.owed)) &&
     Array.isArray(p.discoveredShrines) &&
     validRelicProgress(p.relics) && (p.class === undefined || isClassId(p.class)) &&
@@ -205,7 +207,9 @@ function reconcile(s: SaveFile): SaveFile {
   // a step, or with a bonus flag set before the relics read it) is handed what it already won.
   const relics = reconcileRelics(p.relics ?? emptyRelics(), quests, s.world.flags);
   const attuned = attunedSet(p.attuned, p.spells, p.loadout);
-  return { ...s, player: { ...p, inventory, equipment, weapons, activeWeaponSlot, guns, quests, tracked, relics, attuned } };
+  // Jetpack parts the game no longer has are let go; a count past a part's room is cut to it.
+  const jetParts = p.jetParts && Object.fromEntries(Object.keys(p.jetParts).filter(isJetPart).map((id) => [id, installed(p.jetParts, id)]));
+  return { ...s, player: { ...p, inventory, equipment, weapons, activeWeaponSlot, guns, quests, tracked, relics, attuned, ...(jetParts ? { jetParts } : {}) } };
 }
 
 

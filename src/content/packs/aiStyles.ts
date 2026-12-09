@@ -207,6 +207,7 @@ Object.assign(AI_STYLES, {
   rd_grunt: AI_STYLES.grunt_vet,
   rd_slinger: AI_STYLES.slinger,
   rd_wisp: AI_STYLES.wisp,
+  wisp_seeded: AI_STYLES.wisp,
   rd_brute: AI_STYLES.brute,
   rootdeep_digger: AI_STYLES.grunt_vet,
   deep_warden: AI_STYLES.hollow_giant,

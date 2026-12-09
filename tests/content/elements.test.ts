@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ELEMENT_CHART, ELEMENT_MULT, ENEMY_ELEMENTS, elementAffinity, moveElement } from '../../src/content/elements';
-import { ENEMIES } from '../../src/content/enemies';
+import { AFFINITY_MULT, ENEMIES } from '../../src/content/enemies';
 import { SPELL_ELEMENTS, SPELLS, type SpellElement, type SpellId } from '../../src/content/spells';
 import type { Entity } from '../../src/sim/entity';
 import { computeDamage, type HitInfo } from '../../src/sim/combat/hits';
@@ -76,7 +76,7 @@ describe('damage', () => {
     expect(earth.elemental).toBe('resist');
     const water = dmg('chainZap', 'blue_monster');
     expect(water.elemental).toBe('weak');
-    const arcaneMult = (def: string) => ({ weak: 1.5, normal: 1, resist: 0.5 })[ENEMIES[def].profile.damage.arcane];
+    const arcaneMult = (def: string) => AFFINITY_MULT[ENEMIES[def].profile.damage.arcane];
     expect(earth.damage).toBe(Math.round(100 * arcaneMult('brute') * 0.5));
     expect(water.damage).toBe(Math.round(100 * arcaneMult('blue_monster') * 1.5));
   });

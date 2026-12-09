@@ -16,7 +16,7 @@
  */
 import type { AmmoType, GunItemId } from '../guns';
 import type { RegionId } from '../world/regions';
-import type { CampDef } from '../world/sproutvaleContent';
+import type { CampDef, RegionContent } from '../world/sproutvaleContent';
 
 export type DungeonId =
   | 'L01'
@@ -405,7 +405,47 @@ export const OVERWORLD_MIX_CAMPS: readonly OverworldMixCampDef[] = [
     pos: [448, 54, 1856],
     members: [{ def: 'sproto_beast', at: [0, 0], yaw: Math.PI, unique: 'world_boss_sproto_beast_frostspine' }],
   },
+
+  // ---- Today's quests, spread across the map (expansion spec §5.5) ----
+  // They keep the levels they had in Sproutvale, so the quests stay as hard as they are.
+  // Pumpkin Strength: the east Bramble camp, moved into Bellmere's south-west gardens (the crop rows).
+  {
+    id: 'bramble_bellmere',
+    name: 'Bramble Garden',
+    region: 'town',
+    levelRange: [4, 7],
+    pos: [640, 12, 70],
+    members: [{ def: 'bramble_colossus', at: [0, 0], yaw: -Math.PI / 2 }, { def: 'bramble_thrall', at: [-5, 3] }, { def: 'bramble_thrall', at: [-5, -3] }],
+  },
+  // Pumpkin Strength: a third Bramble camp, in the Willowrun's east fields.
+  {
+    id: 'bramble_willowrun',
+    name: 'Bramble Field',
+    region: 'river',
+    levelRange: [4, 7],
+    pos: [1300, 12, 860],
+    members: [{ def: 'bramble_colossus', at: [0, 0], yaw: Math.PI }, { def: 'bramble_thrall', at: [-5, -3] }, { def: 'bramble_thrall', at: [5, -3] }],
+  },
+  // The Collector's Last Map: the guards of the dig site just over the border in Bellmere's west outskirts.
+  {
+    id: 'dig_site_bellmere_guard',
+    name: 'Dig Site',
+    region: 'town',
+    levelRange: [3, 3],
+    pos: [548, 12, 200],
+    members: [{ def: 'grunt_vet', at: [3.5, 2.0], yaw: 1.0 }, { def: 'grunt_vet', at: [-3.5, -2.0], yaw: -2.1 }],
+  },
 ];
+
+/**
+ * Today's quests' spots outside Sproutvale that are not camps (expansion spec §5.5), placed by
+ * worldContent.ts: the Collector's Bellmere dig site (one Seal Shard, guarded by the camp above) and
+ * Iron Gallery's wreck at the Willowrun ford camp (its object is `rivet_wreck_ford` in packs/c4.ts).
+ */
+export const OVERWORLD_QUEST_SPOTS: Required<Pick<RegionContent, 'chests' | 'objects'>> = {
+  chests: [{ id: 'dig_site_bellmere', pos: [548, 12, 200], yaw: -Math.PI / 2, chest: { id: 'dig_site_bellmere', items: [{ item: 'seal_shard', count: 1 }] } }],
+  objects: [{ id: 'rivet_wreck_ford', pos: [774, 10, 838], yaw: 0.8 }],
+};
 
 // ---------------------------------------------------------------------------
 // 2. Sprouts-Priced Weapon Box Shops (All 9 Fixed Guns + Ammo — No Run Tickets)
