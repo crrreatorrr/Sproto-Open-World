@@ -247,6 +247,16 @@
   },
  "place": [
   {
+   "key": "zen_lantern",
+   "at": [
+    264,
+    1040
+   ],
+   "yaw": 180,
+   "scale": 1.3,
+   "ground": "min"
+  },
+  {
    "key": "zen_terrace_wall",
    "at": [
     21.08,
@@ -8212,6 +8222,286 @@
    "at": [
     252,
     889
+   ],
+   "yaw": 0,
+   "clear": 4
+  },
+  {
+   "id": "keeper_juniper",
+   "kind": "npc",
+   "at": [
+    252,
+    992
+   ],
+   "yaw": 0,
+   "clear": 2.5
+  },
+  {
+   "id": "lamplighter_ember",
+   "kind": "npc",
+   "at": [
+    236,
+    946
+   ],
+   "yaw": 0,
+   "clear": 2.5
+  },
+  {
+   "id": "gardener_bonsai",
+   "kind": "npc",
+   "at": [
+    203,
+    1020
+   ],
+   "yaw": 0,
+   "clear": 2.5
+  },
+  {
+   "id": "master_still",
+   "kind": "npc",
+   "at": [
+    405,
+    1163
+   ],
+   "yaw": 0,
+   "clear": 2.5
+  },
+  {
+   "id": "maple_koi_chest",
+   "kind": "chest",
+   "at": [
+    223,
+    972
+   ],
+   "yaw": 0,
+   "clear": 2.5
+  },
+  {
+   "id": "maple_lantern_1",
+   "kind": "object",
+   "at": [
+    241,
+    887
+   ],
+   "yaw": 0,
+   "clear": 2.5
+  },
+  {
+   "id": "maple_lantern_2",
+   "kind": "object",
+   "at": [
+    263,
+    887
+   ],
+   "yaw": 0,
+   "clear": 2.5
+  },
+  {
+   "id": "maple_lantern_3",
+   "kind": "object",
+   "at": [
+    246,
+    896
+   ],
+   "yaw": 0,
+   "clear": 2.5
+  },
+  {
+   "id": "maple_lantern_4",
+   "kind": "object",
+   "at": [
+    258,
+    896
+   ],
+   "yaw": 0,
+   "clear": 2.5
+  },
+  {
+   "id": "maple_lantern_5",
+   "kind": "object",
+   "at": [
+    263.5,
+    927
+   ],
+   "yaw": 0,
+   "clear": 2.5
+  },
+  {
+   "id": "maple_stair_lantern_1",
+   "kind": "object",
+   "at": [
+    278.6,
+    1008
+   ],
+   "yaw": 0,
+   "clear": 2.5
+  },
+  {
+   "id": "maple_stair_lantern_2",
+   "kind": "object",
+   "at": [
+    289.4,
+    1012
+   ],
+   "yaw": 0,
+   "clear": 2.5
+  },
+  {
+   "id": "maple_stair_lantern_3",
+   "kind": "object",
+   "at": [
+    278.6,
+    1016
+   ],
+   "yaw": 0,
+   "clear": 2.5
+  },
+  {
+   "id": "maple_great_lantern",
+   "kind": "object",
+   "at": [
+    264,
+    1040
+   ],
+   "yaw": 0,
+   "clear": 2.5
+  },
+  {
+   "id": "maple_scroll_altar",
+   "kind": "object",
+   "at": [
+    246,
+    997.5
+   ],
+   "yaw": 0,
+   "clear": 2.5
+  },
+  {
+   "id": "maple_bamboo_shoot_1",
+   "kind": "object",
+   "at": [
+    178,
+    940
+   ],
+   "yaw": 0,
+   "clear": 2.5
+  },
+  {
+   "id": "maple_bamboo_shoot_2",
+   "kind": "object",
+   "at": [
+    165,
+    975
+   ],
+   "yaw": 0,
+   "clear": 2.5
+  },
+  {
+   "id": "maple_bamboo_shoot_3",
+   "kind": "object",
+   "at": [
+    150,
+    1010
+   ],
+   "yaw": 0,
+   "clear": 2.5
+  },
+  {
+   "id": "maple_bamboo_shoot_4",
+   "kind": "object",
+   "at": [
+    185,
+    1050
+   ],
+   "yaw": 0,
+   "clear": 2.5
+  },
+  {
+   "id": "maple_bamboo_shoot_5",
+   "kind": "object",
+   "at": [
+    138,
+    950
+   ],
+   "yaw": 0,
+   "clear": 2.5
+  },
+  {
+   "id": "maple_bamboo_shoot_6",
+   "kind": "object",
+   "at": [
+    142,
+    1040
+   ],
+   "yaw": 0,
+   "clear": 2.5
+  },
+  {
+   "id": "maple_terrace_moths",
+   "kind": "camp",
+   "at": [
+    223,
+    893
+   ],
+   "yaw": 0,
+   "clear": 4
+  },
+  {
+   "id": "maple_koi_pond",
+   "kind": "camp",
+   "at": [
+    213,
+    960
+   ],
+   "yaw": 0,
+   "clear": 4
+  },
+  {
+   "id": "maple_grove_north",
+   "kind": "camp",
+   "at": [
+    155,
+    935
+   ],
+   "yaw": 0,
+   "clear": 4
+  },
+  {
+   "id": "maple_shadow_grove",
+   "kind": "camp",
+   "at": [
+    135,
+    1000
+   ],
+   "yaw": 0,
+   "clear": 4
+  },
+  {
+   "id": "maple_grove_south",
+   "kind": "camp",
+   "at": [
+    155,
+    1062
+   ],
+   "yaw": 0,
+   "clear": 4
+  },
+  {
+   "id": "maple_wick_court",
+   "kind": "camp",
+   "at": [
+    262,
+    1049
+   ],
+   "yaw": 0,
+   "clear": 4
+  },
+  {
+   "id": "maple_lion_court",
+   "kind": "camp",
+   "at": [
+    385,
+    1168
    ],
    "yaw": 0,
    "clear": 4
