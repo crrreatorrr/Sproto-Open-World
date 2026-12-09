@@ -6,7 +6,7 @@ import { playCritSfx, playDryFireSfx, playGunshot, playHitmarkerSfx, playReloadS
 import { zoneAt } from '../audio/zones';
 import { CAM, CameraRig, playCameraMode, type CameraOccluder } from '../camera/CameraRig';
 import { classOf, type ClassId } from '../content/classes';
-import { ITEMS } from '../content/items';
+import { isJetpack, ITEMS } from '../content/items';
 import { keepsake, keepsakeIcon } from '../content/relics';
 import { affixName } from '../content/packs/c4';
 import { isRootdeep } from '../content/packs/rootdeep';
@@ -23,8 +23,9 @@ import { DT, PLAYER_BODY } from '../content/tuning';
 import { worldLevel } from '../content/world/level';
 import { overworldBounds } from '../content/world/regions';
 import { WORLD_CONTENT } from '../content/world/worldContent';
-import { frameDataLines, targetLines } from '../debug/frameData';
-import { Overlay } from '../debug/Overlay';
+import { inExpansionRegion, isExpansionRegistered } from '../content/expansionState';
+import { CELL_SIZE } from '../content/world/format';
+import type { Overlay } from '../debug/Overlay';
 import { QA_LOG_ENABLED, qaLog } from '../debug/qaLog';
 import type { FeedbackHost, FeedbackSnapshot } from '../hub/feedback';
 import type { HubLink } from '../hub/link';
@@ -39,8 +40,8 @@ import { Input } from '../input/Input';
 import { CAMERA_KICK, HIT_FEEL, RUMBLE, TRAUMA, hitTier, kickScale } from '../render/fx/feedback';
 import { GunFx } from '../render/fx/GunFx';
 import { HitFx, type SparkStyle } from '../render/fx/HitFx';
-import { isSoftPowerHit, powerSpark } from '../render/fx/powers';
-import { PortraitStudio } from '../render/PortraitStudio';
+import { isSoftPowerHit, powerSpark } from '../render/fx/powerSpark';
+import type { PortraitStudio } from '../render/PortraitStudio';
 import { Renderer } from '../render/Renderer';
 import { ResolutionGovernor } from '../render/resolutionGovernor';
 import { warmModel } from '../render/warm';
@@ -48,6 +49,7 @@ import { UploadBudget } from '../world/UploadBudget';
 import { getDungeon, getDungeonById } from '../content/dungeons/catalog';
 import type { DungeonId } from '../content/dungeons/types';
 import type { DungeonView } from '../render/dungeon/DungeonView';
+import { loadLateViews } from '../render/views/lateViewModels';
 import { PlayerView } from '../render/views/PlayerView';
 import { Viewmodel } from '../render/views/Viewmodel';
 import { WorldViews, enemyDef } from '../render/views/WorldViews';
@@ -66,7 +68,8 @@ import { SimWorld } from '../sim/SimWorld';
 import type { ReadonlySimView } from '../sim/view';
 import { BossHud } from '../ui/BossHud';
 import { DamageNumbers, type NumberStyle, type Projector } from '../ui/DamageNumbers';
-import { GameMenu, type MenuTab } from '../ui/gameMenu';
+import { GameMenuShell } from '../ui/gameMenuShell';
+import type { MenuTab } from '../ui/menuTabs';
 import { Hud, spellSlotGlyph, type HudCombat, type HudStatus } from '../ui/Hud';
 import { MenuNav, type Screen } from '../ui/MenuNav';
 import { Menus } from '../ui/menus';
@@ -77,6 +80,7 @@ import { Reveals, affinityToast } from '../ui/Reveals';
 import { RpgHud, type HudRpgState } from '../ui/RpgHud';
 import { RpgMenus } from '../ui/rpgMenus';
 import { compassOffset, gallopLabel, headingTo, interactLabel, leadLine, trackedQuest } from '../ui/rpgText';
+import { BarkBubbles } from '../ui/barkBubble';
 import { loadSettings, motionScale, saveSettings, type Settings } from '../ui/settings';
 import { GUNS, gunDef, isDualWieldGun, gunRange, zoomLevelsOf, type FixedGunDef } from '../content/guns';
 import { SpellWheel } from '../ui/SpellWheel';
@@ -85,7 +89,13 @@ import { WeaponBarHud, type WeaponSlotView } from '../ui/WeaponBarHud';
 import { FixedLoop } from './loop';
 import { Polish } from './Polish';
 import { powerFeedback } from './powerFeedback';
+import { noteFailure, promptFeedback } from './earlyErrors';
+import { lazyImport } from './lazyImport';
 import { WorldSession } from './WorldSession';
+import { expansionNeedsReload, loadExpansion, loadExpansionContent } from './expansion';
+import { joinExpansion as keepJoining } from './expansionJoin';
+import { saveNeedsExpansion } from '../save/expansionHold';
+import { migrate } from '../save/migrations';
 
 export type AppState = 'title' | 'loading' | 'playing' | 'paused' | 'error';
 
@@ -109,6 +119,8 @@ const RECOIL = { maxRad: (25 * Math.PI) / 180, settleRad: (9 * Math.PI) / 180, s
 const CONTEXT_RESTORE_TIMEOUT_MS = 10_000;
 /** The enemy bar stays on the enemy you hit last for this long (ms) when nothing is locked. */
 const ENEMY_BAR_MS = 6000;
+/** The expansion's regions hold their ground until its packs are in (WorldSession.attach). */
+const expansionCell = (cx: number, cz: number): boolean => inExpansionRegion((cx + 0.5) * CELL_SIZE, (cz + 0.5) * CELL_SIZE);
 /** Combat sounds, loaded when play starts so the first hit isn't the one that waits on a file. */
 const COMBAT_SOUNDS = [
   'clash', 'hurt', 'dodge', 'shieldBlock', 'shieldPerfect', 'shieldUp', 'rugWhoosh', 'carpetWhoosh', 'pillarHit', 'lockBeep', 'stunCharge', 'bossSlam',
@@ -160,8 +172,9 @@ export class App {
   /** GPU uploads spread over frames: world cells, prop models and every character model share it. */
   readonly uploads = new UploadBudget();
   private readonly resolution = new ResolutionGovernor();
-  /** The dialogue panel's render-to-texture speaker portraits. */
-  readonly portraits: PortraitStudio;
+  /** The dialogue panel's render-to-texture speaker portraits: loaded once play has started (a line shows without one until then). */
+  private portraits: PortraitStudio | null = null;
+  private portraitLoad: Promise<void> | null = null;
   readonly rig: CameraRig;
   readonly nav: MenuNav;
   readonly menus: Menus;
@@ -169,7 +182,9 @@ export class App {
   readonly hud: Hud;
   readonly surgeMeter: SurgeMeter;
   readonly spellWheel: SpellWheel;
-  readonly overlay: Overlay;
+  /** The debug overlay (backquote) and its frame-data lines (debug/frameData.ts): dev and QA builds only. */
+  private overlay: Overlay | null = null;
+  private frameData: typeof import('../debug/frameData') | null = null;
   readonly audio = new AudioManager();
   readonly loop = new FixedLoop();
   readonly commands: CommandBuilder;
@@ -200,6 +215,8 @@ export class App {
   private posedAction: object | null = null;
   private castPosed: object | null = null;
   private readonly lockPos = new THREE.Vector3();
+  /** The resident's bark on screen (Pacha L1). */
+  private readonly barks = new BarkBubbles();
   private readonly v3 = new THREE.Vector3();
   private settings: Settings;
   private lastTime = 0;
@@ -221,8 +238,10 @@ export class App {
   /** QA teleport waiting for the target cell's heights, to set the player down on the ground. */
   private pendingDrop: { x: number; z: number } | null = null;
   private frameCount = 0;
-  /** The hub feedback window (N twice, keyboard only) has started loading, off the boot path. */
+  /** The hub feedback window (N twice, keyboard only) has started loading, after the boot path. */
   private feedbackLoad: Promise<boolean> | null = null;
+  /** startLateLoads has run. */
+  private lateLoads = false;
   /** This page's hub visit, settling (src/hub/link.ts). */
   private hubLoad: Promise<HubLink | null> | null = null;
   /** The visit once its module loaded: the chip shows it (before that, only the save slot's state). */
@@ -250,8 +269,8 @@ export class App {
   private bossMoment = 0;
   readonly rpgMenus: RpgMenus;
   private readonly tutorial = new Tutorial();
-  /** The one tabbed menu (C1): Powers, Skills, Gear, Quests, Settings (world mode). */
-  readonly gameMenu: GameMenu;
+  /** The one tabbed menu (C1): Powers, Skills, Gear, Quests, Settings (world mode). Its code loads once play has started. */
+  readonly gameMenu: GameMenuShell;
   /** Where "Find a quest" is leading the player, until they take that quest. */
   private questLead: QuestOffer | null = null;
   /** The save found at boot (or on returning to the title): Continue loads it. */
@@ -297,7 +316,6 @@ export class App {
     this.renderer = new Renderer(canvas, this.assets);
     // No model reaches a view before its textures are up and its shaders are compiled.
     this.assets.warm = (scene, body) => warmModel(scene, this.uploads, this.renderer, body);
-    this.portraits = new PortraitStudio(this.renderer.renderer, this.assets);
     this.world = new WorldViews(this.assets, this.fx);
     this.renderer.scene.add(this.world.root, this.fx.root, this.gunFx.root);
     this.rig = new CameraRig(this.renderer.camera);
@@ -373,9 +391,12 @@ export class App {
         this.gameMenu.open(tab);
         this.nav.push(this.gameMenu.screen);
       },
-      portrait: (npc) => this.portraits.show(npc),
+      portrait: (npc) => {
+        if (!this.portraits) this.loadPortraits();
+        return this.portraits?.show(npc) ?? null;
+      },
     });
-    this.gameMenu = new GameMenu(ui, this.nav, {
+    this.gameMenu = new GameMenuShell(ui, this.nav, {
       view: () => this.sim?.view() ?? null,
       player: () => this.sim?.playerEntity(LOCAL_PLAYER),
       send: (a) => this.sendUi(a),
@@ -399,7 +420,13 @@ export class App {
     });
     this.panels = new Panels(ui);
     this.nav.blocked = () => this.panels.errorOpen;
-    this.overlay = new Overlay(ui);
+    // The debug overlay opens in dev and QA builds only: production never carries it.
+    if (import.meta.env.DEV || import.meta.env.VITE_QA === '1') {
+      void Promise.all([import('../debug/Overlay'), import('../debug/frameData')]).then(([o, f]) => {
+        this.overlay = new o.Overlay(ui);
+        this.frameData = f;
+      });
+    }
     this.nav.onMove = () => this.audio.play('uiHover');
     this.nav.onConfirm = () => {
       this.audio.play('uiClick');
@@ -422,6 +449,7 @@ export class App {
     }
     // Rapier failing to start is fatal and is said so up front, not when Play is pressed.
     physicsReady.catch((err) => {
+      this.reportFailure(err);
       this.state = 'error';
       this.nav.reset(null);
       this.panels.showError(`The physics engine could not start: ${errorText(err)}`, 'Retry', () => location.reload());
@@ -447,8 +475,41 @@ export class App {
     // The world streams in behind the title (around the player start), so Play is quick.
     this.stream?.load().catch((err: unknown) => console.warn('[world] the region manifest could not load yet', err));
     requestAnimationFrame((t) => this.frame(t));
-    // N twice opens the hub feedback window: it and its screenshot code load once the title is up.
-    window.setTimeout(() => void this.loadFeedback(), import.meta.env.DEV ? 0 : 1000);
+    // N twice opens the hub feedback window: it and its screenshot code load once play has started
+    // (startLateLoads), or when N is first pressed before that (that press only starts the load).
+  }
+
+  /**
+   * Code the first second of play doesn't need loads once the player stands in the world: the tabbed
+   * menu (ui/gameMenuShell.ts); the deferred world views (render/views/lateViews.ts: bosses, the
+   * Edge Warden, the bull, the elite and humanoid enemies, quest objects, the powers' and statuses'
+   * visuals, the dialogue portraits); and the hub feedback window. Each is also fetched when first
+   * wanted. scripts/check-budgets.mjs leaves their chunks out of "critical to playable" and gives
+   * each its own row.
+   */
+  private startLateLoads(): void {
+    if (this.lateLoads) return;
+    this.lateLoads = true;
+    window.setTimeout(() => {
+      void this.gameMenu.preload();
+      this.world.preloadLate();
+      this.loadPortraits();
+      void this.loadFeedback();
+    }, import.meta.env.DEV ? 0 : 500);
+  }
+
+  /** The dialogue portraits (render/PortraitStudio.ts). A failed fetch is tried again at the next line. */
+  private loadPortraits(): void {
+    // The same load as WorldViews' deferred views: one copy of the chunk.
+    this.portraitLoad ??= loadLateViews().then(
+      ({ PortraitStudio }) => {
+        this.portraits = new PortraitStudio(this.renderer.renderer, this.assets);
+      },
+      (err: unknown) => {
+        console.warn('[portraits] not loaded', err);
+        this.portraitLoad = null;
+      },
+    );
   }
 
   private applySettings(s: Settings): void {
@@ -485,8 +546,10 @@ export class App {
       if (this.state === 'playing' && !this.nav.open) this.input.requestLock();
     });
     window.addEventListener('keydown', (e) => {
-      if (e.code === 'Backquote' && (import.meta.env.DEV || import.meta.env.VITE_QA === '1')) this.overlay.toggle();
-      if (this.overlay.open && this.state === 'playing') {
+      if (e.code === 'Backquote' && (import.meta.env.DEV || import.meta.env.VITE_QA === '1')) this.overlay?.toggle();
+      // Before play has started the feedback window isn't here yet: N fetches it (N twice then opens it).
+      if (e.code === 'KeyN' && !this.feedbackLoad) void this.loadFeedback();
+      if (this.overlay?.open && this.state === 'playing') {
         if (e.code === 'BracketRight') this.cycleClip(1);
         if (e.code === 'BracketLeft') this.cycleClip(-1);
       }
@@ -636,6 +699,7 @@ export class App {
     try {
       await this.physicsReady;
     } catch (err) {
+      this.reportFailure(err);
       this.state = 'error';
       this.panels.showError(`The physics engine could not start: ${errorText(err)}`, 'Retry', () => location.reload());
       return;
@@ -644,6 +708,7 @@ export class App {
       try {
         await this.stream.load();
       } catch (err) {
+        this.reportFailure(err);
         this.state = 'error';
         this.panels.showChoice(`Sproutvale could not load: ${errorText(err)}`, [
           {
@@ -661,6 +726,36 @@ export class App {
               this.toTitle();
             },
           },
+        ]);
+        return;
+      }
+    }
+    // A save that names the expansion's content, or wakes in one of its regions, waits for its packs
+    // (src/app/expansion.ts), then migrates again in full: nothing it holds is let go meanwhile.
+    if (save && saveNeedsExpansion(save)) {
+      try {
+        await loadExpansion();
+        save = migrate(save);
+      } catch (err) {
+        this.state = 'error';
+        this.panels.showChoice(`The world's content could not load: ${errorText(err)}`, [
+          {
+            label: 'Retry',
+            run: () => {
+              this.panels.hideError();
+              this.state = 'title';
+              void this.play(save, cls, godCarry);
+            },
+          },
+          {
+            label: 'Back to title',
+            run: () => {
+              this.panels.hideError();
+              this.toTitle();
+            },
+          },
+          // A chunk gone with a deploy, or a browser that doesn't name it, only comes back with the page.
+          { label: 'Reload', run: () => location.reload() },
         ]);
         return;
       }
@@ -687,10 +782,13 @@ export class App {
       } else if (WAVE_SANDBOX) sim.startWaves();
       else if (this.stream) sim.populateWorld(WORLD_CONTENT);
       else sim.populate();
+      // The streamed world starts without the expansion when it isn't in yet: it joins once loaded.
+      const joinLater = !DUNGEON_ID && !WAVE_SANDBOX && !!this.stream && !isExpansionRegistered();
+      sim.contentPending = joinLater;
       // A dungeon is played by the saved character too: it keeps the dungeon's entrance (QA OW-001).
       if (save && (this.stream || DUNGEON_ID)) sim.applySave(save);
       if (this.stream) {
-        this.stream.attach(sim);
+        this.stream.attach(sim, joinLater ? expansionCell : undefined);
         this.groundWait = true;
       }
       view = new PlayerView(this.assets, classOf(entity.progress?.class).model);
@@ -723,6 +821,7 @@ export class App {
       this.godPending = this.godWanted && GOD_ALLOWED && !!this.stream;
       this.rpgHud.clearFeed();
       this.state = 'playing';
+      if (joinLater) this.joinExpansion(sim);
       this.stream?.loadFarHorizons();
       this.stream?.setPlaying(true);
       if (this.groundWait) this.showGroundVeil(entity.tf.pos.x, entity.tf.pos.z);
@@ -738,6 +837,7 @@ export class App {
         this.player = view;
       }
       this.quitToTitle();
+      this.reportFailure(err);
       this.state = 'error';
       this.nav.reset(null);
       this.panels.showError(`The game could not start: ${errorText(err)}`, 'Back to title', () => {
@@ -873,6 +973,7 @@ export class App {
   /** The cell-load timeout (plan §2.9): Retry, or Return to start, pad or mouse. */
   private groundTimeout(): void {
     if (this.panels.errorOpen) return;
+    this.reportFailure(new Error('The ground around the player timed out loading'));
     // The panel's buttons need a cursor.
     if (this.input.locked) {
       this.releasingLock = true;
@@ -888,8 +989,13 @@ export class App {
         },
       },
       { label: this.sim?.playerEntity(LOCAL_PLAYER)?.progress?.lastShrine ? 'Return to last shrine' : 'Return to start', run: () => this.returnToStart() },
+      // Held for an expansion that keeps failing to load: a new page fetches it afresh (expansion.ts).
+      ...(this.expansionGaveUp ? [{ label: 'Reload', run: () => location.reload() }] : []),
     ]);
   }
+
+  /** This session stopped waiting for the expansion (expansionJoin.ts): the ground veil offers a reload. */
+  private expansionGaveUp = false;
 
   private cycleClip(dir: number): void {
     const a = this.player?.animator;
@@ -945,8 +1051,9 @@ export class App {
 
     this.startUsed = false;
     this.frameCount++;
-    this.portraits.frame(dt, this.nav.top === this.rpgMenus.dialogue);
+    this.portraits?.frame(dt, this.nav.top === this.rpgMenus.dialogue);
     this.renderer.watchFirstDraw = this.state === 'playing' && !this.groundWait;
+    if (this.state === 'playing' && !this.groundWait) this.startLateLoads();
     // The camera is where this frame shows it: the props in its view go into their buffers now.
     this.stream?.present();
     this.renderer.render();
@@ -955,7 +1062,8 @@ export class App {
     const p = this.sim?.playerEntity(LOCAL_PLAYER);
     const fs = this.renderer.frameStats();
     const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
-    this.overlay.update(dt, this.renderer.renderer, {
+    const overlay = this.overlay;
+    if (overlay) overlay.update(dt, this.renderer.renderer, {
       frameMs: performance.now() - frameStart,
       simMs: this.simMs,
       ticks: this.sim?.now ?? 0,
@@ -965,11 +1073,11 @@ export class App {
       grounded: p?.loco?.grounded ?? false,
       speed: p?.loco?.speed ?? 0,
       clip: this.clipName || '(locomotion)',
-      combat: this.overlay.open ? [...frameDataLines(p, this.sim?.now ?? 0), '', ...targetLines(p?.combat?.lock != null ? this.sim?.get(p.combat.lock) : undefined)] : [],
+      combat: overlay.open && this.frameData ? [...this.frameData.frameDataLines(p, this.sim?.now ?? 0), '', ...this.frameData.targetLines(p?.combat?.lock != null ? this.sim?.get(p.combat.lock) : undefined)] : [],
       frame: fs,
       firstDraw: this.renderer.firstDraw,
       heapMb: mem ? mem.usedJSHeapSize / 1048576 : null,
-      world: this.overlay.open && this.stream ? this.stream.overlayLines(p ? p.tf.pos : null) : [],
+      world: overlay.open && this.stream ? this.stream.overlayLines(p ? p.tf.pos : null) : [],
     });
     this.input.endFrame();
   }
@@ -989,8 +1097,9 @@ export class App {
     if (!menu && this.mode === 'world') {
       if (this.input.wasPressed(KEYS.questLog) || pad.wasPressed(PAD.questLog)) return this.openFromPlay('quests');
       if (this.input.wasPressed(KEYS.inventory)) return this.openFromPlay('gear');
+      if ((this.input.wasPressed(KEYS.interact) || pad.wasPressed(PAD.interact)) && simView.interactTarget(LOCAL_PLAYER)) this.toastWhileJoining(sim);
     }
-    if (this.overlay.open) {
+    if (this.overlay?.open) {
       if (pad.wasPressed(['right'])) this.cycleClip(1);
       if (pad.wasPressed(['left'])) this.cycleClip(-1);
     }
@@ -1118,6 +1227,7 @@ export class App {
     this.rig.setCameraMode(playCameraMode(!!activeGun, riding, zoom, scoped), activeGun && !riding ? activeGun.base.zoomFov : undefined);
     view.root.visible = !this.rig.isFirstPerson || riding;
     this.rig.riding = riding;
+    this.rig.jetFlight = !!p.loco?.jet?.on;
     this.rig.flight = p.riding?.flight ? { yaw: p.tf.yaw, pitch: p.riding.flight.pitch } : null;
     this.stream?.setFlying(!!p.riding?.flight);
     this.rig.occluders = this.cameraOccluders(simView, p);
@@ -1213,7 +1323,7 @@ export class App {
     this.rig.solid = solid?.body && !solid.boss?.under ? { ...solid.tf.pos, radius: solid.body.radius, height: solid.body.height } : null;
     if (this.endCardPending && !inMenu) this.showEndCard();
     // Far off over the valley, the Drake calls as it passes.
-    if (this.world.flyover.takeCry()) this.audio.play('bossSlam', 0.5, 0.35);
+    if (this.world.flyover?.takeCry()) this.audio.play('bossSlam', 0.5, 0.35);
   }
 
   /** The end card (plan §6.2): a menu screen over the paused game; Continue returns to play. */
@@ -1322,9 +1432,66 @@ export class App {
 
   /** The tabbed menu straight from play on a tab (J and pad View: Quests; I: Gear): paused, Back returns to play. */
   private openFromPlay(tab: MenuTab): void {
+    // The quest log and the bags read the expansion's quests and items: they wait for it to join.
+    if (this.sim?.contentPending) {
+      this.menuAfterJoin = tab;
+      this.toastWhileJoining(this.sim);
+      return;
+    }
     this.pause();
     this.gameMenu.open(tab);
     this.nav.reset(this.gameMenu.screen);
+  }
+
+  /** The tab asked for while the expansion was joining, opened when it has. */
+  private menuAfterJoin: MenuTab | null = null;
+  private joinToastShown = false;
+
+  /** Something waits for the expansion: say so once. */
+  private toastWhileJoining(sim: SimWorld): void {
+    if (!sim.contentPending || this.joinToastShown) return;
+    this.joinToastShown = true;
+    this.hud.toast('Loading…');
+  }
+
+  /**
+   * The expansion's packs load behind play: once they are in, the running world spawns their
+   * placements, the held regions' ground comes in, and a held talk or menu goes on. A load that keeps
+   * failing (expansionJoin.ts) stops holding up the base game, says so, and keeps trying.
+   */
+  private joinExpansion(sim: SimWorld): void {
+    this.expansionGaveUp = false;
+    this.menuAfterJoin = null;
+    this.joinToastShown = false;
+    keepJoining({
+      load: loadExpansionContent,
+      alive: () => this.sim === sim,
+      joined: (content) => {
+        this.expansionGaveUp = false;
+        sim.addContent(content);
+        this.stream?.releaseHeld();
+        // God's grants hand out every item there is: again, now that there are more.
+        if (sim.playerEntity(LOCAL_PLAYER)?.progress?.god) this.sendUi({ kind: 'godMode', on: true });
+        const tab = this.menuAfterJoin;
+        this.menuAfterJoin = null;
+        if (this.nav.top) this.nav.refresh();
+        else if (tab && this.state === 'playing') this.openFromPlay(tab);
+      },
+      failed: (err, n) => console.warn(`[expansion] could not load (try ${n}); trying again`, err),
+      gaveUp: () => {
+        // The base game goes on: its talks, chests, shrines and menus. The expansion's regions stay
+        // held behind the ground veil, and the content still joins if a later try lands.
+        sim.releaseContentHold();
+        this.menuAfterJoin = null;
+        this.expansionGaveUp = true;
+        // What was played so far is kept, in case the player reloads to get the rest.
+        this.saveOnExit();
+        this.hud.toast(expansionNeedsReload()
+          ? "Part of the world couldn't load. Its far regions stay closed; reload the page to load them."
+          : "Part of the world couldn't load. Its far regions stay closed while it keeps trying; if they don't open, reload the page.");
+      },
+      later: (ms, run) => window.setTimeout(run, ms),
+    });
   }
 
   /** While paused, queued menu intents (equip, track) get one tick so the menu shows the result. */
@@ -1479,6 +1646,7 @@ export class App {
     }
     for (const e of view.events) {
       this.simEventHook?.(e, this.playerId);
+      this.barks.event(e, view.now);
       this.present(view, e);
       this.presentBoss(view, e);
       this.polish.event(view, e, this.playerId);
@@ -2026,7 +2194,8 @@ export class App {
     const def = enemyDef(view.get(e.target));
     if (!def) return;
     this.reveals.reveal(def.id, e.kind, e.affinity);
-    if (e.affinity !== 'normal' && this.reveals.firstToast(e.affinity)) this.hud.toast(affinityToast(def, e.kind, e.affinity));
+    // Warded and immune have no toast yet (the HUD hook is the hit event's `warded` flag).
+    if ((e.affinity === 'weak' || e.affinity === 'resist') && this.reveals.firstToast(e.affinity)) this.hud.toast(affinityToast(def, e.kind, e.affinity));
   }
 
   private shake(amount: number): void {
@@ -2108,7 +2277,7 @@ export class App {
     const counter = c ? counterPrompt(c, view.now) : null;
     return {
       counter: counter ? { ...counter, key: promptLabel(this.input.pad.device, this.input.pad.style, KEYS.heavy, PAD.heavy) } : null,
-      player: v ? { hp: v.hp, hpMax: v.hpMax, stamina: v.stamina, staminaMax: v.staminaMax, mana: v.mana, manaMax: v.manaMax } : null,
+      player: v ? { hp: v.hp, hpMax: v.hpMax, stamina: v.stamina, staminaMax: v.staminaMax, mana: v.mana, manaMax: v.manaMax, jetFuel: isJetpack(p.progress?.equipment.charm) ? (p.loco?.jet?.fuel ?? 1) : null } : null,
       enemy,
       reticle: lp ? this.project(lp) : null,
       crosshair: this.crosshairState(view, lock),
@@ -2116,7 +2285,19 @@ export class App {
         ? { mana: v.mana, cooldowns: c.cooldowns ?? {}, casting: a?.kind === 'cast' ? a.spell : null, woven: view.now - c.lastHitTick <= WOVEN.window, learned: this.mode === 'world' ? p.progress?.spells : undefined, loadout: p.progress?.loadout, costMult: staffCostMult(p.progress?.equipment.staff), surge: p.powers?.surge ?? 0 }
         : null,
       wave: view.wave ? { ...view.wave } : null,
+      bark: this.barkPoint(view),
     };
+  }
+
+  /** The bark on screen, over its resident's head (Pacha L1). */
+  private barkPoint(view: ReadonlySimView): HudCombat['bark'] {
+    const b = this.barks.current(view.now);
+    const e = b ? view.entities.find((x) => x.npc?.id === b.npc) : undefined;
+    if (!b || !e) return null;
+    const v = this.world.get(e.id);
+    const pos = v?.root.position ?? e.tf.pos;
+    const h = v?.height ?? e.body?.height ?? 1.8;
+    return { ...this.project({ x: pos.x, y: pos.y + h + 0.3, z: pos.z }), text: b.text };
   }
 
   private crosshairState(view: ReadonlySimView, lock: number | null): HudCombat['crosshair'] {
@@ -2328,18 +2509,34 @@ export class App {
   /** Install the window; the SDK itself listens for N twice from then on. */
   private loadFeedback(): Promise<boolean> {
     this.feedbackLoad ??= Promise.all([
-      import('../hub/feedback'),
+      lazyImport(() => import('../hub/feedback'), { label: 'the feedback window', stem: 'feedback', offerReload: false }),
       import('../hub/link').then((m) => m.connectHub()).catch((err: unknown) => {
         console.warn('[hub] not connected', err);
         return null;
       }),
     ])
-      .then(([m, sdk]) => m.installGameFeedback(this.feedbackHost(), sdk))
+      .then(([m, sdk]) => {
+        const ok = m.installGameFeedback(this.feedbackHost(), sdk);
+        // An error from before it was here gets the window's "Something went wrong" prompt now.
+        if (ok) promptFeedback();
+        return ok;
+      })
       .catch((err: unknown) => {
         console.warn('[feedback] not loaded', err);
+        // Asked again later (N, or the next failure).
+        this.feedbackLoad = null;
         return false;
       });
     return this.feedbackLoad;
+  }
+
+  /** Something stopped play (a start that failed, ground that timed out): the feedback window comes, to report it. */
+  private reportFailure(err: unknown): void {
+    noteFailure(err);
+    // Installed already (or once it is): its "Something went wrong" prompt, for this one.
+    void this.loadFeedback().then((ok) => {
+      if (ok) promptFeedback();
+    });
   }
 
   private feedbackHost(): FeedbackHost {
@@ -2497,6 +2694,7 @@ export class App {
       rpg: p?.progress ? JSON.parse(JSON.stringify(p.progress)) : null,
       rpgWorld: this.sim ? JSON.parse(JSON.stringify(this.sim.view().world)) : null,
       interact: this.sim?.view().interactTarget(LOCAL_PLAYER) ?? null,
+      expansion: { registered: isExpansionRegistered(), pending: this.sim?.contentPending ?? false },
       choices: this.sim?.view().dialogueChoices(LOCAL_PLAYER) ?? [],
       typing: this.rpgMenus.typing,
       feedbackHeld: this.feedbackHold !== null,

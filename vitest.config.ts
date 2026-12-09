@@ -12,6 +12,6 @@ export default defineConfig({
     ],
     // Long sim runs and the baked-world scans outlast the default 5 s on a busy machine.
     testTimeout: 30_000,
-    setupFiles: ['tests/setup/yieldBetweenTests.ts'],
+    setupFiles: ['tests/setup/yieldBetweenTests.ts', 'tests/setup/registerExpansion.ts'],
   },
 });

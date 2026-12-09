@@ -8,8 +8,16 @@
  *     the start region's horizon.glb), as served (JS and region.json gzip; GLB/JPG/WebM already compressed; cell .bin/.json
  *     counted raw): ≤ 6 MiB. The other overworld horizons load after Play, at low priority.
  *     Enemies, other staffs and the full starter staff load later, by distance or when calm, so they don't count.
+ *     Nor do the expansion packs' content (src/content/packs: the regions, life and Pacha): it is one lazy chunk,
+ *     `ExpansionContent-*`, that src/app/expansion.ts loads after Play, budgeted on its own below.
  *     Each class (content/classes.ts) boots with its own body and weapon, so the budget holds for each: the
  *     Wizard's player.glb and small staff, the Soldier's and Pepe's bodies with the Toy MG.
+ *   - Deferred code, gzip: the wildlife (AmbientLife-*) ≤ 8 KiB; the expansion content (ExpansionContent-*) ≤ 128 KiB.
+ *     Measured: 27 KiB with the four region packs filled (Bellmere, Willowrun, Maple, Frostspine, from their
+ *     branches on 2026-12-08), about 7 KiB each; the Dreamer's Path, life and Pacha were still empty. Those three
+ *     are estimates, not measurements: Dreamer's Path about one region pack (~7), life about two (~15, 34
+ *     residents), Pacha about four (~30, spells, staffs, creatures, quests), so about 80 KiB in all. 128 KiB is
+ *     that estimate times 1.5, rounded up to a power of two; re-measure once those packs fill.
  *   - World (plan §3.1, §3.5): every cell (bin + json) ≤ 120 KB; each region under world/ ≤ 30 MiB.
  * Prints the Rapier chunk size, which the plan asked M0 to measure.
  */
@@ -27,10 +35,32 @@ const html = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
 const entry = [...html.matchAll(/(?:src|href)="\.\/build\/([^"]+)"/g)].map((m) => m[1]);
 const shell = gz(path.join(DIST, 'index.html')) + entry.reduce((n, f) => n + gz(path.join(build, f)), 0);
 // These chunks load only in another mode or after Play. Wildlife is delayed by WorldSession;
-// neither its chunk nor the local creature GLBs are needed to reach playable ground.
-const optional = /^(PvpArenaMode|DungeonView|AmbientLife)-/;
+// neither its chunk nor the local creature GLBs are needed to reach playable ground. The tabbed
+// menu (ui/gameMenuShell.ts), the deferred world views (render/views/lateViews.ts: bosses, the Edge
+// Warden, the bull, the elite and humanoid enemies' bodies, the powers' and statuses' visuals,
+// quest objects, the dialogue portraits) and the hub feedback window (with its screenshot library) load
+// once the player stands in the world (App.startLateLoads), or when first wanted. The Jetpack's model
+// loads the first time one is worn (src/render/views/PlayerView.ts).
+// A chunk by its exact name stem: `<stem>-<8-char hash>.js`, so `feedback` isn't also `feedbackFoo`.
+const chunks = (...stems) => new RegExp(`^(?:${stems.join('|')})-[A-Za-z0-9_-]{8}\\.js$`);
+const optional = chunks('PvpArenaMode', 'DungeonView', 'AmbientLife', 'gameMenu', 'lateViews', 'feedback', 'modern-screenshot', 'JetpackModel', 'ExpansionContent');
+const jsGz = (re) => files.filter((f) => f.endsWith('.js') && re.test(f)).reduce((n, f) => n + gz(path.join(build, f)), 0);
 const allJs = files.filter((f) => f.endsWith('.js') && !optional.test(f)).reduce((n, f) => n + gz(path.join(build, f)), 0);
-const lifeJs = files.filter((f) => /^AmbientLife-.*\.js$/.test(f)).reduce((n, f) => n + gz(path.join(build, f)), 0);
+const lifeJs = jsGz(chunks('AmbientLife'));
+// A deferred chunk that a boot chunk imports statically would load with it: then it isn't deferred.
+let staticFailures = 0;
+for (const f of files.filter((f) => f.endsWith('.js') && !optional.test(f))) {
+  const src = fs.readFileSync(path.join(build, f), 'utf8');
+  for (const m of src.matchAll(/(?:\bfrom\s*|\bimport\s*)["'`]\.\/([^"'`]+\.js)["'`]/g)) {
+    if (!optional.test(m[1])) continue;
+    staticFailures++;
+    console.log(`FAIL ${f} imports the deferred chunk ${m[1]} statically`);
+  }
+}
+const expansionChunks = files.filter((f) => /^ExpansionContent-.*\.js$/.test(f));
+const expansionJs = expansionChunks.reduce((n, f) => n + gz(path.join(build, f)), 0);
+// Only a dynamic import() may reach it: a static one would put it back on the way to Play, uncounted.
+const expansionStatic = files.filter((f) => f.endsWith('.js') && !optional.test(f) && /from\s*["']\.\/ExpansionContent-/.test(fs.readFileSync(path.join(build, f), 'utf8')));
 const rapier = files.filter((f) => f.startsWith('rapier') && f.endsWith('.js')).reduce((n, f) => n + gz(path.join(build, f)), 0);
 // The class's own body and starting weapon (one class plays at a time).
 const CLASS_BOOT = {
@@ -103,10 +133,18 @@ for (const id of fs.readdirSync(WORLD).sort()) {
 const rows = [
   ['title shell (gzip)', shell, 150 * KiB],
   ['deferred wildlife code (gzip)', lifeJs, 8 * KiB],
+  ['deferred game menu code (gzip)', jsGz(chunks('gameMenu')), 14 * KiB],
+  ['deferred world views code (gzip)', jsGz(chunks('lateViews')), 24 * KiB],
+  ['deferred hub feedback code (gzip)', jsGz(chunks('feedback', 'modern-screenshot')), 24 * KiB],
+  // A build without the chunk would mean the packs went back on the critical path: that fails.
+  [
+    `deferred expansion content (gzip)${!expansionChunks.length ? ': no ExpansionContent chunk' : expansionStatic.length ? `: imported statically by ${expansionStatic.join(', ')}` : ''}`,
+    expansionChunks.length && !expansionStatic.length ? expansionJs : Infinity, 128 * KiB,
+  ],
   ...classRows,
   ...regionRows,
 ];
-let bad = cellFailures;
+let bad = cellFailures + staticFailures;
 for (const [name, bytes, cap] of rows) {
   const ok = bytes <= cap;
   if (!ok) bad++;

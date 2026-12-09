@@ -207,6 +207,7 @@ Object.assign(AI_STYLES, {
   rd_grunt: AI_STYLES.grunt_vet,
   rd_slinger: AI_STYLES.slinger,
   rd_wisp: AI_STYLES.wisp,
+  wisp_seeded: AI_STYLES.wisp,
   rd_brute: AI_STYLES.brute,
   rootdeep_digger: AI_STYLES.grunt_vet,
   deep_warden: AI_STYLES.hollow_giant,
@@ -223,6 +224,15 @@ Object.assign(AI_STYLES, {
   floret_sprout: AI_STYLES.slinger,
   glowie_agent: AI_STYLES.slinger,
 });
+
+/** The expansion packs' fighters, each named by an existing style key (expansionRegistry.ts calls this). */
+export function addPackStyles(styles: Record<string, string>): void {
+  for (const [id, key] of Object.entries(styles)) {
+    const style = AI_STYLES[key];
+    if (!style) throw new Error(`AI style '${key}' for '${id}' does not exist`);
+    AI_STYLES[id] = style;
+  }
+}
 
 /** The style of an enemy type. */
 export const aiStyle = (id: string): AiStyle => AI_STYLES[id] ?? DEFAULT_AI_STYLE;

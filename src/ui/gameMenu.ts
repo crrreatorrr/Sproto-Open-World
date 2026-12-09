@@ -1,5 +1,6 @@
 import { CLASS_PASSIVES, canWield, classOf } from '../content/classes';
-import { ITEMS, TRAVEL_DEVICE, type ItemDef } from '../content/items';
+import { isJetpack, ITEMS, TRAVEL_DEVICE, type ItemDef } from '../content/items';
+import { installed, isJetPart, JET_PARTS } from '../content/jetpack';
 import { NPCS } from '../content/npcs';
 import { staffCostMult } from '../content/packs/c2';
 import { BRANCHES, BRANCH_IDS, PERKS, PERK_IDS, SKILL_MAX_RANK, branchTotal, classPerkDef, classSkillDef, hasPerk, RESPEC_SPROUTS_PER_LEVEL, type Branch } from '../content/progression';
@@ -16,19 +17,10 @@ import { spellStats } from '../content/spellStats';
 import { mapSignature, renderMap, shrineLabel } from './mapTab';
 import type { MenuNav, Screen } from './MenuNav';
 import { loadRelicCopy, pressCard, relicKey, relicPad, relicsModel, renderRelics } from './relicsTab';
-import { KIND_NAMES, SWAP_RULE, costText, dungeonShrineGroups, gearCompare, inventoryGroups, itemStats, levelProgress, masteryBadge, nextLead, questLog, readyText, shrineGroups, skillGain, staffTraitText, swapCooldown } from './rpgText';
+import { MENU_TABS, type MenuTab } from './menuTabs';
+import { KIND_NAMES, SWAP_RULE, costText, dungeonShrineGroups, gearCompare, inventoryGroups, itemStats, jetPartsText, jetpackText, ownsJetpack, levelProgress, masteryBadge, nextLead, questLog, readyText, shrineGroups, skillGain, staffTraitText, swapCooldown } from './rpgText';
 
-export type MenuTab = 'powers' | 'skills' | 'gear' | 'relics' | 'quests' | 'map' | 'settings';
-
-export const MENU_TABS: readonly { id: MenuTab; label: string }[] = [
-  { id: 'powers', label: 'Powers' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'gear', label: 'Gear' },
-  { id: 'relics', label: 'Relics' },
-  { id: 'quests', label: 'Quests' },
-  { id: 'map', label: 'Map' },
-  { id: 'settings', label: 'Settings' },
-];
+export { MENU_TABS, type MenuTab } from './menuTabs';
 
 /** What the menu reads and how it acts: the sim's view, the local player, the command queue. */
 export interface GameMenuSource {
@@ -108,21 +100,20 @@ export class GameMenu {
   private relicReplace = false;
   private relicCopy: Promise<void> | null = null;
 
-  constructor(host: HTMLElement, private readonly nav: MenuNav, private readonly src: GameMenuSource) {
-    const root = el('div', 'menus game-menu-host');
-    host.appendChild(root);
-    this.el = el('section', 'screen rpg game-menu');
-    this.el.id = 'screen-menu';
-    root.appendChild(this.el);
-    this.screen = {
-      el: this.el,
+  /**
+   * `screen` is the shell's (ui/gameMenuShell.ts): the one MenuNav already holds. The menu takes it
+   * over, so a menu opened while this module loaded becomes the real one in place.
+   */
+  constructor(screen: Screen, private readonly nav: MenuNav, private readonly src: GameMenuSource) {
+    this.el = screen.el;
+    this.screen = Object.assign(screen, {
       render: () => this.render(),
       onBack: () => this.back(),
       onTab: (dir) => this.switchTab(dir),
       focusKey: () => this.tab,
       grid: () => this.tab === 'powers' || this.tab === 'skills' || this.tab === 'relics' || this.tab === 'map',
-      onExtra: (input) => this.relicExtra(input),
-    };
+      onExtra: (input: string) => this.relicExtra(input),
+    } satisfies Partial<Screen>);
   }
 
   /** Show the menu on a tab (Start: the last one; J / View: Quests; I: Gear; the shrine: Skills). */
@@ -506,6 +497,7 @@ export class GameMenu {
       row('Mana', String(v?.manaMax ?? '—')),
       row('Defense', def ? `${def.physical} physical · ${def.arcane} arcane` : '—'),
       row('Tonics', `${p.tonics.charges} / ${p.tonics.max}`),
+      ...(ownsJetpack(p) ? [row('Jetpack', jetpackText(p))] : []),
       row('Sprouts', String(p.sprouts)),
     );
     const gear = el('div', 'gear');
@@ -522,12 +514,18 @@ export class GameMenu {
         const st = itemStats(it.item);
         const deltas = equippable && !it.equipped ? gearCompare(it.item, worn(it.item)) : [];
         const dl = deltas.length ? `<span class="deltas">${deltas.map((d) => `<b class="${d.delta > 0 ? 'up' : d.delta < 0 ? 'down' : 'same'}">${d.label} ${d.text}</b>`).join('')}</span>` : '';
-        const action = it.equipped ? (g.kind === 'charm' ? 'Equipped · remove' : 'Equipped') : equippable ? (locked ? 'Locked' : 'Equip') : !wieldable ? (it.item.gun ? 'Guns only' : 'Staffs only') : '';
-        const trait = staffTraitText(it.item);
+        // A Jetpack part installs (one per press) while there is room and a Jetpack to take it.
+        const part = isJetPart(it.item.id) ? JET_PARTS[it.item.id] : null;
+        const on = part ? installed(p.jetParts, part.id) : 0;
+        const installable = !!part && it.count > 0 && on < part.max && ownsJetpack(p);
+        const action = part
+          ? `${installable ? (locked ? 'Locked' : 'Install') : on >= part.max ? 'Full' : it.count > 0 ? 'Needs a Jetpack' : 'Installed'} · ${on}/${part.max}`
+          : it.equipped ? (g.kind === 'charm' ? 'Equipped · remove' : 'Equipped') : equippable ? (locked ? 'Locked' : 'Equip') : !wieldable ? (it.item.gun ? 'Guns only' : 'Staffs only') : '';
+        const trait = isJetpack(it.item.id) ? `${jetpackText(p)}<br>${jetPartsText(p)}` : staffTraitText(it.item);
         const html = `<span class="name">${it.item.name}${it.count > 1 ? ` ×${it.count}` : ''}</span><span class="price">${action}</span><span class="blurb">${it.item.blurb}${st ? ` · ${st}` : ''}</span>${trait ? `<span class="trait">${trait}</span>` : ''}${dl}`;
-        const canPress = equippable && (!it.equipped || g.kind === 'charm');
+        const canPress = installable || (equippable && (!it.equipped || g.kind === 'charm'));
         if (canPress) {
-          const b = button(html, () => this.src.send({ kind: 'equip', item: it.item.id }), `btn item-row ${it.item.rarity}${locked ? ' locked' : ''}${it.equipped ? ' equipped' : ''}`);
+          const b = button(html, () => this.src.send(part ? { kind: 'installPart', item: part.id } : { kind: 'equip', item: it.item.id }), `btn item-row ${it.item.rarity}${locked ? ' locked' : ''}${it.equipped ? ' equipped' : ''}`);
           b.dataset.item = it.item.id;
           gear.append(b);
         } else {

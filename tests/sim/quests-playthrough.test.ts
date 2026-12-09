@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DUNGEON_IDS } from '../../src/content/dungeons/catalog';
 import { ITEMS } from '../../src/content/items';
 import { NPCS } from '../../src/content/npcs';
+import { EXPANSION_PACKS } from '../../src/content/packs/expansion';
 import { QUESTS } from '../../src/content/quests';
 import { SPELLS } from '../../src/content/spells';
 import { SPROUTVALE_CONTENT as C } from '../../src/content/world/sproutvaleContent';
@@ -37,8 +38,9 @@ const expectAllDone = (w: SimWorld) => {
 };
 
 describe('every quest, start to finish, on the baked world', () => {
-  it('the list above is every quest there is', () => {
-    expect([...ORDER].sort()).toEqual(Object.keys(QUESTS).sort());
+  it('the list above is every quest there is, besides the expansion packs (each pack plays its own)', () => {
+    const packQuests = new Set(EXPANSION_PACKS.flatMap((p) => Object.keys(p.quests)));
+    expect([...ORDER].sort()).toEqual(Object.keys(QUESTS).filter((id) => !packQuests.has(id)).sort());
   });
 
   it('a fresh save finishes all of them and ends up with every reward', async () => {

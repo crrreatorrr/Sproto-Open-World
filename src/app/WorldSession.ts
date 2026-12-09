@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import type { AssetLoader } from '../assets/AssetLoader';
 import { TEXTURES } from '../assets/manifest';
-import { cellOf, type CellData } from '../content/world/format';
+import { cellOf, type CellColliders, type CellData } from '../content/world/format';
 import { regionAt } from '../content/world/regions';
 import type { Renderer } from '../render/Renderer';
+import type { AmbientCrowd } from '../world/AmbientCrowd';
 import type { AmbientLife } from '../world/AmbientLife';
 import { CellStreamer, type CellSink, type CellView } from '../world/CellStreamer';
 import { GrassField } from '../world/GrassField';
@@ -31,6 +32,8 @@ export class WorldSession {
   private grass: GrassField | null = null;
   private water: WaterLayer | null = null;
   private life: AmbientLife | null = null;
+  private crowd: AmbientCrowd | null = null;
+  private crowdAt = 0;
   private lifeLoading = false;
   private lifeAfter = Infinity;
   /** Overworld horizons still to load once play starts. */
@@ -216,8 +219,9 @@ export class WorldSession {
     if (!hideLife && !this.life && !this.lifeLoading) {
       this.lifeLoading = true;
       // Optional art starts after Play, outside the critical boot transfer and GPU warm-up.
-      void import('../world/AmbientLife').then(({ AmbientLife }) => {
+      void Promise.all([import('../world/AmbientLife'), import('../world/AmbientCrowd')]).then(([{ AmbientLife }, { AmbientCrowd }]) => {
         if (this.streamer !== streamer) return;
+        this.crowd = new AmbientCrowd(streamer.root, { ground: this.lifeGround, isLoaded: this.crowdLoaded });
         this.life = new AmbientLife((path) => this.assets.gltf(path, 'later'), (obj) => this.renderer.compile(obj), this.lifeCells);
         streamer.root.add(this.life.root);
       }).catch((err: unknown) => {
@@ -226,9 +230,16 @@ export class WorldSession {
       }).finally(() => { this.lifeLoading = false; });
     }
     this.life?.update(focus.x, focus.z, this.cave, this.quality, hideLife, now, this.lifeGround);
+    this.crowd?.update(this.crowdAt ? Math.min(0.1, now - this.crowdAt) : 0, focus, this.quality, hideLife);
+    this.crowdAt = now;
   }
 
   private readonly lifeGround = (x: number, z: number): number | null => this.heightAt(x, z);
+  /** A crowd figure is drawn only where its cell's terrain is showing. */
+  private readonly crowdLoaded = (x: number, z: number): boolean => {
+    const [cx, cz] = cellOf(x, z);
+    return !!this.streamer?.grassSource(cx, cz);
+  };
   private readonly lifeCells = (cx: number, cz: number): CellData | null => this.streamer?.grassSource(cx, cz)?.json ?? null;
 
   /**
@@ -246,15 +257,29 @@ export class WorldSession {
     s.props.present(cam, performance.now() / 1000, s.region.cellSize, aloft);
   }
 
-  attach(sim: CellSink): void {
-    this.streamer?.attach(sim);
+  /**
+   * Send colliders to `sim`. Cells `hold` names keep theirs back until `releaseHeld()`: the expansion's
+   * regions, until its packs are in, so their ground never stands without its content (the veil
+   * shows there meanwhile).
+   */
+  attach(sim: CellSink, hold?: (cx: number, cz: number) => boolean): void {
+    this.held = hold ? new HeldCells(sim, hold) : null;
+    this.streamer?.attach(this.held ?? sim);
     this.veilSince = null;
+  }
+
+  /** The held cells' colliders go to the sim now, and every later one goes straight through. */
+  releaseHeld(): void {
+    this.held?.release();
   }
 
   detach(): void {
     this.streamer?.detach();
+    this.held = null;
     this.veilSince = null;
   }
+
+  private held: HeldCells | null = null;
 
   /**
    * Whether the player may play: the ground around them has colliders (plan §3.2). While not, the
@@ -338,6 +363,8 @@ export class WorldSession {
   dispose(): void {
     this.life?.dispose();
     this.life = null;
+    this.crowd?.dispose();
+    this.crowd = null;
     this.brushGrain?.dispose();
     this.brushGrain = null;
     this.grass?.dispose();
@@ -349,5 +376,30 @@ export class WorldSession {
     this.builder?.dispose();
     this.builder = null;
     this.uploads.clear();
+  }
+}
+
+/** A sim's cell sink that keeps some cells' colliders back until it is released. */
+class HeldCells implements CellSink {
+  private readonly waiting = new Map<string, CellColliders>();
+  private open = false;
+
+  constructor(private readonly sim: CellSink, private readonly hold: (cx: number, cz: number) => boolean) {}
+
+  loadCell(c: CellColliders): void {
+    if (!this.open && this.hold(c.cx, c.cz)) this.waiting.set(`${c.cx},${c.cz}`, c);
+    else this.sim.loadCell(c);
+  }
+
+  unloadCell(cx: number, cz: number): boolean | void {
+    if (this.waiting.delete(`${cx},${cz}`)) return true;
+    return this.sim.unloadCell(cx, cz);
+  }
+
+  release(): void {
+    if (this.open) return;
+    this.open = true;
+    for (const c of this.waiting.values()) this.sim.loadCell(c);
+    this.waiting.clear();
   }
 }

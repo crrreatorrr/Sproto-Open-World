@@ -2,13 +2,6 @@
  * Quests (plan §5). The quest runtime (src/sim/systems/quests.ts) matches each tick's events
  * against the active step's objectives and applies effects in the sim. Pure data.
  */
-import { DREAM_QUESTS } from './packs/dreamersPath';
-import { BELL_QUESTS } from './packs/bellmere';
-import { WILLOW_QUESTS } from './packs/willowrun';
-import { MAPLE_QUESTS } from './packs/maple';
-import { FROST_QUESTS } from './packs/frostspine';
-import { LIFE_QUESTS } from './packs/life';
-import { PACHA_QUESTS } from './packs/pacha';
 import { C4_QUESTS } from './packs/c4';
 import { C5_QUESTS } from './packs/c5';
 import { C6_QUESTS } from './packs/c6';
@@ -234,13 +227,6 @@ export const QUESTS: Record<string, QuestDef> = {
 };
 
 Object.assign(QUESTS, C4_QUESTS);
-Object.assign(QUESTS, DREAM_QUESTS);
-Object.assign(QUESTS, BELL_QUESTS);
-Object.assign(QUESTS, WILLOW_QUESTS);
-Object.assign(QUESTS, MAPLE_QUESTS);
-Object.assign(QUESTS, FROST_QUESTS);
-Object.assign(QUESTS, LIFE_QUESTS);
-Object.assign(QUESTS, PACHA_QUESTS);
 Object.assign(QUESTS, C5_QUESTS);
 Object.assign(QUESTS, C6_QUESTS);
 Object.assign(QUESTS, ROOTDEEP_QUESTS);
@@ -271,4 +257,5 @@ export const QUEST_CLUES: Record<string, string> = {
   q_skyfire: 'What fell out of the sky still softens a landing.',
 };
 
+// The expansion packs' clues join when the packs load (expansionRegistry.ts).
 for (const [id, clue] of Object.entries(QUEST_CLUES)) if (QUESTS[id]) QUESTS[id].clue = clue;

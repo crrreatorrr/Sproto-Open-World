@@ -3,13 +3,6 @@
  * (no procedural affixes). Pure data.
  */
 import { GUN_ITEMS, type GunDef } from './classes';
-import { DREAM_ITEMS } from './packs/dreamersPath';
-import { BELL_ITEMS } from './packs/bellmere';
-import { WILLOW_ITEMS } from './packs/willowrun';
-import { MAPLE_ITEMS } from './packs/maple';
-import { FROST_ITEMS } from './packs/frostspine';
-import { LIFE_ITEMS } from './packs/life';
-import { PACHA_ITEMS } from './packs/pacha';
 import { C2_ITEMS } from './packs/c2';
 import { C4_ITEMS } from './packs/c4';
 import { C5_ITEMS } from './packs/c5';
@@ -18,7 +11,7 @@ import { ROOTDEEP_ITEMS } from './packs/rootdeep';
 import type { FindingTool } from './finding';
 import type { SpellId } from './spells';
 
-export type ItemKind = 'staff' | 'robe' | 'charm' | 'consumable' | 'quest';
+export type ItemKind = 'staff' | 'robe' | 'charm' | 'part' | 'consumable' | 'quest';
 export type Rarity = 'common' | 'rare' | 'epic';
 export type Slot = 'staff' | 'robe' | 'charm';
 
@@ -35,6 +28,8 @@ export interface CharmEffects {
   manaPerHit?: number;
   /** A parry applies Burn to the attacker. */
   burnOnParry?: boolean;
+  /** A jetpack on the back: hold Jump in the air to fly on its fuel (sim/systems/jetpack.ts). */
+  jetpack?: boolean;
 }
 
 export interface ItemDef {
@@ -86,6 +81,11 @@ export const ITEMS: Record<string, ItemDef> = {
   charm_iron_root: { id: 'charm_iron_root', name: 'Iron Root', kind: 'charm', rarity: 'rare', blurb: '+10% defense.', charm: { defense: 1.1 } },
   charm_spark_catcher: { id: 'charm_spark_catcher', name: 'Spark Catcher', kind: 'charm', rarity: 'rare', blurb: '+2 mana per melee hit.', charm: { manaPerHit: 2 } },
   charm_ember_heart: { id: 'charm_ember_heart', name: 'Ember Heart', kind: 'charm', rarity: 'epic', blurb: 'A parry sets the attacker burning.', charm: { burnOnParry: true } },
+  // A prototype, for trying the mechanics: worn in the charm slot. The village merchant sells it (god mode hands it out too).
+  charm_jetpack: { id: 'charm_jetpack', name: 'Jetpack', kind: 'charm', rarity: 'epic', blurb: 'Hold Jump in the air to fly. Fuel refills on the ground.', charm: { jetpack: true }, price: 300 },
+  // Its parts (content/jetpack.ts): the village merchant sells them, and they install from the Gear tab, for good.
+  jet_fuel_cell: { id: 'jet_fuel_cell', name: 'Fuel Cell', kind: 'part', rarity: 'rare', blurb: 'Jetpack part: +1 s of fuel.', stacks: true, price: 60 },
+  jet_fuel_purifier: { id: 'jet_fuel_purifier', name: 'Fuel Purifier', kind: 'part', rarity: 'rare', blurb: 'Jetpack part: +12% flying speed.', stacks: true, price: 90 },
   // Consumables and quest items.
   tonic_upgrade: { id: 'tonic_upgrade', name: 'Tonic Flask', kind: 'consumable', rarity: 'rare', blurb: '+1 Sprout Tonic charge, for good.', price: 150 },
   heart: { id: 'heart', name: 'Heart', kind: 'consumable', rarity: 'common', blurb: 'A little health.', stacks: true },
@@ -105,13 +105,6 @@ export const ITEMS: Record<string, ItemDef> = {
 };
 
 Object.assign(ITEMS, C4_ITEMS);
-Object.assign(ITEMS, DREAM_ITEMS);
-Object.assign(ITEMS, BELL_ITEMS);
-Object.assign(ITEMS, WILLOW_ITEMS);
-Object.assign(ITEMS, MAPLE_ITEMS);
-Object.assign(ITEMS, FROST_ITEMS);
-Object.assign(ITEMS, LIFE_ITEMS);
-Object.assign(ITEMS, PACHA_ITEMS);
 Object.assign(ITEMS, C5_ITEMS);
 Object.assign(ITEMS, C6_ITEMS);
 Object.assign(ITEMS, ROOTDEEP_ITEMS);
@@ -123,6 +116,9 @@ export const findingToolItem = (tool: FindingTool): string | undefined => Object
 /** The fast-travel device: wield it, and Light attack opens its shrine list (sim/systems/travel.ts). */
 export const TRAVEL_DEVICE = 'staff_brick_phone';
 
+/** A charm id (or none) is the Jetpack: it flies (sim/systems/jetpack.ts) and shows on the back. */
+export const isJetpack = (charm: string | null | undefined): boolean => !!charm && !!ITEMS[charm]?.charm?.jetpack;
+
 export const STARTING_GEAR = { staff: 'staff_sproto', robe: 'robe_apprentice', charm: null } as const;
 
 export const TONIC = {
@@ -133,8 +129,11 @@ export const TONIC = {
   lockTicks: 40,
 } as const;
 
-/** Inventory cap (plan §5). */
-export const INVENTORY_CAP = 60;
+/**
+ * Inventory cap (plan §5): kinds of item held at once. Raised from 60 for the expansion's packs, so
+ * a class still owns fewer kinds than this and no quest item is ever refused (tests/content/quests-content).
+ */
+export const INVENTORY_CAP = 96;
 
 /** A heart pickup heals this fraction of max HP. */
 export const HEART_HEAL = 0.15;
