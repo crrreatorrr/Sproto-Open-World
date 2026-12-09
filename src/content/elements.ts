@@ -10,7 +10,9 @@
 import type { Affinity } from './enemies';
 import { SPELLS, type SpellElement } from './spells';
 
-export const ELEMENT_MULT = { weak: 1.5, normal: 1, resist: 0.5 } as const satisfies Record<Affinity, number>;
+/** The element chart only ever yields these three (never warded or immune). */
+export type ElementAffinity = Extract<Affinity, 'weak' | 'normal' | 'resist'>;
+export const ELEMENT_MULT = { weak: 1.5, normal: 1, resist: 0.5 } as const satisfies Record<ElementAffinity, number>;
 
 /** Each row is an enemy's element: what it is weak to and what it resists. */
 export const ELEMENT_CHART: Record<SpellElement, { weak: readonly SpellElement[]; resist: readonly SpellElement[] }> = {
@@ -47,6 +49,7 @@ export const ENEMY_ELEMENTS: Record<string, SpellElement | null> = {
   rd_slinger: null,
   big_coin: null,
   wisp: 'spirit',
+  wisp_seeded: 'spirit',
   rd_wisp: 'spirit',
   gatekeeper: null,
   rivet_gunner: 'lightning',
@@ -78,7 +81,7 @@ export const ENEMY_ELEMENTS: Record<string, SpellElement | null> = {
 // The expansion packs' enemies join this table when the packs load (expansionRegistry.ts).
 
 /** How an enemy of element `defender` takes a hit of element `attack`. Either missing is normal. */
-export function elementAffinity(attack: SpellElement | null | undefined, defender: SpellElement | null | undefined): Affinity {
+export function elementAffinity(attack: SpellElement | null | undefined, defender: SpellElement | null | undefined): ElementAffinity {
   if (!attack || !defender) return 'normal';
   const row = ELEMENT_CHART[defender];
   return row.weak.includes(attack) ? 'weak' : row.resist.includes(attack) ? 'resist' : 'normal';

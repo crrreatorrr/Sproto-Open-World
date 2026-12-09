@@ -41,6 +41,24 @@ export interface Locomotion {
   speed: number;
   /** Ticks since the last landing (0 while airborne). */
   landedTicks: number;
+  /** The Jetpack charm's state (sim/systems/jetpack.ts), once one has been worn. */
+  jet?: JetState;
+}
+
+/** A jetpack's tank and burner. */
+export interface JetState {
+  /** Fuel left, 0–1 of a tank. */
+  fuel: number;
+  /** Burning this tick: thrusting or hovering. */
+  on: boolean;
+  /** Hovering this tick (fighting in the air without Jump held). */
+  hover: boolean;
+  /** Ticks Jump has been held since leaving the ground (or since it was pressed in the air). */
+  held: number;
+  /** The jet has burned since the player last stood on the ground. */
+  flown: boolean;
+  /** Ticks since the player last fought in the air (a swing, spell, guard or shot). */
+  sinceFight: number;
 }
 
 export interface Vitals {
@@ -258,6 +276,8 @@ export interface Progress {
   dungeonProgress?: Record<string, DungeonProgressEntry>;
   /** Item id → count. */
   inventory: Record<string, number>;
+  /** Jetpack parts installed, by item id (content/jetpack.ts). Absent: none. */
+  jetParts?: Record<string, number>;
   /** Known spells. */
   spells: SpellId[];
   /**
@@ -405,6 +425,26 @@ export interface Riding {
 /** A talkable NPC. */
 export interface Npc {
   id: string;
+  /** Where a resident is on its route, or a traveller on its journey (`systems/wander.ts`). */
+  walk?: NpcWalk;
+  /** The tick it last barked, and whether a player is still near since it last noticed one. */
+  bark?: { at?: number; near: boolean };
+}
+
+/** A walking resident's state (`systems/wander.ts`). */
+export interface NpcWalk {
+  /** The route point it is walking to, or standing at. */
+  leg: number;
+  /** Ticks left standing at that point; 0 while walking. */
+  wait: number;
+  /** Where its route is measured from: [0, 0] for a resident, where it stands for a traveller. */
+  origin: [number, number];
+  /** The stop a traveller is at (`travelFlag`'s value); 0 for a resident. */
+  stop: number;
+  /** The heading it faces its task with at a point: the way it walked in. */
+  face: number;
+  /** Ticks it has been blocked (someone standing in its way). */
+  stuck: number;
 }
 
 /** Something lying on the ground, picked up by walking over it. */

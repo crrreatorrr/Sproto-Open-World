@@ -1,6 +1,10 @@
 import './styles.css';
 import './ui/shrine.css';
+import { installEarlyErrors } from './app/earlyErrors';
 import { enterDataEpoch } from './save/dataEpoch';
+
+// From the first moment: the feedback window, which loads after play starts, reports these too.
+installEarlyErrors();
 
 /**
  * Title shell: tiny on purpose (plan §3.5 budget). It shows a splash at once, then loads the game

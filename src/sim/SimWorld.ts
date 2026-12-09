@@ -57,6 +57,7 @@ import { relicSlowTick } from './systems/relics';
 import { mountCalls, MOUNT_RUNNER } from './systems/mountCall';
 import { cancelMount, followRiders, ridingMotion } from './systems/riding';
 import { vitals } from './systems/vitals';
+import { wander } from './systems/wander';
 import { edgeWardens } from './systems/edgeWarden';
 import { godVitals } from './systems/god';
 import { SHRINE_ARRIVE_OFFSET, wieldsPhone } from './systems/travel';
@@ -555,6 +556,17 @@ export class SimWorld {
     for (const e of this.entities) if (e.brain?.summoned && e.combat?.action?.kind !== 'dead') kill(ctx, e, null);
   }
 
+  /** A walking NPC's marker follows it: the place's own vector is updated (`locate` hands out copies). */
+  private movePlace(id: string, pos: Readonly<Vec3>): void {
+    const p = this.places.get(id);
+    if (!p) this.places.set(id, { ...pos });
+    else {
+      p.x = pos.x;
+      p.y = pos.y;
+      p.z = pos.z;
+    }
+  }
+
   /** Where a content id is (NPC, shrine, chest, trigger), for markers. */
   locate(id: string): Vec3 | null {
     const p = this.places.get(id);
@@ -978,7 +990,7 @@ export class SimWorld {
     this.syncUnseen();
     markTargeted(this.entities, this.now, (id) => this.byId.get(id));
     const noGround = this.groundless();
-    locomotion(this.entities, commands, this.physics, this.events, motion, noGround.size ? new Set([...frozen, ...noGround]) : frozen, (x, z) => this.cellReady(...cellOf(x, z)));
+    locomotion(this.entities, commands, this.physics, this.events, motion, noGround.size ? new Set([...frozen, ...noGround]) : frozen, (x, z) => this.cellReady(...cellOf(x, z)), this.shooting(rawCommands));
     bossArena(this.entities, this.physics, (e) => (e.brain ? ENEMIES[e.brain.def] : undefined));
     mountCalls(this.entities, commands, this.physics, this.events, (id) => this.byId.get(id), (x, z) => this.cellReady(...cellOf(x, z)));
     this.physics.step();
@@ -997,6 +1009,10 @@ export class SimWorld {
       if (entity.combat?.action?.kind !== 'dead') kill(ctx, entity, this.byId.get(source) ?? null);
     }
     vitals(this.entities, frozen, this.now);
+    wander({
+      now: this.now, entities: this.entities, events: this.events, world: this.world, physics: this.physics, still: noGround, streamed: this.streamed,
+      locate: (id) => this.places.get(id) ?? null, moved: (id, pos) => this.movePlace(id, pos),
+    });
     godVitals(this.entities);
     // Kills feed XP and loot; then pickups, triggers and the quest runtime see this tick's events.
     for (const ev of [...this.events]) {
@@ -1037,6 +1053,20 @@ export class SimWorld {
   /** Readonly snapshot of a player's live gun magazine and reload state, or null if not holding a gun. */
   gunRuntime(player: PlayerId): { gunId: string; runtime: Readonly<GunRuntimeState>; aim?: Readonly<GunAimView> } | null {
     return this.gunState.get(player) ?? null;
+  }
+
+  /**
+   * The players with a gun up this tick: the trigger held (either hand's, dual wielding) or the zoom
+   * on. Read from the raw commands, before `gunCommand` turns the trigger into nothing.
+   */
+  private shooting(raw: CommandMap): ReadonlySet<number> {
+    const out = new Set<number>();
+    for (const e of this.entities) {
+      if (e.owner === undefined || !gunDef(e.progress?.equipment.staff)) continue;
+      const held = raw.get(e.owner)?.held ?? 0;
+      if (held & (BTN.light | BTN.aim) || (this.gunState.get(e.owner)?.runtime.scopeZoom ?? 0) > 0) out.add(e.id);
+    }
+    return out;
   }
 
   /** Readonly snapshot of a player's movement tech (slide, dash, grapple), or null before they unlock any. */

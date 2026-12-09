@@ -91,6 +91,10 @@ export const SPROUTVALE_CONTENT: RegionContent = {
     { id: 'relic_mill', pos: [420, G, 232], yaw: Math.PI, chest: { id: 'relic_mill', items: [], sprouts: 15 } },
     { id: 'relic_rootarch', pos: [176, G, 360], yaw: 0.5, chest: { id: 'relic_rootarch', items: [], sprouts: 15 } },
     { id: 'relic_beanstalk', pos: [106, G, 400], yaw: -0.6, chest: { id: 'relic_beanstalk', items: [], sprouts: 15 } },
+    // The Collector's Last Map (spec §5.5): a guarded dig site on the quarry's north slope holds one
+    // Seal Shard. It is outside the quarry wall (x 347), so it needs no Quarry Key and no Scrapjaw fight.
+    // The other two are the hedge diggers' and Bellmere's west outskirts' (overworldMix.ts).
+    { id: 'dig_site_quarry', pos: [330, G, 490], yaw: Math.PI, chest: { id: 'dig_site_quarry', items: [{ item: 'seal_shard', count: 1 }] } },
   ],
   // The Pepe Bull waits just east of where you wake up.
   mounts: [{ id: 'pepe_bull', pos: [272, V, 58], yaw: -Math.PI / 2 }],
@@ -109,16 +113,22 @@ export const SPROUTVALE_CONTENT: RegionContent = {
     { id: 'swing_1', def: 'dummy_swing', pos: [246, V, 100], yaw: Math.PI * 0.75 },
   ],
   camps: [
-    // Orchard Fields: Grunts only (neutral profile), the first real fights (plan §6.4).
+    // Orchard Fields: Grunts only (neutral profile), the first real fights (plan §6.4). Pumpkin
+    // Thieves (spec §5.5): one carrier in each of five places around the Orchard, the first member
+    // of the south camp, the scarecrow field, the west edge, below the north hedge (orchard_west) and
+    // the path to the barn.
     {
       id: 'orchard_south', pos: [70, G, 100],
       members: [
-        ...ring('grunt_orchard', 4, 3.5).map((m) => ({ ...m, wave: 1, carry: 'stolen_pumpkin' })),
+        ...ring('grunt_orchard', 4, 3.5).map((m, i) => ({ ...m, wave: 1, ...(i === 0 ? { carry: 'stolen_pumpkin' } : {}) })),
         ...ring('grunt_orchard', 4, 6.5, 0.4).map((m) => ({ ...m, wave: 2 })),
       ],
     },
     { id: 'orchard_scarecrow', pos: [150, G, 190], members: ring('grunt_orchard', 5, 4, 0.4).map((m, i) => (i === 0 ? { ...m, carry: 'stolen_pumpkin' } : m)) },
-    { id: 'orchard_west', pos: [55, G, 215], members: ring('grunt_orchard', 5, 4, 1.1) },
+    { id: 'orchard_west', pos: [55, G, 215], members: ring('grunt_orchard', 5, 4, 1.1).map((m, i) => (i === 0 ? { ...m, carry: 'stolen_pumpkin' } : m)) },
+    { id: 'orchard_far_west', pos: [36, G, 157], members: ring('grunt_orchard', 2, 4, 0.8).map((m, i) => (i === 0 ? { ...m, carry: 'stolen_pumpkin' } : m)) },
+    // Beside the Orchard path's village end, south of it: on the path itself it would stand on the Watch Captain.
+    { id: 'orchard_barn_path', pos: [190, G, 60], members: [{ def: 'grunt_orchard', at: [0, 0], yaw: Math.PI * 0.6, carry: 'stolen_pumpkin' }] },
     // Millrun: two Slinger outposts, and Big Coin at the mill (S2).
     { id: 'millrun_west', pos: [380, G, 186], members: [...ring('slinger', 3, 6), ...ring('grunt', 2, 2.5, 0.8)] },
     { id: 'millrun_east', pos: [452, G, 162], members: [...ring('slinger', 3, 6, 0.5), ...ring('grunt', 2, 2.5)] },
@@ -137,17 +147,21 @@ export const SPROUTVALE_CONTENT: RegionContent = {
     // Thornwood (plan §6.5): two lone Wisps at the edge, three Brute + Wisp patrols, one Brute with
     // veteran Grunts, two Slinger perches, the Gatekeeper. Spaced so no Active ring holds more than
     // 4 elites (a content test checks it).
-    { id: 'thorn_wisp_a', pos: [200, G, 296], members: [{ def: 'wisp', at: [0, 0], yaw: Math.PI }] },
+    // The Weaver's Thorns (spec §5.5): four seed-bearing Wisps, at the south edge (thorn_wisp_a), the
+    // middle patrol (b), the east grove (c) and the west perch. The other Wisps carry no seed.
+    { id: 'thorn_wisp_a', pos: [200, G, 296], members: [{ def: 'wisp_seeded', at: [0, 0], yaw: Math.PI }] },
     { id: 'thorn_wisp_b', pos: [340, G, 285], members: [{ def: 'wisp', at: [0, 0], yaw: Math.PI }] },
     { id: 'thorn_patrol_a', pos: [90, G, 330], members: [{ def: 'brute', at: [0, 0] }, ...ring('wisp', 2, 6, 1.2)] },
-    { id: 'thorn_patrol_b', pos: [300, G, 330], members: [{ def: 'brute', at: [0, 0] }, ...ring('wisp', 2, 6, 0.3)] },
-    { id: 'thorn_patrol_c', pos: [360, G, 380], members: [{ def: 'brute', at: [0, 0] }, ...ring('wisp', 2, 6, 2)] },
+    { id: 'thorn_patrol_b', pos: [300, G, 330], members: [{ def: 'brute', at: [0, 0] }, ...ring('wisp', 2, 6, 0.3).map((m, i) => (i === 0 ? { ...m, def: 'wisp_seeded' } : m))] },
+    { id: 'thorn_patrol_c', pos: [360, G, 380], members: [{ def: 'brute', at: [0, 0] }, ...ring('wisp', 2, 6, 2).map((m, i) => (i === 0 ? { ...m, def: 'wisp_seeded' } : m))] },
     { id: 'thorn_veterans', pos: [140, G, 440], members: [{ def: 'brute', at: [0, 0] }, ...ring('grunt_vet', 2, 3.5, 0.9)] },
-    { id: 'thorn_perch_west', pos: [130, G, 280], members: ring('slinger', 2, 4) },
+    { id: 'thorn_perch_west', pos: [130, G, 280], members: [...ring('slinger', 2, 4), { def: 'wisp_seeded', at: [6, 0], yaw: Math.PI / 2 }] },
     { id: 'thorn_perch_far', pos: [50, G, 395], members: ring('slinger', 2, 4, 0.7) },
     { id: 'thornwood_clearing', pos: [222, G, 384], members: [{ def: 'gatekeeper', at: [0, 0], yaw: Math.PI, unique: 'gatekeeper' }] },
     // The Quarry Ravine: a Brute and three Grunts on the path below the gate shrine.
     { id: 'quarry_ravine', pos: [300, G, 402], members: [{ def: 'brute', at: [0, 0] }, ...ring('grunt', 3, 4)] },
+    // The Collector's dig site on the quarry's north slope, outside its wall, and its two guards.
+    { id: 'dig_site_quarry_guard', pos: [330, G, 490], members: ring('grunt_vet', 2, 4, 0.6) },
   ],
   triggers: [
     { id: 'training_yard', pos: [256, V, 92], radius: 7 },

@@ -9,8 +9,6 @@ import type { Entity } from '../../sim/entity';
 import { Animator } from '../anim/Animator';
 import { glowTexture } from '../fx/textures';
 import type { PortalDraw } from '../portalShown';
-import { GateLockView } from './BossViews';
-import { drakeObjectView } from './DrakeViews';
 import type { EntityView } from './EnemyViews';
 import { placeEntity } from './interp';
 
@@ -181,6 +179,9 @@ export class NpcView implements EntityView {
   private readonly upper = new THREE.Group();
   private readonly slot: ModelSlot;
   private animator: Animator | null = null;
+  /** The idle's speed (each villager's own), and whether the model can walk (a resident on a route). */
+  private idleRate = 1;
+  private walks = false;
   /** The model's holder (scaled to the body), breathing when there is no idle clip. */
   private holder: THREE.Object3D | null = null;
   private breathe = false;
@@ -227,7 +228,9 @@ export class NpcView implements EntityView {
       this.holder = m.root;
       const anim = new Animator(m.root, m.clips);
       if (anim.has('idle')) {
-        anim.loop('idle', 0.9 + 0.2 * Math.random(), 0);
+        this.idleRate = 0.9 + 0.2 * Math.random();
+        this.walks = anim.has('walk');
+        anim.loop('idle', this.idleRate, 0);
         // Out of step with the other villagers.
         anim.update(Math.random() * anim.duration('idle'));
         this.animator = anim;
@@ -241,8 +244,14 @@ export class NpcView implements EntityView {
   update(e: Readonly<Entity>, alpha: number, dt: number): void {
     placeEntity(this.root, e, alpha);
     this.bob += dt;
-    if (this.animator) this.animator.update(dt);
-    else if (this.breathe && this.holder) this.holder.scale.y = this.holder.scale.x * (1 + 0.012 * Math.sin(this.bob * 1.9));
+    if (this.animator) {
+      // A resident on its route walks while the sim moves it (Pacha L1), and idles at its points.
+      if (this.walks) {
+        const moving = Math.hypot(e.tf.pos.x - e.tf.prevPos.x, e.tf.pos.z - e.tf.prevPos.z) > 1e-4;
+        this.animator.loop(moving ? 'walk' : 'idle', moving ? 1 : this.idleRate);
+      }
+      this.animator.update(dt);
+    } else if (this.breathe && this.holder) this.holder.scale.y = this.holder.scale.x * (1 + 0.012 * Math.sin(this.bob * 1.9));
     // The greybox's slow idle nod, so it reads as alive.
     else this.upper.rotation.x = Math.sin(this.bob * 1.3) * 0.04;
   }
@@ -769,12 +778,12 @@ export class PortalView implements EntityView {
   }
 }
 
-/** An `object` interactable's view by its model key (beacon, lever, tome; anything else reads as a tome). */
+/**
+ * An `object` interactable's view by its model key (beacon, lever, tome; anything else reads as a
+ * tome). The gate lock and the Drake quests' objects are the deferred views' (lateViews.ts).
+ */
 export function objectView(model: string): EntityView {
-  const drakeQuest = drakeObjectView(model);
-  if (drakeQuest) return drakeQuest;
   if (model === 'beacon') return new BeaconView();
   if (model === 'lever') return new LeverView();
-  if (model === 'gate_lock') return new GateLockView();
   return new TomeView();
 }

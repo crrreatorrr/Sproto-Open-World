@@ -44,6 +44,36 @@ export const MOVE = {
   killY: -40,
 } as const;
 
+/** The Jetpack charm (sim/systems/jetpack.ts): hold Jump in the air to thrust up on its fuel. */
+export const JETPACK = {
+  /** Seconds of thrust on a full tank. */
+  fuelSeconds: 3,
+  /** Seconds each installed Fuel Cell adds to the tank (content/jetpack.ts). */
+  fuelPerCell: 1,
+  /** Each installed Fuel Purifier adds this to the thrust, the climb and the flying speed (×1 + n·this). */
+  speedPerPurifier: 0.12,
+  /** Fuel back per second on the ground (in tanks), after `refillDelayTicks` there. */
+  refillPerSecond: 0.6,
+  refillDelayTicks: 20,
+  /** Upward acceleration while thrusting (m/s², against gravity's 26), up to `maxRise` m/s. */
+  thrust: 44,
+  maxRise: 7.5,
+  /** A thrusting fall is braked this hard (m/s²) before the climb begins. */
+  brake: 70,
+  /** Fraction of ground acceleration available while thrusting (plain air control is 0.35). */
+  airControl: 0.8,
+  /** A jump off the ground holds the jet back this many ticks, so a tap is still a plain jump. */
+  holdTicks: 8,
+  /**
+   * Fighting in the air (a swing, a spell, a guard, the trigger or the zoom) after flying this jump:
+   * without Jump held the jet hovers, holding the height at this fraction of the thrust's fuel. A
+   * climb into the hover slows under gravity; a fall is braked at `brake`. Jump held still climbs.
+   */
+  hoverBurn: 0.5,
+  /** The hover holds this long after the last swing, spell or shot, so a chain of them doesn't sag. */
+  hoverGraceTicks: 20,
+} as const;
+
 /** Rapier character-controller settings. */
 export const KCC = {
   offset: 0.02,
