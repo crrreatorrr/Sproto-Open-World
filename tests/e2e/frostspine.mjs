@@ -159,6 +159,11 @@ async function leaveTitle() {
   await press('a');
   await press('a');
   await page.waitForFunction(() => window.__qa.state().state === 'playing' && !window.__qa.state().groundWait, null, { timeout: 180000 });
+  // The packs load after Play in their own chunk (src/app/expansion.ts); the Frostspine joins the world then.
+  await page.waitForFunction(() => {
+    const e = window.__qa.state().expansion;
+    return e?.registered === true && e.pending === false;
+  }, null, { timeout: 120000 });
   await frames(20);
 }
 
