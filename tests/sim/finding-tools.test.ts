@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { GLADE_SHRINE, SEEN_RADIUS, SEER_RADIUS, leyFlag, seenFlag } from '../../src/content/finding';
 import { LUCIDITY_START } from '../../src/content/dream';
+import { PACHA_GLADE_SHRINE } from '../../src/content/packs/pacha/region';
 import { ITEMS, findingToolItem } from '../../src/content/items';
 import { OBJECTS } from '../../src/content/objects';
 import { CELL_RES } from '../../src/content/world/format';
@@ -65,6 +66,10 @@ function atShrine(w: SimWorld, id: string): void {
 }
 
 describe('the finding tools are items', () => {
+  it("the Waystone goes to Pacha's Glade shrine", () => {
+    expect(GLADE_SHRINE).toBe(PACHA_GLADE_SHRINE);
+  });
+
   it('each tool is one item, the Seer\'s Eye a charm', () => {
     expect(ITEMS[tool('seersEye')].kind).toBe('charm');
     for (const t of ['leyCompass', 'starlitMap', 'waystone'] as const) expect(ITEMS[tool(t)].tool).toBe(t);
