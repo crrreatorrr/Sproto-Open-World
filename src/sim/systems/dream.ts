@@ -59,6 +59,16 @@ export function dreamActions(ctx: RpgCtx, e: Entity, ui: readonly UiAction[], ho
   return left;
 }
 
+/**
+ * Refuse a portal or other level transition while dreaming (Review Focus 4), with code `dreaming`.
+ * True if refused. C1's Dreamgate, a portal used in a dream, will need its own exemption here.
+ */
+export function refuseDreamTravel(events: SimEvent[], e: Entity, action: string): boolean {
+  if (!e.dream) return false;
+  refuse(events, e, action, "You can't travel in a dream.", true);
+  return true;
+}
+
 /** Why this player can't sleep at the shrine they stand at, or null if they can. */
 export function sleepRefusal(e: Readonly<Entity>, place: (id: string) => Vec3 | null): string | null {
   const p = e.progress;
@@ -144,9 +154,14 @@ export function syncLayer(e: Entity, dreaming: boolean): void {
   const off = (e.layer === 'dream') !== dreaming;
   if (off) e.offLayer = true;
   else delete e.offLayer;
-  if (e.brain) {
-    if (off) e.brain.held = true;
-    else delete e.brain.held;
+  if (!e.brain) return;
+  // Hold only an enemy no one else holds, and release only the holds made here.
+  if (off && !e.brain.held) {
+    e.brain.held = true;
+    e.layerHold = true;
+  } else if (!off && e.layerHold) {
+    delete e.brain.held;
+    delete e.layerHold;
   }
 }
 

@@ -4,6 +4,7 @@ import { getDungeon } from '../../src/content/dungeons/catalog';
 import { SANDBOX } from '../../src/content/sandbox';
 import { ANCHOR_LUCIDITY, DREAMCATCHER, LUCIDITY_DRAIN_PER_S, LUCIDITY_START } from '../../src/content/dream';
 import { OBJECTS } from '../../src/content/objects';
+import { portalOpenFlag, ROOTDEEP_PORTALS } from '../../src/content/packs/rootdeep';
 import { CELL_RES, type CellColliders } from '../../src/content/world/format';
 import type { RegionContent } from '../../src/content/world/sproutvaleContent';
 import { migrate } from '../../src/save/migrations';
@@ -211,6 +212,30 @@ describe('layers', () => {
     v.w.dispose();
   });
 
+  it('waking releases only the holds the layer made: an enemy held for another reason stays held', async () => {
+    const enemies = [
+      { id: 'test_waking_free', def: 'dummy_straw', pos: [300, VILLAGE_Y, 120] as [number, number, number], yaw: 0, layer: 'waking' as const },
+      { id: 'test_waking_held', def: 'dummy_straw', pos: [304, VILLAGE_Y, 120] as [number, number, number], yaw: 0, layer: 'waking' as const },
+    ];
+    const v = await village({ content: { ...structuredClone(CONTENT), enemies } });
+    const foe = (x: number) => v.w.entities.find((e) => e.brain?.def === 'dummy_straw' && Math.abs(e.tf.pos.x - x) < 0.5)!;
+    const free = foe(300);
+    const held = foe(304);
+    expect(free.brain!.held).toBeUndefined();
+    held.brain!.held = true; // held offstage by some other system
+    fallAsleep(v);
+    tick1(v.w);
+    expect(free.brain!.held, 'held offstage in a dream').toBe(true);
+    expect(held.brain!.held).toBe(true);
+    atShrine(v.w);
+    tick1(v.w, wake());
+    tick1(v.w);
+    expect(v.w.view().dreaming).toBe(false);
+    expect(free.brain!.held, 'the layer released its own hold').toBeUndefined();
+    expect(held.brain!.held, 'a hold the layer did not make stays').toBe(true);
+    v.w.dispose();
+  });
+
   it('a reality-check object answers with dreamNode only while dreaming', async () => {
     const v = await dreamWorld();
     // In a dream: it answers with its dream line, and is never used up.
@@ -272,6 +297,37 @@ describe('leaving a dream', () => {
     expect(evs(ev, 'travel')).toEqual([]);
     expect(v.w.view().dreaming).toBe(true);
     v.w.dispose();
+  });
+
+  it('every portal is refused while dreaming (a dungeon portal and a Rootdeep mouth), and works awake', async () => {
+    const mouth = Object.keys(ROOTDEEP_PORTALS)[0];
+    const open = portalOpenFlag(ROOTDEEP_PORTALS[mouth].key); // a surface mouth is sealed until opened
+    const portals = [
+      { id: 'portal_l01_sproto_landing', pos: [280, VILLAGE_Y, 90] as [number, number, number], yaw: 0 },
+      { id: mouth, pos: [290, VILLAGE_Y, 90] as [number, number, number], yaw: 0 },
+    ];
+    const v = await village({ content: { ...structuredClone(CONTENT), portals } });
+    v.w.world.flags[open] = 1;
+    fallAsleep(v);
+    for (const portal of portals) {
+      standBy(v.w, portal.id);
+      const ev = tick1(v.w, interact());
+      const r = refusals(ev, 'portal');
+      expect(r, portal.id).toHaveLength(1);
+      expect(r[0].code).toBe('dreaming');
+      expect(evs(ev, 'portalTravel'), portal.id).toEqual([]);
+      expect(v.w.view().dreaming).toBe(true);
+    }
+    // Awake, the same portals travel: the refusal above is the dream's, not the setup's.
+    const awake = await village({ content: { ...structuredClone(CONTENT), portals } });
+    awake.w.world.flags[open] = 1;
+    tick1(awake.w);
+    for (const portal of portals) {
+      standBy(awake.w, portal.id);
+      expect(evs(tick1(awake.w, interact()), 'portalTravel'), portal.id).toHaveLength(1);
+    }
+    v.w.dispose();
+    awake.w.dispose();
   });
 
   it('a save made in a dream loads awake at the shrine', async () => {

@@ -705,6 +705,8 @@ export interface Entity {
   layer?: 'dream' | 'waking';
   /** Out of the layer showing now: no collider, no interact, no view (and an enemy is held offstage). */
   offLayer?: true;
+  /** The layer system set `brain.held` (going off-layer), so it alone releases it. A hold set by another system is left alone. */
+  layerHold?: true;
   /** Presentation hint only: which model to draw. */
   view: { model: string; tint?: number; scale?: number };
 }

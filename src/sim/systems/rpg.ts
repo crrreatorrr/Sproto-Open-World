@@ -23,7 +23,7 @@ import type { SimEvent } from '../events';
 import type { Vec3 } from '../math';
 import { affixXp } from './affixes';
 import { computeClassModifiers } from './classSkills';
-import { holdAnchor } from './dream';
+import { holdAnchor, refuseDreamTravel } from './dream';
 import { setGod } from './god';
 import { fastTravel, godWarp, openPhone } from './travel';
 import { attuneSpell, equipSpell, gearLocked, grantSkillPoints, learnIntoLoadout, respecSkills, spendSkill } from './loadout';
@@ -498,6 +498,7 @@ function openChest(ctx: RpgCtx, e: Entity, chest: Entity, contents: { items: { i
 function usePortal(ctx: RpgCtx, e: Entity, portal: Entity): void {
   const ia = portal.interactable;
   if (!ia) return;
+  if (refuseDreamTravel(ctx.events, e, 'portal')) return;
   const dp = DUNGEON_PORTAL_BY_PORTAL_ID[ia.id];
   if (dp) {
     ctx.world.flags[dp.fastTravel.discoverFlag] = 1;
