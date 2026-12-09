@@ -3,6 +3,13 @@
  * (no procedural affixes). Pure data.
  */
 import { GUN_ITEMS, type GunDef } from './classes';
+import { DREAM_ITEMS } from './packs/dreamersPath';
+import { BELL_ITEMS } from './packs/bellmere';
+import { WILLOW_ITEMS } from './packs/willowrun';
+import { MAPLE_ITEMS } from './packs/maple';
+import { FROST_ITEMS } from './packs/frostspine';
+import { LIFE_ITEMS } from './packs/life';
+import { PACHA_ITEMS } from './packs/pacha';
 import { C2_ITEMS } from './packs/c2';
 import { C4_ITEMS } from './packs/c4';
 import { C5_ITEMS } from './packs/c5';
@@ -90,6 +97,13 @@ export const ITEMS: Record<string, ItemDef> = {
 };
 
 Object.assign(ITEMS, C4_ITEMS);
+Object.assign(ITEMS, DREAM_ITEMS);
+Object.assign(ITEMS, BELL_ITEMS);
+Object.assign(ITEMS, WILLOW_ITEMS);
+Object.assign(ITEMS, MAPLE_ITEMS);
+Object.assign(ITEMS, FROST_ITEMS);
+Object.assign(ITEMS, LIFE_ITEMS);
+Object.assign(ITEMS, PACHA_ITEMS);
 Object.assign(ITEMS, C5_ITEMS);
 Object.assign(ITEMS, C6_ITEMS);
 Object.assign(ITEMS, ROOTDEEP_ITEMS);
