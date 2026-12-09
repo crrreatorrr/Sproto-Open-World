@@ -401,6 +401,21 @@ describe('only in the overworld', () => {
     v.w.dispose();
   });
 
+  it('sleep is refused at a shrine in Pacha', async () => {
+    const v = await village({ content: { ...structuredClone(CONTENT), shrines: [{ id: 'shrine_pacha_test', pos: [5200, 0, 40], yaw: 0 }] } });
+    for (let cx = 81; cx <= 82; cx++) for (let cz = 0; cz <= 1; cz++) v.w.loadCell(flatCell(cx, cz, 0));
+    giveDreamcatcher(v);
+    v.w.teleportPlayer(0, { x: 5200, y: 0.05, z: 38.5 });
+    v.p.tf.yaw = v.p.tf.prevYaw = 0;
+    for (let i = 0; i < 4; i++) tick1(v.w);
+    tick1(v.w, interact());
+    expect(v.prog().atShrine).toBe('shrine_pacha_test');
+    const ev = tick1(v.w, sleep());
+    expect(refusals(ev, 'sleep')).toHaveLength(1);
+    expect(v.w.view().dreaming).toBe(false);
+    v.w.dispose();
+  });
+
   it('sleep is refused at a shrine inside a Campaign Dungeon', async () => {
     await initPhysics();
     const w = new SimWorld(SANDBOX, 1);

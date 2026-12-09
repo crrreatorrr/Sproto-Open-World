@@ -16,7 +16,7 @@ export const ANCHOR_LUCIDITY = 30;
 /** The key item that adds Sleep to an overworld shrine. Granny Nod makes it (Act One, C1). */
 export const DREAMCATCHER = 'dreamcatcher';
 
-export const DREAM_ITEMS: Record<string, ItemDef> = {
+export const DREAM_LAYER_ITEMS: Record<string, ItemDef> = {
   [DREAMCATCHER]: {
     id: DREAMCATCHER, name: 'Dreamcatcher', kind: 'quest', rarity: 'epic',
     blurb: 'A willow hoop, a sky feather, moon thread. Sleep at a shrine to dream.',
