@@ -14,7 +14,7 @@ import { armBones, leftHandGrips, reachArm, relaxHand, squareGun, type ArmBones 
 import { CAST_PEAKS, castClipTime } from '../anim/castTiming';
 import { HitReaction } from '../fx/HitReaction';
 import { BodyGlow } from './BodyGlow';
-import { JetpackModel } from './JetpackModel';
+import type { JetpackModel } from './JetpackModel';
 import { glowStatusOf } from './EnemyViews';
 import { placeEntity } from './interp';
 
@@ -101,8 +101,13 @@ export class PlayerView {
   private readonly pivot = new THREE.Group();
   private readonly reaction = new HitReaction();
   private readonly glow = new BodyGlow();
-  /** The Jetpack charm on the back, while it is worn. */
-  private readonly jetpack: JetpackModel;
+  /**
+   * The Jetpack charm on the back, while it is worn. Its code (model, plume shader, sparks) is its own
+   * chunk, fetched the first time a Jetpack is worn, so it stays off the download to playable.
+   */
+  private jetpack: JetpackModel | null = null;
+  private jetpackLoading = false;
+  private disposed = false;
   animator: Animator | null = null;
   private model: ModelInstance | null = null;
   private staff: ModelInstance | null = null;
@@ -155,8 +160,15 @@ export class PlayerView {
       else if (key === this.staffKey) void this.setStaff(key);
     });
     this.root.add(this.pivot);
-    this.jetpack = new JetpackModel(assets);
-    this.pivot.add(this.jetpack.root);
+  }
+
+  private loadJetpack(): void {
+    this.jetpackLoading = true;
+    void import('./JetpackModel').then(({ JetpackModel }) => {
+      if (this.disposed) return;
+      this.jetpack = new JetpackModel(this.assets);
+      this.pivot.add(this.jetpack.root);
+    });
   }
 
   async load(staffKey: ModelKey = 'staff_sproto'): Promise<void> {
@@ -171,7 +183,7 @@ export class PlayerView {
   /** A new body: find its arms again. */
   private forgetGunBones(): void {
     this.grappleArm = undefined;
-    this.jetpack.forgetBody();
+    this.jetpack?.forgetBody();
   }
 
   /** The sim fired this player's gun: the trigger pull plays from its start. `hand`: which gun of a pair. */
@@ -425,7 +437,9 @@ export class PlayerView {
       relaxHand(body, 'Left', this.leftOpen);
     }
     const jet = e.loco?.jet;
-    this.jetpack.update(isJetpack(e.progress?.equipment.charm), jet?.on ? (jet.hover ? 'hover' : 'thrust') : null, this.pivot, body, dt);
+    const jetpackWorn = isJetpack(e.progress?.equipment.charm);
+    if (jetpackWorn && !this.jetpack && !this.jetpackLoading) this.loadJetpack();
+    this.jetpack?.update(jetpackWorn, jet?.on ? (jet.hover ? 'hover' : 'thrust') : null, this.pivot, body, dt);
     this.reaction.update(dt);
     this.lean += (this.driveLean(e) - this.lean) * (1 - Math.exp(-DRIVE_LEAN_SHARPNESS * dt));
     this.reaction.apply(this.pivot, this.lean);
@@ -550,8 +564,9 @@ export class PlayerView {
   }
 
   dispose(): void {
+    this.disposed = true;
     this.stopListening();
-    this.jetpack.dispose();
+    this.jetpack?.dispose();
     this.staffRequest++;
     this.animator?.dispose();
     this.glow.dispose();
