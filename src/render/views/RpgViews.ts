@@ -9,8 +9,6 @@ import type { Entity } from '../../sim/entity';
 import { Animator } from '../anim/Animator';
 import { glowTexture } from '../fx/textures';
 import type { PortalDraw } from '../portalShown';
-import { GateLockView } from './BossViews';
-import { drakeObjectView } from './DrakeViews';
 import { FallbackView, type EntityView } from './EnemyViews';
 import { placeEntity } from './interp';
 import { isExpansionModel, loadPlaceholders } from '../placeholderLoader';
@@ -828,13 +826,14 @@ export function chestView(model: string | undefined, assets: AssetLoader | null 
   return isExpansionModel(model) ? new DeferredView(new ChestView(assets), model, 'chest', assets) : new ChestView(assets);
 }
 
-/** An `object` interactable's view by its model key (beacon, lever, tome, an expansion prop id; anything else reads as a tome). */
+/**
+ * An `object` interactable's view by its model key (beacon, lever, tome, an expansion prop id;
+ * anything else reads as a tome). The gate lock and the Drake quests' objects are the deferred
+ * views' (lateViews.ts).
+ */
 export function objectView(model: string, assets: AssetLoader | null = null, e?: Readonly<Entity>): EntityView {
-  const drakeQuest = drakeObjectView(model);
-  if (drakeQuest) return drakeQuest;
   if (isExpansionModel(model)) return new DeferredView(e ? new FallbackView(e) : new TomeView(), model, 'object', assets);
   if (model === 'beacon') return new BeaconView();
   if (model === 'lever') return new LeverView();
-  if (model === 'gate_lock') return new GateLockView();
   return new TomeView();
 }

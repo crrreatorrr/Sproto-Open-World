@@ -1,7 +1,3 @@
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { expansionSoundPlan, playExpansionSound } from '../../src/audio/expansionSounds';
@@ -10,7 +6,7 @@ import { EXPANSION_ASSETS } from '../../src/content/expansionAssets';
 import { ExpansionFx } from '../../src/render/fx/expansionFx';
 import type { HitFx } from '../../src/render/fx/HitFx';
 import type { AssetLoader } from '../../src/assets/AssetLoader';
-import { importRetrying, loadPlaceholders, PLACEHOLDER_PATH } from '../../src/render/placeholderLoader';
+import { loadPlaceholders, PLACEHOLDER_PATH } from '../../src/render/placeholderLoader';
 import { CacheView, PlaceholderPropView, chestLook, expansionView } from '../../src/render/views/expansionViews';
 import { ChestView, DeferredView, chestView, objectView } from '../../src/render/views/RpgViews';
 import { PLACEHOLDER_PROP_PREFIX } from '../../src/content/expansionAssets';
@@ -181,29 +177,6 @@ describe('Pacha expansion placeholders, drawn and played', () => {
       expect(calls.length, id).toBeGreaterThan(0);
     }
     expect(new ExpansionFx(fakeFx().fx, () => new THREE.Texture(), {}).play('prop_bread_oven', { x: 0, y: 0, z: 0 })).toBe(false);
-  });
-
-  it('a failed import is retried at a fresh URL, which a cached failure cannot block', async () => {
-    // A real module that is missing at first: the loader caches that failure, as the browser does
-    // for a page's life, so only a new URL (`?retry=n`) can load it once it is there.
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'placeholders-'));
-    const file = path.join(dir, 'chunk.mjs');
-    const url = pathToFileURL(file).href;
-    const load = () => import(/* @vite-ignore */ url) as Promise<{ v: number }>;
-    await expect(load()).rejects.toThrow();
-    const waits: number[] = [];
-    const m = await importRetrying(load, 3, async (ms) => {
-      waits.push(ms);
-      fs.writeFileSync(file, 'export const v = 7;');
-    });
-    expect(m.v).toBe(7);
-    expect(waits).toEqual([1000]);
-    // Gone for good: every retry fails, and the last error comes out.
-    const never = pathToFileURL(path.join(dir, 'never.mjs')).href;
-    let tries = 0;
-    await expect(importRetrying(() => import(/* @vite-ignore */ never), 3, async () => void tries++)).rejects.toThrow(/never\.mjs/);
-    expect(tries).toBe(3);
-    fs.rmSync(dir, { recursive: true, force: true });
   });
 
   it('disposing the effects frees the textures they loaded', () => {

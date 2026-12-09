@@ -17,19 +17,10 @@ import { mapSignature, renderMap, shrineLabel } from './mapTab';
 import type { MenuNav, Screen } from './MenuNav';
 import { loadRelicCopy, pressCard, relicKey, relicPad, relicsModel, renderRelics } from './relicsTab';
 import { itemIconHtml } from './icons';
+import { MENU_TABS, type MenuTab } from './menuTabs';
 import { KIND_NAMES, SWAP_RULE, costText, dungeonShrineGroups, gearCompare, inventoryGroups, itemStats, levelProgress, nextLead, questLog, readyText, shrineGroups, skillGain, staffTraitText, swapCooldown } from './rpgText';
 
-export type MenuTab = 'powers' | 'skills' | 'gear' | 'relics' | 'quests' | 'map' | 'settings';
-
-export const MENU_TABS: readonly { id: MenuTab; label: string }[] = [
-  { id: 'powers', label: 'Powers' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'gear', label: 'Gear' },
-  { id: 'relics', label: 'Relics' },
-  { id: 'quests', label: 'Quests' },
-  { id: 'map', label: 'Map' },
-  { id: 'settings', label: 'Settings' },
-];
+export { MENU_TABS, type MenuTab } from './menuTabs';
 
 /** What the menu reads and how it acts: the sim's view, the local player, the command queue. */
 export interface GameMenuSource {
@@ -109,21 +100,20 @@ export class GameMenu {
   private relicReplace = false;
   private relicCopy: Promise<void> | null = null;
 
-  constructor(host: HTMLElement, private readonly nav: MenuNav, private readonly src: GameMenuSource) {
-    const root = el('div', 'menus game-menu-host');
-    host.appendChild(root);
-    this.el = el('section', 'screen rpg game-menu');
-    this.el.id = 'screen-menu';
-    root.appendChild(this.el);
-    this.screen = {
-      el: this.el,
+  /**
+   * `screen` is the shell's (ui/gameMenuShell.ts): the one MenuNav already holds. The menu takes it
+   * over, so a menu opened while this module loaded becomes the real one in place.
+   */
+  constructor(screen: Screen, private readonly nav: MenuNav, private readonly src: GameMenuSource) {
+    this.el = screen.el;
+    this.screen = Object.assign(screen, {
       render: () => this.render(),
       onBack: () => this.back(),
       onTab: (dir) => this.switchTab(dir),
       focusKey: () => this.tab,
       grid: () => this.tab === 'powers' || this.tab === 'skills' || this.tab === 'relics' || this.tab === 'map',
-      onExtra: (input) => this.relicExtra(input),
-    };
+      onExtra: (input: string) => this.relicExtra(input),
+    } satisfies Partial<Screen>);
   }
 
   /** Show the menu on a tab (Start: the last one; J / View: Quests; I: Gear; the shrine: Skills). */

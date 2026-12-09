@@ -7,7 +7,7 @@ import type { Entity, EntityId } from '../../sim/entity';
 import type { SimEvent } from '../../sim/events';
 import type { ReadonlySimView } from '../../sim/view';
 import { lerpAngle } from '../views/interp';
-import type { HitFx, SparkStyle } from './HitFx';
+import type { HitFx } from './HitFx';
 import { glowTexture } from './textures';
 
 type PowerEvent = Extract<SimEvent, { type: 'power' }>;
@@ -16,23 +16,8 @@ type Area = NonNullable<Entity['powerArea']>;
 type WallArea = Extract<Area, { kind: 'wall' }>;
 type BloomArea = Extract<Area, { kind: 'bloom' }>;
 
-/** The hit sparks of a power's damage (null: the spell's usual arcane spark). */
-export function powerSpark(spell: SpellId): SparkStyle | null {
-  switch (spell) {
-    case 'emberBreath':
-      return 'fire';
-    case 'staticSnare':
-      return 'shock';
-    case 'brambleWall':
-    case 'vinePull':
-      return 'normal';
-    default:
-      return null;
-  }
-}
-
-/** Damage that ticks over and over: it sounds softer and doesn't shake the camera each time. */
-export const isSoftPowerHit = (move: string): boolean => move === 'emberBreath' || move === 'brambleWall';
+/** Kept apart (powerSpark.ts) so App's hit handling doesn't pull these visuals onto the boot path. */
+export { isSoftPowerHit, powerSpark } from './powerSpark';
 
 const MAX_MOTES = 420;
 const WARD_POOL = 2;

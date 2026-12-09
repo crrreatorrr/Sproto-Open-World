@@ -7,10 +7,9 @@ import type { Entity, Progress } from '../sim/entity';
 import type { SimEvent } from '../sim/events';
 import type { ReadonlySimView } from '../sim/view';
 import type { MenuNav, Screen } from './MenuNav';
-import type { MenuTab } from './gameMenu';
-import { shrineLabel } from './mapTab';
+import type { MenuTab } from './menuTabs';
 import { itemIconHtml } from './icons';
-import { dungeonShrineGroups, itemStats, shopStock, shrineGroups } from './rpgText';
+import { dungeonShrineGroups, itemStats, shopStock, shrineGroups, shrineLabel } from './rpgText';
 import './phone.css';
 import './portrait.css';
 

@@ -65,7 +65,7 @@ export class Polish {
     this.impact = new ImpactFx(d.fx, d.world.spells);
     this.moments = new MomentFx(d.fx);
     d.fx.root.add(this.impact.root, this.moments.root);
-    d.world.status.onThaw = (p) => this.impact.shatter(p, 12);
+    d.world.onThaw = (p) => this.impact.shatter(p, 12);
   }
 
   /** Apply the player's settings (at boot, and on every change). */

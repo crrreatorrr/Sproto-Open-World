@@ -411,3 +411,10 @@ img.item-ico { object-fit: contain; }
   .interact-prompt, .surge-meter { bottom: 236px; }
   .boss-bar { bottom: 290px; width: 92vw; }
 }
+
+/* Part of the game that loads after play started could not load (src/app/lazyImport.ts). */
+.lazy-reload {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60;
+  display: flex; gap: 12px; align-items: center; padding: 10px 14px; border-radius: 12px;
+  background: var(--panel); border: 1px solid var(--panel-edge); color: var(--ink); font-size: 14px;
+}

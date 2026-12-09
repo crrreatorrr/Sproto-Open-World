@@ -6,72 +6,27 @@
  * (tests/architecture-placeholders.test.ts). Until it resolves, the views that need it show a stand-in
  * (RpgViews' DeferredView), menus show no icon, and expansion effects are skipped.
  */
+import { lazyImport } from '../app/lazyImport';
+
 type Placeholders = typeof import('./ExpansionPlaceholders');
 
 let loaded: Placeholders | null = null;
 let loading: Promise<Placeholders> | null = null;
-let failed: ((err: unknown) => void) | null = null;
 
 /**
- * Fetch the chunk: one fetch however often it is called. A failed fetch is retried (importRetrying);
- * if every try fails, the handler `onPlaceholdersFailed` set (App: offer a reload) is told, once,
- * and the promise stays rejected: only a reload can bring the chunk back.
+ * Fetch the chunk: one fetch however often it is called. A failed fetch is retried under fresh URLs
+ * (app/lazyImport.ts), which shows its Reload notice if every try fails; the promise then stays
+ * rejected and the stand-ins stay: only a reload brings the chunk back.
  */
 export function loadPlaceholders(): Promise<Placeholders> {
-  loading ??= importRetrying(() => import('./ExpansionPlaceholders')).then(
+  loading ??= lazyImport(() => import('./ExpansionPlaceholders'), { label: 'the new art', stem: 'ExpansionPlaceholders' }).then(
     (m) => (loaded = m),
-    (err: unknown) => {
-      failed?.(err);
-      throw err;
-    },
   );
   return loading;
 }
 
 /** The chunk once it has loaded, else null. */
 export const placeholders = (): Placeholders | null => loaded;
-
-/** Who to tell when the chunk could not load after its retries. */
-export function onPlaceholdersFailed(handler: (err: unknown) => void): void {
-  failed = handler;
-}
-
-/**
- * Import a module, retrying a failed fetch. The browser caches a failed import() for the page's life:
- * the same import() rejects at once, with no new request. So each retry imports the module's URL
- * (from the error, or the page's resource timing) with a fresh `?retry=n`, which is a new module to
- * the loader. Without a URL to retry, or after `tries` retries, it rejects with the last error.
- */
-export async function importRetrying<T>(
-  load: () => Promise<T>,
-  tries = 3,
-  wait: (ms: number) => Promise<unknown> = (ms) => new Promise((r) => setTimeout(r, ms)),
-): Promise<T> {
-  try {
-    return await load();
-  } catch (err) {
-    const url = failedUrl(err);
-    if (!url) throw err;
-    let last = err;
-    for (let n = 1; n <= tries; n++) {
-      await wait(1000 * n);
-      try {
-        return (await import(/* @vite-ignore */ `${url}${url.includes('?') ? '&' : '?'}retry=${n}`)) as T;
-      } catch (e) {
-        last = e;
-      }
-    }
-    throw last;
-  }
-}
-
-/** The script a failed import() named (Chromium and Firefox put its URL in the message), else the chunk's own request. */
-function failedUrl(err: unknown): string | null {
-  const m = /(?:https?|file):\/\/[^\s'"]+?\.m?js|\/[^\s'"]+?\.m?js/.exec(String((err as Error | undefined)?.message ?? err));
-  if (m) return m[0];
-  const entries = typeof performance === 'undefined' ? [] : performance.getEntriesByType('resource');
-  return entries.find((e) => /\/ExpansionPlaceholders-[^/]*\.js/.test(e.name))?.name ?? null;
-}
 
 /**
  * A baked prop path that names an expansion placeholder (`placeholder:<id>`; the bake writes it, as
