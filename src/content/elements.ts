@@ -47,6 +47,7 @@ export const ENEMY_ELEMENTS: Record<string, SpellElement | null> = {
   rd_slinger: null,
   big_coin: null,
   wisp: 'spirit',
+  wisp_seeded: 'spirit',
   rd_wisp: 'spirit',
   gatekeeper: null,
   rivet_gunner: 'lightning',
