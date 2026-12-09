@@ -313,8 +313,56 @@ export class SimWorld {
    * volumes. (A streamed world's player already starts with Bolt only; the rest are learned.)
    */
   populateWorld(content: RegionContent): void {
+    this.spawnContent(content);
+    this.rollCampAffixes();
+    // A copy: the caller's lists may grow later (WORLD_CONTENT does when the expansion registers).
+    this.triggerList = [...content.triggers];
+    for (const t of content.triggers) this.places.set(t.id, { x: t.pos[0], y: t.pos[1], z: t.pos[2] });
+  }
+
+  /**
+   * More of the world's content after it began: the expansion packs, which load after Play
+   * (src/app/expansion.ts). Each placement spawns as `populateWorld` would have spawned it, so a
+   * world that had it from the start and one that gets it now hold the same: the same defs, the
+   * camps' affixes from the same seeded roll, opened chests and used objects from the world's state,
+   * and the uniques already killed left out. Call between ticks.
+   */
+  addContent(content: Partial<RegionContent>): void {
+    const before = new Set(this.entities.map((e) => e.id));
+    this.spawnContent(content);
+    const added = this.entities.filter((e) => !before.has(e.id));
+    this.rollCampAffixes(added);
+    for (const x of added) if (x.brain?.unique && this.world.killedUniques.includes(x.brain.unique)) this.remove(x.id);
+    // A trigger the world already has (by id) is not added twice.
+    const known = new Set(this.triggerList.map((t) => t.id));
+    const triggers = (content.triggers ?? []).filter((t) => !known.has(t.id));
+    this.triggerList = [...this.triggerList, ...triggers];
+    for (const t of triggers) this.places.set(t.id, { x: t.pos[0], y: t.pos[1], z: t.pos[2] });
+    this.releaseContentHold();
+  }
+
+  /**
+   * While the expansion's content is still on its way, an interact press at something (a talk, a
+   * chest, a shrine, an object, a portal) is held, not resolved, so it never meets a graph or a hook
+   * the expansion changes. `addContent` ends the wait, and the held press resolves on the next tick
+   * if the player still faces the same thing; otherwise it is dropped. A press at nothing passes.
+   */
+  contentPending = false;
+  /** The thing each player's held press was at. */
+  private readonly heldInteracts = new Map<PlayerId, EntityId>();
+  private readonly releasedInteracts = new Map<PlayerId, EntityId>();
+
+  /** The wait is over (the content joined, or the app gave up on it for now): held presses go on. */
+  releaseContentHold(): void {
+    if (!this.contentPending) return;
+    this.contentPending = false;
+    for (const [player, target] of this.heldInteracts) this.releasedInteracts.set(player, target);
+    this.heldInteracts.clear();
+  }
+
+  private spawnContent(content: Partial<RegionContent>): void {
     const from = this.entities.length;
-    for (const n of content.npcs) {
+    for (const n of content.npcs ?? []) {
       const def = NPCS[n.npc];
       const pos = { x: n.pos[0], y: n.pos[1], z: n.pos[2] };
       this.add({
@@ -324,8 +372,8 @@ export class SimWorld {
       });
       this.places.set(n.id, { ...pos });
     }
-    for (const s of content.shrines) this.addInteractable(s.id, 'shrine', s.pos, s.yaw, false, s.layer);
-    for (const c of content.chests) {
+    for (const s of content.shrines ?? []) this.addInteractable(s.id, 'shrine', s.pos, s.yaw, false, s.layer);
+    for (const c of content.chests ?? []) {
       this.chests.set(c.id, { items: c.chest.items, sprouts: c.chest.sprouts });
       this.addInteractable(c.id, 'chest', c.pos, c.yaw, this.world.openedChests.includes(c.id), c.layer);
     }
@@ -344,7 +392,7 @@ export class SimWorld {
     // Hidden until syncPortals. A portal's `used` means sealed, not spent.
     for (const p of content.portals ?? []) this.addInteractable(p.id, 'portal', p.pos, p.yaw, true, p.layer);
     for (const o of content.obstacles ?? []) this.addObstacle(o);
-    for (const en of content.enemies) {
+    for (const en of content.enemies ?? []) {
       const e = this.spawnEnemy(en.def, { x: en.pos[0], y: en.pos[1], z: en.pos[2] }, en.yaw);
       if (en.layer) e.layer = en.layer;
     }
@@ -366,10 +414,7 @@ export class SimWorld {
         }
       }
     }
-    this.rollCampAffixes();
-    this.triggerList = content.triggers;
-    for (const t of content.triggers) this.places.set(t.id, { x: t.pos[0], y: t.pos[1], z: t.pos[2] });
-    // Layered placements start in or out of the layer showing now.
+    // Layered placements start in or out of the layer showing now (a pack added mid-dream too).
     const dreaming = isDreaming(this.entities);
     for (const e of this.entities.slice(from)) if (e.layer) syncLayer(e, dreaming);
   }
@@ -378,10 +423,10 @@ export class SimWorld {
    * Give every camp the affix this generation rolled (expansion plan §3.6). Uniques are never
    * affixed; a champion affix (Colossal) goes on the camp's first member that isn't already an elite.
    */
-  private rollCampAffixes(): void {
+  private rollCampAffixes(among: readonly Entity[] = this.entities): void {
     const generation = this.world.flags[CAMP_GENERATION_FLAG] ?? 0;
     const champions = new Set<string>();
-    for (const e of this.entities) {
+    for (const e of among) {
       const camp = e.brain?.camp;
       if (!camp || e.brain!.unique) continue;
       let affix = rollCampAffix(this.seed, camp, generation);
@@ -929,8 +974,20 @@ export class SimWorld {
         }
         if (next !== undefined && next !== cur) uiActions = [...uiActions, { kind: 'selectWeaponSlot', slot: next }];
       }
+      let pressed = cmd?.pressed ?? 0;
+      const released = this.releasedInteracts.get(e.owner);
+      if (released !== undefined) {
+        this.releasedInteracts.delete(e.owner);
+        if (interactTarget(e, this.entities)?.e.id === released) pressed |= BTN.interact;
+      }
+      // Held until the expansion is in (addContent); a mount isn't content, so it goes now.
+      const at = this.contentPending && (pressed & BTN.interact) ? interactTarget(e, this.entities) : null;
+      if (at && at.kind !== 'mount') {
+        pressed &= ~BTN.interact;
+        this.heldInteracts.set(e.owner, at.e.id);
+      }
       uiActions = dreamActions(rpg, e, uiActions, this.dreamHost);
-      const busy = playerRpg(rpg, e, cmd?.pressed ?? 0, uiActions, this.chests, cmd?.held ?? 0);
+      const busy = playerRpg(rpg, e, pressed, uiActions, this.chests, cmd?.held ?? 0);
       if (busy) effective.set(e.owner, { ...idleInput(cmd?.camYaw ?? e.tf.yaw) });
       // The Brick Phone and equipped guns never swing on Light attack: Light triggers phone or gun fire.
       else if (cmd && gunDef(e.progress?.equipment.staff)) effective.set(e.owner, this.gunCommand(e.owner, cmd));

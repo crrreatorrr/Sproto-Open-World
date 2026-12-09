@@ -282,6 +282,19 @@ describe('layers', () => {
     }
   });
 
+  it('a pack that joins mid-dream (addContent) starts in the layer showing', async () => {
+    const v = await dreamWorld();
+    fallAsleep(v);
+    v.w.addContent({ npcs: [{ id: 'test_late_villager', npc: 'elder_pepe', pos: [270, VILLAGE_Y, 90], yaw: 0, layer: 'waking' }] });
+    const late = v.w.entities.find((e) => e.npc?.id === 'test_late_villager')!;
+    expect(late.offLayer, 'a waking-only villager that joins in a dream is out of it').toBe(true);
+    atShrine(v.w);
+    tick1(v.w, wake());
+    tick1(v.w);
+    expect(late.offLayer).toBeUndefined();
+    v.w.dispose();
+  });
+
   it('a reality-check object answers with dreamNode only while dreaming', async () => {
     const v = await dreamWorld();
     // In a dream: it answers with its dream line, and is never used up.

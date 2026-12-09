@@ -10,8 +10,9 @@ import type { NpcDef } from '../../npcs';
 import type { ObjectDef } from '../../objects';
 import type { QuestDef } from '../../quests';
 import type { RegionContent } from '../../world/sproutvaleContent';
-import { PACHA_CREATURE_DROPS, PACHA_CREATURES } from './creatures';
-import { PACHA_NPC_DEFS, PACHA_OBJECT_DEFS, PACHA_QUEST_DEFS, PACHA_QUEST_DIALOGUE } from './quests';
+import type { SpellElement } from '../../spells';
+import { PACHA_CREATURE_AI_STYLES, PACHA_CREATURE_DROPS, PACHA_CREATURE_ELEMENTS, PACHA_CREATURE_SIZES, PACHA_CREATURES } from './creatures';
+import { PACHA_NPC_DEFS, PACHA_OBJECT_DEFS, PACHA_QUEST_CLUE_DEFS, PACHA_QUEST_DEFS, PACHA_QUEST_DIALOGUE } from './quests';
 import { PACHA_PLACEMENTS } from './region';
 import { PACHA_STAFF_ITEMS } from './staffs';
 
@@ -19,10 +20,14 @@ export { PACHA_MERCHANTS } from './shop';
 export { PACHA_SPELL_IDS } from './spells';
 
 export const PACHA_ENEMIES: Record<string, EnemyDef> = { ...PACHA_CREATURES };
+export const PACHA_ELEMENTS: Record<string, SpellElement | null> = { ...PACHA_CREATURE_ELEMENTS };
+export const PACHA_SIZES: Record<string, number> = { ...PACHA_CREATURE_SIZES };
+export const PACHA_AI_STYLES: Record<string, string> = { ...PACHA_CREATURE_AI_STYLES };
 export const PACHA_NPCS: Record<string, NpcDef> = { ...PACHA_NPC_DEFS };
 export const PACHA_ITEMS: Record<string, ItemDef> = { ...PACHA_STAFF_ITEMS };
 export const PACHA_OBJECTS: Record<string, ObjectDef> = { ...PACHA_OBJECT_DEFS };
 export const PACHA_QUESTS: Record<string, QuestDef> = { ...PACHA_QUEST_DEFS };
+export const PACHA_QUEST_CLUES: Record<string, string> = { ...PACHA_QUEST_CLUE_DEFS };
 export const PACHA_DIALOGUE: Record<string, DialogueGraph> = { ...PACHA_QUEST_DIALOGUE };
 export const PACHA_DROPS: Record<string, DropTable> = { ...PACHA_CREATURE_DROPS };
 export const PACHA_REGION: Partial<RegionContent> = { ...PACHA_PLACEMENTS };
