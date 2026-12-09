@@ -28,11 +28,12 @@ import { Overlay } from '../debug/Overlay';
 import { QA_LOG_ENABLED, qaLog } from '../debug/qaLog';
 import type { FeedbackHost, FeedbackSnapshot } from '../hub/feedback';
 import type { HubLink } from '../hub/link';
-import { GAMEPAD, GUN_KEYS, GUN_PAD, KEYS, PAD } from '../input/bindings';
+import { GAMEPAD, GUN_KEYS, GUN_PAD, KEYS, PAD, SPELL_WHEEL_PAD } from '../input/bindings';
 import { freshDigitChord, godChordPressed } from '../input/godChord';
 import { CommandBuilder } from '../input/CommandBuilder';
 import { applyControlPrefs, loadControlPrefs, saveControlPrefs } from '../input/controlPrefs';
-import { promptLabel } from '../input/glyphs';
+import { padGlyph } from '../input/Gamepad';
+import { keyLabel, promptLabel } from '../input/glyphs';
 import { aimAssist, assistTargetsFromView } from '../input/aimAssist';
 import { Input } from '../input/Input';
 import { CAMERA_KICK, HIT_FEEL, RUMBLE, TRAUMA, hitTier, kickScale } from '../render/fx/feedback';
@@ -78,6 +79,7 @@ import { compassOffset, gallopLabel, headingTo, interactLabel, leadLine, tracked
 import { BarkBubbles } from '../ui/barkBubble';
 import { loadSettings, motionScale, saveSettings, type Settings } from '../ui/settings';
 import { GUNS, gunDef, isDualWieldGun, gunRange, zoomLevelsOf, type FixedGunDef } from '../content/guns';
+import { SpellWheel } from '../ui/SpellWheel';
 import { SurgeMeter } from '../ui/SurgeMeter';
 import { WeaponBarHud, type WeaponSlotView } from '../ui/WeaponBarHud';
 import { FixedLoop } from './loop';
@@ -166,6 +168,7 @@ export class App {
   readonly panels: Panels;
   readonly hud: Hud;
   readonly surgeMeter: SurgeMeter;
+  readonly spellWheel: SpellWheel;
   readonly overlay: Overlay;
   readonly audio = new AudioManager();
   readonly loop = new FixedLoop();
@@ -304,6 +307,7 @@ export class App {
     this.numbers = new DamageNumbers(ui);
     this.hud = new Hud(ui, () => this.pause());
     this.surgeMeter = new SurgeMeter(this.hud.root);
+    this.spellWheel = new SpellWheel(this.hud.root, (a) => this.sendUi(a));
     this.rpgHud = new RpgHud(this.hud.root);
     // A Campaign Dungeon has shrines to rest at too: it shows the level, tonics and the interact prompt.
     this.rpgHud.enabled = MODE === 'world' || MODE === 'dungeon';
@@ -372,6 +376,10 @@ export class App {
       gearLocked: () => this.sim?.view().gearLocked(LOCAL_PLAYER) ?? false,
       prompt: (keys, padButtons) => promptLabel(this.input.pad.device, this.input.pad.style, keys, padButtons),
       slotGlyph: (i) => spellSlotGlyph(i, this.input.pad.device, this.input.pad.style, this.commands.gunLayout),
+      wheelPrompt: () =>
+        this.input.pad.device === 'gamepad'
+          ? `${padGlyph((this.commands.gunLayout ? GUN_PAD.spellModifier : PAD.spellModifier)[0] ?? 'lt', this.input.pad.style)}+${padGlyph(SPELL_WHEEL_PAD, this.input.pad.style)}`
+          : keyLabel(KEYS.spellWheel[0] ?? ''),
       godAllowed: () => GOD_ALLOWED && this.mode === 'world',
       setGod: (on) => this.setGodMode(on),
       resume: () => this.closeGameMenu(),
@@ -973,7 +981,19 @@ export class App {
     this.commands.gunLayout = !!gunDef(sim.playerEntity(LOCAL_PLAYER)?.progress?.equipment.staff);
     // Two guns in hand: a trigger and a bumper each.
     this.commands.dualWield = this.commands.gunLayout && !!sim.gunRuntime(LOCAL_PLAYER)?.runtime.dual;
-    if (!menu) {
+    // The quick spell wheel: while it is open the mouse and right stick pick a spell, not the view.
+    const me = sim.playerEntity(LOCAL_PLAYER);
+    const wheelOpen = this.spellWheel.frame({
+      input: this.input,
+      progress: me?.progress,
+      gunLayout: this.commands.gunLayout,
+      mouse: m,
+      blocked: !!menu || !me || me.combat?.action?.kind === 'dead',
+      costMult: staffCostMult(me?.progress?.equipment.staff),
+      cooldowns: me?.combat?.cooldowns ?? {},
+    });
+    this.commands.wheelOpen = wheelOpen;
+    if (!menu && !wheelOpen) {
       if (m.x || m.y) this.rig.rotateMouse(locked ? 0 : m.x, m.y);
       const curP = sim.playerEntity(LOCAL_PLAYER);
       const curGun = curP?.progress ? gunDef(curP.progress.equipment.staff) ?? null : null;
