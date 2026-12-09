@@ -159,7 +159,7 @@ describe('the Ley Compass', () => {
     const v = await world({
       ...CONTENT,
       chests: CONTENT.chests.map((c) => ({ ...c, layer: 'dream' as const })),
-      objects: [...CONTENT.objects, { id: 'test_ley_dream', pos: [214, Y, 24], yaw: 0, layer: 'dream' }],
+      objects: [...(CONTENT.objects ?? []), { id: 'test_ley_dream', pos: [214, Y, 24], yaw: 0, layer: 'dream' }],
     });
     const { w } = v;
     give(v, 'leyCompass');
