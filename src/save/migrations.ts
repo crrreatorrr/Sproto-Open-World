@@ -1,6 +1,7 @@
 import { canWield, classOf, isClassId } from '../content/classes';
 import { DUNGEONS } from '../content/dungeons/catalog';
 import { ITEMS, STARTING_GEAR, TONIC } from '../content/items';
+import { MASTERY_MAX_RANK, MASTERY_XP } from '../content/mastery';
 import { installed, isJetPart } from '../content/jetpack';
 import { emptyRelics } from '../content/relics';
 import { LEVEL_CAP, SKILL_IDS, SKILL_MAX_RANK, pointsForLevel } from '../content/progression';
@@ -250,6 +251,15 @@ const names = (v: readonly unknown[]): string[] => [...new Set(v.filter(isName))
 const objectiveTarget = (o: { kind: string; count?: number }): number => (o.kind === 'kill' || o.kind === 'collect' || o.kind === 'feat' ? o.count ?? 1 : 1);
 
 /**
+ * Magic Mastery (optional, no schema bump, like `attuned`): a rank 1–10, its XP, and no more unspent
+ * points than its ranks gave. Anything else is let go, and the save loads at rank 1.
+ */
+function boundMastery(v: unknown): SaveFile['player']['mastery'] {
+  if (!isTable(v) || !isCount(v.rank) || v.rank < 1 || v.rank > MASTERY_MAX_RANK || !isAmount(v.xp) || !isCount(v.points)) return undefined;
+  return { rank: v.rank, xp: upTo(v.xp, MASTERY_XP[MASTERY_MAX_RANK - 1]), points: upTo(v.points, v.rank - 1) };
+}
+
+/**
  * Hold a sound save to SAVE_LIMITS (after reconcile, so only content the game has is left to bound).
  * Amounts are clamped, lists filtered to what they may hold and cut to length: the save plays on.
  * `held` (a save naming content not loaded yet): what depends on that content is left as it is.
@@ -280,8 +290,15 @@ function bound(s: SaveFile, held = false): SaveFile {
     const objectives = QUESTS[id].steps[q.step]?.objectives ?? [];
     return [id, { ...q, progress: q.progress.map((n, i) => (objectives[i] ? upTo(n, objectiveTarget(objectives[i])) : n)) }];
   }));
+  const { mastery: _m, lastOverworldShrine: _w, ...rest } = p;
+  void _m;
+  void _w;
+  const mastery = boundMastery(p.mastery);
   const player = {
-    ...p,
+    ...rest,
+    ...(mastery ? { mastery } : {}),
+    // The Waystone's way back (optional, like `mastery`): a shrine's name, or nothing.
+    ...(isName(p.lastOverworldShrine) ? { lastOverworldShrine: p.lastOverworldShrine } : {}),
     xp: upTo(p.xp, SAVE_LIMITS.xp),
     sprouts: upTo(p.sprouts, SAVE_LIMITS.sprouts),
     // No more points than ranks left to buy: every rank costs one, and a respec gives them all back.

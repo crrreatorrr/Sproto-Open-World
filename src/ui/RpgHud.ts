@@ -18,7 +18,7 @@ export interface HudRpgState {
   tonics: { charges: number; max: number };
   tracker: QuestLine | null;
   /** Camera yaw for the compass, and the tracked step's marker (heading offset in radians, metres away). */
-  compass: { camYaw: number; marker: { offset: number; dist: number } | null };
+  compass: { camYaw: number; marker: { offset: number; dist: number } | null; ley?: { offset: number; dist: number } | null };
   /** The interact prompt: the device's glyph and the verb ("Talk to Elder Pepe"), or null. */
   prompt: { key: string; text: string } | null;
   /** In the saddle: the gallop button on the active device, and what it does next. */
@@ -49,14 +49,17 @@ export class RpgHud {
   private readonly compass: HTMLElement;
   private readonly marks: { el: HTMLElement; heading: number; x: number; shown: boolean }[];
   private readonly marker: HTMLElement;
+  /** The Ley Compass needle (expansion plan §6.6): the nearest Ley Stone not yet touched. */
+  private readonly ley: HTMLElement;
   private readonly prompt: HTMLElement;
   private readonly feedEl: HTMLElement;
   private readonly savedEl: HTMLElement;
   private readonly feedItems: { el: HTMLElement; left: number }[] = [];
   private savedLeft = 0;
-  private last = { level: '', xp: -1, counters: '', tracker: '', prompt: '', marker: '' };
+  private last = { level: '', xp: -1, counters: '', tracker: '', prompt: '', marker: '', ley: '' };
   private compassWidth = 440;
   private markerX = NaN;
+  private leyX = NaN;
 
   constructor(host: HTMLElement) {
     this.root = div('rpg-hud');
@@ -76,7 +79,8 @@ export class RpgHud {
       return { el, heading: c.heading, x: NaN, shown: true };
     });
     this.marker = div('quest-marker');
-    strip.append(this.marker);
+    this.ley = div('ley-needle');
+    strip.append(this.marker, this.ley);
     this.compass.append(strip, div('centre'));
     this.prompt = div('interact-prompt');
     this.feedEl = div('feed');
@@ -108,6 +112,11 @@ export class RpgHud {
   /** The compass marker is on the bar (QA). */
   get markerShown(): boolean {
     return this.last.marker !== '';
+  }
+
+  /** The Ley Compass needle is on the bar (QA). */
+  get leyShown(): boolean {
+    return this.last.ley !== '';
   }
 
   update(s: HudRpgState, dt: number): void {
@@ -179,6 +188,7 @@ export class RpgHud {
     this.compassWidth = px;
     for (const m of this.marks) m.x = NaN;
     this.markerX = NaN;
+    this.leyX = NaN;
   }
 
   clearFeed(): void {
@@ -235,6 +245,20 @@ export class RpgHud {
       if (x !== this.markerX) {
         this.markerX = x;
         this.marker.style.transform = `translateX(${x}px) translateX(-50%)`;
+      }
+    }
+    // The Ley Compass needle: like the marker, it waits at the nearer edge when the stone is behind you.
+    const ley = c.ley ?? null;
+    const leySide = ley ? (ley.offset > COMPASS_SPAN ? 'right' : ley.offset < -COMPASS_SPAN ? 'left' : 'on') : '';
+    if (leySide !== this.last.ley) {
+      this.last.ley = leySide;
+      this.ley.className = `ley-needle${ley ? ` active ${leySide}` : ''}`;
+    }
+    if (ley) {
+      const x = Math.round(place(Math.max(-COMPASS_SPAN, Math.min(COMPASS_SPAN, ley.offset))) * 2) / 2;
+      if (x !== this.leyX) {
+        this.leyX = x;
+        this.ley.style.transform = `translateX(${x}px) translateX(-50%)`;
       }
     }
   }

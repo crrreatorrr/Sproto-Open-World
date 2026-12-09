@@ -11,7 +11,7 @@ import type { SimEvent } from '../sim/events';
 import type { ReadonlySimView } from '../sim/view';
 import type { MenuNav, Screen } from './MenuNav';
 import type { MenuTab } from './menuTabs';
-import { dungeonShrineGroups, itemStats, shopStock, shrineGroups, shrineLabel } from './rpgText';
+import { dungeonShrineGroups, itemStats, shopStock, shrineGroups, shrineLabel, waystoneLabel } from './rpgText';
 import './phone.css';
 import './portrait.css';
 
@@ -270,7 +270,8 @@ export class RpgMenus {
       s.replaceChildren(el('h2', '', this.shrineNames.get(id) ?? shrineLabel(id)));
       if (this.shrineNote) s.append(el('p', 'note', this.shrineNote));
       const list = el('div', 'list');
-      const points = p?.points ?? 0;
+      const points = (p?.points ?? 0) + (p?.mastery?.points ?? 0);
+      const waystone = p ? waystoneLabel(p, this.src.view()?.locate(id) ?? null) : null;
       // In a dream the shrine wakes you instead of resting you; awake, the Dreamcatcher adds Sleep.
       const dream = this.shrineDream();
       list.append(
@@ -279,6 +280,7 @@ export class RpgMenus {
           : [button('Rest', () => this.src.send({ kind: 'rest' })), ...(dream === 'sleep' ? [button('Sleep', () => this.src.send({ kind: 'sleep' }))] : [])]),
         button(points > 0 ? `Skills (${points} ${points === 1 ? 'point' : 'points'})` : 'Skills', () => this.src.openMenu('skills')),
         button('Attune spells', () => this.src.openMenu('powers')),
+        ...(waystone ? [button(waystone, () => this.src.send({ kind: 'waystone' }))] : []),
         button('Leave', () => this.src.send({ kind: 'closeMenu' })),
       );
       s.append(list);

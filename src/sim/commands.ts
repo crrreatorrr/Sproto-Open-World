@@ -80,6 +80,8 @@ export type UiAction =
   | { kind: 'godMode'; on: boolean }
   /** Fast travel to a shrine: with the Waystone, to one you have used, out of combat (god mode: any). */
   | { kind: 'fastTravel'; shrine: string }
+  /** At a shrine with the Waystone: to Pacha's Glade shrine, or from it back to the last shrine left (systems/finding.ts). */
+  | { kind: 'waystone' }
   /** Testing: a god goes straight to world (x, z), dropped onto the floor there. Refused for anyone else. */
   | { kind: 'godWarp'; x: number; z: number }
   | { kind: 'track'; quest: string }

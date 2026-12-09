@@ -5,7 +5,10 @@ import type { QuestOffer } from '../content/quests';
 import type { Entity, Progress } from '../sim/entity';
 import type { ReadonlySimView } from '../sim/view';
 import { publicUrl } from '../world/RegionManifest';
+import { leyFlag, seenFlag } from '../content/finding';
+import { ITEMS } from '../content/items';
 import { NPCS } from '../content/npcs';
+import { OBJECTS } from '../content/objects';
 import { CAVE_AREAS, PACHA_AREAS, SURFACE_AREAS } from '../content/world/areas';
 import { leadLine, placeName, questPlaces, questSteps, shrineLabel, trackedQuest, type QuestPlace, type QuestStepLine } from './rpgText';
 import './mapTab.css';
@@ -83,7 +86,7 @@ export function mapPoint(x: number, z: number, minX = 0, size = MAP_SIZE, minZ =
   return { left: clamp((1 - (x - minX) / size) * 100), top: clamp((1 - (z - minZ) / sizeZ) * 100) };
 }
 
-type PinKind = 'player' | 'quest' | 'shrine';
+type PinKind = 'player' | 'quest' | 'shrine' | 'ley' | 'grove';
 
 interface Pin {
   key: string;
@@ -120,6 +123,27 @@ export function mapQuest(p: Readonly<Progress>, lead: QuestOffer | null): MapQue
   return { id: q.id, title: q.title, steps: questSteps(q.id, p.quests[q.id]), places: questPlaces(q.id, p.quests[q.id]) };
 }
 
+/** Every grove and Ley Stone in the content, by id: what the Starlit Map can pin. */
+const FINDABLE = (): [string, 'ley' | 'grove', string][] =>
+  Object.values(OBJECTS).filter((o) => o.tag).map((o) => [o.id, o.tag!, o.name] as [string, 'ley' | 'grove', string]).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+
+/**
+ * The Starlit Map (expansion plan §6.6): with it in your bags, every grove and Ley Stone you have been
+ * near (`seen.<id>`, systems/finding.ts) is a pin, and a Ley Stone says whether you have touched it.
+ */
+export function starlitPins(view: Pick<ReadonlySimView, 'world' | 'locate'> | null, p: Readonly<Progress>): Pin[] {
+  if (!view || !Object.entries(p.inventory).some(([id, n]) => n > 0 && ITEMS[id]?.tool === 'starlitMap')) return [];
+  const pins: Pin[] = [];
+  for (const [id, kind, name] of FINDABLE()) {
+    if (!view.world.flags[seenFlag(id)]) continue;
+    const at = view.locate(id);
+    if (!at) continue;
+    const detail = kind === 'grove' ? 'A hidden grove' : view.world.flags[leyFlag(id)] ? 'Touched' : 'Not touched yet';
+    pins.push({ key: `found:${id}`, kind, title: name, detail, x: at.x, z: at.z });
+  }
+  return pins;
+}
+
 /**
  * How far a place is. The overworld, the cave and Pacha share no ground, so a place on another
  * ground has no distance worth giving: it reads as where it is instead.
@@ -147,6 +171,7 @@ function mapPins(view: ReadonlySimView | null, e: Readonly<Entity>, p: Readonly<
     const rested = p.lastShrine === id ? 'You wake here · ' : '';
     pins.push({ key: id, kind: 'shrine', title: shrineLabel(id), detail: `${rested}${away(s.x, s.z)}`, x: s.x, z: s.z });
   }
+  for (const f of starlitPins(view, p)) pins.push({ ...f, detail: `${f.detail} · ${away(f.x, f.z)}` });
   return pins;
 }
 
