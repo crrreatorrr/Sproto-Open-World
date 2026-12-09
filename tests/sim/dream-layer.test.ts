@@ -7,12 +7,20 @@ import { BARK_RADIUS } from '../../src/content/life';
 import { NPCS, type NpcDef } from '../../src/content/npcs';
 import { OBJECTS } from '../../src/content/objects';
 import { portalOpenFlag, ROOTDEEP_PORTALS } from '../../src/content/packs/rootdeep';
-import { CELL_RES, type CellColliders } from '../../src/content/world/format';
+import { CELL_RES, CELL_SIZE, type CellColliders } from '../../src/content/world/format';
+import { BELL_REGION } from '../../src/content/packs/bellmere';
+import { FROST_REGION } from '../../src/content/packs/frostspine';
+import { MAPLE_REGION } from '../../src/content/packs/maple';
+import { WILLOW_REGION } from '../../src/content/packs/willowrun';
+import { WORLD_CONTENT } from '../../src/content/world/worldContent';
+import { zoneAt } from '../../src/content/world/zones';
+import { DUNGEON_OF_SHRINE } from '../../src/content/dungeons/catalog';
 import type { RegionContent } from '../../src/content/world/sproutvaleContent';
 import { migrate } from '../../src/save/migrations';
 import type { SaveFile } from '../../src/save/schema';
 import { resolveHit, type HitInfo } from '../../src/sim/combat/hits';
 import { idleInput, type InputCommand } from '../../src/sim/commands';
+import type { SimEvent } from '../../src/sim/events';
 import { initPhysics } from '../../src/sim/physics/PhysicsWorld';
 import { SimWorld } from '../../src/sim/SimWorld';
 import { SIM_HZ } from '../../src/sim/combat/ballistics';
@@ -494,5 +502,47 @@ describe('only in the overworld', () => {
     expect(refusals(ev, 'sleep')).toHaveLength(1);
     expect(w.view().dreaming).toBe(false);
     w.dispose();
+  });
+});
+
+describe('dreams in the expansion regions', () => {
+  const PACKS = { willowrun: WILLOW_REGION, frostspine: FROST_REGION, maple: MAPLE_REGION, bellmere: BELL_REGION };
+
+  it.each(Object.entries(PACKS))('a dream at the shrine in %s runs and wakes you there, the pack untouched', async (_name, pack) => {
+    // The packs place no shrines: you sleep at the overworld shrine nearest the pack's villagers.
+    const people = pack.npcs ?? [];
+    const cx = people.reduce((a, n) => a + n.pos[0], 0) / people.length;
+    const cz = people.reduce((a, n) => a + n.pos[2], 0) / people.length;
+    const shrine = WORLD_CONTENT.shrines
+      .filter((s) => zoneAt(s.pos[0], s.pos[2]) === 'overworld' && !DUNGEON_OF_SHRINE[s.id])
+      .reduce((best, s) => (Math.hypot(s.pos[0] - cx, s.pos[2] - cz) < Math.hypot(best.pos[0] - cx, best.pos[2] - cz) ? s : best));
+    const [x, y, z] = shrine.pos;
+    const v = await village({ content: { ...structuredClone(CONTENT), shrines: [{ id: shrine.id, pos: [x, y, z], yaw: 0 }] } });
+    v.w.addContent(structuredClone(pack));
+    const gx = Math.floor(x / CELL_SIZE);
+    const gz = Math.floor(z / CELL_SIZE);
+    for (let i = gx - 1; i <= gx + 1; i++) for (let j = gz - 1; j <= gz + 1; j++) v.w.loadCell(flatCell(i, j, y));
+    giveDreamcatcher(v);
+    v.w.teleportPlayer(0, { x, y: y + 0.05, z: z - 1.5 });
+    v.p.tf.yaw = v.p.tf.prevYaw = 0;
+    for (let i = 0; i < 4; i++) tick1(v.w);
+    tick1(v.w, interact());
+    expect(v.prog().atShrine).toBe(shrine.id);
+    const ev = tick1(v.w, sleep());
+    expect(refusals(ev, 'sleep')).toEqual([]);
+    expect(v.w.view().dreaming).toBe(true);
+    const packIds = new Set(people.map((n) => n.id));
+    const packNpcs = v.w.entities.filter((e) => e.npc && packIds.has(e.npc.id));
+    expect(packNpcs).toHaveLength(people.length);
+    expect(packNpcs.filter((e) => e.offLayer), 'no pack villager is layered, so all stay in the dream').toEqual([]);
+    // Run out of lucidity: you wake by that shrine.
+    v.p.dream!.lucidity = 0.5;
+    let woke: SimEvent[] = [];
+    for (let i = 0; i < SIM_HZ && !woke.length; i++) woke = evs(tick1(v.w), 'dreamEnd');
+    expect(woke).toHaveLength(1);
+    expect(v.w.view().dreaming).toBe(false);
+    expect(Math.hypot(v.p.tf.pos.x - x, v.p.tf.pos.z - z)).toBeLessThan(3);
+    expect(v.w.entities.filter((e) => e.npc && packIds.has(e.npc.id))).toHaveLength(people.length);
+    v.w.dispose();
   });
 });
