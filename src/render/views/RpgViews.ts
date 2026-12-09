@@ -11,7 +11,7 @@ import { glowTexture } from '../fx/textures';
 import type { PortalDraw } from '../portalShown';
 import { GateLockView } from './BossViews';
 import { drakeObjectView } from './DrakeViews';
-import type { EntityView } from './EnemyViews';
+import { FallbackView, type EntityView } from './EnemyViews';
 import { placeEntity } from './interp';
 import { isExpansionModel, loadPlaceholders } from '../placeholderLoader';
 
@@ -773,43 +773,43 @@ export class PortalView implements EntityView {
 
 /**
  * A `chest` or `object` interactable whose model is a Pacha expansion prop (`prop_*`): its view comes
- * from the deferred placeholder chunk (render/placeholderLoader.ts), which this asks for. Nothing is
- * drawn until it resolves; if it fails to load, the plain chest or the tome stands in.
+ * from the deferred placeholder chunk (render/placeholderLoader.ts), which this asks for. Until then,
+ * and for good if the chunk cannot load, a stand-in draws: the plain chest, or the boot path's
+ * FallbackView.
  */
 export class DeferredView implements EntityView {
   readonly root = new THREE.Group();
-  private inner: EntityView | null = null;
   private clue: number | null = null;
   private disposed = false;
 
-  constructor(model: string, kind: 'chest' | 'object', assets: AssetLoader | null) {
-    void loadPlaceholders().then(
-      (m) => m.expansionView(model, kind, assets),
-      (): EntityView => (kind === 'chest' ? new ChestView(assets) : new TomeView()),
-    ).then((v) => {
+  constructor(private inner: EntityView, model: string, kind: 'chest' | 'object', assets: AssetLoader | null) {
+    this.root.add(inner.root);
+    loadPlaceholders().then((m) => {
+      const v = m.expansionView(model, kind, assets);
       if (this.disposed) return v.dispose();
+      this.inner.dispose();
       this.inner = v;
       v.shimmer?.(this.clue);
       this.root.add(v.root);
-    });
+    }, () => {});
   }
 
-  /** The view it waits for, once there. */
-  get view(): EntityView | null {
+  /** The view drawn now: the stand-in, then the expansion's. */
+  get view(): EntityView {
     return this.inner;
   }
 
   get height(): number {
-    return this.inner?.height ?? 0.9;
+    return this.inner.height;
   }
 
   update(e: Readonly<Entity>, alpha: number, dt: number, tick: number): void {
-    this.inner?.update(e, alpha, dt, tick);
+    this.inner.update(e, alpha, dt, tick);
   }
 
   shimmer(strength: number | null): void {
     this.clue = strength;
-    this.inner?.shimmer?.(strength);
+    this.inner.shimmer?.(strength);
   }
 
   lanternTwinkle(): void {
@@ -818,21 +818,21 @@ export class DeferredView implements EntityView {
 
   dispose(): void {
     this.disposed = true;
-    this.inner?.dispose();
+    this.inner.dispose();
     this.root.removeFromParent();
   }
 }
 
 /** A `chest` interactable's view: the chest, or an expansion cache's (DeferredView). */
 export function chestView(model: string | undefined, assets: AssetLoader | null = null): EntityView {
-  return isExpansionModel(model) ? new DeferredView(model, 'chest', assets) : new ChestView(assets);
+  return isExpansionModel(model) ? new DeferredView(new ChestView(assets), model, 'chest', assets) : new ChestView(assets);
 }
 
 /** An `object` interactable's view by its model key (beacon, lever, tome, an expansion prop id; anything else reads as a tome). */
-export function objectView(model: string, assets: AssetLoader | null = null): EntityView {
+export function objectView(model: string, assets: AssetLoader | null = null, e?: Readonly<Entity>): EntityView {
   const drakeQuest = drakeObjectView(model);
   if (drakeQuest) return drakeQuest;
-  if (isExpansionModel(model)) return new DeferredView(model, 'object', assets);
+  if (isExpansionModel(model)) return new DeferredView(e ? new FallbackView(e) : new TomeView(), model, 'object', assets);
   if (model === 'beacon') return new BeaconView();
   if (model === 'lever') return new LeverView();
   if (model === 'gate_lock') return new GateLockView();

@@ -85,6 +85,7 @@ import { FixedLoop } from './loop';
 import { Polish } from './Polish';
 import { powerFeedback } from './powerFeedback';
 import { WorldSession } from './WorldSession';
+import { onPlaceholdersFailed } from '../render/placeholderLoader';
 
 export type AppState = 'title' | 'loading' | 'playing' | 'paused' | 'error';
 
@@ -384,6 +385,18 @@ export class App {
       openSettings: () => this.menus.openSettings(),
     });
     this.panels = new Panels(ui);
+    // The expansion's placeholder art comes in a chunk after Play: if it cannot load, offer a reload.
+    onPlaceholdersFailed(() => {
+      if (this.panels.errorOpen) return;
+      if (this.input.locked) {
+        this.releasingLock = true;
+        this.input.releaseLock();
+      }
+      const id = this.panels.showChoice('Some of the new art could not load. Check your connection.', [
+        { label: 'Reload', run: () => location.reload() },
+        { label: 'Keep playing', run: () => this.panels.hideError(id) },
+      ]);
+    });
     this.nav.blocked = () => this.panels.errorOpen;
     this.overlay = new Overlay(ui);
     this.nav.onMove = () => this.audio.play('uiHover');

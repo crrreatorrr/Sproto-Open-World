@@ -495,7 +495,7 @@ export class WorldViews {
       return v;
     }
     if (kind === 'chest') return chestView(e.view.model, this.assets);
-    if (kind === 'object') return objectView(e.view.model, this.assets);
+    if (kind === 'object') return objectView(e.view.model, this.assets, e);
     if (kind === 'portal') {
       const ia = e.interactable!;
       const look = portalShown(ia.id, ia.used, this.drawFlags, e.tf.pos, this.drawPlayer);
