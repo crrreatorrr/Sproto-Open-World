@@ -7,7 +7,7 @@ import { affixXp } from './affixes';
 
 /**
  * Magic Mastery (expansion plan §6.4). After this tick's deaths: a kill whose killing hit was a spell
- * gives the killer the enemy's XP as mastery XP (×3 in Pacha), and each rank reached gives a Magic
+ * gives the killer the enemy's XP as mastery XP (×3 for an enemy in Pacha), and each rank reached gives a Magic
  * point (`mastery.points`, spent only on the Magic branch, before `points`), +5 % max mana, and the
  * world flag `mastery.<n>`. A save without `mastery` is rank 1. Pure.
  */
@@ -52,7 +52,8 @@ export function grantMasteryXp(ctx: MasteryCtx, e: Entity, amount: number): void
   const p = e.progress;
   if (!p || amount <= 0) return;
   const m = (p.mastery ??= { ...RANK_ONE });
-  m.xp += amount;
+  // Rank 10 is the last: past its XP there is nothing more to earn.
+  m.xp = Math.min(m.xp + amount, MASTERY_XP[MASTERY_MAX_RANK - 1]);
   let ranked = false;
   while (m.rank < MASTERY_MAX_RANK && m.xp >= MASTERY_XP[m.rank]) {
     m.rank++;
@@ -73,7 +74,8 @@ export function masteryTick(ctx: MasteryCtx): void {
     const dead = ctx.get(ev.entity);
     const def = dead?.brain ? ENEMIES[dead.brain.def] : undefined;
     if (!killer?.progress || !dead || !def) continue;
-    const mult = inPacha(killer.tf.pos.x, killer.tf.pos.z) ? PACHA_MASTERY_MULT : 1;
+    // Where the kill happened: the enemy's place, wherever the spell came from.
+    const mult = inPacha(dead.tf.pos.x, dead.tf.pos.z) ? PACHA_MASTERY_MULT : 1;
     grantMasteryXp(ctx, killer, Math.round(def.xp * affixXp(dead)) * mult);
   }
 }

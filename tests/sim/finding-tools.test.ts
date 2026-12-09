@@ -175,6 +175,8 @@ describe('the Waystone', () => {
     const v = await world();
     const { w } = v;
     give(v, 'waystone');
+    // The Glade's shrine was found on the way into Pacha.
+    v.prog().discoveredShrines.push(GLADE_SHRINE);
     atShrine(w, 'shrine_test');
     let ev = tick1(w, waystone());
     expect(refusals(ev, 'waystone')).toEqual([]);
@@ -190,14 +192,18 @@ describe('the Waystone', () => {
     w.dispose();
   });
 
-  it('needs the Waystone and a shrine', async () => {
+  it('needs the Waystone, a shrine, and the Glade found', async () => {
     const v = await world();
     const { w } = v;
     atShrine(w, 'shrine_test');
     expect(refusals(tick1(w, waystone()), 'waystone')).toEqual(["You don't have the Waystone."]);
     give(v, 'waystone');
+    let ev = tick1(w, waystone());
+    expect(refusals(ev, 'waystone')).toEqual(["You haven't found the Waking Glade's shrine yet."]);
+    expect(evs(ev, 'travel')).toEqual([]);
+    v.prog().discoveredShrines.push(GLADE_SHRINE);
     tick1(w, ui([{ kind: 'closeMenu' }]));
-    const ev = tick1(w, waystone());
+    ev = tick1(w, waystone());
     expect(refusals(ev, 'waystone')).toEqual(['Use the Waystone at a shrine.']);
     expect(evs(ev, 'travel')).toEqual([]);
     w.dispose();
@@ -225,6 +231,31 @@ describe('the Waystone', () => {
     expect(refusals(ev, 'waystone')).toEqual(["You can't travel in a dream."]);
     expect(evs(ev, 'travel')).toEqual([]);
     expect(v.prog().lastOverworldShrine).toBeUndefined();
+    w.dispose();
+  });
+});
+
+describe('the finding tools cost nothing on an idle tick', () => {
+  it('looks only at the tracked sites, and reuses what it shows', async () => {
+    const v = await world();
+    const { w } = v;
+    give(v, 'leyCompass');
+    const eye = give(v, 'seersEye');
+    tick1(w, ui([{ kind: 'equip', item: eye }]));
+    stand(w, 260, 92);
+    tick1(w);
+    const revealed = w.view().revealed;
+    const target = w.view().leyTarget;
+    expect([...revealed].sort()).toEqual(['cache_hidden', 'illusion_wall']);
+    tick1(w);
+    // The same containers, refilled.
+    expect(w.view().revealed).toBe(revealed);
+    expect(w.view().leyTarget).toBe(target);
+    // A rewind rebuilds the entities, and the sites with them.
+    const snap = w.snapshot();
+    w.restore(snap);
+    tick1(w);
+    expect([...w.view().revealed].sort()).toEqual(['cache_hidden', 'illusion_wall']);
     w.dispose();
   });
 });

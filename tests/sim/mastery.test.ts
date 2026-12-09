@@ -76,6 +76,12 @@ describe('Magic Mastery', () => {
     masteryTick(pacha.ctx);
     expect(PACHA_MASTERY_MULT).toBe(3);
     expect(masteryOf(pacha.p.progress!).xp).toBe(ENEMIES.grunt.xp * 3);
+    // It is where the enemy is that counts, wherever the spell came from.
+    const across = bare();
+    across.foe.tf.pos = { x: 5121, y: 0, z: 200 };
+    across.ctx.events.push(hit(across.p, across.foe, 'bolt'), death(across.foe, across.p));
+    masteryTick(across.ctx);
+    expect(masteryOf(across.p.progress!).xp).toBe(ENEMIES.grunt.xp * 3);
   });
 
   it('only the killing hit counts: a staff blow after a spell earns nothing', () => {
@@ -152,6 +158,8 @@ describe('Magic Mastery', () => {
       masteryTick(ctx);
     }
     expect(masteryOf(p.progress!)).toMatchObject({ rank: 10, points: 1 });
+    // The XP stops at rank 10's too, in play as on load.
+    expect(masteryOf(p.progress!).xp).toBe(MASTERY_XP[9]);
     expect(ctx.world.flags['mastery.10']).toBe(1);
     expect(ctx.world.flags['mastery.11']).toBeUndefined();
   });

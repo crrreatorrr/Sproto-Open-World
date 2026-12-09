@@ -1,7 +1,7 @@
 import { canWield, classOf, isClassId } from '../content/classes';
 import { DUNGEONS } from '../content/dungeons/catalog';
 import { ITEMS, STARTING_GEAR, TONIC } from '../content/items';
-import { MASTERY_MAX_RANK } from '../content/mastery';
+import { MASTERY_MAX_RANK, MASTERY_XP } from '../content/mastery';
 import { emptyRelics } from '../content/relics';
 import { LEVEL_CAP, SKILL_IDS, SKILL_MAX_RANK, pointsForLevel } from '../content/progression';
 import { QUESTS } from '../content/quests';
@@ -246,7 +246,7 @@ const objectiveTarget = (o: { kind: string; count?: number }): number => (o.kind
  */
 function boundMastery(v: unknown): SaveFile['player']['mastery'] {
   if (!isTable(v) || !isCount(v.rank) || v.rank < 1 || v.rank > MASTERY_MAX_RANK || !isAmount(v.xp) || !isCount(v.points)) return undefined;
-  return { rank: v.rank, xp: upTo(v.xp, SAVE_LIMITS.xp), points: upTo(v.points, v.rank - 1) };
+  return { rank: v.rank, xp: upTo(v.xp, MASTERY_XP[MASTERY_MAX_RANK - 1]), points: upTo(v.points, v.rank - 1) };
 }
 
 /**

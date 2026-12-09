@@ -61,7 +61,7 @@ import { edgeWardens } from './systems/edgeWarden';
 import { godVitals } from './systems/god';
 import { SHRINE_ARRIVE_OFFSET, wieldsPhone } from './systems/travel';
 import { masteryTick } from './systems/mastery';
-import { findingTick, type Findings } from './systems/finding';
+import { Finder } from './systems/finding';
 import type { ReadonlySimView } from './view';
 
 /** The wave runner's state (`?sandbox=1`). */
@@ -210,8 +210,8 @@ export class SimWorld {
   private readonly byId = new Map<EntityId, Entity>();
   private readonly players = new Map<PlayerId, EntityId>();
   private readonly roView: ReadonlySimView;
-  /** What each player's finding tools show, from the last tick (systems/finding.ts). Derived, never saved. */
-  private findings = new Map<PlayerId, Findings>();
+  /** The finding tools' sites and what each player's tools show (systems/finding.ts). Derived, never saved. */
+  private readonly finder = new Finder();
 
   constructor(readonly level: LevelDef, readonly seed = 1) {
     this.rng = new Rng(seed);
@@ -237,10 +237,10 @@ export class SimWorld {
         return get().wave;
       },
       get revealed() {
-        return get().findings.get(0)?.revealed ?? NOTHING_REVEALED;
+        return get().finder.of(0)?.revealed ?? NOTHING_REVEALED;
       },
       get leyTarget() {
-        return get().findings.get(0)?.leyTarget ?? null;
+        return get().finder.of(0)?.leyTarget ?? null;
       },
       cellAnchors: () => this.cellAnchors(),
       cellReady: (cx, cz) => this.cellReady(cx, cz),
@@ -832,6 +832,7 @@ export class SimWorld {
     if (e.powerArea?.kind === 'wall') this.physics.removeBarrier(id);
     this.entities.splice(i, 1);
     this.byId.delete(id);
+    this.finder.untrack(id);
   }
 
   private spawnPoint(): Vec3 {
@@ -842,6 +843,7 @@ export class SimWorld {
   private add(e: Entity): void {
     this.entities.push(e);
     this.byId.set(e.id, e);
+    this.finder.track(e);
     if (e.body) this.physics.addCharacter(e.id, e.body, e.tf.pos);
     if (e.powerArea?.kind === 'wall') {
       const b = wallBarrier(e);
@@ -954,7 +956,7 @@ export class SimWorld {
     }
     vitals(this.entities, frozen, this.now);
     masteryTick({ entities: this.entities, events: this.events, world: this.world, get: (id) => this.byId.get(id), recompute });
-    this.findings = findingTick({ entities: this.entities, events: this.events, world: this.world });
+    this.finder.tick({ events: this.events, world: this.world });
     godVitals(this.entities);
     // Kills feed XP and loot; then pickups, triggers and the quest runtime see this tick's events.
     for (const ev of [...this.events]) {
@@ -1710,6 +1712,7 @@ export class SimWorld {
     this.nextId = copy.nextId;
     this.entities = [];
     this.byId.clear();
+    this.finder.clear();
     this.players.clear();
     for (const e of copy.entities) this.add(e);
     this.syncFixtures(this.now);
