@@ -78,6 +78,7 @@ import { Reveals, affinityToast } from '../ui/Reveals';
 import { RpgHud, type HudRpgState } from '../ui/RpgHud';
 import { RpgMenus } from '../ui/rpgMenus';
 import { compassOffset, gallopLabel, headingTo, interactLabel, leadLine, trackedQuest } from '../ui/rpgText';
+import { BarkBubbles } from '../ui/barkBubble';
 import { loadSettings, motionScale, saveSettings, type Settings } from '../ui/settings';
 import { GUNS, gunDef, isDualWieldGun, gunRange, zoomLevelsOf, type FixedGunDef } from '../content/guns';
 import { SpellWheel } from '../ui/SpellWheel';
@@ -206,6 +207,8 @@ export class App {
   private posedAction: object | null = null;
   private castPosed: object | null = null;
   private readonly lockPos = new THREE.Vector3();
+  /** The resident's bark on screen (Pacha L1). */
+  private readonly barks = new BarkBubbles();
   private readonly v3 = new THREE.Vector3();
   private settings: Settings;
   private lastTime = 0;
@@ -1535,6 +1538,7 @@ export class App {
     }
     for (const e of view.events) {
       this.simEventHook?.(e, this.playerId);
+      this.barks.event(e, view.now);
       this.present(view, e);
       this.presentBoss(view, e);
       this.polish.event(view, e, this.playerId);
@@ -2082,7 +2086,8 @@ export class App {
     const def = enemyDef(view.get(e.target));
     if (!def) return;
     this.reveals.reveal(def.id, e.kind, e.affinity);
-    if (e.affinity !== 'normal' && this.reveals.firstToast(e.affinity)) this.hud.toast(affinityToast(def, e.kind, e.affinity));
+    // Warded and immune have no toast yet (the HUD hook is the hit event's `warded` flag).
+    if ((e.affinity === 'weak' || e.affinity === 'resist') && this.reveals.firstToast(e.affinity)) this.hud.toast(affinityToast(def, e.kind, e.affinity));
   }
 
   private shake(amount: number): void {
@@ -2172,7 +2177,19 @@ export class App {
         ? { mana: v.mana, cooldowns: c.cooldowns ?? {}, casting: a?.kind === 'cast' ? a.spell : null, woven: view.now - c.lastHitTick <= WOVEN.window, learned: this.mode === 'world' ? p.progress?.spells : undefined, loadout: p.progress?.loadout, costMult: staffCostMult(p.progress?.equipment.staff), surge: p.powers?.surge ?? 0 }
         : null,
       wave: view.wave ? { ...view.wave } : null,
+      bark: this.barkPoint(view),
     };
+  }
+
+  /** The bark on screen, over its resident's head (Pacha L1). */
+  private barkPoint(view: ReadonlySimView): HudCombat['bark'] {
+    const b = this.barks.current(view.now);
+    const e = b ? view.entities.find((x) => x.npc?.id === b.npc) : undefined;
+    if (!b || !e) return null;
+    const v = this.world.get(e.id);
+    const pos = v?.root.position ?? e.tf.pos;
+    const h = v?.height ?? e.body?.height ?? 1.8;
+    return { ...this.project({ x: pos.x, y: pos.y + h + 0.3, z: pos.z }), text: b.text };
   }
 
   private crosshairState(view: ReadonlySimView, lock: number | null): HudCombat['crosshair'] {
