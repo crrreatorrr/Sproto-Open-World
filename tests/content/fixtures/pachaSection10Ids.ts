@@ -1,15 +1,16 @@
 /**
  * Every id of kinds I, P, V, A and U in the Pacha expansion plan's §10 (docs/plans/
- * 2026-12-08-pacha-expansion-plan.md, on claude/pacha-expansion-plan), HAND-COPIED from its tables,
- * §10.1–10.8. The plan is not in this branch, so the list is copied rather than parsed.
+ * 2026-12-08-pacha-expansion-plan.md), HAND-COPIED from its tables, §10.1–10.8.
  *
  * The plan writes some ids as a pattern; they are spelled out here with the plan's own names:
  * `itm_tome_<spell>`, `vfx_spell_<spell>` and `sfx_spell_<spell>` with §6.5's eight spells;
  * `itm_sigil_<lesson>` with §6.10's five lessons; `itm_rank_sigil_<n>` with Mastery ranks 3–10
  * (§6.10 "Mastery Trials"); `itm_staff_<name>` with §6.9's staffs (Fennel's two named by their
- * Mastery rank); `itm_heart_<element>` with §6.8's four Hearts; `itm_hunt_trophy` ×3 with §6.10's
- * three hunts; `itm_starweave_charm` ×3 numbered; `sfx_song_fragment_1`–`_6`; and `sfx_animals`
- * with one id per sound its row names. `itm_library_page` ×6 is one stacking id.
+ * Mastery rank, as the HD brief CSV spells them); `itm_heart_<element>` with §6.8's four Hearts;
+ * `itm_hunt_trophy` ×3 as the trophies' own ids in docs/dialogue-drafts/ids.md
+ * (itm_nightcap_spore, itm_tyrants_quill, itm_calfs_spark); `itm_starweave_charm` ×3 numbered;
+ * `sfx_song_fragment_1`–`_6`; and `sfx_animals` with one id per sound its row names.
+ * `itm_library_page` ×6 is one stacking id.
  *
  * Kinds M, B and C are out of scope (creatures, buildings and characters have their own
  * placeholders), as are the interface ids another workstream owns (OWNED_ELSEWHERE).
@@ -34,10 +35,10 @@ export const SECTION_10_IDS: Readonly<Record<'I' | 'P' | 'V' | 'A' | 'U', readon
     ...['ice_lance', 'emberfall', 'thunderclap', 'moonstep', 'petal_ward', 'arcane_orb', 'mote_familiar', 'starfall'].map((s) => `itm_tome_${s}`),
     ...['light', 'embers', 'frost', 'storms', 'weaving'].map((s) => `itm_sigil_${s}`),
     ...[3, 4, 5, 6, 7, 8, 9, 10].map((n) => `itm_rank_sigil_${n}`),
-    ...['glowcap', 'emberbloom', 'rimepetal', 'stormthistle', 'bellwood', 'dreamers_crook', 'heartwood', 'fennel_m7', 'fennel_m9'].map((s) => `itm_staff_${s}`),
+    ...['glowcap', 'emberbloom', 'rimepetal', 'stormthistle', 'bellwood', 'dreamers_crook', 'heartwood', 'fennel_7', 'fennel_9'].map((s) => `itm_staff_${s}`),
     'itm_seers_eye', 'itm_ley_compass', 'itm_starlit_map', 'itm_waystone',
     ...['ember', 'frost', 'storm', 'ink'].map((s) => `itm_heart_${s}`), 'itm_last_verse',
-    'itm_library_page', 'itm_hunt_trophy_nightcap', 'itm_hunt_trophy_ink_tyrant', 'itm_hunt_trophy_spark',
+    'itm_library_page', 'itm_nightcap_spore', 'itm_tyrants_quill', 'itm_calfs_spark',
     'itm_starweave_robe', 'itm_starweave_charm_1', 'itm_starweave_charm_2', 'itm_starweave_charm_3',
     // §10.8
     'itm_amber_pigment', 'itm_veilfalls_painting', 'itm_divers_ring', 'itm_pedlar_tonic', 'itm_pedlar_charm',

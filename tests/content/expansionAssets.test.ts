@@ -60,12 +60,18 @@ describe('Pacha expansion placeholder assets (plan §9, §10)', () => {
     for (const a of EXPANSION_ASSETS) expect(prefix[a.kind].test(a.id), `${a.id} (${a.kind})`).toBe(true);
   });
 
-  it('the registry holds the §10 list and the trial objects it splits out, nothing more', () => {
+  it('the registry holds the §10 list, the trial objects it splits out and the dialogue\'s charm, nothing more', () => {
     const listed = new Set(KINDS.flatMap((k) => SECTION_10_IDS[k]));
     const extra = EXPANSION_ASSETS.map((a) => a.id).filter((id) => !listed.has(id));
-    expect(extra.sort()).toEqual(['prop_chained_tome', 'prop_ember_flower', 'prop_frost_lily', 'prop_storm_thistle']);
+    expect(extra.sort()).toEqual(['itm_splash_charm', 'prop_chained_tome', 'prop_ember_flower', 'prop_frost_lily', 'prop_storm_thistle']);
     const n = expansionCounts();
-    for (const k of KINDS) expect(n[k], k).toBe(SECTION_10_IDS[k].length + (k === 'P' ? 4 : 0));
+    for (const k of KINDS) expect(n[k], k).toBe(SECTION_10_IDS[k].length + (k === 'P' ? 4 : k === 'I' ? 1 : 0));
+  });
+
+  it('every registry id has its own row in the HD asset brief, so art and code name each asset alike', () => {
+    const csv = fs.readFileSync(path.join(__dirname, '../../docs/art/2026-12-08-pacha-hd-assets.csv'), 'utf8');
+    const rows = new Set(csv.split('\n').slice(1).map((l) => l.split(',')[0]));
+    for (const a of EXPANSION_ASSETS) expect(rows.has(a.id), a.id).toBe(true);
   });
 
   it('the meshes and sounds placeholders borrow are files the game ships', () => {

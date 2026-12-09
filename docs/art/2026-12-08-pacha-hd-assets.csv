@@ -178,6 +178,10 @@ bld_dream_secrets,B,Dream secrets (×6),10.7,All six overworld regions (dream la
 prop_pacha_flora,P,Pacha flora,10.7,Pacha (everywhere),set dressing,re-tinted plants,"a kit: flowers 0.3–1 m, mushrooms 0.2–2.5 m, spore puffs","each ≤ 1,200 / LOD1 ≤ 360",vertex colour + emissive,none,"sway, spores drift",P2,M,placeholder
 prop_pacha_caches,P,Pacha caches,10.7,Pacha and the overworld,"Wizard's Caches (Ley Stones), Grove caches, Dream Caches",re-tinted chest,the chest's 0.9 m,chest + ≤ 500 per variant,vertex colour,`chest_lid`,the chest's open,P1,S,placeholder
 prop_elemental_flowers,P,Trial objects (×12),10.7,"Pacha, the four lands","the trials: 3 ember-flowers, 3 frost-lilies, 3 storm-thistles, 3 chained tomes",small greybox,"ember-flower 1.2 m, frost-lily 1 m, storm-thistle 1.8 m, chained tome on a 1.1 m lectern","each ≤ 1,500 / LOD1 ≤ 450",vertex colour + emissive,`bloom` node,"dormant, woken (2 s), done",P1,M,placeholder
+prop_ember_flower,P,Trial object: ember-flower (×3),10.7,"Pacha, the ember land",the Mastery Trials,small greybox,1.2 m,"each ≤ 1,500 / LOD1 ≤ 450",vertex colour + emissive,`bloom` node,"dormant, woken (2 s), done",P1,M,placeholder
+prop_frost_lily,P,Trial object: frost-lily (×3),10.7,"Pacha, the frost land",the Mastery Trials,small greybox,1 m,"each ≤ 1,500 / LOD1 ≤ 450",vertex colour + emissive,`bloom` node,"dormant, woken (2 s), done",P1,M,placeholder
+prop_storm_thistle,P,Trial object: storm-thistle (×3),10.7,"Pacha, the storm land",the Mastery Trials,small greybox,1.8 m,"each ≤ 1,500 / LOD1 ≤ 450",vertex colour + emissive,`bloom` node,"dormant, woken (2 s), done",P1,M,placeholder
+prop_chained_tome,P,Trial object: chained tome (×3),10.7,"Pacha, the Moonlit Library",the Mastery Trials,small greybox,a tome on a 1.1 m lectern,"each ≤ 1,500 / LOD1 ≤ 450",vertex colour + emissive,`bloom` node,"dormant, woken (2 s), done",P1,M,placeholder
 prop_heart_sockets,P,Heart sockets,10.7,"Pacha, the Heartwood","""The Unsung"" (place the four Hearts)",greybox,"four sockets 1.4 m across, 2 m tall","each ≤ 1,500 / LOD1 ≤ 450",vertex colour + emissive,`heart` node,"empty, filled (light rises 2 s)",P1,M,placeholder
 npc_grand_wizard,C,The Grand Wizard,10.7,"Pacha, the Glade and the Spire; the dream layer as the Voice",every Pacha quest; Act One as the Voice,"greybox 2.0 m, deep blue with a glow","2.0 m (hat tip to 2.6 m), capsule r 0.45","≤ 12,000",1024 px base + 512 normal + 256 emissive,"humanoid, Mixamo names, + hat and beard chains",idle;talk;walk;react;cast;sing;task_teach,P1,L,placeholder
 npc_fennel,C,Wandwright Fennel,10.7,"Pacha, the Waking Glade workshop","""Lost Pages""; sells two staffs","greybox 1.6 m, bark brown","1.6 m, capsule r 0.4","≤ 8,000",512 px base + 256 normal (WebP),"humanoid, Mixamo names",idle;talk;walk;react;task_carve,P2,M,placeholder
@@ -246,9 +250,13 @@ itm_heart_storm,I,Storm Heart,10.7,"Pacha, the Stormthistle Heights","""The Tria
 itm_heart_ink,I,Ink Heart,10.7,"Pacha, the Moonlit Library","""The Trial of Bells"" boss drop; a socket",icon,icon + socket model,n/a,128 PNG + 24 SVG,none,pulse loop,P1,S,placeholder
 itm_last_verse,I,The Last Verse,10.7,"Pacha, the Heartwood","""The Unsung"" boss drop; ""The Last Verse""",icon,icon + 0.6 m floating page ≤ 300 tris,n/a,128 PNG + 24 SVG,none,float loop,P2,S,placeholder
 itm_library_page,I,Library Page (×6),10.7,"Pacha, the hidden groves and the Library","""Lost Pages""",icon,icon + 0.4 m floating page ≤ 200 tris,n/a,128 PNG + 24 SVG,none,flutter loop,P2,S,placeholder
-itm_hunt_trophy,I,Hunt trophies (×3),10.7,Pacha,"""Lucid Hunts"": Nightcap Spore, Tyrant's Quill, Calf's Spark",icon,3 icons,n/a,3 × (128 PNG + 24 SVG),none,none,P2,S,placeholder
+itm_nightcap_spore,I,Nightcap Spore (hunt trophy),10.7,Pacha,"""Lucid Hunts"": the trophy Nightcap drops",icon,icon,n/a,128 PNG + 24 SVG,none,none,P2,S,placeholder
+itm_tyrants_quill,I,Tyrant's Quill (hunt trophy),10.7,Pacha,"""Lucid Hunts"": the trophy the Ink Tyrant drops",icon,icon,n/a,128 PNG + 24 SVG,none,none,P2,S,placeholder
+itm_calfs_spark,I,Calf's Spark (hunt trophy),10.7,Pacha,"""Lucid Hunts"": the trophy the storm calf drops",icon,icon,n/a,128 PNG + 24 SVG,none,none,P2,S,placeholder
 itm_starweave_robe,I,Starweave robe,10.7,Pacha (Ley Lines reward),"""Ley Lines""",icon,icon,n/a,128 PNG + 24 SVG,none,none,P2,S,placeholder
-itm_starweave_charm,I,Starweave charms (×3),10.7,Pacha,"""Dream Secrets"" (one per two secrets)",icon,3 icons,n/a,3 × (128 PNG + 24 SVG),none,none,P2,S,placeholder
+itm_starweave_charm_1,I,Starweave charm (1 of 3),10.7,Pacha,"""Dream Secrets"" (one per two secrets)",icon,icon,n/a,128 PNG + 24 SVG,none,none,P2,S,placeholder
+itm_starweave_charm_2,I,Starweave charm (2 of 3),10.7,Pacha,"""Dream Secrets"" (one per two secrets)",icon,icon,n/a,128 PNG + 24 SVG,none,none,P2,S,placeholder
+itm_starweave_charm_3,I,Starweave charm (3 of 3),10.7,Pacha,"""Dream Secrets"" (one per two secrets)",icon,icon,n/a,128 PNG + 24 SVG,none,none,P2,S,placeholder
 vfx_spell_ice_lance,V,Ice Lance,10.7,Pacha (any region once bought),the spell,"existing (Bolt's projectile), re-tinted",a 1.6 m spear in flight; impact 1 m,≤ 20 frost shards per impact; trail ≤ 12,128 px ice streak + 64 px shard,none,"cast 0.3 s, flight, impact 0.4 s",P1,M,placeholder
 vfx_spell_emberfall,V,Emberfall,10.7,Pacha+,the spell,"existing (Blast's burn), re-tinted",a 4 m circle of falling embers for 4 s,≤ 80 embers live,128 px ember flipbook + the circle decal,none,4 s area loop,P1,M,placeholder
 vfx_spell_thunderclap,V,Thunderclap,10.7,Pacha+,the spell,"existing (Frost Nova's ring), re-tinted",a white ring to 5 m,≤ 40 sparks once,256 px ring + 64 px spark,none,0.5 s one-shot,P1,M,placeholder
@@ -377,6 +385,7 @@ itm_veilfalls_painting,I,Easel's painting of the falls,10.8,Veilfalls,"""The Pai
 itm_divers_ring,I,The Diver's Ring,10.8,Veilfalls,"""The Diver's Ring"" reward (charm)",icon,icon,n/a,128 PNG + 24 SVG,none,none,P3,S,placeholder
 itm_pedlar_tonic,I,Mags's tonics,10.8,the roads,Mags's shop,icon,icon,n/a,128 PNG + 24 SVG,none,none,P2,S,placeholder
 itm_pedlar_charm,I,Mags's charms,10.8,the roads,Mags's shop,icon,icon,n/a,128 PNG + 24 SVG,none,none,P2,S,placeholder
+itm_splash_charm,I,The Diver's charm,10.8,the Veilfalls,"""The Diver's Ring"" reward (docs/dialogue-drafts/life.md)",icon,icon,n/a,128 PNG + 24 SVG,none,none,P2,S,placeholder
 vfx_pigeon_scatter,V,Pigeon scatter,10.8,Bellmere plaza,when you run through the pigeons,particles,a 4 m burst,≤ 30 feathers once,64 px feather atlas,none,1.5 s one-shot,P3,S,placeholder
 vfx_salmon_splash,V,Salmon splash,10.8,Veilfalls cascades,salmon leaping,particles,a 1 m splash,≤ 24 drops once,64 px drop + ring,none,0.6 s one-shot,P3,S,placeholder
 vfx_apprentice_fizzle,V,Apprentice fizzle,10.8,"Pacha, the Spellcourt",the apprentices' failed spells,particles,a 1 m puff,≤ 20 sparks + 8 smoke puffs,64 px spark + 128 px smoke,none,1 s one-shot,P3,S,placeholder
@@ -391,4 +400,14 @@ sfx_fiddle_busk,A,Lark's fiddle,10.8,Bellmere plaza,Lark the Busker,an existing 
 amb_crowd_market,A,Market crowd,10.8,Bellmere market,the busiest spot,murmur loops,30–40 s loop,n/a,Opus stereo + AAC,none,loop + 4 call one-shots,P3,S,placeholder
 amb_crowd_temple,A,Temple crowd,10.8,Maple Terraces,the temple gate,murmur loops,30–40 s loop,n/a,Opus stereo + AAC,none,loop + 3 one-shots,P3,S,placeholder
 amb_crowd_camp,A,Camp at night,10.8,"Veilfalls Mistwatch, Tarnhollow",camps and inns,murmur loops,30–40 s loop,n/a,Opus stereo + AAC,none,loop + 3 one-shots,P3,S,placeholder
-sfx_animals,A,Animal sounds,10.8,All regions,the 30 animals,about 15 sounds,0.2–2 s one-shots,n/a,Opus + AAC,none,15 sounds × 2–3 variations,P3,M,placeholder
+sfx_animal_cluck,A,Animal sound: a hen clucks,10.8,All regions,the animals,a re-pitched shipped sound,0.2–2 s one-shot,n/a,Opus + AAC,none,2–3 variations,P3,M,placeholder
+sfx_animal_moo,A,Animal sound: a cow moos,10.8,All regions,the animals,a re-pitched shipped sound,0.2–2 s one-shot,n/a,Opus + AAC,none,2–3 variations,P3,M,placeholder
+sfx_animal_bleat,A,Animal sound: a goat bleats,10.8,All regions,the animals,a re-pitched shipped sound,0.2–2 s one-shot,n/a,Opus + AAC,none,2–3 variations,P3,M,placeholder
+sfx_animal_quack,A,Animal sound: a duck quacks,10.8,All regions,the animals,a re-pitched shipped sound,0.2–2 s one-shot,n/a,Opus + AAC,none,2–3 variations,P3,M,placeholder
+sfx_animal_caw,A,Animal sound: a crow caws,10.8,All regions,the animals,a re-pitched shipped sound,0.2–2 s one-shot,n/a,Opus + AAC,none,2–3 variations,P3,M,placeholder
+sfx_animal_croak,A,Animal sound: a frog croaks,10.8,All regions,the animals,a re-pitched shipped sound,0.2–2 s one-shot,n/a,Opus + AAC,none,2–3 variations,P3,M,placeholder
+sfx_animal_marmot_whistle,A,Animal sound: a marmot whistles,10.8,All regions,the animals,a re-pitched shipped sound,0.2–2 s one-shot,n/a,Opus + AAC,none,2–3 variations,P3,M,placeholder
+sfx_animal_eagle_cry,A,Animal sound: an eagle cries,10.8,All regions,the animals,a re-pitched shipped sound,0.2–2 s one-shot,n/a,Opus + AAC,none,2–3 variations,P3,M,placeholder
+sfx_animal_gull,A,Animal sound: a gull calls,10.8,All regions,the animals,a re-pitched shipped sound,0.2–2 s one-shot,n/a,Opus + AAC,none,2–3 variations,P3,M,placeholder
+sfx_animal_bats,A,Animal sound: bats flutter,10.8,All regions,the animals,a re-pitched shipped sound,0.2–2 s one-shot,n/a,Opus + AAC,none,2–3 variations,P3,M,placeholder
+sfx_animal_splash,A,Animal sound: a fish splashes,10.8,All regions,the animals,a re-pitched shipped sound,0.2–2 s one-shot,n/a,Opus + AAC,none,2–3 variations,P3,M,placeholder

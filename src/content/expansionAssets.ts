@@ -251,11 +251,12 @@ V('sky_pacha', 'sky', 0x5a3a8a);
 P('prop_pacha_flora', { shape: 'cone', size: [1, 1.2, 1], color: 0xc080ff, glow: VIOLET, reuse: { model: 'models/props/thornwood_stump_bloom.glb', tint: 0xc080ff } });
 P('prop_pacha_caches', chest(0x6a5aa8));
 P('prop_elemental_flowers', prim('cone', [0.6, 0.8, 0.6], 0xd0d0d0, 0xffffff));
-// The four kinds of trial object (§6.10), each in its land's colour.
-P('prop_ember_flower', prim('cone', [0.6, 0.8, 0.6], 0xff5a2a, 0xff8a2a));
-P('prop_frost_lily', prim('cone', [0.6, 0.8, 0.6], 0xbfe8ff, 0x7fc8ff));
-P('prop_storm_thistle', prim('cone', [0.6, 1.1, 0.6], 0x8a70c8, 0xfff27a));
-P('prop_chained_tome', prim('box', [0.6, 0.8, 0.5], 0x3a3a6a, VIOLET));
+// The four kinds of trial object (§6.10), each in its land's colour, at the HD brief's heights
+// (docs/art/2026-12-08-pacha-hd-assets.csv): 1.2 m, 1 m, 1.8 m, and a tome on a 1.1 m lectern.
+P('prop_ember_flower', prim('cone', [0.7, 1.2, 0.7], 0xff5a2a, 0xff8a2a));
+P('prop_frost_lily', prim('cone', [0.6, 1, 0.6], 0xbfe8ff, 0x7fc8ff));
+P('prop_storm_thistle', prim('cone', [0.7, 1.8, 0.7], 0x8a70c8, 0xfff27a));
+P('prop_chained_tome', prim('box', [0.6, 1.1, 0.5], 0x3a3a6a, VIOLET));
 P('prop_heart_sockets', prim('cylinder', [0.8, 1, 0.8], 0x6a4a2a, 0xffd890));
 
 /** Pacha's eight spells (§6.5), each with its element's colour and the sound it borrows. */
@@ -277,7 +278,7 @@ const LESSONS: readonly [string, number][] = [['light', 0x7ff4ff], ['embers', 0x
 for (const [id, color] of LESSONS) I(`itm_sigil_${id}`, 'disc', color);
 for (let n = 3; n <= 10; n++) I(`itm_rank_sigil_${n}`, 'disc', 0xffe08a);
 
-/** §6.9's staffs, each an existing staff mesh re-tinted. Fennel's two are named by the Mastery rank they sell at. */
+/** §6.9's staffs, each an existing staff mesh re-tinted. Fennel's two are named by the Mastery rank they sell at (the HD brief's ids). */
 const STAFFS: readonly [id: string, model: HeldBase, tint: number][] = [
   ['glowcap', 'staff_moonward', 0x9fe0c8],
   ['emberbloom', 'staff_sproto', 0xff5a2a],
@@ -286,8 +287,8 @@ const STAFFS: readonly [id: string, model: HeldBase, tint: number][] = [
   ['bellwood', 'staff_nobu', 0xc89040],
   ['dreamers_crook', 'staff_moonward', 0xd8d0ff],
   ['heartwood', 'staff_nobu', 0x7a5a2a],
-  ['fennel_m7', 'staff_momentum', 0x8a6a3a],
-  ['fennel_m9', 'staff_nobu', 0x5a3a2a],
+  ['fennel_7', 'staff_momentum', 0x8a6a3a],
+  ['fennel_9', 'staff_nobu', 0x5a3a2a],
 ];
 for (const [id, model, tint] of STAFFS) I(`itm_staff_${id}`, 'staff', tint, staff(model, tint));
 
@@ -299,9 +300,9 @@ const HEARTS: readonly [string, number][] = [['ember', 0xff5a2a], ['frost', 0x7f
 for (const [id, color] of HEARTS) I(`itm_heart_${id}`, 'heart', color);
 I('itm_last_verse', 'page', 0xfff8d8);
 I('itm_library_page', 'page', 0xd8d0b0);
-I('itm_hunt_trophy_nightcap', 'trophy', 0xd0a0ff);
-I('itm_hunt_trophy_ink_tyrant', 'trophy', 0x6a6ab0);
-I('itm_hunt_trophy_spark', 'trophy', 0xfff27a);
+I('itm_nightcap_spore', 'trophy', 0xd0a0ff);
+I('itm_tyrants_quill', 'trophy', 0x6a6ab0);
+I('itm_calfs_spark', 'trophy', 0xfff27a);
 I('itm_starweave_robe', 'robe', 0x5a5aa8, robe(0x1a1a40));
 for (let n = 1; n <= 3; n++) I(`itm_starweave_charm_${n}`, 'charm', 0x9fb0ff, charm);
 
@@ -348,6 +349,8 @@ I('itm_veilfalls_painting', 'painting', 0x7fb8d8);
 I('itm_divers_ring', 'ring', 0xc0c8d0);
 I('itm_pedlar_tonic', 'tonic', 0xd04a6a);
 I('itm_pedlar_charm', 'charm', 0xc8a060, charm);
+// Not in §10: the Diver's charm, named by the life dialogue draft (docs/dialogue-drafts/ids.md).
+I('itm_splash_charm', 'charm', 0x7fc8e8, charm);
 V('vfx_pigeon_scatter', 'feathers', 0xb0b0b8);
 V('vfx_salmon_splash', 'splash', 0xbfe8ff);
 V('vfx_apprentice_fizzle', 'smoke', 0x9a9aa0);
