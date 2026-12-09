@@ -63,8 +63,8 @@ describe('computeDamage (plan §4.6)', () => {
     const { w, p } = await combatWorld();
     const b = w.spawnEnemy('brute', { x: 0, y: 0, z: 30 }, Math.PI);
     p.combat!.level = 2; // same level as the Brute: no level multiplier
-    expect(computeDamage(p, b, info({ kind: 'physical', base: 40 }))).toEqual({ damage: 40, crit: false, affinity: 'normal' });
-    expect(computeDamage(p, b, info({ kind: 'arcane', base: 40 }))).toEqual({ damage: 20, crit: false, affinity: 'resist' });
+    expect(computeDamage(p, b, info({ kind: 'physical', base: 40 }))).toEqual({ damage: 40, crit: false, affinity: 'normal', elemental: 'normal' });
+    expect(computeDamage(p, b, info({ kind: 'arcane', base: 40 }))).toEqual({ damage: 20, crit: false, affinity: 'resist', elemental: 'normal' });
     // And through resolveHit: hp and poise both take the ×0.5.
     const before = b.vitals!.hp;
     resolveHit(ctxOf(w), p, b, info({ kind: 'arcane', base: 40, poise: 20, from: { ...p.tf.pos } }));

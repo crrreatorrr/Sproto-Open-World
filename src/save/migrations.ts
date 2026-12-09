@@ -4,8 +4,9 @@ import { ITEMS, STARTING_GEAR, TONIC } from '../content/items';
 import { emptyRelics } from '../content/relics';
 import { LEVEL_CAP, SKILL_IDS, SKILL_MAX_RANK, pointsForLevel } from '../content/progression';
 import { QUESTS } from '../content/quests';
-import { LOADOUT_SLOTS, SPELLS } from '../content/spells';
+import { LOADOUT_SLOTS, SPELLS, type SpellId } from '../content/spells';
 import { WEAPON_SLOTS, defaultAbilities, defaultAmmo } from '../sim/entity';
+import { attunedSet } from '../sim/systems/loadout';
 import { reconcileRelics, validRelicProgress } from '../sim/systems/relics';
 import { SAVE_SCHEMA, type SaveFile } from './schema';
 
@@ -24,6 +25,8 @@ import { SAVE_SCHEMA, type SaveFile } from './schema';
  *   v6 (U0): Gunslinger skills (`marksmanship`, `handling`, `logistics`), 4-slot `weapons` bar +
  *       `activeWeaponSlot`, `guns[]` stash, `ammo`, `abilities`, `dungeonProgress`, and `pepe_warrior`
  *       class alongside `wizard | soldier | pepe`.
+ *   v7: `player.attuned`, the spells a shrine attuned (at most 9): the loadout's first, then the rest
+ *       the save knows.
  */
 type Raw = Record<string, unknown> & { schema?: unknown };
 
@@ -80,6 +83,13 @@ const STEPS: Record<number, (s: Raw) => Raw> = {
     player.abilities ??= defaultAbilities();
     player.dungeonProgress ??= {};
     return { ...s, schema: 6, player };
+  },
+  6: (s) => {
+    const player = { ...(s.player as Record<string, unknown>) };
+    const known = Array.isArray(player.spells) ? (player.spells as SpellId[]) : [];
+    const loadout = Array.isArray(player.loadout) ? (player.loadout as (SpellId | null)[]) : [];
+    player.attuned = attunedSet(undefined, known, loadout);
+    return { ...s, schema: 7, player };
   },
 };
 
@@ -190,8 +200,10 @@ function reconcile(s: SaveFile): SaveFile {
   // which never fire again for finished work: a save from before v4 (or before a keepsake was added to
   // a step, or with a bonus flag set before the relics read it) is handed what it already won.
   const relics = reconcileRelics(p.relics ?? emptyRelics(), quests, s.world.flags);
-  return { ...s, player: { ...p, inventory, equipment, weapons, activeWeaponSlot, guns, quests, tracked, relics } };
+  const attuned = attunedSet(p.attuned, p.spells, p.loadout);
+  return { ...s, player: { ...p, inventory, equipment, weapons, activeWeaponSlot, guns, quests, tracked, relics, attuned } };
 }
+
 
 /**
  * The most a save may hold (QA OW-018). Play never comes near these; a hand-edited save, or a cloud
