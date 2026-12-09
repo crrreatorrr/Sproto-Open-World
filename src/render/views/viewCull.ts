@@ -19,16 +19,29 @@ const TALL_REACH = 1.25;
 const reachFor = (e: Readonly<Entity>): number => Math.min(TALL_REACH, Math.max(1, (e.body?.height ?? 0) / TALL_FROM));
 
 /**
+ * Is this drawn near the player only? Enemies, gate barriers and a boss's pillars are, and so are
+ * villagers, interactables and pickups: everything settles as its cell streams in, so after a walk
+ * round the map they would all be drawn, chests and shrines hundreds of metres off included.
+ * Portals (portalShown has their own reach), the beacon (a lit landmark on its prop), mounts
+ * (WorldViews hides a far bull) and projectiles keep drawing however far.
+ */
+function nearOnly(e: Readonly<Entity>): boolean {
+  if (e.brain || e.obstacle) return true;
+  if (e.kind === 'npc' || e.kind === 'pickup') return true;
+  if (e.kind !== 'interactable') return false;
+  return e.interactable?.kind !== 'portal' && e.view.model !== 'beacon';
+}
+
+/**
  * Should this entity be drawn this frame? About 60 camp enemies exist across the map from the first
- * tick, so enemies are drawn only near the local player. Anything not yet set down on the ground
- * (`settle`) waits. Villagers, interactables and projectiles are always drawn once settled.
+ * tick, so they (and villagers, objects and pickups, see nearOnly) are drawn only near the local
+ * player. Anything not yet set down on the ground (`settle`) waits.
  */
 export function wantsView(e: Readonly<Entity>, player: Readonly<Entity> | undefined, hasView: boolean): boolean {
   if (e.settle) return false;
   // The Skyfire Drake isn't in the world until the bait brings it down (and its model stays unloaded).
   if (e.view.model === 'drake' && e.boss?.state === 'idle') return false;
-  // Gate barriers and a boss's pillars are drawn only near the player too.
-  if (!e.brain && !e.obstacle) return true;
+  if (!nearOnly(e)) return true;
   const a = e.combat?.action;
   if (e.brain?.camp && a?.kind === 'dead' && a.t > CORPSE_TICKS) return false;
   if (!player) return true;
