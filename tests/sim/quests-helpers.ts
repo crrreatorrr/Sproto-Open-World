@@ -322,6 +322,9 @@ export async function playQuest(w: SimWorld, id: string, onStep?: (w: SimWorld) 
     if (i < 0) tick(w);
     else doObjective(w, objectives[i]);
     if (onStep && prog(w).quests[id].status === 'active') w = await onStep(w);
+    // A turn of the event loop per step: a whole playthrough otherwise holds the worker for over
+    // 60 s, and the runner's own messages to it time out (see tests/setup/yieldBetweenTests.ts).
+    await new Promise<void>((resolve) => setImmediate(resolve));
   }
   if (statusOf(w, id) !== 'complete') throw new Error(`${id} stuck at step ${prog(w).quests[id]?.step} (${def.steps[prog(w).quests[id]?.step ?? 0]?.id})`);
   return w;
