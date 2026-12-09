@@ -65,7 +65,7 @@ function mesh(g: THREE.BufferGeometry, m: THREE.Material, y = 0): THREE.Mesh {
   return out;
 }
 
-function glowSprite(color: number, size: number, opacity: number): THREE.Sprite {
+export function glowSprite(color: number, size: number, opacity: number): THREE.Sprite {
   const mat = new THREE.SpriteMaterial({ map: glowTexture(), color, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending });
   const s = new THREE.Sprite(mat);
   s.scale.setScalar(size);
@@ -98,7 +98,7 @@ function nameTag(text: string): THREE.Sprite {
   return s;
 }
 
-function disposeSprite(s: THREE.Sprite): void {
+export function disposeSprite(s: THREE.Sprite): void {
   const m = s.material;
   if (m.map && m.map !== glowTexture()) m.map.dispose();
   m.dispose();
@@ -372,9 +372,9 @@ export class ChestView implements EntityView {
   readonly root = new THREE.Group();
   readonly height = 0.9;
   private lid: THREE.Object3D = new THREE.Group();
-  private readonly mats: THREE.Material[];
+  protected readonly mats: THREE.Material[];
   private readonly glint: THREE.Sprite;
-  private readonly greybox = new THREE.Group();
+  protected readonly greybox = new THREE.Group();
   private readonly slot: ModelSlot;
   private open = 0;
   private t = 0;
@@ -400,17 +400,18 @@ export class ChestView implements EntityView {
     this.glint = glowSprite(0xffe08a, 0.9, 0.5);
     this.glint.position.y = 0.75;
     this.root.add(this.greybox, this.glint);
-    this.slot = new ModelSlot(assets, 'chest', (m) => {
-      const lid = m.root.getObjectByName(CHEST_LID);
-      if (!lid) {
-        // An older chest without a split lid: keep the greybox, which can open.
-        m.dispose();
-        return;
-      }
-      this.lid = lid;
-      this.greybox.visible = false;
-      this.root.add(m.root);
-    });
+    // An older chest without a split lid: keep the greybox, which can open.
+    this.slot = new ModelSlot(assets, 'chest', (m) => this.useModel(m.root) || m.dispose());
+  }
+
+  /** Draw a loaded chest with its lid (render/views/expansionViews.ts's caches tint it first); false without a lid. */
+  protected useModel(root: THREE.Object3D): boolean {
+    const lid = root.getObjectByName(CHEST_LID);
+    if (!lid) return false;
+    this.lid = lid;
+    this.greybox.visible = false;
+    this.root.add(root);
+    return true;
   }
 
   update(e: Readonly<Entity>, alpha: number, dt: number, tick: number): void {
@@ -780,7 +781,8 @@ export class PortalView implements EntityView {
 
 /**
  * An `object` interactable's view by its model key (beacon, lever, tome; anything else reads as a
- * tome). The gate lock and the Drake quests' objects are the deferred views' (lateViews.ts).
+ * tome). The gate lock and the Drake quests' objects are the deferred views' (lateViews.ts); the
+ * expansion's props are deferredViews.ts'.
  */
 export function objectView(model: string): EntityView {
   if (model === 'beacon') return new BeaconView();

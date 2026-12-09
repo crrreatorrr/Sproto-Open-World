@@ -51,7 +51,8 @@ export class AudioManager {
   private readonly base = import.meta.env.BASE_URL + 'assets/audio/';
   /** The master volume (everything), and the effects volume (these sounds). */
   volume = 1;
-  private sfx = 1;
+  /** Read by audio/expansionSounds.ts, which plays the expansion's own sound files. */
+  sfx = 1;
 
   /** Play a sound; true if it was started (or queued until its file loads). */
   play(id: SoundId, rate = 1, volume = 1): boolean {

@@ -4,6 +4,7 @@ import { EVENT_SOUNDS, eventSound } from '../audio/eventSounds';
 import { MusicDirector } from '../audio/MusicDirector';
 import { ZONE_SURFACE, zoneAt, type ZoneId } from '../audio/zones';
 import type { HitFx, SparkStyle } from '../render/fx/HitFx';
+import { loadPlaceholders, placeholders } from '../render/placeholderLoader';
 import { ImpactFx } from '../render/fx/ImpactFx';
 import { MomentFx } from '../render/fx/MomentFx';
 import { applyQuality } from '../render/quality';
@@ -99,6 +100,17 @@ export class Polish {
     this.screens.clear();
     this.impact.clear();
     this.moments.clear();
+  }
+
+  /**
+   * Play a Pacha expansion effect by id (content/expansionAssets.ts kind V) at `p` (feet height). It
+   * comes from the deferred placeholder chunk (render/placeholderLoader.ts): until that has loaded the
+   * effect is skipped (false), and this asks for it. False too for an id that is not an effect.
+   */
+  playExpansionFx(id: string, p: { x: number; y: number; z: number }, scale = 1): boolean {
+    const m = placeholders();
+    if (!m) void loadPlaceholders().catch(() => {});
+    return m?.expansionFx(this.d.fx).play(id, p, scale) ?? false;
   }
 
   /** The death screen is up (QA). */

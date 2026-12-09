@@ -17,6 +17,7 @@ import { spellStats } from '../content/spellStats';
 import { mapSignature, renderMap, shrineLabel } from './mapTab';
 import type { MenuNav, Screen } from './MenuNav';
 import { loadRelicCopy, pressCard, relicKey, relicPad, relicsModel, renderRelics } from './relicsTab';
+import { itemIconHtml } from './icons';
 import { MENU_TABS, type MenuTab } from './menuTabs';
 import { KIND_NAMES, SWAP_RULE, costText, dungeonShrineGroups, gearCompare, inventoryGroups, itemStats, jetPartsText, jetpackText, ownsJetpack, levelProgress, masteryBadge, nextLead, questLog, readyText, shrineGroups, skillGain, staffTraitText, swapCooldown } from './rpgText';
 
@@ -522,7 +523,7 @@ export class GameMenu {
           ? `${installable ? (locked ? 'Locked' : 'Install') : on >= part.max ? 'Full' : it.count > 0 ? 'Needs a Jetpack' : 'Installed'} · ${on}/${part.max}`
           : it.equipped ? (g.kind === 'charm' ? 'Equipped · remove' : 'Equipped') : equippable ? (locked ? 'Locked' : 'Equip') : !wieldable ? (it.item.gun ? 'Guns only' : 'Staffs only') : '';
         const trait = isJetpack(it.item.id) ? `${jetpackText(p)}<br>${jetPartsText(p)}` : staffTraitText(it.item);
-        const html = `<span class="name">${it.item.name}${it.count > 1 ? ` ×${it.count}` : ''}</span><span class="price">${action}</span><span class="blurb">${it.item.blurb}${st ? ` · ${st}` : ''}</span>${trait ? `<span class="trait">${trait}</span>` : ''}${dl}`;
+        const html = `<span class="name">${itemIconHtml(it.item.id) ?? ''}${it.item.name}${it.count > 1 ? ` ×${it.count}` : ''}</span><span class="price">${action}</span><span class="blurb">${it.item.blurb}${st ? ` · ${st}` : ''}</span>${trait ? `<span class="trait">${trait}</span>` : ''}${dl}`;
         const canPress = installable || (equippable && (!it.equipped || g.kind === 'charm'));
         if (canPress) {
           const b = button(html, () => this.src.send(part ? { kind: 'installPart', item: part.id } : { kind: 'equip', item: it.item.id }), `btn item-row ${it.item.rarity}${locked ? ' locked' : ''}${it.equipped ? ' equipped' : ''}`);

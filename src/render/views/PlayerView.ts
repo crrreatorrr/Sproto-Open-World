@@ -17,6 +17,7 @@ import { BodyGlow } from './BodyGlow';
 import type { JetpackModel } from './JetpackModel';
 import { glowStatusOf } from './EnemyViews';
 import { placeEntity } from './interp';
+import { loadPlaceholders } from '../placeholderLoader';
 
 /** The block clip holds on this clip tick while the guard is up (plan §4.3). */
 const BLOCK_HOLD = PLAYER_MOVE_TIMING.block.holdFrom;
@@ -129,6 +130,10 @@ export class PlayerView {
   private saddleMean = 0;
 
   private staffKey: ModelKey | null = null;
+  /** The staff item in hand: an expansion staff (`itm_staff_*`) re-tints the mesh it re-uses. */
+  private staffItem: string | null = null;
+  /** The tinted copies of the staff's materials (the template's own are shared), freed with it. */
+  private staffTintMats: THREE.Material[] = [];
   /** Seconds the gun stays raised after a shot. */
   private aimHold = 0;
   /** This frame's gun and movement state (App sets it before `update`). */
@@ -281,10 +286,22 @@ export class PlayerView {
       return;
     }
     this.staff?.dispose();
+    for (const m of this.staffTintMats) m.dispose();
+    this.staffTintMats = [];
     this.staff = next;
+    // An expansion staff's tint comes from the deferred placeholder chunk (render/placeholderLoader.ts).
+    const item = this.staffItem;
+    if (item?.startsWith('itm_staff_') && !gun) void loadPlaceholders().then((m) => this.staff === next && m.tintStaff(item, next.root, this.staffTintMats), () => {});
     socket.add(next.root);
     this.staffMounted = true;
     this.gunInHand = gun;
+  }
+
+  /** The staff item in hand, for an expansion staff's tint (content/expansionAssets.ts `held`). */
+  setStaffItem(item: string | null): void {
+    if (item === this.staffItem) return;
+    this.staffItem = item;
+    if (this.staffKey && this.staff) void this.setStaff(this.staffKey);
   }
 
   /** The body's file arrived after a failed download: swap the stand-in and remount the staff. */
@@ -570,6 +587,7 @@ export class PlayerView {
     this.staffRequest++;
     this.animator?.dispose();
     this.glow.dispose();
+    for (const m of this.staffTintMats) m.dispose();
     this.staff?.dispose();
     this.offhandRequest++;
     this.offhand?.dispose();

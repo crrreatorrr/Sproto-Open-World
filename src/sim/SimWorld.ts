@@ -387,7 +387,7 @@ export class SimWorld {
     for (const s of content.shrines ?? []) this.addInteractable(s.id, 'shrine', s.pos, s.yaw, false, s.layer);
     for (const c of content.chests ?? []) {
       this.chests.set(c.id, { items: c.chest.items, sprouts: c.chest.sprouts });
-      this.addInteractable(c.id, 'chest', c.pos, c.yaw, this.world.openedChests.includes(c.id), c.layer, c.hidden);
+      this.addInteractable(c.id, 'chest', c.pos, c.yaw, this.world.openedChests.includes(c.id), c.layer, c.hidden, c.chest.model);
     }
     for (const m of content.mounts ?? []) {
       const pos = { x: m.pos[0], y: m.pos[1], z: m.pos[2] };
@@ -450,11 +450,11 @@ export class SimWorld {
     }
   }
 
-  private addInteractable(id: string, kind: 'shrine' | 'chest' | 'object' | 'portal', p: [number, number, number], yaw: number, used: boolean, layer?: 'dream' | 'waking', hidden?: 'illusion'): void {
+  private addInteractable(id: string, kind: 'shrine' | 'chest' | 'object' | 'portal', p: [number, number, number], yaw: number, used: boolean, layer?: 'dream' | 'waking', hidden?: 'illusion', model?: string): void {
     const pos = { x: p[0], y: p[1], z: p[2] };
     this.add({
       id: this.nextId++, kind: 'interactable', tf: { pos, prevPos: { ...pos }, yaw, prevYaw: yaw, vel: { x: 0, y: 0, z: 0 } },
-      interactable: { id, kind, used, ...(hidden ? { hidden } : {}) }, view: { model: kind === 'object' ? (OBJECTS[id]?.model ?? 'object') : kind },
+      interactable: { id, kind, used, ...(hidden ? { hidden } : {}) }, view: { model: kind === 'object' ? (OBJECTS[id]?.model ?? 'object') : (model ?? kind) },
       ...(this.streamed ? { settle: true as const } : {}),
       ...(layer ? { layer } : {}),
     });

@@ -63,6 +63,11 @@ export interface ChestDef {
   id: string;
   items: { item: string; count: number }[];
   sprouts?: number;
+  /**
+   * The chest's look: an expansion prop id that re-tints the chest (content/expansionAssets.ts, e.g.
+   * `prop_dreamers_cache`). Omitted: the plain chest.
+   */
+  model?: string;
 }
 
 export interface MerchantDef {

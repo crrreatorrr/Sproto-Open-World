@@ -12,8 +12,11 @@
  *     `ExpansionContent-*`, that src/app/expansion.ts loads after Play, budgeted on its own below.
  *     Each class (content/classes.ts) boots with its own body and weapon, so the budget holds for each: the
  *     Wizard's player.glb and small staff, the Soldier's and Pepe's bodies with the Toy MG.
- *   - Deferred code, gzip: the wildlife (AmbientLife-*) ≤ 8 KiB; the expansion content (ExpansionContent-*) ≤ 128 KiB.
- *     Measured: 27 KiB with the four region packs filled (Bellmere, Willowrun, Maple, Frostspine, from their
+ *     Nor do the Pacha expansion's placeholder assets (content/expansionAssets.ts and what draws them): one
+ *     lazy chunk, `ExpansionPlaceholders-*`, that render/placeholderLoader.ts loads after Play.
+ *   - Deferred code, gzip: the wildlife (AmbientLife-*) ≤ 8 KiB; the expansion content (ExpansionContent-*) ≤ 128 KiB;
+ *     the expansion placeholders (ExpansionPlaceholders-*) ≤ 16 KiB (measured at 8.6 KiB with all 217
+ *     placeholders, 2026-12-08). The expansion content measured 27 KiB with the four region packs filled (Bellmere, Willowrun, Maple, Frostspine, from their
  *     branches on 2026-12-08), about 7 KiB each; the Dreamer's Path, life and Pacha were still empty. Those three
  *     are estimates, not measurements: Dreamer's Path about one region pack (~7), life about two (~15, 34
  *     residents), Pacha about four (~30, spells, staffs, creatures, quests), so about 80 KiB in all. 128 KiB is
@@ -40,10 +43,11 @@ const shell = gz(path.join(DIST, 'index.html')) + entry.reduce((n, f) => n + gz(
 // Warden, the bull, the elite and humanoid enemies' bodies, the powers' and statuses' visuals,
 // quest objects, the dialogue portraits) and the hub feedback window (with its screenshot library) load
 // once the player stands in the world (App.startLateLoads), or when first wanted. The Jetpack's model
-// loads the first time one is worn (src/render/views/PlayerView.ts).
+// loads the first time one is worn (src/render/views/PlayerView.ts). The expansion placeholders
+// (render/placeholderLoader.ts) load after Play, on their first use.
 // A chunk by its exact name stem: `<stem>-<8-char hash>.js`, so `feedback` isn't also `feedbackFoo`.
 const chunks = (...stems) => new RegExp(`^(?:${stems.join('|')})-[A-Za-z0-9_-]{8}\\.js$`);
-const optional = chunks('PvpArenaMode', 'DungeonView', 'AmbientLife', 'gameMenu', 'lateViews', 'feedback', 'modern-screenshot', 'JetpackModel', 'ExpansionContent');
+const optional = chunks('PvpArenaMode', 'DungeonView', 'AmbientLife', 'gameMenu', 'lateViews', 'feedback', 'modern-screenshot', 'JetpackModel', 'ExpansionContent', 'ExpansionPlaceholders');
 const jsGz = (re) => files.filter((f) => f.endsWith('.js') && re.test(f)).reduce((n, f) => n + gz(path.join(build, f)), 0);
 const allJs = files.filter((f) => f.endsWith('.js') && !optional.test(f)).reduce((n, f) => n + gz(path.join(build, f)), 0);
 const lifeJs = jsGz(chunks('AmbientLife'));
@@ -57,6 +61,8 @@ for (const f of files.filter((f) => f.endsWith('.js') && !optional.test(f))) {
     console.log(`FAIL ${f} imports the deferred chunk ${m[1]} statically`);
   }
 }
+// A build without the placeholder chunk would mean the placeholders went back on the critical path.
+const placeholderChunks = files.filter((f) => chunks('ExpansionPlaceholders').test(f));
 const expansionChunks = files.filter((f) => /^ExpansionContent-.*\.js$/.test(f));
 const expansionJs = expansionChunks.reduce((n, f) => n + gz(path.join(build, f)), 0);
 // Only a dynamic import() may reach it: a static one would put it back on the way to Play, uncounted.
@@ -93,6 +99,8 @@ for (const c of villageRing) {
 }
 for (const key of [...villageProps].sort()) {
   const k = region.props[key];
+  // A Pacha expansion placeholder prop (`placeholder:<id>`) is built from primitives: no file.
+  if (k.path.startsWith('placeholder:')) continue;
   critical.push(`assets/${k.path}`);
   if (k.lod1Path) critical.push(`assets/${k.lod1Path}`);
 }
@@ -136,6 +144,10 @@ const rows = [
   ['deferred game menu code (gzip)', jsGz(chunks('gameMenu')), 14 * KiB],
   ['deferred world views code (gzip)', jsGz(chunks('lateViews')), 24 * KiB],
   ['deferred hub feedback code (gzip)', jsGz(chunks('feedback', 'modern-screenshot')), 24 * KiB],
+  [
+    `deferred expansion placeholders (gzip)${placeholderChunks.length ? '' : ': no ExpansionPlaceholders chunk'}`,
+    placeholderChunks.length ? jsGz(chunks('ExpansionPlaceholders')) : Infinity, 16 * KiB,
+  ],
   // A build without the chunk would mean the packs went back on the critical path: that fails.
   [
     `deferred expansion content (gzip)${!expansionChunks.length ? ': no ExpansionContent chunk' : expansionStatic.length ? `: imported statically by ${expansionStatic.join(', ')}` : ''}`,

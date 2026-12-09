@@ -44,3 +44,24 @@ export const ICONS = {
   sproutSurge: SURGE,
 } as const;
 export type IconId = keyof typeof ICONS;
+
+let iconLookup: (id: string, cls: string) => string | null = () => null;
+
+/**
+ * Set by render/placeholderLoader.ts, so this file (which the lazy menu chunk imports) doesn't import
+ * the loader: if a lazy chunk could start the placeholder chunk's import(), the bundler could no
+ * longer count on App being loaded first, and would split App into more, worse-compressed chunks.
+ */
+export function setItemIconLookup(lookup: (id: string, cls: string) => string | null): void {
+  iconLookup = lookup;
+}
+
+/**
+ * An expansion item's icon as inline HTML (ui/expansionIcons.ts): its real icon when EXPANSION_FILES
+ * lists one, else its coloured glyph. Null for an id that is not an expansion item (today's items
+ * have no icon), and until the deferred placeholder chunk has loaded, which this starts: the next
+ * draw of the menu has the icon.
+ */
+export function itemIconHtml(id: string, cls = 'item-ico'): string | null {
+  return iconLookup(id, cls);
+}

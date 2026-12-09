@@ -115,11 +115,12 @@ export class HitFx {
 
   /**
    * `n` sparks of a style at `p` with no flash (status embers and crackle). `speed` scales the
-   * style's speed; `lift` (m/s) is added upward so embers rise instead of arcing out.
+   * style's speed; `lift` (m/s) is added upward so embers rise instead of arcing out. `color`
+   * re-tints the style (the expansion's placeholder effects, render/fx/expansionFx.ts).
    */
-  emit(p: { x: number; y: number; z: number }, style: SparkStyle, n: number, speed = 1, lift = 0): void {
+  emit(p: { x: number; y: number; z: number }, style: SparkStyle, n: number, speed = 1, lift = 0, color?: number): void {
     const s = STYLES[style];
-    const c = this.tmp.setHex(s.color);
+    const c = this.tmp.setHex(color ?? s.color);
     const count = Math.ceil(n * this.density);
     for (let k = 0; k < count; k++) {
       const i = this.next;

@@ -20,7 +20,8 @@ import { BlastOrbView, BoltView,
   BulletView, CoinView, DummyView, FallbackView, HexView, isHumanoidModel, type EntityView } from './EnemyViews';
 import { placeholderViewFor } from './PlaceholderMonsterView';
 import { portalShown } from '../portalShown';
-import { ChestView, NpcView, PickupView, PortalView, ShrineView, objectView } from './RpgViews';
+import { ChestView, NpcView, PickupView, PortalView, ShrineView } from './RpgViews';
+import { DeferredView, chestView, objectView } from './deferredViews';
 import { RubberBulletView } from './EnemyViews';
 import { TelegraphDecal, type DecalShape } from './TelegraphDecal';
 import { TOTEM_FADE_TICKS } from '../../content/relics';
@@ -257,7 +258,7 @@ export class WorldViews {
       // Skinned meshes aren't frustum culled: a bull left far behind shouldn't cost a draw.
       if (e.mount && me) v.root.visible = Math.hypot(e.tf.pos.x - me.tf.pos.x, e.tf.pos.z - me.tf.pos.z) <= MOUNT_DRAW_RANGE;
       v.update(e, alpha, dt, view.now);
-      if (e.interactable?.kind === 'chest' && v instanceof ChestView && view.entities.some((p) => p.kind === 'player' && lanternShimmer(p, view.now, e.tf.pos))) v.lanternTwinkle();
+      if (e.interactable?.kind === 'chest' && (v instanceof ChestView || v instanceof DeferredView) && view.entities.some((p) => p.kind === 'player' && lanternShimmer(p, view.now, e.tf.pos))) v.lanternTwinkle();
       if (e.brain) this.enemyShadow(e, v, me);
       if (e.statuses) this.statusParticles(e, v, dt);
       if (e.combat) this.status?.track(e, v.root, v.height, e.body?.radius ?? 0.4, dt);
@@ -552,8 +553,8 @@ export class WorldViews {
       this.shrines.set(e.interactable.id, v);
       return v;
     }
-    if (kind === 'chest') return new ChestView(this.assets);
-    if (kind === 'object') return late?.lateObjectView(e.view.model) ?? objectView(e.view.model);
+    if (kind === 'chest') return chestView(e.view.model, this.assets);
+    if (kind === 'object') return late?.lateObjectView(e.view.model) ?? objectView(e.view.model, this.assets, e);
     if (kind === 'portal') {
       const ia = e.interactable!;
       const look = portalShown(ia.id, ia.used, this.drawFlags, e.tf.pos, this.drawPlayer);

@@ -4,6 +4,7 @@ import type { Priority } from '../assets/RequestQueue';
 import type { CellData, PropKind } from '../content/world/format';
 import { cellKey } from '../content/world/format';
 import { fadeMaterial, type PropFadeShared } from './propFade';
+import { PLACEHOLDER_PATH, loadPlaceholders } from '../render/placeholderLoader';
 import { ALOFT_M, ALOFT_OFF_M, MAX_VIEW_RINGS, NEAR_SHADOW_M, coverageM, distanceToCell, farDistanceToCell, propRanges, propTiers, type PropRange } from './rings';
 
 /** A template nobody uses is kept this long in case it comes straight back (plan §3.3). */
@@ -548,7 +549,12 @@ export class PropInstancer {
   private async loadTemplate(t: Template, priority: Priority): Promise<void> {
     let scene: THREE.Group;
     try {
-      scene = await this.host.load(t.path, priority);
+      // An expansion placeholder (`placeholder:<id>`, content/expansionAssets.ts) is built by the
+      // deferred placeholder chunk, or loads its real file or re-used mesh through the same host.
+      if (t.path.startsWith(PLACEHOLDER_PATH)) {
+        const m = await loadPlaceholders();
+        scene = await m.placeholderPropScene(t.path.slice(PLACEHOLDER_PATH.length), (path) => this.host.load(path, priority));
+      } else scene = await this.host.load(t.path, priority);
     } catch (err) {
       t.state = 'failed';
       console.warn(`[props] ${t.path} failed to load; its instances stay hidden`, err);
