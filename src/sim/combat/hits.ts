@@ -4,7 +4,7 @@ import {
 import { dodgeFrames } from '../../content/packs/m7';
 import { MOUNT } from '../../content/mounts';
 import { PLAYER_HITBOXES, STAFF_CAPSULE_RADIUS } from '../../content/generated/playerHitboxes';
-import { ELEMENT_MULT, elementAffinity, enemyElement, moveElement } from '../../content/elements';
+import { ELEMENT_MULT, elementAffinity, type ElementAffinity, enemyElement, moveElement } from '../../content/elements';
 import { AFFINITY_MULT, ENEMIES, type Affinity, type EnemyMoveDef } from '../../content/enemies';
 import { affixedMove } from '../../content/enemyScale';
 import { PERK_EFFECT, SKILL_EFFECT, hasPerk } from '../../content/progression';
@@ -123,14 +123,14 @@ function strikeDamage(target: Entity, strike: MeleeStrike | null): number {
 
 /** Plan §4.6 damage formula (no random variance, no random crits). `bonus` multiplies it: a weak spot, a strike. */
 /** The element chart (content/elements.ts): a spell's element against the enemy's. */
-export const elementalOf = (target: Entity, info: Pick<HitInfo, 'move'>): Affinity => elementAffinity(moveElement(info.move), enemyElement(target.brain?.def));
+export const elementalOf = (target: Entity, info: Pick<HitInfo, 'move'>): ElementAffinity => elementAffinity(moveElement(info.move), enemyElement(target.brain?.def));
 
-export function computeDamage(attacker: Entity, target: Entity, info: HitInfo, bonus = 1): { damage: number; crit: boolean; affinity: Affinity; elemental: Affinity } {
+export function computeDamage(attacker: Entity, target: Entity, info: HitInfo, bonus = 1): { damage: number; crit: boolean; affinity: Affinity; elemental: ElementAffinity } {
   const tc = target.combat!;
   const crit = info.crit;
   const affinity = affinityOf(target, info.kind);
   const elemental = elementalOf(target, info);
-  if (info.fixedDamage !== undefined) return { damage: Math.max(1, Math.round(info.fixedDamage)), crit, affinity, elemental };
+  if (info.fixedDamage !== undefined) return { damage: affinity === 'immune' ? 0 : Math.max(1, Math.round(info.fixedDamage)), crit, affinity, elemental };
   const mitig = (info.base * 100) / (100 + tc.defense[info.kind]);
   // "Stunned" here means frozen (a status), not a stagger.
   const frozen = tc.action?.kind === 'frozen';
@@ -142,7 +142,7 @@ export function computeDamage(attacker: Entity, target: Entity, info: HitInfo, b
   // A riposte on the enemy its parry stunned. On a broken enemy the break critical is the bonus instead.
   const riposte = info.move === 'riposte' && tc.action?.kind === 'stagger' && tc.action.reason === 'parried' ? BLOCK.riposteBonus : 1;
   const mult = riposte * (crit ? 1.5 : 1) * (frozen ? STATUS.chill.frozenDamage : 1) * (shatter ? STATUS.chill.meleeBonus : 1) * rootedMult(target) * lv * AFFINITY_MULT[affinity] * ELEMENT_MULT[elemental] * broken * bonus;
-  return { damage: Math.max(1, Math.round(mitig * mult)), crit, affinity, elemental };
+  return { damage: affinity === 'immune' ? 0 : Math.max(1, Math.round(mitig * mult)), crit, affinity, elemental };
 }
 
 /**
@@ -257,7 +257,7 @@ export function resolveHit(ctx: CombatCtx, attacker: Entity, target: Entity, inf
   const affinity = rolled.affinity;
   // Surgebriar: an unguarded hit from anything but a boss can fall to block chip. Never an unblockable.
   if (target.progress && tryBriar(ctx, target, !!info.unblockable, attacker.kind === 'boss' || !!attacker.boss)) {
-    damage = Math.max(1, Math.round(damage * BLOCK.chip));
+    damage = affinity === 'immune' ? 0 : Math.max(1, Math.round(damage * BLOCK.chip));
   }
   if (!info.projectile && info.kind === 'physical' && target.statuses?.chill) {
     delete target.statuses.chill;
@@ -281,6 +281,7 @@ export function resolveHit(ctx: CombatCtx, attacker: Entity, target: Entity, inf
   ctx.events.push({
     type: 'hit', attacker: attacker.id, target: target.id, move: info.move, damage, kind: info.kind, affinity, crit, heavy: info.heavy, pos: chest, hitstop,
     ...(rolled.elemental !== 'normal' ? { elemental: rolled.elemental } : {}),
+    ...(affinity === 'warded' || affinity === 'immune' ? { warded: true as const } : {}),
     ...(weakSpot > 1 ? { weakSpot: true } : {}),
     ...(strike ? { strike } : {}),
     ...(info.reflected ? { reflected: true } : {}),

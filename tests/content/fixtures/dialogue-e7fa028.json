@@ -1,0 +1,2587 @@
+{
+  "elder_pepe": {
+    "id": "elder_pepe",
+    "entry": [
+      {
+        "if": [
+          {
+            "quest": "q_skyfire",
+            "status": "active",
+            "step": 1
+          }
+        ],
+        "node": "a12_return"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_skyfire",
+            "status": "available"
+          }
+        ],
+        "node": "a12_offer"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_elders_garden",
+            "status": "active",
+            "step": 2
+          }
+        ],
+        "node": "a5_done"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_elders_garden",
+            "status": "active",
+            "step": 1
+          }
+        ],
+        "node": "a5_busy"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_elders_garden",
+            "status": "active",
+            "step": 0
+          }
+        ],
+        "node": "a5_brief"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_elders_garden",
+            "status": "available"
+          }
+        ],
+        "node": "a5_offer"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_skyfire",
+            "status": "active"
+          }
+        ],
+        "node": "a12_busy"
+      },
+      {
+        "if": [
+          {
+            "flag": "hub.road.taken"
+          }
+        ],
+        "node": "wall_taken"
+      },
+      {
+        "if": [
+          {
+            "flag": "wall.go"
+          },
+          {
+            "not": {
+              "flag": "hub.road.taken"
+            }
+          }
+        ],
+        "node": "wall_remind"
+      },
+      {
+        "if": [
+          {
+            "flag": "wall.stay"
+          },
+          {
+            "not": {
+              "flag": "wall.go"
+            }
+          }
+        ],
+        "node": "wall_home"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_skyfire",
+            "status": "complete"
+          },
+          {
+            "not": {
+              "flag": "wall.stay"
+            }
+          },
+          {
+            "not": {
+              "flag": "wall.go"
+            }
+          }
+        ],
+        "node": "a12_fork"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_skyfire",
+            "status": "complete"
+          }
+        ],
+        "node": "a12_after"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_elders_garden",
+            "status": "complete"
+          }
+        ],
+        "node": "a5_after"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_scrapjaw",
+            "status": "complete"
+          }
+        ],
+        "node": "scrapjaw_after"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_scrapjaw",
+            "status": "active",
+            "step": 3
+          }
+        ],
+        "node": "scrapjaw_return"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_watchtower",
+            "status": "complete"
+          }
+        ],
+        "node": "after_tower"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_pest_control",
+            "status": "complete"
+          }
+        ],
+        "node": "after"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_pest_control",
+            "status": "active"
+          }
+        ],
+        "node": "pest_busy"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_wake_up",
+            "status": "complete"
+          },
+          {
+            "not": {
+              "flag": "dialogue.q_wake_up.after"
+            }
+          }
+        ],
+        "node": "wake_after"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_wake_up",
+            "status": "complete"
+          }
+        ],
+        "node": "pest_offer"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_wake_up",
+            "status": "active",
+            "step": 3
+          }
+        ],
+        "node": "seed_return"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_wake_up",
+            "status": "active",
+            "step": 4
+          }
+        ],
+        "node": "seed_thanks"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_wake_up",
+            "status": "active"
+          }
+        ],
+        "node": "busy"
+      },
+      {
+        "node": "intro"
+      }
+    ],
+    "nodes": {
+      "intro": {
+        "speaker": "Elder Pepe",
+        "text": "Ah, Sproto. You slept through the whole harvest. Scrap's been rumbling up at the quarry, and I need you sharp.",
+        "next": "intro2"
+      },
+      "intro2": {
+        "speaker": "Elder Pepe",
+        "text": "The training yard is just north. Break three straw dummies, then see what is in the old chest beside them.",
+        "choices": [
+          {
+            "text": "I'm on it.",
+            "do": [
+              {
+                "startQuest": "q_wake_up"
+              }
+            ]
+          },
+          {
+            "text": "Maybe later."
+          },
+          {
+            "text": "I feel as if I have done this before.",
+            "do": [
+              {
+                "startQuest": "q_wake_up"
+              },
+              {
+                "setFlag": "wake.deja"
+              }
+            ],
+            "next": "intro_deja"
+          }
+        ]
+      },
+      "intro_deja": {
+        "speaker": "Elder Pepe",
+        "text": "Harvests rhyme, that is all. Go on. The dummies will not break themselves."
+      },
+      "busy": {
+        "speaker": "Elder Pepe",
+        "text": "The yard is just north of here. Go on, the dummies will not break themselves."
+      },
+      "seed_return": {
+        "speaker": "Elder Pepe",
+        "text": "A Sprout Seed! The old chest still had one. Good. Plant it in your heart, as my mother said.",
+        "next": "seed_thanks"
+      },
+      "seed_thanks": {
+        "speaker": "Elder Pepe",
+        "text": "Now rest at the Shrine of First Light. Shrines heal you, refill your tonics and let you grow stronger."
+      },
+      "pest_offer": {
+        "speaker": "Elder Pepe",
+        "text": "Grunts are trampling the Orchard to the east. Farmer Broccoli can't harvest a thing. Clear them out for her?",
+        "choices": [
+          {
+            "text": "Leave it to me.",
+            "do": [
+              {
+                "startQuest": "q_pest_control"
+              }
+            ]
+          },
+          {
+            "text": "Not yet."
+          }
+        ]
+      },
+      "pest_busy": {
+        "speaker": "Elder Pepe",
+        "text": "The Orchard is east, along the path past the barn. Lock on, keep your combos short, and mind your mana."
+      },
+      "after": {
+        "speaker": "Elder Pepe",
+        "text": "Captain Agent at the training yard needs a hand at the Watchtower. And mind the Thornwood."
+      },
+      "wake_after": {
+        "speaker": "Elder Pepe",
+        "text": "You look awake at last. They say the first Sproto slept through a harvest too.",
+        "choices": [
+          {
+            "text": "Awake from what?",
+            "do": [
+              {
+                "setFlag": "dialogue.q_wake_up.after"
+              }
+            ],
+            "next": "wake_from"
+          },
+          {
+            "text": "I'll go see the Orchard.",
+            "do": [
+              {
+                "setFlag": "dialogue.q_wake_up.after"
+              }
+            ],
+            "next": "pest_offer"
+          }
+        ]
+      },
+      "wake_from": {
+        "speaker": "Elder Pepe",
+        "text": "From a long sleep, and a longer harvest. Don't start at shadows. Farmer Broccoli has real ones, east of here.",
+        "next": "pest_offer"
+      },
+      "after_tower": {
+        "speaker": "Elder Pepe",
+        "text": "The beacon burns again. I can see it from my porch. Captain Agent will know where the road goes from here.",
+        "choices": [
+          {
+            "text": "Those coins — where is home?",
+            "next": "coins_home"
+          },
+          {
+            "text": "Then I will ask the Captain."
+          }
+        ]
+      },
+      "coins_home": {
+        "speaker": "Elder Pepe",
+        "text": "Not this hill. That is all the old song says. Don't ask me to finish it."
+      },
+      "scrapjaw_return": {
+        "speaker": "Elder Pepe",
+        "text": "The rumbling's stopped. I felt it in my knees before I heard it. You did that, Sproto?",
+        "next": "scrapjaw_thanks"
+      },
+      "scrapjaw_thanks": {
+        "speaker": "Elder Pepe",
+        "text": "Then Sproutvale sleeps easy tonight. Take this ember from the beast's furnace, and keep that staff close.",
+        "next": "scrapjaw_bram"
+      },
+      "scrapjaw_bram": {
+        "speaker": "Elder Pepe",
+        "text": "Foreman Bram's crew are back at the quarry, and he swears the ground still isn't right.",
+        "next": "scrapjaw_hope"
+      },
+      "scrapjaw_hope": {
+        "speaker": "Elder Pepe",
+        "text": "And this glass came out of the beast — the green the old folk called hope. Time drinks it slowly."
+      },
+      "scrapjaw_after": {
+        "speaker": "Elder Pepe",
+        "text": "Listen to that quiet. Best sound a harvest ever had."
+      },
+      "a5_offer": {
+        "speaker": "Elder Pepe",
+        "text": "The shrines went quiet while that beast was rumbling. Walk to all three for me and wake them, and I will teach you what my garden taught me.",
+        "choices": [
+          {
+            "text": "I'll wake them.",
+            "do": [
+              {
+                "startQuest": "q_elders_garden"
+              }
+            ],
+            "next": "a5_brief"
+          },
+          {
+            "text": "Not yet."
+          },
+          {
+            "text": "What if they already know me?",
+            "do": [
+              {
+                "startQuest": "q_elders_garden"
+              }
+            ],
+            "next": "a5_known"
+          }
+        ]
+      },
+      "a5_known": {
+        "speaker": "Elder Pepe",
+        "text": "Then be polite. A hand on each stone is all they ask.",
+        "next": "a5_brief"
+      },
+      "a5_brief": {
+        "speaker": "Elder Pepe",
+        "text": "First Light is close by, then the Watchtower, then the Quarry Gate. A hand on each stone is all they ask."
+      },
+      "a5_busy": {
+        "speaker": "Elder Pepe",
+        "text": "First Light, the Watchtower, the Quarry Gate. A hand on each stone."
+      },
+      "a5_done": {
+        "speaker": "Elder Pepe",
+        "text": "I can feel them humming from here. Take this: plant a bloom where you stand, and it will mend you while it lives."
+      },
+      "a5_after": {
+        "speaker": "Elder Pepe",
+        "text": "The stones remember you now. So does the garden. This seed leans north, never toward the barn. I do not know why I said that."
+      },
+      "a12_offer": {
+        "speaker": "Elder Pepe",
+        "text": "The Drake has tasted Sproutvale, and it will not stop at haystacks. Bring it down, Sproto, before it finds the village.",
+        "choices": [
+          {
+            "text": "It ends over the Orchard.",
+            "do": [
+              {
+                "startQuest": "q_skyfire"
+              }
+            ]
+          },
+          {
+            "text": "Not yet."
+          }
+        ]
+      },
+      "a12_busy": {
+        "speaker": "Elder Pepe",
+        "text": "Throw its fire back at it. When it falters it will come down low, and then your staff can reach it."
+      },
+      "a12_return": {
+        "speaker": "Elder Pepe",
+        "text": "I watched it fall from here. The whole valley watched. In all my years, Sproto, I never thought to see the sky so quiet.",
+        "next": "a12_thanks"
+      },
+      "a12_thanks": {
+        "speaker": "Elder Pepe",
+        "text": "This was at the heart of its fire. It's yours now. Sproutvale will tell this one for a long, long time.",
+        "next": "a12_plume"
+      },
+      "a12_plume": {
+        "speaker": "Elder Pepe",
+        "text": "Take the plume. The ground comes up gently to meet it."
+      },
+      "a12_after": {
+        "speaker": "Elder Pepe",
+        "text": "Blue sky, full barns and no smoke. Best harvest I can remember."
+      },
+      "a12_fork": {
+        "speaker": "Elder Pepe",
+        "text": "Blue sky, full barns and no smoke. Best harvest I can remember.",
+        "do": [
+          {
+            "setFlag": "wall.offered"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Stay. The valley is enough.",
+            "do": [
+              {
+                "setFlag": "wall.stay"
+              }
+            ],
+            "next": "wall_stay"
+          },
+          {
+            "text": "You can't remember another because they were the same.",
+            "do": [
+              {
+                "setFlag": "wall.go"
+              }
+            ],
+            "next": "wall_go"
+          },
+          {
+            "text": "The north pass is open. I have to see.",
+            "do": [
+              {
+                "setFlag": "wall.go"
+              }
+            ],
+            "next": "wall_go"
+          }
+        ]
+      },
+      "wall_stay": {
+        "speaker": "Elder Pepe",
+        "text": "Good. Sit by the hearth. There will be pie, and another morning, and I will be glad of both."
+      },
+      "wall_go": {
+        "speaker": "Elder Pepe",
+        "text": "Don't say that on the porch. If you must walk, walk with the hound. He has been watching the cliffs since you first slept."
+      },
+      "wall_home": {
+        "speaker": "Elder Pepe",
+        "text": "The hearth is warm. There will be pie, and another morning.",
+        "choices": [
+          {
+            "text": "The north pass is open. I have to see.",
+            "do": [
+              {
+                "setFlag": "wall.go"
+              }
+            ],
+            "next": "wall_go"
+          },
+          {
+            "text": "I will sit."
+          }
+        ]
+      },
+      "wall_remind": {
+        "speaker": "Elder Pepe",
+        "text": "The hound is still at the cliffs. The pass will wait for you."
+      },
+      "wall_taken": {
+        "speaker": "Elder Pepe",
+        "text": "Blue sky, full barns and no smoke. The north is quieter than it was."
+      }
+    }
+  },
+  "captain_agent": {
+    "id": "captain_agent",
+    "entry": [
+      {
+        "if": [
+          {
+            "quest": "q_scrapjaw",
+            "status": "complete"
+          }
+        ],
+        "node": "after_quarry"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_scrapjaw",
+            "status": "active"
+          }
+        ],
+        "node": "scrapjaw_busy"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_scrapjaw",
+            "status": "available"
+          },
+          {
+            "not": {
+              "flag": "dialogue.q_thornwood.done"
+            }
+          }
+        ],
+        "node": "after"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_scrapjaw",
+            "status": "available"
+          }
+        ],
+        "node": "scrapjaw_offer"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_thornwood",
+            "status": "active"
+          }
+        ],
+        "node": "thorn_busy"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_watchtower",
+            "status": "complete"
+          },
+          {
+            "not": {
+              "flag": "dialogue.q_watchtower.done"
+            }
+          }
+        ],
+        "node": "tower_done"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_watchtower",
+            "status": "complete"
+          }
+        ],
+        "node": "thorn_offer"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_watchtower",
+            "status": "active",
+            "step": 0
+          }
+        ],
+        "node": "parry_tip"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_watchtower",
+            "status": "active"
+          }
+        ],
+        "node": "tower_busy"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_pest_control",
+            "status": "complete"
+          }
+        ],
+        "node": "tower_offer"
+      },
+      {
+        "node": "early"
+      }
+    ],
+    "nodes": {
+      "early": {
+        "speaker": "Captain Agent",
+        "text": "Elder Pepe has work for you first, recruit. Come back when the Orchard is quiet."
+      },
+      "tower_offer": {
+        "speaker": "Captain Agent",
+        "text": "Coin Slingers took Watchtower Hill and the beacon's gone dark. Their coins fly straight, so learn to parry before you climb.",
+        "choices": [
+          {
+            "text": "Teach me.",
+            "do": [
+              {
+                "startQuest": "q_watchtower"
+              }
+            ]
+          },
+          {
+            "text": "Later."
+          }
+        ]
+      },
+      "parry_tip": {
+        "speaker": "Captain Agent",
+        "text": "Block just as the dummy swings, not before. A parry throws a coin back where it came from, too."
+      },
+      "tower_busy": {
+        "speaker": "Captain Agent",
+        "text": "Up the hill, north of the village. Slingers hate it when you close in. Light the beacon, then rest at the shrine."
+      },
+      "tower_done": {
+        "speaker": "Captain Agent",
+        "text": "The beacon shows from here. That was a proper climb, recruit. Keep those coins close.",
+        "do": [
+          {
+            "setFlag": "dialogue.q_watchtower.done"
+          }
+        ],
+        "next": "tower_after"
+      },
+      "tower_after": {
+        "speaker": "Captain Agent",
+        "text": "Still catching what they throw? Good. That habit will feed you.",
+        "next": "thorn_offer"
+      },
+      "thorn_offer": {
+        "speaker": "Captain Agent",
+        "text": "The beacon shows tracks into the Thornwood. Something big guards a clearing there, and it has the Quarry Key.",
+        "next": "thorn_offer_2"
+      },
+      "thorn_offer_2": {
+        "speaker": "Captain Agent",
+        "text": "Spells for the Wisps, your staff for the Brutes.",
+        "choices": [
+          {
+            "text": "I'll follow them.",
+            "do": [
+              {
+                "startQuest": "q_thornwood"
+              }
+            ]
+          },
+          {
+            "text": "Not yet."
+          }
+        ]
+      },
+      "thorn_busy": {
+        "speaker": "Captain Agent",
+        "text": "The clearing is past the hill, deep in the Thornwood. Burn works on the big one, I hear."
+      },
+      "after": {
+        "speaker": "Captain Agent",
+        "text": "With that key, the Quarry Gate is yours to open. Rest at the gate shrine first.",
+        "do": [
+          {
+            "setFlag": "dialogue.q_thornwood.done"
+          }
+        ],
+        "next": "thorn_after"
+      },
+      "thorn_after": {
+        "speaker": "Captain Agent",
+        "text": "Hands still steady? Good. The gate does not forgive a flinch.",
+        "next": "scrapjaw_offer"
+      },
+      "scrapjaw_offer": {
+        "speaker": "Captain Agent",
+        "text": "Scrapjaw waits in the Old Quarry. A beast of rust and teeth. Parry the bite, then make him pay. Rest at the gate shrine first.",
+        "choices": [
+          {
+            "text": "I'll go to the quarry.",
+            "do": [
+              {
+                "startQuest": "q_scrapjaw"
+              }
+            ]
+          },
+          {
+            "text": "Not yet."
+          }
+        ]
+      },
+      "scrapjaw_busy": {
+        "speaker": "Captain Agent",
+        "text": "Down through the ravine, past the gate. Don't let him rush you."
+      },
+      "after_quarry": {
+        "speaker": "Captain Agent",
+        "text": "Scrapjaw, down. I will be telling recruits about that one for years. Keep your guard up, all the same."
+      }
+    }
+  },
+  "farmer_broccoli": {
+    "id": "farmer_broccoli",
+    "entry": [
+      {
+        "if": [
+          {
+            "quest": "q_pest_control",
+            "status": "active",
+            "step": 2
+          }
+        ],
+        "node": "pest_done"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_pumpkins",
+            "status": "active",
+            "step": 1
+          }
+        ],
+        "node": "pumpkins_done"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_pumpkin_strength",
+            "status": "active",
+            "step": 1
+          }
+        ],
+        "node": "a4_done"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_smoke_hills",
+            "status": "active",
+            "step": 1
+          }
+        ],
+        "node": "a10_done"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_smoke_hills",
+            "status": "available"
+          }
+        ],
+        "node": "a10_offer"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_bait",
+            "status": "available"
+          }
+        ],
+        "node": "a11_offer"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_smoke_hills",
+            "status": "active"
+          }
+        ],
+        "node": "a10_busy"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_bait",
+            "status": "active",
+            "step": 1
+          }
+        ],
+        "node": "a11_post"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_bait",
+            "status": "active"
+          }
+        ],
+        "node": "a11_busy"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_pumpkins",
+            "status": "active"
+          }
+        ],
+        "node": "pumpkins_busy"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_pumpkin_strength",
+            "status": "active"
+          }
+        ],
+        "node": "a4_busy"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_pumpkin_strength",
+            "status": "available"
+          }
+        ],
+        "node": "a4_offer"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_bait",
+            "status": "complete"
+          }
+        ],
+        "node": "a11_after"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_pumpkin_strength",
+            "status": "complete"
+          }
+        ],
+        "node": "a4_after"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_pumpkins",
+            "status": "complete"
+          }
+        ],
+        "node": "after"
+      },
+      {
+        "node": "pumpkins_offer"
+      }
+    ],
+    "nodes": {
+      "pest_done": {
+        "speaker": "Farmer Broccoli",
+        "text": "The fields are quiet! Bless you. The Elder said you would want this: a spell my grandmother kept for foxes.",
+        "choices": [
+          {
+            "text": "Glad to help."
+          },
+          {
+            "text": "Anything else?",
+            "if": [
+              {
+                "quest": "q_pumpkins",
+                "status": "available"
+              }
+            ],
+            "next": "pumpkins_offer"
+          }
+        ]
+      },
+      "pumpkins_offer": {
+        "speaker": "Farmer Broccoli",
+        "text": "Those Grunts ran off with my pumpkins. Five of them, my best. If you see any on a Grunt, take them back?",
+        "choices": [
+          {
+            "text": "I'll get them.",
+            "do": [
+              {
+                "startQuest": "q_pumpkins"
+              }
+            ]
+          },
+          {
+            "text": "Another time."
+          }
+        ]
+      },
+      "pumpkins_busy": {
+        "speaker": "Farmer Broccoli",
+        "text": "Five pumpkins. The Grunts in the Orchard carry them about like trophies."
+      },
+      "pumpkins_done": {
+        "speaker": "Farmer Broccoli",
+        "text": "All five! Here, take Grandpa's Gourd Staff. It hits like a harvest."
+      },
+      "after": {
+        "speaker": "Farmer Broccoli",
+        "text": "Pie on Sunday, Sproto. You have earned a slice."
+      },
+      "a4_offer": {
+        "speaker": "Farmer Broccoli",
+        "text": "Those brambly brutes have been growing pumpkins the size of carts. Bring me three and I will show you how the vines here really behave.",
+        "choices": [
+          {
+            "text": "Three giant pumpkins.",
+            "do": [
+              {
+                "startQuest": "q_pumpkin_strength"
+              }
+            ]
+          },
+          {
+            "text": "Another time."
+          }
+        ]
+      },
+      "a4_busy": {
+        "speaker": "Farmer Broccoli",
+        "text": "Bramble camps, far west and far east. The big ones always drop a pumpkin once you stagger them. Fire does them no favours."
+      },
+      "a4_done": {
+        "speaker": "Farmer Broccoli",
+        "text": "Would you look at the size of them! Here, a vine for your trouble. Pull the small ones to you, and yourself to the big ones."
+      },
+      "a4_after": {
+        "speaker": "Farmer Broccoli",
+        "text": "Don't plant those in my rows. Once is enough."
+      },
+      "a10_offer": {
+        "speaker": "Farmer Broccoli",
+        "text": "My haystacks are burning, Sproto, and there is not a cloud in the sky. Five of them, all over the Orchard. Help me put them out?",
+        "choices": [
+          {
+            "text": "I'll douse them.",
+            "do": [
+              {
+                "startQuest": "q_smoke_hills"
+              }
+            ]
+          },
+          {
+            "text": "Another time."
+          }
+        ]
+      },
+      "a10_busy": {
+        "speaker": "Farmer Broccoli",
+        "text": "Five stacks, all smoking. Look up while you work. Something keeps crossing the sun."
+      },
+      "a10_done": {
+        "speaker": "Farmer Broccoli",
+        "text": "A drake! I saw it turn over the hills, breathing fire on my hay. Here, take this: all that anger you are carrying, let it out in one great wave.",
+        "next": "a10_pail"
+      },
+      "a10_pail": {
+        "speaker": "Farmer Broccoli",
+        "text": "And the pail. For hayfires, and for worse.",
+        "next": "a10_after"
+      },
+      "a10_after": {
+        "speaker": "Farmer Broccoli",
+        "text": "The hay will grow back. I'm not sure the sky will, if we leave that thing up there."
+      },
+      "a11_offer": {
+        "speaker": "Farmer Broccoli",
+        "text": "That Drake will not come down for hay. It wants meat. I set three wooden sheep around the fields. Put them on the post in the open and it will swoop.",
+        "choices": [
+          {
+            "text": "I'll set the bait.",
+            "do": [
+              {
+                "startQuest": "q_bait"
+              }
+            ]
+          },
+          {
+            "text": "Not yet."
+          }
+        ]
+      },
+      "a11_busy": {
+        "speaker": "Farmer Broccoli",
+        "text": "Three decoys, scattered around the Orchard. Bring them to the post in the open field."
+      },
+      "a11_post": {
+        "speaker": "Farmer Broccoli",
+        "text": "The post stands in the middle of the field. Rest first. When those sheep go up, it will come, and it throws fire. Throw it back."
+      },
+      "a11_after": {
+        "speaker": "Farmer Broccoli",
+        "text": "Ugly little post, isn't it? Keep it. Flyers come down to look."
+      }
+    }
+  },
+  "miller_pepe": {
+    "id": "miller_pepe",
+    "entry": [
+      {
+        "if": [
+          {
+            "quest": "q_mill",
+            "status": "complete"
+          },
+          {
+            "not": {
+              "flag": "dialogue.q_mill.done"
+            }
+          }
+        ],
+        "node": "mill_done"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_mill",
+            "status": "complete"
+          }
+        ],
+        "node": "after"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_mill",
+            "status": "active"
+          }
+        ],
+        "node": "busy"
+      },
+      {
+        "node": "offer"
+      }
+    ],
+    "nodes": {
+      "offer": {
+        "speaker": "Miller Pepe",
+        "text": "A great big Coin Slinger moved into my mill and jammed the wheel. Clear him out and pull the lever, and I'll teach you a trick with lightning.",
+        "choices": [
+          {
+            "text": "I'll handle it.",
+            "do": [
+              {
+                "startQuest": "q_mill"
+              }
+            ]
+          },
+          {
+            "text": "Not now."
+          }
+        ]
+      },
+      "busy": {
+        "speaker": "Miller Pepe",
+        "text": "Across the bridge and up the west bank. Big Coin hides behind his friends."
+      },
+      "mill_done": {
+        "speaker": "Miller Pepe",
+        "text": "Hear that wheel? Music. Lightning jumps from one to the next, remember that.",
+        "next": "mill_seal"
+      },
+      "mill_seal": {
+        "speaker": "Miller Pepe",
+        "text": "And this, pried from the jam: a seal they say belonged to an old tyrant. It holds a moment open. Never again for him.",
+        "do": [
+          {
+            "setFlag": "dialogue.q_mill.done"
+          }
+        ]
+      },
+      "after": {
+        "speaker": "Miller Pepe",
+        "text": "Lightning jumps from one to the next, remember that."
+      }
+    }
+  },
+  "collector_pepe": {
+    "id": "collector_pepe",
+    "entry": [
+      {
+        "if": [
+          {
+            "quest": "q_rootdeep",
+            "status": "complete"
+          }
+        ],
+        "node": "rootdeep_after"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_rootdeep",
+            "status": "active",
+            "step": 5
+          }
+        ],
+        "node": "rootdeep_done"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_rootdeep",
+            "status": "active"
+          }
+        ],
+        "node": "rootdeep_busy"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_collectors_map",
+            "status": "active"
+          }
+        ],
+        "node": "map_busy"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_relics",
+            "status": "complete"
+          },
+          {
+            "quest": "q_collectors_map",
+            "status": "available"
+          }
+        ],
+        "node": "map_offer"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_relics",
+            "status": "complete"
+          }
+        ],
+        "node": "after"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_relics",
+            "status": "active",
+            "step": 1
+          }
+        ],
+        "node": "relics_done"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_relics",
+            "status": "active"
+          }
+        ],
+        "node": "busy"
+      },
+      {
+        "node": "offer"
+      }
+    ],
+    "nodes": {
+      "offer": {
+        "speaker": "Collector Pepe",
+        "text": "Three relic chests, lost in the valley: one by the mill waterfall, one under the Thornwood root arch, one at the foot of the Beanstalk.",
+        "next": "offer_ask"
+      },
+      "offer_ask": {
+        "speaker": "Collector Pepe",
+        "text": "Find them for me?",
+        "choices": [
+          {
+            "text": "A treasure hunt? Yes.",
+            "do": [
+              {
+                "startQuest": "q_relics"
+              }
+            ]
+          },
+          {
+            "text": "Maybe later."
+          }
+        ]
+      },
+      "busy": {
+        "speaker": "Collector Pepe",
+        "text": "The mill waterfall, the root arch, the Beanstalk. Three chests, three relics."
+      },
+      "relics_done": {
+        "speaker": "Collector Pepe",
+        "text": "All three! As promised: the Moonward staff, and a knot that makes woven spells sing.",
+        "next": "relics_lantern"
+      },
+      "relics_lantern": {
+        "speaker": "Collector Pepe",
+        "text": "And this lantern. It shows what we walked past. I am not sure I like that."
+      },
+      "after": {
+        "speaker": "Collector Pepe",
+        "text": "My collection is complete. Well. For now.",
+        "choices": [
+          {
+            "text": "For now?",
+            "next": "after_map"
+          },
+          {
+            "text": "Then I will leave it."
+          }
+        ]
+      },
+      "after_map": {
+        "speaker": "Collector Pepe",
+        "text": "There is always one more mark on an old map. If I find it, I will not keep it from you."
+      },
+      "map_offer": {
+        "speaker": "Collector Pepe",
+        "text": "One of those relics was never a relic. It's a map, and it shows a door hidden in the old Orchard hedge.",
+        "next": "map_offer_ask"
+      },
+      "map_offer_ask": {
+        "speaker": "Collector Pepe",
+        "text": "Something very sharp is buried behind it. The way down is dangerous, mind.",
+        "choices": [
+          {
+            "text": "Show me.",
+            "do": [
+              {
+                "startQuest": "q_collectors_map"
+              }
+            ]
+          },
+          {
+            "text": "Maybe later."
+          }
+        ]
+      },
+      "map_busy": {
+        "speaker": "Collector Pepe",
+        "text": "North side of the Orchard. Look where the leaves grow wrong."
+      },
+      "rootdeep_busy": {
+        "speaker": "Collector Pepe",
+        "text": "Three levers, one vault. And more ways out than the map shows.",
+        "do": [
+          {
+            "startQuest": "q_rootdeep"
+          }
+        ]
+      },
+      "rootdeep_done": {
+        "speaker": "Collector Pepe",
+        "text": "You found it! Keep the blade. My collection could never hold it."
+      },
+      "rootdeep_after": {
+        "speaker": "Collector Pepe",
+        "text": "My collection is complete. I mean it this time."
+      }
+    }
+  },
+  "merchant_village": {
+    "id": "merchant_village",
+    "entry": [
+      {
+        "node": "hello"
+      }
+    ],
+    "nodes": {
+      "hello": {
+        "speaker": "Trader Pepe",
+        "text": "Sprouts for steel, friend. Or wood. Mostly wood.",
+        "choices": [
+          {
+            "text": "Show me your wares.",
+            "do": [
+              {
+                "openShop": "merchant_village"
+              }
+            ]
+          },
+          {
+            "text": "Not today."
+          },
+          {
+            "text": "This heavy staff?",
+            "if": [
+              {
+                "hasItem": "staff_nobu"
+              },
+              {
+                "not": {
+                  "flag": "trader.nobu.mentioned"
+                }
+              }
+            ],
+            "do": [
+              {
+                "setFlag": "trader.nobu.mentioned"
+              }
+            ],
+            "next": "nobu_staff"
+          }
+        ]
+      },
+      "nobu_staff": {
+        "speaker": "Trader Pepe",
+        "text": "Heavy wood, that one. The pale hound used to sleep under my stall when it rained. Still does, if you ask him."
+      }
+    }
+  },
+  "watch_captain": {
+    "id": "watch_captain",
+    "entry": [
+      {
+        "if": [
+          {
+            "quest": "q_rivet_volley",
+            "status": "active",
+            "step": 3
+          }
+        ],
+        "node": "a1_done"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_rivet_volley",
+            "status": "active"
+          }
+        ],
+        "node": "a1_busy"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_iron_gallery",
+            "status": "active",
+            "step": 2
+          }
+        ],
+        "node": "a3_done"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_lens_flare",
+            "status": "available"
+          },
+          {
+            "quest": "q_iron_gallery",
+            "status": "available"
+          }
+        ],
+        "node": "next_offer"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_lens_flare",
+            "status": "available"
+          }
+        ],
+        "node": "a2_offer"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_iron_gallery",
+            "status": "available"
+          }
+        ],
+        "node": "a3_offer"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_iron_gallery",
+            "status": "active"
+          }
+        ],
+        "node": "a3_busy"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_lens_flare",
+            "status": "active"
+          }
+        ],
+        "node": "a2_busy"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_rivet_volley",
+            "status": "available"
+          }
+        ],
+        "node": "a1_offer"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_rivet_volley",
+            "status": "locked"
+          }
+        ],
+        "node": "early"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_lens_flare",
+            "status": "complete"
+          },
+          {
+            "not": {
+              "flag": "dialogue.q_lens_flare.done"
+            }
+          }
+        ],
+        "node": "a2_done"
+      },
+      {
+        "node": "after"
+      }
+    ],
+    "nodes": {
+      "early": {
+        "speaker": "Watch Captain",
+        "text": "The Orchard comes first, recruit. Help the Elder clear it, then we will talk about what is rusting past it."
+      },
+      "a1_offer": {
+        "speaker": "Watch Captain",
+        "text": "Rivet Gunners have dug into the old salvage yard. They shoot straight and they never get tired. Will you break them?",
+        "choices": [
+          {
+            "text": "I'll break them.",
+            "do": [
+              {
+                "startQuest": "q_rivet_volley"
+              }
+            ],
+            "next": "a1_brief"
+          },
+          {
+            "text": "Not yet."
+          }
+        ]
+      },
+      "a1_brief": {
+        "speaker": "Watch Captain",
+        "text": "Close the gap when they reload, and watch for the big shot: when one glows, get out of the line or throw it back at them."
+      },
+      "a1_busy": {
+        "speaker": "Watch Captain",
+        "text": "The salvage yard is at the west end of the Orchard. Three Gunners. Keep moving."
+      },
+      "a1_done": {
+        "speaker": "Watch Captain",
+        "text": "Three Gunners down, and you are still standing. Take this ward. Raise it as the shot lands and the shot goes home.",
+        "next": "a1_stone"
+      },
+      "a1_stone": {
+        "speaker": "Watch Captain",
+        "text": "And a turnstone. Plant it, and one shot comes home that they did not write."
+      },
+      "next_offer": {
+        "speaker": "Watch Captain",
+        "text": "Two jobs left. A Lens Warden has climbed the ridge behind the Old Mill, and the salvage camps still need thinning. Which will it be?",
+        "choices": [
+          {
+            "text": "The Lens Warden.",
+            "do": [
+              {
+                "startQuest": "q_lens_flare"
+              }
+            ],
+            "next": "a2_brief"
+          },
+          {
+            "text": "The salvage camps.",
+            "do": [
+              {
+                "startQuest": "q_iron_gallery"
+              }
+            ],
+            "next": "a3_brief"
+          },
+          {
+            "text": "Neither, for now."
+          }
+        ]
+      },
+      "a2_offer": {
+        "speaker": "Watch Captain",
+        "text": "A Lens Warden has climbed the ridge behind the Old Mill. Its beam sweeps slowly. Go and put it out?",
+        "choices": [
+          {
+            "text": "I'll put it out.",
+            "do": [
+              {
+                "startQuest": "q_lens_flare"
+              }
+            ],
+            "next": "a2_brief"
+          },
+          {
+            "text": "Not yet."
+          }
+        ]
+      },
+      "a2_brief": {
+        "speaker": "Watch Captain",
+        "text": "Roll through the beam or ward it, then hit the thing with your staff. Spells barely scratch that lens. Then study it, and see what it was looking at."
+      },
+      "a2_busy": {
+        "speaker": "Watch Captain",
+        "text": "The ridge behind the Old Mill, west of the river. Staff, not spells."
+      },
+      "a2_done": {
+        "speaker": "Watch Captain",
+        "text": "You saw it too, then. That ridge-eye was not set for bandits. It was set for the cliffs.",
+        "do": [
+          {
+            "setFlag": "dialogue.q_lens_flare.done"
+          }
+        ],
+        "choices": [
+          {
+            "text": "What is on the cliffs?",
+            "next": "a2_cliffs"
+          },
+          {
+            "text": "I'll keep my staff ready."
+          }
+        ]
+      },
+      "a2_cliffs": {
+        "speaker": "Watch Captain",
+        "text": "A closed pass, if the old maps are kind, and a wall if they are not. We do not send recruits there. Not yet."
+      },
+      "a3_offer": {
+        "speaker": "Watch Captain",
+        "text": "The salvage camps keep refilling. Destroy eight Gunners and bring me five Rivets, and the armoury has a staff for you.",
+        "choices": [
+          {
+            "text": "Eight it is.",
+            "do": [
+              {
+                "startQuest": "q_iron_gallery"
+              }
+            ],
+            "next": "a3_brief"
+          },
+          {
+            "text": "Not yet."
+          }
+        ]
+      },
+      "a3_brief": {
+        "speaker": "Watch Captain",
+        "text": "There is the yard in the Orchard, and more camps west of the village and over the river.",
+        "next": "a3_brief_2"
+      },
+      "a3_brief_2": {
+        "speaker": "Watch Captain",
+        "text": "If you run short of Gunners, rest at a shrine and they will be back."
+      },
+      "a3_busy": {
+        "speaker": "Watch Captain",
+        "text": "Eight Gunners, five Rivets. The camps refill whenever you rest at a shrine."
+      },
+      "a3_done": {
+        "speaker": "Watch Captain",
+        "text": "Five Rivets, and the camps are quiet. This staff was made by people who hated those things as much as you do.",
+        "choices": [
+          {
+            "text": "What are they?",
+            "next": "a3_folk"
+          },
+          {
+            "text": "I'll keep the staff close."
+          }
+        ]
+      },
+      "a3_folk": {
+        "speaker": "Watch Captain",
+        "text": "Iron folk, the old ones called them. They do not sleep. Rest at a shrine and they come back as if they never left."
+      },
+      "after": {
+        "speaker": "Watch Captain",
+        "text": "The road is safer for your work. Mind the ridge after dark.",
+        "next": "after_lens"
+      },
+      "after_lens": {
+        "speaker": "Watch Captain",
+        "text": "Don't stare too long. The ridge still remembers being watched.",
+        "next": "after_iron"
+      },
+      "after_iron": {
+        "speaker": "Watch Captain",
+        "text": "The rust never truly sleeps. Neither should your guard."
+      }
+    }
+  },
+  "ranger_moss": {
+    "id": "ranger_moss",
+    "entry": [
+      {
+        "if": [
+          {
+            "quest": "q_hollow_giant",
+            "status": "complete"
+          },
+          {
+            "not": {
+              "flag": "dialogue.q_hollow_giant.myth"
+            }
+          }
+        ],
+        "node": "after"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_hollow_giant",
+            "status": "complete"
+          }
+        ],
+        "node": "after_quiet"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_hollow_giant",
+            "status": "active"
+          }
+        ],
+        "node": "busy"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_hollow_giant",
+            "status": "available"
+          }
+        ],
+        "node": "offer"
+      },
+      {
+        "node": "early"
+      }
+    ],
+    "nodes": {
+      "early": {
+        "speaker": "Ranger Moss",
+        "text": "Something huge walks the east of this wood. You are not ready to meet it. Come back when you have a few more scars."
+      },
+      "offer": {
+        "speaker": "Ranger Moss",
+        "text": "Those prints belong to the Hollow Giant. Follow them east and you will find it. It swings slow and it reaches far. Lightning makes it stumble.",
+        "choices": [
+          {
+            "text": "I'll track it.",
+            "do": [
+              {
+                "startQuest": "q_hollow_giant"
+              }
+            ]
+          },
+          {
+            "text": "Not today."
+          }
+        ]
+      },
+      "busy": {
+        "speaker": "Ranger Moss",
+        "text": "Follow the prints east. When the ground shakes, stop walking and start rolling."
+      },
+      "after": {
+        "speaker": "Ranger Moss",
+        "text": "The wood is quieter without it. I almost miss the footsteps.",
+        "next": "after_myth"
+      },
+      "after_myth": {
+        "speaker": "Ranger Moss",
+        "text": "Wear those wraps like the old stories say Sproto did. Never where the blow falls.",
+        "do": [
+          {
+            "setFlag": "dialogue.q_hollow_giant.myth"
+          }
+        ]
+      },
+      "after_quiet": {
+        "speaker": "Ranger Moss",
+        "text": "The wood is quieter without it. I almost miss the footsteps."
+      }
+    }
+  },
+  "weaver_tansy": {
+    "id": "weaver_tansy",
+    "entry": [
+      {
+        "if": [
+          {
+            "quest": "q_weavers_thorns",
+            "status": "complete"
+          },
+          {
+            "not": {
+              "flag": "dialogue.weaver.wall"
+            }
+          }
+        ],
+        "node": "after"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_weavers_thorns",
+            "status": "complete"
+          }
+        ],
+        "node": "after_plain"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_weavers_thorns",
+            "status": "active",
+            "step": 2
+          }
+        ],
+        "node": "a7_done"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_weavers_thorns",
+            "status": "active"
+          }
+        ],
+        "node": "busy"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_weavers_thorns",
+            "status": "available"
+          }
+        ],
+        "node": "offer"
+      },
+      {
+        "node": "early"
+      }
+    ],
+    "nodes": {
+      "early": {
+        "speaker": "Tansy the Weaver",
+        "text": "I can feel that scrap heap rumbling from here. Nobody has time for weaving until it stops."
+      },
+      "offer": {
+        "speaker": "Tansy the Weaver",
+        "text": "The rumbling has stopped, thanks to you. Now I can weave again, but I need Thorn Seeds, and the Wisps have swallowed them all.",
+        "choices": [
+          {
+            "text": "I'll get them back.",
+            "do": [
+              {
+                "startQuest": "q_weavers_thorns"
+              }
+            ],
+            "next": "a7_brief"
+          },
+          {
+            "text": "Maybe later."
+          }
+        ]
+      },
+      "a7_brief": {
+        "speaker": "Tansy the Weaver",
+        "text": "Four seeds will do. Hex Wisps drift through the Thornwood. Bring them down with spells and the seeds fall loose."
+      },
+      "busy": {
+        "speaker": "Tansy the Weaver",
+        "text": "Four Thorn Seeds, from the Wisps in the Thornwood."
+      },
+      "a7_done": {
+        "speaker": "Tansy the Weaver",
+        "text": "Lovely, still humming. Here: a wall of thorns, grown where you need it. Anything that charges into it will regret the hurry.",
+        "next": "a7_bracer"
+      },
+      "a7_bracer": {
+        "speaker": "Tansy the Weaver",
+        "text": "Grown where the wild surge runs closest to the ground. This bracer is from the same hedge."
+      },
+      "after": {
+        "speaker": "Tansy the Weaver",
+        "text": "Walls are only patient hedges. Remember that.",
+        "choices": [
+          {
+            "text": "What kind of wall?",
+            "do": [
+              {
+                "setFlag": "dialogue.weaver.wall"
+              }
+            ],
+            "next": "after_door"
+          },
+          {
+            "text": "I will remember.",
+            "do": [
+              {
+                "setFlag": "dialogue.weaver.wall"
+              }
+            ]
+          }
+        ]
+      },
+      "after_door": {
+        "speaker": "Tansy the Weaver",
+        "text": "The kind that lets a door through, if you are polite, and keeps a harvest in if you are not."
+      },
+      "after_plain": {
+        "speaker": "Tansy the Weaver",
+        "text": "Walls are only patient hedges. Remember that."
+      }
+    }
+  },
+  "miner_bram": {
+    "id": "miner_bram",
+    "entry": [
+      {
+        "if": [
+          {
+            "quest": "q_smoke_hills",
+            "status": "complete"
+          }
+        ],
+        "node": "after_quiet"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_deep_seam",
+            "status": "complete"
+          },
+          {
+            "not": {
+              "flag": "dialogue.q_deep_seam.done"
+            }
+          }
+        ],
+        "node": "seam_done"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_deep_seam",
+            "status": "complete"
+          }
+        ],
+        "node": "after"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_deep_seam",
+            "status": "active"
+          },
+          {
+            "not": {
+              "flag": "dialogue.q_tremors.done"
+            }
+          }
+        ],
+        "node": "tremors_done"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_deep_seam",
+            "status": "active"
+          }
+        ],
+        "node": "go"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_deep_seam",
+            "status": "available"
+          }
+        ],
+        "node": "a9_offer"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_tremors",
+            "status": "active",
+            "step": 1
+          },
+          {
+            "not": {
+              "flag": "dialogue.q_tremors.done"
+            }
+          }
+        ],
+        "node": "tremors_done"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_tremors",
+            "status": "active",
+            "step": 1
+          }
+        ],
+        "node": "go"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_tremors",
+            "status": "active"
+          }
+        ],
+        "node": "a8_bram"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_tremors",
+            "status": "available"
+          }
+        ],
+        "node": "offer"
+      },
+      {
+        "node": "early"
+      }
+    ],
+    "nodes": {
+      "early": {
+        "speaker": "Foreman Bram",
+        "text": "Nobody digs while that scrap beast has the quarry. Deal with it, then we can talk about the ground."
+      },
+      "offer": {
+        "speaker": "Foreman Bram",
+        "text": "The beast is gone and the ground still shakes. It is coming from the Deep Seam, the old pit east of here. Ask my crew what they felt?",
+        "choices": [
+          {
+            "text": "I'll ask them.",
+            "do": [
+              {
+                "startQuest": "q_tremors"
+              }
+            ],
+            "next": "a8_bram"
+          },
+          {
+            "text": "Not yet."
+          }
+        ]
+      },
+      "a8_bram": {
+        "speaker": "Foreman Bram",
+        "text": "It comes in waves, and it moves. Ketta is over by the road and Old Odo is up the north slope. They have felt it closer than I have."
+      },
+      "a9_offer": {
+        "speaker": "Foreman Bram",
+        "text": "Whatever is shaking my quarry sleeps on the floor of that pit. Will you go down and end it?",
+        "choices": [
+          {
+            "text": "I'll go down.",
+            "do": [
+              {
+                "startQuest": "q_deep_seam"
+              }
+            ],
+            "next": "go"
+          },
+          {
+            "text": "Not yet."
+          }
+        ]
+      },
+      "tremors_done": {
+        "speaker": "Foreman Bram",
+        "text": "You heard them. The ground tells on her, if you listen. Take this stake. It listens first.",
+        "do": [
+          {
+            "setFlag": "dialogue.q_tremors.done"
+          }
+        ],
+        "next": "go"
+      },
+      "go": {
+        "speaker": "Foreman Bram",
+        "text": "The ramp is the only way back up from the pit floor. Rest before you go down."
+      },
+      "seam_done": {
+        "speaker": "Foreman Bram",
+        "text": "The ground has gone still. First quiet shift we have had in years.",
+        "next": "seam_salt"
+      },
+      "seam_salt": {
+        "speaker": "Foreman Bram",
+        "text": "That bellows is yours. The seam can spare a little breath. Once, I thought I smelled salt in it. There is no sea in this quarry.",
+        "do": [
+          {
+            "setFlag": "dialogue.q_deep_seam.done"
+          }
+        ],
+        "next": "tremors_after"
+      },
+      "tremors_after": {
+        "speaker": "Foreman Bram",
+        "text": "Ketta and Odo will talk your ear off now. Let them. They've earned a quiet story.",
+        "next": "after"
+      },
+      "after": {
+        "speaker": "Foreman Bram",
+        "text": "There is smoke over the Orchard, though. Farmer Broccoli could use you."
+      },
+      "after_quiet": {
+        "speaker": "Foreman Bram",
+        "text": "The ground has gone still and the sky has cleared. First quiet shift we have had in years."
+      }
+    }
+  },
+  "miner_ketta": {
+    "id": "miner_ketta",
+    "entry": [
+      {
+        "if": [
+          {
+            "quest": "q_deep_seam",
+            "status": "complete"
+          }
+        ],
+        "node": "after"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_tremors",
+            "status": "active",
+            "step": 0
+          }
+        ],
+        "node": "a8_ketta"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_tremors",
+            "status": "complete"
+          }
+        ],
+        "node": "tip"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_tremors",
+            "status": "active"
+          }
+        ],
+        "node": "tip"
+      },
+      {
+        "node": "early"
+      }
+    ],
+    "nodes": {
+      "early": {
+        "speaker": "Ketta the Driller",
+        "text": "Talk to the foreman if you want work. I just drill."
+      },
+      "a8_ketta": {
+        "speaker": "Ketta the Driller",
+        "text": "The dust jumps before she does. Watch it run across the ground at you, then get off that spot, fast.",
+        "next": "tip"
+      },
+      "tip": {
+        "speaker": "Ketta the Driller",
+        "text": "When she spits fire, throw it back at her. She hates the taste of it."
+      },
+      "after": {
+        "speaker": "Ketta the Driller",
+        "text": "My drill has never run so straight. The rock has stopped flinching."
+      }
+    }
+  },
+  "miner_odo": {
+    "id": "miner_odo",
+    "entry": [
+      {
+        "if": [
+          {
+            "quest": "q_deep_seam",
+            "status": "complete"
+          }
+        ],
+        "node": "after"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_tremors",
+            "status": "active",
+            "step": 0
+          }
+        ],
+        "node": "a8_odo"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_tremors",
+            "status": "complete"
+          }
+        ],
+        "node": "tip"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_tremors",
+            "status": "active"
+          }
+        ],
+        "node": "tip"
+      },
+      {
+        "node": "early"
+      }
+    ],
+    "nodes": {
+      "early": {
+        "speaker": "Old Odo",
+        "text": "Sixty years in this quarry. Ask the foreman, he likes talking."
+      },
+      "a8_odo": {
+        "speaker": "Old Odo",
+        "text": "We called her the Burrowmother when I was a lad, to scare the new hands. Turns out she was never a story.",
+        "choices": [
+          {
+            "text": "What about the cliffs?",
+            "next": "odo_cliffs"
+          },
+          {
+            "text": "I'll remember the pillars.",
+            "next": "tip"
+          }
+        ]
+      },
+      "odo_cliffs": {
+        "speaker": "Old Odo",
+        "text": "The north slope is wrong. Always has been. Too smooth for a mountain that old.",
+        "next": "tip"
+      },
+      "tip": {
+        "speaker": "Old Odo",
+        "text": "She charges blind. Put a pillar between you and let the stone do the work, then hit her in the back."
+      },
+      "after": {
+        "speaker": "Old Odo",
+        "text": "I shall have to find a new story for the new hands."
+      }
+    }
+  },
+  "nobu": {
+    "id": "nobu",
+    "entry": [
+      {
+        "if": [
+          {
+            "not": {
+              "flag": "nobu.met"
+            }
+          }
+        ],
+        "node": "greet"
+      },
+      {
+        "if": [
+          {
+            "flag": "used:still_cone"
+          },
+          {
+            "not": {
+              "flag": "nobu.cone"
+            }
+          }
+        ],
+        "node": "cone"
+      },
+      {
+        "node": "door"
+      }
+    ],
+    "nodes": {
+      "greet": {
+        "speaker": "Nobu",
+        "text": "You were late. The harvest waited anyway. Come. I know a thin place.",
+        "do": [
+          {
+            "setFlag": "nobu.met"
+          }
+        ],
+        "next": "door"
+      },
+      "door": {
+        "speaker": "Nobu",
+        "text": "No mark. That is how you know it is a door.",
+        "choices": [
+          {
+            "text": "And the bull in the village?",
+            "next": "bull"
+          },
+          {
+            "text": "I will look."
+          }
+        ]
+      },
+      "bull": {
+        "speaker": "Nobu",
+        "text": "Soft ears. I like these. The iron ones can wait."
+      },
+      "cone": {
+        "speaker": "Nobu",
+        "text": "Not a cone. Good. I would have bitten it.",
+        "do": [
+          {
+            "setFlag": "nobu.cone"
+          }
+        ]
+      }
+    }
+  },
+  "nobu_pass": {
+    "id": "nobu_pass",
+    "entry": [
+      {
+        "if": [
+          {
+            "flag": "hub.road.taken"
+          }
+        ],
+        "node": "taken"
+      },
+      {
+        "if": [
+          {
+            "flag": "wall.opened"
+          }
+        ],
+        "node": "beyond"
+      },
+      {
+        "if": [
+          {
+            "not": {
+              "flag": "nobu.met"
+            }
+          }
+        ],
+        "node": "greet"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_skyfire",
+            "status": "complete"
+          },
+          {
+            "hasItem": "totem_seekers_lantern"
+          }
+        ],
+        "node": "push"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_skyfire",
+            "status": "complete"
+          },
+          {
+            "hasItem": "rim_moss"
+          }
+        ],
+        "node": "push"
+      },
+      {
+        "if": [
+          {
+            "quest": "q_skyfire",
+            "status": "complete"
+          }
+        ],
+        "node": "shut"
+      },
+      {
+        "node": "early"
+      }
+    ],
+    "nodes": {
+      "greet": {
+        "speaker": "Nobu",
+        "text": "You were late. The harvest waited anyway. Come. I know a thin place.",
+        "do": [
+          {
+            "setFlag": "nobu.met"
+          }
+        ]
+      },
+      "early": {
+        "speaker": "Nobu",
+        "text": "They told the valley this was a mountain. It is a wall. The sky is not quiet yet."
+      },
+      "shut": {
+        "speaker": "Nobu",
+        "text": "They told the valley this was a mountain. It is a wall. Smell the salt?",
+        "next": "shut_light"
+      },
+      "shut_light": {
+        "speaker": "Nobu",
+        "text": "The way stays shut without a light that shows what you walked past."
+      },
+      "push": {
+        "speaker": "Nobu",
+        "text": "Lantern up. Moss on the stone. Push.",
+        "choices": [
+          {
+            "text": "Push.",
+            "do": [
+              {
+                "setFlag": "wall.opened"
+              },
+              {
+                "give": "rim_moss"
+              }
+            ],
+            "next": "moss"
+          },
+          {
+            "text": "Leave it."
+          }
+        ]
+      },
+      "moss": {
+        "speaker": "Nobu",
+        "text": "It only greens when the valley is behind you.",
+        "next": "beyond"
+      },
+      "beyond": {
+        "speaker": "Nobu",
+        "text": "Not a field. Salt. Lamps. A friend of yours pours there, I think. We are not done walking.",
+        "choices": [
+          {
+            "text": "Walk on.",
+            "do": [
+              {
+                "setFlag": "hub.road.taken"
+              }
+            ],
+            "next": "taken"
+          },
+          {
+            "text": "Turn back."
+          }
+        ]
+      },
+      "taken": {
+        "speaker": "Nobu",
+        "text": "The road of salt is still open. We are not done walking."
+      }
+    }
+  },
+  "weapon_box_sproutvale": {
+    "id": "weapon_box_sproutvale",
+    "entry": [
+      {
+        "node": "open"
+      }
+    ],
+    "nodes": {
+      "open": {
+        "speaker": "Sproutvale Weapon Box",
+        "text": "Fixed-price firearms stocked for Sprouts.",
+        "choices": [
+          {
+            "text": "Browse Weapon Box.",
+            "do": [
+              {
+                "openShop": "weapon_box_sproutvale"
+              }
+            ]
+          },
+          {
+            "text": "Leave."
+          }
+        ]
+      }
+    }
+  },
+  "weapon_box_bellmere": {
+    "id": "weapon_box_bellmere",
+    "entry": [
+      {
+        "node": "open"
+      }
+    ],
+    "nodes": {
+      "open": {
+        "speaker": "Bellmere Grand Bazaar Weapon Box",
+        "text": "Fixed-price firearms stocked for Sprouts.",
+        "choices": [
+          {
+            "text": "Browse Weapon Box.",
+            "do": [
+              {
+                "openShop": "weapon_box_bellmere"
+              }
+            ]
+          },
+          {
+            "text": "Leave."
+          }
+        ]
+      }
+    }
+  },
+  "weapon_box_rootdeep_hub": {
+    "id": "weapon_box_rootdeep_hub",
+    "entry": [
+      {
+        "node": "open"
+      }
+    ],
+    "nodes": {
+      "open": {
+        "speaker": "Rootdeep Vault Weapon Box",
+        "text": "Fixed-price firearms stocked for Sprouts.",
+        "choices": [
+          {
+            "text": "Browse Weapon Box.",
+            "do": [
+              {
+                "openShop": "weapon_box_rootdeep_hub"
+              }
+            ]
+          },
+          {
+            "text": "Leave."
+          }
+        ]
+      }
+    }
+  },
+  "weapon_box_maple_hub": {
+    "id": "weapon_box_maple_hub",
+    "entry": [
+      {
+        "node": "open"
+      }
+    ],
+    "nodes": {
+      "open": {
+        "speaker": "Maple Terraces Shrine Weapon Box",
+        "text": "Fixed-price firearms stocked for Sprouts.",
+        "choices": [
+          {
+            "text": "Browse Weapon Box.",
+            "do": [
+              {
+                "openShop": "weapon_box_maple_hub"
+              }
+            ]
+          },
+          {
+            "text": "Leave."
+          }
+        ]
+      }
+    }
+  },
+  "weapon_box_frostspine_hub": {
+    "id": "weapon_box_frostspine_hub",
+    "entry": [
+      {
+        "node": "open"
+      }
+    ],
+    "nodes": {
+      "open": {
+        "speaker": "Frostspine Summit Weapon Box",
+        "text": "Fixed-price firearms stocked for Sprouts.",
+        "choices": [
+          {
+            "text": "Browse Weapon Box.",
+            "do": [
+              {
+                "openShop": "weapon_box_frostspine_hub"
+              }
+            ]
+          },
+          {
+            "text": "Leave."
+          }
+        ]
+      }
+    }
+  }
+}

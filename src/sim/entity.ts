@@ -405,6 +405,26 @@ export interface Riding {
 /** A talkable NPC. */
 export interface Npc {
   id: string;
+  /** Where a resident is on its route, or a traveller on its journey (`systems/wander.ts`). */
+  walk?: NpcWalk;
+  /** The tick it last barked, and whether a player is still near since it last noticed one. */
+  bark?: { at?: number; near: boolean };
+}
+
+/** A walking resident's state (`systems/wander.ts`). */
+export interface NpcWalk {
+  /** The route point it is walking to, or standing at. */
+  leg: number;
+  /** Ticks left standing at that point; 0 while walking. */
+  wait: number;
+  /** Where its route is measured from: [0, 0] for a resident, where it stands for a traveller. */
+  origin: [number, number];
+  /** The stop a traveller is at (`travelFlag`'s value); 0 for a resident. */
+  stop: number;
+  /** The heading it faces its task with at a point: the way it walked in. */
+  face: number;
+  /** Ticks it has been blocked (someone standing in its way). */
+  stuck: number;
 }
 
 /** Something lying on the ground, picked up by walking over it. */

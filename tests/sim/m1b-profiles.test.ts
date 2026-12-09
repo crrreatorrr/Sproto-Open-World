@@ -26,7 +26,7 @@ describe('profiles (plan §4.6, §4.9)', () => {
     expect(ENEMIES.slinger.profile).toEqual({ damage: { physical: 'weak', arcane: 'resist' }, status: { burn: 'normal', chill: 'normal', shock: 'weak' } });
     expect(ENEMIES.brute.profile).toEqual({ damage: { physical: 'normal', arcane: 'resist' }, status: { burn: 'resist', chill: 'weak', shock: 'normal' } });
     expect(ENEMIES.wisp.profile).toEqual({ damage: { physical: 'resist', arcane: 'weak' }, status: { burn: 'normal', chill: 'resist', shock: 'weak' } });
-    expect(AFFINITY_MULT).toEqual({ weak: 1.5, normal: 1, resist: 0.5 });
+    expect(AFFINITY_MULT).toEqual({ weak: 1.5, normal: 1, resist: 0.5, warded: 0.1, immune: 0 });
   });
 
   it('every enemy has a full profile and nothing is immune', () => {

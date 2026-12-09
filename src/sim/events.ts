@@ -32,6 +32,8 @@ export type SimEvent =
       affinity: Affinity;
       /** The element chart's verdict (content/elements.ts), when it changed the damage. Not shown yet. */
       elemental?: Affinity;
+      /** The target's affinity for this hit's damage kind is warded or immune: the HUD's hook to say so. */
+      warded?: true;
       crit: boolean;
       heavy: boolean;
       pos: Vec3;
@@ -112,6 +114,8 @@ export type SimEvent =
   | { type: 'notice'; entity: EntityId; text: string }
   /** A boss or elite bark, once as a fight starts. A toast, not a dialogue. */
   | { type: 'bark'; entity: EntityId; speaker: string; text: string }
+  /** A resident's one line as you pass (Pacha L1): `node` is in its dialogue. A bubble over its head. */
+  | { type: 'npcBark'; npc: string; node: string }
   | { type: 'dialogueEnd'; entity: EntityId; npc: string }
   | { type: 'shrineRest'; entity: EntityId; shrine: string }
   /** Asleep at `shrine`: a dream of the same place begins (sim/systems/dream.ts). */
