@@ -434,7 +434,10 @@
     "wild_alder_root_arch": {"model": "wild_alder_root_arch", "collider": {"kind": "none"}, "footprint": 3.06},
     "wild_alder_root_anchor": {"model": "wild_alder_root_anchor", "collider": {"kind": "cylinder", "radius": 0.407, "height": 0.55}, "footprint": 0.62},
     "wild_mist_bromeliad": {"model": "wild_mist_bromeliad", "collider": {"kind": "none"}, "footprint": 0.97},
-    "wild_amber_mineral_fans": {"model": "wild_amber_mineral_fans", "collider": {"kind": "box", "half": [0.81, 0.225, 0.59]}, "footprint": 1.15}
+    "wild_amber_mineral_fans": {"model": "wild_amber_mineral_fans", "collider": {"kind": "box", "half": [0.81, 0.225, 0.59]}, "footprint": 1.15},
+    "willow_sprig_hut": {"model": "grove_shed", "collider": {"kind": "box", "half": [2.5, 1.4, 2.15]}, "footprint": 5},
+    "willow_storm_stone": {"model": "sproutvale_waystone", "collider": {"kind": "cylinder", "radius": 1.0, "height": 4}, "footprint": 3},
+    "willow_weir_sluice": {"model": "town_canal_wall", "collider": {"kind": "none"}, "footprint": 6}
   },
  "place": [
   {
@@ -3693,7 +3696,11 @@
     {"key": "wild_amber_mineral_fans", "at": [948.84, 969.67], "yaw": 83, "scale": 1.02, "ground": "min", "groundRadius": 0.82, "dy": -0.045},
     {"key": "wild_mist_bromeliad", "at": [954.13, 968.06], "yaw": -68, "scale": 1.14, "ground": "min", "groundRadius": 0.77, "dy": -0.055},
     {"key": "wild_mist_bromeliad", "at": [967.77, 977.08], "yaw": -68, "scale": 0.86, "ground": "min", "groundRadius": 0.58, "dy": -0.055},
-    {"key": "wild_amber_mineral_fans", "at": [971.68, 977.74], "yaw": -86, "scale": 0.79, "ground": "min", "groundRadius": 0.64, "dy": -0.045}
+    {"key": "wild_amber_mineral_fans", "at": [971.68, 977.74], "yaw": -86, "scale": 0.79, "ground": "min", "groundRadius": 0.64, "dy": -0.045},
+  {"_": "Willowrun questline greyboxes (WS-C3): the herbalist hut, the storm stone on the hilltop, the weir sluice."},
+  {"key": "willow_sprig_hut", "at": [758, 632], "yaw": 0, "scale": 0.75, "ground": "center"},
+  {"key": "willow_storm_stone", "at": [700, 1092], "yaw": 0, "scale": 1.5, "ground": "center"},
+  {"key": "willow_weir_sluice", "at": [1030, 812], "yaw": 50, "scale": 1.6, "ground": "center", "dy": 0.3}
   ],
  "lines": [
   {
@@ -8033,6 +8040,34 @@
     995.49
    ],
    "yaw": 0
-  }
+  },
+  {"id": "granny_fern", "kind": "npc", "at": [738, 668], "yaw": 0, "clear": 2.5},
+  {"id": "doctor_sprig", "kind": "npc", "at": [758, 620], "yaw": 0, "clear": 2.5},
+  {"id": "hazel", "kind": "npc", "at": [1128, 1021], "yaw": 0, "clear": 2.5},
+  {"id": "shepherd_bo", "kind": "npc", "at": [1240, 1108], "yaw": 0, "clear": 2.5},
+  {"id": "ferryman_lute", "kind": "npc", "at": [1104, 962], "yaw": 0, "clear": 2.5},
+  {"id": "willow_seed_chest", "kind": "chest", "at": [646, 596], "yaw": 0, "clear": 2.5},
+  {"id": "willow_rope_crate", "kind": "chest", "at": [912, 688], "yaw": 0, "clear": 2.5},
+  {"id": "willow_beetle_nest", "kind": "object", "at": [650, 704], "yaw": 0, "clear": 2.5},
+  {"id": "willow_scarecrow_post", "kind": "object", "at": [616, 758], "yaw": 0, "clear": 2.5},
+  {"id": "willow_weir_lever", "kind": "object", "at": [1042, 804], "yaw": 0, "clear": 2.5},
+  {"id": "willow_mill_rod", "kind": "object", "at": [1136, 1022], "yaw": 0, "clear": 2.5},
+  {"id": "willow_storm_stone", "kind": "object", "at": [700, 1088.5], "yaw": 0, "clear": 2.5},
+  {"id": "willow_lamb_1", "kind": "object", "at": [1205, 1170], "yaw": 0, "clear": 2.5},
+  {"id": "willow_lamb_2", "kind": "object", "at": [1250, 1200], "yaw": 0, "clear": 2.5},
+  {"id": "willow_lamb_3", "kind": "object", "at": [1220, 1215], "yaw": 0, "clear": 2.5},
+  {"id": "willow_lamb_4", "kind": "object", "at": [1262, 1165], "yaw": 0, "clear": 2.5},
+  {"id": "willow_ferry", "kind": "object", "at": [1108, 950], "yaw": 0, "clear": 2.5},
+  {"id": "willow_beetle_barn", "kind": "camp", "at": [640, 586], "yaw": 0, "clear": 8},
+  {"id": "willow_beetle_furrows", "kind": "camp", "at": [654, 712], "yaw": 0, "clear": 8},
+  {"id": "willow_husks_posts", "kind": "camp", "at": [620, 764], "yaw": 0, "clear": 8},
+  {"id": "willow_weir", "kind": "camp", "at": [1034, 820], "yaw": 0, "clear": 10},
+  {"id": "willow_ford", "kind": "camp", "at": [905, 692], "yaw": 0, "clear": 8},
+  {"id": "willow_storm_hill", "kind": "camp", "at": [700, 1060], "yaw": 0, "clear": 8},
+  {"id": "willow_lamb_husks_1", "kind": "camp", "at": [1205, 1176], "yaw": 0, "clear": 6},
+  {"id": "willow_lamb_husks_2", "kind": "camp", "at": [1250, 1206], "yaw": 0, "clear": 6},
+  {"id": "willow_lamb_husks_3", "kind": "camp", "at": [1220, 1221], "yaw": 0, "clear": 6},
+  {"id": "willow_lamb_husks_4", "kind": "camp", "at": [1262, 1171], "yaw": 0, "clear": 6},
+  {"id": "willow_hare_king", "kind": "camp", "at": [1210, 1330], "yaw": 0, "clear": 12}
  ]
 }
