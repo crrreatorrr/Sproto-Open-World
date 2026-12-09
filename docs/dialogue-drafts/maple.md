@@ -299,7 +299,7 @@ const master_still: DialogueGraph = {
     },
     done2: {
       speaker: 'Master Still',
-      text: 'It will not make you still. It will remind you that you can be. And the stamina comes back faster. That helps too.',
+      text: 'It will not make you still. It will remind you that you can be. And rolling costs less stamina. That helps too.',
       do: [{ setFlag: 'dialogue.q_maple_still_mind.done' }],
     },
     after: {
