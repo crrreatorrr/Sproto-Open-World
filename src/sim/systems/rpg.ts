@@ -3,7 +3,8 @@ import { PLAYER_STATS } from '../../content/combat';
 import { DIALOGUE, type DialogueNode } from '../../content/dialogue';
 import { inspectLine, noticeFlag } from '../../content/story';
 import { ENEMIES } from '../../content/enemies';
-import { HEART_HEAL, INVENTORY_CAP, ITEMS, STARTING_GEAR, TONIC, type Slot } from '../../content/items';
+import { HEART_HEAL, INVENTORY_CAP, isJetpack, ITEMS, STARTING_GEAR, TONIC, type Slot } from '../../content/items';
+import { installed, isJetPart, JET_PARTS } from '../../content/jetpack';
 import { emptyRelics, isKeepsake } from '../../content/relics';
 import { DROPS, MERCHANTS, merchantPrice } from '../../content/loot';
 import { MOUNT } from '../../content/mounts';
@@ -631,6 +632,9 @@ export function playerRpg(ctx: RpgCtx, e: Entity, pressed: number, ui: readonly 
       case 'equipTotem':
         equipTotem(ctx, e, a.item);
         break;
+      case 'installPart':
+        installPart(ctx, e, a.item);
+        break;
     }
   }
   const busy = !!(p.dialogue || p.shop || p.atShrine || p.phone);
@@ -685,6 +689,24 @@ export function rest(ctx: RpgCtx, e: Entity, shrine: string): void {
   ctx.events.push({ type: 'shrineRest', entity: e.id, shrine });
   // Resting at a shrine also counts as interacting with it (the test quest's last step).
   ctx.events.push({ type: 'interact', entity: e.id, object: shrine, kind: 'shrine' });
+}
+
+/** One Jetpack part from the bags onto the Jetpack you own, out of combat, up to the part's max. */
+function installPart(ctx: RpgCtx, e: Entity, item: string): void {
+  const p = e.progress!;
+  const refuse = (reason: string): void => {
+    ctx.events.push({ type: 'refused', entity: e.id, action: 'installPart', reason });
+  };
+  const def = isJetPart(item) ? JET_PARTS[item] : undefined;
+  if (!def || !(p.inventory[item] > 0)) return refuse("You don't have that.");
+  if (!Object.keys(p.inventory).some((id) => p.inventory[id] > 0 && isJetpack(id))) return refuse('You need a Jetpack to put it on.');
+  const n = installed(p.jetParts, item);
+  if (n >= def.max) return refuse(`The Jetpack has no room for another ${ITEMS[item].name}.`);
+  if (gearLocked(e, ctx.now)) return refuse("You can't change gear in combat.");
+  p.inventory[item]--;
+  if (p.inventory[item] <= 0) delete p.inventory[item];
+  p.jetParts = { ...p.jetParts, [item]: n + 1 };
+  ctx.events.push({ type: 'jetPart', entity: e.id, item, count: n + 1 });
 }
 
 function equip(ctx: RpgCtx, e: Entity, item: string): void {

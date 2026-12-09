@@ -3,6 +3,7 @@ import type { AssetLoader, ModelInstance } from '../../assets/AssetLoader';
 import type { Priority } from '../../assets/RequestQueue';
 import { OFFHAND_SOCKET, STAFF_SOCKET, WEAPON_SOCKET, type ModelKey } from '../../assets/manifest';
 import { PLAYER_MOVES, ROLL, clipTiming, type PlayerMoveId } from '../../content/combat';
+import { isJetpack } from '../../content/items';
 import { PLAYER_MOVE_TIMING } from '../../content/generated/playerMoveTiming';
 import { BACKSTEP, PLUNGE } from '../../content/packs/m7';
 import { SPELLS, type SpellDef } from '../../content/spells';
@@ -13,6 +14,7 @@ import { armBones, leftHandGrips, reachArm, relaxHand, squareGun, type ArmBones 
 import { CAST_PEAKS, castClipTime } from '../anim/castTiming';
 import { HitReaction } from '../fx/HitReaction';
 import { BodyGlow } from './BodyGlow';
+import type { JetpackModel } from './JetpackModel';
 import { glowStatusOf } from './EnemyViews';
 import { placeEntity } from './interp';
 import { loadPlaceholders } from '../placeholderLoader';
@@ -100,6 +102,13 @@ export class PlayerView {
   private readonly pivot = new THREE.Group();
   private readonly reaction = new HitReaction();
   private readonly glow = new BodyGlow();
+  /**
+   * The Jetpack charm on the back, while it is worn. Its code (model, plume shader, sparks) is its own
+   * chunk, fetched the first time a Jetpack is worn, so it stays off the download to playable.
+   */
+  private jetpack: JetpackModel | null = null;
+  private jetpackLoading = false;
+  private disposed = false;
   animator: Animator | null = null;
   private model: ModelInstance | null = null;
   private staff: ModelInstance | null = null;
@@ -158,6 +167,15 @@ export class PlayerView {
     this.root.add(this.pivot);
   }
 
+  private loadJetpack(): void {
+    this.jetpackLoading = true;
+    void import('./JetpackModel').then(({ JetpackModel }) => {
+      if (this.disposed) return;
+      this.jetpack = new JetpackModel(this.assets);
+      this.pivot.add(this.jetpack.root);
+    });
+  }
+
   async load(staffKey: ModelKey = 'staff_sproto'): Promise<void> {
     this.model = await this.assets.instance(this.body);
     this.pivot.add(this.model.root);
@@ -170,6 +188,7 @@ export class PlayerView {
   /** A new body: find its arms again. */
   private forgetGunBones(): void {
     this.grappleArm = undefined;
+    this.jetpack?.forgetBody();
   }
 
   /** The sim fired this player's gun: the trigger pull plays from its start. `hand`: which gun of a pair. */
@@ -434,6 +453,10 @@ export class PlayerView {
       this.leftOpen = THREE.MathUtils.damp(this.leftOpen, leftHandGrips(anim.upperClip) ? 0 : 1, FINGER_RATE, dt);
       relaxHand(body, 'Left', this.leftOpen);
     }
+    const jet = e.loco?.jet;
+    const jetpackWorn = isJetpack(e.progress?.equipment.charm);
+    if (jetpackWorn && !this.jetpack && !this.jetpackLoading) this.loadJetpack();
+    this.jetpack?.update(jetpackWorn, jet?.on ? (jet.hover ? 'hover' : 'thrust') : null, this.pivot, body, dt);
     this.reaction.update(dt);
     this.lean += (this.driveLean(e) - this.lean) * (1 - Math.exp(-DRIVE_LEAN_SHARPNESS * dt));
     this.reaction.apply(this.pivot, this.lean);
@@ -558,7 +581,9 @@ export class PlayerView {
   }
 
   dispose(): void {
+    this.disposed = true;
     this.stopListening();
+    this.jetpack?.dispose();
     this.staffRequest++;
     this.animator?.dispose();
     this.glow.dispose();

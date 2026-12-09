@@ -35,11 +35,12 @@ const shell = gz(path.join(DIST, 'index.html')) + entry.reduce((n, f) => n + gz(
 // menu (ui/gameMenuShell.ts), the deferred world views (render/views/lateViews.ts: bosses, the Edge
 // Warden, the bull, the elite and humanoid enemies' bodies, the powers' and statuses' visuals,
 // quest objects, the dialogue portraits) and the hub feedback window (with its screenshot library) load
-// once the player stands in the world (App.startLateLoads), or when first wanted. The expansion
-// placeholders (render/placeholderLoader.ts) load after Play, on their first use.
+// once the player stands in the world (App.startLateLoads), or when first wanted. The Jetpack's model
+// loads the first time one is worn (src/render/views/PlayerView.ts). The expansion placeholders
+// (render/placeholderLoader.ts) load after Play, on their first use.
 // A chunk by its exact name stem: `<stem>-<8-char hash>.js`, so `feedback` isn't also `feedbackFoo`.
 const chunks = (...stems) => new RegExp(`^(?:${stems.join('|')})-[A-Za-z0-9_-]{8}\\.js$`);
-const optional = chunks('PvpArenaMode', 'DungeonView', 'AmbientLife', 'gameMenu', 'lateViews', 'feedback', 'modern-screenshot', 'ExpansionPlaceholders');
+const optional = chunks('PvpArenaMode', 'DungeonView', 'AmbientLife', 'gameMenu', 'lateViews', 'feedback', 'modern-screenshot', 'JetpackModel', 'ExpansionPlaceholders');
 const jsGz = (re) => files.filter((f) => f.endsWith('.js') && re.test(f)).reduce((n, f) => n + gz(path.join(build, f)), 0);
 const allJs = files.filter((f) => f.endsWith('.js') && !optional.test(f)).reduce((n, f) => n + gz(path.join(build, f)), 0);
 const lifeJs = jsGz(chunks('AmbientLife'));

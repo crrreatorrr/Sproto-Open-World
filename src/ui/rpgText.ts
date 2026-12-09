@@ -6,7 +6,8 @@
 import { DUNGEON_LIST } from '../content/dungeons/catalog';
 import type { DungeonShrineDef } from '../content/dungeons/types';
 import { ENEMIES } from '../content/enemies';
-import { ITEMS, type ItemDef, type ItemKind } from '../content/items';
+import { isJetpack, ITEMS, type ItemDef, type ItemKind } from '../content/items';
+import { installed, isJetPart, JET_PARTS, jetpackStats } from '../content/jetpack';
 import { MERCHANTS, merchantPrice } from '../content/loot';
 import { STAFF_TRAITS, staffTrait } from '../content/packs/c2';
 import { SHRINE_TITLES } from '../content/packs/shrines';
@@ -398,14 +399,16 @@ export function shopStock(merchant: string, flags: Readonly<Record<string, numbe
     .filter((l) => !!l.item);
 }
 
-export const KIND_NAMES: Record<ItemKind, string> = { staff: 'Weapons', robe: 'Robes', charm: 'Charms', consumable: 'Consumables', quest: 'Quest items' };
-const KIND_ORDER: readonly ItemKind[] = ['staff', 'robe', 'charm', 'consumable', 'quest'];
+export const KIND_NAMES: Record<ItemKind, string> = { staff: 'Weapons', robe: 'Robes', charm: 'Charms', part: 'Jetpack parts', consumable: 'Consumables', quest: 'Quest items' };
+const KIND_ORDER: readonly ItemKind[] = ['staff', 'robe', 'charm', 'part', 'consumable', 'quest'];
 
 /** Owned items by category (equipped gear counts as owned even if the inventory doesn't list it). */
 export function inventoryGroups(p: Readonly<Progress>): { kind: ItemKind; items: { item: ItemDef; count: number; equipped: boolean }[] }[] {
   const counts = new Map<string, number>();
   for (const [id, n] of Object.entries(p.inventory)) if (n > 0) counts.set(id, n);
   for (const id of [p.equipment.staff, p.equipment.robe, p.equipment.charm]) if (id && !counts.has(id)) counts.set(id, 1);
+  // A Jetpack part stays listed once every one is installed: its row says how many are on.
+  for (const id of Object.keys(p.jetParts ?? {})) if (isJetPart(id) && installed(p.jetParts, id) > 0 && !counts.has(id)) counts.set(id, 0);
   const equipped = new Set([p.equipment.staff, p.equipment.robe, p.equipment.charm]);
   return KIND_ORDER.map((kind) => ({
     kind,
@@ -414,6 +417,21 @@ export function inventoryGroups(p: Readonly<Progress>): { kind: ItemKind; items:
       .filter((x) => x.item?.kind === kind)
       .sort((a, b) => a.item.name.localeCompare(b.item.name)),
   })).filter((g) => g.items.length > 0);
+}
+
+/** Owns a Jetpack (worn or in the bags). */
+export const ownsJetpack = (p: Readonly<Progress>): boolean => isJetpack(p.equipment.charm) || Object.keys(p.inventory).some((id) => p.inventory[id] > 0 && isJetpack(id));
+
+/** The Jetpack's numbers with the parts installed, for the Gear tab. */
+export function jetpackText(p: Readonly<Progress>): string {
+  const s = jetpackStats(p.jetParts);
+  const speed = Math.round((s.speed - 1) * 100);
+  return `Fuel ${Number(s.fuelSeconds.toFixed(1))} s · Speed ${speed ? `+${speed}%` : 'base'} · Climb ${Number(s.maxRise.toFixed(1))} m/s`;
+}
+
+/** The parts on the Jetpack, for its row: "Fuel Cell 2/5 · Fuel Purifier 0/5". */
+export function jetPartsText(p: Readonly<Progress>): string {
+  return Object.values(JET_PARTS).map((d) => `${ITEMS[d.id]?.name ?? d.id} ${installed(p.jetParts, d.id)}/${d.max}`).join(' · ');
 }
 
 /** A mana cost as the menus show it: Moonward's discount leaves at most one decimal. */
