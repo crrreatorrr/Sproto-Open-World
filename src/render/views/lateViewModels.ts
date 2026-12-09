@@ -24,6 +24,17 @@ export const ELITE_MODELS: ReadonlySet<string> = new Set(['brute', 'gatekeeper']
 /** `object` interactables drawn by the deferred views (BossViews' gate lock, DrakeViews' quest objects). */
 export const LATE_OBJECT_MODELS: ReadonlySet<string> = new Set(['gate_lock', 'haystack', 'sheep_decoy', 'bait_post']);
 
+/** The deferred views' hazards and shots that hurt (BossViews, DrakeViews, BurrowmotherView). */
+export const LATE_HAZARD_MODELS: ReadonlySet<string> = new Set(['hazard_burn', 'hazard_rock', 'burn_glob', 'fireball', 'scrap']);
+
+/**
+ * While the deferred views load (or after they failed), this one is drawn as the boot path's
+ * FallbackView rather than not at all: anything that can hurt the player is never invisible.
+ */
+export function needsStandIn(e: Readonly<Entity>): boolean {
+  return e.kind === 'enemy' || e.kind === 'boss' || !!e.brain || !!e.warden || LATE_HAZARD_MODELS.has(e.view.model);
+}
+
 /** Is this entity drawn by the deferred views? */
 export function needsLateView(e: Readonly<Entity>): boolean {
   const m = e.view.model;

@@ -20,6 +20,7 @@ export { DrakeFlyover } from './DrakeViews';
 export { BruteView, HumanoidEnemyView } from './EnemyBodies';
 export { PowerFx } from '../fx/powers';
 export { StatusFx } from '../fx/StatusFx';
+export { PortraitStudio } from '../PortraitStudio';
 
 /** A boss, a boss's hazard or shot, or the Edge Warden; null for anything else. */
 export function makeLateView(e: Readonly<Entity>, assets: AssetLoader, fx: HitFx | null): EntityView | null {
@@ -37,4 +38,3 @@ export function lateObjectView(model: string): EntityView | null {
   if (model === 'gate_lock') return new GateLockView();
   return drakeObjectView(model);
 }
-export { PortraitStudio } from '../PortraitStudio';

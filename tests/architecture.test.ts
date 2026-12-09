@@ -121,6 +121,8 @@ describe('architecture', () => {
     // main.ts loads App at once, and App the hub link: together they are what loads before play.
     const boot = staticGraph(['main.ts', 'app/App.ts', 'hub/link.ts']);
     expect(boot.has('app/App.ts') && boot.has('render/views/WorldViews.ts') && boot.has('ui/gameMenuShell.ts')).toBe(true);
+    // What loads them, and what catches errors before the feedback window is here, are boot code.
+    expect(boot.has('app/lazyImport.ts') && boot.has('app/earlyErrors.ts') && boot.has('render/views/lateViewModels.ts')).toBe(true);
     const dynamic = new Set(files(SRC).flatMap((f) => [...code(f).matchAll(/\bimport\(\s*['"]([^'"]+)['"]\s*\)/g)]
       .map((m) => rel(path.resolve(path.dirname(f), m[1]))).map((t) => (/\.tsx?$/.test(t) ? t : `${t}.ts`))));
     for (const d of DEFERRED) {

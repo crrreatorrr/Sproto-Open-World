@@ -32,10 +32,12 @@ const shell = gz(path.join(DIST, 'index.html')) + entry.reduce((n, f) => n + gz(
 // Warden, the bull, the elite and humanoid enemies' bodies, the powers' and statuses' visuals,
 // quest objects, the dialogue portraits) and the hub feedback window (with its screenshot library) load
 // once the player stands in the world (App.startLateLoads), or when first wanted.
-const optional = /^(PvpArenaMode|DungeonView|AmbientLife|gameMenu|lateViews|feedback|modern-screenshot)-/;
+// A chunk by its exact name stem: `<stem>-<8-char hash>.js`, so `feedback` isn't also `feedbackFoo`.
+const chunks = (...stems) => new RegExp(`^(?:${stems.join('|')})-[A-Za-z0-9_-]{8}\\.js$`);
+const optional = chunks('PvpArenaMode', 'DungeonView', 'AmbientLife', 'gameMenu', 'lateViews', 'feedback', 'modern-screenshot');
 const jsGz = (re) => files.filter((f) => f.endsWith('.js') && re.test(f)).reduce((n, f) => n + gz(path.join(build, f)), 0);
 const allJs = files.filter((f) => f.endsWith('.js') && !optional.test(f)).reduce((n, f) => n + gz(path.join(build, f)), 0);
-const lifeJs = jsGz(/^AmbientLife-/);
+const lifeJs = jsGz(chunks('AmbientLife'));
 // A deferred chunk that a boot chunk imports statically would load with it: then it isn't deferred.
 let staticFailures = 0;
 for (const f of files.filter((f) => f.endsWith('.js') && !optional.test(f))) {
@@ -118,9 +120,9 @@ for (const id of fs.readdirSync(WORLD).sort()) {
 const rows = [
   ['title shell (gzip)', shell, 150 * KiB],
   ['deferred wildlife code (gzip)', lifeJs, 8 * KiB],
-  ['deferred game menu code (gzip)', jsGz(/^gameMenu-/), 14 * KiB],
-  ['deferred world views code (gzip)', jsGz(/^lateViews-/), 24 * KiB],
-  ['deferred hub feedback code (gzip)', jsGz(/^(feedback|modern-screenshot)-/), 24 * KiB],
+  ['deferred game menu code (gzip)', jsGz(chunks('gameMenu')), 14 * KiB],
+  ['deferred world views code (gzip)', jsGz(chunks('lateViews')), 24 * KiB],
+  ['deferred hub feedback code (gzip)', jsGz(chunks('feedback', 'modern-screenshot')), 24 * KiB],
   ...classRows,
   ...regionRows,
 ];

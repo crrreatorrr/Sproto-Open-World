@@ -84,6 +84,8 @@ import { WeaponBarHud, type WeaponSlotView } from '../ui/WeaponBarHud';
 import { FixedLoop } from './loop';
 import { Polish } from './Polish';
 import { powerFeedback } from './powerFeedback';
+import { noteFailure, promptFeedback } from './earlyErrors';
+import { lazyImport } from './lazyImport';
 import { WorldSession } from './WorldSession';
 
 export type AppState = 'title' | 'loading' | 'playing' | 'paused' | 'error';
@@ -421,6 +423,7 @@ export class App {
     }
     // Rapier failing to start is fatal and is said so up front, not when Play is pressed.
     physicsReady.catch((err) => {
+      this.reportFailure(err);
       this.state = 'error';
       this.nav.reset(null);
       this.panels.showError(`The physics engine could not start: ${errorText(err)}`, 'Retry', () => location.reload());
@@ -467,7 +470,7 @@ export class App {
 
   /** The dialogue portraits (render/PortraitStudio.ts). A failed fetch is tried again at the next line. */
   private loadPortraits(): void {
-    this.portraitLoad ??= import('../render/views/lateViews').then(
+    this.portraitLoad ??= lazyImport(() => import('../render/views/lateViews'), { label: 'the dialogue portraits', stem: 'lateViews' }).then(
       ({ PortraitStudio }) => {
         this.portraits = new PortraitStudio(this.renderer.renderer, this.assets);
       },
@@ -659,6 +662,7 @@ export class App {
     try {
       await this.physicsReady;
     } catch (err) {
+      this.reportFailure(err);
       this.state = 'error';
       this.panels.showError(`The physics engine could not start: ${errorText(err)}`, 'Retry', () => location.reload());
       return;
@@ -667,6 +671,7 @@ export class App {
       try {
         await this.stream.load();
       } catch (err) {
+        this.reportFailure(err);
         this.state = 'error';
         this.panels.showChoice(`Sproutvale could not load: ${errorText(err)}`, [
           {
@@ -761,6 +766,7 @@ export class App {
         this.player = view;
       }
       this.quitToTitle();
+      this.reportFailure(err);
       this.state = 'error';
       this.nav.reset(null);
       this.panels.showError(`The game could not start: ${errorText(err)}`, 'Back to title', () => {
@@ -895,6 +901,7 @@ export class App {
   /** The cell-load timeout (plan §2.9): Retry, or Return to start, pad or mouse. */
   private groundTimeout(): void {
     if (this.panels.errorOpen) return;
+    this.reportFailure(new Error('The ground around the player timed out loading'));
     // The panel's buttons need a cursor.
     if (this.input.locked) {
       this.releasingLock = true;
@@ -2280,18 +2287,31 @@ export class App {
   /** Install the window; the SDK itself listens for N twice from then on. */
   private loadFeedback(): Promise<boolean> {
     this.feedbackLoad ??= Promise.all([
-      import('../hub/feedback'),
+      lazyImport(() => import('../hub/feedback'), { label: 'the feedback window', stem: 'feedback', offerReload: false }),
       import('../hub/link').then((m) => m.connectHub()).catch((err: unknown) => {
         console.warn('[hub] not connected', err);
         return null;
       }),
     ])
-      .then(([m, sdk]) => m.installGameFeedback(this.feedbackHost(), sdk))
+      .then(([m, sdk]) => {
+        const ok = m.installGameFeedback(this.feedbackHost(), sdk);
+        // An error from before it was here gets the window's "Something went wrong" prompt now.
+        if (ok) promptFeedback();
+        return ok;
+      })
       .catch((err: unknown) => {
         console.warn('[feedback] not loaded', err);
+        // Asked again later (N, or the next failure).
+        this.feedbackLoad = null;
         return false;
       });
     return this.feedbackLoad;
+  }
+
+  /** Something stopped play (a start that failed, ground that timed out): the feedback window comes, to report it. */
+  private reportFailure(err: unknown): void {
+    noteFailure(err);
+    void this.loadFeedback();
   }
 
   private feedbackHost(): FeedbackHost {

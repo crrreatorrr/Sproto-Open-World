@@ -1,3 +1,4 @@
+import { lazyImport } from '../app/lazyImport';
 import type { GameMenu, GameMenuSource } from './gameMenu';
 import type { MenuNav, Screen } from './MenuNav';
 import { MENU_TABS, type MenuTab } from './menuTabs';
@@ -14,7 +15,8 @@ const RETRY_SEC = 3;
  * The shell owns the screen MenuNav holds, so App can open, stack and close it before the code is
  * here: it says "Loading…" and keeps the tab asked for, LB / RB still switch tabs, and Back works as
  * in the real menu. When the code arrives the menu takes the same screen over and draws in place.
- * A failed fetch says so, with a Retry, and is tried again on its own a few seconds later.
+ * The fetch retries under fresh URLs (app/lazyImport.ts); if that fails too the menu says so, with
+ * Retry and Reload, and tries again on its own a few seconds later.
  */
 export class GameMenuShell {
   readonly screen: Screen;
@@ -28,7 +30,7 @@ export class GameMenuShell {
     host: HTMLElement,
     private readonly nav: MenuNav,
     private readonly src: GameMenuSource,
-    private readonly load: () => Promise<typeof import('./gameMenu')> = () => import('./gameMenu'),
+    private readonly load: () => Promise<typeof import('./gameMenu')> = () => lazyImport(() => import('./gameMenu'), { label: 'the menu', stem: 'gameMenu', offerReload: false }),
   ) {
     const root = document.createElement('div');
     root.className = 'menus game-menu-host';
@@ -115,13 +117,18 @@ export class GameMenuShell {
     p.textContent = this.failed ? `${label} could not load. Check your connection.` : `Loading ${label}…`;
     const items: HTMLElement[] = [p];
     if (this.failed) {
-      const retry = document.createElement('button');
-      retry.className = 'btn';
-      retry.type = 'button';
-      retry.dataset.nav = '';
-      retry.textContent = 'Retry';
-      retry.addEventListener('click', () => void this.preload());
-      items.push(retry);
+      const button = (name: string, run: () => void) => {
+        const b = document.createElement('button');
+        b.className = 'btn';
+        b.type = 'button';
+        b.dataset.nav = '';
+        b.textContent = name;
+        b.addEventListener('click', run);
+        items.push(b);
+      };
+      button('Retry', () => void this.preload());
+      // Every fresh try failed (a new deploy can remove the chunk this page knows): reloading gets it.
+      button('Reload', () => location.reload());
     }
     const body = document.createElement('div');
     body.className = `tab-body tab-${this.wanted}`;

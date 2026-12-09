@@ -13,7 +13,8 @@ import type { PowerFx } from '../fx/powers';
 import { SpellFx } from '../fx/SpellFx';
 import type { StatusFx } from '../fx/StatusFx';
 import { BodyGlow } from './BodyGlow';
-import { needsLateView } from './lateViewModels';
+import { lazyImport } from '../../app/lazyImport';
+import { needsLateView, needsStandIn } from './lateViewModels';
 import type { DrakeFlyover } from './DrakeViews';
 import { BlastOrbView, BoltView,
   BulletView, CoinView, DummyView, FallbackView, HexView, isHumanoidModel, type EntityView } from './EnemyViews';
@@ -88,6 +89,8 @@ export class WorldViews {
   private late: LateViews | null = null;
   private lateLoad: Promise<void> | null = null;
   private lateRetryAt = 0;
+  /** Hostile entities drawn as FallbackViews until the deferred views arrive (then remade). */
+  private readonly standIns = new Set<EntityId>();
   /** What statuses look like on a body (M6); with the deferred views. */
   status: StatusFx | null = null;
   /** A freeze broke here (the frost shatters off): StatusFx's, set before it arrives. */
@@ -137,7 +140,7 @@ export class WorldViews {
   private lateViews(): LateViews | null {
     if (this.late) return this.late;
     if (!this.lateLoad && performance.now() >= this.lateRetryAt) {
-      this.lateLoad = import('./lateViews').then(
+      this.lateLoad = lazyImport(() => import('./lateViews'), { label: 'the enemy and boss views', stem: 'lateViews' }).then(
         (m) => {
           this.late = m;
           this.powers = new m.PowerFx(this.assets, this.fx);
@@ -145,6 +148,14 @@ export class WorldViews {
           this.status = new m.StatusFx(this.spells);
           this.status.onThaw = (p) => this.onThaw?.(p);
           this.root.add(this.powers.root, this.flyover.root, this.status.root);
+          // The stand-ins go: `sync` makes the real views next frame.
+          for (const id of this.standIns) {
+            this.views.get(id)?.dispose();
+            this.views.delete(id);
+            this.viewScale.delete(id);
+            this.shadowCast.delete(id);
+          }
+          this.standIns.clear();
         },
         (err: unknown) => {
           console.warn('[views] the deferred views could not load; trying again', err);
@@ -193,6 +204,7 @@ export class WorldViews {
       this.rebuildViews = false;
       for (const v of this.views.values()) v.dispose();
       this.views.clear();
+      this.standIns.clear();
       this.shrines.clear();
     }
     this.seen.clear();
@@ -254,6 +266,7 @@ export class WorldViews {
       if (this.seen.has(id)) continue;
       v.dispose();
       this.views.delete(id);
+      this.standIns.delete(id);
       this.statusClock.delete(id);
       this.shadowCast.delete(id);
       this.status?.drop(id);
@@ -507,9 +520,14 @@ export class WorldViews {
   private make(e: Readonly<Entity>): EntityView | null {
     if (LAZY_MODELS.has(e.view.model) && !this.lazyReady(e.view.model as ModelKey)) return null;
     // A boss (and its hazards and shots), the Edge Warden, the bull, an elite or humanoid enemy, a
-    // quest object: drawn by the deferred views. Until they arrive it isn't drawn; `sync` asks again next frame.
+    // quest object: drawn by the deferred views. Until they arrive an enemy or hazard is a FallbackView
+    // stand-in and the rest isn't drawn; `sync` asks again next frame.
     const late = needsLateView(e) ? this.lateViews() : undefined;
-    if (late === null) return null;
+    if (late === null) {
+      if (!needsStandIn(e)) return null;
+      this.standIns.add(e.id);
+      return new FallbackView(e);
+    }
     const bossView = late?.makeLateView(e, this.assets, this.fx);
     if (bossView) return bossView;
     const pr = e.projectile;
@@ -561,6 +579,7 @@ export class WorldViews {
   clear(): void {
     for (const v of this.views.values()) v.dispose();
     this.views.clear();
+    this.standIns.clear();
     this.statusClock.clear();
     this.viewScale.clear();
     this.shrines.clear();

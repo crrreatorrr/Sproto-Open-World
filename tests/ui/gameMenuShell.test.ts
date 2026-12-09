@@ -25,7 +25,6 @@ function fakeEl(tag: string): FakeEl & Record<string, unknown> {
   return e;
 }
 const text = (e: FakeEl): string => [e.textContent, ...e.children.map(text)].join(' ').trim();
-const find = (e: FakeEl, tag: string): FakeEl | undefined => (e.tag === tag ? e : e.children.map((c) => find(c, tag)).find(Boolean));
 
 /** A stand-in MenuNav: a stack, and a count of re-renders. */
 function fakeNav() {
@@ -106,7 +105,7 @@ describe('the tabbed menu shell (its code loads after play starts)', () => {
     expect(nav.pop).toHaveBeenCalledTimes(1);
   });
 
-  it('a failed fetch says so with a Retry, and is tried again on its own', async () => {
+  it('a failed fetch says so with Retry and Reload, and is tried again on its own', async () => {
     let tries = 0;
     const load = () => (++tries === 1 ? Promise.reject(new Error('offline')) : Promise.resolve({ GameMenu: FakeMenu })) as never;
     vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -117,8 +116,12 @@ describe('the tabbed menu shell (its code loads after play starts)', () => {
     await shell.preload();
     expect(shell.ready).toBe(false);
     expect(text(shell.screen.el as never)).toContain('Skills could not load');
-    const retry = find(shell.screen.el as never, 'button');
-    expect(retry?.textContent).toBe('Retry');
+    const buttons: FakeEl[] = [];
+    const all = (e: FakeEl) => (e.tag === 'button' ? buttons.push(e) : e.children.forEach(all));
+    all(shell.screen.el as never);
+    // Retry, and Reload for a chunk that no fresh URL brings back (a new deploy replaced it).
+    expect(buttons.map((b) => b.textContent)).toEqual(['Retry', 'Reload']);
+    const retry = buttons[0];
     retry!.click!();
     await shell.preload();
     expect(tries).toBe(2);
