@@ -23,8 +23,7 @@ import { DT, PLAYER_BODY } from '../content/tuning';
 import { worldLevel } from '../content/world/level';
 import { overworldBounds } from '../content/world/regions';
 import { WORLD_CONTENT } from '../content/world/worldContent';
-import { frameDataLines, targetLines } from '../debug/frameData';
-import { Overlay } from '../debug/Overlay';
+import type { Overlay } from '../debug/Overlay';
 import { QA_LOG_ENABLED, qaLog } from '../debug/qaLog';
 import type { FeedbackHost, FeedbackSnapshot } from '../hub/feedback';
 import type { HubLink } from '../hub/link';
@@ -39,8 +38,8 @@ import { Input } from '../input/Input';
 import { CAMERA_KICK, HIT_FEEL, RUMBLE, TRAUMA, hitTier, kickScale } from '../render/fx/feedback';
 import { GunFx } from '../render/fx/GunFx';
 import { HitFx, type SparkStyle } from '../render/fx/HitFx';
-import { isSoftPowerHit, powerSpark } from '../render/fx/powers';
-import { PortraitStudio } from '../render/PortraitStudio';
+import { isSoftPowerHit, powerSpark } from '../render/fx/powerSpark';
+import type { PortraitStudio } from '../render/PortraitStudio';
 import { Renderer } from '../render/Renderer';
 import { ResolutionGovernor } from '../render/resolutionGovernor';
 import { warmModel } from '../render/warm';
@@ -65,7 +64,8 @@ import { SimWorld } from '../sim/SimWorld';
 import type { ReadonlySimView } from '../sim/view';
 import { BossHud } from '../ui/BossHud';
 import { DamageNumbers, type NumberStyle, type Projector } from '../ui/DamageNumbers';
-import { GameMenu, type MenuTab } from '../ui/gameMenu';
+import { GameMenuShell } from '../ui/gameMenuShell';
+import type { MenuTab } from '../ui/menuTabs';
 import { Hud, spellSlotGlyph, type HudCombat, type HudStatus } from '../ui/Hud';
 import { MenuNav, type Screen } from '../ui/MenuNav';
 import { Menus } from '../ui/menus';
@@ -159,8 +159,9 @@ export class App {
   /** GPU uploads spread over frames: world cells, prop models and every character model share it. */
   readonly uploads = new UploadBudget();
   private readonly resolution = new ResolutionGovernor();
-  /** The dialogue panel's render-to-texture speaker portraits. */
-  readonly portraits: PortraitStudio;
+  /** The dialogue panel's render-to-texture speaker portraits: loaded once play has started (a line shows without one until then). */
+  private portraits: PortraitStudio | null = null;
+  private portraitLoad: Promise<void> | null = null;
   readonly rig: CameraRig;
   readonly nav: MenuNav;
   readonly menus: Menus;
@@ -168,7 +169,9 @@ export class App {
   readonly hud: Hud;
   readonly surgeMeter: SurgeMeter;
   readonly spellWheel: SpellWheel;
-  readonly overlay: Overlay;
+  /** The debug overlay (backquote) and its frame-data lines (debug/frameData.ts): dev and QA builds only. */
+  private overlay: Overlay | null = null;
+  private frameData: typeof import('../debug/frameData') | null = null;
   readonly audio = new AudioManager();
   readonly loop = new FixedLoop();
   readonly commands: CommandBuilder;
@@ -220,8 +223,10 @@ export class App {
   /** QA teleport waiting for the target cell's heights, to set the player down on the ground. */
   private pendingDrop: { x: number; z: number } | null = null;
   private frameCount = 0;
-  /** The hub feedback window (N twice, keyboard only) has started loading, off the boot path. */
+  /** The hub feedback window (N twice, keyboard only) has started loading, after the boot path. */
   private feedbackLoad: Promise<boolean> | null = null;
+  /** startLateLoads has run. */
+  private lateLoads = false;
   /** This page's hub visit, settling (src/hub/link.ts). */
   private hubLoad: Promise<HubLink | null> | null = null;
   /** Set while the feedback window holds the game: nothing ticks and the pad is ignored. */
@@ -241,8 +246,8 @@ export class App {
   private bossMoment = 0;
   readonly rpgMenus: RpgMenus;
   private readonly tutorial = new Tutorial();
-  /** The one tabbed menu (C1): Powers, Skills, Gear, Quests, Settings (world mode). */
-  readonly gameMenu: GameMenu;
+  /** The one tabbed menu (C1): Powers, Skills, Gear, Quests, Settings (world mode). Its code loads once play has started. */
+  readonly gameMenu: GameMenuShell;
   /** Where "Find a quest" is leading the player, until they take that quest. */
   private questLead: QuestOffer | null = null;
   /** The save found at boot (or on returning to the title): Continue loads it. */
@@ -288,7 +293,6 @@ export class App {
     this.renderer = new Renderer(canvas, this.assets);
     // No model reaches a view before its textures are up and its shaders are compiled.
     this.assets.warm = (scene, body) => warmModel(scene, this.uploads, this.renderer, body);
-    this.portraits = new PortraitStudio(this.renderer.renderer, this.assets);
     this.world = new WorldViews(this.assets, this.fx);
     this.renderer.scene.add(this.world.root, this.fx.root, this.gunFx.root);
     this.rig = new CameraRig(this.renderer.camera);
@@ -359,9 +363,12 @@ export class App {
         this.gameMenu.open(tab);
         this.nav.push(this.gameMenu.screen);
       },
-      portrait: (npc) => this.portraits.show(npc),
+      portrait: (npc) => {
+        if (!this.portraits) this.loadPortraits();
+        return this.portraits?.show(npc) ?? null;
+      },
     });
-    this.gameMenu = new GameMenu(ui, this.nav, {
+    this.gameMenu = new GameMenuShell(ui, this.nav, {
       view: () => this.sim?.view() ?? null,
       player: () => this.sim?.playerEntity(LOCAL_PLAYER),
       send: (a) => this.sendUi(a),
@@ -385,7 +392,13 @@ export class App {
     });
     this.panels = new Panels(ui);
     this.nav.blocked = () => this.panels.errorOpen;
-    this.overlay = new Overlay(ui);
+    // The debug overlay opens in dev and QA builds only: production never carries it.
+    if (import.meta.env.DEV || import.meta.env.VITE_QA === '1') {
+      void Promise.all([import('../debug/Overlay'), import('../debug/frameData')]).then(([o, f]) => {
+        this.overlay = new o.Overlay(ui);
+        this.frameData = f;
+      });
+    }
     this.nav.onMove = () => this.audio.play('uiHover');
     this.nav.onConfirm = () => {
       this.audio.play('uiClick');
@@ -429,8 +442,40 @@ export class App {
     // The world streams in behind the title (around the player start), so Play is quick.
     this.stream?.load().catch((err: unknown) => console.warn('[world] the region manifest could not load yet', err));
     requestAnimationFrame((t) => this.frame(t));
-    // N twice opens the hub feedback window: it and its screenshot code load once the title is up.
-    window.setTimeout(() => void this.loadFeedback(), import.meta.env.DEV ? 0 : 1000);
+    // N twice opens the hub feedback window: it and its screenshot code load once play has started
+    // (startLateLoads), or when N is first pressed before that (that press only starts the load).
+  }
+
+  /**
+   * Code the first second of play doesn't need loads once the player stands in the world: the tabbed
+   * menu (ui/gameMenuShell.ts); the deferred world views (render/views/lateViews.ts: bosses, the
+   * Edge Warden, the bull, the elite and humanoid enemies, quest objects, the powers' and statuses'
+   * visuals, the dialogue portraits); and the hub feedback window. Each is also fetched when first
+   * wanted. scripts/check-budgets.mjs leaves their chunks out of "critical to playable" and gives
+   * each its own row.
+   */
+  private startLateLoads(): void {
+    if (this.lateLoads) return;
+    this.lateLoads = true;
+    window.setTimeout(() => {
+      void this.gameMenu.preload();
+      this.world.preloadLate();
+      this.loadPortraits();
+      void this.loadFeedback();
+    }, import.meta.env.DEV ? 0 : 500);
+  }
+
+  /** The dialogue portraits (render/PortraitStudio.ts). A failed fetch is tried again at the next line. */
+  private loadPortraits(): void {
+    this.portraitLoad ??= import('../render/views/lateViews').then(
+      ({ PortraitStudio }) => {
+        this.portraits = new PortraitStudio(this.renderer.renderer, this.assets);
+      },
+      (err: unknown) => {
+        console.warn('[portraits] not loaded', err);
+        this.portraitLoad = null;
+      },
+    );
   }
 
   private applySettings(s: Settings): void {
@@ -467,8 +512,10 @@ export class App {
       if (this.state === 'playing' && !this.nav.open) this.input.requestLock();
     });
     window.addEventListener('keydown', (e) => {
-      if (e.code === 'Backquote' && (import.meta.env.DEV || import.meta.env.VITE_QA === '1')) this.overlay.toggle();
-      if (this.overlay.open && this.state === 'playing') {
+      if (e.code === 'Backquote' && (import.meta.env.DEV || import.meta.env.VITE_QA === '1')) this.overlay?.toggle();
+      // Before play has started the feedback window isn't here yet: N fetches it (N twice then opens it).
+      if (e.code === 'KeyN' && !this.feedbackLoad) void this.loadFeedback();
+      if (this.overlay?.open && this.state === 'playing') {
         if (e.code === 'BracketRight') this.cycleClip(1);
         if (e.code === 'BracketLeft') this.cycleClip(-1);
       }
@@ -920,8 +967,9 @@ export class App {
 
     this.startUsed = false;
     this.frameCount++;
-    this.portraits.frame(dt, this.nav.top === this.rpgMenus.dialogue);
+    this.portraits?.frame(dt, this.nav.top === this.rpgMenus.dialogue);
     this.renderer.watchFirstDraw = this.state === 'playing' && !this.groundWait;
+    if (this.state === 'playing' && !this.groundWait) this.startLateLoads();
     // The camera is where this frame shows it: the props in its view go into their buffers now.
     this.stream?.present();
     this.renderer.render();
@@ -930,7 +978,8 @@ export class App {
     const p = this.sim?.playerEntity(LOCAL_PLAYER);
     const fs = this.renderer.frameStats();
     const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
-    this.overlay.update(dt, this.renderer.renderer, {
+    const overlay = this.overlay;
+    if (overlay) overlay.update(dt, this.renderer.renderer, {
       frameMs: performance.now() - frameStart,
       simMs: this.simMs,
       ticks: this.sim?.now ?? 0,
@@ -940,11 +989,11 @@ export class App {
       grounded: p?.loco?.grounded ?? false,
       speed: p?.loco?.speed ?? 0,
       clip: this.clipName || '(locomotion)',
-      combat: this.overlay.open ? [...frameDataLines(p, this.sim?.now ?? 0), '', ...targetLines(p?.combat?.lock != null ? this.sim?.get(p.combat.lock) : undefined)] : [],
+      combat: overlay.open && this.frameData ? [...this.frameData.frameDataLines(p, this.sim?.now ?? 0), '', ...this.frameData.targetLines(p?.combat?.lock != null ? this.sim?.get(p.combat.lock) : undefined)] : [],
       frame: fs,
       firstDraw: this.renderer.firstDraw,
       heapMb: mem ? mem.usedJSHeapSize / 1048576 : null,
-      world: this.overlay.open && this.stream ? this.stream.overlayLines(p ? p.tf.pos : null) : [],
+      world: overlay.open && this.stream ? this.stream.overlayLines(p ? p.tf.pos : null) : [],
     });
     this.input.endFrame();
   }
@@ -965,7 +1014,7 @@ export class App {
       if (this.input.wasPressed(KEYS.questLog) || pad.wasPressed(PAD.questLog)) return this.openFromPlay('quests');
       if (this.input.wasPressed(KEYS.inventory)) return this.openFromPlay('gear');
     }
-    if (this.overlay.open) {
+    if (this.overlay?.open) {
       if (pad.wasPressed(['right'])) this.cycleClip(1);
       if (pad.wasPressed(['left'])) this.cycleClip(-1);
     }
@@ -1188,7 +1237,7 @@ export class App {
     this.rig.solid = solid?.body && !solid.boss?.under ? { ...solid.tf.pos, radius: solid.body.radius, height: solid.body.height } : null;
     if (this.endCardPending && !inMenu) this.showEndCard();
     // Far off over the valley, the Drake calls as it passes.
-    if (this.world.flyover.takeCry()) this.audio.play('bossSlam', 0.5, 0.35);
+    if (this.world.flyover?.takeCry()) this.audio.play('bossSlam', 0.5, 0.35);
   }
 
   /** The end card (plan §6.2): a menu screen over the paused game; Continue returns to play. */

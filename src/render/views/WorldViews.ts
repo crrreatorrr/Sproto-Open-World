@@ -1,4 +1,3 @@
-import { MountView } from './MountView';
 import * as THREE from 'three';
 import type { AssetLoader } from '../../assets/AssetLoader';
 import type { ModelKey } from '../../assets/manifest';
@@ -10,16 +9,14 @@ import type { Vec3 } from '../../sim/math';
 import type { ReadonlySimView } from '../../sim/view';
 import { HIT_FEEL, hitTier } from '../fx/feedback';
 import type { HitFx } from '../fx/HitFx';
-import { PowerFx } from '../fx/powers';
+import type { PowerFx } from '../fx/powers';
 import { SpellFx } from '../fx/SpellFx';
-import { StatusFx } from '../fx/StatusFx';
+import type { StatusFx } from '../fx/StatusFx';
 import { BodyGlow } from './BodyGlow';
-import { makeBossView } from './BossViews';
-import { makeBurrowmotherView } from './BurrowmotherView';
-import { DrakeFlyover, makeDrakeView } from './DrakeViews';
-import { EdgeWardenView } from './EdgeWardenView';
+import { needsLateView } from './lateViewModels';
+import type { DrakeFlyover } from './DrakeViews';
 import { BlastOrbView, BoltView,
-  BulletView, BruteView, CoinView, DummyView, FallbackView, HexView, HumanoidEnemyView, isHumanoidModel, type EntityView } from './EnemyViews';
+  BulletView, CoinView, DummyView, FallbackView, HexView, isHumanoidModel, type EntityView } from './EnemyViews';
 import { portalShown } from '../portalShown';
 import { ChestView, NpcView, PickupView, PortalView, ShrineView, objectView } from './RpgViews';
 import { RubberBulletView } from './EnemyViews';
@@ -66,6 +63,11 @@ export function enemyDef(e: Readonly<Entity> | undefined): EnemyDef | undefined 
   return id ? ENEMIES[id] : undefined;
 }
 
+/** Seconds between tries while the deferred views' code can't be fetched. */
+const LATE_RETRY_SEC = 3;
+
+type LateViews = typeof import('./lateViews');
+
 /** The bull is drawn within this flat distance of the player (m). */
 const MOUNT_DRAW_RANGE = 150;
 
@@ -78,12 +80,18 @@ export class WorldViews {
   readonly root = new THREE.Group();
   private readonly clues = new QuestClues();
   readonly spells = new SpellFx();
-  /** The C3 powers' visuals. */
-  readonly powers: PowerFx;
-  /** The Skyfire Drake's far passes over the valley before its fight (C6). */
-  readonly flyover: DrakeFlyover;
-  /** What statuses look like on a body (M6). */
-  readonly status = new StatusFx(this.spells);
+  /** The C3 powers' visuals; with the deferred views. */
+  powers: PowerFx | null = null;
+  /** The Skyfire Drake's far passes over the valley before its fight (C6); with the deferred views. */
+  flyover: DrakeFlyover | null = null;
+  /** The deferred views (lateViews.ts): bosses, the Edge Warden, the bull, enemy bodies, quest objects, the fx above. */
+  private late: LateViews | null = null;
+  private lateLoad: Promise<void> | null = null;
+  private lateRetryAt = 0;
+  /** What statuses look like on a body (M6); with the deferred views. */
+  status: StatusFx | null = null;
+  /** A freeze broke here (the frost shatters off): StatusFx's, set before it arrives. */
+  onThaw: ((p: { x: number; y: number; z: number }) => void) | null = null;
   /** The local player's drawn body (PlayerView's root), so statuses show on it too. */
   playerBody: THREE.Object3D | null = null;
   private readonly views = new Map<EntityId, EntityView>();
@@ -112,14 +120,40 @@ export class WorldViews {
     private readonly assets: AssetLoader,
     private readonly fx: HitFx | null = null,
   ) {
-    this.powers = new PowerFx(assets, fx);
-    this.flyover = new DrakeFlyover(assets);
-    this.root.add(this.spells.root, this.powers.root, this.flyover.root, this.status.root);
+    this.root.add(this.spells.root);
     if (fx) BodyGlow.ash = (p) => fx.emit(p, 'ash', 1, 1, 1.2);
     // A model that failed has arrived: rebuild the views, so stand-ins become the real thing.
     this.assets.onRecovered(() => {
       this.rebuildViews = true;
     });
+  }
+
+  /** Fetch the deferred views now (App, once play has started). */
+  preloadLate(): void {
+    this.lateViews();
+  }
+
+  /** The deferred views, or null while they load (asked for the first time, or again after a failure). */
+  private lateViews(): LateViews | null {
+    if (this.late) return this.late;
+    if (!this.lateLoad && performance.now() >= this.lateRetryAt) {
+      this.lateLoad = import('./lateViews').then(
+        (m) => {
+          this.late = m;
+          this.powers = new m.PowerFx(this.assets, this.fx);
+          this.flyover = new m.DrakeFlyover(this.assets);
+          this.status = new m.StatusFx(this.spells);
+          this.status.onThaw = (p) => this.onThaw?.(p);
+          this.root.add(this.powers.root, this.flyover.root, this.status.root);
+        },
+        (err: unknown) => {
+          console.warn('[views] the deferred views could not load; trying again', err);
+          this.lateLoad = null;
+          this.lateRetryAt = performance.now() + LATE_RETRY_SEC * 1000;
+        },
+      );
+    }
+    return null;
   }
 
   get(id: EntityId): EntityView | undefined {
@@ -143,13 +177,13 @@ export class WorldViews {
   /** How far this mount's saddle has moved from its idle height (m), for the rider. */
   saddleLift(id: EntityId): number {
     const v = this.views.get(id);
-    return v instanceof MountView ? v.saddleLift : 0;
+    return v?.saddleLift ?? 0;
   }
 
   /** How this mount's body is tilted this frame, for the rider. */
   saddleTilt(id: EntityId): { pitch: number; roll: number } {
     const v = this.views.get(id);
-    return v instanceof MountView ? v.tilt : { pitch: 0, roll: 0 };
+    return v?.tilt ?? { pitch: 0, roll: 0 };
   }
 
   /** Make, update and drop views to match the sim. Call once per rendered frame. */
@@ -162,7 +196,7 @@ export class WorldViews {
       this.shrines.clear();
     }
     this.seen.clear();
-    this.status.begin(dt);
+    this.status?.begin(dt);
     const me = view.playerEntity(0);
     this.drawFlags = view.world.flags;
     this.drawPlayer = me ? { x: me.tf.pos.x, z: me.tf.pos.z } : undefined;
@@ -171,7 +205,7 @@ export class WorldViews {
         // Single player for now: the one player's progress lights the shrines.
         const found = e.progress?.discoveredShrines;
         if (found && found.length !== this.discovered.size) for (const id of found) this.discovered.add(id);
-        if (this.playerBody) this.status.track(e, this.playerBody, e.body?.height ?? 1.8, e.body?.radius ?? 0.4, dt);
+        if (this.playerBody) this.status?.track(e, this.playerBody, e.body?.height ?? 1.8, e.body?.radius ?? 0.4, dt);
         continue;
       }
       let v = this.views.get(e.id);
@@ -213,16 +247,16 @@ export class WorldViews {
       if (e.interactable?.kind === 'chest' && v instanceof ChestView && view.entities.some((p) => p.kind === 'player' && lanternShimmer(p, view.now, e.tf.pos))) v.lanternTwinkle();
       if (e.brain) this.enemyShadow(e, v, me);
       if (e.statuses) this.statusParticles(e, v, dt);
-      if (e.combat) this.status.track(e, v.root, v.height, e.body?.radius ?? 0.4, dt);
+      if (e.combat) this.status?.track(e, v.root, v.height, e.body?.radius ?? 0.4, dt);
     }
-    this.status.end((id) => this.views.get(id)?.root);
+    this.status?.end((id) => this.views.get(id)?.root);
     for (const [id, v] of this.views) {
       if (this.seen.has(id)) continue;
       v.dispose();
       this.views.delete(id);
       this.statusClock.delete(id);
       this.shadowCast.delete(id);
-      this.status.drop(id);
+      this.status?.drop(id);
       this.viewScale.delete(id);
       for (const [k, sv] of this.shrines) if (sv === v) this.shrines.delete(k);
     }
@@ -231,8 +265,9 @@ export class WorldViews {
     if (!this.clues.root.parent) this.root.add(this.clues.root);
     this.clues.sync(view, me);
     this.spells.update(dt);
-    this.powers.sync(view, alpha, dt);
-    this.flyover.update(view, me, dt);
+    if (this.powers) this.powers.sync(view, alpha, dt);
+    else if (view.entities.some((e) => e.powerArea || e.powers)) this.lateViews();
+    this.flyover?.update(view, me, dt);
   }
 
   /** React to a sim event (telegraphs, flinches and spell visuals; sounds and numbers live in the app). */
@@ -304,7 +339,8 @@ export class WorldViews {
         return;
       }
       case 'power':
-        this.powers.event(view, e);
+        if (this.powers) this.powers.event(view, e);
+        else this.lateViews();
         return;
       case 'zap':
         this.spells.zap(e.points);
@@ -470,8 +506,11 @@ export class WorldViews {
 
   private make(e: Readonly<Entity>): EntityView | null {
     if (LAZY_MODELS.has(e.view.model) && !this.lazyReady(e.view.model as ModelKey)) return null;
-    if (e.warden) return new EdgeWardenView(this.assets, this.fx);
-    const bossView = makeBurrowmotherView(e, this.assets, this.fx) ?? makeDrakeView(e, this.assets, this.fx) ?? makeBossView(e, this.assets, this.fx);
+    // A boss (and its hazards and shots), the Edge Warden, the bull, an elite or humanoid enemy, a
+    // quest object: drawn by the deferred views. Until they arrive it isn't drawn; `sync` asks again next frame.
+    const late = needsLateView(e) ? this.lateViews() : undefined;
+    if (late === null) return null;
+    const bossView = late?.makeLateView(e, this.assets, this.fx);
     if (bossView) return bossView;
     const pr = e.projectile;
     if (e.kind === 'projectile' || pr) {
@@ -485,7 +524,7 @@ export class WorldViews {
       if (pr?.homing || e.view.model === 'hex' || pr?.kind === 'arcane') return new HexView(this.fx);
       return new CoinView();
     }
-    if (e.mount) return new MountView(this.assets);
+    if (e.mount) return late ? late.makeMountView(this.assets) : null;
     // World objects, by component (villagers by their `npc_*` model key; objects by theirs).
     if (e.npc) return new NpcView(e, this.assets);
     const kind: string | undefined = e.interactable?.kind;
@@ -495,7 +534,7 @@ export class WorldViews {
       return v;
     }
     if (kind === 'chest') return new ChestView(this.assets);
-    if (kind === 'object') return objectView(e.view.model);
+    if (kind === 'object') return late?.lateObjectView(e.view.model) ?? objectView(e.view.model);
     if (kind === 'portal') {
       const ia = e.interactable!;
       const look = portalShown(ia.id, ia.used, this.drawFlags, e.tf.pos, this.drawPlayer);
@@ -509,11 +548,11 @@ export class WorldViews {
     switch (e.view.model) {
       case 'brute':
       case 'gatekeeper':
-        return def ? new BruteView(this.assets, def, e.view.model) : new FallbackView(e);
+        return def && late ? new late.BruteView(this.assets, def, e.view.model) : new FallbackView(e);
       case 'dummy':
         return def ? new DummyView(def) : new FallbackView(e);
       default:
-        if (isHumanoidModel(e.view.model)) return def ? new HumanoidEnemyView(this.assets, def, e.view.model) : new FallbackView(e);
+        if (isHumanoidModel(e.view.model)) return def && late ? new late.HumanoidEnemyView(this.assets, def, e.view.model) : new FallbackView(e);
         return e.kind === 'enemy' || e.kind === 'boss' ? new FallbackView(e) : null;
     }
   }
@@ -529,8 +568,8 @@ export class WorldViews {
     for (const d of this.decals) d.decal.dispose();
     this.decals.length = 0;
     this.spells.clear();
-    this.powers.clear();
-    this.flyover.clear();
-    this.status.clear();
+    this.powers?.clear();
+    this.flyover?.clear();
+    this.status?.clear();
   }
 }
