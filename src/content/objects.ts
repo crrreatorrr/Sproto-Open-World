@@ -3,6 +3,13 @@
  * Nova tome. Interacting uses the object once (it stays used, saved as the world flag
  * `used:<id>`) and applies its effects. Pure data.
  */
+import { DREAM_OBJECTS } from './packs/dreamersPath';
+import { BELL_OBJECTS } from './packs/bellmere';
+import { WILLOW_OBJECTS } from './packs/willowrun';
+import { MAPLE_OBJECTS } from './packs/maple';
+import { FROST_OBJECTS } from './packs/frostspine';
+import { LIFE_OBJECTS } from './packs/life';
+import { PACHA_OBJECTS } from './packs/pacha';
 import { C4_OBJECTS } from './packs/c4';
 import { C6_OBJECTS } from './packs/c6';
 import { QUARRY_GATE_LOCK } from './packs/m5';
@@ -40,6 +47,13 @@ export const OBJECTS: Record<string, ObjectDef> = {
 };
 
 Object.assign(OBJECTS, C4_OBJECTS);
+Object.assign(OBJECTS, DREAM_OBJECTS);
+Object.assign(OBJECTS, BELL_OBJECTS);
+Object.assign(OBJECTS, WILLOW_OBJECTS);
+Object.assign(OBJECTS, MAPLE_OBJECTS);
+Object.assign(OBJECTS, FROST_OBJECTS);
+Object.assign(OBJECTS, LIFE_OBJECTS);
+Object.assign(OBJECTS, PACHA_OBJECTS);
 Object.assign(OBJECTS, C6_OBJECTS);
 Object.assign(OBJECTS, ROOTDEEP_OBJECTS);
 
