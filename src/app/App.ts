@@ -47,6 +47,7 @@ import { UploadBudget } from '../world/UploadBudget';
 import { getDungeon, getDungeonById } from '../content/dungeons/catalog';
 import type { DungeonId } from '../content/dungeons/types';
 import type { DungeonView } from '../render/dungeon/DungeonView';
+import { loadLateViews } from '../render/views/lateViewModels';
 import { PlayerView } from '../render/views/PlayerView';
 import { Viewmodel } from '../render/views/Viewmodel';
 import { WorldViews, enemyDef } from '../render/views/WorldViews';
@@ -470,7 +471,8 @@ export class App {
 
   /** The dialogue portraits (render/PortraitStudio.ts). A failed fetch is tried again at the next line. */
   private loadPortraits(): void {
-    this.portraitLoad ??= lazyImport(() => import('../render/views/lateViews'), { label: 'the dialogue portraits', stem: 'lateViews' }).then(
+    // The same load as WorldViews' deferred views: one copy of the chunk.
+    this.portraitLoad ??= loadLateViews().then(
       ({ PortraitStudio }) => {
         this.portraits = new PortraitStudio(this.renderer.renderer, this.assets);
       },
@@ -2311,7 +2313,10 @@ export class App {
   /** Something stopped play (a start that failed, ground that timed out): the feedback window comes, to report it. */
   private reportFailure(err: unknown): void {
     noteFailure(err);
-    void this.loadFeedback();
+    // Installed already (or once it is): its "Something went wrong" prompt, for this one.
+    void this.loadFeedback().then((ok) => {
+      if (ok) promptFeedback();
+    });
   }
 
   private feedbackHost(): FeedbackHost {

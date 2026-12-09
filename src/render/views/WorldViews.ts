@@ -13,8 +13,7 @@ import type { PowerFx } from '../fx/powers';
 import { SpellFx } from '../fx/SpellFx';
 import type { StatusFx } from '../fx/StatusFx';
 import { BodyGlow } from './BodyGlow';
-import { lazyImport } from '../../app/lazyImport';
-import { needsLateView, needsStandIn } from './lateViewModels';
+import { LATE_RETRY_SEC, loadLateViews, needsLateView, needsStandIn } from './lateViewModels';
 import type { DrakeFlyover } from './DrakeViews';
 import { BlastOrbView, BoltView,
   BulletView, CoinView, DummyView, FallbackView, HexView, isHumanoidModel, type EntityView } from './EnemyViews';
@@ -65,7 +64,6 @@ export function enemyDef(e: Readonly<Entity> | undefined): EnemyDef | undefined 
 }
 
 /** Seconds between tries while the deferred views' code can't be fetched. */
-const LATE_RETRY_SEC = 3;
 
 type LateViews = typeof import('./lateViews');
 
@@ -140,7 +138,7 @@ export class WorldViews {
   private lateViews(): LateViews | null {
     if (this.late) return this.late;
     if (!this.lateLoad && performance.now() >= this.lateRetryAt) {
-      this.lateLoad = lazyImport(() => import('./lateViews'), { label: 'the enemy and boss views', stem: 'lateViews' }).then(
+      this.lateLoad = loadLateViews().then(
         (m) => {
           this.late = m;
           this.powers = new m.PowerFx(this.assets, this.fx);
@@ -158,7 +156,7 @@ export class WorldViews {
           this.standIns.clear();
         },
         (err: unknown) => {
-          console.warn('[views] the deferred views could not load; trying again', err);
+          console.warn(`[views] the deferred views could not load; trying again in ${LATE_RETRY_SEC} s`, err);
           this.lateLoad = null;
           this.lateRetryAt = performance.now() + LATE_RETRY_SEC * 1000;
         },

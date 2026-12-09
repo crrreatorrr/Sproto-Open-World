@@ -17,8 +17,9 @@ export interface EarlyError {
 }
 
 const kept: EarlyError[] = [];
-/** The last one has been shown to the feedback window (its own listener saw it, or a replay did). */
-let promptedAt = -1;
+/** How many were kept, and how many of those the feedback window has had a prompt for. */
+let recorded = 0;
+let prompted = 0;
 let replaying = false;
 let installed = false;
 
@@ -28,6 +29,7 @@ function record(reason: unknown, where?: string): void {
   if (e?.stack) entry.stack = e.stack.slice(0, 600);
   if (where) entry.where = where;
   kept.push(entry);
+  recorded++;
   if (kept.length > KEEP) kept.shift();
 }
 
@@ -60,8 +62,8 @@ export function earlyErrors(): EarlyError[] {
  */
 export function promptFeedback(): void {
   const last = kept[kept.length - 1];
-  if (!last || last.at === promptedAt || typeof window === 'undefined') return;
-  promptedAt = last.at;
+  if (!last || prompted === recorded || typeof window === 'undefined') return;
+  prompted = recorded;
   const error = Object.assign(new Error(last.message), last.stack ? { stack: last.stack } : {});
   replaying = true;
   try {
@@ -74,5 +76,5 @@ export function promptFeedback(): void {
 /** Tests: forget everything. */
 export function resetEarlyErrors(): void {
   kept.length = 0;
-  promptedAt = -1;
+  recorded = prompted = 0;
 }

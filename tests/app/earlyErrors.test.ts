@@ -48,6 +48,19 @@ describe('early errors', () => {
     expect(earlyErrors()).toHaveLength(1);
   });
 
+  it('a failure after the window is installed gets its own prompt', () => {
+    const seen: string[] = [];
+    const onError = (e: Event) => seen.push(((e as FakeErrorEvent).error as Error).message);
+    win.addEventListener('error', onError);
+    noteFailure(new Error('physics'));
+    promptFeedback();
+    // Later, the same millisecond or not: the ground times out.
+    noteFailure(new Error('ground'));
+    promptFeedback();
+    win.removeEventListener('error', onError);
+    expect(seen).toEqual(['physics', 'ground']);
+  });
+
   it('nothing to hand over when nothing failed', () => {
     const onError = vi.fn();
     win.addEventListener('error', onError);

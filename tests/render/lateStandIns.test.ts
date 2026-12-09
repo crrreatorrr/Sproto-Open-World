@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Entity } from '../../src/sim/entity';
 import { FallbackView } from '../../src/render/views/EnemyViews';
-import { LATE_HAZARD_MODELS, LATE_VIEW_MODELS, needsStandIn } from '../../src/render/views/lateViewModels';
+import { forgetLateViews, LATE_HAZARD_MODELS, LATE_RETRY_SEC, LATE_VIEW_MODELS, loadLateViews, needsStandIn } from '../../src/render/views/lateViewModels';
 
 /**
  * While the deferred views (render/views/lateViews.ts) load, or after they failed, anything that
@@ -50,6 +50,8 @@ function worldViews() {
 
 afterEach(() => {
   load.calls = 0;
+  forgetLateViews();
+  vi.restoreAllMocks();
 });
 
 describe('late view stand-ins', () => {
@@ -104,6 +106,29 @@ describe('late view stand-ins', () => {
     await new Promise((r) => setTimeout(r, 0));
     expect(w.views.get(e.id)).toBeInstanceOf(FallbackView);
     expect(w.make(e)).toBeInstanceOf(FallbackView);
+  });
+
+  it('WorldViews and the portraits share one load of the chunk, and a failed round waits a minute', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    let now = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    const w = worldViews();
+    w.make(entity(1, 'boss', 'drake'));
+    const portraits = loadLateViews();
+    expect(load.calls).toBe(1);
+    load.reject(new Error('gone'));
+    await expect(portraits).rejects.toThrow('gone');
+    // Every frame asks; nothing is fetched again (the Reload notice is up) until the minute is over.
+    now += (LATE_RETRY_SEC - 1) * 1000;
+    w.make(entity(1, 'boss', 'drake'));
+    await expect(loadLateViews()).rejects.toThrow('gone');
+    expect(load.calls).toBe(1);
+    now += 2000;
+    w.make(entity(1, 'boss', 'drake'));
+    const again = loadLateViews();
+    expect(load.calls).toBe(2);
+    load.resolve(lateModule);
+    await expect(again).resolves.toBe(lateModule);
   });
 
   it('needsStandIn is false for harmless late entities', () => {

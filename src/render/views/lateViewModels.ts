@@ -1,3 +1,4 @@
+import { lazyImport } from '../../app/lazyImport';
 import type { Entity } from '../../sim/entity';
 import { isHumanoidModel } from './EnemyViews';
 
@@ -40,4 +41,33 @@ export function needsLateView(e: Readonly<Entity>): boolean {
   const m = e.view.model;
   if (e.warden || e.mount || LATE_VIEW_MODELS.has(m) || ELITE_MODELS.has(m) || isHumanoidModel(m)) return true;
   return e.interactable?.kind === 'object' && LATE_OBJECT_MODELS.has(m);
+}
+
+/** After a round of fresh-URL tries failed (and the Reload notice is up), the next round waits this long. */
+export const LATE_RETRY_SEC = 60;
+let lateLoad: Promise<typeof import('./lateViews')> | null = null;
+let lateFailedAt = -Infinity;
+
+/**
+ * The deferred views' chunk, one load for every caller (WorldViews, App's portraits), so one page
+ * gets one copy of it even when a retry fetched it under a fresh URL. A failed round is answered
+ * from memory for LATE_RETRY_SEC, then tried again.
+ */
+export function loadLateViews(): Promise<typeof import('./lateViews')> {
+  if (lateLoad && lateFailedAt > -Infinity && performance.now() - lateFailedAt >= LATE_RETRY_SEC * 1000) {
+    // The last round failed long enough ago: a new one.
+    lateLoad = null;
+    lateFailedAt = -Infinity;
+  }
+  lateLoad ??= lazyImport(() => import('./lateViews'), { label: 'the enemy and boss views', stem: 'lateViews' }).catch((err: unknown) => {
+    lateFailedAt = performance.now();
+    throw err;
+  });
+  return lateLoad;
+}
+
+/** Tests: forget the load. */
+export function forgetLateViews(): void {
+  lateLoad = null;
+  lateFailedAt = -Infinity;
 }
