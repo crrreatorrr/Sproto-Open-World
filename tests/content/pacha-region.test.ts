@@ -3,7 +3,10 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PACHA_REGION } from '../../src/content/packs/pacha';
 import { PACHA_BOUNDS, PACHA_GLADE_SHRINE, PACHA_PLACES, PACHA_ROOT_WALLS } from '../../src/content/packs/pacha/region';
-import { DREAMGATE_OPEN_FLAG, isRootdeep, portalOpenFlag, portalUsable, ROOTDEEP_PORTALS } from '../../src/content/packs/rootdeep';
+import {
+  DREAMGATE_ECHO_PIT, DREAMGATE_GLADE, DREAMGATE_KEY, DREAMGATE_OPEN_FLAG, DREAMGATE_PORTALS, ECHO_PIT_GATE, PACHA_GLADE_GATE,
+  isRootdeep, portalOpenFlag, portalUsable, ROOTDEEP_PORTALS,
+} from '../../src/content/packs/rootdeep';
 import { CAVE_AREAS, PACHA_AREAS } from '../../src/content/world/areas';
 import { decodeCellBin, sampleHeight } from '../../src/content/world/codec';
 import { CELL_SIZE, cellOf, type CellData, type RegionManifest } from '../../src/content/world/format';
@@ -41,8 +44,8 @@ const props = [...cells.values()].flatMap((c) => Object.entries(c.data.props).fl
 const inside = (x: number, z: number, margin = 0) =>
   x >= PACHA_BOUNDS.minX + margin && x <= PACHA_BOUNDS.maxX - margin && z >= PACHA_BOUNDS.minZ + margin && z <= PACHA_BOUNDS.maxZ - margin;
 
-const dreamgate = ROOTDEEP_PORTALS.pacha_dreamgate;
-const gladeGate = ROOTDEEP_PORTALS.pacha_glade_gate;
+const dreamgate = ROOTDEEP_PORTALS[DREAMGATE_ECHO_PIT]!;
+const gladeGate = ROOTDEEP_PORTALS[DREAMGATE_GLADE]!;
 const placeById = new Map(PACHA_PLACES.map((p) => [p.id, p]));
 const C = { x: 5504, z: 420 };
 
@@ -74,6 +77,12 @@ describe("Pacha's region and the Dreamgate", () => {
   });
 
   it("links the Echo Pit's gate and the Glade's gate both ways", () => {
+    // The named exports C1 reuses are the very ends the world spawns.
+    expect(Object.keys(DREAMGATE_PORTALS).sort()).toEqual([DREAMGATE_ECHO_PIT, DREAMGATE_GLADE].sort());
+    for (const [id, def] of Object.entries(DREAMGATE_PORTALS)) expect(ROOTDEEP_PORTALS[id]).toBe(def);
+    expect([dreamgate.key, gladeGate.key]).toEqual([DREAMGATE_KEY, DREAMGATE_KEY]);
+    expect([dreamgate.pos[0], dreamgate.pos[2]]).toEqual([...ECHO_PIT_GATE]);
+    expect([gladeGate.pos[0], gladeGate.pos[2]]).toEqual([...PACHA_GLADE_GATE]);
     expect(dreamgate.to).toBe(gladeGate.id);
     expect(gladeGate.to).toBe(dreamgate.id);
     expect(dreamgate.key).toBe(gladeGate.key);

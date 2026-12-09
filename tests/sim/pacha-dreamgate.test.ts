@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PACHA_GLADE_SHRINE, rootWallFlag } from '../../src/content/packs/pacha/region';
-import { DREAMGATE_OPEN_FLAG, isRootdeep } from '../../src/content/packs/rootdeep';
+import { DREAMGATE_ECHO_PIT, DREAMGATE_GLADE, DREAMGATE_OPEN_FLAG, isRootdeep } from '../../src/content/packs/rootdeep';
 import { cellColliders, decodeCellBin } from '../../src/content/world/codec';
 import type { CellColliders, CellData, RegionManifest } from '../../src/content/world/format';
 import { worldLevel } from '../../src/content/world/level';
@@ -71,7 +71,7 @@ function settle(w: SimWorld): void {
 describe('the Dreamgate between the Echo Pit and Pacha', () => {
   it("offers nothing at the Echo Pit's end until Act One opens it", async () => {
     const w = await world();
-    stand(w, 'pacha_dreamgate');
+    stand(w, DREAMGATE_ECHO_PIT);
     expect(w.view().interactTarget(0)).toBeNull();
     w.dispose();
   });
@@ -80,7 +80,7 @@ describe('the Dreamgate between the Echo Pit and Pacha', () => {
     const w = await world();
     w.world.flags[DREAMGATE_OPEN_FLAG] = 1;
     tick(w);
-    stand(w, 'pacha_dreamgate');
+    stand(w, DREAMGATE_ECHO_PIT);
     expect(w.view().interactTarget(0)?.kind).toBe('portal');
     expect(w.view().interactTarget(0)?.name).toBe('Step through the Dreamgate');
     press(w, BTN.interact);
@@ -93,7 +93,7 @@ describe('the Dreamgate between the Echo Pit and Pacha', () => {
     expect(there.y).toBeGreaterThan(38);
     expect(there.y).toBeLessThan(42);
 
-    stand(w, 'pacha_glade_gate');
+    stand(w, DREAMGATE_GLADE);
     expect(w.view().interactTarget(0)?.name).toBe('Step back into the Rootdeep');
     press(w, BTN.interact);
     settle(w);
@@ -106,14 +106,14 @@ describe('the Dreamgate between the Echo Pit and Pacha', () => {
 
   it("is open from Pacha's side without the flag, and stays open both ways after", async () => {
     const w = await world();
-    const glade = w.locate('pacha_glade_gate')!;
+    const glade = w.locate(DREAMGATE_GLADE)!;
     standAt(w, glade.x, glade.z + 4);
     tick(w);
-    stand(w, 'pacha_glade_gate');
+    stand(w, DREAMGATE_GLADE);
     press(w, BTN.interact);
     settle(w);
     expect(isRootdeep(player(w).tf.pos.x)).toBe(true);
-    stand(w, 'pacha_dreamgate');
+    stand(w, DREAMGATE_ECHO_PIT);
     expect(w.view().interactTarget(0)?.kind).toBe('portal');
     w.dispose();
   });
