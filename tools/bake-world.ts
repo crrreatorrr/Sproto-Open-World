@@ -20,7 +20,7 @@ import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { EXPANSION_FILES } from '../src/assets/manifest';
+import { EXPANSION_FILES } from '../src/assets/expansionFiles';
 import { expansionProp, placeholderPropPath } from '../src/content/expansionAssets';
 import { encodeCellBin, decodeCellBin, sampleHeight } from '../src/content/world/codec';
 import { CELL_RES, CELL_SIZE, type CellData, type CellEntry, type PropCollider, type PropKind, type RegionManifest, type WaterBody } from '../src/content/world/format';

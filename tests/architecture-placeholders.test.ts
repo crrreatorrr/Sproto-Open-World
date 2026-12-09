@@ -27,6 +27,7 @@ const DEFERRED = new Set([
   'render/views/expansionViews.ts',
   'world/placeholderProps.ts',
   'audio/expansionSounds.ts',
+  'assets/expansionFiles.ts',
 ]);
 const LOADER = 'render/placeholderLoader.ts';
 
@@ -77,5 +78,46 @@ describe('architecture: the expansion placeholders', () => {
       for (const t of dyn) if (DEFERRED.has(rel(t))) expect(`${rel(f)} → ${rel(t)}`).toBe(`${LOADER} → render/ExpansionPlaceholders.ts`);
     }
     expect(edges(path.join(SRC, LOADER)).dyn.map(rel)).toEqual(['render/ExpansionPlaceholders.ts']);
+  });
+
+  it('the chunk shares no module with the rest of the game', () => {
+    // A module both the chunk and the game import is split by the bundler out of App, the late views and
+    // the menu into its own critical chunks, which compress worse (+1.5 KiB gzip on the way to Play,
+    // seen with RpgViews and the asset manifest). The chunk borrows what it needs from App at run time
+    // instead (deferredViews.ts VIEW_KIT).
+    const reach = (from: string, skip: (f: string) => boolean) => {
+      const seen = new Set<string>();
+      const todo = [path.join(SRC, from)];
+      while (todo.length) {
+        const f = todo.pop()!;
+        if (seen.has(f) || skip(f)) continue;
+        seen.add(f);
+        const { stat, dyn } = edges(f);
+        todo.push(...stat, ...dyn);
+      }
+      return seen;
+    };
+    const game = reach('main.ts', (f) => DEFERRED.has(rel(f)));
+    const chunk = reach('render/ExpansionPlaceholders.ts', () => false);
+    for (const f of chunk) expect(game.has(f), `the chunk and the game both import ${rel(f)}`).toBe(false);
+  });
+
+  it('only App can start the chunk', () => {
+    // The chunk shares code with App (three, the chest, the manifest). The bundler leaves that code in
+    // App only while every place that can import() the chunk is App's: if another lazy chunk (the menu,
+    // the late views) or the chunk itself reached the loader statically, it would split App into more,
+    // worse-compressed chunks (+1.5 KiB gzip on the critical path, seen when ui/icons.ts imported it).
+    const targets = new Set(files(SRC).flatMap((f) => edges(f).dyn));
+    for (const entry of targets) {
+      const seen = new Set<string>();
+      const todo = [entry];
+      while (todo.length) {
+        const f = todo.pop()!;
+        if (seen.has(f)) continue;
+        seen.add(f);
+        todo.push(...edges(f).stat);
+      }
+      if (rel(entry) !== 'app/App.ts') expect(seen.has(path.join(SRC, LOADER)), `the lazy ${rel(entry)} reaches the loader statically`).toBe(false);
+    }
   });
 });

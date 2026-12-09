@@ -7,8 +7,9 @@ import { ExpansionFx } from '../../src/render/fx/expansionFx';
 import type { HitFx } from '../../src/render/fx/HitFx';
 import type { AssetLoader } from '../../src/assets/AssetLoader';
 import { loadPlaceholders, PLACEHOLDER_PATH } from '../../src/render/placeholderLoader';
-import { CacheView, PlaceholderPropView, chestLook, expansionView } from '../../src/render/views/expansionViews';
-import { ChestView, DeferredView, chestView, objectView } from '../../src/render/views/RpgViews';
+import { PlaceholderPropView, cacheViewClass, chestLook, expansionView, useViewKit, type CacheView } from '../../src/render/views/expansionViews';
+import { ChestView } from '../../src/render/views/RpgViews';
+import { DeferredView, VIEW_KIT, chestView, objectView } from '../../src/render/views/deferredViews';
 import { PLACEHOLDER_PROP_PREFIX } from '../../src/content/expansionAssets';
 import { GLYPHS, itemIconHtml } from '../../src/ui/expansionIcons';
 import { itemIconHtml as menuIconHtml } from '../../src/ui/icons';
@@ -21,6 +22,9 @@ vi.mock('../../src/render/fx/textures', async () => {
   const glow = new T.Texture();
   return { glowTexture: () => glow, starTexture: () => glow };
 });
+
+// The chunk's views borrow the boot path's chest, tome and sprites, as deferredViews.ts hands them over.
+useViewKit(VIEW_KIT);
 
 /** An asset loader that records what a view asks it for and never resolves (nothing to draw here). */
 function fakeAssets(): { assets: AssetLoader; asked: string[] } {
@@ -102,12 +106,12 @@ describe('Pacha expansion placeholders, drawn and played', () => {
     for (const kind of ['chest', 'object'] as const) {
       const plain = fakeAssets();
       const tinted = expansionView('prop_dreamers_cache', kind, plain.assets, {});
-      expect(tinted).toBeInstanceOf(CacheView);
+      expect(tinted).toBeInstanceOf(cacheViewClass());
       expect((tinted as CacheView).look).toEqual({ tint: 0xd8d0e8 });
       expect(plain.asked).toEqual(['instance:chest']);
       const hd = fakeAssets();
       const real = expansionView('prop_dreamers_cache', kind, hd.assets, { prop_dreamers_cache: file });
-      expect(real).toBeInstanceOf(CacheView);
+      expect(real).toBeInstanceOf(cacheViewClass());
       expect((real as CacheView).look).toEqual({ file });
       expect(hd.asked).toEqual([`gltf:${file}`]);
       tinted.dispose();
@@ -149,7 +153,7 @@ describe('Pacha expansion placeholders, drawn and played', () => {
     expect(chestView('chest')).toBeInstanceOf(ChestView);
     await loadPlaceholders();
     await Promise.resolve();
-    expect((chest as DeferredView).view).toBeInstanceOf(CacheView);
+    expect((chest as DeferredView).view).toBeInstanceOf(cacheViewClass());
     expect((obj as DeferredView).view).toBeInstanceOf(PlaceholderPropView);
     expect(obj.root.children).toHaveLength(1);
     expect((chest as DeferredView).view.root.parent).toBe(chest.root);

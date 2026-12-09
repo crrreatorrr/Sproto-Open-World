@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { EXPANSION_FILES } from '../../src/assets/manifest';
+import { EXPANSION_FILES } from '../../src/assets/expansionFiles';
 import {
   EXPANSION_ASSETS, OWNED_ELSEWHERE, expansionAsset, expansionCounts, expansionHeld, placeholderPropId, placeholderPropPath,
   resolveExpansionAsset,

@@ -19,7 +19,8 @@ import { BlastOrbView, BoltView,
   BulletView, CoinView, DummyView, FallbackView, HexView, isHumanoidModel, type EntityView } from './EnemyViews';
 import { placeholderViewFor } from './PlaceholderMonsterView';
 import { portalShown } from '../portalShown';
-import { ChestView, DeferredView, NpcView, PickupView, PortalView, ShrineView, chestView, objectView } from './RpgViews';
+import { ChestView, NpcView, PickupView, PortalView, ShrineView } from './RpgViews';
+import { DeferredView, chestView, objectView } from './deferredViews';
 import { RubberBulletView } from './EnemyViews';
 import { TelegraphDecal, type DecalShape } from './TelegraphDecal';
 import { TOTEM_FADE_TICKS } from '../../content/relics';

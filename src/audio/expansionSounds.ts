@@ -1,5 +1,5 @@
 import { Howl } from 'howler';
-import { EXPANSION_FILES } from '../assets/manifest';
+import { EXPANSION_FILES } from '../assets/expansionFiles';
 import { expansionSound, resolveExpansionAsset, type AmbienceBed, type ShippedSound } from '../content/expansionAssets';
 import type { AudioManager, SoundId } from './AudioManager';
 import type { ZoneId } from './zones';
@@ -7,7 +7,7 @@ import type { ZoneId } from './zones';
 /**
  * The Pacha expansion's sounds (content/expansionAssets.ts kind A) as an alias table: every `sfx_*`,
  * `mus_*`, `amb_*` and `vo_*` id plays the closest sound the game already ships, until its real file
- * is listed in EXPANSION_FILES (src/assets/manifest.ts).
+ * is listed in EXPANSION_FILES (src/assets/expansionFiles.ts).
  */
 
 /** The registry names shipped sounds without importing audio: this keeps the two lists in step at compile time. */

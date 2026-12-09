@@ -5,7 +5,7 @@
  *
  * Each id's design brief, for the art pass, is in content/expansionBriefs.ts, apart so the game never
  * downloads it. Each id resolves to its placeholder until the real art exists. Real art replaces a placeholder
- * with one line in `EXPANSION_FILES` (src/assets/manifest.ts), id → file under public/assets; the
+ * with one line in `EXPANSION_FILES` (src/assets/expansionFiles.ts), id → file under public/assets; the
  * resolvers (ui/expansionIcons.ts, render/views/expansionViews.ts, world/placeholderProps.ts,
  * render/fx/expansionFx.ts, audio/expansionSounds.ts) then load the file instead. All of them, and
  * this registry, load after Play in one deferred chunk (render/placeholderLoader.ts): import this
@@ -406,7 +406,7 @@ export type ResolvedAsset =
   | { id: string; kind: ExpansionAssetKind; source: 'placeholder'; asset: ExpansionAsset };
 
 /**
- * Resolve an id against the real files (`EXPANSION_FILES` in src/assets/manifest.ts, passed in so
+ * Resolve an id against the real files (`EXPANSION_FILES` in src/assets/expansionFiles.ts, passed in so
  * this module stays pure). A file wins; without one the placeholder is used. Undefined for an id
  * this registry does not know.
  */

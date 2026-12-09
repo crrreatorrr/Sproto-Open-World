@@ -4,9 +4,10 @@
  * render/ExpansionPlaceholders.ts (`ExpansionPlaceholders-*`, budgeted on its own in
  * scripts/check-budgets.mjs). This is the only module that may import it, and only dynamically
  * (tests/architecture-placeholders.test.ts). Until it resolves, the views that need it show a stand-in
- * (RpgViews' DeferredView), menus show no icon, and expansion effects are skipped.
+ * (deferredViews.ts' DeferredView), menus show no icon, and expansion effects are skipped.
  */
 import { lazyImport } from '../app/lazyImport';
+import { setItemIconLookup } from '../ui/icons';
 
 type Placeholders = typeof import('./ExpansionPlaceholders');
 
@@ -27,6 +28,13 @@ export function loadPlaceholders(): Promise<Placeholders> {
 
 /** The chunk once it has loaded, else null. */
 export const placeholders = (): Placeholders | null => loaded;
+
+// The menus' expansion item icons (ui/icons.ts itemIconHtml): from the chunk, which the first ask loads.
+setItemIconLookup((id, cls) => {
+  if (loaded) return loaded.itemIconHtml(id, cls);
+  if (id.startsWith('itm_') || id.startsWith('ui_')) void loadPlaceholders().catch(() => {});
+  return null;
+});
 
 /**
  * A baked prop path that names an expansion placeholder (`placeholder:<id>`; the bake writes it, as

@@ -1,5 +1,3 @@
-import { loadPlaceholders, placeholders } from '../render/placeholderLoader';
-
 /**
  * Small inline SVG icons for the HUD (no files to load), drawn in `currentColor` so CSS tints them:
  * the damage kinds (a sword for the staff, a rune for spells), the three statuses, and the four
@@ -47,6 +45,17 @@ export const ICONS = {
 } as const;
 export type IconId = keyof typeof ICONS;
 
+let iconLookup: (id: string, cls: string) => string | null = () => null;
+
+/**
+ * Set by render/placeholderLoader.ts, so this file (which the lazy menu chunk imports) doesn't import
+ * the loader: if a lazy chunk could start the placeholder chunk's import(), the bundler could no
+ * longer count on App being loaded first, and would split App into more, worse-compressed chunks.
+ */
+export function setItemIconLookup(lookup: (id: string, cls: string) => string | null): void {
+  iconLookup = lookup;
+}
+
 /**
  * An expansion item's icon as inline HTML (ui/expansionIcons.ts): its real icon when EXPANSION_FILES
  * lists one, else its coloured glyph. Null for an id that is not an expansion item (today's items
@@ -54,8 +63,5 @@ export type IconId = keyof typeof ICONS;
  * draw of the menu has the icon.
  */
 export function itemIconHtml(id: string, cls = 'item-ico'): string | null {
-  const m = placeholders();
-  if (m) return m.itemIconHtml(id, cls);
-  if (id.startsWith('itm_') || id.startsWith('ui_')) void loadPlaceholders().catch(() => {});
-  return null;
+  return iconLookup(id, cls);
 }

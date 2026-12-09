@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { EXPANSION_FILES } from '../assets/manifest';
+import { EXPANSION_FILES } from '../assets/expansionFiles';
 import { expansionHeld, expansionProp, resolveExpansionAsset, type PropPlaceholder } from '../content/expansionAssets';
 
 /**

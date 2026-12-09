@@ -1,11 +1,11 @@
-import { EXPANSION_FILES } from '../assets/manifest';
+import { EXPANSION_FILES } from '../assets/expansionFiles';
 import { expansionItem, expansionUi, resolveExpansionAsset, type Glyph } from '../content/expansionAssets';
 
 /**
  * The Pacha expansion's placeholder glyphs (content/expansionAssets.ts). They load after Play, in the
  * deferred chunk (render/ExpansionPlaceholders.ts); ui/icons.ts's itemIconHtml asks for them. One
  * colour each, drawn in `currentColor`; the registry gives every item and interface id its glyph and
- * colour. A real icon in EXPANSION_FILES (assets/manifest.ts) takes over with one line.
+ * colour. A real icon in EXPANSION_FILES (assets/expansionFiles.ts) takes over with one line.
  */
 const svg = (body: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
 const line = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
