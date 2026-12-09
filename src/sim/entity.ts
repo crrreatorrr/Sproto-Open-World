@@ -260,7 +260,12 @@ export interface Progress {
   inventory: Record<string, number>;
   /** Known spells. */
   spells: SpellId[];
-  /** The four equipped spell slots (expansion plan §1.1): each null or a known spell, no duplicates. */
+  /**
+   * The attuned set (spell attunement design): up to ATTUNE_SLOTS known spells, chosen at a shrine.
+   * The quick wheel puts these on the four buttons anywhere. The loadout is always a subset.
+   */
+  attuned: SpellId[];
+  /** The four equipped spell slots (expansion plan §1.1): each null or an attuned spell, no duplicates. */
   loadout: (SpellId | null)[];
   /** `owed`: charges a smaller flask took that weren't there (see `resizeTonics`). */
   tonics: { charges: number; max: number; owed?: number };

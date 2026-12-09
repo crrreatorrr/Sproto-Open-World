@@ -9,12 +9,13 @@ import type { ItemDef } from '../items';
 import type { ObjectDef } from '../objects';
 import type { QuestDef } from '../quests';
 import type { CampDef, Placement, RegionContent } from '../world/sproutvaleContent';
+import { PACHA_X, ROOTDEEP_X } from '../world/zones';
 
 /** World x of local cave x 0. The cave sits east of Sproutvale, cell column 64. */
-export const RD_X = 4096;
+export const RD_X = ROOTDEEP_X;
 
-/** True on the cave's side of the world. The valley stays below this. */
-export const isRootdeep = (x: number): boolean => x >= RD_X;
+/** True on the cave's side of the world. The valley stays below this, and Pacha starts at its east edge. */
+export const isRootdeep = (x: number): boolean => x >= RD_X && x < PACHA_X;
 
 /** Set when the Collector's Map reveals the main door. Hedge North opens on this alone. */
 export const DOOR_REVEALED_FLAG = 'rootdeep.door.revealed';

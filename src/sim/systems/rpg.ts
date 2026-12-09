@@ -15,7 +15,7 @@ import { SHRINE_TITLES } from '../../content/packs/shrines';
 import { ROOTDEEP_PORTALS, portalOpenFlag } from '../../content/packs/rootdeep';
 import { GROWTH, LEVEL_CAP, SKILL_EFFECT, SKILL_POINTS_PER_LEVEL, noSkills, xpForLevel } from '../../content/progression';
 import { QUESTS, type Condition, type Effect, type Objective, type QuestOffer } from '../../content/quests';
-import { SPELLS, defaultLoadout, type SpellId } from '../../content/spells';
+import { ATTUNE_SLOTS, SPELLS, defaultLoadout, type SpellId } from '../../content/spells';
 import { BTN, type UiAction } from '../commands';
 import { angleTo, flatDist } from '../combat/geometry';
 import { defaultAbilities, defaultAmmo, type Entity, type InteractKind, type Progress, type WorldState } from '../entity';
@@ -25,7 +25,7 @@ import { affixXp } from './affixes';
 import { computeClassModifiers } from './classSkills';
 import { setGod } from './god';
 import { fastTravel, godWarp, openPhone } from './travel';
-import { equipSpell, gearLocked, grantSkillPoints, learnIntoLoadout, respecSkills, spendSkill } from './loadout';
+import { attuneSpell, equipSpell, gearLocked, grantSkillPoints, learnIntoLoadout, respecSkills, spendSkill } from './loadout';
 import { clearRelic, equipRelic, equipTotem, grantKeepsake, holdTotem, onShrineRest, grantFlagKeepsakes } from './relics';
 import { next as rngNext, range as rngRange, type RngState } from '../rng';
 import { startDismount, startMount } from './riding';
@@ -67,7 +67,7 @@ export function newProgress(spells: SpellId[], cls: ClassId = 'wizard'): Progres
     abilities: defaultAbilities(),
     dungeonProgress: {},
     inventory,
-    spells: known, loadout: defaultLoadout(known), tonics: { charges: TONIC.charges, max: TONIC.charges },
+    spells: known, attuned: known.slice(0, ATTUNE_SLOTS), loadout: defaultLoadout(known), tonics: { charges: TONIC.charges, max: TONIC.charges },
     quests: {}, tracked: null, lastShrine: null, discoveredShrines: [], dialogue: null, shop: null, atShrine: null,
     relics: emptyRelics(),
   };
@@ -586,6 +586,9 @@ export function playerRpg(ctx: RpgCtx, e: Entity, pressed: number, ui: readonly 
       }
       case 'equipSpell':
         equipSpell(ctx, e, a.slot, a.spell);
+        break;
+      case 'attuneSpell':
+        attuneSpell(ctx, e, a.spell, a.on);
         break;
       case 'spendSkill':
         spendSkill(ctx, e, a.skill);
