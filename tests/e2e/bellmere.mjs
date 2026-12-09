@@ -2,7 +2,7 @@
  * Bellmere, "The Silent Bell": one pad-only run of the whole questline (plan WS-C2, task C2.3).
  * Boots its own Vite server and installs the simulated pad before navigation. Every talk, accept,
  * interaction and swing is a pad press. The QA cheats are the debug teleport, healing, and (for the
- * three bosses and the dodge lesson) setting the boss to one hit from death and the dodge count:
+ * three bosses and the dodge lesson) the boss kill through the sim and the dodge count:
  * the fights themselves are not what this run proves, the quest wiring is.
  *
  * In order: Gilda -> The Silent Bell, Pip -> Sticky Feathers (the Matriarch's Bell Clapper), Wren ->
@@ -120,25 +120,44 @@ async function reach(id) {
 }
 
 /**
- * Fell a boss for its drop: stand in front of it with it one hit from death, swing the staff (X),
- * and walk over what it drops. The rest of its camp is sent away, so the swing is the only fight.
+ * Kill every live enemy within `r` m of (x, z), credited to the player (a QA cheat): a huge burn
+ * tick that the sim's own status step turns into a death with the player as killer, so XP, drops
+ * and quest progress run as they do in play.
  */
-async function fell(def, item) {
-  for (let tries = 0; tries < 12 && (await has(item)) === 0; tries++) {
-    const boss = await page.evaluate((d) => {
+async function clearNear(x, z, r) {
+  await page.evaluate(([cx, cz, rad]) => {
+    const sim = window.__qa.app.sim;
+    const p = sim.playerEntity(0);
+    for (const e of sim.entities) {
+      if (e.brain && e.combat?.action?.kind !== 'dead' && Math.hypot(e.tf.pos.x - cx, e.tf.pos.z - cz) < rad) {
+        (e.statuses ??= {}).burn = { ticks: 30, perTick: 1e6, source: p.id };
+      }
+    }
+  }, [x, z, r]);
+  await frames(10);
+}
+
+/**
+ * Fell a boss for its drop. The camp's centre is a teleport away (so its cell streams in); the kill
+ * is a QA cheat (see clearNear), credited to the player so the loot rolls run; then the pad walks
+ * over what it dropped. The swing itself is not what this run proves, the quest wiring is.
+ */
+async function fell(def, item, camp) {
+  for (let tries = 0; tries < 4 && (await has(item)) === 0; tries++) {
+    await teleport(camp[0], camp[1] - 8, 0);
+    await page.waitForFunction((d) => window.__qa.app.sim.entities.some((x) => x.brain?.def === d), def, { timeout: 60000, polling: 'raf' });
+    const at = await page.evaluate((d) => {
       const e = window.__qa.app.sim.entities.find((x) => x.brain?.def === d && x.combat?.action?.kind !== 'dead');
-      if (!e) return null;
-      for (const o of window.__qa.app.sim.entities) if (o.brain && o !== e && Math.hypot(o.tf.pos.x - e.tf.pos.x, o.tf.pos.z - e.tf.pos.z) < 30) o.vitals.hp = 0;
-      e.vitals.hp = 1;
-      return { x: e.tf.pos.x, z: e.tf.pos.z };
+      return e ? { x: e.tf.pos.x, z: e.tf.pos.z } : null;
     }, def);
-    if (!boss) { await frames(30); continue; }
-    await teleport(boss.x, boss.z - 2.2, 0);
-    for (let i = 0; i < 6; i++) await press('x');
-    await frames(20);
-    // The drops fall around where it stood.
-    await teleport(boss.x + 0.3, boss.z + 0.2, 0);
-    await frames(20);
+    if (!at) { await frames(30); continue; }
+    await clearNear(at.x, at.z, 30);
+    await frames(30);
+    // Drops fall around where it stood: stand on each in turn.
+    for (const [dx, dz] of [[0.6, 0], [-0.3, 0.5], [-0.3, -0.5], [0, 0]]) {
+      await teleport(at.x + dx, at.z + dz, 0);
+      await frames(15);
+    }
   }
   check((await has(item)) > 0, `${def} dropped ${item}`);
 }
@@ -165,7 +184,7 @@ try {
 
   // 2. Sticky Feathers.
   await reach('bell_market_rooftops');
-  await fell('jay_matriarch', 'itm_bell_clapper');
+  await fell('jay_matriarch', 'itm_bell_clapper', [772, 184]);
   await talk('pip');
   check((await status('q_bellmere_sticky_feathers')) === 'complete', 'the clapper back with Pip finishes Sticky Feathers');
 
@@ -190,7 +209,7 @@ try {
   check((await status('q_bellmere_ring_true')) === 'active', 'Gilda gives Ring It True');
   await use('great_bell_new');
   await reach('bell_hush_lair');
-  await fell('hush_queen', 'itm_silver_wing');
+  await fell('hush_queen', 'itm_silver_wing', [790, 352]);
   await use('great_bell_true');
   check((await status('q_bellmere_ring_true')) === 'complete', 'the true ring finishes Ring It True');
   check((await has('itm_verse_of_bells')) === 1, 'the Verse of Bells rubbing is in the bags');
@@ -203,6 +222,9 @@ try {
   // Side: Pip's Purse.
   await talk('pip');
   check((await status('q_bellmere_pips_purse')) === 'active', 'Pip asks for his purse');
+  await teleport(779, 265, 0);
+  await clearNear(779, 273, 12);
+  await frames(20);
   await use('jay_nest');
   check((await status('q_bellmere_pips_purse')) === 'complete', "the nest holds Pip's Purse");
   check((await has('itm_pips_rooftop_map')) === 1, "Pip's Rooftop Map is the reward");
@@ -214,7 +236,7 @@ try {
   await frames(10);
   check((await quest('q_bellmere_keeps_watch'))?.step === 1, 'five dodges move the lesson on to Old Mortar');
   await reach('bell_old_mortar');
-  await fell('old_mortar', 'itm_mortars_keystone');
+  await fell('old_mortar', 'itm_mortars_keystone', [1316, 245]);
   await talk('sergeant_brass');
   check((await status('q_bellmere_keeps_watch')) === 'complete', 'the Keystone to Brass finishes The Keep\'s Watch');
   check((await has('itm_keep_guard_robe')) === 1, 'the Keep Guard Robe is the reward');

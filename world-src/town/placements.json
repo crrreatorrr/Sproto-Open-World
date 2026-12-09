@@ -2382,7 +2382,7 @@
     {"key": "bellmere_laundry_airer", "at": [854, 190], "yaw": 155, "scale": 0.91, "ground": "center", "dy": -0.018},
    {"_": "Bellmere questline (WS-C2): the foundry (a greybox stand-in: the blue house, 8.6 x 9.5 m) and the Jays' nest at the foot of the clock tower."},
    {"key": "bellmere_foundry", "at": [790, 318], "yaw": 90, "scale": 1, "ground": "min"},
-   {"key": "bellmere_jay_nest", "at": [779, 274.2], "yaw": 30, "scale": 3, "ground": "min"}
+   {"key": "bellmere_jay_nest", "at": [779, 280.5], "yaw": 30, "scale": 3, "ground": "min"}
   ],"lines":[
 {"key":"grove_crops","from":[540,40],"to":[616,40],"step":4.6,"yaw":0},
 {"key":"grove_crops","from":[540,42.8],"to":[616,42.8],"step":4.6,"yaw":0},
