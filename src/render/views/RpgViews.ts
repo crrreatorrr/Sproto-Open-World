@@ -9,8 +9,6 @@ import type { Entity } from '../../sim/entity';
 import { Animator } from '../anim/Animator';
 import { glowTexture } from '../fx/textures';
 import type { PortalDraw } from '../portalShown';
-import { GateLockView } from './BossViews';
-import { drakeObjectView } from './DrakeViews';
 import type { EntityView } from './EnemyViews';
 import { placeEntity } from './interp';
 
@@ -769,12 +767,12 @@ export class PortalView implements EntityView {
   }
 }
 
-/** An `object` interactable's view by its model key (beacon, lever, tome; anything else reads as a tome). */
+/**
+ * An `object` interactable's view by its model key (beacon, lever, tome; anything else reads as a
+ * tome). The gate lock and the Drake quests' objects are the deferred views' (lateViews.ts).
+ */
 export function objectView(model: string): EntityView {
-  const drakeQuest = drakeObjectView(model);
-  if (drakeQuest) return drakeQuest;
   if (model === 'beacon') return new BeaconView();
   if (model === 'lever') return new LeverView();
-  if (model === 'gate_lock') return new GateLockView();
   return new TomeView();
 }
