@@ -600,7 +600,7 @@ const ring = (def: string, n: number, r: number, from = 0): { def: string; at: [
     return { def, at: [Math.round(Math.sin(a) * r * 10) / 10, Math.round(Math.cos(a) * r * 10) / 10] as [number, number], yaw: a };
   });
 
-const T = 25, S = 28, G = 31, P = 37, E = 33;
+const T = 25, G = 31, P = 37, E = 33;
 const at = (id: string, x: number, y: number, z: number, yaw = 0) => ({ id, pos: [x, y, z] as [number, number, number], yaw });
 
 export const MAPLE_REGION: Partial<RegionContent> = {
