@@ -6,7 +6,7 @@ import { playCritSfx, playDryFireSfx, playGunshot, playHitmarkerSfx, playReloadS
 import { zoneAt } from '../audio/zones';
 import { CAM, CameraRig, playCameraMode, type CameraOccluder } from '../camera/CameraRig';
 import { classOf, type ClassId } from '../content/classes';
-import { ITEMS } from '../content/items';
+import { isJetpack, ITEMS } from '../content/items';
 import { keepsake, keepsakeIcon } from '../content/relics';
 import { affixName } from '../content/packs/c4';
 import { isRootdeep } from '../content/packs/rootdeep';
@@ -1182,6 +1182,7 @@ export class App {
     this.rig.setCameraMode(playCameraMode(!!activeGun, riding, zoom, scoped), activeGun && !riding ? activeGun.base.zoomFov : undefined);
     view.root.visible = !this.rig.isFirstPerson || riding;
     this.rig.riding = riding;
+    this.rig.jetFlight = !!p.loco?.jet?.on;
     this.rig.flight = p.riding?.flight ? { yaw: p.tf.yaw, pitch: p.riding.flight.pitch } : null;
     this.stream?.setFlying(!!p.riding?.flight);
     this.rig.occluders = this.cameraOccluders(simView, p);
@@ -2192,7 +2193,7 @@ export class App {
     const counter = c ? counterPrompt(c, view.now) : null;
     return {
       counter: counter ? { ...counter, key: promptLabel(this.input.pad.device, this.input.pad.style, KEYS.heavy, PAD.heavy) } : null,
-      player: v ? { hp: v.hp, hpMax: v.hpMax, stamina: v.stamina, staminaMax: v.staminaMax, mana: v.mana, manaMax: v.manaMax } : null,
+      player: v ? { hp: v.hp, hpMax: v.hpMax, stamina: v.stamina, staminaMax: v.staminaMax, mana: v.mana, manaMax: v.manaMax, jetFuel: isJetpack(p.progress?.equipment.charm) ? (p.loco?.jet?.fuel ?? 1) : null } : null,
       enemy,
       reticle: lp ? this.project(lp) : null,
       crosshair: this.crosshairState(view, lock),

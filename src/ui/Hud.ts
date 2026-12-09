@@ -18,6 +18,8 @@ export interface HudVitals {
   staminaMax: number;
   mana: number;
   manaMax: number;
+  /** The Jetpack charm's fuel, 0–1, while it is worn (the bar is hidden otherwise). */
+  jetFuel?: number | null;
 }
 
 /** Something drawn at a projected screen point (px), hidden when off screen or behind the camera. */
@@ -176,6 +178,7 @@ export class Hud {
   private readonly mana = bar('mana');
   /** Only while dreaming (`ui_lucidity_meter`). */
   readonly lucidity = new LucidityMeter();
+  private readonly jet = bar('jet', 'JET');
   private readonly enemy: HTMLElement;
   private readonly enemyName: HTMLElement;
   private readonly enemyBar = bar('enemy-hp');
@@ -213,7 +216,7 @@ export class Hud {
     this.root.className = 'hud';
     const vitals = document.createElement('div');
     vitals.className = 'vitals';
-    vitals.append(this.hp.root, this.stamina.root, this.mana.root);
+    vitals.append(this.hp.root, this.stamina.root, this.mana.root, this.jet.root);
     this.enemy = document.createElement('div');
     this.enemy.className = 'enemy-bar';
     this.enemyName = document.createElement('div');
@@ -341,6 +344,9 @@ export class Hud {
       this.setBar(this.hp, v.hp / Math.max(1, v.hpMax), dt);
       this.setBar(this.stamina, v.stamina / Math.max(1, v.staminaMax), dt);
       this.setBar(this.mana, v.mana / Math.max(1, v.manaMax), dt);
+      const worn = v.jetFuel !== undefined && v.jetFuel !== null;
+      this.jet.root.classList.toggle('active', worn);
+      if (worn) this.setBar(this.jet, v.jetFuel!, dt);
     }
     const e = c.enemy;
     const showEnemy = !!e && e.visible;

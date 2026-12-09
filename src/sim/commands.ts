@@ -61,6 +61,8 @@ export type UiAction =
   | { kind: 'equipRelic'; item: string; socket?: number }
   | { kind: 'clearRelic'; socket: number }
   | { kind: 'equipTotem'; item: string }
+  /** Install one Jetpack part from the bags (content/jetpack.ts), for good. */
+  | { kind: 'installPart'; item: string }
   /** Put an attuned spell (or nothing) in loadout slot 0–3. A spell already in another slot moves. */
   | { kind: 'equipSpell'; slot: number; spell: SpellId | null }
   /** At a shrine: add a known spell to the attuned set (`on`), or take it out. */
