@@ -140,7 +140,9 @@ describe('the expansion joins a running world', () => {
       const before = world.triggers.length;
       const { registerExpansion, EXPANSION_CONTENT } = await import('../../src/content/expansionRegistry');
       registerExpansion();
-      expect(world.triggers.length, 'WORLD_CONTENT itself grew').toBe(before + 1);
+      // By every pack's triggers: the probe, and the packs' own (Pacha's named places).
+      expect(EXPANSION_CONTENT.triggers.some((t) => t.id === 'probe_reach')).toBe(true);
+      expect(world.triggers.length, 'WORLD_CONTENT itself grew').toBe(before + EXPANSION_CONTENT.triggers.length);
       running.addContent(EXPANSION_CONTENT);
 
       const from = (await fresh.village({ populate: false })).w;
