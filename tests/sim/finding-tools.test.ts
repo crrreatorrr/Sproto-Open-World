@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { GLADE_SHRINE, SEEN_RADIUS, SEER_RADIUS, leyFlag, seenFlag } from '../../src/content/finding';
+import { LUCIDITY_START } from '../../src/content/dream';
 import { ITEMS, findingToolItem } from '../../src/content/items';
 import { OBJECTS } from '../../src/content/objects';
 import { CELL_RES } from '../../src/content/world/format';
@@ -20,6 +21,7 @@ const TEST_OBJECTS = {
   test_ley_near: { id: 'test_ley_near', name: 'Ley Stone', verb: 'Touch', model: 'tome', tag: 'ley' as const },
   test_ley_far: { id: 'test_ley_far', name: 'Ley Stone', verb: 'Touch', model: 'tome', tag: 'ley' as const },
   test_grove: { id: 'test_grove', name: 'Grove Heart', verb: 'Touch', model: 'tome', tag: 'grove' as const },
+  test_ley_dream: { id: 'test_ley_dream', name: 'Ley Stone', verb: 'Touch', model: 'tome', tag: 'ley' as const },
 };
 beforeAll(() => Object.assign(OBJECTS, TEST_OBJECTS));
 afterAll(() => {
@@ -40,8 +42,8 @@ const CONTENT: RegionContent = {
   triggers: [],
 };
 
-async function world(): Promise<Village> {
-  const v = await village({ content: CONTENT });
+async function world(content: RegionContent = CONTENT): Promise<Village> {
+  const v = await village({ content });
   v.w.loadCell({ cx: 82, cz: 3, heights: new Float32Array(CELL_RES * CELL_RES).fill(Y), shapes: [] });
   return v;
 }
@@ -151,6 +153,26 @@ describe('the Ley Compass', () => {
     expect(w.view().leyTarget).toBeNull();
     w.dispose();
   });
+
+  it('ignores a Ley Stone on the other layer, and the Eye a cache there', async () => {
+    // A dream-layer stone nearer than the waking one, and the hidden cache moved to the dream.
+    const v = await world({
+      ...CONTENT,
+      chests: CONTENT.chests.map((c) => ({ ...c, layer: 'dream' as const })),
+      objects: [...CONTENT.objects, { id: 'test_ley_dream', pos: [214, Y, 24], yaw: 0, layer: 'dream' }],
+    });
+    const { w } = v;
+    give(v, 'leyCompass');
+    tick1(w, ui([{ kind: 'equip', item: give(v, 'seersEye') }]));
+    stand(w, 215, 25);
+    tick1(w);
+    expect(w.view().leyTarget).toEqual({ x: 210, z: 20 });
+    expect(w.world.flags[seenFlag('test_ley_dream')]).toBeUndefined();
+    stand(w, 260, 70);
+    tick1(w);
+    expect([...w.view().revealed]).toEqual([]);
+    w.dispose();
+  });
 });
 
 describe('seen places (for the Starlit Map)', () => {
@@ -225,10 +247,11 @@ describe('the Waystone', () => {
     const { w } = v;
     give(v, 'waystone');
     atShrine(w, 'shrine_test');
-    // The dream layer (Task D1) owns the dream state; any `dream` on the player means dreaming.
-    (v.p as { dream?: unknown }).dream = { shrine: 'shrine_test' };
+    v.p.dream = { lucidity: LUCIDITY_START, shrine: 'shrine_test' };
     const ev = tick1(w, waystone());
-    expect(refusals(ev, 'waystone')).toEqual(["You can't travel in a dream."]);
+    expect(evs(ev, 'refused').filter((r) => r.action === 'waystone')).toEqual([
+      { type: 'refused', entity: v.p.id, action: 'waystone', reason: "You can't travel in a dream.", code: 'dreaming' },
+    ]);
     expect(evs(ev, 'travel')).toEqual([]);
     expect(v.prog().lastOverworldShrine).toBeUndefined();
     w.dispose();

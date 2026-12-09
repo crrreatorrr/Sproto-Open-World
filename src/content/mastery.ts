@@ -4,6 +4,8 @@
  * `mastery.<n>` that opens Pacha's shop spells and trials. Pure data.
  */
 
+import { zoneAt } from './world/zones';
+
 export const MASTERY_MAX_RANK = 10;
 
 /**
@@ -34,4 +36,4 @@ export const masteryFlag = (rank: number): string => `mastery.${rank}`;
  * Pacha's bounds: 12 × 12 cells at cells (80, 0), world x 5120–5888, z 0–768 (plan §6.1). A stand-in
  * for `zoneAt(x, z) === 'pacha'` (Task T0.1), which replaces it when that lands.
  */
-export const inPacha = (x: number, z: number): boolean => x >= 5120 && x < 5888 && z >= 0 && z < 768;
+export const inPacha = (x: number, z: number): boolean => zoneAt(x, z) === 'pacha';

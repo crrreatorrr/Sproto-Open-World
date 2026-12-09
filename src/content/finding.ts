@@ -15,8 +15,10 @@ export const SEER_RADIUS = 15;
 /** Being this close (m) to a grove or a Ley Stone marks it seen, for the Starlit Map. */
 export const SEEN_RADIUS = 30;
 
+import { PACHA_GLADE_SHRINE } from './packs/pacha/region';
+
 /** The Waking Glade's shrine, in Pacha: where the Waystone goes from any other shrine. */
-export const GLADE_SHRINE = 'shrine_glade';
+export const GLADE_SHRINE = PACHA_GLADE_SHRINE;
 
 /** The world flag a touched Ley Stone sets. */
 export const leyFlag = (id: string): string => `ley.${id}`;

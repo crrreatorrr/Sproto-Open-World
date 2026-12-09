@@ -130,6 +130,8 @@ export class Finder {
       let bestSite: Site | null = null;
       for (let i = 0; i < this.sites.length; i++) {
         const s = this.sites[i];
+        // A site on the other layer (dream or waking) is not there for the tools.
+        if (s.e.offLayer) continue;
         const d = flatDist(pl.tf.pos, s.e.tf.pos);
         if (s.hidden && eye && d <= SEER_RADIUS) {
           found.revealed.add(s.id);
@@ -166,8 +168,8 @@ export interface WaystoneCtx {
   events: SimEvent[];
 }
 
-/** The dream layer (Task D1) owns the dream state: any `dream` on the player means dreaming. */
-const dreaming = (e: Readonly<Entity>): boolean => (e as { dream?: unknown }).dream != null;
+/** The Waystone's refusal while dreaming; its `refused` event carries `code: 'dreaming'`. */
+const DREAM_REFUSAL = "You can't travel in a dream.";
 
 const shrineStone = (entities: readonly Entity[], id: string) =>
   entities.find((x) => x.interactable?.kind === 'shrine' && x.interactable.id === id);
@@ -176,7 +178,7 @@ const shrineStone = (entities: readonly Entity[], id: string) =>
 export function waystoneRefusal(e: Readonly<Entity>, now: number): string | null {
   const p = e.progress;
   if (!p || e.combat?.action?.kind === 'dead') return "You can't travel now.";
-  if (dreaming(e)) return "You can't travel in a dream.";
+  if (e.dream) return DREAM_REFUSAL;
   if (!hasTool(p, 'waystone')) return "You don't have the Waystone.";
   if (!p.atShrine) return 'Use the Waystone at a shrine.';
   if (inCombat(e, now)) return "You can't travel in combat.";
@@ -189,7 +191,7 @@ export function waystoneRefusal(e: Readonly<Entity>, now: number): string | null
  */
 export function useWaystone(ctx: WaystoneCtx, e: Entity): void {
   const refuse = (reason: string): void => {
-    ctx.events.push({ type: 'refused', entity: e.id, action: 'waystone', reason });
+    ctx.events.push({ type: 'refused', entity: e.id, action: 'waystone', reason, ...(reason === DREAM_REFUSAL ? { code: 'dreaming' as const } : {}) });
   };
   const why = waystoneRefusal(e, ctx.now);
   if (why) return refuse(why);
