@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { AssetLoader } from '../assets/AssetLoader';
 import { TEXTURES } from '../assets/manifest';
-import { cellOf, type CellData } from '../content/world/format';
+import { cellOf, type CellColliders, type CellData } from '../content/world/format';
 import { regionAt } from '../content/world/regions';
 import type { Renderer } from '../render/Renderer';
 import type { AmbientLife } from '../world/AmbientLife';
@@ -246,15 +246,29 @@ export class WorldSession {
     s.props.present(cam, performance.now() / 1000, s.region.cellSize, aloft);
   }
 
-  attach(sim: CellSink): void {
-    this.streamer?.attach(sim);
+  /**
+   * Send colliders to `sim`. Cells `hold` names keep theirs back until `releaseHeld()`: the expansion's
+   * regions, until its packs are in, so their ground never stands without its content (the veil
+   * shows there meanwhile).
+   */
+  attach(sim: CellSink, hold?: (cx: number, cz: number) => boolean): void {
+    this.held = hold ? new HeldCells(sim, hold) : null;
+    this.streamer?.attach(this.held ?? sim);
     this.veilSince = null;
+  }
+
+  /** The held cells' colliders go to the sim now, and every later one goes straight through. */
+  releaseHeld(): void {
+    this.held?.release();
   }
 
   detach(): void {
     this.streamer?.detach();
+    this.held = null;
     this.veilSince = null;
   }
+
+  private held: HeldCells | null = null;
 
   /**
    * Whether the player may play: the ground around them has colliders (plan §3.2). While not, the
@@ -349,5 +363,30 @@ export class WorldSession {
     this.builder?.dispose();
     this.builder = null;
     this.uploads.clear();
+  }
+}
+
+/** A sim's cell sink that keeps some cells' colliders back until it is released. */
+class HeldCells implements CellSink {
+  private readonly waiting = new Map<string, CellColliders>();
+  private open = false;
+
+  constructor(private readonly sim: CellSink, private readonly hold: (cx: number, cz: number) => boolean) {}
+
+  loadCell(c: CellColliders): void {
+    if (!this.open && this.hold(c.cx, c.cz)) this.waiting.set(`${c.cx},${c.cz}`, c);
+    else this.sim.loadCell(c);
+  }
+
+  unloadCell(cx: number, cz: number): boolean | void {
+    if (this.waiting.delete(`${cx},${cz}`)) return true;
+    return this.sim.unloadCell(cx, cz);
+  }
+
+  release(): void {
+    if (this.open) return;
+    this.open = true;
+    for (const c of this.waiting.values()) this.sim.loadCell(c);
+    this.waiting.clear();
   }
 }

@@ -8,6 +8,7 @@ import { LOADOUT_SLOTS, SPELLS, type SpellId } from '../content/spells';
 import { WEAPON_SLOTS, defaultAbilities, defaultAmmo } from '../sim/entity';
 import { attunedSet } from '../sim/systems/loadout';
 import { reconcileRelics, validRelicProgress } from '../sim/systems/relics';
+import { holdsExpansionIds } from './expansionHold';
 import { SAVE_SCHEMA, type SaveFile } from './schema';
 
 /**
@@ -106,7 +107,10 @@ export function migrate(raw: unknown): SaveFile {
     if (!step) throw new SaveError(`no migration from schema ${s.schema}`);
     s = step(s);
   }
-  return bound(reconcile(validate(retireGunfire(s))));
+  const valid = validate(retireGunfire(s));
+  // A save naming content the base game doesn't have, before the expansion has loaded, is kept as it
+  // is: those ids may be the expansion's. Once it is registered, the same save migrates in full.
+  return holdsExpansionIds(valid) ? bound(valid, true) : bound(reconcile(valid));
 }
 
 /**
@@ -213,8 +217,10 @@ function reconcile(s: SaveFile): SaveFile {
 export const SAVE_LIMITS = Object.freeze({
   sprouts: 999_999_999,
   xp: 999_999_999,
-  /** Tonic charges: the base flask, the most any charm adds, and the flask upgrade. */
-  tonics: TONIC.charges + Math.max(0, ...Object.values(ITEMS).map((d) => d.charm?.tonicCharges ?? 0)) + 1,
+  /** Tonic charges: the base flask, the most any charm adds, and the flask upgrade (read live: the expansion's charms count once loaded). */
+  get tonics(): number {
+    return TONIC.charges + Math.max(0, ...Object.values(ITEMS).map((d) => d.charm?.tonicCharges ?? 0)) + 1;
+  },
   /** One item's count. */
   stack: 9_999,
   /** One ammo reserve, or one magazine. */
@@ -242,14 +248,16 @@ const objectiveTarget = (o: { kind: string; count?: number }): number => (o.kind
 /**
  * Hold a sound save to SAVE_LIMITS (after reconcile, so only content the game has is left to bound).
  * Amounts are clamped, lists filtered to what they may hold and cut to length: the save plays on.
+ * `held` (a save naming content not loaded yet): what depends on that content is left as it is.
  */
-function bound(s: SaveFile): SaveFile {
+function bound(s: SaveFile, held = false): SaveFile {
   const p = s.player;
   const spent = SKILL_IDS.reduce((a, k) => a + p.skills[k], 0);
-  const tonicMax = upTo(p.tonics.max, SAVE_LIMITS.tonics);
+  const tonicCap = held ? Infinity : SAVE_LIMITS.tonics;
+  const tonicMax = upTo(p.tonics.max, tonicCap);
   const tonics = { ...p.tonics, max: tonicMax, charges: upTo(p.tonics.charges, tonicMax) };
   // A debt is charges a smaller flask took: never more than the biggest flask holds.
-  if (tonics.owed !== undefined) tonics.owed = upTo(tonics.owed, SAVE_LIMITS.tonics);
+  if (tonics.owed !== undefined) tonics.owed = upTo(tonics.owed, tonicCap);
   const inventory = Object.fromEntries(Object.entries(p.inventory).map(([id, n]) => [id, upTo(n, SAVE_LIMITS.stack)]));
   const a = p.ammo;
   const ammo = a && { ...a, light: upTo(a.light, SAVE_LIMITS.ammo), shells: upTo(a.shells, SAVE_LIMITS.ammo), sniper: upTo(a.sniper, SAVE_LIMITS.ammo), rockets: upTo(a.rockets, SAVE_LIMITS.ammo) };
@@ -264,7 +272,7 @@ function bound(s: SaveFile): SaveFile {
     .filter(([id]) => Object.hasOwn(DUNGEONS, id))
     .map(([id, d]) => [id, d.bestTimeTicks === undefined ? d : { ...d, bestTimeTicks: upTo(d.bestTimeTicks, SAVE_LIMITS.ticks) }]));
   const quests = Object.fromEntries(Object.entries(p.quests).map(([id, q]) => {
-    if (q.status !== 'active' || !Array.isArray(q.progress)) return [id, q];
+    if (q.status !== 'active' || !Array.isArray(q.progress) || !Object.hasOwn(QUESTS, id)) return [id, q];
     const objectives = QUESTS[id].steps[q.step]?.objectives ?? [];
     return [id, { ...q, progress: q.progress.map((n, i) => (objectives[i] ? upTo(n, objectiveTarget(objectives[i])) : n)) }];
   }));

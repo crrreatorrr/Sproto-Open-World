@@ -43,20 +43,11 @@ describe('expansion packs', () => {
   });
 
   it('no pack key overwrites a base entry', async () => {
-    // Build the registries again with every pack emptied, so a base key a pack reuses is seen.
-    const packs: [string, string][] = [
-      ['dreamersPath', 'DREAM'], ['bellmere', 'BELL'], ['willowrun', 'WILLOW'], ['maple', 'MAPLE'],
-      ['frostspine', 'FROST'], ['life', 'LIFE'], ['pacha', 'PACHA'],
-    ];
+    // The registries again, in a fresh module graph: the base game alone, as it boots before the packs
+    // load (the setup file registered them only in this file's own graph). A base key a pack reuses is seen.
     vi.resetModules();
-    for (const [file, P] of packs) {
-      vi.doMock(`../../src/content/packs/${file}`, () => ({
-        [`${P}_ENEMIES`]: {}, [`${P}_NPCS`]: {}, [`${P}_ITEMS`]: {}, [`${P}_OBJECTS`]: {}, [`${P}_QUESTS`]: {},
-        [`${P}_DIALOGUE`]: {}, [`${P}_DROPS`]: {}, [`${P}_REGION`]: {}, PACHA_MERCHANTS: {}, PACHA_SPELL_IDS: [],
-        [`${P}_ELEMENTS`]: {}, [`${P}_SIZES`]: {}, [`${P}_AI_STYLES`]: {}, [`${P}_QUEST_CLUES`]: {},
-      }));
-    }
     try {
+      expect((await import('../../src/content/expansionState')).isExpansionRegistered()).toBe(false);
       const base: Record<(typeof TABLES)[number], Record<string, unknown>> = {
         enemies: (await import('../../src/content/enemies')).ENEMIES,
         npcs: (await import('../../src/content/npcs')).NPCS,
@@ -75,7 +66,6 @@ describe('expansion packs', () => {
       const baseMerchants = (await import('../../src/content/loot')).MERCHANTS;
       for (const key of Object.keys(PACHA_MERCHANTS)) expect(baseMerchants, `merchant ${key}`).not.toHaveProperty(key);
     } finally {
-      for (const [file] of packs) vi.doUnmock(`../../src/content/packs/${file}`);
       vi.resetModules();
     }
   });
