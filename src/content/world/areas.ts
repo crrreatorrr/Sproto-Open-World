@@ -2,7 +2,6 @@
  * The named areas of the world, in world x, z: the map's labels, and where god mode's travel list
  * goes. Pure data.
  */
-import { PACHA_PLACES } from '../packs/pacha/region';
 import { RD_X } from '../packs/rootdeep';
 
 export interface AreaDef {
@@ -34,5 +33,8 @@ export const CAVE_AREAS: readonly AreaDef[] = [
   { name: 'Vault', x: RD_X + 256, z: 256 },
 ];
 
-/** Pacha's named places (`packs/pacha/region.ts`): its map's labels. Hidden groves are left off. */
-export const PACHA_AREAS: readonly AreaDef[] = PACHA_PLACES.filter((p) => p.map).map((p) => ({ name: p.name, x: p.pos[0], z: p.pos[2] }));
+/**
+ * Pacha's named places: its map's labels and god mode's warps. Empty until the expansion loads after
+ * Play, when `expansionRegistry.ts` adds the Pacha pack's `mapAreas` (`packs/pacha/region.ts`).
+ */
+export const PACHA_AREAS: AreaDef[] = [];

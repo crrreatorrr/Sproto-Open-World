@@ -13,6 +13,7 @@
  *
  * Pure data, and only `import type` from the registries. `index.ts` makes this `PACHA_REGION`.
  */
+import type { AreaDef } from '../../world/areas';
 import type { ObstaclePlacement, Placement, RegionContent } from '../../world/sproutvaleContent';
 import { PACHA_SIZE, PACHA_X, PACHA_Z } from '../../world/zones';
 
@@ -88,6 +89,12 @@ export const PACHA_ROOT_WALLS: readonly (ObstaclePlacement & { verse: PachaVerse
 });
 
 const shrines: Placement[] = PACHA_SHRINES.map((s) => ({ id: s.id, pos: s.pos, yaw: 0 }));
+
+/** The shrines' display names (packs/shrines.ts's SHRINE_TITLES, after Play). */
+export const PACHA_SHRINE_TITLES: Record<string, string> = Object.fromEntries(PACHA_SHRINES.map((s) => [s.id, s.name]));
+
+/** The map's labels and god mode's warps (world/areas.ts's PACHA_AREAS, after Play). Hidden groves are left off. */
+export const PACHA_MAP_AREAS: readonly AreaDef[] = PACHA_PLACES.filter((p) => p.map).map((p) => ({ name: p.name, x: p.pos[0], z: p.pos[2] }));
 
 /** What the game spawns in Pacha. Creatures, people and quests come in their own packs. */
 export const PACHA_PLACEMENTS: Partial<RegionContent> = {

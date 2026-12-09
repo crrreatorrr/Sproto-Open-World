@@ -18,7 +18,9 @@ import { NPCS } from './npcs';
 import { OBJECTS } from './objects';
 import { addPackStyles } from './packs/aiStyles';
 import { EXPANSION_PACKS } from './packs/expansion';
+import { SHRINE_TITLES } from './packs/shrines';
 import { QUEST_CLUES, QUESTS } from './quests';
+import { PACHA_AREAS } from './world/areas';
 import type { RegionContent } from './world/sproutvaleContent';
 import { WORLD_CONTENT } from './world/worldContent';
 
@@ -52,6 +54,8 @@ export function registerExpansion(): void {
     Object.assign(DIALOGUE, pack.dialogue);
     Object.assign(DROPS, pack.drops);
     Object.assign(MERCHANTS, pack.merchants);
+    Object.assign(SHRINE_TITLES, pack.shrineTitles);
+    PACHA_AREAS.push(...(pack.mapAreas ?? []));
   }
   // In place: the menus and the next world session read WORLD_CONTENT itself.
   for (const key of REGION_KEYS) (WORLD_CONTENT[key] as unknown[]).push(...EXPANSION_CONTENT[key]);

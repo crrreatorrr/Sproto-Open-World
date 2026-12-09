@@ -1,8 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { EXPANSION_CONTENT } from '../../src/content/expansionRegistry';
 import { PACHA_REGION } from '../../src/content/packs/pacha';
-import { PACHA_BOUNDS, PACHA_GLADE_SHRINE, PACHA_PLACES, PACHA_ROOT_WALLS } from '../../src/content/packs/pacha/region';
+import { SHRINE_TITLES } from '../../src/content/packs/shrines';
+import { PACHA_BOUNDS, PACHA_GLADE_SHRINE, PACHA_MAP_AREAS, PACHA_PLACES, PACHA_ROOT_WALLS } from '../../src/content/packs/pacha/region';
 import {
   DREAMGATE_ECHO_PIT, DREAMGATE_GLADE, DREAMGATE_KEY, DREAMGATE_OPEN_FLAG, DREAMGATE_PORTALS, ECHO_PIT_GATE, PACHA_GLADE_GATE,
   isRootdeep, portalOpenFlag, portalUsable, ROOTDEEP_PORTALS,
@@ -128,6 +130,16 @@ describe("Pacha's region and the Dreamgate", () => {
     ]));
     // Hidden groves are not labelled on the map.
     expect(PACHA_AREAS.some((a) => /Grove/.test(a.name))).toBe(false);
+  });
+
+  it('reaches the base only through the lazy registry: the shrine, its name, the labels and the placements', () => {
+    // tests/setup registers the expansion up front, as the game does after Play.
+    expect(SHRINE_TITLES[PACHA_GLADE_SHRINE]).toBe('Waking Glade Shrine');
+    expect(PACHA_AREAS).toEqual([...PACHA_MAP_AREAS]);
+    for (const key of ['shrines', 'obstacles', 'triggers'] as const) {
+      for (const p of PACHA_REGION[key] ?? []) expect(EXPANSION_CONTENT[key], `${key} ${p.id}`).toContain(p);
+    }
+    expect(WORLD_CONTENT.shrines.some((s) => s.id === PACHA_GLADE_SHRINE)).toBe(true);
   });
 
   it('places everything inside x 5120–5888, z 0–768', () => {
