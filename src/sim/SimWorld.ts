@@ -52,7 +52,7 @@ import { applyAffix, rollCampAffix } from './systems/affixes';
 import { stepHazards } from './combat/hazards';
 import { bossArena, bossEngaged, newBossState, type BossHost } from './systems/boss';
 import { locomotion } from './systems/locomotion';
-import { gearLocked, markTargeted } from './systems/loadout';
+import { attunedSet, gearLocked, markTargeted } from './systems/loadout';
 import { relicSlowTick } from './systems/relics';
 import { mountCalls, MOUNT_RUNNER } from './systems/mountCall';
 import { cancelMount, followRiders, ridingMotion } from './systems/riding';
@@ -542,6 +542,8 @@ export class SimWorld {
     const e = this.playerEntity(player);
     if (!e) throw new Error('applySave: no player');
     e.progress = { ...structuredClone(save.player), dialogue: null, shop: null, atShrine: null };
+    // A save carried in without migrate (a dungeon's return) may predate attunement.
+    e.progress.attuned = attunedSet(e.progress.attuned, e.progress.spells, e.progress.loadout);
     const p = e.progress;
     p.weapons ??= [p.equipment.staff, null, null, null];
     p.activeWeaponSlot ??= 0;

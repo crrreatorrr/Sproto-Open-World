@@ -80,6 +80,8 @@ describe('Burn: 3% max HP per second for 4 s (plan §4.7)', () => {
   it('Blast applies it: a Grunt in the blast burns for 6 s (burn-weak)', async () => {
     const { w } = await combatWorld();
     const g = w.spawnEnemy('grunt', { x: 0, y: 0, z: 5 }, Math.PI);
+    // A Grunt is Nature, so a Fire Blast is ×1.5 (content/elements.ts): sturdy enough to live and burn.
+    g.vitals!.hp = g.vitals!.hpMax = 1000;
     const evs = stepN(w, 40, (i) => (i === 0 ? press(BTN.spell2) : idle()));
     const st = evOf(evs, 'status', g.id);
     expect(st.map((x) => [x.ev.status, x.ev.affinity])).toEqual([['burn', 'weak']]);

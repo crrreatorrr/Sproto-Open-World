@@ -8,20 +8,20 @@ import type { SpellDef } from '../spells';
 export type C3SpellId = 'mirrorWard' | 'staticSnare' | 'seekerSwarm' | 'brambleWall' | 'vinePull' | 'healingBloom' | 'emberBreath' | 'sproutSurge';
 
 export const C3_SPELLS: Record<C3SpellId, SpellDef> = {
-  mirrorWard: { id: 'mirrorWard', name: 'Mirror Ward', slot: 1, cost: 12, release: 4, wovenRelease: 2, cooldown: 300, mv: 0, clip: 'cast', recovery: 8, poise: 0 },
+  mirrorWard: { id: 'mirrorWard', name: 'Mirror Ward', category: { kind: 'defense', rating: 55 }, blurb: 'A bubble that blocks, and reflects for its first moment.', slot: 1, cost: 12, release: 4, wovenRelease: 2, cooldown: 300, mv: 0, clip: 'cast', recovery: 8, poise: 0 },
   staticSnare: {
-    id: 'staticSnare', name: 'Static Snare', slot: 2, cost: 15, release: 12, wovenRelease: 6, cooldown: 540, mv: 0.4, clip: 'cast', recovery: 10,
+    id: 'staticSnare', element: 'lightning', name: 'Static Snare', category: { kind: 'stun', rating: 60 }, blurb: 'A bolt that roots its target in place. Rooted foes take more damage.', slot: 2, cost: 15, release: 12, wovenRelease: 6, cooldown: 540, mv: 0.4, clip: 'cast', recovery: 10,
     projectile: { speed: 34, radius: 0.26, range: 28 }, interruptsRanged: true, poise: 8,
   },
-  seekerSwarm: { id: 'seekerSwarm', name: 'Seeker Swarm', slot: 3, cost: 20, release: 10, wovenRelease: 5, cooldown: 1200, mv: 0, clip: 'cast', recovery: 10, poise: 0 },
-  brambleWall: { id: 'brambleWall', name: 'Bramble Wall', slot: 4, cost: 30, release: 20, wovenRelease: 10, cooldown: 900, mv: 0.3, clip: 'cast_big', recovery: 14, poise: 6 },
-  vinePull: { id: 'vinePull', name: 'Vine Pull', slot: 1, cost: 15, release: 10, wovenRelease: 5, cooldown: 360, mv: 0.4, clip: 'cast', recovery: 12, poise: 10 },
-  healingBloom: { id: 'healingBloom', name: 'Healing Bloom', slot: 2, cost: 30, release: 14, wovenRelease: 7, cooldown: 1320, mv: 0, clip: 'cast', recovery: 10, poise: 0 },
+  seekerSwarm: { id: 'seekerSwarm', name: 'Seeker Swarm', category: { kind: 'buff', rating: 50 }, blurb: 'For a while, your Bolts home in on the locked target.', slot: 3, cost: 20, release: 10, wovenRelease: 5, cooldown: 1200, mv: 0, clip: 'cast', recovery: 10, poise: 0 },
+  brambleWall: { id: 'brambleWall', element: 'nature', name: 'Bramble Wall', category: { kind: 'defense', rating: 80 }, blurb: 'A wall of thorns. Hurts what touches it, stuns what charges it.', slot: 4, cost: 30, release: 20, wovenRelease: 10, cooldown: 900, mv: 0.3, clip: 'cast_big', recovery: 14, poise: 6 },
+  vinePull: { id: 'vinePull', element: 'nature', name: 'Vine Pull', category: { kind: 'mobility', rating: 70 }, blurb: 'Pulls an enemy to you, or you to a big one.', slot: 1, cost: 15, release: 10, wovenRelease: 5, cooldown: 360, mv: 0.4, clip: 'cast', recovery: 12, poise: 10 },
+  healingBloom: { id: 'healingBloom', name: 'Healing Bloom', category: { kind: 'heal', rating: 60 }, blurb: 'A circle of flowers that heals you while you stand in it.', slot: 2, cost: 30, release: 14, wovenRelease: 7, cooldown: 1320, mv: 0, clip: 'cast', recovery: 10, poise: 0 },
   emberBreath: {
-    id: 'emberBreath', name: 'Ember Breath', slot: 3, cost: 30, release: 10, wovenRelease: 5, cooldown: 1080, mv: 0.4, clip: 'cast', recovery: 6,
+    id: 'emberBreath', element: 'fire', name: 'Ember Breath', category: { kind: 'damage', rating: 40 }, blurb: 'Breathe fire for as long as you hold the button. Burns.', slot: 3, cost: 30, release: 10, wovenRelease: 5, cooldown: 1080, mv: 0.4, clip: 'cast', recovery: 6,
     status: { id: 'burn', stacks: 1 }, poise: 4,
   },
-  sproutSurge: { id: 'sproutSurge', name: 'Sprout Surge', slot: 4, cost: 0, release: 22, wovenRelease: 11, cooldown: 0, mv: 4, clip: 'cast_big', recovery: 18, knockdown: true, poise: 60, meter: true },
+  sproutSurge: { id: 'sproutSurge', element: 'nature', name: 'Sprout Surge', category: { kind: 'damage', rating: 100 }, blurb: 'A huge wave of growth. Paid for with the Surge meter.', slot: 4, cost: 0, release: 22, wovenRelease: 11, cooldown: 0, mv: 4, clip: 'cast_big', recovery: 18, knockdown: true, poise: 60, meter: true },
 };
 
 export const POWER = {

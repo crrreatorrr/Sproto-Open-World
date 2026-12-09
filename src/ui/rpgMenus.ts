@@ -273,7 +273,7 @@ export class RpgMenus {
       list.append(
         button('Rest', () => this.src.send({ kind: 'rest' })),
         button(points > 0 ? `Skills (${points} ${points === 1 ? 'point' : 'points'})` : 'Skills', () => this.src.openMenu('skills')),
-        button('Powers (free swaps here)', () => this.src.openMenu('powers')),
+        button('Attune spells', () => this.src.openMenu('powers')),
         button('Leave', () => this.src.send({ kind: 'closeMenu' })),
       );
       s.append(list);

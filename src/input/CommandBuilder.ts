@@ -46,6 +46,11 @@ export class CommandBuilder {
    * early Halo games (bindings.ts, DUAL_TAP).
    */
   dualWield = false;
+  /**
+   * The quick spell wheel is open (the app sets it each frame): the cast buttons place spells
+   * instead of casting, and D-pad Left (which opened it) doesn't switch the view.
+   */
+  wheelOpen = false;
   /** Dual wield: how long each bumper has been down (s; -1 once the hold was used for something else). */
   private bumperL = 0;
   private bumperR = 0;
@@ -210,6 +215,11 @@ export class CommandBuilder {
   private finishFrame(held: number, pressed: number, look: LockLook | undefined): void {
     const inp = this.input;
     const pad = inp.pad;
+    if (this.wheelOpen) {
+      const off = BTN.spell1 | BTN.spell2 | BTN.spell3 | BTN.spell4 | BTN.toggleView;
+      held &= ~off;
+      pressed &= ~off;
+    }
     this.held = held;
     this.latched |= pressed;
     if (pressed) this.onLatch?.(pressed);
