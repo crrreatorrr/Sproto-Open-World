@@ -32,6 +32,8 @@ export type SimEvent =
       affinity: Affinity;
       /** The element chart's verdict (content/elements.ts), when it changed the damage. Not shown yet. */
       elemental?: Affinity;
+      /** The target's affinity for this hit's damage kind is warded or immune: the HUD's hook to say so. */
+      warded?: true;
       crit: boolean;
       heavy: boolean;
       pos: Vec3;
@@ -89,6 +91,8 @@ export type SimEvent =
   | { type: 'totemPlaced'; entity: EntityId; item: string; pos: Vec3 }
   | { type: 'currency'; entity: EntityId; amount: number; total: number }
   | { type: 'equip'; entity: EntityId; item: string; slot: 'staff' | 'robe' | 'charm' }
+  /** A Jetpack part went on (content/jetpack.ts): `count` of that part are installed now. */
+  | { type: 'jetPart'; entity: EntityId; item: string; count: number }
   | { type: 'bought'; entity: EntityId; merchant: string; item: string; price: number }
   | { type: 'refused'; entity: EntityId; action: string; reason: string }
   | { type: 'drink'; entity: EntityId; charges: number }
@@ -111,6 +115,8 @@ export type SimEvent =
   | { type: 'notice'; entity: EntityId; text: string }
   /** A boss or elite bark, once as a fight starts. A toast, not a dialogue. */
   | { type: 'bark'; entity: EntityId; speaker: string; text: string }
+  /** A resident's one line as you pass (Pacha L1): `node` is in its dialogue. A bubble over its head. */
+  | { type: 'npcBark'; npc: string; node: string }
   | { type: 'dialogueEnd'; entity: EntityId; npc: string }
   | { type: 'shrineRest'; entity: EntityId; shrine: string }
   | { type: 'questStarted'; entity: EntityId; quest: string }

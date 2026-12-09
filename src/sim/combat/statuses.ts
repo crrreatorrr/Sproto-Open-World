@@ -21,6 +21,7 @@ export function applyStatus(ctx: CombatCtx, target: Entity, id: StatusId, stacks
   if (!c || !v || c.action?.kind === 'dead') return;
   if (id === 'burn' && burnBlocked(target, ctx.now)) return;
   const affinity = statusAffinity(target, id);
+  if (affinity === 'immune') return;
   const k = AFFINITY_MULT[affinity];
   const st = (target.statuses ??= {});
   switch (id) {

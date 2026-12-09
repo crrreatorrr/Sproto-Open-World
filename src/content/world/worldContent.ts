@@ -3,7 +3,7 @@
  * region once the packs load after Play (`expansionRegistry.ts` adds them to these lists in place).
  * `SPROUTVALE_CONTENT` itself stays the valley, because its tests count that region alone.
  */
-import { DUNGEON_PORTALS, OVERWORLD_MIX_CAMPS, WEAPON_BOX_SHOPS } from '../packs/overworldMix';
+import { DUNGEON_PORTALS, OVERWORLD_MIX_CAMPS, OVERWORLD_QUEST_SPOTS, WEAPON_BOX_SHOPS } from '../packs/overworldMix';
 import { ROOTDEEP_CONTENT } from '../packs/rootdeep';
 import { EXTRA_SHRINE_PLACEMENTS } from '../packs/shrines';
 import { SPROUTVALE_CONTENT, type Placement, type RegionContent } from './sproutvaleContent';
@@ -36,9 +36,9 @@ const WEAPON_BOX_PLACEMENTS = WEAPON_BOX_SHOPS.map((b) => ({
 export const WORLD_CONTENT: Required<RegionContent> = {
   npcs: [...all('npcs'), ...WEAPON_BOX_PLACEMENTS],
   shrines: [...all('shrines'), ...EXTRA_SHRINE_PLACEMENTS],
-  chests: all('chests'),
+  chests: [...all('chests'), ...OVERWORLD_QUEST_SPOTS.chests],
   mounts: all('mounts'),
-  objects: all('objects'),
+  objects: [...all('objects'), ...OVERWORLD_QUEST_SPOTS.objects],
   obstacles: all('obstacles'),
   enemies: all('enemies'),
   camps: [...all('camps'), ...OVERWORLD_MIX_CAMPS],
