@@ -9,13 +9,6 @@
  */
 import type { Affinity } from './enemies';
 import { SPELLS, type SpellElement } from './spells';
-import { DREAM_ELEMENTS } from './packs/dreamersPath';
-import { BELL_ELEMENTS } from './packs/bellmere';
-import { WILLOW_ELEMENTS } from './packs/willowrun';
-import { MAPLE_ELEMENTS } from './packs/maple';
-import { FROST_ELEMENTS } from './packs/frostspine';
-import { LIFE_ELEMENTS } from './packs/life';
-import { PACHA_ELEMENTS } from './packs/pacha';
 
 export const ELEMENT_MULT = { weak: 1.5, normal: 1, resist: 0.5 } as const satisfies Record<Affinity, number>;
 
@@ -82,14 +75,7 @@ export const ENEMY_ELEMENTS: Record<string, SpellElement | null> = {
   skyfire_drake: 'fire',
   deep_warden: 'earth',
 };
-// The expansion packs' enemies, one line per pack so parallel packs never touch the same line.
-Object.assign(ENEMY_ELEMENTS, DREAM_ELEMENTS);
-Object.assign(ENEMY_ELEMENTS, BELL_ELEMENTS);
-Object.assign(ENEMY_ELEMENTS, WILLOW_ELEMENTS);
-Object.assign(ENEMY_ELEMENTS, MAPLE_ELEMENTS);
-Object.assign(ENEMY_ELEMENTS, FROST_ELEMENTS);
-Object.assign(ENEMY_ELEMENTS, LIFE_ELEMENTS);
-Object.assign(ENEMY_ELEMENTS, PACHA_ELEMENTS);
+// The expansion packs' enemies join this table when the packs load (expansionRegistry.ts).
 
 /** How an enemy of element `defender` takes a hit of element `attack`. Either missing is normal. */
 export function elementAffinity(attack: SpellElement | null | undefined, defender: SpellElement | null | undefined): Affinity {
