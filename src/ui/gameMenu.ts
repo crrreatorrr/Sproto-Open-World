@@ -19,7 +19,7 @@ import type { MenuNav, Screen } from './MenuNav';
 import { loadRelicCopy, pressCard, relicKey, relicPad, relicsModel, renderRelics } from './relicsTab';
 import { itemIconHtml } from './icons';
 import { MENU_TABS, type MenuTab } from './menuTabs';
-import { KIND_NAMES, SWAP_RULE, costText, dungeonShrineGroups, gearCompare, inventoryGroups, itemStats, jetPartsText, jetpackText, ownsJetpack, levelProgress, nextLead, questLog, readyText, shrineGroups, skillGain, staffTraitText, swapCooldown } from './rpgText';
+import { KIND_NAMES, SWAP_RULE, costText, dungeonShrineGroups, gearCompare, inventoryGroups, itemStats, jetPartsText, jetpackText, ownsJetpack, levelProgress, masteryBadge, nextLead, questLog, readyText, shrineGroups, skillGain, staffTraitText, swapCooldown } from './rpgText';
 
 export { MENU_TABS, type MenuTab } from './menuTabs';
 
@@ -434,8 +434,10 @@ export class GameMenu {
     const pts = p.points;
     const cls = classOf(p.class);
     const passive = CLASS_PASSIVES[cls.id];
+    const mastery = masteryBadge(p);
     body.append(
-      el('p', 'note points', pts > 0 ? `${pts} skill ${pts === 1 ? 'point' : 'points'} to spend` : 'No skill points to spend. Level up to earn 2.'),
+      el('p', 'note mastery', mastery.text),
+      el('p', 'note points', pts > 0 ? `${pts} skill ${pts === 1 ? 'point' : 'points'} to spend` : mastery.points > 0 ? 'Only Magic points to spend.' : 'No skill points to spend. Level up to earn 2.'),
       el('p', 'note passive', `${cls.name} · ${passive.name}: ${passive.text}`),
     );
     const tree = el('div', 'skill-tree');
@@ -450,7 +452,7 @@ export class GameMenu {
         const pips = Array.from({ length: SKILL_MAX_RANK }, (_, i) => `<i class="${i < r ? 'on' : ''}"></i>`).join('');
         const nextLine = max ? 'Highest rank' : def.signature ? `${def.text}` : `Next rank: ${skillGain(id)}`;
         const html = `<span class="name">${def.name}</span><span class="rank">${r} / ${SKILL_MAX_RANK}</span><span class="pips">${pips}</span><span class="blurb">${nextLine}</span>`;
-        const b = cell(button(html, () => this.src.send({ kind: 'spendSkill', skill: id }), `btn skill${max ? ' max' : ''}${pts <= 0 ? ' poor' : ''}`), x, y);
+        const b = cell(button(html, () => this.src.send({ kind: 'spendSkill', skill: id }), `btn skill${max ? ' max' : ''}${pts + (br === 'magic' ? mastery.points : 0) <= 0 ? ' poor' : ''}`), x, y);
         b.dataset.skill = id;
         col.append(b);
       });

@@ -1,10 +1,11 @@
 import { ENEMIES } from '../../content/enemies';
 import {
-  GEAR_LOCK_TICKS, PERK_IDS, PERKS, RESPEC_SPROUTS_PER_LEVEL, SKILL_IDS, SKILL_MAX_RANK, hasPerk, noSkills, ranksSpent, type SkillId,
+  GEAR_LOCK_TICKS, PERK_IDS, PERKS, RESPEC_SPROUTS_PER_LEVEL, SKILLS, SKILL_IDS, SKILL_MAX_RANK, hasPerk, noSkills, ranksSpent, type SkillId,
 } from '../../content/progression';
 import { ATTUNE_SLOTS, LOADOUT_SLOTS, SPELLS, SPELL_BY_SLOT, SWAP_MIN_COOLDOWN, type SpellId } from '../../content/spells';
 import type { Entity, Progress } from '../entity';
 import type { SimEvent } from '../events';
+import { masteryPointsUsed } from './mastery';
 import { recompute } from './rpg';
 
 /**
@@ -149,10 +150,15 @@ function perksReached(before: readonly string[], e: Entity, ctx: Ctx): void {
 export function spendSkill(ctx: Ctx, e: Entity, skill: SkillId): void {
   const p = e.progress!;
   if (!SKILL_IDS.includes(skill)) return refuse(ctx, e, 'spendSkill', 'There is no such skill.');
-  if (p.points <= 0) return refuse(ctx, e, 'spendSkill', 'No skill points to spend.');
+  // Magic Mastery's points (systems/mastery.ts) go only on the Magic branch, and before the others.
+  const mastery = SKILLS[skill].branch === 'magic' && (p.mastery?.points ?? 0) > 0 ? p.mastery! : null;
+  if (!mastery && p.points <= 0) {
+    return refuse(ctx, e, 'spendSkill', (p.mastery?.points ?? 0) > 0 ? 'Mastery points go only on Magic.' : 'No skill points to spend.');
+  }
   if (p.skills[skill] >= SKILL_MAX_RANK) return refuse(ctx, e, 'spendSkill', 'That skill is at its highest rank.');
   const before = PERK_IDS.filter((k) => hasPerk(p.skills, k));
-  p.points--;
+  if (mastery) mastery.points--;
+  else p.points--;
   p.skills[skill]++;
   recompute(e);
   ctx.events.push({ type: 'skillSpent', entity: e.id, skill, rank: p.skills[skill] });
@@ -171,7 +177,10 @@ export function respecSkills(ctx: Ctx, e: Entity): void {
   if (p.sprouts < cost) return refuse(ctx, e, 'respecSkills', `Resetting costs ${cost} Sprouts.`);
   p.sprouts -= cost;
   p.skills = noSkills();
-  p.points += spent;
+  // Ranks Magic Mastery's points bought come back as mastery points, still Magic-only.
+  const mastered = Math.min(spent, masteryPointsUsed(p));
+  if (p.mastery) p.mastery.points += mastered;
+  p.points += spent - mastered;
   recompute(e);
   ctx.events.push({ type: 'currency', entity: e.id, amount: -cost, total: p.sprouts });
   ctx.events.push({ type: 'skillsReset', entity: e.id, refunded: spent, cost });

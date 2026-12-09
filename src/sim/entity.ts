@@ -306,6 +306,13 @@ export interface Progress {
   god?: boolean;
   /** The Brick Phone is open (its shrine list), like `atShrine`: a menu the sim opened. Never saved. */
   phone?: boolean;
+  /**
+   * Magic Mastery (expansion plan §6.4, systems/mastery.ts): the rank (1–10), the mastery XP earned,
+   * and the Magic-only points its ranks gave that are still to spend. Absent: rank 1 (an older save).
+   */
+  mastery?: { rank: number; xp: number; points: number };
+  /** The shrine the Waystone last left from outside Pacha, and goes back to from the Glade (systems/finding.ts). */
+  lastOverworldShrine?: string;
 }
 
 /** Session clocks for relics. Not saved: a load starts them over. */
@@ -362,6 +369,9 @@ export interface Interactable {
   used: boolean;
   /** Start of the lid swing. A chest already open in a save has finished opening. */
   openedAt?: number;
+  /** Behind an illusion (`Placement.hidden`): usable only while `revealed` (systems/finding.ts sets it each tick). */
+  hidden?: 'illusion';
+  revealed?: boolean;
 }
 
 /** A rideable animal. It has no body of its own: while ridden it follows its rider. */
@@ -627,6 +637,8 @@ export interface Obstacle {
   breakable?: boolean;
   /** Smashed: no collider, until the fight resets. */
   broken: boolean;
+  /** An illusion wall (`Placement.hidden`): never a collider; the Seer's Eye shows it. */
+  hidden?: 'illusion';
 }
 
 export interface Projectile {

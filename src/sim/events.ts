@@ -135,6 +135,8 @@ export type SimEvent =
   | { type: 'skillSpent'; entity: EntityId; skill: string; rank: number }
   | { type: 'skillPoints'; entity: EntityId; amount: number; total: number }
   | { type: 'skillsReset'; entity: EntityId; refunded: number; cost: number }
+  /** A Magic Mastery rank reached (systems/mastery.ts): `points` Magic-only points with it. */
+  | { type: 'masteryRank'; entity: EntityId; rank: number; points: number }
   | { type: 'perk'; entity: EntityId; perk: string }
   | { type: 'cleanse'; entity: EntityId; status: StatusId }
   // Boss fights (M5).

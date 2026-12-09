@@ -21,6 +21,9 @@
   inset: -3px; background: #fff; clip-path: polygon(50% 0, 92% 100%, 50% 76%, 8% 100%);
   transform: rotate(var(--facing, 0rad)); filter: drop-shadow(0 0 2px #000);
 }
+/* The Starlit Map's finds: a Ley Stone is a violet star point, a grove a soft green ring. */
+.map-pin.ley::before { inset: 2px; background: #c79bff; border: 2px solid #3a1f5c; transform: rotate(45deg); box-shadow: 0 0 8px rgba(199, 155, 255, 0.9); }
+.map-pin.grove::before { inset: 1px; border-radius: 50%; border: 3px solid #8be38a; box-shadow: 0 0 8px rgba(139, 227, 138, 0.8); }
 .map-pin.lit { transform: scale(1.7); z-index: 2; }
 .map-legend { flex: 1 1 260px; min-width: 240px; max-width: 360px; }
 .btn.map-row { font-size: 16px; padding: 8px 14px; }

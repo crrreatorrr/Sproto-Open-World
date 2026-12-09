@@ -20,6 +20,11 @@ export interface Placement {
   pos: [number, number, number];
   yaw: number;
   /**
+   * Behind an illusion (expansion plan §6.6): the Seer's Eye shows it. A hidden chest or object can't
+   * be used until it is shown; an illusion wall (an obstacle) never stands, you walk through it.
+   */
+  hidden?: 'illusion';
+  /**
    * The dream layer (expansion plan §4.1): there only while dreaming (`dream`), or gone while
    * dreaming (`waking`). Its collider follows. Absent: in both.
    */
