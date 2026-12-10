@@ -13,7 +13,8 @@ import { ctxOf } from './m1bHelpers';
 
 const ARCHETYPES = ['grunt', 'slinger', 'wisp', 'brute'] as const;
 const KINDS: DamageKind[] = ['physical', 'arcane'];
-const AFFINITIES = ['weak', 'normal', 'resist'];
+// `warded` is Pacha's magic-only rule (expansion plan §6.3): physical hits do a tenth. Still nothing is immune.
+const AFFINITIES = ['weak', 'normal', 'resist', 'warded'];
 
 const info = (over: Partial<HitInfo>): HitInfo => ({
   move: 'test', base: 20, kind: 'physical', poise: 8, hitstun: 0, knockdown: false, pushback: 0, hitstop: 0,

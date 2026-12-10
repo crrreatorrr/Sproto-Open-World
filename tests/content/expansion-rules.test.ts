@@ -81,5 +81,12 @@ describe('expansion rules', () => {
     }
   });
 
-  it.todo('new creatures use placeholders');
+  it('new creatures use placeholders', () => {
+    for (const pack of EXPANSION_PACKS) {
+      for (const [id, def] of Object.entries(pack.enemies)) {
+        expect(def.model, `${pack.id}: ${id}`).toBe('placeholder');
+        expect(def.placeholder?.shape, `${pack.id}: ${id}`).toBeDefined();
+      }
+    }
+  });
 });
