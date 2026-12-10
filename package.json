@@ -25,6 +25,7 @@
     "import:assets": "node tools/import-sibling-assets.mjs",
     "postimport:assets": "node tools/finish-env-props.mjs",
     "check:assets": "node scripts/check-assets.mjs",
+    "assets:placeholders": "vite-node tools/placeholder-report.ts --",
     "budgets": "node scripts/check-budgets.mjs",
     "build:pvp-sim": "node scripts/build-pvp-sim.mjs"
   },
