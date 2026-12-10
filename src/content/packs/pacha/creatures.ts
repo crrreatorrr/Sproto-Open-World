@@ -526,7 +526,7 @@ const UNWRITTEN: EnemyDef = {
   ]),
 };
 
-/** The Unsung: the nightmare that feeds on Pacha, a drowned moon in torn shadow. The final boss. Authored at 8 m, grown ×1.5. */
+/** The Unsung: the nightmare that feeds on Pacha, a drowned moon in torn shadow. The final boss. Authored at 7 m, grown ×1.5 to 10.5 m: the brief's 12 m would push its crown out of the lock-on camera's frame (tests/sim/enemy-size-camera.test.ts). */
 const UNSUNG: EnemyDef = {
   ...boss,
   id: 'unsung',
@@ -535,7 +535,7 @@ const UNSUNG: EnemyDef = {
   xp: 6000,
   hp: 9000,
   poise: 520,
-  body: { radius: 2.4, height: 8 },
+  body: { radius: 2.4, height: 7 },
   defense: { physical: 12, arcane: 4 },
   profile: { damage: WARDED, status: { burn: 'normal', chill: 'normal', shock: 'normal' } },
   level: 30,
