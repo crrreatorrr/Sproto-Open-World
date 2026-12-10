@@ -228,11 +228,15 @@ const matches = (e: Entity, tag: string) => {
   return def.id === tag || !!def.tags?.includes(tag);
 };
 
-/** Kill one living enemy matching `tag`, resting at a shrine to bring the camps back if none is left. */
-export function hunt(w: SimWorld, tag: string, leaveLoot = false): SimEvent[] {
+/**
+ * Kill one living enemy matching `tag`, resting at a shrine to bring the camps back if none is left.
+ * Hunting for `item`, it passes over camps that gave it already (`dropOnce`, Task A1), as a player would.
+ */
+export function hunt(w: SimWorld, tag: string, leaveLoot = false, item?: string): SimEvent[] {
   const loaded = (x: number, z: number) => w.cellReady(...cellOf(x, z));
+  const spent = (e: Entity) => !!item && !!e.brain!.camp && (prog(w).dropsTaken ?? []).includes(`${e.brain!.camp}:${item}`);
   const find = () => w.entities.find(
-    (e) => e.brain && alive(e) && matches(e, tag) && !e.brain.summoned && !e.brain.held && loaded(e.brain.home.x, e.brain.home.z),
+    (e) => e.brain && alive(e) && matches(e, tag) && !e.brain.summoned && !e.brain.held && loaded(e.brain.home.x, e.brain.home.z) && !spent(e),
   );
   let target = find();
   const out: SimEvent[] = [];
@@ -323,7 +327,7 @@ function doObjective(w: SimWorld, o: Objective): void {
         const next = w.entities.find((e) => e.interactable?.id.startsWith(SPOTS[o.item]) && !e.interactable.used);
         if (!next) throw new Error(`no ${o.item} left to take`);
         use(w, next.interactable!.id);
-      } else if (SOURCES[o.item]) hunt(w, SOURCES[o.item]);
+      } else if (SOURCES[o.item]) hunt(w, SOURCES[o.item], false, o.item);
       else throw new Error(`nowhere to get ${o.item}`);
       break;
     }
