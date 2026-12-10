@@ -89,7 +89,8 @@ const MOTE: EnemyDef = {
   name: 'Mote',
   placeholder: { shape: 'swarmMote', color: 0xd9d6f0, glow: 0xfff6d8 },
   xp: 30,
-  // Under an Arcane Bolt from the first staff (20 × 0.6).
+  // One Arcane Bolt from the first staff at level 1: 20 × 0.6 = 12, × 0.8 for the level gap
+  // (computeDamage clamps it there) = 9.6, which rounds to 10.
   hp: 10,
   poise: 4,
   body: { radius: 0.2, height: 0.4 },
@@ -737,27 +738,28 @@ export const PACHA_CREATURE_ITEMS: Record<string, ItemDef> = {
   itm_calfs_spark: { id: 'itm_calfs_spark', name: 'Calf\'s Spark', kind: 'quest', rarity: 'rare', blurb: 'A hunt\'s trophy: a spark from a skittish calf.' },
 };
 
-const common: DropTable = { sprouts: [16, 26], heartChance: 0.2 };
-const tough: DropTable = { sprouts: [22, 34], heartChance: 0.25 };
+/** Fresh tables each time, so changing one creature's drops (P5 adds quest items) changes no other. */
+const common = (): DropTable => ({ sprouts: [16, 26], heartChance: 0.2 });
+const tough = (): DropTable => ({ sprouts: [22, 34], heartChance: 0.25 });
 const trophy = (id: (typeof PACHA_BOSS_IDS)[number], sprouts: [number, number]): DropTable =>
   ({ sprouts, heartChance: 1, items: [{ item: PACHA_BOSS_TROPHIES[id], chance: 1 }] });
 
 export const PACHA_CREATURE_DROPS: Record<string, DropTable> = {
   mote: { sprouts: [2, 4], heartChance: 0.05 },
-  puffcap: common,
-  cinderling: common,
-  ashbloom: common,
-  kiln_toad: tough,
-  frostmoth: common,
-  bog_sleeper: tough,
-  glacier_shell: tough,
-  thistle_imp: common,
-  static_kite: common,
-  conductor_totem: tough,
-  inkling: common,
-  glass_moth: common,
-  page_wraith: tough,
-  nightmare_sprout: common,
+  puffcap: common(),
+  cinderling: common(),
+  ashbloom: common(),
+  kiln_toad: tough(),
+  frostmoth: common(),
+  bog_sleeper: tough(),
+  glacier_shell: tough(),
+  thistle_imp: common(),
+  static_kite: common(),
+  conductor_totem: tough(),
+  inkling: common(),
+  glass_moth: common(),
+  page_wraith: tough(),
+  nightmare_sprout: common(),
   thrice_burnt: trophy('thrice_burnt', [300, 420]),
   old_winterbloom: trophy('old_winterbloom', [320, 440]),
   stormherd: trophy('stormherd', [320, 440]),
