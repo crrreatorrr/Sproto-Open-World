@@ -345,6 +345,9 @@ export function countFor(o: Objective, events: readonly SimEvent[], e: Entity, e
       case 'interact':
         if (ev.type === 'interact' && ev.entity === e.id && ev.object === o.object) n++;
         break;
+      case 'sleep':
+        if (ev.type === 'dreamStart' && ev.entity === e.id && ev.shrine === o.shrine) n++;
+        break;
       case 'collect':
         break;
     }
@@ -528,7 +531,7 @@ function useObject(ctx: RpgCtx, e: Entity, obj: Entity): void {
     return;
   }
   // In a dream a reality check answers with its dream line, and an anchor steadies you (systems/dream.ts).
-  if (e.dream && def?.dreamAnchor) return holdAnchor(ctx.events, e, obj);
+  if (e.dream && def?.dreamAnchor) return holdAnchor(ctx.events, e, obj, ctx.world.flags);
   if (e.dream && def?.dreamNode) {
     ctx.events.push({ type: 'interact', entity: e.id, object: ia.id, kind: 'object' });
     return enterNode(ctx, e, ia.id, def.dreamNode);

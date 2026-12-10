@@ -75,6 +75,13 @@ export interface EnemyMoveDef {
   weight: number;
   cooldown: number;
   unblockable?: boolean;
+  /**
+   * A touch that takes lucidity instead of health (a Fadeling's, expansion plan §4.3): a dreamer it
+   * hits loses this much lucidity and no health. Awake, it hits as usual.
+   */
+  lucidity?: number;
+  /** A drowsy bite (a Sleepwalker Grub's, §4.3): a player it hits loses this much stamina as well. */
+  drowsy?: number;
   /** Knocks the player back this far (m). */
   knockback?: number;
   /** Hyper armor from wind-up start: hits don't interrupt it (poise still breaks). */

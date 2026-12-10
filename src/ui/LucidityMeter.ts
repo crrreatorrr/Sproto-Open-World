@@ -12,6 +12,11 @@ export class LucidityMeter {
   readonly root = document.createElement('div');
   private readonly fill = document.createElement('div');
   private shown = -1;
+  /**
+   * The most this dream has held: a full meter. A dream starts full, at 100 or, after Act One's
+   * "Holding On", at 130 (content/dream.ts maxLucidity), so the first reading of a dream sets it.
+   */
+  private full = LUCIDITY_START;
 
   constructor() {
     this.root.className = 'lucidity-meter';
@@ -34,9 +39,15 @@ export class LucidityMeter {
     this.root.classList.toggle('active', lucidity !== null);
     if (lucidity === null) {
       this.shown = -1;
+      if (this.full !== LUCIDITY_START) this.root.setAttribute('aria-valuemax', String(LUCIDITY_START));
+      this.full = LUCIDITY_START;
       return;
     }
-    const share = Math.max(0, Math.min(1, lucidity / LUCIDITY_START));
+    if (lucidity > this.full) {
+      this.full = lucidity;
+      this.root.setAttribute('aria-valuemax', String(Math.round(lucidity)));
+    }
+    const share = Math.max(0, Math.min(1, lucidity / this.full));
     const rounded = Math.round(share * 200) / 200;
     if (rounded === this.shown) return;
     this.shown = rounded;

@@ -52,6 +52,15 @@ export function registerExpansion(): void {
     Object.assign(QUEST_CLUES, pack.clues);
     for (const [id, clue] of Object.entries(pack.clues)) if (QUESTS[id]) QUESTS[id].clue = clue;
     Object.assign(DIALOGUE, pack.dialogue);
+    // New lines for an existing character: the first passing entry rule wins, so where they go matters.
+    for (const patch of pack.dialoguePatches ?? []) {
+      const graph = DIALOGUE[patch.graph];
+      const at = graph.entry.findIndex((r) => r.node === patch.before);
+      if (at < 0) throw new Error(`${pack.id}: ${patch.graph} has no entry rule for ${patch.before}`);
+      for (const id of Object.keys(patch.nodes)) if (graph.nodes[id]) throw new Error(`${pack.id}: ${patch.graph}.${id} already exists`);
+      graph.entry.splice(at, 0, ...patch.entry);
+      Object.assign(graph.nodes, patch.nodes);
+    }
     Object.assign(DROPS, pack.drops);
     Object.assign(MERCHANTS, pack.merchants);
     Object.assign(SHRINE_TITLES, pack.shrineTitles);

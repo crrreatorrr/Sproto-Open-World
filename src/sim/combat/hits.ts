@@ -263,6 +263,17 @@ export function resolveHit(ctx: CombatCtx, attacker: Entity, target: Entity, inf
     delete target.statuses.chill;
     ctx.events.push({ type: 'statusEnd', entity: target.id, status: 'chill' });
   }
+  // Act One's dream creatures (expansion plan §4.3): a Fadeling's touch takes lucidity, not health;
+  // a Sleepwalker Grub's bite takes stamina too.
+  const dreamMove = attacker.brain ? enemyMove(attacker, info.move) : undefined;
+  if (dreamMove?.lucidity && target.dream) {
+    target.dream.lucidity = Math.max(0, target.dream.lucidity - dreamMove.lucidity);
+    damage = 0;
+  }
+  if (dreamMove?.drowsy && target.progress) {
+    tv.stamina = Math.max(0, tv.stamina - dreamMove.drowsy);
+    tv.staminaDelay = PLAYER_STATS.staminaDelay;
+  }
   tv.hp -= damage;
   // Poise that just broke can't break again until the stagger is over.
   const wasBroken = isBroken(ta);
