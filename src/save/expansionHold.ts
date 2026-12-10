@@ -7,6 +7,7 @@ import { DUNGEON_LIST } from '../content/dungeons/catalog';
 import { inExpansionRegion, isExpansionRegistered } from '../content/expansionState';
 import { ITEMS } from '../content/items';
 import { QUESTS } from '../content/quests';
+import { SPELLS } from '../content/spells';
 import { WORLD_CONTENT } from '../content/world/worldContent';
 import type { SaveFile } from './schema';
 
@@ -15,7 +16,8 @@ const isTable = (v: unknown): v is Record<string, unknown> => !!v && typeof v ==
 
 /**
  * Whether a save names content the base game doesn't have while the expansion isn't registered:
- * an item held, worn or on the weapon bar, or a quest (in progress, done or tracked). Reads a
+ * an item held, worn or on the weapon bar, a quest (in progress, done or tracked), or a spell known
+ * (Pacha's, bought from the Grand Wizard). Reads a
  * validated save's shape only, so it is safe on any save `validate` passed.
  */
 export function holdsExpansionIds(s: SaveFile): boolean {
@@ -27,6 +29,7 @@ export function holdsExpansionIds(s: SaveFile): boolean {
   const guns = new Set((p.guns ?? []).map((g) => g.uid));
   if ((p.weapons ?? []).some((id) => id !== null && !guns.has(id) && item(id))) return true;
   if (Object.keys(p.quests).some((id) => !Object.hasOwn(QUESTS, id))) return true;
+  if (p.spells.some((id) => !Object.hasOwn(SPELLS, id))) return true;
   return !!p.tracked && !Object.hasOwn(QUESTS, p.tracked);
 }
 

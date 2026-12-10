@@ -40,6 +40,7 @@ import { lockOn } from './combat/lockon';
 import { playerCombat, type CombatCtx, type Motion } from './combat/playerCombat';
 import { wallBarrier } from './combat/powers/bramble';
 import { stepPowers } from './combat/powers/index';
+import { stepPachaSpells } from './combat/pachaSpells';
 import { stepProjectiles } from './combat/projectiles';
 import { applyStatus, tickStatuses } from './combat/statuses';
 import { defaultAbilities, defaultAmmo, type Combat, type Entity, type EntityId, type Hazard, type PlayerId, type Team, type WorldState } from './entity';
@@ -1053,6 +1054,7 @@ export class SimWorld {
     this.gunRuntimeTick(ctx, rawCommands);
     for (const id of stepProjectiles(ctx, this.physics)) this.remove(id);
     for (const id of stepPowers(ctx)) this.remove(id);
+    for (const id of stepPachaSpells(ctx, this.physics, (e) => this.spawnSpellProjectile(e))) this.remove(id);
     for (const id of stepHazards(ctx)) this.remove(id);
     for (const { entity, source } of tickStatuses(ctx)) {
       if (entity.combat?.action?.kind !== 'dead') kill(ctx, entity, this.byId.get(source) ?? null);
@@ -1607,7 +1609,7 @@ export class SimWorld {
         this.holdLaterWaves();
         for (const e of this.entities) if (e.brain && !(e.brain.unique && this.world.killedUniques.includes(e.brain.unique))) this.reset(e, e.brain.home, e.brain.homeYaw);
       }
-      for (const e of [...this.entities]) if (e.projectile || e.powerArea) this.remove(e.id);
+      for (const e of [...this.entities]) if (e.projectile || e.powerArea || e.pachaArea) this.remove(e.id);
       this.callMount(player.progress?.lastShrine ?? null);
       this.events.push({ type: 'respawn', entity: player.id });
     }

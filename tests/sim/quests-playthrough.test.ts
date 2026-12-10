@@ -3,6 +3,7 @@ import { DUNGEON_IDS } from '../../src/content/dungeons/catalog';
 import { ITEMS } from '../../src/content/items';
 import { NPCS } from '../../src/content/npcs';
 import { EXPANSION_PACKS } from '../../src/content/packs/expansion';
+import { PACHA_SPELL_IDS } from '../../src/content/packs/pacha/spells';
 import { QUESTS } from '../../src/content/quests';
 import { SPELLS } from '../../src/content/spells';
 import { SPROUTVALE_CONTENT as C } from '../../src/content/world/sproutvaleContent';
@@ -122,7 +123,9 @@ describe('every quest, start to finish, on the baked world', () => {
     buy(w, 'staff_nobu');
     buy(w, 'staff_brick_phone');
     const p = prog(w);
-    expect([...p.spells].sort()).toEqual(Object.keys(SPELLS).sort());
+    // Pacha's spells are sold only in the Grand Wizard's Spellbook (tests/sim/pacha-spells.test.ts).
+    const pacha = new Set<string>(PACHA_SPELL_IDS);
+    expect([...p.spells].sort()).toEqual(Object.keys(SPELLS).filter((id) => !pacha.has(id)).sort());
     // Alien Ray is held for area 2. Rootcleaver is paid by the vault chest, opened while playing The Rootdeep above.
     // Guns are the gun classes' (a Wizard is never given one): tests/sim/classes.test.ts covers those.
     const staffs = Object.values(ITEMS).filter((i) => i.kind === 'staff' && !i.gun && i.id !== 'staff_alien_ray');

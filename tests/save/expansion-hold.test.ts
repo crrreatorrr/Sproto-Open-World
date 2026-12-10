@@ -71,6 +71,37 @@ describe('saves before the expansion loads', () => {
     expect(s.player.tracked).toBe('q_pack_errand');
   });
 
+  it("a save that knows one of Pacha's spells loads whole, and needs the expansion before play", async () => {
+    const m = await base();
+    const { SPELLS } = await import('../../src/content/spells');
+    const raw = v7();
+    const p = raw.player as Record<string, unknown> & { spells: string[]; loadout: (string | null)[]; attuned: string[] };
+    p.spells = [...p.spells, 'starfall'];
+    p.loadout = [p.loadout[0], p.loadout[1], p.loadout[2], 'starfall'];
+    p.attuned = [...p.attuned, 'starfall'];
+    const s = m.migrate(raw);
+    expect(s.player.spells).toContain('starfall');
+    expect(s.player.loadout[3]).toBe('starfall');
+    expect(s.player.attuned).toContain('starfall');
+    expect(m.migrate(JSON.parse(JSON.stringify(s)))).toEqual(s);
+    expect(m.saveNeedsExpansion(s)).toBe(true);
+    // Once the packs are in (a stand-in for Pacha's spell), it plays on, spell and all.
+    (SPELLS as Record<string, unknown>).starfall = { ...SPELLS.bolt, id: 'starfall', slot: 4 };
+    m.markExpansionRegistered();
+    expect(m.saveNeedsExpansion(s)).toBe(false);
+    const after = m.migrate(s);
+    expect(after.player.spells).toContain('starfall');
+    expect(after.player.attuned).toContain('starfall');
+  });
+
+  it('after registration, a spell nobody defines makes the save fail as before', async () => {
+    const m = await base();
+    m.markExpansionRegistered();
+    const raw = v7();
+    (raw.player as { spells: string[] }).spells.push('no_such_spell');
+    expect(() => m.migrate(raw)).toThrow();
+  });
+
   it('after registration, ids nobody defines are let go as before', async () => {
     const m = await base();
     m.markExpansionRegistered();

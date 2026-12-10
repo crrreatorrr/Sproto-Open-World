@@ -15,6 +15,7 @@ import { resolveHit, type HitInfo } from './hits';
 import type { CombatCtx } from './playerCombat';
 import { wishDir } from './playerCombat';
 import { castChargeMult, holdChargedBolt } from './staffTraits';
+import { firePachaSpell } from './pachaSpells';
 import { advanceChannel } from './powers/ember';
 import { firePower, powerRefused, seekerMods } from './powers/index';
 import { applyStatus } from './statuses';
@@ -150,18 +151,19 @@ export function advanceCast(ctx: CombatCtx, p: Entity, cmd: InputCommand, physic
     a.released = true;
     c.cooldowns[a.spell] = def.cooldown;
     ctx.events.push({ type: 'cast', entity: p.id, spell: a.spell, woven: a.woven });
-    const { target, point } = spellAim(ctx, p, cmd ?? idleInput(p.tf.yaw), physics, def.chain?.range ?? SPELL_TARGET_RANGE);
-    fire(ctx, p, a.spell, a.woven, target, physics, spawn, point);
+    const input = cmd ?? idleInput(p.tf.yaw);
+    const { target, point } = spellAim(ctx, p, input, physics, def.chain?.range ?? SPELL_TARGET_RANGE);
+    if (!firePachaSpell(ctx, p, a.spell, a.woven, input, physics, spawn, target, point)) fire(ctx, p, a.spell, a.woven, target, physics, spawn, point);
     cleanse(ctx, p, a.spell);
   }
   if (a.t >= a.release + def.recovery) c.action = null;
 }
 
-function spellInfo(id: SpellId, base: number, from: Vec3): HitInfo {
+function spellInfo(id: SpellId, base: number, from: Vec3, woven: boolean): HitInfo {
   const def = SPELLS[id];
   return {
     move: id, base, kind: 'arcane', poise: def.poise, hitstun: def.knockdown ? 45 : 20, knockdown: !!def.knockdown, pushback: def.knockdown ? 1.5 : 0.3,
-    hitstop: 0, unblockable: true, heavy: id === 'blast', crit: false, mana: 0, from, projectile: true,
+    hitstop: 0, unblockable: true, heavy: id === 'blast', crit: false, mana: 0, from, projectile: true, ...(woven ? { woven: true } : {}),
   };
 }
 
@@ -192,6 +194,7 @@ function fire(ctx: CombatCtx, p: Entity, id: SpellId, woven: boolean, target: En
           owner: p.id, team: p.combat!.team, kind: 'arcane', damage: power, poise: def.poise, radius: def.projectile.radius,
           life: Math.ceil(def.projectile.range / (sp * DT)), reflected: false, spell: id, explode: def.projectile.explodeRadius,
           status: def.status, interrupts: def.interruptsRanged, knockdown: def.knockdown, woven, ...seekerMods(p, id, target),
+          ...(def.projectile.pierce ? { pierce: def.projectile.pierce } : {}),
         },
         view: { model },
       });
@@ -207,7 +210,7 @@ function fire(ctx: CombatCtx, p: Entity, id: SpellId, woven: boolean, target: En
       if (!enemyOf(p, e) || flatDist(at, e.tf.pos) > def.nova.radius + (e.body?.radius ?? 0)) continue;
       // The ring runs along the ground: it can't reach a flier overhead.
       if (Math.abs(e.tf.pos.y - at.y) > def.nova.radius + (e.body?.height ?? 1.8)) continue;
-      const out = resolveHit(ctx, p, e, spellInfo(id, power, at));
+      const out = resolveHit(ctx, p, e, spellInfo(id, power, at, woven));
       if (out !== 'hit') continue;
       if (def.status && e.combat?.action?.kind !== 'dead') applyStatus(ctx, e, def.status.id, def.status.stacks, p.id);
       const dx = e.tf.pos.x - at.x, dz = e.tf.pos.z - at.z;
@@ -226,7 +229,7 @@ function fire(ctx: CombatCtx, p: Entity, id: SpellId, woven: boolean, target: En
     for (let i = 0; cur && i <= def.chain.jumps; i++) {
       points.push(chest(cur));
       hit.push(cur.id);
-      const out = resolveHit(ctx, p, cur, spellInfo(id, power * mult, points[points.length - 2]));
+      const out = resolveHit(ctx, p, cur, spellInfo(id, power * mult, points[points.length - 2], woven));
       if (out === 'hit' && def.status && cur.combat?.action?.kind !== 'dead') applyStatus(ctx, cur, def.status.id, def.status.stacks, p.id);
       mult *= def.chain.falloff;
       const from: Entity = cur;

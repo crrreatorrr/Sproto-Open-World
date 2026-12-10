@@ -145,6 +145,11 @@ export class Polish {
       case 'nova':
         this.impact.shatter({ x: e.pos.x, y: e.pos.y + 0.6, z: e.pos.z }, 16);
         return;
+      case 'spellFx':
+        // A Pacha spell: its placeholder effect, sized to the strike, and the sound it borrows.
+        this.playExpansionFx(`vfx_spell_${e.fx}`, e.pos, e.radius ?? 1);
+        placeholders()?.playExpansionSound(this.d.audio, `sfx_spell_${e.fx}`);
+        return;
       case 'explode':
         this.burn(e.pos, e.radius * 0.8, e.pos.y - 1);
         return;

@@ -75,6 +75,8 @@ export type SimEvent =
   | { type: 'frozen'; entity: EntityId; ticks: number }
   | { type: 'interrupt'; entity: EntityId; by: EntityId }
   | { type: 'blink'; entity: EntityId; from: Vec3; to: Vec3 }
+  /** A Pacha spell's moment (combat/pachaSpells.ts): its placeholder effect and sound, `vfx_spell_<fx>` and `sfx_spell_<fx>`. */
+  | { type: 'spellFx'; fx: string; entity: EntityId; pos: Vec3; radius?: number }
   /** Charged Bolt: a pulse while the charge grows; `frac` is how full it is (0..1). */
   | { type: 'boltCharge'; entity: EntityId; frac: number }
   /** A plunge attack hit the ground at `pos`; `hits` is how many enemies it caught. */

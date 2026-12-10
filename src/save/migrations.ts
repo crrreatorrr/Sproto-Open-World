@@ -1,5 +1,6 @@
 import { canWield, classOf, isClassId } from '../content/classes';
 import { DUNGEONS } from '../content/dungeons/catalog';
+import { isExpansionRegistered } from '../content/expansionState';
 import { ITEMS, STARTING_GEAR, TONIC } from '../content/items';
 import { MASTERY_MAX_RANK, MASTERY_XP } from '../content/mastery';
 import { installed, isJetPart } from '../content/jetpack';
@@ -155,8 +156,8 @@ function validate(s: Raw): SaveFile {
   return s as unknown as SaveFile;
 }
 
-/** Every known spell is one the game has. */
-const validSpells = (v: unknown): boolean => Array.isArray(v) && v.every((x) => typeof x === 'string' && Object.hasOwn(SPELLS, x));
+/** Every known spell is one the game has; until the expansion has loaded, one it may have (Pacha's: expansionHold.ts holds the save). */
+const validSpells = (v: unknown): boolean => Array.isArray(v) && v.every((x) => typeof x === 'string' && (Object.hasOwn(SPELLS, x) || !isExpansionRegistered()));
 
 /**
  * A sound save can still outlive the content it names. What the game no longer has is let go, gear

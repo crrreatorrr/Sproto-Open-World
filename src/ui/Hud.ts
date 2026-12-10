@@ -119,8 +119,12 @@ export function spellSlotGlyph(slot: number, device: GamepadInput['device'], sty
   return device === 'gamepad' ? `${padGlyph(mod, style)}+${padGlyph(SPELL_FACE[slot], style)}` : keyLabel(keys[`spell${SLOTS[slot]}`][0] ?? '');
 }
 
+/** A spell with no icon of its own (Pacha's, until the art pass) borrows its element's. */
+const ELEMENT_ICON: Partial<Record<NonNullable<(typeof SPELLS)[SpellId]['element']>, IconId>> = { fire: 'blast', ice: 'frostNova', lightning: 'chainZap', nature: 'vinePull' };
+const spellIconId = (id: SpellId): IconId => (Object.hasOwn(ICONS, id) ? (id as IconId) : ELEMENT_ICON[SPELLS[id]?.element ?? 'arcane'] ?? 'arcane');
+
 /** A spell's icon (or an empty slot's ring), for the HUD and the Powers tab. */
-export const spellIcon = (id: SpellId | null, cls = 'spell-ico'): string => (id ? icon(id, cls) : `<span class="ico ${cls} empty"></span>`);
+export const spellIcon = (id: SpellId | null, cls = 'spell-ico'): string => (id ? icon(spellIconId(id), cls) : `<span class="ico ${cls} empty"></span>`);
 
 interface Bar {
   root: HTMLElement;
