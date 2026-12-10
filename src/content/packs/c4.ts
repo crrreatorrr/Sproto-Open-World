@@ -250,10 +250,10 @@ export const C4_DROPS: Record<string, DropTable> = {
   rivet_gunner: { sprouts: [10, 18], heartChance: 0.25 },
   lens_warden: { sprouts: [40, 70], heartChance: 1 },
   hollow_giant: { sprouts: [100, 160], heartChance: 1 },
-  bramble_colossus: { sprouts: [60, 90], heartChance: 1, items: [{ item: 'giant_pumpkin', chance: 1, when: 'stagger', otherwise: 0.35 }] },
+  bramble_colossus: { sprouts: [60, 90], heartChance: 1, items: [{ item: 'giant_pumpkin', chance: 1, when: 'stagger', otherwise: 0.35, dropOnce: true }] },
   bramble_thrall: { sprouts: [6, 10], heartChance: 0.2 },
   // Spec §5.5: a Hex Wisp's table, plus the Thorn Seed it gives to a spell's kill (A7). Only these four carry one.
-  wisp_seeded: { sprouts: [5, 9], heartChance: 0.15, items: [{ item: 'charm_iron_root', chance: 0.03 }, { item: 'thorn_seed', chance: 1, when: 'spell' }] },
+  wisp_seeded: { sprouts: [5, 9], heartChance: 0.15, items: [{ item: 'charm_iron_root', chance: 0.03 }, { item: 'thorn_seed', chance: 1, when: 'spell', dropOnce: true }] },
 };
 
 /**
