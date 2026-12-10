@@ -450,7 +450,7 @@ What the build added or settled that this draft left open. No line above was cha
    - Elder Pepe: just before Skyfire's busy line (`a12_busy`), so his Skyfire and Elder's Garden offers and turn-ins still come first, and a Skyfire under way never holds Act One back. Each rule also steps aside while Scrapjaw's turn-in (`scrapjaw_return`) is due.
    - Collector Pepe: at the front, stepping aside while the Lost Relics or the Rootdeep turn-in is due. His `a5_after` line also steps aside while one of his own quests is on offer.
    - Tansy: at the front, stepping aside while her own turn-in (`a7_done`) is due.
-2. **Level 5** (open point 2): both, as written. The quest's prerequisite is `q_wake_up` done and level 5.
+2. **Level 5** (open point 2): both, as written, and Pest Control done too. The quest needs `q_wake_up` and `q_pest_control` done and level 5. A player can reach level 5 before taking Pest Control, and the Elder's Act One rules sit above his base-game ones, so without that they would hide Pest Control's offer and busy line.
 3. **The lucidity bonus** (open point 5): the sim reads `dream.lucid_plus30` (`content/dream.ts`, `maxLucidity`): a dream starts at 130 and holds 130. The Voice's node sets it, as drafted, and so does A3's reward.
 4. **The Dreamcatcher** (open point 6) is A1's quest reward. Its item id is the dream layer's `dreamcatcher`; `itm_dreamcatcher` is its icon.
 5. **New text**, besides §6 above:

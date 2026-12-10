@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { DIALOGUE } from '../../src/content/dialogue';
 import { DREAMCATCHER, LUCIDITY_BONUS, LUCIDITY_BONUS_FLAG, LUCIDITY_DRAIN_PER_S, LUCIDITY_START } from '../../src/content/dream';
 import { DREAM_QUESTS, ECHO_PIT_SHRINE } from '../../src/content/packs/dreamersPath';
 import { CELL_RES, CELL_SIZE, type CellColliders } from '../../src/content/world/format';
 import type { RegionContent } from '../../src/content/world/sproutvaleContent';
 import { SIM_HZ } from '../../src/sim/combat/ballistics';
 import { resolveHit, type HitInfo } from '../../src/sim/combat/hits';
+import { checkAll } from '../../src/sim/systems/rpg';
 import type { SimWorld } from '../../src/sim/SimWorld';
 import { evs, interact, stand, standBy, tick1, ui, village, VILLAGE_Y, type Village } from './m3Helpers';
 
@@ -147,6 +149,27 @@ describe("the Dreamer's Path in the sim", () => {
     v.w.world.flags[LUCIDITY_BONUS_FLAG] = 1;
     sleepAt(v.w, 'shrine_first_light');
     expect(v.w.view().lucidity).toBeCloseTo(LUCIDITY_START + LUCIDITY_BONUS - LUCIDITY_DRAIN_PER_S / SIM_HZ, 6);
+    v.w.dispose();
+  });
+
+  it("Elder Pepe's Act One lines never hide Pest Control: at level 5, Wake Up done, it comes first", async () => {
+    const v = await world();
+    const p = v.prog();
+    const opening = () => DIALOGUE.elder_pepe.entry.find((r) => checkAll(r.if, p, v.w.world))?.node;
+    p.level = 5;
+    p.quests.q_wake_up = { status: 'complete', step: 5, progress: [] };
+    // Not started: his after-Wake-Up line, then the Pest Control offer (turned down, it is offered again).
+    expect(opening()).toBe('wake_after');
+    v.w.world.flags['dialogue.q_wake_up.after'] = 1;
+    expect(opening()).toBe('pest_offer');
+    // Under way: his Pest Control busy line.
+    p.quests.q_pest_control = { status: 'active', step: 0, progress: [0] };
+    expect(opening()).toBe('pest_busy');
+    // Done: now Act One. Below level 5 it still waits.
+    p.quests.q_pest_control = { status: 'complete', step: 3, progress: [] };
+    expect(opening()).toBe('a1_offer');
+    p.level = 4;
+    expect(opening()).not.toMatch(/^a1_/);
     v.w.dispose();
   });
 });

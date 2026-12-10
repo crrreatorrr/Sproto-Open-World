@@ -41,9 +41,9 @@ const graphEffects = (g: Pick<DialogueGraph, 'nodes'>): Effect[] =>
 
 describe("the Dreamer's Path pack", () => {
   it('every quest is reachable, in story order', () => {
-    // Act One opens on Wake Up, Sproto (and level 5); each act after needs the one before.
-    expect(DREAM_QUESTS.q_restless_nights.prereq).toEqual([{ questDone: 'q_wake_up' }, { level: 5 }]);
-    const done = new Set<string>(['q_wake_up']);
+    // Act One opens after Wake Up, Sproto and Pest Control (and level 5); each act after needs the one before.
+    expect(DREAM_QUESTS.q_restless_nights.prereq).toEqual([{ questDone: 'q_wake_up' }, { questDone: 'q_pest_control' }, { level: 5 }]);
+    const done = new Set<string>(['q_wake_up', 'q_pest_control']);
     for (const q of quests) {
       const needs = (q.prereq ?? []).map(questDoneIn).filter((id): id is string => id !== null);
       for (const id of needs) expect(done.has(id), `${q.id} needs ${id}, done earlier`).toBe(true);

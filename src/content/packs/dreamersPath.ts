@@ -316,7 +316,9 @@ export const DREAM_SHRINE_TITLES: Record<string, string> = { [ECHO_PIT_SHRINE]: 
 export const DREAM_QUESTS: Record<string, QuestDef> = {
   q_restless_nights: {
     id: 'q_restless_nights', title: 'Restless Nights', giver: 'elder_pepe', kind: 'main',
-    prereq: [{ questDone: 'q_wake_up' }, { level: 5 }],
+    // After the Elder's own Pest Control: his Act One lines come before his base-game ones, so until
+    // then they would hide its offer and its busy line (a player can be level 5 before taking it).
+    prereq: [{ questDone: 'q_wake_up' }, { questDone: 'q_pest_control' }, { level: 5 }],
     steps: [
       { id: 'brief', text: 'Talk to Elder Pepe about your restless nights.', objectives: [{ kind: 'talk', npc: 'elder_pepe', node: 'a1_brief' }], marker: 'elder_pepe' },
       { id: 'granny', text: 'Visit Granny Nod, the dream-reader.', objectives: [{ kind: 'talk', npc: 'granny_nod', node: 'a1_parts' }], marker: 'granny_nod' },

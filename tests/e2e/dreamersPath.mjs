@@ -15,8 +15,8 @@
  *      the Echo Pit shrine, open the Dreamgate in the dream (act1.done), wake, and step through the
  *      waking Dreamgate to the Waking Glade.
  *
- * Every press is a pad press. The cheats beyond teleport: the save starts past Wake Up, Sproto at
- * level 5; god mode, so the Fadelings and the grubs cannot stop a run that is not about fighting;
+ * Every press is a pad press. The cheats beyond teleport: the save starts past Wake Up, Sproto and
+ * Pest Control at level 5; god mode, so the Fadelings and the grubs cannot stop a run that is not about fighting;
  * lucidity topped up after each teleport, as the walks it stands in for would be short; the Great
  * Fadeling's health set to 1, so the fight is one Light attack; and the stairs' top is a teleport.
  *
@@ -201,6 +201,8 @@ try {
   await page.evaluate(() => {
     const p = window.__qa.app.sim.playerEntity(0).progress;
     p.quests.q_wake_up = { status: 'complete', step: 5, progress: [] };
+    p.quests.q_pest_control = { status: 'complete', step: 3, progress: [] };
+    window.__qa.app.sim.world.flags['dialogue.q_wake_up.after'] = 1;
     p.level = 5;
   });
 
