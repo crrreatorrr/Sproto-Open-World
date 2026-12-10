@@ -264,6 +264,8 @@ export function resolveHit(ctx: CombatCtx, attacker: Entity, target: Entity, inf
     ctx.events.push({ type: 'statusEnd', entity: target.id, status: 'chill' });
   }
   tv.hp -= damage;
+  // Lucid (a Pacha staff trait) counts its quiet from here.
+  if (damage > 0) tc.hurtAt = ctx.now;
   // Poise that just broke can't break again until the stagger is over.
   const wasBroken = isBroken(ta);
   const wasParried = ta?.kind === 'stagger' && ta.reason === 'parried';

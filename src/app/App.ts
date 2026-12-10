@@ -14,7 +14,7 @@ import { SKYFIRE_END_CARD } from '../content/packs/c6';
 import { BOSS_BARKS } from '../content/story';
 import { POWER } from '../content/packs/c3';
 import { PERKS, SKILLS, type PerkId, type SkillId } from '../content/progression';
-import { staffCostMult } from '../content/packs/c2';
+import { spellCostMult } from '../content/pachaTraits';
 import { QUESTS, type QuestOffer } from '../content/quests';
 import { SANDBOX } from '../content/sandbox';
 import { SPELLS, WOVEN, type SpellId } from '../content/spells';
@@ -1124,7 +1124,7 @@ export class App {
       gunLayout: this.commands.gunLayout,
       mouse: m,
       blocked: !!menu || !me || me.combat?.action?.kind === 'dead',
-      costMult: staffCostMult(me?.progress?.equipment.staff),
+      costMult: spellCostMult(me?.progress?.equipment.staff),
       cooldowns: me?.combat?.cooldowns ?? {},
     });
     this.commands.wheelOpen = wheelOpen;
@@ -2308,7 +2308,7 @@ export class App {
       reticle: lp ? this.project(lp) : null,
       crosshair: this.crosshairState(view, lock),
       spells: v && c
-        ? { mana: v.mana, cooldowns: c.cooldowns ?? {}, casting: a?.kind === 'cast' ? a.spell : null, woven: view.now - c.lastHitTick <= WOVEN.window, learned: this.mode === 'world' ? p.progress?.spells : undefined, loadout: p.progress?.loadout, costMult: staffCostMult(p.progress?.equipment.staff), surge: p.powers?.surge ?? 0 }
+        ? { mana: v.mana, cooldowns: c.cooldowns ?? {}, casting: a?.kind === 'cast' ? a.spell : null, woven: view.now - c.lastHitTick <= WOVEN.window, learned: this.mode === 'world' ? p.progress?.spells : undefined, loadout: p.progress?.loadout, costMult: spellCostMult(p.progress?.equipment.staff), surge: p.powers?.surge ?? 0 }
         : null,
       wave: view.wave ? { ...view.wave } : null,
       bark: this.barkPoint(view),
