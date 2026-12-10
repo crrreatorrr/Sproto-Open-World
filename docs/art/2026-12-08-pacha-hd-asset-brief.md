@@ -2202,7 +2202,7 @@ Each asset is sized by its class's HD target (§2.7); sounds count both formats 
 | A world cell (120 KB) | largest 30.6 KB | Pacha cells as today's (target ≤ 60 KB) | Fine |
 | A region folder (30 MiB) | 1.6–6.8 MiB per region | Pacha about 4 MiB (cells, horizon, map); the other regions gain only baked props (under 1 MiB each) | Fine |
 | The whole build | `dist/` 70.8 MiB: models 28.1 MiB, world 33.3 MiB, audio 1.0 MiB, icons 0.4 MiB | **+71.5 MiB** in the repository (about +64 MiB as downloaded, one audio format) | The build roughly doubles. No check caps it, but downloads are on demand, by region |
-| Audio | 1.0 MiB (both formats) | +15.0 MiB, 10.5 MiB of it music | The biggest relative jump: keep music at ~96 kbps Opus, and confirm the owner wants five music tracks |
+| Audio | 1.0 MiB (both formats) | +15.0 MiB, 10.5 MiB of it music | The biggest relative jump. The owner kept all five music tracks (decided 2026-12-10), so keep music at ~96 kbps Opus |
 | Models | 28.1 MiB | about +50 MiB (B, C, M, P and held I; Pacha's 4 MiB region is in `world/`) | Bosses (15.6 MiB) and kits (7.6 MiB) are most of it |
 
 **Downloaded when a player goes there** (by the first region named in each row; shared assets download wherever first used):
