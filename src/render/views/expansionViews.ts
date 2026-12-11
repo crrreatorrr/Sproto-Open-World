@@ -38,6 +38,16 @@ export function useViewKit(k: ViewKit): void {
   kit = k;
 }
 
+/**
+ * The loader's path for a file under public/assets. EXPANSION_FILES and a placeholder's re-used mesh
+ * name it from there (`models/…`), as the world manifest does; the loader wants it from the site's
+ * root (`assets/models/…`), as WorldSession's propPath gives it.
+ */
+export const assetUrl = (path: string): string => {
+  const p = path.replace(/^\/+/, '');
+  return p.startsWith('assets/') ? p : `assets/${p}`;
+};
+
 type Files = Readonly<Record<string, string>>;
 
 /** How an expansion cache looks as a chest: the chest re-tinted, or its own HD file. */
@@ -56,7 +66,7 @@ function makeCacheView(Chest: ViewKit['ChestView']) {
       super(look.file === undefined ? assets : null);
       if (look.tint !== undefined) (this.mats[0] as THREE.MeshStandardMaterial).color.setHex(look.tint);
       if (look.file === undefined || !assets) return;
-      void assets.gltf(look.file, 'later').then((gltf) => {
+      void assets.gltf(assetUrl(look.file), 'later').then((gltf) => {
         if (this.disposed) return disposeTree(gltf.scene);
         this.owned = gltf.scene;
         if (this.useModel(gltf.scene)) return;
@@ -143,7 +153,7 @@ export class PlaceholderPropView implements EntityView {
     this.root.add(this.body, this.glint);
     const r = resolveExpansionAsset(id, files);
     if (!assets || (r?.source !== 'file' && !p.reuse)) return;
-    void placeholderPropScene(id, (path) => assets.gltf(path, 'later').then((g) => g.scene), files).then((scene) => {
+    void placeholderPropScene(id, (path) => assets.gltf(assetUrl(path), 'later').then((g) => g.scene), files).then((scene) => {
       if (this.disposed) return disposeTree(scene);
       this.body.removeFromParent();
       this.body = this.owned = scene;

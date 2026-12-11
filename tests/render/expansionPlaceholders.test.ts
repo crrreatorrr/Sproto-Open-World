@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { expansionSoundPlan, playExpansionSound } from '../../src/audio/expansionSounds';
@@ -113,7 +114,7 @@ describe('Pacha expansion placeholders, drawn and played', () => {
       const real = expansionView('prop_dreamers_cache', kind, hd.assets, { prop_dreamers_cache: file });
       expect(real).toBeInstanceOf(cacheViewClass());
       expect((real as CacheView).look).toEqual({ file });
-      expect(hd.asked).toEqual([`gltf:${file}`]);
+      expect(hd.asked).toEqual([`gltf:assets/${file}`]);
       tinted.dispose();
       real.dispose();
     }
@@ -137,8 +138,22 @@ describe('Pacha expansion placeholders, drawn and played', () => {
     const hd = fakeAssets();
     const v = expansionView('prop_bread_oven', 'object', hd.assets, { prop_bread_oven: 'models/props/pacha/bread_oven.glb' });
     expect(v).toBeInstanceOf(PlaceholderPropView);
-    expect(hd.asked).toEqual(['gltf:models/props/pacha/bread_oven.glb']);
+    expect(hd.asked).toEqual(['gltf:assets/models/props/pacha/bread_oven.glb']);
     expect(expansionView('prop_not_in_registry', 'chest', null, {})).toBeInstanceOf(ChestView);
+  });
+
+  it("a prop interactable that re-uses a mesh asks for a file that is there (final QA: the Glade Grove's flora 404ed)", () => {
+    for (const a of EXPANSION_ASSETS) {
+      if (a.kind !== 'P') continue;
+      const id = a.id;
+      const reuse = (a.placeholder as { reuse?: { model: string } }).reuse;
+      if (!reuse || reuse.model === 'chest') continue;
+      const ask = fakeAssets();
+      const v = new PlaceholderPropView(id, ask.assets, {});
+      expect(ask.asked, id).toEqual([`gltf:assets/${reuse.model}`]);
+      expect(existsSync(`public/${ask.asked[0].slice('gltf:'.length)}`), `${id}: ${ask.asked[0]}`).toBe(true);
+      v.dispose();
+    }
   });
 
   it('views, icons and props of the expansion wait for the deferred chunk', async () => {
