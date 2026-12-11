@@ -5,9 +5,12 @@ import { OBJECTS } from '../../src/content/objects';
 import {
   DREAMERS_CROOK, dreamCacheId, ECHO_CHARM, LEY_STONE_IDS, LIBRARY_PAGE, PAGE_CACHES, STARWEAVE_CHARMS, STARWEAVE_ROBE,
 } from '../../src/content/packs/pacha/secrets';
-import type { ChestPlacement, RegionContent } from '../../src/content/world/sproutvaleContent';
+import type { RegionContent } from '../../src/content/world/sproutvaleContent';
 import { WORLD_CONTENT } from '../../src/content/world/worldContent';
 import { choose, interact, standBy, tick1, ui, village, VILLAGE_Y, type Village } from './m3Helpers';
+
+/** One chest's placement, as `RegionContent` lists them. */
+type ChestPlacement = RegionContent['chests'][number];
 
 /**
  * Pacha's hidden-place quests, each played to its end by commands (P5b): "Ley Lines", "Lost Pages",
