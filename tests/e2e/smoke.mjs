@@ -22,10 +22,11 @@
  *   npm run test:e2e                 # headless
  *   npm run test:e2e -- --shots DIR  # also save screenshots
  *   SMOKE_STRICT_LONGTASKS=1 npm run test:e2e   # real GPU, long tasks asserted
- *   SMOKE_QUALITY=low node tests/e2e/smoke.mjs   # a graphics quality (low, medium, high) set before load
+ *   SMOKE_QUALITY=low SMOKE_DSF=2 node tests/e2e/smoke.mjs   # a graphics quality set before load, on a Retina-like page
  *
  * Over the gameplay window it also reports frame time (p50, p95, worst), draw calls and the JS heap.
  */
+import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
 
@@ -40,6 +41,10 @@ const url = server.resolvedUrls.local[0];
 const strictLongTasks = process.env.SMOKE_STRICT_LONGTASKS === '1';
 // SMOKE_QUALITY: start with this graphics quality (the settings' `quality`), as a player who chose it.
 const quality = process.env.SMOKE_QUALITY ?? null;
+// The build's data epoch (src/save/dataEpoch.ts): without it the game wipes `sow.settings` on boot.
+const epoch = readFileSync('src/save/dataEpoch.ts', 'utf8').match(/DATA_EPOCH = '([^']+)'/)[1];
+// SMOKE_DSF: device pixels per CSS pixel (2 for a Retina laptop, where each quality's pixel ratio applies).
+const dsf = Number(process.env.SMOKE_DSF ?? 1);
 // Headless Chromium never gets a GPU, so strict mode opens a visible window.
 const browser = await chromium.launch(strictLongTasks ? { headless: false } : { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const errors = [];
@@ -76,13 +81,18 @@ function padInit() {
 
 /** A fresh page with the simulated pad; console errors from every page count. */
 async function openPage() {
-  const p = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const p = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: dsf });
   p.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text());
   });
   p.on('pageerror', (e) => errors.push(String(e)));
   await p.addInitScript(padInit);
-  if (quality) await p.addInitScript((q) => localStorage.setItem('sow.settings', JSON.stringify({ quality: q })), quality);
+  if (quality) {
+    await p.addInitScript(([q, e]) => {
+      localStorage.setItem('sow.epoch', e);
+      localStorage.setItem('sow.settings', JSON.stringify({ quality: q }));
+    }, [quality, epoch]);
+  }
   return p;
 }
 let page = await openPage();
@@ -412,7 +422,9 @@ try {
     await page.evaluate(() => window.__pad.axes(0, 0));
     check(dist < 9, 'closes in on an enemy', `${dist.toFixed(2)} m away`);
     // Lock-on acquires in the camera's cone: turn the camera at it with the right stick first
-    // (whichever way the stick turns it, the error shrinks; flip if it grows).
+    // (whichever way the stick turns it, the error shrinks; flip if it grows). The steps are counted in
+    // frames, so a fast GPU (120 Hz) turns far less per step than a software one: allow enough steps
+    // for half a turn there. A run that gets there stops early.
     const camErr = (st) => {
       const me = st.player.pos;
       const near = st.enemies.filter((e) => e.action !== 'dead').sort((a, b) => Math.hypot(a.pos.x - me.x, a.pos.z - me.z) - Math.hypot(b.pos.x - me.x, b.pos.z - me.z))[0];
@@ -422,7 +434,7 @@ try {
     };
     let turn = 1;
     let err = camErr(await state());
-    for (let i = 0; i < 60 && Math.abs(err) > 0.25; i++) {
+    for (let i = 0; i < 300 && Math.abs(err) > 0.25; i++) {
       await page.evaluate((x) => window.__pad.look(x, 0), turn * Math.sign(err) * 0.7);
       await frames(2);
       const next = camErr(await state());

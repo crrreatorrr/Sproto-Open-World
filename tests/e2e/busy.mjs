@@ -13,7 +13,8 @@
  * Ten crowd types and ten species is also the most instanced draws they can cost. BUSY_FILL=0 measures
  * the market as it is.
  *
- * Each quality is a fresh page with `sow.settings` set before load. For each it checks that the caps
+ * Each quality is a fresh page with `sow.settings` set before load, at a device scale factor of 2
+ * (BUSY_DSF), as on a Retina laptop, so the quality's pixel ratio applies. For each it checks that the caps
  * are full, then reports frame time (p50, p95, worst), long tasks, draw calls (main + shadow) and the JS
  * heap. With SMOKE_STRICT_LONGTASKS=1 it opens a visible window on the machine's GPU and asserts the
  * frame budget (p95 within the 30 fps floor, and no repeated long tasks, as in smoke.mjs); on a software
@@ -25,7 +26,7 @@
  *   BUSY_QUALITY=high BUSY_SECONDS=30 node tests/e2e/busy.mjs [--shots dir] [--json file]
  *   BUSY_FILL=0 BUSY_AT=812,262 BUSY_QUALITY=high node tests/e2e/busy.mjs   # another spot, as it is
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
 
@@ -45,11 +46,17 @@ const FLOOR_MS = 1000 / 30;
 const MARKET = { x: 760, z: 224 };
 const AT = process.env.BUSY_AT ? (([x, z]) => ({ x, z: z + 4 }))(process.env.BUSY_AT.split(',').map(Number)) : MARKET;
 
+/** The build's data epoch (src/save/dataEpoch.ts): without it the game wipes `sow.settings` on boot. */
+const EPOCH = readFileSync('src/save/dataEpoch.ts', 'utf8').match(/DATA_EPOCH = '([^']+)'/)[1];
+/** Device pixels per CSS pixel: 2, a Retina laptop's, so each quality's pixel ratio (1, 1.5, 2) applies. */
+const DSF = Number(process.env.BUSY_DSF ?? 2);
+
 const server = await createServer({ server: { port: 5201, strictPort: false, hmr: false }, logLevel: 'error' });
 await server.listen();
 const browser = await chromium.launch(strict ? { headless: false } : { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 
-function padInit(quality) {
+function padInit([quality, epoch]) {
+  localStorage.setItem('sow.epoch', epoch);
   localStorage.setItem('sow.settings', JSON.stringify({ quality }));
   const buttons = Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 }));
   const pad = {
@@ -82,11 +89,11 @@ const results = [];
 
 for (const quality of qualities) {
   console.log(`busy: the Bellmere market on ${quality}${fill ? ', caps filled' : ''}`);
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: DSF });
   const errors = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(String(e)));
-  await page.addInitScript(padInit, quality);
+  await page.addInitScript(padInit, [quality, EPOCH]);
   const frames = (n) => page.evaluate((k) => new Promise((r) => { let i = 0; const f = () => (++i >= k ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
   const shot = async (name) => shots && page.screenshot({ path: `${shots}/${name}.png` });
   async function press(name) {

@@ -21,6 +21,8 @@ const jsonOut = args.includes('--json') ? args[args.indexOf('--json') + 1] : nul
 const strict = process.env.SMOKE_STRICT_LONGTASKS === '1';
 const quality = process.env.CAMPS_QUALITY ?? 'high';
 const DRAW_CALLS = 200;
+/** The build's data epoch (src/save/dataEpoch.ts): without it the game wipes `sow.settings` on boot. */
+const EPOCH = readFileSync('src/save/dataEpoch.ts', 'utf8').match(/DATA_EPOCH = '([^']+)'/)[1];
 /** Each baked region's ground, to name the region a camp stands in (the overworld streams as one). */
 const REGIONS = readdirSync('public/world').map((id) => {
   const m = JSON.parse(readFileSync(`public/world/${id}/region.json`, 'utf8'));
@@ -33,7 +35,8 @@ const server = await createServer({ server: { port: 5202, strictPort: false, hmr
 await server.listen();
 const browser = await chromium.launch(strict ? { headless: false } : { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 
-function padInit(q) {
+function padInit([q, epoch]) {
+  localStorage.setItem('sow.epoch', epoch);
   localStorage.setItem('sow.settings', JSON.stringify({ quality: q }));
   const buttons = Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 }));
   const pad = {
@@ -57,7 +60,7 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 const errors = [];
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 page.on('pageerror', (e) => errors.push(String(e)));
-await page.addInitScript(padInit, quality);
+await page.addInitScript(padInit, [quality, EPOCH]);
 const frames = (n) => page.evaluate((k) => new Promise((r) => { let i = 0; const f = () => (++i >= k ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
 async function press(name) {
   await page.evaluate((n) => window.__pad.set(n, true), name);
