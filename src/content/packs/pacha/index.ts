@@ -12,7 +12,9 @@ import type { QuestDef } from '../../quests';
 import type { RegionContent } from '../../world/sproutvaleContent';
 import type { SpellElement } from '../../spells';
 import type { DialoguePatch } from '../c4';
-import { PACHA_CREATURE_AI_STYLES, PACHA_CREATURE_DROPS, PACHA_CREATURE_ELEMENTS, PACHA_CREATURE_SIZES, PACHA_CREATURES } from './creatures';
+import {
+  PACHA_CREATURE_AI_STYLES, PACHA_CREATURE_CAMPS, PACHA_CREATURE_DROPS, PACHA_CREATURE_ELEMENTS, PACHA_CREATURE_ITEMS, PACHA_CREATURE_SIZES, PACHA_CREATURES,
+} from './creatures';
 import { PACHA_LESSON_DROPS, PACHA_LESSON_ELEMENTS, PACHA_LESSON_ENEMIES, PACHA_LESSON_ITEMS } from './lessons';
 import { PACHA_NPC_DEFS, PACHA_OBJECT_DEFS, PACHA_QUEST_CLUE_DEFS, PACHA_QUEST_DEFS, PACHA_QUEST_DIALOGUE } from './quests';
 import { PACHA_PLACEMENTS } from './region';
@@ -30,7 +32,7 @@ export const PACHA_ELEMENTS: Record<string, SpellElement | null> = { ...PACHA_CR
 export const PACHA_SIZES: Record<string, number> = { ...PACHA_CREATURE_SIZES };
 export const PACHA_AI_STYLES: Record<string, string> = { ...PACHA_CREATURE_AI_STYLES };
 export const PACHA_NPCS: Record<string, NpcDef> = { ...PACHA_NPC_DEFS, ...SECRET_NPCS, ...RESIDENT_NPCS, ...FENNEL_NPCS };
-export const PACHA_ITEMS: Record<string, ItemDef> = { ...PACHA_STAFF_ITEMS, ...PACHA_SHOP_ITEMS, ...PACHA_LESSON_ITEMS, ...SECRET_ITEMS };
+export const PACHA_ITEMS: Record<string, ItemDef> = { ...PACHA_STAFF_ITEMS, ...PACHA_SHOP_ITEMS, ...PACHA_LESSON_ITEMS, ...PACHA_CREATURE_ITEMS, ...SECRET_ITEMS };
 export const PACHA_OBJECTS: Record<string, ObjectDef> = { ...PACHA_OBJECT_DEFS, ...SECRET_OBJECTS };
 export const PACHA_QUESTS: Record<string, QuestDef> = { ...PACHA_QUEST_DEFS, ...SECRET_QUESTS };
 export const PACHA_QUEST_CLUES: Record<string, string> = { ...PACHA_QUEST_CLUE_DEFS, ...SECRET_QUEST_CLUES };
@@ -61,7 +63,7 @@ function splitRegion(part: Partial<RegionContent>): [Partial<RegionContent>, Par
 
 const [SECRETS_IN_PACHA, SECRETS_ABROAD] = splitRegion(SECRET_REGION);
 /** Everything placed inside Pacha. */
-export const PACHA_REGION: Partial<RegionContent> = mergeRegions(PACHA_PLACEMENTS, SECRETS_IN_PACHA, RESIDENT_REGION, FENNEL_REGION);
+export const PACHA_REGION: Partial<RegionContent> = mergeRegions(PACHA_PLACEMENTS, { camps: [...PACHA_CREATURE_CAMPS] }, SECRETS_IN_PACHA, RESIDENT_REGION, FENNEL_REGION);
 /** Pacha's placements out in the waking world: the Ley Stones, the dream secrets and Pip's bell. */
 export const PACHA_ABROAD: Partial<RegionContent> = SECRETS_ABROAD;
 /** What the pack places, in Pacha and abroad. */
