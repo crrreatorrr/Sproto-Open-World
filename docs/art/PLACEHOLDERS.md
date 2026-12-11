@@ -216,15 +216,15 @@ How to make one: [making-assets.md](making-assets.md#held-and-worn-items).
 | `itm_pedlar_charm` | §10.8 Life in every region | charm: not drawn on the body (a charm: icon only) | placeholder | Mags's simple charms | `itm_pedlar_charm` |
 | `itm_seers_eye` | §10.7 Pacha | charm: not drawn on the body (a charm: icon only) | placeholder | a glass eye on a chain | `itm_seers_eye` |
 | `itm_splash_charm` | §10.8 Life in every region | charm: not drawn on the body (a charm: icon only) | placeholder | the Diver's charm, a reward in the Veilfalls | `itm_splash_charm` |
-| `itm_staff_bellwood` | §10.7 Pacha | staff: `staff_nobu` re-tinted #c89040 | placeholder | Bellwood: a small bell | `itm_staff_bellwood` |
-| `itm_staff_dreamers_crook` | §10.7 Pacha | staff: `staff_moonward` re-tinted #d8d0ff | placeholder | Dreamer's Crook: a crook with a moon | `itm_staff_dreamers_crook` |
-| `itm_staff_emberbloom` | §10.7 Pacha | staff: `staff_sproto` re-tinted #ff5a2a | placeholder | Emberbloom: a red flower | `itm_staff_emberbloom` |
-| `itm_staff_fennel_7` | §10.7 Pacha | staff: `staff_momentum` re-tinted #8a6a3a | placeholder | Fennel's first staff for sale (Mastery 7) | `itm_staff_fennel_7` |
-| `itm_staff_fennel_9` | §10.7 Pacha | staff: `staff_nobu` re-tinted #5a3a2a | placeholder | Fennel's second staff for sale (Mastery 9) | `itm_staff_fennel_9` |
-| `itm_staff_glowcap` | §10.7 Pacha | staff: `staff_moonward` re-tinted #9fe0c8 | placeholder | Glowcap: a mushroom head | `itm_staff_glowcap` |
-| `itm_staff_heartwood` | §10.7 Pacha | staff: `staff_nobu` re-tinted #7a5a2a | placeholder | Heartwood: living wood with four inset gems | `itm_staff_heartwood` |
-| `itm_staff_rimepetal` | §10.7 Pacha | staff: `staff_moonward` re-tinted #bfe8ff | placeholder | Rimepetal: ice petals | `itm_staff_rimepetal` |
-| `itm_staff_stormthistle` | §10.7 Pacha | staff: `staff_momentum` re-tinted #b090ff | placeholder | Stormthistle: a thistle crackling | `itm_staff_stormthistle` |
+| `itm_staff_bellwood` | §10.7 Pacha; pack pacha | staff: `staff_nobu` re-tinted #c89040 | placeholder | Bellwood: a small bell | `itm_staff_bellwood` |
+| `itm_staff_dreamers_crook` | §10.7 Pacha; pack pacha | staff: `staff_moonward` re-tinted #d8d0ff | placeholder | Dreamer's Crook: a crook with a moon | `itm_staff_dreamers_crook` |
+| `itm_staff_emberbloom` | §10.7 Pacha; pack pacha | staff: `staff_sproto` re-tinted #ff5a2a | placeholder | Emberbloom: a red flower | `itm_staff_emberbloom` |
+| `itm_staff_fennel_7` | §10.7 Pacha; pack pacha | staff: `staff_momentum` re-tinted #8a6a3a | placeholder | Fennel's first staff for sale (Mastery 7) | `itm_staff_fennel_7` |
+| `itm_staff_fennel_9` | §10.7 Pacha; pack pacha | staff: `staff_nobu` re-tinted #5a3a2a | placeholder | Fennel's second staff for sale (Mastery 9) | `itm_staff_fennel_9` |
+| `itm_staff_glowcap` | §10.7 Pacha; pack pacha | staff: `staff_moonward` re-tinted #9fe0c8 | placeholder | Glowcap: a mushroom head | `itm_staff_glowcap` |
+| `itm_staff_heartwood` | §10.7 Pacha; pack pacha | staff: `staff_nobu` re-tinted #7a5a2a | placeholder | Heartwood: living wood with four inset gems | `itm_staff_heartwood` |
+| `itm_staff_rimepetal` | §10.7 Pacha; pack pacha | staff: `staff_moonward` re-tinted #bfe8ff | placeholder | Rimepetal: ice petals | `itm_staff_rimepetal` |
+| `itm_staff_stormthistle` | §10.7 Pacha; pack pacha | staff: `staff_momentum` re-tinted #b090ff | placeholder | Stormthistle: a thistle crackling | `itm_staff_stormthistle` |
 | `itm_starweave_charm_1` | §10.7 Pacha | charm: not drawn on the body (a charm: icon only) | placeholder | a Starweave charm (1 of 3) | `itm_starweave_charm_1` |
 | `itm_starweave_charm_2` | §10.7 Pacha | charm: not drawn on the body (a charm: icon only) | placeholder | a Starweave charm (2 of 3) | `itm_starweave_charm_2` |
 | `itm_starweave_charm_3` | §10.7 Pacha | charm: not drawn on the body (a charm: icon only) | placeholder | a Starweave charm (3 of 3) | `itm_starweave_charm_3` |
@@ -293,15 +293,15 @@ How to make one: [making-assets.md](making-assets.md#item-icons).
 | `itm_silver_wing` | §10.3 Bellmere: "The Silent Bell"; pack bellmere; quests "Ring It True" | glyph `wing` in #d8d8e8 | placeholder | a silver moth wing | `itm_silver_wing` |
 | `itm_sky_feather` | §10.2 Act One: The Dreamer's Path | glyph `feather` in #9fd0ff | placeholder | a sky feather (a dreamcatcher part) | `itm_sky_feather` |
 | `itm_splash_charm` | §10.8 Life in every region | glyph `charm` in #7fc8e8 | placeholder | the Diver's charm, a reward in the Veilfalls | `itm_splash_charm` |
-| `itm_staff_bellwood` | §10.7 Pacha | glyph `staff` in #c89040 | placeholder | Bellwood: a small bell | `itm_staff_bellwood` |
-| `itm_staff_dreamers_crook` | §10.7 Pacha | glyph `staff` in #d8d0ff | placeholder | Dreamer's Crook: a crook with a moon | `itm_staff_dreamers_crook` |
-| `itm_staff_emberbloom` | §10.7 Pacha | glyph `staff` in #ff5a2a | placeholder | Emberbloom: a red flower | `itm_staff_emberbloom` |
-| `itm_staff_fennel_7` | §10.7 Pacha | glyph `staff` in #8a6a3a | placeholder | Fennel's first staff for sale (Mastery 7) | `itm_staff_fennel_7` |
-| `itm_staff_fennel_9` | §10.7 Pacha | glyph `staff` in #5a3a2a | placeholder | Fennel's second staff for sale (Mastery 9) | `itm_staff_fennel_9` |
-| `itm_staff_glowcap` | §10.7 Pacha | glyph `staff` in #9fe0c8 | placeholder | Glowcap: a mushroom head | `itm_staff_glowcap` |
-| `itm_staff_heartwood` | §10.7 Pacha | glyph `staff` in #7a5a2a | placeholder | Heartwood: living wood with four inset gems | `itm_staff_heartwood` |
-| `itm_staff_rimepetal` | §10.7 Pacha | glyph `staff` in #bfe8ff | placeholder | Rimepetal: ice petals | `itm_staff_rimepetal` |
-| `itm_staff_stormthistle` | §10.7 Pacha | glyph `staff` in #b090ff | placeholder | Stormthistle: a thistle crackling | `itm_staff_stormthistle` |
+| `itm_staff_bellwood` | §10.7 Pacha; pack pacha | glyph `staff` in #c89040 | placeholder | Bellwood: a small bell | `itm_staff_bellwood` |
+| `itm_staff_dreamers_crook` | §10.7 Pacha; pack pacha | glyph `staff` in #d8d0ff | placeholder | Dreamer's Crook: a crook with a moon | `itm_staff_dreamers_crook` |
+| `itm_staff_emberbloom` | §10.7 Pacha; pack pacha | glyph `staff` in #ff5a2a | placeholder | Emberbloom: a red flower | `itm_staff_emberbloom` |
+| `itm_staff_fennel_7` | §10.7 Pacha; pack pacha | glyph `staff` in #8a6a3a | placeholder | Fennel's first staff for sale (Mastery 7) | `itm_staff_fennel_7` |
+| `itm_staff_fennel_9` | §10.7 Pacha; pack pacha | glyph `staff` in #5a3a2a | placeholder | Fennel's second staff for sale (Mastery 9) | `itm_staff_fennel_9` |
+| `itm_staff_glowcap` | §10.7 Pacha; pack pacha | glyph `staff` in #9fe0c8 | placeholder | Glowcap: a mushroom head | `itm_staff_glowcap` |
+| `itm_staff_heartwood` | §10.7 Pacha; pack pacha | glyph `staff` in #7a5a2a | placeholder | Heartwood: living wood with four inset gems | `itm_staff_heartwood` |
+| `itm_staff_rimepetal` | §10.7 Pacha; pack pacha | glyph `staff` in #bfe8ff | placeholder | Rimepetal: ice petals | `itm_staff_rimepetal` |
+| `itm_staff_stormthistle` | §10.7 Pacha; pack pacha | glyph `staff` in #b090ff | placeholder | Stormthistle: a thistle crackling | `itm_staff_stormthistle` |
 | `itm_star_seed` | §10.2 Act One: The Dreamer's Path | glyph `seed` in #ffe08a | placeholder | a tiny seed with a star inside | `itm_star_seed` |
 | `itm_starlit_map` | §10.7 Pacha | glyph `map` in #9fb0ff | placeholder | a map that glows | `itm_starlit_map` |
 | `itm_starweave_charm_1` | §10.7 Pacha | glyph `charm` in #9fb0ff | placeholder | a Starweave charm (1 of 3) | `itm_starweave_charm_1` |
