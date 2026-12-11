@@ -2,7 +2,7 @@ import { CLASS_PASSIVES, canWield, classOf } from '../content/classes';
 import { isJetpack, ITEMS, TRAVEL_DEVICE, type ItemDef } from '../content/items';
 import { installed, isJetPart, JET_PARTS } from '../content/jetpack';
 import { NPCS } from '../content/npcs';
-import { staffCostMult } from '../content/packs/c2';
+import { spellCostMult } from '../content/pachaTraits';
 import { BRANCHES, BRANCH_IDS, PERKS, PERK_IDS, SKILL_MAX_RANK, branchTotal, classPerkDef, classSkillDef, hasPerk, RESPEC_SPROUTS_PER_LEVEL, type Branch } from '../content/progression';
 import { QUESTS, type QuestOffer } from '../content/quests';
 import { ATTUNE_SLOTS, SPELLS, type SpellId } from '../content/spells';
@@ -328,7 +328,7 @@ export class GameMenu {
   private powers(body: HTMLElement, p: Readonly<Progress>): void {
     const pick = this.pick;
     const casting = this.src.player()?.combat?.action?.kind === 'cast';
-    const costMult = staffCostMult(p.equipment.staff);
+    const costMult = spellCostMult(p.equipment.staff);
     const layout = el('div', 'powers-layout');
     const main = el('div', 'powers-main');
     const card = spellCard(this.cardSpell ?? p.loadout.find((x) => x) ?? p.attuned[0] ?? null, costMult);

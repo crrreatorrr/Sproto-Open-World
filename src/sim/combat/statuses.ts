@@ -3,6 +3,7 @@ import { STATUS, type StatusId } from '../../content/statuses';
 import type { Entity, EntityId } from '../entity';
 import { affixAffinity } from '../systems/affixes';
 import { burnBlocked } from '../systems/relics';
+import { burnTicksMult } from '../systems/staffTraits';
 import type { CombatCtx } from './playerCombat';
 
 /** A target's affinity for a status (players have none: normal). */
@@ -26,7 +27,8 @@ export function applyStatus(ctx: CombatCtx, target: Entity, id: StatusId, stacks
   const st = (target.statuses ??= {});
   switch (id) {
     case 'burn':
-      st.burn = { ticks: Math.round(STATUS.burn.ticks * k), perTick: (STATUS.burn.dps * v.hpMax * k) / 60, source };
+      // Kindle (a Pacha staff trait): the wielder's Burns last longer.
+      st.burn = { ticks: Math.round(STATUS.burn.ticks * k * burnTicksMult(ctx.get(source))), perTick: (STATUS.burn.dps * v.hpMax * k) / 60, source };
       break;
     case 'chill': {
       const add = stacks + (affinity === 'weak' ? 1 : 0);

@@ -4,7 +4,7 @@ import type { AffixId } from '../content/packs/c4';
 import type { SkillRanks } from '../content/progression';
 import type { RelicProgress } from '../content/relics';
 import type { QuestState } from '../content/quests';
-import type { SpellId } from '../content/spells';
+import type { SpellElement, SpellId } from '../content/spells';
 import type { StatusId } from '../content/statuses';
 import type { PachaArea, PetalWard } from './combat/pachaSpells';
 import type { PowerArea, PowerState } from './combat/powers/state';
@@ -123,6 +123,8 @@ export type Action =
       charge?: number;
       /** A held power (Ember Breath) after its release: ticks breathed, and the longest it can go. */
       channel?: { t: number; dur: number };
+      /** The Echo staff trait: the cast's `t` its woven spell repeats on (systems/staffTraits.ts). */
+      echoAt?: number;
     }
   /** A roll, or with `back` a backstep (dodge with no stick direction): its frames are `dodgeFrames`. */
   | { kind: 'dodge'; t: number; dir: { x: number; z: number }; back?: boolean }
@@ -194,6 +196,10 @@ export interface Combat {
   targetedAt: number;
   /** The Momentum staff's blink is ready again from this tick. */
   blinkReadyAt?: number;
+  /** The last tick a blow or a shot took health from this entity (the Lucid staff trait). */
+  hurtAt?: number;
+  /** The Verse staff trait: the element of the last spell cast, and how many changes of element in a row. */
+  verse?: { last: SpellElement; n: number };
   /** A light or heavy press before this tick is a counter (a perfect dodge just happened). */
   counterUntil?: number;
   /** The swing that just finished: a press before `comboUntil` continues its string. */

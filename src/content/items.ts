@@ -10,6 +10,7 @@ import { C6_ITEMS } from './packs/c6';
 import { DREAM_LAYER_ITEMS } from './dream';
 import { ROOTDEEP_ITEMS } from './packs/rootdeep';
 import type { FindingTool } from './finding';
+import type { PachaTraitId } from './pachaTraits';
 import type { SpellId } from './spells';
 
 export type ItemKind = 'staff' | 'robe' | 'charm' | 'part' | 'consumable' | 'quest';
@@ -41,7 +42,13 @@ export interface ItemDef {
   /** One line for the inventory. */
   blurb: string;
   /** Staff: melee damage and spell power (plan §4.6 table); model key for the view. */
-  staff?: { damage: number; spellPower: number; model: string };
+  staff?: {
+    damage: number;
+    spellPower: number;
+    model: string;
+    /** A Pacha staff's trait (content/pachaTraits.ts). The older staffs' traits are in packs/c2.ts. */
+    trait?: PachaTraitId;
+  };
   /** A gun (content/classes.ts): it is held in the staff slot by the gun classes, and its own trigger fires it. */
   gun?: GunDef;
   /** A weapon-slot tool every class can hold (the Brick Phone), not a staff or a gun. */
