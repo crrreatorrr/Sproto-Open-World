@@ -158,12 +158,17 @@ export class PlaceholderMonsterView implements EntityView {
   private readonly motes: THREE.Object3D | undefined;
   private readonly crown: THREE.Object3D | undefined;
   private time = 0;
+  /** The body's one material, re-glowed by the sim's `view.tint` (a Rank Construct's rune). */
+  private readonly mat: THREE.MeshStandardMaterial | undefined;
+  private tint: number | undefined;
 
   constructor(private readonly def: EnemyDef) {
     const spec: PlaceholderSpec = def.placeholder ?? { shape: 'blob', color: 0x808080 };
     this.body = buildPlaceholderMonster(spec, def.body);
     this.motes = this.body.getObjectByName('motes');
     this.crown = this.body.getObjectByName('crown');
+    const first = this.body.getObjectByName('shape')?.children[0];
+    this.mat = first instanceof THREE.Mesh && first.material instanceof THREE.MeshStandardMaterial ? first.material : undefined;
     this.height = def.body.height * (spec.scale ?? 1);
     this.squash.add(this.body);
     this.root.add(this.squash, this.glow.glint);
@@ -188,6 +193,10 @@ export class PlaceholderMonsterView implements EntityView {
 
   update(e: Readonly<Entity>, alpha: number, dt: number): void {
     placeEntity(this.root, e, alpha);
+    if (e.view.tint !== this.tint && this.mat) {
+      this.tint = e.view.tint;
+      this.mat.emissive.setHex(this.tint ?? this.def.placeholder?.glow ?? 0);
+    }
     this.time += dt;
     const a = e.combat?.action;
     // sy is the height, sw the width (x), sl the length (z, forward); lunge is a step forward in metres.

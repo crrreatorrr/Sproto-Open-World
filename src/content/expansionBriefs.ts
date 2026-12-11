@@ -106,6 +106,8 @@ export const EXPANSION_BRIEFS: Readonly<Record<string, string>> = {
   prop_storm_thistle: 'a trial object: a storm-thistle',
   prop_chained_tome: 'a trial object: a chained tome',
   prop_heart_sockets: 'the four sockets in the heart-tree',
+  prop_ley_stone: 'a Ley Stone: a standing stone with a glowing blue vein',
+  prop_illusion_rune: 'the rune an illusion wall shows when the Seer\'s Eye finds it',
   itm_tome_ice_lance: "a spell tome for Ice Lance, its cover in its element's colour",
   itm_tome_emberfall: "a spell tome for Emberfall, its cover in its element's colour",
   itm_tome_thunderclap: "a spell tome for Thunderclap, its cover in its element's colour",

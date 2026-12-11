@@ -24,7 +24,7 @@ import type { SimEvent } from '../events';
 import type { Vec3 } from '../math';
 import { affixXp } from './affixes';
 import { useWaystone } from './finding';
-import { masteryManaMult } from './mastery';
+import { grantMasteryRank, grantMasteryXp, masteryManaMult } from './mastery';
 import { computeClassModifiers } from './classSkills';
 import { holdAnchor, refuseDreamTravel } from './dream';
 import { setGod } from './god';
@@ -219,6 +219,8 @@ export function applyEffects(ctx: RpgCtx, e: Entity, effects: readonly Effect[] 
       ctx.events.push({ type: 'gateOpened', gate: fx.openGate });
     }
     else if ('skillPoints' in fx) grantSkillPoints(ctx, e, fx.skillPoints);
+    else if ('masteryXp' in fx) grantMasteryXp({ events: ctx.events, world: ctx.world, recompute }, e, fx.masteryXp);
+    else if ('masteryRank' in fx) grantMasteryRank({ events: ctx.events, world: ctx.world, recompute }, e, fx.masteryRank);
   }
 }
 

@@ -60,12 +60,12 @@ describe('Pacha expansion placeholder assets (plan §9, §10)', () => {
     for (const a of EXPANSION_ASSETS) expect(prefix[a.kind].test(a.id), `${a.id} (${a.kind})`).toBe(true);
   });
 
-  it('the registry holds the §10 list, the trial objects it splits out and the dialogue\'s charm, nothing more', () => {
+  it('the registry holds the §10 list, the trial objects it splits out, the Ley Stone, the illusion rune and the dialogue\'s charm, nothing more', () => {
     const listed = new Set(KINDS.flatMap((k) => SECTION_10_IDS[k]));
     const extra = EXPANSION_ASSETS.map((a) => a.id).filter((id) => !listed.has(id));
-    expect(extra.sort()).toEqual(['itm_splash_charm', 'prop_chained_tome', 'prop_ember_flower', 'prop_frost_lily', 'prop_storm_thistle']);
+    expect(extra.sort()).toEqual(['itm_splash_charm', 'prop_chained_tome', 'prop_ember_flower', 'prop_frost_lily', 'prop_illusion_rune', 'prop_ley_stone', 'prop_storm_thistle']);
     const n = expansionCounts();
-    for (const k of KINDS) expect(n[k], k).toBe(SECTION_10_IDS[k].length + (k === 'P' ? 4 : k === 'I' ? 1 : 0));
+    for (const k of KINDS) expect(n[k], k).toBe(SECTION_10_IDS[k].length + (k === 'P' ? 6 : k === 'I' ? 1 : 0));
   });
 
   it('every registry id has its own row in the HD asset brief, so art and code name each asset alike', () => {

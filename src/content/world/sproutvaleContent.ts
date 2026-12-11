@@ -10,6 +10,7 @@
  */
 import { DREAM_STAIRS } from '../dream';
 import type { ChestDef } from '../loot';
+import type { Condition } from '../quests';
 import { C4_WORLD } from '../packs/c4';
 import { addDeepSeamContent } from '../packs/c5';
 import { addDrakeContent } from '../packs/c6';
@@ -57,7 +58,12 @@ export interface RegionContent {
   /** One-use quest objects (`content/objects.ts`). */
   objects?: Placement[];
   obstacles?: ObstaclePlacement[];
-  enemies: (Placement & { def: string })[];
+  /**
+   * `when`: a summoned enemy (Pacha's Constructs, Wardens and hunts, expansion plan §6.10), there only
+   * while these hold for a player, and held offstage otherwise. `spawnUnique` sets `unique:<id>`,
+   * which its conditions can ask for.
+   */
+  enemies: (Placement & { def: string; when?: Condition[] })[];
   camps?: CampDef[];
   /** Trigger volumes: a vertical cylinder (only x and z count unless `halfHeight` is given). */
   triggers: { id: string; pos: [number, number, number]; radius: number; halfHeight?: number }[];

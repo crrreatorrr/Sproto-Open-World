@@ -173,6 +173,19 @@ export function enemyStage(def: Pick<EnemyDef, 'stageModels' | 'stageScale'>, ph
 /** A Sigil Construct's lesson (expansion plan §6.10, packs/pacha/lessons.ts): the one answer that hurts it. */
 export type SigilLesson = 'light' | 'embers' | 'frost' | 'storms' | 'weaving';
 
+/** What lands on a Rank Construct's rune: a spell of that element, a woven spell, or a melee heavy. */
+export type RuneAnswer = 'fire' | 'ice' | 'lightning' | 'arcane' | 'woven' | 'heavy';
+
+/**
+ * A Rank Construct's lock (expansion plan §6.10, "Mastery Trials"): it is immune to every hit but the
+ * answer its rune shows now. The rune moves on after each answer that lands (`hit`), on a clock
+ * (`every` ticks), or never repeats (`mirror`: any answer lands but the last one that did).
+ */
+export interface RuneLock {
+  runes: readonly RuneAnswer[];
+  shift: 'hit' | 'mirror' | { every: number };
+}
+
 /** The primitive silhouettes a placeholder monster is built from (render/views/PlaceholderMonsterView.ts). */
 export type PlaceholderShape = 'blob' | 'biped' | 'quadruped' | 'floater' | 'serpent' | 'crystal' | 'rootedPlant' | 'swarmMote';
 
@@ -216,6 +229,8 @@ export interface EnemyDef {
   elite: boolean;
   /** A Sigil Construct: immune to everything but its lesson's answer (sim/combat/sigils.ts). */
   sigil?: SigilLesson;
+  /** A Rank Construct: immune to everything but its rune's answer (sim/combat/sigils.ts). */
+  runes?: RuneLock;
   /** Training dummies refill their HP instead of dying (unless `breakable`). */
   dummy?: 'passive' | 'swing' | 'shooter';
   /** A dummy that breaks (dies) and comes back after `respawnTicks` (quest training). */
