@@ -10,6 +10,7 @@ import type { NpcDef } from '../npcs';
 import type { ObjectDef } from '../objects';
 import type { QuestDef } from '../quests';
 import type { SpellDef, SpellElement, SpellId } from '../spells';
+import type { AmbientAnimals } from '../world/ambient';
 import type { AreaDef } from '../world/areas';
 import type { RegionContent } from '../world/sproutvaleContent';
 import { DREAM_AI_STYLES, DREAM_DIALOGUE, DREAM_DROPS, DREAM_ELEMENTS, DREAM_ENEMIES, DREAM_ITEMS, DREAM_NPCS, DREAM_OBJECTS, DREAM_QUESTS, DREAM_QUEST_CLUES, DREAM_REGION, DREAM_SIZES } from './dreamersPath';
@@ -17,7 +18,7 @@ import { BELL_AI_STYLES, BELL_DIALOGUE, BELL_DROPS, BELL_ELEMENTS, BELL_ENEMIES,
 import { WILLOW_AI_STYLES, WILLOW_DIALOGUE, WILLOW_DROPS, WILLOW_ELEMENTS, WILLOW_ENEMIES, WILLOW_ITEMS, WILLOW_NPCS, WILLOW_OBJECTS, WILLOW_QUESTS, WILLOW_QUEST_CLUES, WILLOW_REGION, WILLOW_SIZES } from './willowrun';
 import { MAPLE_AI_STYLES, MAPLE_DIALOGUE, MAPLE_DROPS, MAPLE_ELEMENTS, MAPLE_ENEMIES, MAPLE_ITEMS, MAPLE_NPCS, MAPLE_OBJECTS, MAPLE_QUESTS, MAPLE_QUEST_CLUES, MAPLE_REGION, MAPLE_SIZES } from './maple';
 import { FROST_AI_STYLES, FROST_DIALOGUE, FROST_DROPS, FROST_ELEMENTS, FROST_ENEMIES, FROST_ITEMS, FROST_NPCS, FROST_OBJECTS, FROST_QUESTS, FROST_QUEST_CLUES, FROST_REGION, FROST_SIZES } from './frostspine';
-import { LIFE_AI_STYLES, LIFE_DIALOGUE, LIFE_DROPS, LIFE_ELEMENTS, LIFE_ENEMIES, LIFE_ITEMS, LIFE_NPCS, LIFE_OBJECTS, LIFE_QUESTS, LIFE_QUEST_CLUES, LIFE_REGION, LIFE_SIZES } from './life';
+import { LIFE_AI_STYLES, LIFE_ANIMALS, LIFE_DIALOGUE, LIFE_DROPS, LIFE_ELEMENTS, LIFE_ENEMIES, LIFE_ITEMS, LIFE_MERCHANTS, LIFE_NPCS, LIFE_OBJECTS, LIFE_QUESTS, LIFE_QUEST_CLUES, LIFE_REGION, LIFE_SIZES } from './life';
 import { PACHA_AI_STYLES, PACHA_DIALOGUE, PACHA_DROPS, PACHA_ELEMENTS, PACHA_ENEMIES, PACHA_ITEMS, PACHA_MAP_AREAS, PACHA_MERCHANTS, PACHA_NPCS, PACHA_OBJECTS, PACHA_QUESTS, PACHA_QUEST_CLUES, PACHA_REGION, PACHA_SHRINE_TITLES, PACHA_SIZES, PACHA_SPELLS } from './pacha';
 
 export interface ExpansionPack {
@@ -46,6 +47,8 @@ export interface ExpansionPack {
   mapAreas?: readonly AreaDef[];
   /** New spells (spells.ts's SPELLS). */
   spells?: Partial<Record<SpellId, SpellDef>>;
+  /** Ambient animals, render-only (world/ambient.ts's EXPANSION_ANIMALS). */
+  animals?: AmbientAnimals;
 }
 
 export const EXPANSION_PACKS: readonly ExpansionPack[] = [
@@ -71,7 +74,8 @@ export const EXPANSION_PACKS: readonly ExpansionPack[] = [
   },
   {
     id: 'life', enemies: LIFE_ENEMIES, npcs: LIFE_NPCS, items: LIFE_ITEMS, objects: LIFE_OBJECTS, quests: LIFE_QUESTS, dialogue: LIFE_DIALOGUE,
-    drops: LIFE_DROPS, region: LIFE_REGION, elements: LIFE_ELEMENTS, sizes: LIFE_SIZES, aiStyles: LIFE_AI_STYLES, clues: LIFE_QUEST_CLUES, merchants: {},
+    drops: LIFE_DROPS, region: LIFE_REGION, elements: LIFE_ELEMENTS, sizes: LIFE_SIZES, aiStyles: LIFE_AI_STYLES, clues: LIFE_QUEST_CLUES, merchants: LIFE_MERCHANTS,
+    animals: LIFE_ANIMALS,
   },
   {
     id: 'pacha', enemies: PACHA_ENEMIES, npcs: PACHA_NPCS, items: PACHA_ITEMS, objects: PACHA_OBJECTS, quests: PACHA_QUESTS, dialogue: PACHA_DIALOGUE,

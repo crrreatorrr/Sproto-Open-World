@@ -1,3 +1,4 @@
+import { DIALOGUE } from '../../content/dialogue';
 import { BARK_COOLDOWN_S, BARK_RADIUS, BARK_SHOW_S, DEFAULT_PAUSE_S, TURN_SPEED, WALK_SPEED, travelFlag } from '../../content/life';
 import { NPCS, type NpcDef } from '../../content/npcs';
 import { DT, TICK_HZ } from '../../content/tuning';
@@ -5,6 +6,7 @@ import type { Entity, NpcWalk, WorldState } from '../entity';
 import type { SimEvent } from '../events';
 import type { Vec3 } from '../math';
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
+import { checkAll } from './rpg';
 
 /**
  * Life in every region (expansion plan §5.6, Pacha L1): residents walk their loop, stop at each
@@ -64,7 +66,7 @@ export function wander(ctx: WanderCtx): void {
       if (e.tf.pos.x !== x || e.tf.pos.y !== y || e.tf.pos.z !== z) ctx.moved(e.npc.id, e.tf.pos);
     }
     // Out of the layer showing (a waking villager while you dream, sim/systems/dream.ts): it walks on, unheard.
-    if (def.bark && !e.offLayer && bark(ctx, e, def.bark, barkShowing, players)) barkShowing = true;
+    if (def.bark && !e.offLayer && bark(ctx, e, def, barkShowing, players)) barkShowing = true;
   }
 }
 
@@ -133,18 +135,19 @@ function turn(e: Entity, yaw: number): void {
 /**
  * A bark fires once as a player comes near (not again until they have left and come back), no
  * sooner than BARK_COOLDOWN_S after the last, and never while another bark is on screen: a
- * resident that has to wait for the bubble says its line as soon as the bubble goes. Returns
- * whether it barked.
+ * resident that has to wait for the bubble says its line as soon as the bubble goes. Its line is
+ * `def.bark`, or, when its dialogue has a `<dialogue>_barks` graph, the node that graph's entry
+ * rules pick for the player passing (a bark that changes with the news). Returns whether it barked.
  */
-function bark(ctx: WanderCtx, e: Entity, node: string, showing: boolean, players: readonly Entity[]): boolean {
+function bark(ctx: WanderCtx, e: Entity, def: NpcDef, showing: boolean, players: readonly Entity[]): boolean {
   const st = (e.npc!.bark ??= { near: false });
   const id = e.npc!.id;
-  let near = false;
+  let near: Entity | null = null;
   let talking = false;
   for (const p of players) {
     if (p.combat?.action?.kind === 'dead') continue;
     if (p.progress!.dialogue?.npc === id) talking = true;
-    if (Math.hypot(p.tf.pos.x - e.tf.pos.x, p.tf.pos.z - e.tf.pos.z) <= BARK_RADIUS && Math.abs(p.tf.pos.y - e.tf.pos.y) <= BARK_HEIGHT) near = true;
+    if (!near && Math.hypot(p.tf.pos.x - e.tf.pos.x, p.tf.pos.z - e.tf.pos.z) <= BARK_RADIUS && Math.abs(p.tf.pos.y - e.tf.pos.y) <= BARK_HEIGHT) near = p;
   }
   if (!near) {
     st.near = false;
@@ -159,6 +162,8 @@ function bark(ctx: WanderCtx, e: Entity, node: string, showing: boolean, players
   if (showing) return false;
   st.near = true;
   st.at = ctx.now;
+  const news = DIALOGUE[`${def.dialogue}_barks`];
+  const node = news?.entry.find((r) => checkAll(r.if, near.progress!, ctx.world))?.node ?? def.bark!;
   ctx.events.push({ type: 'npcBark', npc: id, node });
   return true;
 }

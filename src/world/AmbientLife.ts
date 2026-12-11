@@ -5,6 +5,7 @@ import { BIRD_HABITATS, BIRD_SPECIES, BIRD_STYLES, sampleBirdFlight, type BirdHa
 import { GroveAtmosphere, type GroveCells } from './GroveAtmosphere';
 import { ANIMAL_SPECIES, animalGeometry, type AnimalKind } from './animalShapes';
 import { isRootdeep } from '../content/packs/rootdeep';
+import { EXPANSION_ANIMALS } from '../content/world/ambient';
 
 const INSECTS = ['orchard-butterfly', 'veilfall-dragonfly', 'rootdeep-firefly', 'frostspine-moth'] as const;
 export const LIFE_SPECIES = [...INSECTS, ...BIRD_SPECIES] as const;
@@ -51,7 +52,8 @@ const habitats: readonly InsectHabitat[] = [
  * `radius` is how far the group ranges from the point (a fish pool's swimming radius).
  */
 export interface AnimalHabitat {
-  species: AnimalKind;
+  /** An `AnimalKind`, or a species the expansion registers (content/world/ambient.ts). */
+  species: AnimalKind | (string & {});
   x: number;
   z: number;
   radius: number;
@@ -131,6 +133,16 @@ interface Slot {
   seed: number;
   distance2: number;
 }
+/** A species' shape and colours: the game's own, or one the expansion registered. */
+const speciesOf = (id: string) => ANIMAL_SPECIES[id as AnimalKind] ?? EXPANSION_ANIMALS.species[id];
+/** One habitat's animals, spread about its point. `i` is the habitat's place in the list (its seed). */
+function animalSlots(habitat: AnimalHabitat, i: number): AnimalSlot[] {
+  return Array.from({ length: habitat.count }, (_, index): AnimalSlot => {
+    const seed = (i * GOLDEN_ANGLE * 5 + index * GOLDEN_ANGLE) % (Math.PI * 2);
+    const a = seed * 1.7 + index, r = habitat.radius * Math.sqrt((index + 0.5) / habitat.count);
+    return { habitat, index, seed, x: habitat.x + r * Math.cos(a), z: habitat.z + r * Math.sin(a), heading: seed, state: 'graze', dist2: Infinity };
+  });
+}
 const meshNodes = (root: THREE.Object3D): THREE.Mesh[] => {
   const result: THREE.Mesh[] = [];
   root.traverse((child) => { if ((child as THREE.Mesh).isMesh) result.push(child as THREE.Mesh); });
@@ -159,7 +171,9 @@ export class AmbientLife {
   private meshDraws = 0;
   private readonly animals: AnimalSlot[];
   private readonly animalChoices: AnimalSlot[] = [];
-  private readonly animalBatches = new Map<AnimalKind, AnimalBatch>();
+  private readonly animalBatches = new Map<string, AnimalBatch>();
+  /** The expansion's habitats already joined (when built with the game's own habitats). */
+  private extraAnimals = 0;
   private readonly animalRoot = new THREE.Group();
   private readonly animalMaterial = new THREE.MeshLambertMaterial({ vertexColors: true });
   private readonly dummy = new THREE.Object3D();
@@ -169,14 +183,12 @@ export class AmbientLife {
   private animalsShown = 0;
   private animalDraws = 0;
 
-  constructor(private readonly load: Loader, private readonly warm: Warm, cells?: GroveCells, habitatsOfAnimals: readonly AnimalHabitat[] = ANIMAL_HABITATS) {
+  /** Built with no habitats of its own, it shows the game's and, once registered, the expansion's. */
+  constructor(private readonly load: Loader, private readonly warm: Warm, cells?: GroveCells, habitatsOfAnimals?: readonly AnimalHabitat[]) {
     this.root.name = 'Ambient wildlife';
     this.animalRoot.name = 'Ambient animals';
-    this.animals = habitatsOfAnimals.flatMap((habitat, i) => Array.from({ length: habitat.count }, (_, index): AnimalSlot => {
-      const seed = (i * GOLDEN_ANGLE * 5 + index * GOLDEN_ANGLE) % (Math.PI * 2);
-      const a = seed * 1.7 + index, r = habitat.radius * Math.sqrt((index + 0.5) / habitat.count);
-      return { habitat, index, seed, x: habitat.x + r * Math.cos(a), z: habitat.z + r * Math.sin(a), heading: seed, state: 'graze', dist2: Infinity };
-    }));
+    if (habitatsOfAnimals) this.extraAnimals = -1;
+    this.animals = (habitatsOfAnimals ?? ANIMAL_HABITATS).flatMap((habitat, i) => animalSlots(habitat, i));
     this.atmosphere = cells ? new GroveAtmosphere(cells) : null;
     if (this.atmosphere) this.root.add(this.atmosphere.root);
     this.all = [...habitats, ...BIRD_HABITATS].flatMap((habitat, i) => Array.from({ length: isBird(habitat) ? habitat.count : 3 }, (_, index) => ({
@@ -287,6 +299,11 @@ export class AmbientLife {
     this.playerX = x;
     this.playerZ = z;
 
+    // The expansion's habitats join as the packs register (after Play).
+    const extra = EXPANSION_ANIMALS.habitats;
+    for (; this.extraAnimals >= 0 && this.extraAnimals < extra.length; this.extraAnimals++) {
+      this.animals.push(...animalSlots(extra[this.extraAnimals], ANIMAL_HABITATS.length + this.extraAnimals));
+    }
     const reach = ANIMAL_REACH[quality], reach2 = reach * reach;
     const choices = this.animalChoices;
     choices.length = 0;
@@ -305,7 +322,8 @@ export class AmbientLife {
     const o = this.dummy;
     for (const s of choices) {
       if (this.animalsShown >= ANIMAL_COUNTS[quality]) break;
-      const h = s.habitat, sp = ANIMAL_SPECIES[h.species];
+      const h = s.habitat, sp = speciesOf(h.species);
+      if (!sp) continue;
       const homeY = ground(h.x, h.z);
       if (homeY === null) continue;
       const batch = this.animalBatch(h.species);
@@ -384,7 +402,7 @@ export class AmbientLife {
   private readonly lastAnimals: AnimalSlot[] = [];
 
   /** The animals drawn by the last update: which, where, and whether bolting. For tests and debugging. */
-  animalStates(): { species: AnimalKind; x: number; z: number; state: AnimalState }[] {
+  animalStates(): { species: string; x: number; z: number; state: AnimalState }[] {
     return this.lastAnimals.map((s) => ({ species: s.habitat.species, x: s.x, z: s.z, state: s.state }));
   }
 
@@ -393,10 +411,10 @@ export class AmbientLife {
     return { visible: this.animalsShown, draws: this.animalDraws };
   }
 
-  private animalBatch(species: AnimalKind): AnimalBatch {
+  private animalBatch(species: string): AnimalBatch {
     let b = this.animalBatches.get(species);
     if (!b) {
-      const sp = ANIMAL_SPECIES[species];
+      const sp = speciesOf(species)!;
       const mesh = new THREE.InstancedMesh(animalGeometry(sp.shape, sp.body, sp.accent), this.animalMaterial, ANIMAL_MAX);
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mesh.frustumCulled = false;
