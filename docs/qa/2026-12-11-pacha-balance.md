@@ -142,7 +142,7 @@ rank 10: 17 more clears of the richest camp (2580 MXP each). Shop 5250, Fennel 6
 | 9 | 145,000 | about 7 camp clears after the story | 30 |
 | 10 | 170,000 | about 17 camp clears after the story (2,580 each at the richest camp) | 30 |
 
-P5b's caches (#126) haven't merged yet. Their effect on this table is in "After P5b" below.
+P5b's caches (#126) don't change this table. See "After P5b" below.
 
 ## The trial schedule
 
@@ -519,8 +519,8 @@ Checked and left alone:
 
 ## After P5b
 
-P5b (#126) adds caches that pay Mastery XP and Sprouts. This is the route ledger with P5b's head
-(f7e0a6f) merged onto this branch's tuning; it is rerun when P5b lands on `main`.
+P5b (#126) adds caches that pay Mastery XP and Sprouts. It merged into `main` (3456060), and this
+branch merged `main` on top of the tuning. This is the route ledger rerun on the merged branch.
 
 ```text
 Waking in Pacha                                                L20 rank 1 (0 MXP)  0 Sprouts
