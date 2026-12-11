@@ -13,12 +13,13 @@ Every number below is from branch `claude/pacha-perf-7b2860` with P5b (#126, mai
 
 - **Frame time: within the 30 fps floor everywhere measured.**
   - It holds on every quality, at the busy spot with every cap full and in smoke.
-  - At the busy spot the p95 is 16.7–16.9 ms and the worst frame is 18.7 ms. No frame was over 33.3 ms in about 6,000.
-  - There were no long tasks.
+  - On a quiet machine the busy spot's p95 is 9.8–10.0 ms and the worst frame is 10.4 ms. That is 120 fps, the display's rate.
+  - No frame was over 33.3 ms in 7,200. There were no long tasks.
+  - Under another session's CPU load the p95 was 16.8 ms, still 60 fps.
   - This machine is much faster than the plan's target laptop. See "The machine" below.
 - **JS heap: within budget.**
-  - It peaks at 179 MB at the busy spot, against a budget of 300 MB.
-  - It is 78 MB in smoke.
+  - It peaks at 170 MB at the busy spot (179 MB under load), against a budget of 300 MB.
+  - It is 77 MB in smoke.
 - **Bytes: `npm run budgets` passes with Pacha baked, before and after P5b.**
   - Two budgets are close to their limits (see the byte table).
 - **Draw calls: over the 200 budget in Bellmere, and nowhere else.**
@@ -49,12 +50,11 @@ Every number below is from branch `claude/pacha-perf-7b2860` with P5b (#126, mai
   - A 1280×720 page at a device scale factor of 2 (a Retina laptop). Each quality's pixel ratio is applied: 1, 1.5 and 2.
   - The display runs at 120 Hz, which is why the p50 is 8.3 ms.
 - **The target is slower.** The first-area plan's target is a mid-range laptop (Iris Xe or M1 base, 1080p). These frame times show the game holds the floor on a fast machine. They don't prove it holds on the target. Draw calls, heap and bytes don't depend on the machine.
-- **The machine was not quiet.**
-  - The Q1 balance session was running a full headless `npm run test:e2e` the whole time. That is SwiftShader on the CPU, about 600% CPU, with load averages of 19 to 27 during the runs.
-  - The GPU itself was free: nothing else was drawing.
-  - I asked for a quiet window. None came before this was written.
-  - Under that load no frame went over the floor. A quiet run can only do as well or better on frame time.
-  - The draw-call, heap and byte figures are the same quiet or not.
+- **How quiet it was.** There are two sets of numbers, and the tables below show the quiet set.
+  - **Quiet set (14:02–14:04).** No other test, Vite or Playwright process was running; I checked with `ps` before and after. The load average was 3.1 to 4.2. The one busy process was the owner's Spotify renderer, at about 110% of one core.
+  - **Loaded set (12:48–12:50), kept for comparison.** The Q1 balance session's full headless `npm run test:e2e` was running: SwiftShader on the CPU, about 600% CPU, with load averages of 19 to 27. The GPU itself was free.
+  - Under that load the busy spot's p95 was 16.7–16.9 ms and the worst frame 18.7 ms. That is one frame in twenty taking two refreshes. Still no frame was over the floor, and there were no long tasks.
+  - Draw calls and the heap were the same in both sets, within a few draws and a few MB.
 
 ## Smoke, on low, medium and high
 
@@ -62,9 +62,9 @@ Command: `SMOKE_STRICT_LONGTASKS=1 SMOKE_QUALITY=<q> SMOKE_DSF=2 node tests/e2e/
 
 | Quality | p50 | p95 | Worst | Over 33.3 ms | Long tasks | Draw calls (max) | JS heap (max) | Result |
 |---|---|---|---|---|---|---|---|---|
-| Low | 8.3 ms | 8.9 ms | 10.1 ms | 0 | None repeated | 36 (no shadows) | 77 MB | All checks pass |
-| Medium | 8.3 ms | 10.0 ms | 10.4 ms | 0 | None repeated | 78 | 78 MB | All checks pass |
-| High | 8.3 ms | 9.7 ms | 10.1 ms | 0 | None repeated | 78 | 78 MB | All checks pass |
+| Low | 8.3 ms | 9.9 ms | 10.4 ms | 0 | None repeated | 36 (no shadows) | 77 MB | All checks pass |
+| Medium | 8.3 ms | 10.2 ms | 10.4 ms | 0 | None repeated | 78 | 77 MB | All checks pass |
+| High | 8.3 ms | 9.9 ms | 10.3 ms | 0 | None repeated | 78 | 77 MB | All checks pass |
 
 Strict mode at 120 Hz turned up two problems in the smoke script itself. Both are also on main.
 
@@ -91,13 +91,21 @@ Ten types and ten species is also the most instanced draws they can cost. The ru
 
 | Quality | Pixel ratio | Crowd | Animals | Insects and birds | Frames | p50 | p95 | p99 | Worst | Over 33.3 ms | Long tasks | Draw calls p50 / max | JS heap (MB) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Low | 1 | 6/6 | 8/8 | 3/3 | 2186 | 8.3 ms | 16.7 ms | 17.9 ms | 18.6 ms | 0 | 0 | 128 / **177** | 134 → 165 (max 179) |
-| Medium | 1.5 | 12/12 | 14/14 | 5/5 | 1964 | 8.4 ms | 16.8 ms | 17.8 ms | 18.3 ms | 0 | 0 | 191 / **245** | 125 → 145 (max 162) |
-| High | 2 | 20/20 | 20/20 | 8/8 | 1921 | 8.4 ms | 16.9 ms | 18.0 ms | 18.7 ms | 0 | 0 | 212 / **269** | 126 → 163 (max 166) |
+| Low | 1 | 6/6 | 8/8 | 3/3 | 2400 | 8.3 ms | 10.0 ms | 10.3 ms | 10.4 ms | 0 | 0 | 129 / **177** | 118 → 152 (max 153) |
+| Medium | 1.5 | 12/12 | 14/14 | 5/5 | 2400 | 8.3 ms | 9.9 ms | 10.3 ms | 10.4 ms | 0 | 0 | 191 / **245** | 126 → 146 (max 158) |
+| High | 2 | 20/20 | 20/20 | 8/8 | 2400 | 8.3 ms | 9.8 ms | 10.3 ms | 10.4 ms | 0 | 0 | 211 / **269** | 124 → 146 (max 170) |
 
-- The shadow pass costs up to 56 of those draws on medium and high; low draws no shadows.
-- The p95 of 16.7 ms is one frame in twenty taking two refreshes at 120 Hz. That is 60 fps at worst, and none came near the floor.
+- Every frame came at the display's 120 Hz.
+- The shadow pass costs up to 55 of those draws on medium and high; low draws no shadows.
 - The heap rises and falls with garbage collection and stays far under 300 MB.
+
+The loaded set, with frame times in ms:
+
+| Quality | p50 | p95 | Worst | Draw calls max | Heap max |
+|---|---|---|---|---|---|
+| Low | 8.3 | 16.7 | 18.6 | 177 | 179 MB |
+| Medium | 8.4 | 16.8 | 18.3 | 245 | 162 MB |
+| High | 8.4 | 16.9 | 18.7 | 269 | 166 MB |
 
 The market as it is, with `BUSY_FILL=0`:
 
@@ -216,7 +224,7 @@ Within 15 of the line: `maple_koi_pond` 198, `bramble_bellmere` 194, `salvage_ya
    - Counting it in ticks, or in milliseconds at 16.7 ms, would make the strict run reliable on fast displays.
    - It is an M1a acceptance gate, so the change is the owner's call.
 4. **Measure on the target laptop** (Iris Xe or M1 base) with `npm run test:e2e:busy`, on a quiet machine.
-   - These frame times have a lot of headroom on an M5 Pro.
+   - The M5 Pro holds 120 fps at the busy spot, so the headroom here is large.
    - Bellmere's 270 draws are where a slower GPU would feel it first.
 5. **Headroom watch.**
    - The wildlife chunk has 502 B left.
