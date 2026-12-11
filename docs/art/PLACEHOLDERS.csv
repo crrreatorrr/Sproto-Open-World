@@ -142,15 +142,15 @@ itm_lamplighters_hood,held,"§10.5 The Maple Terraces: ""Lanterns of the Long Ni
 itm_pedlar_charm,held,§10.8 Life in every region,charm: not drawn on the body (a charm: icon only),placeholder,,Mags's simple charms,itm_pedlar_charm,src/content/expansionAssets.ts
 itm_seers_eye,held,§10.7 Pacha,charm: not drawn on the body (a charm: icon only),placeholder,,a glass eye on a chain,itm_seers_eye,src/content/expansionAssets.ts
 itm_splash_charm,held,§10.8 Life in every region,charm: not drawn on the body (a charm: icon only),placeholder,,"the Diver's charm, a reward in the Veilfalls",itm_splash_charm,src/content/expansionAssets.ts
-itm_staff_bellwood,held,§10.7 Pacha,staff: `staff_nobu` re-tinted #c89040,placeholder,,Bellwood: a small bell,itm_staff_bellwood,src/content/expansionAssets.ts
-itm_staff_dreamers_crook,held,§10.7 Pacha,staff: `staff_moonward` re-tinted #d8d0ff,placeholder,,Dreamer's Crook: a crook with a moon,itm_staff_dreamers_crook,src/content/expansionAssets.ts
-itm_staff_emberbloom,held,§10.7 Pacha,staff: `staff_sproto` re-tinted #ff5a2a,placeholder,,Emberbloom: a red flower,itm_staff_emberbloom,src/content/expansionAssets.ts
-itm_staff_fennel_7,held,§10.7 Pacha,staff: `staff_momentum` re-tinted #8a6a3a,placeholder,,Fennel's first staff for sale (Mastery 7),itm_staff_fennel_7,src/content/expansionAssets.ts
-itm_staff_fennel_9,held,§10.7 Pacha,staff: `staff_nobu` re-tinted #5a3a2a,placeholder,,Fennel's second staff for sale (Mastery 9),itm_staff_fennel_9,src/content/expansionAssets.ts
-itm_staff_glowcap,held,§10.7 Pacha,staff: `staff_moonward` re-tinted #9fe0c8,placeholder,,Glowcap: a mushroom head,itm_staff_glowcap,src/content/expansionAssets.ts
-itm_staff_heartwood,held,§10.7 Pacha,staff: `staff_nobu` re-tinted #7a5a2a,placeholder,,Heartwood: living wood with four inset gems,itm_staff_heartwood,src/content/expansionAssets.ts
-itm_staff_rimepetal,held,§10.7 Pacha,staff: `staff_moonward` re-tinted #bfe8ff,placeholder,,Rimepetal: ice petals,itm_staff_rimepetal,src/content/expansionAssets.ts
-itm_staff_stormthistle,held,§10.7 Pacha,staff: `staff_momentum` re-tinted #b090ff,placeholder,,Stormthistle: a thistle crackling,itm_staff_stormthistle,src/content/expansionAssets.ts
+itm_staff_bellwood,held,§10.7 Pacha; pack pacha,staff: `staff_nobu` re-tinted #c89040,placeholder,,Bellwood: a small bell,itm_staff_bellwood,src/content/expansionAssets.ts
+itm_staff_dreamers_crook,held,§10.7 Pacha; pack pacha,staff: `staff_moonward` re-tinted #d8d0ff,placeholder,,Dreamer's Crook: a crook with a moon,itm_staff_dreamers_crook,src/content/expansionAssets.ts
+itm_staff_emberbloom,held,§10.7 Pacha; pack pacha,staff: `staff_sproto` re-tinted #ff5a2a,placeholder,,Emberbloom: a red flower,itm_staff_emberbloom,src/content/expansionAssets.ts
+itm_staff_fennel_7,held,§10.7 Pacha; pack pacha,staff: `staff_momentum` re-tinted #8a6a3a,placeholder,,Fennel's first staff for sale (Mastery 7),itm_staff_fennel_7,src/content/expansionAssets.ts
+itm_staff_fennel_9,held,§10.7 Pacha; pack pacha,staff: `staff_nobu` re-tinted #5a3a2a,placeholder,,Fennel's second staff for sale (Mastery 9),itm_staff_fennel_9,src/content/expansionAssets.ts
+itm_staff_glowcap,held,§10.7 Pacha; pack pacha,staff: `staff_moonward` re-tinted #9fe0c8,placeholder,,Glowcap: a mushroom head,itm_staff_glowcap,src/content/expansionAssets.ts
+itm_staff_heartwood,held,§10.7 Pacha; pack pacha,staff: `staff_nobu` re-tinted #7a5a2a,placeholder,,Heartwood: living wood with four inset gems,itm_staff_heartwood,src/content/expansionAssets.ts
+itm_staff_rimepetal,held,§10.7 Pacha; pack pacha,staff: `staff_moonward` re-tinted #bfe8ff,placeholder,,Rimepetal: ice petals,itm_staff_rimepetal,src/content/expansionAssets.ts
+itm_staff_stormthistle,held,§10.7 Pacha; pack pacha,staff: `staff_momentum` re-tinted #b090ff,placeholder,,Stormthistle: a thistle crackling,itm_staff_stormthistle,src/content/expansionAssets.ts
 itm_starweave_charm_1,held,§10.7 Pacha,charm: not drawn on the body (a charm: icon only),placeholder,,a Starweave charm (1 of 3),itm_starweave_charm_1,src/content/expansionAssets.ts
 itm_starweave_charm_2,held,§10.7 Pacha,charm: not drawn on the body (a charm: icon only),placeholder,,a Starweave charm (2 of 3),itm_starweave_charm_2,src/content/expansionAssets.ts
 itm_starweave_charm_3,held,§10.7 Pacha,charm: not drawn on the body (a charm: icon only),placeholder,,a Starweave charm (3 of 3),itm_starweave_charm_3,src/content/expansionAssets.ts
@@ -212,15 +212,15 @@ itm_sigil_weaving,icon,§10.7 Pacha,glyph `disc` in #c070ff,placeholder,,a glowi
 itm_silver_wing,icon,"§10.3 Bellmere: ""The Silent Bell""; pack bellmere; quests ""Ring It True""",glyph `wing` in #d8d8e8,placeholder,,a silver moth wing,itm_silver_wing,src/content/expansionAssets.ts
 itm_sky_feather,icon,§10.2 Act One: The Dreamer's Path,glyph `feather` in #9fd0ff,placeholder,,a sky feather (a dreamcatcher part),itm_sky_feather,src/content/expansionAssets.ts
 itm_splash_charm,icon,§10.8 Life in every region,glyph `charm` in #7fc8e8,placeholder,,"the Diver's charm, a reward in the Veilfalls",itm_splash_charm,src/content/expansionAssets.ts
-itm_staff_bellwood,icon,§10.7 Pacha,glyph `staff` in #c89040,placeholder,,Bellwood: a small bell,itm_staff_bellwood,src/content/expansionAssets.ts
-itm_staff_dreamers_crook,icon,§10.7 Pacha,glyph `staff` in #d8d0ff,placeholder,,Dreamer's Crook: a crook with a moon,itm_staff_dreamers_crook,src/content/expansionAssets.ts
-itm_staff_emberbloom,icon,§10.7 Pacha,glyph `staff` in #ff5a2a,placeholder,,Emberbloom: a red flower,itm_staff_emberbloom,src/content/expansionAssets.ts
-itm_staff_fennel_7,icon,§10.7 Pacha,glyph `staff` in #8a6a3a,placeholder,,Fennel's first staff for sale (Mastery 7),itm_staff_fennel_7,src/content/expansionAssets.ts
-itm_staff_fennel_9,icon,§10.7 Pacha,glyph `staff` in #5a3a2a,placeholder,,Fennel's second staff for sale (Mastery 9),itm_staff_fennel_9,src/content/expansionAssets.ts
-itm_staff_glowcap,icon,§10.7 Pacha,glyph `staff` in #9fe0c8,placeholder,,Glowcap: a mushroom head,itm_staff_glowcap,src/content/expansionAssets.ts
-itm_staff_heartwood,icon,§10.7 Pacha,glyph `staff` in #7a5a2a,placeholder,,Heartwood: living wood with four inset gems,itm_staff_heartwood,src/content/expansionAssets.ts
-itm_staff_rimepetal,icon,§10.7 Pacha,glyph `staff` in #bfe8ff,placeholder,,Rimepetal: ice petals,itm_staff_rimepetal,src/content/expansionAssets.ts
-itm_staff_stormthistle,icon,§10.7 Pacha,glyph `staff` in #b090ff,placeholder,,Stormthistle: a thistle crackling,itm_staff_stormthistle,src/content/expansionAssets.ts
+itm_staff_bellwood,icon,§10.7 Pacha; pack pacha,glyph `staff` in #c89040,placeholder,,Bellwood: a small bell,itm_staff_bellwood,src/content/expansionAssets.ts
+itm_staff_dreamers_crook,icon,§10.7 Pacha; pack pacha,glyph `staff` in #d8d0ff,placeholder,,Dreamer's Crook: a crook with a moon,itm_staff_dreamers_crook,src/content/expansionAssets.ts
+itm_staff_emberbloom,icon,§10.7 Pacha; pack pacha,glyph `staff` in #ff5a2a,placeholder,,Emberbloom: a red flower,itm_staff_emberbloom,src/content/expansionAssets.ts
+itm_staff_fennel_7,icon,§10.7 Pacha; pack pacha,glyph `staff` in #8a6a3a,placeholder,,Fennel's first staff for sale (Mastery 7),itm_staff_fennel_7,src/content/expansionAssets.ts
+itm_staff_fennel_9,icon,§10.7 Pacha; pack pacha,glyph `staff` in #5a3a2a,placeholder,,Fennel's second staff for sale (Mastery 9),itm_staff_fennel_9,src/content/expansionAssets.ts
+itm_staff_glowcap,icon,§10.7 Pacha; pack pacha,glyph `staff` in #9fe0c8,placeholder,,Glowcap: a mushroom head,itm_staff_glowcap,src/content/expansionAssets.ts
+itm_staff_heartwood,icon,§10.7 Pacha; pack pacha,glyph `staff` in #7a5a2a,placeholder,,Heartwood: living wood with four inset gems,itm_staff_heartwood,src/content/expansionAssets.ts
+itm_staff_rimepetal,icon,§10.7 Pacha; pack pacha,glyph `staff` in #bfe8ff,placeholder,,Rimepetal: ice petals,itm_staff_rimepetal,src/content/expansionAssets.ts
+itm_staff_stormthistle,icon,§10.7 Pacha; pack pacha,glyph `staff` in #b090ff,placeholder,,Stormthistle: a thistle crackling,itm_staff_stormthistle,src/content/expansionAssets.ts
 itm_star_seed,icon,§10.2 Act One: The Dreamer's Path,glyph `seed` in #ffe08a,placeholder,,a tiny seed with a star inside,itm_star_seed,src/content/expansionAssets.ts
 itm_starlit_map,icon,§10.7 Pacha,glyph `map` in #9fb0ff,placeholder,,a map that glows,itm_starlit_map,src/content/expansionAssets.ts
 itm_starweave_charm_1,icon,§10.7 Pacha,glyph `charm` in #9fb0ff,placeholder,,a Starweave charm (1 of 3),itm_starweave_charm_1,src/content/expansionAssets.ts
