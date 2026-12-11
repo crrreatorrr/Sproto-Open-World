@@ -13,7 +13,8 @@ import type { SpellDef, SpellElement, SpellId } from '../spells';
 import type { AmbientAnimals } from '../world/ambient';
 import type { AreaDef } from '../world/areas';
 import type { RegionContent } from '../world/sproutvaleContent';
-import { DREAM_AI_STYLES, DREAM_DIALOGUE, DREAM_DROPS, DREAM_ELEMENTS, DREAM_ENEMIES, DREAM_ITEMS, DREAM_NPCS, DREAM_OBJECTS, DREAM_QUESTS, DREAM_QUEST_CLUES, DREAM_REGION, DREAM_SIZES } from './dreamersPath';
+import type { DialoguePatch } from './c4';
+import { DREAM_AI_STYLES, DREAM_DIALOGUE, DREAM_DIALOGUE_PATCHES, DREAM_DROPS, DREAM_ELEMENTS, DREAM_ENEMIES, DREAM_ITEMS, DREAM_NPCS, DREAM_OBJECTS, DREAM_QUESTS, DREAM_QUEST_CLUES, DREAM_REGION, DREAM_SHRINE_TITLES, DREAM_SIZES } from './dreamersPath';
 import { BELL_AI_STYLES, BELL_DIALOGUE, BELL_DROPS, BELL_ELEMENTS, BELL_ENEMIES, BELL_ITEMS, BELL_NPCS, BELL_OBJECTS, BELL_QUESTS, BELL_QUEST_CLUES, BELL_REGION, BELL_SIZES } from './bellmere';
 import { WILLOW_AI_STYLES, WILLOW_DIALOGUE, WILLOW_DROPS, WILLOW_ELEMENTS, WILLOW_ENEMIES, WILLOW_ITEMS, WILLOW_NPCS, WILLOW_OBJECTS, WILLOW_QUESTS, WILLOW_QUEST_CLUES, WILLOW_REGION, WILLOW_SIZES } from './willowrun';
 import { MAPLE_AI_STYLES, MAPLE_DIALOGUE, MAPLE_DROPS, MAPLE_ELEMENTS, MAPLE_ENEMIES, MAPLE_ITEMS, MAPLE_NPCS, MAPLE_OBJECTS, MAPLE_QUESTS, MAPLE_QUEST_CLUES, MAPLE_REGION, MAPLE_SIZES } from './maple';
@@ -49,12 +50,18 @@ export interface ExpansionPack {
   spells?: Partial<Record<SpellId, SpellDef>>;
   /** Ambient animals, render-only (world/ambient.ts's EXPANSION_ANIMALS). */
   animals?: AmbientAnimals;
+  /**
+   * New lines for characters the base game already has (Elder Pepe, Collector Pepe, Tansy): entry
+   * rules spliced in before an existing rule, and new nodes. No existing node or rule changes.
+   */
+  dialoguePatches?: readonly DialoguePatch[];
 }
 
 export const EXPANSION_PACKS: readonly ExpansionPack[] = [
   {
     id: 'dreamersPath', enemies: DREAM_ENEMIES, npcs: DREAM_NPCS, items: DREAM_ITEMS, objects: DREAM_OBJECTS, quests: DREAM_QUESTS, dialogue: DREAM_DIALOGUE,
     drops: DREAM_DROPS, region: DREAM_REGION, elements: DREAM_ELEMENTS, sizes: DREAM_SIZES, aiStyles: DREAM_AI_STYLES, clues: DREAM_QUEST_CLUES, merchants: {},
+    shrineTitles: DREAM_SHRINE_TITLES, dialoguePatches: DREAM_DIALOGUE_PATCHES,
   },
   {
     id: 'bellmere', enemies: BELL_ENEMIES, npcs: BELL_NPCS, items: BELL_ITEMS, objects: BELL_OBJECTS, quests: BELL_QUESTS, dialogue: BELL_DIALOGUE,

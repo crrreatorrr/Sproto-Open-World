@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { AssetLoader, ModelInstance } from '../../assets/AssetLoader';
 import { MODELS, type ModelEntry, type ModelKey } from '../../assets/manifest';
 import { CHEST_OPEN_ANGLE, chestLidAngle } from '../../content/chest';
@@ -32,8 +33,13 @@ function shared(): Record<string, THREE.BufferGeometry> {
   heart.bezierCurveTo(0.2, -0.02, 0.05, -0.1, 0, -0.16);
   const heartGeo = new THREE.ExtrudeGeometry(heart, { depth: 0.08, bevelEnabled: true, bevelSize: 0.025, bevelThickness: 0.025, bevelSegments: 2 });
   heartGeo.center();
+  // A greybox villager's head and nose in one mesh (one draw call): the nose is the head at 0.3
+  // scale, a little lower and in front, so you can tell which way they face.
+  const nose = new THREE.SphereGeometry(0.2, 16, 12).scale(0.3, 0.3, 0.3).translate(0, -0.02, 0.2);
+  const headNose = mergeGeometries([new THREE.SphereGeometry(0.2, 16, 12), nose])!;
+  nose.dispose();
   geo = {
-    head: new THREE.SphereGeometry(0.2, 16, 12),
+    headNose,
     plinth: new THREE.CylinderGeometry(0.9, 1.05, 0.35, 8),
     stone: new THREE.CylinderGeometry(0.28, 0.42, 1.7, 6),
     crystal: new THREE.OctahedronGeometry(0.22, 0),
@@ -55,6 +61,16 @@ function shared(): Record<string, THREE.BufferGeometry> {
     flame: new THREE.OctahedronGeometry(0.28, 1),
   };
   return geo;
+}
+
+/** A geometry with a `color` attribute of one colour (for a material with vertexColors). */
+function tinted(g: THREE.BufferGeometry, hex: number): THREE.BufferGeometry {
+  const c = new THREE.Color(hex);
+  const n = g.getAttribute('position').count;
+  const colors = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) c.toArray(colors, i * 3);
+  g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  return g;
 }
 
 function mesh(g: THREE.BufferGeometry, m: THREE.Material, y = 0): THREE.Mesh {
@@ -172,11 +188,11 @@ export class NpcView implements EntityView {
   readonly root = new THREE.Group();
   readonly height: number;
   private readonly mats: THREE.Material[] = [];
-  private readonly body: THREE.CapsuleGeometry;
+  /** The greybox's one geometry: robe and head (with its nose) in one mesh, coloured per vertex. */
+  private readonly body: THREE.BufferGeometry;
   private readonly tag: THREE.Sprite;
   private bob = Math.random() * 10;
-  private readonly greybox = new THREE.Group();
-  private readonly upper = new THREE.Group();
+  private readonly greybox: THREE.Mesh;
   private readonly slot: ModelSlot;
   private animator: Animator | null = null;
   /** The idle's speed (each villager's own), and whether the model can walk (a resident on a route). */
@@ -194,19 +210,17 @@ export class NpcView implements EntityView {
     this.height = h;
     let hash = 0;
     for (const ch of id) hash = (hash * 31 + ch.charCodeAt(0)) | 0;
-    const robe = new THREE.MeshStandardMaterial({ color: NPC_ROBES[Math.abs(hash) % NPC_ROBES.length], roughness: 0.9 });
-    const skin = new THREE.MeshStandardMaterial({ color: 0x8fc46a, roughness: 0.7 });
-    this.mats.push(robe, skin);
+    // A robed capsule and a head with a nose (so you can tell which way they face), in one mesh:
+    // one draw call per villager, where a crowd of them is in view.
     const bodyH = h - 0.42;
-    this.body = new THREE.CapsuleGeometry(r * 0.85, Math.max(0.01, bodyH - 2 * r * 0.85), 4, 12);
-    const bodyMesh = mesh(this.body, robe, bodyH / 2);
-    const head = mesh(shared().head, skin, h - 0.2);
-    // A nose, so you can tell which way they face.
-    const nose = mesh(shared().head, skin, h - 0.22);
-    nose.scale.setScalar(0.3);
-    nose.position.z = 0.2;
-    this.upper.add(head, nose);
-    this.greybox.add(bodyMesh, this.upper);
+    const robe = new THREE.CapsuleGeometry(r * 0.85, Math.max(0.01, bodyH - 2 * r * 0.85), 4, 12).translate(0, bodyH / 2, 0);
+    const head = shared().headNose.clone().translate(0, h - 0.2, 0);
+    this.body = mergeGeometries([tinted(robe, NPC_ROBES[Math.abs(hash) % NPC_ROBES.length]), tinted(head, 0x8fc46a)])!;
+    robe.dispose();
+    head.dispose();
+    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
+    this.mats.push(mat);
+    this.greybox = mesh(this.body, mat);
     this.tag = nameTag(def?.name ?? id);
     this.tag.position.y = h + 0.32;
     this.root.add(this.greybox, this.tag);
@@ -252,8 +266,8 @@ export class NpcView implements EntityView {
       }
       this.animator.update(dt);
     } else if (this.breathe && this.holder) this.holder.scale.y = this.holder.scale.x * (1 + 0.012 * Math.sin(this.bob * 1.9));
-    // The greybox's slow idle nod, so it reads as alive.
-    else this.upper.rotation.x = Math.sin(this.bob * 1.3) * 0.04;
+    // The greybox's slow idle sway, so it reads as alive.
+    else this.greybox.rotation.x = Math.sin(this.bob * 1.3) * 0.02;
   }
 
   dispose(): void {

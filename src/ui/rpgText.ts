@@ -95,6 +95,9 @@ export function objectiveLines(objectives: readonly Objective[], progress: reado
       case 'interact':
         if (several) out.push({ text: placeName(o.object, o.label), done: have >= 1 });
         return;
+      case 'sleep':
+        if (several) out.push({ text: `Sleep at ${placeName(o.shrine, o.label)}`, done: have >= 1 });
+        return;
     }
   });
   return out;
@@ -165,6 +168,7 @@ function nextTarget(objectives: readonly Objective[], progress: readonly number[
     if (o.kind === 'interact') return o.object;
     if (o.kind === 'talk') return o.npc;
     if (o.kind === 'reach') return o.trigger;
+    if (o.kind === 'sleep') return o.shrine;
   }
   return null;
 }
@@ -232,6 +236,7 @@ export function questPlaces(id: string, state: QuestState | undefined): QuestPla
     if (o.kind === 'interact') add(o.object, o.label);
     else if (o.kind === 'talk') add(o.npc, o.label);
     else if (o.kind === 'reach') add(o.trigger, o.label);
+    else if (o.kind === 'sleep') add(o.shrine, o.label);
   });
   if (!out.length && step.marker) add(step.marker);
   return out;
