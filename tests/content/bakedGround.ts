@@ -11,10 +11,13 @@ import { REGIONS } from '../../src/content/world/regions';
  */
 const PUBLIC = path.resolve(__dirname, '../../public');
 
+/** A prop's collider: a circle of radius `r`, and for a box its half-sizes and yaw (radians) too. */
+export interface BakedProp { x: number; z: number; r: number; box?: readonly [hx: number, hz: number, yaw: number] }
+
 /** The baked cells' heights, prop colliders (bucketed by cell) and water, as `routeProblems` reads them. */
-export function bakedGround(): RouteGround & { water: readonly WaterBody[] } {
+export function bakedGround(): RouteGround & { water: readonly WaterBody[]; props: ReadonlyMap<string, readonly BakedProp[]> } {
   const heights = new Map<string, Float32Array>();
-  const props = new Map<string, { x: number; z: number; r: number }[]>();
+  const props = new Map<string, BakedProp[]>();
   const water: WaterBody[] = [];
   for (const r of REGIONS) {
     const m = JSON.parse(fs.readFileSync(path.join(PUBLIC, r.manifest), 'utf8')) as RegionManifest;
@@ -22,13 +25,14 @@ export function bakedGround(): RouteGround & { water: readonly WaterBody[] } {
     for (const c of m.cells) {
       heights.set(`${c.cx},${c.cz}`, decodeCellBin(fs.readFileSync(path.join(PUBLIC, c.bin)), m.heightRange).heights);
       const data = JSON.parse(fs.readFileSync(path.join(PUBLIC, c.json), 'utf8')) as CellData;
-      const list: { x: number; z: number; r: number }[] = [];
+      const list: BakedProp[] = [];
       for (const [key, packed] of Object.entries(data.props)) {
         const col = m.props[key]?.collider;
         if (!col || col.kind === 'none') continue;
         for (let i = 0; i + 5 <= packed.length; i += 5) {
           const s = packed[i + 4];
-          list.push({ x: packed[i], z: packed[i + 2], r: col.kind === 'cylinder' ? col.radius * s : Math.hypot(col.half[0], col.half[2]) * s });
+          if (col.kind === 'cylinder') list.push({ x: packed[i], z: packed[i + 2], r: col.radius * s });
+          else list.push({ x: packed[i], z: packed[i + 2], r: Math.hypot(col.half[0], col.half[2]) * s, box: [col.half[0] * s, col.half[2] * s, packed[i + 3]] });
         }
       }
       props.set(`${c.cx},${c.cz}`, list);
@@ -41,6 +45,7 @@ export function bakedGround(): RouteGround & { water: readonly WaterBody[] } {
   };
   return {
     water,
+    props,
     heightAt(x, z) {
       const cx = Math.floor(x / 64), cz = Math.floor(z / 64);
       const h = heights.get(`${cx},${cz}`);

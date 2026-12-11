@@ -40,6 +40,13 @@ import { startDismount, startMount } from './riding';
  * runtime. Everything changes only through commands and this tick's events. Pure.
  */
 
+/** What a chest gives when opened (content/loot.ts ChestDef, as SimWorld keeps it). */
+export interface ChestContents {
+  items: { item: string; count: number }[];
+  sprouts?: number;
+  masteryXp?: number;
+}
+
 export interface RpgCtx {
   now: number;
   entities: readonly Entity[];
@@ -481,7 +488,7 @@ function sayNotice(ctx: RpgCtx, e: Entity, id: string): void {
   ctx.events.push({ type: 'notice', entity: e.id, text });
 }
 
-function openChest(ctx: RpgCtx, e: Entity, chest: Entity, contents: { items: { item: string; count: number }[]; sprouts?: number } | undefined): void {
+function openChest(ctx: RpgCtx, e: Entity, chest: Entity, contents: ChestContents | undefined): void {
   const ia = chest.interactable!;
   // A chest's contents are fixed and given once: with no room for them, it stays shut.
   const p = e.progress!;
@@ -498,6 +505,7 @@ function openChest(ctx: RpgCtx, e: Entity, chest: Entity, contents: { items: { i
   sayNotice(ctx, e, ia.id);
   for (const it of contents?.items ?? []) giveItem(ctx, e, it.item, it.count);
   if (contents?.sprouts) addSprouts(ctx, e, contents.sprouts);
+  if (contents?.masteryXp) grantMasteryXp({ events: ctx.events, world: ctx.world, recompute }, e, contents.masteryXp);
   const relics = ['relic_mill', 'relic_rootarch', 'relic_beanstalk'];
   if (relics.includes(ia.id) && relics.every((id) => ctx.world.openedChests.includes(id))) {
     ctx.events.push({ type: 'cue', cue: 'beanstalkReveal', hook: 'relic_beanstalk', pos: { ...chest.tf.pos } });
@@ -558,7 +566,7 @@ function useObject(ctx: RpgCtx, e: Entity, obj: Entity): void {
  * its contents. Returns true while the player is in a menu or talking (their gameplay input is
  * ignored this tick).
  */
-export function playerRpg(ctx: RpgCtx, e: Entity, pressed: number, ui: readonly UiAction[], chests: ReadonlyMap<string, { items: { item: string; count: number }[]; sprouts?: number }>, held = 0): boolean {
+export function playerRpg(ctx: RpgCtx, e: Entity, pressed: number, ui: readonly UiAction[], chests: ReadonlyMap<string, ChestContents>, held = 0): boolean {
   const p = e.progress!;
   const dead = e.combat?.action?.kind === 'dead';
   for (const a of ui) {
