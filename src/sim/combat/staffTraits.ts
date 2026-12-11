@@ -102,9 +102,9 @@ export function sunderShockwave(p: Entity, spawn: (e: Omit<Entity, 'id'>) => Ent
 /** The height of the path the blink checks for walls (m above the feet). */
 const BLINK_PATH_Y = 1;
 
-/** The furthest clear place to land along `dir`: ground to stand on, no wall on the way, nobody there. */
-function blinkSpot(ctx: CombatCtx, p: Entity, dir: { x: number; z: number }, physics: PhysicsWorld): Vec3 | null {
-  const { distance, minDistance, step, climb, drop } = TRAIT.blink;
+/** The furthest clear place to land along `dir`, up to `distance` m: ground to stand on, no wall on the way, nobody there. */
+export function blinkSpot(ctx: CombatCtx, p: Entity, dir: { x: number; z: number }, physics: PhysicsWorld, distance: number = TRAIT.blink.distance): Vec3 | null {
+  const { minDistance, step, climb, drop } = TRAIT.blink;
   const feet = p.tf.pos;
   const radius = p.body?.radius ?? 0.4;
   const start = { x: feet.x, y: feet.y + BLINK_PATH_Y, z: feet.z };

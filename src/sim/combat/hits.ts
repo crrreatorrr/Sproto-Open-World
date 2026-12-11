@@ -13,7 +13,9 @@ import { affixAffinity, affixElite } from '../systems/affixes';
 import { blockStaminaMul, onRelicParry, rollFrames, tryBriar, tryGuardCounter } from '../systems/relics';
 import { charmOf, staffOf } from '../systems/rpg';
 import { sanctuaryBlocks } from '../systems/sanctuary';
+import { absorbWard } from './pachaSpells';
 import { rootedMult } from './powers/snare';
+import { sigilAffinity } from './sigils';
 import { applyStatus } from './statuses';
 import { staffAfterReaction, staffOnHit, staffPoiseMult, staffPushback, staffStaggerBonus } from './staffTraits';
 import type { Action, Entity } from '../entity';
@@ -51,6 +53,8 @@ export interface HitInfo {
   area?: boolean;
   /** The player's staff swing: only these can be a break critical or a backstab. */
   melee?: boolean;
+  /** A spell cast within WOVEN.window of a landed melee hit (the Sigil of Weaving's answer). */
+  woven?: boolean;
   /** A shot the player parried back. */
   reflected?: boolean;
   /** The enemy move that fired a projectile. */
@@ -128,7 +132,7 @@ export const elementalOf = (target: Entity, info: Pick<HitInfo, 'move'>): Elemen
 export function computeDamage(attacker: Entity, target: Entity, info: HitInfo, bonus = 1): { damage: number; crit: boolean; affinity: Affinity; elemental: ElementAffinity } {
   const tc = target.combat!;
   const crit = info.crit;
-  const affinity = affinityOf(target, info.kind);
+  const affinity = sigilAffinity(target, info, affinityOf(target, info.kind));
   const elemental = elementalOf(target, info);
   if (info.fixedDamage !== undefined) return { damage: affinity === 'immune' ? 0 : Math.max(1, Math.round(info.fixedDamage)), crit, affinity, elemental };
   const mitig = (info.base * 100) / (100 + tc.defense[info.kind]);
@@ -263,7 +267,10 @@ export function resolveHit(ctx: CombatCtx, attacker: Entity, target: Entity, inf
     delete target.statuses.chill;
     ctx.events.push({ type: 'statusEnd', entity: target.id, status: 'chill' });
   }
+  damage = absorbWard(target, damage);
   tv.hp -= damage;
+  // Lucid (a Pacha staff trait) counts its quiet from here.
+  if (damage > 0) tc.hurtAt = ctx.now;
   // Poise that just broke can't break again until the stagger is over.
   const wasBroken = isBroken(ta);
   const wasParried = ta?.kind === 'stagger' && ta.reason === 'parried';

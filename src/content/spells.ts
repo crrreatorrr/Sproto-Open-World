@@ -4,9 +4,27 @@
  * WOVEN.window ticks of landing a melee hit) release in half the time and hit 20% harder.
  */
 import { C3_SPELLS, type C3SpellId } from './packs/c3';
+import type { PachaSpellId } from './packs/pacha/spells';
 import type { StatusId } from './statuses';
 
-export type SpellId = 'bolt' | 'blast' | 'frostNova' | 'chainZap' | C3SpellId;
+/** Every spell: the base game's, and Pacha's, which join `SPELLS` when the packs load after Play. */
+export type SpellId = 'bolt' | 'blast' | 'frostNova' | 'chainZap' | C3SpellId | PachaSpellId;
+
+/**
+ * What one of Pacha's spells does (sim/combat/pachaSpells.ts), past the shapes every spell has.
+ * Lengths are metres, times ticks. `rain`: strikes on a circle `range` away at most, every `every`
+ * ticks for `ticks`, each `strike` m wide (as wide as the circle: the whole circle at once).
+ * `orb`: drifts `range` m at `speed` m/s, pulsing on everything within `radius` every `every`
+ * ticks. `familiar`: a mote `orbit` m from you that shoots a Bolt at the nearest foe within `range`
+ * every `every` ticks, for `ticks`. `shield`: takes blows worth `hpFrac` of max health, for `ticks`.
+ * `teleport`: to clear ground up to `distance` m along the stick (or ahead), untouchable as it goes.
+ */
+export type SpellEffect =
+  | { kind: 'rain'; range: number; radius: number; ticks: number; every: number; strike: number }
+  | { kind: 'orb'; speed: number; range: number; radius: number; every: number }
+  | { kind: 'familiar'; ticks: number; every: number; range: number; orbit: number }
+  | { kind: 'shield'; hpFrac: number; ticks: number }
+  | { kind: 'teleport'; distance: number };
 
 /** What a spell is for (the shrine's spell book and the quick wheel group and rate by it). */
 export type SpellCategory = 'damage' | 'stun' | 'heal' | 'defense' | 'mobility' | 'buff';
@@ -65,7 +83,8 @@ export interface SpellDef {
   /** Ticks after release until the caster is free again. */
   recovery: number;
   status?: { id: StatusId; stacks: number };
-  projectile?: { speed: number; radius: number; range: number; explodeRadius?: number };
+  /** `pierce`: bodies it flies on through before it stops (Ice Lance). */
+  projectile?: { speed: number; radius: number; range: number; explodeRadius?: number; pierce?: number };
   /** Frost Nova: a ring around the caster. */
   nova?: { radius: number; push: number };
   /** Chain Zap: first target within `range`, then up to `jumps` more within `jumpRange`, each ×`falloff`. */
@@ -77,6 +96,10 @@ export interface SpellDef {
   /** Paid for with the Surge meter instead of mana. */
   meter?: boolean;
   poise: number;
+  /** A Pacha spell's own mechanic (sim/combat/pachaSpells.ts). */
+  effect?: SpellEffect;
+  /** The expansion effect and sound it plays: `vfx_spell_<fx>` and `sfx_spell_<fx>` (content/expansionAssets.ts). */
+  fx?: string;
 }
 
 /** Spell power before the staff and MV (the starter staff's melee damage, so the two tools match). */
@@ -94,7 +117,7 @@ export const SPELL_CANCELS_LIGHTS = true;
 /** Moving while casting: speed multiplier (spells are upper body only). */
 export const CAST_WALK_SCALE = 0.6;
 
-export const SPELLS: Record<SpellId, SpellDef> = {
+const BASE_SPELLS: Record<Exclude<SpellId, PachaSpellId>, SpellDef> = {
   bolt: {
     id: 'bolt', element: 'arcane', name: 'Arcane Bolt', category: { kind: 'damage', rating: 15 }, blurb: 'A quick shot of arcane force. Interrupts ranged wind-ups.', slot: 1, cost: 6, release: 10, wovenRelease: 5, cooldown: 8, mv: 0.6, clip: 'cast', recovery: 8,
     projectile: { speed: 40, radius: 0.22, range: 30 }, interruptsRanged: true, poise: 6,
@@ -113,6 +136,12 @@ export const SPELLS: Record<SpellId, SpellDef> = {
   },
   ...C3_SPELLS,
 };
+
+/**
+ * Every spell the game has. Pacha's (packs/pacha/spells.ts) are not here until the expansion packs
+ * load after Play and join (expansionRegistry.ts): a Pacha id can't be known, sold or cast before.
+ */
+export const SPELLS = BASE_SPELLS as Record<SpellId, SpellDef>;
 
 /** Each spell's home slot: where a newly learned spell goes when that slot is free (and the v2 save layout). */
 export const SPELL_BY_SLOT: Record<1 | 2 | 3 | 4, SpellId> = { 1: 'bolt', 2: 'blast', 3: 'frostNova', 4: 'chainZap' };

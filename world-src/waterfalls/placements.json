@@ -259,6 +259,12 @@
       },
       "footprint": 0.8
     },
+    "mistwatch_tent": {"model": "market_stall", "collider": {"kind": "box", "half": [1.35, 1.2, 0.85]}, "footprint": 1.8},
+    "mistwatch_drying_rack": {"model": "bellmere_laundry_airer", "collider": {"kind": "box", "half": [0.81, 0.62, 0.255]}, "footprint": 0.91},
+    "mistwatch_fire_ring": {"model": "grove_stones", "collider": {"kind": "none"}, "footprint": 1.5},
+    "mistwatch_bench": {"model": "bench", "collider": {"kind": "box", "half": [0.9, 0.55, 0.3]}, "footprint": 1.1},
+    "mistwatch_cart": {"model": "cart", "collider": {"kind": "box", "half": [1.7, 0.7, 0.9]}, "footprint": 2},
+    "mistwatch_lookout": {"model": "grove_tower", "collider": {"kind": "cylinder", "radius": 2.5, "height": 8}, "footprint": 3, "landmark": true, "impostor": {"shape": "cylinder", "color": [0.5, 0.44, 0.38]}},
     "wet_iris_clump": {"model": "wet_iris_clump", "collider": {"kind": "none"}, "footprint": 0.59},
     "wet_buttercup_bank": {"model": "wet_buttercup_bank", "collider": {"kind": "none"}, "footprint": 0.5},
     "wet_fiddlehead_patch": {"model": "wet_fiddlehead_patch", "collider": {"kind": "none"}, "footprint": 0.56},
@@ -269,6 +275,19 @@
     "wild_amber_mineral_fans": {"model": "wild_amber_mineral_fans", "collider": {"kind": "box", "half": [0.81, 0.225, 0.59]}, "footprint": 1.15}
   },
   "place": [
+    {
+      "_": "Mistwatch (bld_mistwatch_camp, expansion plan §5.6): a camp on the flat west of the Lowveil pool, greyboxed from existing meshes: three canvas tents (market stalls), two drying racks, a cookfire ring with benches, a cart and a lookout post."
+    },
+    {"key": "mistwatch_tent", "at": [1350, 1608], "yaw": 180, "scale": 1.4, "ground": "min"},
+    {"key": "mistwatch_tent", "at": [1360, 1610], "yaw": 180, "scale": 1.4, "ground": "min"},
+    {"key": "mistwatch_tent", "at": [1370, 1608], "yaw": 200, "scale": 1.4, "ground": "min"},
+    {"key": "mistwatch_drying_rack", "at": [1345, 1597], "yaw": 90, "scale": 1.2, "ground": "min"},
+    {"key": "mistwatch_drying_rack", "at": [1345, 1601.5], "yaw": 90, "scale": 1.2, "ground": "min"},
+    {"key": "mistwatch_fire_ring", "at": [1362, 1599], "yaw": 0, "scale": 0.8, "ground": "min"},
+    {"key": "mistwatch_bench", "at": [1358, 1596], "yaw": 60, "scale": 1, "ground": "min"},
+    {"key": "mistwatch_bench", "at": [1366, 1596], "yaw": -60, "scale": 1, "ground": "min"},
+    {"key": "mistwatch_cart", "at": [1377, 1603], "yaw": 90, "scale": 1, "ground": "min"},
+    {"key": "mistwatch_lookout", "at": [1384, 1592], "yaw": 0, "scale": 0.55, "ground": "min"},
     {
       "_": "The Veilfalls amphitheatre: N1 and N2 carry the two tall falls (fed by veil_west and veil_main), N3 the vines and the bridge end; E1/E2 wall the east shelf."
     },
@@ -4772,6 +4791,15 @@
     }
   ],
   "marks": [
+    {"id": "easel", "kind": "npc", "at": [1232, 1730], "yaw": 0, "clear": 2.5},
+    {"id": "splash", "kind": "npc", "at": [1157.6, 1681.2], "yaw": 0, "clear": 3.5},
+    {"id": "knotwell", "kind": "npc", "at": [1089.7, 1740.5], "yaw": 0, "clear": 2.5},
+    {"id": "old_murmur", "kind": "npc", "at": [1186.4, 1747.6], "yaw": 0, "clear": 2.5},
+    {"id": "amber_fan_1", "kind": "object", "at": [1163, 1690], "yaw": 0, "clear": 2.5},
+    {"id": "amber_fan_2", "kind": "object", "at": [1222, 1742], "yaw": 0, "clear": 2.5},
+    {"id": "amber_fan_3", "kind": "object", "at": [1034, 1801], "yaw": 0, "clear": 2.5},
+    {"id": "ring_glint", "kind": "object", "at": [1190, 1752], "yaw": 0, "clear": 2.5},
+    {"id": "life_bard_mistwatch", "kind": "npc", "at": [1366, 1592], "yaw": 0, "clear": 4},
     {
       "id": "waterfalls_start",
       "kind": "playerStart",

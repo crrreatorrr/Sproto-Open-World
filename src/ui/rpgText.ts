@@ -10,6 +10,7 @@ import { isJetpack, ITEMS, type ItemDef, type ItemKind } from '../content/items'
 import { installed, isJetPart, JET_PARTS, jetpackStats } from '../content/jetpack';
 import { MERCHANTS, merchantPrice } from '../content/loot';
 import { STAFF_TRAITS, staffTrait } from '../content/packs/c2';
+import { PACHA_TRAITS } from '../content/pachaTraits';
 import { SHRINE_TITLES } from '../content/packs/shrines';
 import { NPCS } from '../content/npcs';
 import { OBJECTS } from '../content/objects';
@@ -461,6 +462,8 @@ export const costText = (cost: number): string => String(Math.round(cost * 10) /
 
 /** A staff's trait in words for the Gear tab, or null (the Sprout Staff, anything that isn't a staff). */
 export function staffTraitText(item: ItemDef): string | null {
+  const pacha = item.staff?.trait;
+  if (pacha) return `${PACHA_TRAITS[pacha].name}: ${PACHA_TRAITS[pacha].text}`;
   const trait = staffTrait(item.id);
   return trait ? `${STAFF_TRAITS[trait].name}: ${STAFF_TRAITS[trait].text}` : null;
 }

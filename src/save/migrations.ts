@@ -1,5 +1,6 @@
 import { canWield, classOf, isClassId } from '../content/classes';
 import { DUNGEONS } from '../content/dungeons/catalog';
+import { isExpansionRegistered } from '../content/expansionState';
 import { ITEMS, STARTING_GEAR, TONIC } from '../content/items';
 import { MASTERY_MAX_RANK, MASTERY_XP } from '../content/mastery';
 import { installed, isJetPart } from '../content/jetpack';
@@ -155,8 +156,8 @@ function validate(s: Raw): SaveFile {
   return s as unknown as SaveFile;
 }
 
-/** Every known spell is one the game has. */
-const validSpells = (v: unknown): boolean => Array.isArray(v) && v.every((x) => typeof x === 'string' && Object.hasOwn(SPELLS, x));
+/** Every known spell is one the game has; until the expansion has loaded, one it may have (Pacha's: expansionHold.ts holds the save). */
+const validSpells = (v: unknown): boolean => Array.isArray(v) && v.every((x) => typeof x === 'string' && (Object.hasOwn(SPELLS, x) || !isExpansionRegistered()));
 
 /**
  * A sound save can still outlive the content it names. What the game no longer has is let go, gear
@@ -290,15 +291,18 @@ function bound(s: SaveFile, held = false): SaveFile {
     const objectives = QUESTS[id].steps[q.step]?.objectives ?? [];
     return [id, { ...q, progress: q.progress.map((n, i) => (objectives[i] ? upTo(n, objectiveTarget(objectives[i])) : n)) }];
   }));
-  const { mastery: _m, lastOverworldShrine: _w, ...rest } = p;
+  const { mastery: _m, lastOverworldShrine: _w, dropsTaken: _t, ...rest } = p;
   void _m;
   void _w;
+  void _t;
   const mastery = boundMastery(p.mastery);
   const player = {
     ...rest,
     ...(mastery ? { mastery } : {}),
     // The Waystone's way back (optional, like `mastery`): a shrine's name, or nothing.
     ...(isName(p.lastOverworldShrine) ? { lastOverworldShrine: p.lastOverworldShrine } : {}),
+    // The camps whose `dropOnce` items were taken (optional, like `mastery`): a list of names, held like the others.
+    ...(Array.isArray(p.dropsTaken) ? { dropsTaken: names(p.dropsTaken) } : {}),
     xp: upTo(p.xp, SAVE_LIMITS.xp),
     sprouts: upTo(p.sprouts, SAVE_LIMITS.sprouts),
     // No more points than ranks left to buy: every rank costs one, and a respec gives them all back.

@@ -4,6 +4,7 @@ import { DT } from '../../content/tuning';
 import { poiseRegenRate } from '../combat/statuses';
 import type { Entity } from '../entity';
 import { lengthenBuffer, sprintDrain, tickTotems } from './relics';
+import { manaRegenMult } from './staffTraits';
 
 /**
  * Stamina and mana regeneration, sprint drain, poise refill (plan §4.5). Entities frozen in
@@ -22,8 +23,8 @@ export function vitals(entities: readonly Entity[], frozen: ReadonlySet<number>,
       v.staminaDelay = PLAYER_STATS.staminaDelay;
     } else if (v.staminaDelay > 0) v.staminaDelay--;
     else if (c?.action?.kind !== 'block') v.stamina = Math.min(v.staminaMax, v.stamina + PLAYER_STATS.staminaRegen * DT);
-    // Focus: +3% mana regen per rank.
-    v.mana = Math.min(v.manaMax, v.mana + PLAYER_STATS.manaRegen * DT * (1 + SKILL_EFFECT.focusRegen * (e.progress?.skills.focus ?? 0)));
+    // Focus: +3% mana regen per rank. Lucid (a Pacha staff trait): twice as fast once unhurt a while.
+    v.mana = Math.min(v.manaMax, v.mana + PLAYER_STATS.manaRegen * DT * (1 + SKILL_EFFECT.focusRegen * (e.progress?.skills.focus ?? 0)) * manaRegenMult(e, now));
     if (c) {
       // Shock slows poise regen: the refill delay counts down at a reduced rate.
       if (c.poiseDelay > 0) c.poiseDelay = Math.max(0, c.poiseDelay - poiseRegenRate(e));

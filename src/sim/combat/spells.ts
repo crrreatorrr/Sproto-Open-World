@@ -2,7 +2,7 @@ import { STAFFS } from '../../content/combat';
 import { PERK_EFFECT, PROTECTION_SPELLS, SKILL_EFFECT, hasPerk, protectionMult } from '../../content/progression';
 import { charmOf, knowsSpell, staffOf } from '../systems/rpg';
 import { ENEMIES } from '../../content/enemies';
-import { staffCostMult, staffSpellMult } from '../../content/packs/c2';
+import { staffSpellMult } from '../../content/packs/c2';
 import { SPELL_BASE, SPELLS, WOVEN, type SpellDef, type SpellId } from '../../content/spells';
 import { DT } from '../../content/tuning';
 import { idleInput, type InputCommand } from '../commands';
@@ -15,6 +15,9 @@ import { resolveHit, type HitInfo } from './hits';
 import type { CombatCtx } from './playerCombat';
 import { wishDir } from './playerCombat';
 import { castChargeMult, holdChargedBolt } from './staffTraits';
+import { firePachaSpell } from './pachaSpells';
+import { ECHO_POWER, advanceVerse, echoAt, traitSpellDef, verseMult } from '../systems/staffTraits';
+import { spellCostMult } from '../../content/pachaTraits';
 import { advanceChannel } from './powers/ember';
 import { firePower, powerRefused, seekerMods } from './powers/index';
 import { applyStatus } from './statuses';
@@ -38,9 +41,9 @@ function aimPoint(from: Vec3, t: Entity, speed: number): Vec3 {
   return { x: c.x + t.tf.vel.x * time, y: c.y + t.tf.vel.y * time, z: c.z + t.tf.vel.z * time };
 }
 
-/** The numbers a cast uses. */
-export function castDef(_p: Entity | undefined, id: SpellId): SpellDef {
-  return SPELLS[id];
+/** The numbers a cast uses: the spell's, changed by the caster's Pacha staff trait. */
+export function castDef(p: Entity | undefined, id: SpellId): SpellDef {
+  return traitSpellDef(p, SPELLS[id]);
 }
 
 /** Spell power: SPELL_BASE × the staff's spellPower (and trait) × (1 + 0.04 · Spell Power) × MV, ×1.2 when woven (more with Scholar's Knot). */
@@ -82,9 +85,9 @@ export function startCast(ctx: CombatCtx, p: Entity, id: SpellId): boolean {
   return true;
 }
 
-/** Mana for a cast: the spell's cost (less with Moonward), 15% less for a woven cast with the Magic 10 perk. */
+/** Mana for a cast: the spell's cost (less with Moonward or Finished Song), 15% less for a woven cast with the Magic 10 perk. */
 export function spellCost(p: Entity, id: SpellId, woven: boolean): number {
-  const cost = SPELLS[id].cost * staffCostMult(p.progress?.equipment.staff);
+  const cost = SPELLS[id].cost * spellCostMult(p.progress?.equipment.staff);
   return woven && hasPerk(p.progress?.skills, 'magic10') ? cost * PERK_EFFECT.wovenCost : cost;
 }
 
@@ -150,18 +153,28 @@ export function advanceCast(ctx: CombatCtx, p: Entity, cmd: InputCommand, physic
     a.released = true;
     c.cooldowns[a.spell] = def.cooldown;
     ctx.events.push({ type: 'cast', entity: p.id, spell: a.spell, woven: a.woven });
-    const { target, point } = spellAim(ctx, p, cmd ?? idleInput(p.tf.yaw), physics, def.chain?.range ?? SPELL_TARGET_RANGE);
-    fire(ctx, p, a.spell, a.woven, target, physics, spawn, point);
+    const input = cmd ?? idleInput(p.tf.yaw);
+    const { target, point } = spellAim(ctx, p, input, physics, def.chain?.range ?? SPELL_TARGET_RANGE);
+    advanceVerse(p, a.spell);
+    // A Pacha spell fires its own way and is not echoed; Echo repeats the base spells only.
+    if (!firePachaSpell(ctx, p, a.spell, a.woven, input, physics, spawn, target, point)
+      && fire(ctx, p, a.spell, a.woven, target, physics, spawn, point)) a.echoAt = echoAt(p, a, def.recovery);
     cleanse(ctx, p, a.spell);
+  }
+  // Echo: the woven spell again, at a share of its damage, at whatever is in front now.
+  if (a.echoAt !== undefined && a.t === a.echoAt) {
+    a.echoAt = undefined;
+    const { target, point } = spellAim(ctx, p, cmd ?? idleInput(p.tf.yaw), physics, def.chain?.range ?? SPELL_TARGET_RANGE);
+    fire(ctx, p, a.spell, a.woven, target, physics, spawn, point, ECHO_POWER);
   }
   if (a.t >= a.release + def.recovery) c.action = null;
 }
 
-function spellInfo(id: SpellId, base: number, from: Vec3): HitInfo {
+function spellInfo(id: SpellId, base: number, from: Vec3, woven: boolean): HitInfo {
   const def = SPELLS[id];
   return {
     move: id, base, kind: 'arcane', poise: def.poise, hitstun: def.knockdown ? 45 : 20, knockdown: !!def.knockdown, pushback: def.knockdown ? 1.5 : 0.3,
-    hitstop: 0, unblockable: true, heavy: id === 'blast', crit: false, mana: 0, from, projectile: true,
+    hitstop: 0, unblockable: true, heavy: id === 'blast', crit: false, mana: 0, from, projectile: true, ...(woven ? { woven: true } : {}),
   };
 }
 
@@ -170,12 +183,17 @@ function projectileModel(_p: Entity, id: SpellId): string {
   return id === 'blast' ? 'blastOrb' : 'bolt';
 }
 
-function fire(ctx: CombatCtx, p: Entity, id: SpellId, woven: boolean, target: Entity | null, physics: PhysicsWorld, spawn: SpawnSpellProjectile, point?: Vec3): void {
+/**
+ * A released spell. True when it was a projectile, a ring or a chain, which the Echo trait can
+ * repeat; a power (content/packs/c3.ts) is its own thing. `echo`: this is that repeat, at this share
+ * of the damage, and only a projectile, ring or chain repeats.
+ */
+function fire(ctx: CombatCtx, p: Entity, id: SpellId, woven: boolean, target: Entity | null, physics: PhysicsWorld, spawn: SpawnSpellProjectile, point?: Vec3, echo?: number): boolean {
   const def = castDef(p, id);
-  const power = spellPower(id, woven, p) * castChargeMult(p);
+  const power = spellPower(id, woven, p) * castChargeMult(p) * verseMult(p) * (echo ?? 1);
   // Cast from the hand, but toward what the screen's centre is on, so the shot lands under it.
   if (point && flatDist(p.tf.pos, point) > 1) p.tf.yaw = yawTo(p.tf.pos, point);
-  if (firePower(ctx, p, id, power, physics, spawn)) return;
+  if (echo === undefined && firePower(ctx, p, id, power, physics, spawn)) return false;
   if (def.projectile) {
     const from = toWorld(p.tf.pos, p.tf.yaw, [0, 1.35, 0.6]);
     const sp = def.projectile.speed;
@@ -192,11 +210,12 @@ function fire(ctx: CombatCtx, p: Entity, id: SpellId, woven: boolean, target: En
           owner: p.id, team: p.combat!.team, kind: 'arcane', damage: power, poise: def.poise, radius: def.projectile.radius,
           life: Math.ceil(def.projectile.range / (sp * DT)), reflected: false, spell: id, explode: def.projectile.explodeRadius,
           status: def.status, interrupts: def.interruptsRanged, knockdown: def.knockdown, woven, ...seekerMods(p, id, target),
+          ...(def.projectile.pierce ? { pierce: def.projectile.pierce } : {}),
         },
         view: { model },
       });
     }
-    return;
+    return true;
   }
   if (def.nova) {
     const at = { ...p.tf.pos };
@@ -207,7 +226,7 @@ function fire(ctx: CombatCtx, p: Entity, id: SpellId, woven: boolean, target: En
       if (!enemyOf(p, e) || flatDist(at, e.tf.pos) > def.nova.radius + (e.body?.radius ?? 0)) continue;
       // The ring runs along the ground: it can't reach a flier overhead.
       if (Math.abs(e.tf.pos.y - at.y) > def.nova.radius + (e.body?.height ?? 1.8)) continue;
-      const out = resolveHit(ctx, p, e, spellInfo(id, power, at));
+      const out = resolveHit(ctx, p, e, spellInfo(id, power, at, woven));
       if (out !== 'hit') continue;
       if (def.status && e.combat?.action?.kind !== 'dead') applyStatus(ctx, e, def.status.id, def.status.stacks, p.id);
       const dx = e.tf.pos.x - at.x, dz = e.tf.pos.z - at.z;
@@ -215,7 +234,7 @@ function fire(ctx: CombatCtx, p: Entity, id: SpellId, woven: boolean, target: En
       const isDummy = !!(e.brain && ENEMIES[e.brain.def].dummy);
       if (e.combat && e.combat.action?.kind !== 'dead' && !isDummy) e.combat.push = { x: (dx / dl) * (push / 6), z: (dz / dl) * (push / 6), ticks: 6 };
     }
-    return;
+    return true;
   }
   if (def.chain) {
     const hand = toWorld(p.tf.pos, p.tf.yaw, [0, 1.35, 0.6]);
@@ -226,7 +245,7 @@ function fire(ctx: CombatCtx, p: Entity, id: SpellId, woven: boolean, target: En
     for (let i = 0; cur && i <= def.chain.jumps; i++) {
       points.push(chest(cur));
       hit.push(cur.id);
-      const out = resolveHit(ctx, p, cur, spellInfo(id, power * mult, points[points.length - 2]));
+      const out = resolveHit(ctx, p, cur, spellInfo(id, power * mult, points[points.length - 2], woven));
       if (out === 'hit' && def.status && cur.combat?.action?.kind !== 'dead') applyStatus(ctx, cur, def.status.id, def.status.stacks, p.id);
       mult *= def.chain.falloff;
       const from: Entity = cur;
@@ -244,7 +263,9 @@ function fire(ctx: CombatCtx, p: Entity, id: SpellId, woven: boolean, target: En
     }
     if (hit.length === 0) points.push(toWorld(p.tf.pos, p.tf.yaw, [0, 1.35, 6]));
     ctx.events.push({ type: 'zap', entity: p.id, points, targets: hit });
+    return true;
   }
+  return false;
 }
 
 function visible(physics: PhysicsWorld, a: Vec3, b: Vec3): boolean {

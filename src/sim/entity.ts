@@ -4,8 +4,9 @@ import type { AffixId } from '../content/packs/c4';
 import type { SkillRanks } from '../content/progression';
 import type { RelicProgress } from '../content/relics';
 import type { QuestState } from '../content/quests';
-import type { SpellId } from '../content/spells';
+import type { SpellElement, SpellId } from '../content/spells';
 import type { StatusId } from '../content/statuses';
+import type { PachaArea, PetalWard } from './combat/pachaSpells';
 import type { PowerArea, PowerState } from './combat/powers/state';
 import type { Vec3 } from './math';
 
@@ -122,6 +123,8 @@ export type Action =
       charge?: number;
       /** A held power (Ember Breath) after its release: ticks breathed, and the longest it can go. */
       channel?: { t: number; dur: number };
+      /** The Echo staff trait: the cast's `t` its woven spell repeats on (systems/staffTraits.ts). */
+      echoAt?: number;
     }
   /** A roll, or with `back` a backstep (dodge with no stick direction): its frames are `dodgeFrames`. */
   | { kind: 'dodge'; t: number; dir: { x: number; z: number }; back?: boolean }
@@ -193,6 +196,10 @@ export interface Combat {
   targetedAt: number;
   /** The Momentum staff's blink is ready again from this tick. */
   blinkReadyAt?: number;
+  /** The last tick a blow or a shot took health from this entity (the Lucid staff trait). */
+  hurtAt?: number;
+  /** The Verse staff trait: the element of the last spell cast, and how many changes of element in a row. */
+  verse?: { last: SpellElement; n: number };
   /** A light or heavy press before this tick is a counter (a perfect dodge just happened). */
   counterUntil?: number;
   /** The swing that just finished: a press before `comboUntil` continues its string. */
@@ -313,6 +320,11 @@ export interface Progress {
   mastery?: { rank: number; xp: number; points: number };
   /** The shrine the Waystone last left from outside Pacha, and goes back to from the Glade (systems/finding.ts). */
   lastOverworldShrine?: string;
+  /**
+   * `dropOnce` items taken, as `"<campId>:<itemId>"` (content/loot.ts): that camp drops that item no
+   * more. Absent: none yet (an older save).
+   */
+  dropsTaken?: string[];
 }
 
 /** Session clocks for relics. Not saved: a load starts them over. */
@@ -464,6 +476,8 @@ export interface Pickup {
   amount: number;
   /** Ticks left before it disappears. */
   life: number;
+  /** A `dropOnce` item's `"<campId>:<itemId>"`: whoever takes it adds this to `Progress.dropsTaken`. */
+  dropKey?: string;
 }
 
 /** Status effects on an entity (plan §4.7). Absent = not affected. */
@@ -728,6 +742,10 @@ export interface Entity {
   powers?: PowerState;
   /** This entity is a C3 power's ground effect (a thorn wall, a flower patch, a surge wave). */
   powerArea?: PowerArea;
+  /** This entity is a Pacha spell's own (a rain, an Arcane Orb, a Mote Familiar: combat/pachaSpells.ts). */
+  pachaArea?: PachaArea;
+  /** Petal Ward on this caster (combat/pachaSpells.ts). */
+  petalWard?: PetalWard;
   progress?: Progress;
   interactable?: Interactable;
   npc?: Npc;

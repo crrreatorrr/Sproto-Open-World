@@ -34,6 +34,8 @@ describe('profiles (plan §4.6, §4.9)', () => {
     for (const [id, def] of Object.entries(ENEMIES)) {
       expect(Object.keys(def.profile.damage).sort(), id).toEqual(['arcane', 'physical']);
       expect(Object.keys(def.profile.status).sort(), id).toEqual(['burn', 'chill', 'shock']);
+      // Pacha's Sigil Constructs are practice dummies, immune to all but their lesson's answer (expansion plan §6.5).
+      if (def.sigil) continue;
       for (const a of [...Object.values(def.profile.damage), ...Object.values(def.profile.status)]) expect(AFFINITIES, `${id}: ${a}`).toContain(a);
     }
   });
