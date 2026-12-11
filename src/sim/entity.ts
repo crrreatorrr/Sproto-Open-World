@@ -6,6 +6,7 @@ import type { RelicProgress } from '../content/relics';
 import type { QuestState } from '../content/quests';
 import type { SpellId } from '../content/spells';
 import type { StatusId } from '../content/statuses';
+import type { PachaArea, PetalWard } from './combat/pachaSpells';
 import type { PowerArea, PowerState } from './combat/powers/state';
 import type { Vec3 } from './math';
 
@@ -728,6 +729,10 @@ export interface Entity {
   powers?: PowerState;
   /** This entity is a C3 power's ground effect (a thorn wall, a flower patch, a surge wave). */
   powerArea?: PowerArea;
+  /** This entity is a Pacha spell's own (a rain, an Arcane Orb, a Mote Familiar: combat/pachaSpells.ts). */
+  pachaArea?: PachaArea;
+  /** Petal Ward on this caster (combat/pachaSpells.ts). */
+  petalWard?: PetalWard;
   progress?: Progress;
   interactable?: Interactable;
   npc?: Npc;

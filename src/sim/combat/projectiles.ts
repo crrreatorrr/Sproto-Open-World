@@ -109,6 +109,12 @@ export function stepProjectiles(ctx: CombatCtx, physics: PhysicsWorld): number[]
       }
       if (out === 'hit' && pr.status && !isDead(tgt)) applyStatus(ctx, tgt, pr.status.id, pr.status.stacks, owner.id);
       if (out === 'hit' && pr.spell === 'staticSnare') snareHit(ctx, tgt, owner.id);
+      // A piercing spell (Ice Lance) flies on through, each body once.
+      if (out === 'hit' && pr.spell && (pr.pierce ?? 0) > 0) {
+        pr.pierce!--;
+        (pr.struck ??= []).push(tgt.id);
+        continue;
+      }
       consumed = true;
       break;
     }
@@ -149,7 +155,7 @@ function info(e: Entity, from: Vec3): HitInfo {
   return {
     move: pr.spell ?? 'projectile', base: pr.damage, kind: pr.kind, poise: pr.poise, hitstun: pr.knockdown ? 45 : 18, knockdown: !!pr.knockdown,
     pushback: pr.knockdown ? 1.5 : 0.4, hitstop: pr.spell ? 0 : 3, unblockable: !!pr.spell, heavy: !!pr.explode, crit: false, mana: 0, from, projectile: true,
-    reflected: pr.reflected, sourceMove: pr.sourceMove,
+    reflected: pr.reflected, sourceMove: pr.sourceMove, ...(pr.woven ? { woven: true } : {}),
   };
 }
 

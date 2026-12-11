@@ -163,6 +163,9 @@ export function enemyStage(def: Pick<EnemyDef, 'stageModels' | 'stageScale'>, ph
   return Math.min(n, Math.max(1, at)) - 1;
 }
 
+/** A Sigil Construct's lesson (expansion plan §6.10, packs/pacha/lessons.ts): the one answer that hurts it. */
+export type SigilLesson = 'light' | 'embers' | 'frost' | 'storms' | 'weaving';
+
 /** The primitive silhouettes a placeholder monster is built from (render/views/PlaceholderMonsterView.ts). */
 export type PlaceholderShape = 'blob' | 'biped' | 'quadruped' | 'floater' | 'serpent' | 'crystal' | 'rootedPlant' | 'swarmMote';
 
@@ -204,6 +207,8 @@ export interface EnemyDef {
   poise: number;
   /** Elites take no hitstun until their poise breaks. */
   elite: boolean;
+  /** A Sigil Construct: immune to everything but its lesson's answer (sim/combat/sigils.ts). */
+  sigil?: SigilLesson;
   /** Training dummies refill their HP instead of dying (unless `breakable`). */
   dummy?: 'passive' | 'swing' | 'shooter';
   /** A dummy that breaks (dies) and comes back after `respawnTicks` (quest training). */

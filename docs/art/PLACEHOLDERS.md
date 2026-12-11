@@ -18,7 +18,7 @@ Where each row comes from:
 
 | Kind | Placeholder | Real | How to make it |
 |---|---:|---:|---|
-| [Creatures](#creatures) | 14 | 0 | [making-assets.md](making-assets.md#creatures-and-bosses) |
+| [Creatures](#creatures) | 19 | 0 | [making-assets.md](making-assets.md#creatures-and-bosses) |
 | [Bosses](#bosses) | 11 | 0 | [making-assets.md](making-assets.md#creatures-and-bosses) |
 | [Characters](#characters) | 20 | 0 | [making-assets.md](making-assets.md#characters) |
 | [Buildings and structures](#buildings-and-structures) | 27 | 0 | [making-assets.md](making-assets.md#buildings-and-world-props) |
@@ -28,7 +28,7 @@ Where each row comes from:
 | [Visual effects](#visual-effects) | 28 | 0 | [making-assets.md](making-assets.md#visual-effects) |
 | [Sounds and music](#sounds-and-music) | 44 | 0 | [making-assets.md](making-assets.md#sounds-and-music) |
 | [Interface](#interface) | 1 | 0 | [making-assets.md](making-assets.md#interface) |
-| **Total** | **320** | **0** | |
+| **Total** | **325** | **0** | |
 
 Built by another workstream, so not placeholders here: `ui_lucidity_meter` (pacha-dream), `ui_bark_bubble` (pacha-npc-routes), `ui_mastery_ranks` (pacha-growth), `ui_ley_compass` (pacha-growth).
 
@@ -48,6 +48,11 @@ How to make one: [making-assets.md](making-assets.md#creatures-and-bosses).
 | `pilfer_jay` | pack bellmere | floater primitive, #3f7fd8; body 0.8 m tall, radius 0.35 m | placeholder | Pilfer Jay. Clips: idle, walk, run, hit, stun, defeat. Moves (one attack clip each, named in the move's `clip`): peck, swoop. HD size: 0.6 m body, 1.1 m wingspan, flies at 2–4 m | `mon_pilfer_jay` |
 | `rime_hawk` | pack frostspine | floater primitive, #a9d8ff; body 1.2 m tall, radius 0.5 m | placeholder | Rime Hawk. Clips: idle, walk, run, hit, stun, defeat. Moves (one attack clip each, named in the move's `clip`): dive, peck. HD size: 0.7 m body, 2 m wingspan | `mon_rime_hawk` |
 | `scarecrow_husk` | pack willowrun | biped primitive, #c9b458, ×1; body 1.9 m tall, radius 0.35 m | placeholder | Scarecrow Husk. Clips: idle, walk, run, hit, stun, defeat. Moves (one attack clip each, named in the move's `clip`): claw, straw_flail. HD size: 2.2 m tall, body r 0.4 | `mon_scarecrow_husk` |
+| `sigil_construct_embers` | pack pacha | crystal primitive, #ff8a2a, glow #ff8a2a; body 1.9 m tall, radius 0.5 m | placeholder | Sigil Construct of Embers. Clips: idle, walk, run, hit, stun, defeat | — |
+| `sigil_construct_frost` | pack pacha | crystal primitive, #bfe8ff, glow #bfe8ff; body 1.9 m tall, radius 0.5 m | placeholder | Sigil Construct of Frost. Clips: idle, walk, run, hit, stun, defeat | — |
+| `sigil_construct_light` | pack pacha | crystal primitive, #7ff4ff, glow #7ff4ff; body 1.9 m tall, radius 0.5 m | placeholder | Sigil Construct of Light. Clips: idle, walk, run, hit, stun, defeat | — |
+| `sigil_construct_storms` | pack pacha | crystal primitive, #fff27a, glow #fff27a; body 1.9 m tall, radius 0.5 m | placeholder | Sigil Construct of Storms. Clips: idle, walk, run, hit, stun, defeat | — |
+| `sigil_construct_weaving` | pack pacha | crystal primitive, #c070ff, glow #c070ff; body 1.9 m tall, radius 0.5 m | placeholder | Sigil Construct of Weaving. Clips: idle, walk, run, hit, stun, defeat | — |
 | `snowburrow` | pack frostspine | quadruped primitive, #f2f6fa; body 1.1 m tall, radius 0.6 m | placeholder | Snowburrow. Clips: idle, walk, run, hit, stun, defeat. Moves (one attack clip each, named in the move's `clip`): claw, burst. HD size: 1.2 m tall, 2 m long, body r 0.8 | `mon_snowburrow` |
 | `spark_hare` | pack willowrun | quadruped primitive, #f0d040, glow #ffe880, ×0.8, dream motes; body 0.8 m tall, radius 0.35 m | placeholder | Spark Hare. Clips: idle, walk, run, hit, stun, defeat. Moves (one attack clip each, named in the move's `clip`): bite, shock_ring. HD size: 0.6 m tall, 0.8 m long, body r 0.35 | `mon_spark_hare` |
 | `stone_koi` | pack maple | floater primitive, #e8eef0, glow #7a3f12, ×1; body 1 m tall, radius 0.6 m | placeholder | Stone Koi. Clips: idle, walk, run, hit, stun, defeat. Moves (one attack clip each, named in the move's `clip`): beam, ripple. HD size: 1.6 m long, floats 1.5–3 m up, body r 0.45 | `mon_stone_koi` |

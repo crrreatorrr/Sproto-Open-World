@@ -75,6 +75,40 @@ describe('expansion rules', () => {
     }
   });
 
+  it('no Pacha spell is sold or dropped anywhere but the Grand Wizard', () => {
+    expect(PACHA_SPELL_IDS.length).toBeGreaterThan(0);
+    // Every Pacha spell has a tome, and the Grand Wizard sells it.
+    const tomes = Object.values(ITEMS).filter((it) => it.teaches && PACHA_SPELL_IDS.includes(it.teaches));
+    for (const id of PACHA_SPELL_IDS) {
+      const its = tomes.filter((t) => t.teaches === id);
+      expect(its.length, `${id}'s tome`).toBeGreaterThan(0);
+      for (const t of its) expect(MERCHANTS.grand_wizard.stock[t.id], `${t.id} in the Spellbook`).toBeGreaterThan(0);
+    }
+    const tomeIds = new Set(tomes.map((t) => t.id));
+    // No other merchant, drop table (an item, or a `when` drop), chest, or placed pickup has one.
+    for (const [mid, m] of Object.entries(MERCHANTS)) {
+      if (mid === 'grand_wizard') continue;
+      for (const item of [...Object.keys(m.stock), ...Object.keys(m.prices ?? {}), ...Object.keys(m.after ?? {})]) expect(tomeIds.has(item), `${item} at ${mid}`).toBe(false);
+    }
+    for (const [did, d] of Object.entries(DROPS)) for (const it of d.items ?? []) expect(tomeIds.has(it.item), `${it.item} dropped by ${did}`).toBe(false);
+    for (const pack of EXPANSION_PACKS) {
+      for (const c of pack.region.chests ?? []) for (const it of c.chest.items) expect(tomeIds.has(it.item), `${it.item} in ${pack.id}'s chest ${c.id}`).toBe(false);
+    }
+    for (const c of WORLD_CONTENT.chests) for (const it of c.chest.items) expect(tomeIds.has(it.item), `${it.item} in chest ${c.id}`).toBe(false);
+    // And nothing teaches the spell without the tome: no quest, line or object, in any pack.
+    const sources: [string, unknown][] = EXPANSION_PACKS.flatMap((pack) => [
+      ...Object.entries(pack.quests).map(([id, q]): [string, unknown] => [`${pack.id} quest ${id}`, q]),
+      ...Object.entries(pack.dialogue).map(([id, g]): [string, unknown] => [`${pack.id} dialogue ${id}`, g]),
+      ...Object.entries(pack.objects).map(([id, o]): [string, unknown] => [`${pack.id} object ${id}`, o]),
+    ]);
+    for (const [name, src] of sources) {
+      for (const e of effectsOf(src)) {
+        if (e.give) expect(tomeIds.has(e.give), `${name} gives ${e.give}`).toBe(false);
+        if (e.learnSpell) expect(PACHA_SPELL_IDS, `${name} teaches ${e.learnSpell}`).not.toContain(e.learnSpell);
+      }
+    }
+  });
+
   it('new characters use npc_<id> models', () => {
     for (const pack of EXPANSION_PACKS) {
       for (const [id, npc] of Object.entries(pack.npcs)) expect(npc.model, id).toBe('npc_' + id);

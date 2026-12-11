@@ -50,6 +50,16 @@ export function spellReach(id: SpellId): number | null {
   if (d.chain) return d.chain.range;
   if (d.projectile) return d.projectile.range;
   if (d.nova) return d.nova.radius;
+  switch (d.effect?.kind) {
+    case 'rain':
+    case 'orb':
+    case 'familiar':
+      return d.effect.range;
+    case 'teleport':
+      return d.effect.distance;
+    case 'shield':
+      return null;
+  }
   switch (id) {
     case 'vinePull': return POWER.vine.range;
     case 'emberBreath': return POWER.ember.range;

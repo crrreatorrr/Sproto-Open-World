@@ -8,6 +8,7 @@ import { OBJECTS } from '../../src/content/objects';
 import { EXPANSION_PACKS } from '../../src/content/packs/expansion';
 import { PACHA_MERCHANTS } from '../../src/content/packs/pacha';
 import { QUESTS } from '../../src/content/quests';
+import { SPELLS, type SpellId } from '../../src/content/spells';
 
 describe('expansion packs', () => {
   it('every expansion pack entry reaches its shared table', () => {
@@ -26,6 +27,7 @@ describe('expansion packs', () => {
       }
     }
     for (const [key, def] of Object.entries(PACHA_MERCHANTS)) expect(MERCHANTS[key]).toBe(def);
+    for (const pack of EXPANSION_PACKS) for (const [key, def] of Object.entries(pack.spells ?? {})) expect(SPELLS[key as SpellId], `${pack.id}.spells.${key}`).toBe(def);
   });
 
   const TABLES = ['enemies', 'npcs', 'items', 'objects', 'quests', 'dialogue', 'drops'] as const;
@@ -63,6 +65,8 @@ describe('expansion packs', () => {
           for (const key of Object.keys(pack[table])) expect(base[table], `${pack.id}.${table}.${key} overwrites a base entry`).not.toHaveProperty(key);
         }
       }
+      const baseSpells = (await import('../../src/content/spells')).SPELLS;
+      for (const pack of EXPANSION_PACKS) for (const key of Object.keys(pack.spells ?? {})) expect(baseSpells, `${pack.id}.spells.${key} overwrites a base spell`).not.toHaveProperty(key);
       const baseMerchants = (await import('../../src/content/loot')).MERCHANTS;
       for (const key of Object.keys(PACHA_MERCHANTS)) expect(baseMerchants, `merchant ${key}`).not.toHaveProperty(key);
     } finally {
