@@ -25,6 +25,7 @@
  *   SMOKE_STRICT_LONGTASKS=1 node tests/e2e/busy.mjs          # real GPU, frame budget asserted
  *   BUSY_QUALITY=high BUSY_SECONDS=30 node tests/e2e/busy.mjs [--shots dir] [--json file]
  *   BUSY_FILL=0 BUSY_AT=812,262 BUSY_QUALITY=high node tests/e2e/busy.mjs   # another spot, as it is
+ *   BUSY_DETAIL=props ...                                     # also list one world group's draws one by one
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
@@ -185,13 +186,13 @@ for (const quality of qualities) {
 
     // Where one frame's draws go: under the entity whose view drew it (its kind, and an enemy's model),
     // else under its top named group (`world/props`, `world/terrain`, ...). Name tags are counted apart.
-    const breakdown = await page.evaluate(() => new Promise((done) => {
+    const breakdown = await page.evaluate((detail) => new Promise((done) => {
       const app = window.__qa.app;
       const gl = app.renderer.renderer;
       const owner = new Map();
       for (const e of app.sim.entities) {
         const v = app.world.get(e.id);
-        if (v?.root) owner.set(v.root, `${e.kind}${e.npc ? ':npc' : ''}${e.brain ? ':' + e.view.model : ''}`);
+        if (v?.root) owner.set(v.root, `${e.kind}${e.npc ? ':npc' : ''}${e.brain || e.interactable ? ':' + e.view.model : ''}`);
       }
       const inner = gl.renderBufferDirect;
       const tally = {};
@@ -204,6 +205,11 @@ for (const quality of qualities) {
         if (object.isSprite && !cat.startsWith('world')) cat += ' (tag)';
         const key = `${camera.isOrthographicCamera ? 'shadow' : 'main'} ${cat}`;
         tally[key] = (tally[key] ?? 0) + 1;
+        // BUSY_DETAIL=<group> lists that world group's draws one by one (mesh and material names).
+        if (detail && cat === `world/${detail}`) {
+          const one = `${key} ${object.name || '?'} [${material.name || material.type}]`;
+          tally[one] = (tally[one] ?? 0) + 1;
+        }
         n++;
         return inner.call(this, camera, scene, geometry, material, object, group);
       };
@@ -211,7 +217,7 @@ for (const quality of qualities) {
         gl.renderBufferDirect = inner;
         done({ total: n, rows: Object.entries(tally).sort((a, b) => b[1] - a[1]) });
       });
-    }));
+    }), process.env.BUSY_DETAIL ?? null);
     console.log(`  info one frame's ${breakdown.total} draws: ${breakdown.rows.map(([k, n]) => `${k} ${n}`).join('; ')}`);
 
     // Measure: walk a slow loop round the market on the left stick, turning the camera on the right.

@@ -25,12 +25,14 @@ Every number below is from branch `claude/pacha-perf-7b2860` with P5b (#126, mai
 - **Draw calls: over the 200 budget in Bellmere, and nowhere else.**
   - At the market with the caps full: 245 on medium and 269 on high. Low is within budget at 177.
   - The market as it is, without the fill: 231 on medium and 246 on high.
-  - Four Bellmere camps are over on high, at 203 to 306.
+  - Four Bellmere camps are over on high, at 203 to 306 depending on which way the camera faces.
+  - The cause, camp by camp: about 30 prop kinds drawn in two or three detail sets each (60 to 84 draws), the bell yard's quest objects (up to 61), and the player's staff (20). See "Why the four Bellmere camps are over 200".
+  - No contained fix gets all four under 200, so the fixes are follow-ups.
   - Every other region's camps are within 200. Pacha's worst camp is 117.
 - **One fix in this branch: each placeholder monster is now one draw.**
   - The Pacha creatures' placeholder bodies drew one mesh per primitive part, 2 to 11 of them.
   - At the market that cost 50 draws; it now costs 8.
-- **Not fixed here.** The rest of Bellmere's excess is its quest objects, name glints, shadow casters and the player's staff. That is listed as a follow-up.
+- **Not fixed here.** The rest of Bellmere's excess is its props' variety, its quest objects and their shadows, and the player's staff. Those are follow-ups 1 and 2.
 
 ## The budgets measured against
 
@@ -196,6 +198,50 @@ Within 15 of the line: `maple_koi_pond` 198, `bramble_bellmere` 194, `salvage_ya
 
 - Pacha's largest cell is 25.7 KiB, and its horizon is 106.8 KiB.
 - The wildlife chunk and the Pepe warrior's critical path are the two near their limits. Neither changed in this pass.
+## Why the four Bellmere camps are over 200
+
+Each camp below was measured on high, without the fill, standing 14 m south of the camp's centre. The draws are counted by what drew them (`BUSY_FILL=0 BUSY_AT=x,z BUSY_QUALITY=high BUSY_DETAIL=props npm run test:e2e:busy`).
+
+- **The count depends on which way the camera faces, not on the moment.**
+  - Over 5 s (600 frames) at each camp it stays within about 10 draws. Arriving adds no spike.
+  - Facing changes it by up to 70. `bell_canal_steps` is 235 facing the camera's default way, 263 to 270 after arriving from the camp before it, and 306 in the full camps-all run.
+  - So the camps-all numbers above are one facing each, not a worst case.
+
+| Camp (spot) | Range seen | One frame | Props: kinds, sets, draws | Player | Quest objects | Ground and sky | Monsters and villagers | Other |
+|---|---|---|---|---|---|---|---|---|
+| `bell_canal_steps` (793, 234) | 235–306 | 235 | 31 kinds in 61 sets: 69 + 13 shadow = 82 | 26 | **61**: 3 levers 25, chests 18, tomes 14, shrine 3, portal 1 | 42 | 19 | 5 |
+| `bell_tower_nest` (779, 259) | 236–291 | 236 | 32 kinds in 59 sets: 67 + 13 = 80 | 26 | **52**: tomes 18, lever 13, chest 11, shrine 9, portal 1 | 43 | 30 (12 placeholder enemies + 6 shadow) | 5 |
+| `bell_market_flock` (772, 170) | 172–248 | 198 | 29 kinds in 62 sets: 70 + 14 = 84 | 26 | 24 | 36 | 23 | 5 |
+| `bell_hush_lair` (790, 338) | 153–203 | 153 | 26 kinds in 46 sets: 50 + 11 = 61 | 26 | 7 (shadows only) | 40 | 14 | 5 |
+
+- **Props** (about 80 at the three bell-yard camps) are the largest share, and the cause is variety, not count.
+  - The instancer already draws every prop of one kind in one call (`src/world/PropInstancer.ts`).
+  - Bellmere packs about 30 kinds into view: five house models in two variants each, lamps, stalls, planters, the canal wall, the bridge, the clock tower and more.
+  - Most kinds are drawn in two or three level-of-detail sets at once (`near`, `hd`, `far`), because the cells round the player sit at different distances. That doubles the count.
+- **The player** is 26 draws everywhere: 13 in each pass, 11 of them the staff (follow-up 2).
+- **Quest objects** make the difference between the camps.
+  - The canal steps and the tower nest stand by the bell yard's levers, tomes, chests and shrine.
+  - Each is a greybox view of 2 to 5 meshes (`src/render/views/RpgViews.ts`). Every mesh casts a shadow, and each object has a glint or name tag sprite.
+  - A lever is 3 meshes, 3 shadows and a glint: 7 draws.
+- **Ground and sky** (terrain, horizon, water, grass) is about 40 at each camp, as elsewhere.
+
+### No contained fix gets them under 200
+
+The contained fixes, and about what each would save:
+
+| Fix | Canal steps | Tower nest | Market flock | Hush lair |
+|---|---|---|---|---|
+| Merge the staff at load (follow-up 2) | −20 | −20 | −20 | −20 |
+| Merge each quest object's static meshes, and stop small parts casting shadows (follow-up 1) | about −30 | about −25 | about −8 | about −5 |
+| **Worst seen, after both** | **about 256** | **about 246** | **about 220** | **about 178** |
+
+- Even with both, three of the four stay over 200 in their worst facing.
+- What is left is the props' 60 to 84 draws. Bringing those down is a change to how Bellmere's props are drawn, not a merge:
+  - fewer level-of-detail sets drawn at once;
+  - fewer kinds in the town, or kinds that share one model;
+  - or the town kit merged per cell at bake time, or drawn as one batched mesh.
+- So both fixes are follow-ups (1 and 2), not part of this branch.
+
 - This branch's one code change adds a few hundred bytes to the App chunk. BufferGeometryUtils is already in the three.js chunk.
 
 ## What was over, and what changed
@@ -208,14 +254,17 @@ Within 15 of the line: `maple_koi_pond` 198, `bramble_bellmere` 194, `salvage_ya
   - `tests/render/placeholder-monster.test.ts` checks one mesh per body, and one more for motes.
 - **Fixed in the test: smoke's lock-on step at 120 Hz.** See the smoke section.
 - **Fixed in the runs: the data epoch.** On a fresh profile the game wipes `sow.settings` unless `sow.epoch` is current. A script that sets a quality must set the epoch too. The new runs and `SMOKE_QUALITY` do.
-- **Still over: Bellmere on medium and high.** It is 230 to 306 draws at the market and its four bell-yard camps, against 200. The fix is bigger than this pass (follow-ups 1 and 2).
+- **Still over: Bellmere on medium and high.** It is 230 to 306 draws at the market and its four bell-yard camps, against 200. The contained fixes would save 25 to 50 at each camp, not enough (see "No contained fix gets them under 200"). They are follow-ups 1 and 2.
 
 ## Follow-ups
 
-1. **Bellmere's quest objects and their shadows** (about 50 draws at the bell yard). The greybox object views (`objectView` in `src/render/views/RpgViews.ts`: lever, tome, chest, shrine) are several meshes each, every one casting a shadow, plus a glint sprite.
-   - Merge each view's static meshes into one, keeping a lever's arm apart. That would save about 20 draws at the bell yard.
-   - Stop small parts casting shadows. That would save about 15.
+1. **Bellmere's draw calls** (the four camps, by cause, are in "Why the four Bellmere camps are over 200").
+   - Contained part: the greybox object views (`objectView` and the chest and shrine views in `src/render/views/RpgViews.ts`) are 2 to 5 meshes each, every one casting a shadow, plus a sprite.
+     - Merge each view's static meshes into one, keeping a lever's arm, a chest's lid and a tome's book apart. Use vertex colours (the file's `tinted`) where the parts' materials differ.
+     - Stop small parts (knobs, bands, pages) casting shadows.
+     - Together about 30 draws at the canal steps and 25 at the tower nest.
    - The three great bells side by side (`great_bell_new`, `great_bell_true`, `pip_echo_bell`) could share one view, or show only the one the quest wants. That is a content call.
+   - The larger part is the props, 60 to 84 draws: about 30 kinds, most in two or three detail sets at once. Getting under 200 needs a change to how the town's props are drawn (fewer detail sets at once, fewer or shared kinds, or the town kit merged per cell at bake time). That is a world-rendering task, best with the owner's say on how the town should look.
 2. **The player's staff is 11 meshes,** so 26 draws a frame with its shadow, everywhere.
    - Merging the staff's static meshes at load would save about 20 draws in every scene.
    - It has to keep `socket_staff` and `tintStaff` working, and never run `gltf-transform optimize` on `player.glb` (AGENTS.md).
@@ -246,6 +295,7 @@ npm run bake:world -- pacha && git checkout -- public/world/pacha/map.webp && np
   - `BUSY_FILL=0`, the market as it is;
   - `BUSY_AT=x,z`, another spot;
   - `BUSY_DSF`, which defaults to 2;
+  - `BUSY_DETAIL=props` (or another world group), which lists that group's draws one by one;
   - `--shots dir` and `--json file`.
 - **`camps-all.mjs`** takes `CAMPS_QUALITY` and `--json file`.
 - **Neither is in `test:e2e` or CI, for three reasons:**
