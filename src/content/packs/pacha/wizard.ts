@@ -58,11 +58,13 @@ export const GRAND_WIZARD_DIALOGUE: DialogueGraph = {
     { if: [{ quest: 'q_waking_in_pacha', status: 'active', step: 0 }], node: 'w1_welcome' },
     { if: [{ quest: 'q_waking_in_pacha', status: 'active', step: 1 }], node: 'w1_busy' },
     { if: [{ quest: 'q_waking_in_pacha', status: 'available' }], node: 'w1_hello' },
-    // Once each: his reaction to a verse, and to the finale.
-    { if: [{ flag: 'verse.embers' }, { not: { flag: 'wiz.heard.embers' } }], node: 'verse_embers' },
-    { if: [{ flag: 'verse.frost' }, { not: { flag: 'wiz.heard.frost' } }], node: 'verse_frost' },
-    { if: [{ flag: 'verse.storms' }, { not: { flag: 'wiz.heard.storms' } }], node: 'verse_storms' },
-    { if: [{ flag: 'verse.bells' }, { not: { flag: 'wiz.heard.bells' } }], node: 'verse_bells' },
+    // Once each: his reaction to a verse, and to the finale. A verse waits until its trial can be
+    // taken (the lessons done and its Mastery rank reached): a player who comes to Pacha with the
+    // regional verses hears the lessons offered first, and each pitch ends on "I will take it on."
+    { if: [{ quest: 'q_trial_embers', status: 'available' }, { not: { flag: 'wiz.heard.embers' } }], node: 'verse_embers' },
+    { if: [{ quest: 'q_trial_frost', status: 'available' }, { not: { flag: 'wiz.heard.frost' } }], node: 'verse_frost' },
+    { if: [{ quest: 'q_trial_storms', status: 'available' }, { not: { flag: 'wiz.heard.storms' } }], node: 'verse_storms' },
+    { if: [{ quest: 'q_trial_bells', status: 'available' }, { not: { flag: 'wiz.heard.bells' } }], node: 'verse_bells' },
     { if: [{ quest: 'q_the_unsung', status: 'available' }, { not: { flag: 'wiz.heard.unsung' } }], node: 'unsung_offer' },
     // Offers that follow on from a finished quest.
     { if: [{ quest: 'q_ropes_of_magic', status: 'available' }], node: 'ropes_offer' },
