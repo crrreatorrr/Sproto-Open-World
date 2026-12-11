@@ -169,6 +169,13 @@ describe('the hidden places: every one can be walked to', () => {
     }
   });
 
+  it('stands Pip\'s echo bell apart from Bellmere\'s own bells, so each is the one you face', () => {
+    const bell = (C.objects ?? []).find((o) => o.id === 'pip_echo_bell')!;
+    for (const o of [...C.npcs, ...C.chests, ...(C.objects ?? []), ...C.shrines]) {
+      if (o.id !== bell.id) expect(Math.hypot(o.pos[0] - bell.pos[0], o.pos[2] - bell.pos[2]), o.id).toBeGreaterThan(4);
+    }
+  });
+
   it('gives Pacha\'s residents routes that keep to the ground', () => {
     const content = { ...C, npcs: RESIDENT_REGION.npcs ?? [] } as RegionContent;
     expect(routeProblems(RESIDENT_NPCS, content, ground)).toEqual([]);

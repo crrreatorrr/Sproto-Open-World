@@ -137,7 +137,8 @@ export function standBy(w: SimWorld, id: string): void {
 
 /**
  * Talk to an NPC to the end, taking the choice that starts `start` when one is offered, and otherwise
- * the first choice that does not lead back to a line already heard (a menu that returns to itself).
+ * the first choice. Back at a menu already heard, it takes a choice that ends the talk if there is one,
+ * or else one that leads to a line not heard yet, or else the last (a menu's way back).
  */
 export function talk(w: SimWorld, npc: string, start?: string): SimEvent[] {
   const out: SimEvent[] = [];
@@ -145,12 +146,15 @@ export function talk(w: SimWorld, npc: string, start?: string): SimEvent[] {
   out.push(...tick(w, press(BTN.interact)));
   const graph = DIALOGUE[NPCS[npc].dialogue];
   const heard = new Set<string>();
-  for (let i = 0; i < 24 && prog(w).dialogue; i++) {
-    heard.add(prog(w).dialogue!.node);
-    const node = graph.nodes[prog(w).dialogue!.node];
+  for (let i = 0; i < 48 && prog(w).dialogue; i++) {
+    const id = prog(w).dialogue!.node;
+    const again = heard.has(id);
+    heard.add(id);
+    const node = graph.nodes[id];
     const open = w.view().dialogueChoices(0);
-    const fresh = (c: { index: number }) => { const next = node.choices?.[c.index].next; return !next || !heard.has(next); };
-    const pick = open.find((c) => node.choices?.[c.index].do?.some((fx) => 'startQuest' in fx && fx.startQuest === start)) ?? open.find(fresh) ?? open[0];
+    const next = (c: { index: number }) => node.choices?.[c.index].next;
+    const starts = open.find((c) => node.choices?.[c.index].do?.some((fx) => 'startQuest' in fx && fx.startQuest === start));
+    const pick = starts ?? (again ? open.find((c) => !next(c)) ?? open.find((c) => !heard.has(next(c)!)) ?? open[open.length - 1] : open[0]);
     const c = idleInput(w0Yaw);
     c.ui = [{ kind: 'dialogueChoose', choice: pick?.index ?? 0 }];
     out.push(...tick(w, c));

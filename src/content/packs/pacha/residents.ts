@@ -22,10 +22,10 @@ const resident = (id: string, name: string, height: number, radius: number, poin
 });
 
 export const RESIDENT_NPCS: Record<string, NpcDef> = {
-  // The Spellcourt's south side, clear of its Motes: each paces between two rune circles.
-  fizz: resident('fizz', 'Fizz', 1.5, 0.35, [[5318, 92], [5322, 92]], 'play', 5),
-  mira: resident('mira', 'Mira', 1.5, 0.35, [[5308, 88], [5308, 91]], 'play', 6),
-  spud: resident('spud', 'Spud', 1.4, 0.35, [[5328, 98], [5328, 101]], 'play', 5),
+  // The Spellcourt's south rim, clear of its Motes and of the lesson Constructs at its centre: each paces between two rune circles.
+  fizz: resident('fizz', 'Fizz', 1.5, 0.35, [[5320, 85], [5324, 85]], 'play', 5),
+  mira: resident('mira', 'Mira', 1.5, 0.35, [[5300, 82], [5300, 85]], 'play', 6),
+  spud: resident('spud', 'Spud', 1.4, 0.35, [[5334, 92], [5334, 95]], 'play', 5),
   // A ring of small mushrooms, glowing: they stay where they grew.
   talking_mushrooms: { id: 'talking_mushrooms', name: 'The Talking Mushrooms', model: 'npc_talking_mushrooms', dialogue: 'talking_mushrooms', body: { radius: 0.7, height: 0.7 }, bark: 'bark' },
 };
@@ -34,9 +34,9 @@ const at = (id: string, x: number, y: number, z: number, yaw = 0): RegionContent
 
 export const RESIDENT_REGION: Partial<RegionContent> = {
   npcs: [
-    at('fizz', 5322, 40, 92, Math.PI),
-    at('mira', 5308, 40, 91, Math.PI),
-    at('spud', 5328, 40, 101, -Math.PI / 2),
+    at('fizz', 5324, 40, 85, Math.PI),
+    at('mira', 5300, 40, 85, Math.PI),
+    at('spud', 5334, 40, 95, -Math.PI / 2),
     // In the Waking Glade, between Fennel's workshop and the Spire.
     at('talking_mushrooms', 5515, 40, 175),
   ],

@@ -18,17 +18,17 @@ Where each row comes from:
 
 | Kind | Placeholder | Real | How to make it |
 |---|---:|---:|---|
-| [Creatures](#creatures) | 36 | 0 | [making-assets.md](making-assets.md#creatures-and-bosses) |
+| [Creatures](#creatures) | 44 | 0 | [making-assets.md](making-assets.md#creatures-and-bosses) |
 | [Bosses](#bosses) | 20 | 0 | [making-assets.md](making-assets.md#creatures-and-bosses) |
-| [Characters](#characters) | 52 | 0 | [making-assets.md](making-assets.md#characters) |
+| [Characters](#characters) | 59 | 0 | [making-assets.md](making-assets.md#characters) |
 | [Buildings and structures](#buildings-and-structures) | 30 | 0 | [making-assets.md](making-assets.md#buildings-and-world-props) |
-| [Props and interactables](#props-and-interactables) | 60 | 0 | [making-assets.md](making-assets.md#buildings-and-world-props) |
-| [Held and worn items](#held-and-worn-items) | 22 | 0 | [making-assets.md](making-assets.md#held-and-worn-items) |
-| [Item icons](#item-icons) | 93 | 0 | [making-assets.md](making-assets.md#item-icons) |
+| [Props and interactables](#props-and-interactables) | 62 | 0 | [making-assets.md](making-assets.md#buildings-and-world-props) |
+| [Held and worn items](#held-and-worn-items) | 23 | 0 | [making-assets.md](making-assets.md#held-and-worn-items) |
+| [Item icons](#item-icons) | 94 | 0 | [making-assets.md](making-assets.md#item-icons) |
 | [Visual effects](#visual-effects) | 28 | 0 | [making-assets.md](making-assets.md#visual-effects) |
 | [Sounds and music](#sounds-and-music) | 44 | 0 | [making-assets.md](making-assets.md#sounds-and-music) |
 | [Interface](#interface) | 1 | 0 | [making-assets.md](making-assets.md#interface) |
-| **Total** | **386** | **0** | |
+| **Total** | **405** | **0** | |
 
 Built by another workstream, so not placeholders here: `ui_lucidity_meter` (pacha-dream), `ui_bark_bubble` (pacha-npc-routes), `ui_mastery_ranks` (pacha-growth), `ui_ley_compass` (pacha-growth).
 
@@ -60,6 +60,14 @@ How to make one: [making-assets.md](making-assets.md#creatures-and-bosses).
 | `page_wraith` | pack pacha | floater primitive, #efe6cf, glow #6b4fa0; body 2 m tall, radius 0.5 m | placeholder | Page Wraith. Clips: idle, walk, run, hit, stun, defeat. Moves (one attack clip each, named in the move's `clip`): page_bolt, page_circle. HD size: 2 m tall, body r 0.5 | `mon_page_wraith` |
 | `pilfer_jay` | pack bellmere | floater primitive, #3f7fd8; body 0.8 m tall, radius 0.35 m | placeholder | Pilfer Jay. Clips: idle, walk, run, hit, stun, defeat. Moves (one attack clip each, named in the move's `clip`): peck, swoop. HD size: 0.6 m body, 1.1 m wingspan, flies at 2–4 m | `mon_pilfer_jay` |
 | `puffcap` | pack pacha | blob primitive, #b48cff, glow #e9dcff; body 1.2 m tall, radius 0.6 m | placeholder | Puffcap. Clips: idle, walk, run, hit, stun, defeat. Moves (one attack clip each, named in the move's `clip`): bump, puff. HD size: 1.2 m tall, cap 1.4 m across, body r 0.6 | `mon_puffcap` |
+| `rank_construct_10` | pack pacha | crystal primitive, #d8c890, glow #ffe08a; body 2.1 m tall, radius 0.55 m | placeholder | Rank Construct 10. Clips: idle, walk, run, hit, stun, defeat | — |
+| `rank_construct_3` | pack pacha | crystal primitive, #d8c890, glow #ffe08a; body 2.1 m tall, radius 0.55 m | placeholder | Rank Construct 3. Clips: idle, walk, run, hit, stun, defeat | — |
+| `rank_construct_4` | pack pacha | crystal primitive, #d8c890, glow #ffe08a; body 2.1 m tall, radius 0.55 m | placeholder | Rank Construct 4. Clips: idle, walk, run, hit, stun, defeat | — |
+| `rank_construct_5` | pack pacha | crystal primitive, #d8c890, glow #ffe08a; body 2.1 m tall, radius 0.55 m | placeholder | Rank Construct 5. Clips: idle, walk, run, hit, stun, defeat | — |
+| `rank_construct_6` | pack pacha | crystal primitive, #d8c890, glow #ffe08a; body 2.1 m tall, radius 0.55 m | placeholder | Rank Construct 6. Clips: idle, walk, run, hit, stun, defeat | — |
+| `rank_construct_7` | pack pacha | crystal primitive, #d8c890, glow #ffe08a; body 2.1 m tall, radius 0.55 m | placeholder | Rank Construct 7. Clips: idle, walk, run, hit, stun, defeat | — |
+| `rank_construct_8` | pack pacha | crystal primitive, #d8c890, glow #ffe08a; body 2.1 m tall, radius 0.55 m | placeholder | Rank Construct 8. Clips: idle, walk, run, hit, stun, defeat | — |
+| `rank_construct_9` | pack pacha | crystal primitive, #d8c890, glow #ffe08a; body 2.1 m tall, radius 0.55 m | placeholder | Rank Construct 9. Clips: idle, walk, run, hit, stun, defeat | — |
 | `rime_hawk` | pack frostspine | floater primitive, #a9d8ff; body 1.2 m tall, radius 0.5 m | placeholder | Rime Hawk. Clips: idle, walk, run, hit, stun, defeat. Moves (one attack clip each, named in the move's `clip`): dive, peck. HD size: 0.7 m body, 2 m wingspan | `mon_rime_hawk` |
 | `scarecrow_husk` | pack willowrun | biped primitive, #c9b458, ×1; body 1.9 m tall, radius 0.35 m | placeholder | Scarecrow Husk. Clips: idle, walk, run, hit, stun, defeat. Moves (one attack clip each, named in the move's `clip`): claw, straw_flail. HD size: 2.2 m tall, body r 0.4 | `mon_scarecrow_husk` |
 | `sigil_construct_embers` | pack pacha | crystal primitive, #ff8a2a, glow #ff8a2a; body 1.9 m tall, radius 0.5 m | placeholder | Sigil Construct of Embers. Clips: idle, walk, run, hit, stun, defeat | — |
@@ -88,7 +96,7 @@ How to make one: [making-assets.md](making-assets.md#creatures-and-bosses).
 | `hush_queen` | pack bellmere; quests "Ring It True" | floater primitive, #6c6490, glow #302850, ×1.5, boss crown, dream motes; body 3.3 m tall, radius 1.65 m | placeholder | The Hush Queen. Clips: idle, walk, run, hit, stun, defeat. Moves (one attack clip each, named in the move's `clip`): wing_beat, hush_wave. HD size: 3.5 m body, 7 m wingspan | `mon_hush_queen` |
 | `ink_tyrant` | pack pacha | blob primitive, #1c1830, glow #6b4fa0, boss crown; body 4.05 m tall, radius 2.1 m | placeholder | The Ink Tyrant. Clips: idle, walk, run, hit, stun, defeat. Moves (one attack clip each, named in the move's `clip`): slam, ink_spit. HD size: 4 m tall, body r 2 | `mon_ink_tyrant` |
 | `jay_matriarch` | pack bellmere; quests "Sticky Feathers" | floater primitive, #2a5fb0, glow #6a4a10, ×1.4, boss crown; body 2.92 m tall, radius 1.35 m | placeholder | Jay Matriarch. Clips: idle, walk, run, hit, stun, defeat. Moves (one attack clip each, named in the move's `clip`): rake, dive. HD size: 2.4 m body, 5 m wingspan | `mon_jay_matriarch` |
-| `nightcap` | pack pacha | blob primitive, #6b4fa0, glow #f2c4e0, boss crown; body 4.05 m tall, radius 2.1 m | placeholder | Nightcap. Clips: idle, walk, run, hit, stun, defeat. Moves (one attack clip each, named in the move's `clip`): bump, spore_cloud, yawn. HD size: 4 m tall, cap 5 m across, body r 2 | `mon_nightcap` |
+| `nightcap` | pack pacha; quests "Lucid Hunts" | blob primitive, #6b4fa0, glow #f2c4e0, boss crown; body 4.05 m tall, radius 2.1 m | placeholder | Nightcap. Clips: idle, walk, run, hit, stun, defeat. Moves (one attack clip each, named in the move's `clip`): bump, spore_cloud, yawn. HD size: 4 m tall, cap 5 m across, body r 2 | `mon_nightcap` |
 | `old_hoarfrost` | pack frostspine | crystal primitive, #b8e4ff, glow #3d9bff, boss crown; body 6.9 m tall, radius 2.4 m | placeholder | Old Hoarfrost. Clips: idle, walk, run, hit, stun, defeat. Moves (one attack clip each, named in the move's `clip`): smash, slam, shards. HD size: 8 m tall, body r 2.6 | `mon_old_hoarfrost` |
 | `old_mortar` | pack bellmere; quests "The Keep's Watch" | biped primitive, #5e5a52, ×1.3, boss crown; body 5.1 m tall, radius 1.65 m | placeholder | Old Mortar. Clips: idle, walk, run, hit, stun, defeat. Moves (one attack clip each, named in the move's `clip`): haymaker, wall_slam. HD size: 6 m tall, body r 1.8 | `mon_old_mortar` |
 | `old_mudgut` | pack willowrun; quests "The Wheel Without Water" | blob primitive, #6a4c30, boss crown; body 3 m tall, radius 1.65 m | placeholder | Old Mudgut. Clips: idle, walk, run, hit, stun, defeat. Moves (one attack clip each, named in the move's `clip`): belly_slam, roll, crush. HD size: 3 m tall, 4 m wide, body r 2 | `mon_old_mudgut` |
@@ -98,7 +106,7 @@ How to make one: [making-assets.md](making-assets.md#creatures-and-bosses).
 | `spark_of_the_herd` | pack pacha | quadruped primitive, #6a6a88, glow #ffe04a, boss crown; body 3 m tall, radius 1.35 m | placeholder | Spark of the Herd. Clips: idle, walk, run, hit, stun, defeat. Moves (one attack clip each, named in the move's `clip`): kick, charge. HD size: 2 m at the shoulder, body r 1 | `mon_spark_of_the_herd` |
 | `stormherd` | pack pacha | quadruped primitive, #4b4766, glow #ffe04a, boss crown; body 4.05 m tall, radius 1.95 m | placeholder | The Stormherd. Clips: idle, walk, run, hit, stun, defeat. Moves (one attack clip each, named in the move's `clip`): rear_strike, charge, mane_bolts. HD size: 4 m at the shoulder, 6 m long, body r 2 | `mon_stormherd` |
 | `thrice_burnt` | pack pacha | biped primitive, #a87444, glow #ff6a2a, boss crown; body 5.1 m tall, radius 1.5 m | placeholder | The Thrice-Burnt. Clips: idle, walk, run, hit, stun, defeat. Moves (one attack clip each, named in the move's `clip`): slam, backhand, flame_wave. HD size: 5 m tall, body r 1.5 | `mon_thrice_burnt` |
-| `unsung` | pack pacha | floater primitive, #3b2766, glow #fff6d8, boss crown, dream motes; body 10.5 m tall, radius 3.6 m | placeholder | The Unsung. Clips: idle, walk, run, hit, stun, defeat. Moves (one attack clip each, named in the move's `clip`): element_wave, shadow_hands, moon_tears. HD size: 12 m tall, body r 3.5 | `mon_unsung` |
+| `unsung` | pack pacha; quests "The Unsung" | floater primitive, #3b2766, glow #fff6d8, boss crown, dream motes; body 10.5 m tall, radius 3.6 m | placeholder | The Unsung. Clips: idle, walk, run, hit, stun, defeat. Moves (one attack clip each, named in the move's `clip`): element_wave, shadow_hands, moon_tears. HD size: 12 m tall, body r 3.5 | `mon_unsung` |
 | `unwritten` | pack pacha | floater primitive, #efe6cf, glow #6b4fa0, boss crown; body 5.1 m tall, radius 1.65 m | placeholder | The Unwritten. Clips: idle, walk, run, hit, stun, defeat. Moves (one attack clip each, named in the move's `clip`): copied_bolts, page_storm, ink_chase. HD size: 5 m tall, body r 1.6 | `mon_unwritten` |
 | `wick_eater` | pack maple; quests "The Pagoda Flame" | floater primitive, #d9a066, glow #ff8a1f, ×1, boss crown; body 3.3 m tall, radius 1.8 m | placeholder | The Wick-Eater. Clips: idle, walk, run, hit, stun, defeat. Moves (one attack clip each, named in the move's `clip`): wing_sweep, swallow, gloom. HD size: 4 m body, 8 m wingspan | `mon_wick_eater` |
 
@@ -121,12 +129,16 @@ How to make one: [making-assets.md](making-assets.md#characters).
 | `npc_dock_kid_b` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.1 m | placeholder | Dock Kid. Clips: idle, walk (it walks a route). HD size: 1.1 m | `npc_dock_kid_b` |
 | `npc_doctor_sprig` | pack willowrun; quests "Samples", "Wilting Season" | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Doctor Sprig. Clips: idle. HD size: 1.85 m, capsule r 0.3 | `npc_doctor_sprig` |
 | `npc_easel` | pack life; quests "The Painter's Pigment" | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Easel. Clips: idle, walk (it walks a route). HD size: 1.7 m, all elbows | `npc_easel` |
+| `npc_echo_of_pip` | pack pacha; quests "Pip's Echo" | NpcView's greybox villager (a robed capsule and a head), 1.3 m | placeholder | The Echo of Pip. Clips: idle. HD size: 1.3 m, capsule r 0.3 | `npc_echo_of_pip` |
+| `npc_fennel` | pack pacha; quests "Lost Pages" | NpcView's greybox villager (a robed capsule and a head), 1.6 m | placeholder | Wandwright Fennel. Clips: idle. HD size: 1.6 m, capsule r 0.4 | `npc_fennel` |
 | `npc_ferro_boatman` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Ferro. Clips: idle, walk (it walks a route). HD size: 1.9 m, lanky | `npc_ferro_boatman` |
 | `npc_ferryman_lute` | pack willowrun; quests "The Ferryman's Toll" | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Ferryman Lute. Clips: idle. HD size: 1.8 m, capsule r 0.4 | `npc_ferryman_lute` |
 | `npc_fisher_reed` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Fisher Reed. Clips: idle, walk (it walks a route). HD size: 1.8 m, thin | `npc_fisher_reed` |
+| `npc_fizz` | pack pacha | NpcView's greybox villager (a robed capsule and a head), 1.5 m | placeholder | Fizz. Clips: idle, walk (it walks a route). HD size: 1.6 m | `npc_fizz` |
 | `npc_gardener_bonsai` | pack maple; quests "Bonsai's Bamboo" | NpcView's greybox villager (a robed capsule and a head), 1.4 m | placeholder | Gardener Bonsai. Clips: idle. HD size: 1.4 m, capsule r 0.35 | `npc_gardener_bonsai` |
+| `npc_grand_wizard` | pack pacha; quests "Ley Lines", "Lucid Hunts", "Mastery Trial: Rank 10" | NpcView's greybox villager (a robed capsule and a head), 2 m | placeholder | The Grand Wizard. Clips: idle. HD size: 2.0 m (hat tip to 2.6 m), capsule r 0.45 | `npc_grand_wizard` |
 | `npc_granny_fern` | pack willowrun; quests "The First Storm in a Year", "Wilting Season" | NpcView's greybox villager (a robed capsule and a head), 1.5 m | placeholder | Granny Fern. Clips: idle. HD size: 1.5 m, capsule r 0.35 | `npc_granny_fern` |
-| `npc_granny_nod` | pack dreamersPath; quests "Beyond the Plane", "The First Dream", "Holding On" | NpcView's greybox villager (a robed capsule and a head), 1.5 m | placeholder | Granny Nod. Clips: idle. HD size: 1.5 m tall, capsule r 0.35 | `npc_granny_nod` |
+| `npc_granny_nod` | pack dreamersPath; quests "Beyond the Plane", "Dream Secrets", "The First Dream" | NpcView's greybox villager (a robed capsule and a head), 1.5 m | placeholder | Granny Nod. Clips: idle. HD size: 1.5 m tall, capsule r 0.35 | `npc_granny_nod` |
 | `npc_guide_hollis` | pack frostspine; quests "Hollis's Old Route", "Up the Frost Trail" | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Guide Hollis. Clips: idle. HD size: 1.8 m, capsule r 0.45 | `npc_guide_hollis` |
 | `npc_hazel` | pack willowrun; quests "Catch the Lightning", "The Wheel Without Water" | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Millwright Hazel. Clips: idle. HD size: 1.8 m, capsule r 0.45 | `npc_hazel` |
 | `npc_herder_brindle` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Herder Brindle. Clips: idle, walk (it walks a route). HD size: 1.8 m | `npc_herder_brindle` |
@@ -141,6 +153,7 @@ How to make one: [making-assets.md](making-assets.md#characters).
 | `npc_mags_pedlar` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Mags. Clips: idle, walk (it walks a route). HD size: 1.7 m, stout | `npc_mags_pedlar` |
 | `npc_master_still` | pack maple; quests "The Still Mind" | NpcView's greybox villager (a robed capsule and a head), 2 m | placeholder | Master Still. Clips: idle. HD size: 2.0 m, capsule r 0.4 | `npc_master_still` |
 | `npc_mayor_gilda` | pack bellmere; quests "Ring It True", "The Silent Bell" | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Mayor Gilda Pepe. Clips: idle. HD size: 1.8 m, capsule r 0.45 | `npc_mayor_gilda` |
+| `npc_mira` | pack pacha | NpcView's greybox villager (a robed capsule and a head), 1.5 m | placeholder | Mira. Clips: idle, walk (it walks a route). HD size: 1.6 m | `npc_mira` |
 | `npc_miss_quill` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Miss Quill. Clips: idle, walk (it walks a route). HD size: 1.9 m, tall | `npc_miss_quill` |
 | `npc_nobu` | base game; Nobu, the mechanical hound (story.ts) | the Trader's Pepe (`models/npcs/pepe.glb`) at 1.15 m, tinted #d5dde6 | placeholder | Nobu, a talking mechanical hound. Clips: idle | — |
 | `npc_old_flint` | pack frostspine; quests "Voices on the Ridge", "The Watch Fire" | NpcView's greybox villager (a robed capsule and a head), 1.7 m | placeholder | Old Watcher Flint. Clips: idle. HD size: 1.7 m, capsule r 0.4 | `npc_old_flint` |
@@ -153,8 +166,10 @@ How to make one: [making-assets.md](making-assets.md#characters).
 | `npc_sergeant_brass` | pack bellmere; quests "The Keep's Watch" | NpcView's greybox villager (a robed capsule and a head), 1.9 m | placeholder | Sergeant Brass. Clips: idle. HD size: 1.9 m, capsule r 0.45 | `npc_sergeant_brass` |
 | `npc_shepherd_bo` | pack willowrun; quests "Bo's Flock" | NpcView's greybox villager (a robed capsule and a head), 1.6 m | placeholder | Shepherd Bo. Clips: idle. HD size: 1.6 m, capsule r 0.35 | `npc_shepherd_bo` |
 | `npc_splash` | pack life; quests "The Diver's Ring" | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Splash. Clips: idle, walk (it walks a route). HD size: 1.8 m, wiry | `npc_splash` |
+| `npc_spud` | pack pacha | NpcView's greybox villager (a robed capsule and a head), 1.4 m | placeholder | Spud. Clips: idle, walk (it walks a route). HD size: 1.5 m | `npc_spud` |
 | `npc_suds` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Suds. Clips: idle, walk (it walks a route). HD size: 1.8 m, strong | `npc_suds` |
 | `npc_sweeper_tib` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Sweeper Tib. Clips: idle, walk (it walks a route). HD size: 1.4 m, small | `npc_sweeper_tib` |
+| `npc_talking_mushrooms` | pack pacha | NpcView's greybox villager (a robed capsule and a head), 0.7 m | placeholder | The Talking Mushrooms. Clips: idle. HD size: a ring 2.4 m across: five mushrooms 0.4–1.1 m tall | `npc_talking_mushrooms` |
 | `npc_truffle` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.3 m | placeholder | Truffle. Clips: idle, walk (it walks a route). HD size: 1.3 m, round | `npc_truffle` |
 | `npc_tuck` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.4 m | placeholder | Tuck. Clips: idle, walk (it walks a route). HD size: 1.4 m, scrawny | `npc_tuck` |
 | `npc_voice_in_dream` | pack dreamersPath; quests "Beyond the Plane", "Holding On" | NpcView's greybox villager (a robed capsule and a head), 2.3 m | placeholder | The Voice in the Dream. Clips: idle. HD size: 2.0 m (the Grand Wizard's height) | `npc_voice_in_dream` |
@@ -176,7 +191,7 @@ How to make one: [making-assets.md](making-assets.md#buildings-and-world-props).
 | `bld_foundry` | HD brief: Bellmere Old Town | the `town_house_blue` mesh stands in (kind `bellmere_foundry`, world-src/town) | placeholder | Tolly's foundry: 8 × 10 m footprint, 7 m walls, chimney to 12 m | `bld_foundry` |
 | `bld_heartwood_tree` | world pacha; HD brief: Pacha, the centre | greybox GLB `models/props/pacha_heartwood_tree.glb` | placeholder | The Heartwood: a hollow tree 60 m tall, trunk 26 m across; the arena inside 22 m across | `bld_heartwood_tree` |
 | `bld_hidden_groves` | world pacha; HD brief: Pacha (the Glade and each land) | greybox GLB `models/props/pacha_hedge_wall.glb`; greybox GLB `models/props/pacha_illusion_hedge.glb` | placeholder | Hidden groves (×5): each a 15–20 m glade | `bld_hidden_groves` |
-| `bld_illusion_wall` | world pacha; HD brief: Pacha (the Glade, the lands, the Library) | greybox GLB `models/props/pacha_hedge_wall.glb`; greybox GLB `models/props/pacha_illusion_hedge.glb` | placeholder | Illusion wall: cliff or hedge stretches 6–12 m long, 4–8 m tall | `bld_illusion_wall` |
+| `bld_illusion_wall` | world pacha; pack pacha; HD brief: Pacha (the Glade, the lands, the Library) | greybox GLB `models/props/pacha_hedge_wall.glb`; greybox GLB `models/props/pacha_illusion_hedge.glb` | placeholder | Illusion wall: cliff or hedge stretches 6–12 m long, 4–8 m tall | `bld_illusion_wall` |
 | `bld_jay_nest` | HD brief: Bellmere clock tower roof | the `grove_hay` mesh stands in (kind `bellmere_jay_nest`, world-src/town) | placeholder | The Jays' nest: 5 m across, 1.8 m tall, on the roof's slope | `bld_jay_nest` |
 | `bld_mistwatch_camp` | HD brief: Veilfalls, Lowveil | named in code, no look of its own yet | placeholder | Mistwatch camp: a 25 × 20 m camp: 3 tents, a rack, a cookfire, a lookout post | `bld_mistwatch_camp` |
 | `bld_moonlit_library` | world pacha; HD brief: Pacha, north-west | greybox GLB `models/props/pacha_floating_tomes.glb`; greybox GLB `models/props/pacha_library_shelf.glb`; greybox GLB `models/props/pacha_library_wall.glb` | placeholder | The Moonlit Library: a roofless library ~60 × 40 m, walls 6–14 m | `bld_moonlit_library` |
@@ -216,27 +231,29 @@ How to make one: [making-assets.md](making-assets.md#buildings-and-world-props).
 | `prop_cairn_cache` | §10.6 The Frostspine: "The Lost Climbers"; pack frostspine; world mountains; quests "Hollis's Old Route" | the chest re-tinted #9a9a9a | placeholder | a cache under the last cairn | `prop_cairn_cache` |
 | `prop_canvas` | §10.8 Life in every region | card 0.7 × 0.9 × 0.03 m, #f0ece0 | placeholder | a painter's canvas | `prop_canvas` |
 | `prop_casting_mould` | §10.3 Bellmere: "The Silent Bell" | cylinder 1.8 × 1.2 × 1.8 m, #a0603a | placeholder | the clay bell mould | `prop_casting_mould` |
-| `prop_chained_tome` | §10.7 Pacha | box 0.6 × 1.1 × 0.5 m, #3a3a6a, glow #a070ff | placeholder | a trial object: a chained tome | `prop_chained_tome` |
+| `prop_chained_tome` | §10.7 Pacha; pack pacha | box 0.6 × 1.1 × 0.5 m, #3a3a6a, glow #a070ff | placeholder | a trial object: a chained tome | `prop_chained_tome` |
 | `prop_dream_anchor` | §10.2 Act One: The Dreamer's Path; pack dreamersPath | sphere 0.5 × 0.5 × 0.5 m, #d8d0ff, glow #a070ff | placeholder | a slow-spinning mote of light on the ground | `prop_dream_anchor` |
 | `prop_dreamers_cache` | §10.2 Act One: The Dreamer's Path; pack dreamersPath | the chest re-tinted #d8d0e8 | placeholder | an old chest grown over with pale roots | `prop_dreamers_cache` |
 | `prop_easel` | §10.8 Life in every region | post 0.8 × 1.6 × 0.5 m, #8a6a3a | placeholder | a painter's easel | `prop_easel` |
 | `prop_elemental_flowers` | §10.7 Pacha | cone 0.6 × 0.8 × 0.6 m, #d0d0d0, glow #ffffff | placeholder | the trial objects: ember-flowers, frost-lilies, storm-thistles, chained tomes | `prop_elemental_flowers` |
-| `prop_ember_flower` | §10.7 Pacha | cone 0.7 × 1.2 × 0.7 m, #ff5a2a, glow #ff8a2a | placeholder | a trial object: an ember-flower | `prop_ember_flower` |
+| `prop_ember_flower` | §10.7 Pacha; pack pacha | cone 0.7 × 1.2 × 0.7 m, #ff5a2a, glow #ff8a2a | placeholder | a trial object: an ember-flower | `prop_ember_flower` |
 | `prop_fiddle` | §10.8 Life in every region | box 0.22 × 0.6 × 0.08 m, #a0502a | placeholder | Lark's fiddle | `prop_fiddle` |
 | `prop_firewood_cache` | §10.6 The Frostspine: "The Lost Climbers"; pack dreamersPath; pack frostspine; world mountains; quests "The Watch Fire" | box 1.2 × 0.5 × 0.8 m, #6b4a2b | placeholder | a cache of firewood | `prop_firewood_cache` |
 | `prop_fishing_rod` | §10.8 Life in every region | stick 0.05 × 2.2 × 0.05 m, #8a6a3a | placeholder | Reed's fishing rod | `prop_fishing_rod` |
-| `prop_frost_lily` | §10.7 Pacha | cone 0.6 × 1 × 0.6 m, #bfe8ff, glow #7fc8ff | placeholder | a trial object: a frost-lily | `prop_frost_lily` |
+| `prop_frost_lily` | §10.7 Pacha; pack pacha | cone 0.6 × 1 × 0.6 m, #bfe8ff, glow #7fc8ff | placeholder | a trial object: a frost-lily | `prop_frost_lily` |
 | `prop_great_bell_new` | §10.3 Bellmere: "The Silent Bell" | cylinder 1.6 × 1.8 × 1.6 m, #c89040 | placeholder | the new bell with a fresh inscription | `prop_great_bell_new` |
 | `prop_great_bell_old` | §10.3 Bellmere: "The Silent Bell" | cylinder 1.6 × 1.8 × 1.6 m, #7a5a3a | placeholder | the cracked old bell | `prop_great_bell_old` |
-| `prop_heart_sockets` | §10.7 Pacha | cylinder 0.8 × 1 × 0.8 m, #6a4a2a, glow #ffd890 | placeholder | the four sockets in the heart-tree | `prop_heart_sockets` |
+| `prop_heart_sockets` | §10.7 Pacha; pack pacha | cylinder 0.8 × 1 × 0.8 m, #6a4a2a, glow #ffd890 | placeholder | the four sockets in the heart-tree | `prop_heart_sockets` |
 | `prop_hoe` | §10.8 Life in every region | stick 0.25 × 1.5 × 0.1 m, #8a6a3a | placeholder | a hoe (crowds) | `prop_hoe` |
+| `prop_illusion_rune` | §10.7 Pacha; pack pacha | box 1.6 × 2 × 0.2 m, #b0a0ff, glow #c0d0ff | placeholder | the rune an illusion wall shows when the Seer's Eye finds it | `prop_illusion_rune` |
 | `prop_koi_chest` | §10.5 The Maple Terraces: "Lanterns of the Long Night" | the chest re-tinted #c0402e | placeholder | a lacquered koi-keeper's chest | `prop_koi_chest` |
 | `prop_laundry_line` | §10.8 Life in every region | `models/props/bellmere_laundry_airer.glb` re-tinted #f8f0e0 | placeholder | laundry strung between Bellmere balconies and on the Willowrun bank | `prop_laundry_line` |
+| `prop_ley_stone` | §10.7 Pacha; pack pacha | box 0.8 × 2.2 × 0.6 m, #6a6a7a, glow #9fe0ff | placeholder | a Ley Stone: a standing stone with a glowing blue vein | `prop_ley_stone` |
 | `prop_lost_lamb` | §10.4 The Willowrun: "The Stormless Mill" | box 0.35 × 0.45 × 0.7 m, #f0ece0 | placeholder | a little lamb, frightened, among the knolls | `prop_lost_lamb` |
 | `prop_lute` | §10.8 Life in every region | box 0.35 × 0.9 × 0.12 m, #b07040 | placeholder | Tamberly's lute | `prop_lute` |
 | `prop_moon_low` | §10.2 Act One: The Dreamer's Path; pack dreamersPath; quests "The First Dream" | sphere 6 × 6 × 6 m, #f0f0ff, glow #c8d0ff | placeholder | a dream sign: the moon hanging low | `prop_moon_low` |
-| `prop_pacha_caches` | §10.7 Pacha | the chest re-tinted #6a5aa8 | placeholder | Wizard's Caches, Grove caches and Dream Caches | `prop_pacha_caches` |
-| `prop_pacha_flora` | §10.7 Pacha | `models/props/thornwood_stump_bloom.glb` re-tinted #c080ff; also greybox GLB `models/props/pacha_glow_flowers.glb`; also greybox GLB `models/props/pacha_glow_mushrooms.glb`; also greybox GLB `models/props/pacha_spores.glb` | placeholder | glowing flowers, mushrooms and floating spores | `prop_pacha_flora` |
+| `prop_pacha_caches` | §10.7 Pacha; pack pacha | the chest re-tinted #6a5aa8 | placeholder | Wizard's Caches, Grove caches and Dream Caches | `prop_pacha_caches` |
+| `prop_pacha_flora` | §10.7 Pacha; pack pacha | `models/props/thornwood_stump_bloom.glb` re-tinted #c080ff; also greybox GLB `models/props/pacha_glow_flowers.glb`; also greybox GLB `models/props/pacha_glow_mushrooms.glb`; also greybox GLB `models/props/pacha_spores.glb` | placeholder | glowing flowers, mushrooms and floating spores | `prop_pacha_flora` |
 | `prop_pack` | §10.8 Life in every region | box 0.55 × 0.8 × 0.35 m, #7a5a3a | placeholder | a big pack (crowds) | `prop_pack` |
 | `prop_pedlar_cart` | §10.8 Life in every region | `models/props/cart.glb` re-tinted #9a6a40 | placeholder | Mags's cart of pots and charms | `prop_pedlar_cart` |
 | `prop_punt` | §10.8 Life in every region | box 1.4 × 0.3 × 5 m, #6b4a2b | placeholder | Ferro's canal boat | `prop_punt` |
@@ -249,7 +266,7 @@ How to make one: [making-assets.md](making-assets.md#buildings-and-world-props).
 | `prop_scarecrow_post` | §10.4 The Willowrun: "The Stormless Mill" | post 1.2 × 2 × 0.15 m, #8a6a3a | placeholder | an empty post | `prop_scarecrow_post` |
 | `prop_seed_chest` | §10.4 The Willowrun: "The Stormless Mill" | the chest re-tinted #8a6a3a | placeholder | a farmer's seed chest | `prop_seed_chest` |
 | `prop_signpost_dream` | §10.2 Act One: The Dreamer's Path; pack dreamersPath; quests "The First Dream" | post 0.9 × 1.8 × 0.12 m, #8a6a4a, glow #a070ff | placeholder | its dream copy: the words rearrange when read twice | `prop_signpost_dream` |
-| `prop_storm_thistle` | §10.7 Pacha | cone 0.7 × 1.8 × 0.7 m, #8a70c8, glow #fff27a | placeholder | a trial object: a storm-thistle | `prop_storm_thistle` |
+| `prop_storm_thistle` | §10.7 Pacha; pack pacha | cone 0.7 × 1.8 × 0.7 m, #8a70c8, glow #fff27a | placeholder | a trial object: a storm-thistle | `prop_storm_thistle` |
 | `prop_sunken_crate` | §10.3 Bellmere: "The Silent Bell" | the chest re-tinted #5a7a6a | placeholder | a barnacled crate on the canal steps | `prop_sunken_crate` |
 | `prop_uphill_river` | §10.2 Act One: The Dreamer's Path; pack dreamersPath; quests "The First Dream" | disc 3 × 0.02 × 12 m, #6aa0ff, glow #4060c0 | placeholder | a dream sign: a river running uphill | `prop_uphill_river` |
 | `prop_upside_tree` | §10.2 Act One: The Dreamer's Path; pack dreamersPath; quests "The First Dream" | `models/props/grove_tree.glb` re-tinted #b0a0ff, upside down | placeholder | a dream sign: a tree hanging upside down | `prop_upside_tree` |
@@ -271,25 +288,26 @@ How to make one: [making-assets.md](making-assets.md#held-and-worn-items).
 
 | Id | Used in | Placeholder now | Status | Brief | HD id |
 |---|---|---|---|---|---|
+| `itm_echo_charm` | §10.7 Pacha; pack pacha; quests "Pip's Echo" | charm: not drawn on the body (a charm: icon only) | placeholder | a small charm of soft bronze light, shaped like a bell; the Echo of Pip's gift | `itm_echo_charm` |
 | `itm_ferns_rain_shawl` | §10.4 The Willowrun: "The Stormless Mill"; pack willowrun; quests "The First Storm in a Year" | robe: the player's robe tinted #5a7a4a | placeholder | the reward robe: Fern's rain shawl | `itm_ferns_rain_shawl` |
 | `itm_keep_guard_robe` | §10.3 Bellmere: "The Silent Bell"; pack bellmere; quests "The Keep's Watch" | robe: the player's robe tinted #5a6a7a | placeholder | the reward robe: keep guard issue | `itm_keep_guard_robe` |
 | `itm_lamplighters_hood` | §10.5 The Maple Terraces: "Lanterns of the Long Night"; pack maple; quests "What the Light Kept Out" | robe: the player's robe tinted #c0402e | placeholder | the reward robe: the lamplighter's hood | `itm_lamplighters_hood` |
 | `itm_pedlar_charm` | §10.8 Life in every region; pack life | charm: not drawn on the body (a charm: icon only) | placeholder | Mags's simple charms | `itm_pedlar_charm` |
 | `itm_seers_eye` | §10.7 Pacha | charm: not drawn on the body (a charm: icon only) | placeholder | a glass eye on a chain | `itm_seers_eye` |
 | `itm_splash_charm` | §10.8 Life in every region; pack life; quests "The Diver's Ring" | charm: not drawn on the body (a charm: icon only) | placeholder | the Diver's charm, a reward in the Veilfalls | `itm_splash_charm` |
-| `itm_staff_bellwood` | §10.7 Pacha; pack pacha | staff: `staff_nobu` re-tinted #c89040 | placeholder | Bellwood: a small bell | `itm_staff_bellwood` |
-| `itm_staff_dreamers_crook` | §10.7 Pacha; pack pacha | staff: `staff_moonward` re-tinted #d8d0ff | placeholder | Dreamer's Crook: a crook with a moon | `itm_staff_dreamers_crook` |
-| `itm_staff_emberbloom` | §10.7 Pacha; pack pacha | staff: `staff_sproto` re-tinted #ff5a2a | placeholder | Emberbloom: a red flower | `itm_staff_emberbloom` |
+| `itm_staff_bellwood` | §10.7 Pacha; pack pacha; quests "The Trial of Bells" | staff: `staff_nobu` re-tinted #c89040 | placeholder | Bellwood: a small bell | `itm_staff_bellwood` |
+| `itm_staff_dreamers_crook` | §10.7 Pacha; pack pacha; quests "Lost Pages" | staff: `staff_moonward` re-tinted #d8d0ff | placeholder | Dreamer's Crook: a crook with a moon | `itm_staff_dreamers_crook` |
+| `itm_staff_emberbloom` | §10.7 Pacha; pack pacha; quests "The Trial of Embers" | staff: `staff_sproto` re-tinted #ff5a2a | placeholder | Emberbloom: a red flower | `itm_staff_emberbloom` |
 | `itm_staff_fennel_7` | §10.7 Pacha; pack pacha | staff: `staff_momentum` re-tinted #8a6a3a | placeholder | Fennel's first staff for sale (Mastery 7) | `itm_staff_fennel_7` |
 | `itm_staff_fennel_9` | §10.7 Pacha; pack pacha | staff: `staff_nobu` re-tinted #5a3a2a | placeholder | Fennel's second staff for sale (Mastery 9) | `itm_staff_fennel_9` |
-| `itm_staff_glowcap` | §10.7 Pacha; pack pacha | staff: `staff_moonward` re-tinted #9fe0c8 | placeholder | Glowcap: a mushroom head | `itm_staff_glowcap` |
-| `itm_staff_heartwood` | §10.7 Pacha; pack pacha | staff: `staff_nobu` re-tinted #7a5a2a | placeholder | Heartwood: living wood with four inset gems | `itm_staff_heartwood` |
-| `itm_staff_rimepetal` | §10.7 Pacha; pack pacha | staff: `staff_moonward` re-tinted #bfe8ff | placeholder | Rimepetal: ice petals | `itm_staff_rimepetal` |
-| `itm_staff_stormthistle` | §10.7 Pacha; pack pacha | staff: `staff_momentum` re-tinted #b090ff | placeholder | Stormthistle: a thistle crackling | `itm_staff_stormthistle` |
-| `itm_starweave_charm_1` | §10.7 Pacha | charm: not drawn on the body (a charm: icon only) | placeholder | a Starweave charm (1 of 3) | `itm_starweave_charm_1` |
-| `itm_starweave_charm_2` | §10.7 Pacha | charm: not drawn on the body (a charm: icon only) | placeholder | a Starweave charm (2 of 3) | `itm_starweave_charm_2` |
-| `itm_starweave_charm_3` | §10.7 Pacha | charm: not drawn on the body (a charm: icon only) | placeholder | a Starweave charm (3 of 3) | `itm_starweave_charm_3` |
-| `itm_starweave_robe` | §10.7 Pacha | robe: the player's robe tinted #1a1a40 | placeholder | a dark robe with stars that drift across it | `itm_starweave_robe` |
+| `itm_staff_glowcap` | §10.7 Pacha; pack pacha; quests "The Ropes of Magic" | staff: `staff_moonward` re-tinted #9fe0c8 | placeholder | Glowcap: a mushroom head | `itm_staff_glowcap` |
+| `itm_staff_heartwood` | §10.7 Pacha; pack pacha; quests "The Unsung" | staff: `staff_nobu` re-tinted #7a5a2a | placeholder | Heartwood: living wood with four inset gems | `itm_staff_heartwood` |
+| `itm_staff_rimepetal` | §10.7 Pacha; pack pacha; quests "The Trial of Frost" | staff: `staff_moonward` re-tinted #bfe8ff | placeholder | Rimepetal: ice petals | `itm_staff_rimepetal` |
+| `itm_staff_stormthistle` | §10.7 Pacha; pack pacha; quests "The Trial of Storms" | staff: `staff_momentum` re-tinted #b090ff | placeholder | Stormthistle: a thistle crackling | `itm_staff_stormthistle` |
+| `itm_starweave_charm_1` | §10.7 Pacha; pack pacha; quests "Dream Secrets" | charm: not drawn on the body (a charm: icon only) | placeholder | a Starweave charm (1 of 3) | `itm_starweave_charm_1` |
+| `itm_starweave_charm_2` | §10.7 Pacha; pack pacha; quests "Dream Secrets" | charm: not drawn on the body (a charm: icon only) | placeholder | a Starweave charm (2 of 3) | `itm_starweave_charm_2` |
+| `itm_starweave_charm_3` | §10.7 Pacha; pack pacha; quests "Dream Secrets" | charm: not drawn on the body (a charm: icon only) | placeholder | a Starweave charm (3 of 3) | `itm_starweave_charm_3` |
+| `itm_starweave_robe` | §10.7 Pacha; pack pacha; quests "Ley Lines" | robe: the player's robe tinted #1a1a40 | placeholder | a dark robe with stars that drift across it | `itm_starweave_robe` |
 | `itm_still_mind_charm` | §10.5 The Maple Terraces: "Lanterns of the Long Night"; pack maple; quests "The Still Mind" | charm: not drawn on the body (a charm: icon only) | placeholder | the reward charm: a still mind | `itm_still_mind_charm` |
 | `itm_tollys_tuning_fork` | §10.3 Bellmere: "The Silent Bell"; pack bellmere; quests "Ring It True" | charm: not drawn on the body (a charm: icon only) | placeholder | the reward charm: Tolly's tuning fork | `itm_tollys_tuning_fork` |
 | `itm_wool_charm` | §10.4 The Willowrun: "The Stormless Mill"; pack willowrun; quests "Bo's Flock" | charm: not drawn on the body (a charm: icon only) | placeholder | the reward charm: wool | `itm_wool_charm` |
@@ -306,69 +324,70 @@ How to make one: [making-assets.md](making-assets.md#item-icons).
 | `itm_bell_clapper` | §10.3 Bellmere: "The Silent Bell"; pack bellmere; quests "Sticky Feathers" | glyph `bell` in #b08040 | placeholder | the clapper | `itm_bell_clapper` |
 | `itm_blight_shell` | §10.4 The Willowrun: "The Stormless Mill"; pack willowrun; quests "Samples" | glyph `shell` in #6a4a2a | placeholder | a shell | `itm_blight_shell` |
 | `itm_caged_lightning` | §10.4 The Willowrun: "The Stormless Mill"; pack willowrun; quests "The First Storm in a Year" | glyph `bolt` in #fff27a | placeholder | a lightning bolt in a cage | `itm_caged_lightning` |
-| `itm_calfs_spark` | §10.7 Pacha; pack pacha | glyph `trophy` in #fff27a | placeholder | a hunt's trophy: the Calf's Spark | `itm_calfs_spark` |
+| `itm_calfs_spark` | §10.7 Pacha; pack pacha; quests "Lucid Hunts" | glyph `trophy` in #fff27a | placeholder | a hunt's trophy: the Calf's Spark | `itm_calfs_spark` |
 | `itm_cobble_heart` | §10.3 Bellmere: "The Silent Bell"; pack bellmere | glyph `heart` in #d04a3a | placeholder | a warm red stone | `itm_cobble_heart` |
 | `itm_divers_ring` | §10.8 Life in every region; pack life | glyph `ring` in #c0c8d0 | placeholder | a silver ring with a blue stone | `itm_divers_ring` |
 | `itm_dream_incense` | §10.2 Act One: The Dreamer's Path; pack dreamersPath; quests "The Deep Door" | glyph `incense` in #a070ff | placeholder | a stick of violet incense | `itm_dream_incense` |
 | `itm_dream_journal_page` | §10.2 Act One: The Dreamer's Path; pack dreamersPath; quests "The First Dream" | glyph `page` in #e8dcc0 | placeholder | a torn page | `itm_dream_journal_page` |
 | `itm_dreamcatcher` | §10.2 Act One: The Dreamer's Path | glyph `ring` in #b8a8ff | placeholder | a willow hoop, a sky feather, moon-thread web | `itm_dreamcatcher` |
+| `itm_echo_charm` | §10.7 Pacha; pack pacha; quests "Pip's Echo" | glyph `charm` in #d8a050 | placeholder | a small charm of soft bronze light, shaped like a bell; the Echo of Pip's gift | `itm_echo_charm` |
 | `itm_ember_wick` | §10.5 The Maple Terraces: "Lanterns of the Long Night"; pack maple; quests "The Pagoda Flame" | glyph `flame` in #ff8a2a | placeholder | a burning wick | `itm_ember_wick` |
 | `itm_ferns_rain_shawl` | §10.4 The Willowrun: "The Stormless Mill"; pack willowrun; quests "The First Storm in a Year" | glyph `robe` in #5a7a4a | placeholder | the reward robe: Fern's rain shawl | `itm_ferns_rain_shawl` |
 | `itm_frozen_locket` | §10.6 The Frostspine: "The Lost Climbers"; pack frostspine; quests "Voices on the Ridge" | glyph `locket` in #9fd0ff | placeholder | a locket in ice | `itm_frozen_locket` |
-| `itm_heart_ember` | §10.7 Pacha; pack pacha | glyph `heart` in #ff5a2a | placeholder | a Warden's heart: the Ember Heart | `itm_heart_ember` |
-| `itm_heart_frost` | §10.7 Pacha; pack pacha | glyph `heart` in #7fc8ff | placeholder | a Warden's heart: the Frost Heart | `itm_heart_frost` |
-| `itm_heart_ink` | §10.7 Pacha; pack pacha | glyph `heart` in #6a6ab0 | placeholder | a Warden's heart: the Ink Heart | `itm_heart_ink` |
+| `itm_heart_ember` | §10.7 Pacha; pack pacha; quests "The Unsung", "The Trial of Embers" | glyph `heart` in #ff5a2a | placeholder | a Warden's heart: the Ember Heart | `itm_heart_ember` |
+| `itm_heart_frost` | §10.7 Pacha; pack pacha; quests "The Unsung", "The Trial of Frost" | glyph `heart` in #7fc8ff | placeholder | a Warden's heart: the Frost Heart | `itm_heart_frost` |
+| `itm_heart_ink` | §10.7 Pacha; pack pacha; quests "The Unsung", "The Trial of Bells" | glyph `heart` in #6a6ab0 | placeholder | a Warden's heart: the Ink Heart | `itm_heart_ink` |
 | `itm_heart_of_hoarfrost` | §10.6 The Frostspine: "The Lost Climbers"; pack frostspine; quests "The Frozen Song" | glyph `heart` in #4fb8ff | placeholder | a glowing blue heart | `itm_heart_of_hoarfrost` |
-| `itm_heart_storm` | §10.7 Pacha; pack pacha | glyph `heart` in #fff27a | placeholder | a Warden's heart: the Storm Heart | `itm_heart_storm` |
+| `itm_heart_storm` | §10.7 Pacha; pack pacha; quests "The Unsung", "The Trial of Storms" | glyph `heart` in #fff27a | placeholder | a Warden's heart: the Storm Heart | `itm_heart_storm` |
 | `itm_husk_straw` | §10.4 The Willowrun: "The Stormless Mill"; pack willowrun; quests "Samples" | glyph `straw` in #d8b860 | placeholder | a bundle of straw | `itm_husk_straw` |
 | `itm_junos_crampons` | §10.6 The Frostspine: "The Lost Climbers"; pack frostspine; quests "The Frozen Song" | glyph `boot` in #8a8a90 | placeholder | the reward: Juno's crampons | `itm_junos_crampons` |
 | `itm_junos_journal` | §10.6 The Frostspine: "The Lost Climbers"; pack frostspine; quests "Tracks in the Snow" | glyph `book` in #c0602a | placeholder | a frost-stiff journal | `itm_junos_journal` |
 | `itm_keep_guard_robe` | §10.3 Bellmere: "The Silent Bell"; pack bellmere; quests "The Keep's Watch" | glyph `robe` in #5a6a7a | placeholder | the reward robe: keep guard issue | `itm_keep_guard_robe` |
 | `itm_koi_oil` | §10.5 The Maple Terraces: "Lanterns of the Long Night"; pack maple; quests "Oil from the Ponds" | glyph `jar` in #ffb040 | placeholder | a jar of glowing oil | `itm_koi_oil` |
 | `itm_lamplighters_hood` | §10.5 The Maple Terraces: "Lanterns of the Long Night"; pack maple; quests "What the Light Kept Out" | glyph `hood` in #c0402e | placeholder | the reward robe: the lamplighter's hood | `itm_lamplighters_hood` |
-| `itm_last_verse` | §10.7 Pacha; pack pacha | glyph `page` in #fff8d8 | placeholder | a page of light | `itm_last_verse` |
+| `itm_last_verse` | §10.7 Pacha; pack pacha; quests "The Unsung" | glyph `page` in #fff8d8 | placeholder | a page of light | `itm_last_verse` |
 | `itm_ley_compass` | §10.7 Pacha | glyph `compass` in #c89a50 | placeholder | a brass compass with a star needle | `itm_ley_compass` |
-| `itm_library_page` | §10.7 Pacha | glyph `page` in #d8d0b0 | placeholder | a torn page with moving words (six to find) | `itm_library_page` |
+| `itm_library_page` | §10.7 Pacha; pack pacha; quests "Lost Pages" | glyph `page` in #d8d0b0 | placeholder | a torn page with moving words (six to find) | `itm_library_page` |
 | `itm_lions_pearl` | §10.5 The Maple Terraces: "Lanterns of the Long Night"; pack maple; quests "The Still Mind" | glyph `pearl` in #f0f0f8 | placeholder | a pearl | `itm_lions_pearl` |
 | `itm_lucid_shard` | §10.2 Act One: The Dreamer's Path; pack dreamersPath; quests "Holding On" | glyph `crystal` in #d0f0ff | placeholder | a clear crystal | `itm_lucid_shard` |
 | `itm_moon_thread` | §10.2 Act One: The Dreamer's Path; pack dreamersPath | glyph `thread` in #e8e8ff | placeholder | moon-thread (a dreamcatcher part) | `itm_moon_thread` |
 | `itm_mortars_keystone` | §10.3 Bellmere: "The Silent Bell"; pack bellmere; quests "The Keep's Watch" | glyph `stone` in #a0a090 | placeholder | a carved keystone | `itm_mortars_keystone` |
-| `itm_nightcap_spore` | §10.7 Pacha; pack pacha | glyph `trophy` in #d0a0ff | placeholder | a hunt's trophy: the Nightcap Spore | `itm_nightcap_spore` |
+| `itm_nightcap_spore` | §10.7 Pacha; pack pacha; quests "Lucid Hunts" | glyph `trophy` in #d0a0ff | placeholder | a hunt's trophy: the Nightcap Spore | `itm_nightcap_spore` |
 | `itm_pedlar_charm` | §10.8 Life in every region; pack life | glyph `charm` in #c8a060 | placeholder | Mags's simple charms | `itm_pedlar_charm` |
 | `itm_pedlar_tonic` | §10.8 Life in every region; pack life | glyph `tonic` in #d04a6a | placeholder | Mags's tonics | `itm_pedlar_tonic` |
 | `itm_pips_rooftop_map` | §10.3 Bellmere: "The Silent Bell"; pack bellmere; quests "Pip's Purse" | glyph `map` in #e0c890 | placeholder | the reward map: Pip's rooftop routes | `itm_pips_rooftop_map` |
-| `itm_rank_sigil_10` | §10.7 Pacha | glyph `disc` in #ffe08a | placeholder | a glowing rune disc: the rank 10 sigil | `itm_rank_sigil_10` |
-| `itm_rank_sigil_3` | §10.7 Pacha | glyph `disc` in #ffe08a | placeholder | a glowing rune disc: the rank 3 sigil | `itm_rank_sigil_3` |
-| `itm_rank_sigil_4` | §10.7 Pacha | glyph `disc` in #ffe08a | placeholder | a glowing rune disc: the rank 4 sigil | `itm_rank_sigil_4` |
-| `itm_rank_sigil_5` | §10.7 Pacha | glyph `disc` in #ffe08a | placeholder | a glowing rune disc: the rank 5 sigil | `itm_rank_sigil_5` |
-| `itm_rank_sigil_6` | §10.7 Pacha | glyph `disc` in #ffe08a | placeholder | a glowing rune disc: the rank 6 sigil | `itm_rank_sigil_6` |
-| `itm_rank_sigil_7` | §10.7 Pacha | glyph `disc` in #ffe08a | placeholder | a glowing rune disc: the rank 7 sigil | `itm_rank_sigil_7` |
-| `itm_rank_sigil_8` | §10.7 Pacha | glyph `disc` in #ffe08a | placeholder | a glowing rune disc: the rank 8 sigil | `itm_rank_sigil_8` |
-| `itm_rank_sigil_9` | §10.7 Pacha | glyph `disc` in #ffe08a | placeholder | a glowing rune disc: the rank 9 sigil | `itm_rank_sigil_9` |
+| `itm_rank_sigil_10` | §10.7 Pacha; pack pacha; quests "Mastery Trial: Rank 10" | glyph `disc` in #ffe08a | placeholder | a glowing rune disc: the rank 10 sigil | `itm_rank_sigil_10` |
+| `itm_rank_sigil_3` | §10.7 Pacha; pack pacha; quests "Mastery Trial: Rank 3" | glyph `disc` in #ffe08a | placeholder | a glowing rune disc: the rank 3 sigil | `itm_rank_sigil_3` |
+| `itm_rank_sigil_4` | §10.7 Pacha; pack pacha; quests "Mastery Trial: Rank 4" | glyph `disc` in #ffe08a | placeholder | a glowing rune disc: the rank 4 sigil | `itm_rank_sigil_4` |
+| `itm_rank_sigil_5` | §10.7 Pacha; pack pacha; quests "Mastery Trial: Rank 5" | glyph `disc` in #ffe08a | placeholder | a glowing rune disc: the rank 5 sigil | `itm_rank_sigil_5` |
+| `itm_rank_sigil_6` | §10.7 Pacha; pack pacha; quests "Mastery Trial: Rank 6" | glyph `disc` in #ffe08a | placeholder | a glowing rune disc: the rank 6 sigil | `itm_rank_sigil_6` |
+| `itm_rank_sigil_7` | §10.7 Pacha; pack pacha; quests "Mastery Trial: Rank 7" | glyph `disc` in #ffe08a | placeholder | a glowing rune disc: the rank 7 sigil | `itm_rank_sigil_7` |
+| `itm_rank_sigil_8` | §10.7 Pacha; pack pacha; quests "Mastery Trial: Rank 8" | glyph `disc` in #ffe08a | placeholder | a glowing rune disc: the rank 8 sigil | `itm_rank_sigil_8` |
+| `itm_rank_sigil_9` | §10.7 Pacha; pack pacha; quests "Mastery Trial: Rank 9" | glyph `disc` in #ffe08a | placeholder | a glowing rune disc: the rank 9 sigil | `itm_rank_sigil_9` |
 | `itm_seers_eye` | §10.7 Pacha | glyph `eye` in #9fe0ff | placeholder | a glass eye on a chain | `itm_seers_eye` |
-| `itm_sigil_embers` | §10.7 Pacha | glyph `disc` in #ff8a2a | placeholder | a glowing rune disc: the Sigil of Embers | `itm_sigil_embers` |
-| `itm_sigil_frost` | §10.7 Pacha | glyph `disc` in #bfe8ff | placeholder | a glowing rune disc: the Sigil of Frost | `itm_sigil_frost` |
-| `itm_sigil_light` | §10.7 Pacha | glyph `disc` in #7ff4ff | placeholder | a glowing rune disc: the Sigil of Light | `itm_sigil_light` |
-| `itm_sigil_storms` | §10.7 Pacha | glyph `disc` in #fff27a | placeholder | a glowing rune disc: the Sigil of Storms | `itm_sigil_storms` |
-| `itm_sigil_weaving` | §10.7 Pacha | glyph `disc` in #c070ff | placeholder | a glowing rune disc: the Sigil of Weaving | `itm_sigil_weaving` |
+| `itm_sigil_embers` | §10.7 Pacha; pack pacha; quests "The Ropes of Magic" | glyph `disc` in #ff8a2a | placeholder | a glowing rune disc: the Sigil of Embers | `itm_sigil_embers` |
+| `itm_sigil_frost` | §10.7 Pacha; pack pacha; quests "The Ropes of Magic" | glyph `disc` in #bfe8ff | placeholder | a glowing rune disc: the Sigil of Frost | `itm_sigil_frost` |
+| `itm_sigil_light` | §10.7 Pacha; pack pacha; quests "The Ropes of Magic" | glyph `disc` in #7ff4ff | placeholder | a glowing rune disc: the Sigil of Light | `itm_sigil_light` |
+| `itm_sigil_storms` | §10.7 Pacha; pack pacha; quests "The Ropes of Magic" | glyph `disc` in #fff27a | placeholder | a glowing rune disc: the Sigil of Storms | `itm_sigil_storms` |
+| `itm_sigil_weaving` | §10.7 Pacha; pack pacha; quests "The Ropes of Magic" | glyph `disc` in #c070ff | placeholder | a glowing rune disc: the Sigil of Weaving | `itm_sigil_weaving` |
 | `itm_silver_wing` | §10.3 Bellmere: "The Silent Bell"; pack bellmere; quests "Ring It True" | glyph `wing` in #d8d8e8 | placeholder | a silver moth wing | `itm_silver_wing` |
 | `itm_sky_feather` | §10.2 Act One: The Dreamer's Path; pack dreamersPath | glyph `feather` in #9fd0ff | placeholder | a sky feather (a dreamcatcher part) | `itm_sky_feather` |
 | `itm_splash_charm` | §10.8 Life in every region; pack life; quests "The Diver's Ring" | glyph `charm` in #7fc8e8 | placeholder | the Diver's charm, a reward in the Veilfalls | `itm_splash_charm` |
-| `itm_staff_bellwood` | §10.7 Pacha; pack pacha | glyph `staff` in #c89040 | placeholder | Bellwood: a small bell | `itm_staff_bellwood` |
-| `itm_staff_dreamers_crook` | §10.7 Pacha; pack pacha | glyph `staff` in #d8d0ff | placeholder | Dreamer's Crook: a crook with a moon | `itm_staff_dreamers_crook` |
-| `itm_staff_emberbloom` | §10.7 Pacha; pack pacha | glyph `staff` in #ff5a2a | placeholder | Emberbloom: a red flower | `itm_staff_emberbloom` |
+| `itm_staff_bellwood` | §10.7 Pacha; pack pacha; quests "The Trial of Bells" | glyph `staff` in #c89040 | placeholder | Bellwood: a small bell | `itm_staff_bellwood` |
+| `itm_staff_dreamers_crook` | §10.7 Pacha; pack pacha; quests "Lost Pages" | glyph `staff` in #d8d0ff | placeholder | Dreamer's Crook: a crook with a moon | `itm_staff_dreamers_crook` |
+| `itm_staff_emberbloom` | §10.7 Pacha; pack pacha; quests "The Trial of Embers" | glyph `staff` in #ff5a2a | placeholder | Emberbloom: a red flower | `itm_staff_emberbloom` |
 | `itm_staff_fennel_7` | §10.7 Pacha; pack pacha | glyph `staff` in #8a6a3a | placeholder | Fennel's first staff for sale (Mastery 7) | `itm_staff_fennel_7` |
 | `itm_staff_fennel_9` | §10.7 Pacha; pack pacha | glyph `staff` in #5a3a2a | placeholder | Fennel's second staff for sale (Mastery 9) | `itm_staff_fennel_9` |
-| `itm_staff_glowcap` | §10.7 Pacha; pack pacha | glyph `staff` in #9fe0c8 | placeholder | Glowcap: a mushroom head | `itm_staff_glowcap` |
-| `itm_staff_heartwood` | §10.7 Pacha; pack pacha | glyph `staff` in #7a5a2a | placeholder | Heartwood: living wood with four inset gems | `itm_staff_heartwood` |
-| `itm_staff_rimepetal` | §10.7 Pacha; pack pacha | glyph `staff` in #bfe8ff | placeholder | Rimepetal: ice petals | `itm_staff_rimepetal` |
-| `itm_staff_stormthistle` | §10.7 Pacha; pack pacha | glyph `staff` in #b090ff | placeholder | Stormthistle: a thistle crackling | `itm_staff_stormthistle` |
+| `itm_staff_glowcap` | §10.7 Pacha; pack pacha; quests "The Ropes of Magic" | glyph `staff` in #9fe0c8 | placeholder | Glowcap: a mushroom head | `itm_staff_glowcap` |
+| `itm_staff_heartwood` | §10.7 Pacha; pack pacha; quests "The Unsung" | glyph `staff` in #7a5a2a | placeholder | Heartwood: living wood with four inset gems | `itm_staff_heartwood` |
+| `itm_staff_rimepetal` | §10.7 Pacha; pack pacha; quests "The Trial of Frost" | glyph `staff` in #bfe8ff | placeholder | Rimepetal: ice petals | `itm_staff_rimepetal` |
+| `itm_staff_stormthistle` | §10.7 Pacha; pack pacha; quests "The Trial of Storms" | glyph `staff` in #b090ff | placeholder | Stormthistle: a thistle crackling | `itm_staff_stormthistle` |
 | `itm_star_seed` | §10.2 Act One: The Dreamer's Path; pack dreamersPath; quests "Beyond the Plane" | glyph `seed` in #ffe08a | placeholder | a tiny seed with a star inside | `itm_star_seed` |
 | `itm_starlit_map` | §10.7 Pacha | glyph `map` in #9fb0ff | placeholder | a map that glows | `itm_starlit_map` |
-| `itm_starweave_charm_1` | §10.7 Pacha | glyph `charm` in #9fb0ff | placeholder | a Starweave charm (1 of 3) | `itm_starweave_charm_1` |
-| `itm_starweave_charm_2` | §10.7 Pacha | glyph `charm` in #9fb0ff | placeholder | a Starweave charm (2 of 3) | `itm_starweave_charm_2` |
-| `itm_starweave_charm_3` | §10.7 Pacha | glyph `charm` in #9fb0ff | placeholder | a Starweave charm (3 of 3) | `itm_starweave_charm_3` |
-| `itm_starweave_robe` | §10.7 Pacha | glyph `robe` in #5a5aa8 | placeholder | a dark robe with stars that drift across it | `itm_starweave_robe` |
+| `itm_starweave_charm_1` | §10.7 Pacha; pack pacha; quests "Dream Secrets" | glyph `charm` in #9fb0ff | placeholder | a Starweave charm (1 of 3) | `itm_starweave_charm_1` |
+| `itm_starweave_charm_2` | §10.7 Pacha; pack pacha; quests "Dream Secrets" | glyph `charm` in #9fb0ff | placeholder | a Starweave charm (2 of 3) | `itm_starweave_charm_2` |
+| `itm_starweave_charm_3` | §10.7 Pacha; pack pacha; quests "Dream Secrets" | glyph `charm` in #9fb0ff | placeholder | a Starweave charm (3 of 3) | `itm_starweave_charm_3` |
+| `itm_starweave_robe` | §10.7 Pacha; pack pacha; quests "Ley Lines" | glyph `robe` in #5a5aa8 | placeholder | a dark robe with stars that drift across it | `itm_starweave_robe` |
 | `itm_still_mind_charm` | §10.5 The Maple Terraces: "Lanterns of the Long Night"; pack maple; quests "The Still Mind" | glyph `charm` in #9a9a9a | placeholder | the reward charm: a still mind | `itm_still_mind_charm` |
 | `itm_stolen_purse` | §10.3 Bellmere: "The Silent Bell"; pack bellmere; quests "Pip's Purse" | glyph `purse` in #8a5a3a | placeholder | a little purse | `itm_stolen_purse` |
 | `itm_storm_spark_jar` | §10.4 The Willowrun: "The Stormless Mill"; pack willowrun; quests "Catch the Lightning" | glyph `jar` in #fff27a | placeholder | a jar of sparks | `itm_storm_spark_jar` |
@@ -383,7 +402,7 @@ How to make one: [making-assets.md](making-assets.md#item-icons).
 | `itm_tome_petal_ward` | §10.7 Pacha | glyph `tome` in #ff9ad0 | placeholder | a spell tome for Petal Ward, its cover in its element's colour | `itm_tome_petal_ward` |
 | `itm_tome_starfall` | §10.7 Pacha | glyph `tome` in #ffe08a | placeholder | a spell tome for Starfall, its cover in its element's colour | `itm_tome_starfall` |
 | `itm_tome_thunderclap` | §10.7 Pacha | glyph `tome` in #fff27a | placeholder | a spell tome for Thunderclap, its cover in its element's colour | `itm_tome_thunderclap` |
-| `itm_tyrants_quill` | §10.7 Pacha; pack pacha | glyph `trophy` in #6a6ab0 | placeholder | a hunt's trophy: the Tyrant's Quill | `itm_tyrants_quill` |
+| `itm_tyrants_quill` | §10.7 Pacha; pack pacha; quests "Lucid Hunts" | glyph `trophy` in #6a6ab0 | placeholder | a hunt's trophy: the Tyrant's Quill | `itm_tyrants_quill` |
 | `itm_veilfalls_painting` | §10.8 Life in every region; pack life; quests "The Painter's Pigment" | glyph `painting` in #7fb8d8 | placeholder | a small painting of the falls | `itm_veilfalls_painting` |
 | `itm_verse_of_bells` | §10.3 Bellmere: "The Silent Bell"; pack bellmere; quests "Ring It True" | glyph `scroll` in #c89040 | placeholder | a bronze rubbing of the inscription | `itm_verse_of_bells` |
 | `itm_verse_of_embers` | §10.5 The Maple Terraces: "Lanterns of the Long Night"; pack maple | glyph `scroll` in #ff8a2a | placeholder | the temple scroll | `itm_verse_of_embers` |
@@ -493,5 +512,5 @@ How to make one: [making-assets.md](making-assets.md#interface).
 These ids have a row in the HD brief's CSV but nothing in the game draws them yet, not even a placeholder: the content that uses them has not landed. They join the tables above once it does.
 
 - **Buildings** (13): `bld_bell_frame`, `bld_mill_rod`, `bld_ferry`, `bld_terrace_lanterns`, `bld_great_lantern`, `bld_scroll_altar`, `world_pacha`, `bld_pacha_shrine`, `bld_ley_stone`, `bld_dream_secrets`, `bld_rooks_hollow`, `bld_ice_holes`, `bld_mushroom_ring`
-- **Characters** (17): `npc_grand_wizard`, `npc_fennel`, `npc_echo_of_pip`, `npc_fizz`, `npc_mira`, `npc_spud`, `npc_talking_mushrooms`, `crowd_villager`, `crowd_farmhand`, `crowd_shopper`, `crowd_child`, `crowd_guard`, `crowd_monk`, `crowd_pilgrim`, `crowd_porter`, `crowd_traveller`, `crowd_lantern_spirit`
+- **Characters** (10): `crowd_villager`, `crowd_farmhand`, `crowd_shopper`, `crowd_child`, `crowd_guard`, `crowd_monk`, `crowd_pilgrim`, `crowd_porter`, `crowd_traveller`, `crowd_lantern_spirit`
 - **Creatures** (31): `mon_sigil_construct`, `amb_hen`, `amb_rabbit`, `amb_cow`, `amb_crow`, `amb_frog`, `amb_pigeon`, `amb_cat`, `amb_gull`, `amb_canal_fish`, `amb_sheep`, `amb_duck`, `amb_deer`, `amb_jump_fish`, `amb_bee`, `amb_koi`, `amb_egret`, `amb_squirrel`, `amb_goat`, `amb_marmot`, `amb_snow_hare`, `amb_eagle`, `amb_otter`, `amb_salmon`, `amb_bat`, `amb_glow_snail`, `amb_cave_fish`, `amb_dream_fish`, `amb_sky_whale`, `amb_mote_sprite`, `amb_mule`

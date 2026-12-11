@@ -225,8 +225,8 @@ export const SECRET_REGION: Partial<RegionContent> = {
   objects: [
     ...LEY_SITES.map((s) => at(s.id, s.stone)),
     ...PACHA_GROVES.map((g) => at(`grove_heart_${g.land}`, g.heart)),
-    // In Bellmere's clock tower, beside the new bell.
-    at('pip_echo_bell', [791, 14.5, 252]),
+    // In Bellmere's bell yard, a few steps from the new bell (far enough that each is the one you face).
+    at('pip_echo_bell', [786, 14.5, 248]),
   ],
   obstacles: [
     ...PACHA_GROVES.map((g): ObstaclePlacement => ({

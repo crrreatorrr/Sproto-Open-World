@@ -9,8 +9,8 @@
  *   2. Dream Secrets: Granny Nod offers it after The Deep Door; at each region's shrine, Sleep, open
  *      the Dream Cache that is there only in the dream, and Wake. A Starweave charm for every two.
  *
- * Every press is a pad press. The cheats beyond teleport: the save starts past Wake Up, Pest Control
- * and The Deep Door, holding a Ley Compass; god mode, so nothing met on the way can stop a run that
+ * Every press is a pad press. The cheats beyond teleport: the save starts past Wake Up, Pest Control,
+ * The Deep Door and Act Two's first three quests, holding a Ley Compass; god mode, so nothing met on the way can stop a run that
  * is not about fighting; and lucidity topped up after each teleport.
  *
  *   node tests/e2e/secrets.mjs [--shots dir]
@@ -165,13 +165,16 @@ const CHARMS = ['itm_starweave_charm_1', 'itm_starweave_charm_2', 'itm_starweave
 try {
   await page.goto(server.resolvedUrls.local[0]);
   await leaveTitle();
-  // A save past Wake Up, Pest Control and Act One, holding the Grand Wizard's Ley Compass, at level 20.
+  // A save past Wake Up, Pest Control, Act One and the start of Act Two, holding the Ley Compass, at level 20.
   await page.evaluate(() => {
     const sim = window.__qa.app.sim;
     const p = sim.playerEntity(0).progress;
     p.quests.q_wake_up = { status: 'complete', step: 5, progress: [] };
     p.quests.q_pest_control = { status: 'complete', step: 3, progress: [] };
     p.quests.q_deep_door = { status: 'complete', step: 6, progress: [] };
+    // Past Act Two's first three quests, so the Grand Wizard has nothing of his own to say first.
+    for (const q of ['q_waking_in_pacha', 'q_ropes_of_magic', 'q_wizards_gifts']) p.quests[q] = { status: 'complete', step: 9, progress: [] };
+    sim.world.flags['wiz.heard.unsung'] = 1;
     sim.world.flags['dialogue.q_wake_up.after'] = 1;
     sim.world.flags['act1.done'] = 1;
     p.inventory.ley_compass = 1;
