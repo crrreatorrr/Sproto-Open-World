@@ -28,6 +28,8 @@ export interface CharmEffects {
   defense?: number;
   /** Extra mana per landed melee hit. */
   manaPerHit?: number;
+  /** Mana back each time a woven spell is released (the Echo of Pip's charm, expansion plan §6.10). */
+  manaPerWoven?: number;
   /** A parry applies Burn to the attacker. */
   burnOnParry?: boolean;
   /** A jetpack on the back: hold Jump in the air to fly on its fuel (sim/systems/jetpack.ts). */

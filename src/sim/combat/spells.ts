@@ -153,6 +153,9 @@ export function advanceCast(ctx: CombatCtx, p: Entity, cmd: InputCommand, physic
     a.released = true;
     c.cooldowns[a.spell] = def.cooldown;
     ctx.events.push({ type: 'cast', entity: p.id, spell: a.spell, woven: a.woven });
+    // The Echo of Pip's charm: a woven spell gives some mana back as it leaves the hand.
+    const back = a.woven && p.progress ? (charmOf(p.progress)?.manaPerWoven ?? 0) : 0;
+    if (back > 0 && p.vitals) p.vitals.mana = Math.min(p.vitals.manaMax, p.vitals.mana + back);
     const input = cmd ?? idleInput(p.tf.yaw);
     const { target, point } = spellAim(ctx, p, input, physics, def.chain?.range ?? SPELL_TARGET_RANGE);
     advanceVerse(p, a.spell);

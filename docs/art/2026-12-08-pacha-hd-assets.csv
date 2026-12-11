@@ -259,6 +259,7 @@ itm_starweave_robe,I,Starweave robe,10.7,Pacha (Ley Lines reward),"""Ley Lines""
 itm_starweave_charm_1,I,Starweave charm (1 of 3),10.7,Pacha,"""Dream Secrets"" (one per two secrets)",icon,icon,n/a,128 PNG + 24 SVG,none,none,P2,S,placeholder
 itm_starweave_charm_2,I,Starweave charm (2 of 3),10.7,Pacha,"""Dream Secrets"" (one per two secrets)",icon,icon,n/a,128 PNG + 24 SVG,none,none,P2,S,placeholder
 itm_starweave_charm_3,I,Starweave charm (3 of 3),10.7,Pacha,"""Dream Secrets"" (one per two secrets)",icon,icon,n/a,128 PNG + 24 SVG,none,none,P2,S,placeholder
+itm_echo_charm,I,Echo Charm,10.7,Pacha,"""Pip's Echo"" reward (+mana for each woven spell)",icon,icon,n/a,128 PNG + 24 SVG,none,none,P2,S,placeholder
 vfx_spell_ice_lance,V,Ice Lance,10.7,Pacha (any region once bought),the spell,"existing (Bolt's projectile), re-tinted",a 1.6 m spear in flight; impact 1 m,≤ 20 frost shards per impact; trail ≤ 12,128 px ice streak + 64 px shard,none,"cast 0.3 s, flight, impact 0.4 s",P1,M,placeholder
 vfx_spell_emberfall,V,Emberfall,10.7,Pacha+,the spell,"existing (Blast's burn), re-tinted",a 4 m circle of falling embers for 4 s,≤ 80 embers live,128 px ember flipbook + the circle decal,none,4 s area loop,P1,M,placeholder
 vfx_spell_thunderclap,V,Thunderclap,10.7,Pacha+,the spell,"existing (Frost Nova's ring), re-tinted",a white ring to 5 m,≤ 40 sparks once,256 px ring + 64 px spark,none,0.5 s one-shot,P1,M,placeholder
