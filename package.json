@@ -18,6 +18,8 @@
     "test:e2e": "node tests/e2e/smoke.mjs && node tests/e2e/camps.mjs && node tests/e2e/loading.mjs && node tests/e2e/mount.mjs && node tests/e2e/find-quest.mjs && node tests/e2e/rootdeep.mjs && node tests/e2e/unification.mjs && node tests/e2e/guns.mjs && node tests/e2e/edge-warden.mjs && node tests/e2e/dungeon.mjs && node tests/e2e/expansion-retry.mjs && node tests/e2e/lazy-import.mjs && node tests/e2e/willowrun.mjs && node tests/e2e/frostspine.mjs && node tests/e2e/maple.mjs && node tests/e2e/bellmere.mjs && node tests/e2e/dream.mjs && node tests/e2e/life.mjs && node tests/e2e/dreamersPath.mjs && node tests/e2e/pacha.mjs && node tests/e2e/secrets.mjs",
     "test:e2e:unification": "node tests/e2e/unification.mjs",
     "test:e2e:camera": "node tests/e2e/camera.mjs",
+    "test:e2e:busy": "node tests/e2e/busy.mjs",
+    "test:e2e:camps-all": "node tests/e2e/camps-all.mjs",
     "test:e2e:playthrough": "node tests/e2e/playthrough.mjs",
     "gen:moves": "vite-node tools/gen-player-moves.ts --",
     "bake:world": "vite-node tools/bake-world.ts --",
