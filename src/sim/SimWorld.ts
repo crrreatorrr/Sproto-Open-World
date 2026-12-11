@@ -216,7 +216,7 @@ export class SimWorld {
   /** Region content for the RPG layer: trigger volumes, chest contents, shrine positions. */
   private triggerList: RegionContent['triggers'] = [];
   private readonly insideTriggers = new Set<string>();
-  private readonly chests = new Map<string, { items: { item: string; count: number }[]; sprouts?: number }>();
+  private readonly chests = new Map<string, { items: { item: string; count: number }[]; sprouts?: number; masteryXp?: number }>();
   private readonly places = new Map<string, Vec3>();
   /** Streamed cells whose colliders are fully built, and the ones still being built. */
   private readonly readyCells = new Set<string>();
@@ -398,7 +398,7 @@ export class SimWorld {
     }
     for (const s of content.shrines ?? []) this.addInteractable(s.id, 'shrine', s.pos, s.yaw, false, s.layer);
     for (const c of content.chests ?? []) {
-      this.chests.set(c.id, { items: c.chest.items, sprouts: c.chest.sprouts });
+      this.chests.set(c.id, { items: c.chest.items, sprouts: c.chest.sprouts, ...(c.chest.masteryXp ? { masteryXp: c.chest.masteryXp } : {}) });
       this.addInteractable(c.id, 'chest', c.pos, c.yaw, this.world.openedChests.includes(c.id), c.layer, c.hidden, c.chest.model);
     }
     for (const m of content.mounts ?? []) {

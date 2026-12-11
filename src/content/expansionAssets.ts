@@ -312,6 +312,8 @@ I('itm_tyrants_quill', 'trophy', 0x6a6ab0);
 I('itm_calfs_spark', 'trophy', 0xfff27a);
 I('itm_starweave_robe', 'robe', 0x5a5aa8, robe(0x1a1a40));
 for (let n = 1; n <= 3; n++) I(`itm_starweave_charm_${n}`, 'charm', 0x9fb0ff, charm);
+// Not in §10: the Echo of Pip's charm, §6.10's "Pip's Echo" reward (+mana for each woven spell).
+I('itm_echo_charm', 'charm', 0xd8a050, charm);
 
 for (const [id, color, base] of SPELLS) V(`vfx_spell_${id}`, base, color);
 V('vfx_illusion_reveal', 'motes', 0xc0d0ff);

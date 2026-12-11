@@ -155,6 +155,7 @@ export const EXPANSION_BRIEFS: Readonly<Record<string, string>> = {
   itm_starweave_charm_1: 'a Starweave charm (1 of 3)',
   itm_starweave_charm_2: 'a Starweave charm (2 of 3)',
   itm_starweave_charm_3: 'a Starweave charm (3 of 3)',
+  itm_echo_charm: 'a small charm of soft bronze light, shaped like a bell; the Echo of Pip\'s gift',
   vfx_spell_ice_lance: 'Ice Lance: a blue spear',
   vfx_spell_emberfall: 'Emberfall: falling embers',
   vfx_spell_thunderclap: 'Thunderclap: a white ring',

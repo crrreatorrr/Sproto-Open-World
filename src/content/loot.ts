@@ -68,6 +68,8 @@ export interface ChestDef {
   id: string;
   items: { item: string; count: number }[];
   sprouts?: number;
+  /** Magic Mastery XP it gives when opened (expansion plan §6.6: the Wizard's, Grove and Dream Caches). */
+  masteryXp?: number;
   /**
    * The chest's look: an expansion prop id that re-tints the chest (content/expansionAssets.ts, e.g.
    * `prop_dreamers_cache`). Omitted: the plain chest.
