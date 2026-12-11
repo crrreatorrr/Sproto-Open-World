@@ -810,8 +810,21 @@ export function onKill(ctx: RpgCtx, killer: Entity, dead: Entity): void {
     // Gear is found once: a piece you own doesn't drop again. The roll still happens, so the loot stream stays in step.
     const owned = !ITEMS[it.item]?.stacks && (killer.progress.inventory[it.item] ?? 0) > 0;
     const allowed = !it.when || (it.when === 'spell' && spellKill) || (it.when === 'stagger' && !!dead.brain?.wasStaggered);
-    if (rngNext(ctx.rng) < (allowed ? it.chance : it.otherwise ?? 0) && !owned) ctx.spawnPickup(at(k++), { kind: 'item', item: it.item, amount: 1, life: PICKUP_LIFE });
+    // Collected once per place: a camp's `dropOnce` item drops while its key is untaken and none lies waiting. Same roll either way.
+    const dropKey = it.dropOnce && dead.brain?.camp ? `${dead.brain.camp}:${it.item}` : undefined;
+    const spent = !!dropKey && dropTaken(ctx, killer.progress, dropKey);
+    if (rngNext(ctx.rng) < (allowed ? it.chance : it.otherwise ?? 0) && !owned && !spent) {
+      ctx.spawnPickup(at(k++), { kind: 'item', item: it.item, amount: 1, life: PICKUP_LIFE, ...(dropKey ? { dropKey } : {}) });
+    }
   }
+}
+
+/**
+ * A `dropOnce` key is spent once the player has taken its drop, or while that drop lies on the ground
+ * (one that fades untaken is owed again).
+ */
+function dropTaken(ctx: RpgCtx, p: Progress, key: string): boolean {
+  return (p.dropsTaken ?? []).includes(key) || ctx.entities.some((e) => e.pickup?.dropKey === key);
 }
 
 /** Walk over a pickup to take it; old ones fade. Returns the ids to remove. */
@@ -826,6 +839,7 @@ export function pickups(ctx: RpgCtx): number[] {
       if (pk.kind === 'sprouts') addSprouts(ctx, who, pk.amount);
       else if (pk.kind === 'heart') who.vitals!.hp = Math.min(who.vitals!.hpMax, who.vitals!.hp + who.vitals!.hpMax * HEART_HEAL);
       else if (pk.item && !giveItem(ctx, who, pk.item, pk.amount)) continue;
+      if (pk.dropKey && !who.progress!.dropsTaken?.includes(pk.dropKey)) (who.progress!.dropsTaken ??= []).push(pk.dropKey);
       ctx.events.push({ type: 'pickup', entity: who.id, kind: pk.kind, item: pk.item, amount: pk.amount });
       gone.push(e.id);
     } else if (--pk.life <= 0) gone.push(e.id);
