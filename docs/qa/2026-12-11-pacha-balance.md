@@ -10,21 +10,22 @@ It ends with the tuning, as code.
 
 - The current `MASTERY_XP` table is about six times too cheap for what Act Two pays.
   - Rank 7 comes on the Glade's first camps and rank 10 after the first hunt.
-  - Every trial gate is met eight ranks early.
+  - Every trial gate is met with rank 10 already in hand.
   - The new table puts one rank on each trial, from 3 to 6, and leaves 7–10 for the end-game.
-- Prices fit. Each trial pays about 1,000–1,100 Sprouts, and every tome is bought on the step its rank
+- Prices fit. Each trial pays about 950–1,100 Sprouts, and every tome is bought on the step its rank
   opens, starting from an empty purse. Ice Lance comes down to 250 so it can be bought with the
   Wizard's Gifts.
-- Every camp, Warden, hunt and Rank Construct is winnable on schedule by the Wizard and the Pepe Warrior.
-  Two Wardens were out of line:
-  - The Thrice-Burnt was three levels above its own land. It comes down from 26 to 23.
+- On schedule, the Wizard and the Pepe Warrior win every camp, Warden, hunt and Rank Construct except
+  the Unsung. Two bosses were out of line:
+  - The Thrice-Burnt was five levels above its land's camps (21). It comes down from 26 to 23.
   - The Unsung could not be beaten by the bot in any kit, and still can't on schedule. It is trimmed,
     but it needs an owner playtest. See "Not numbers" below.
 - **The Soldier can't finish every trial on schedule** (plan §8's risk). It loses the Stormherd and the
   Ink Tyrant and barely wins the Unwritten at the level and rank each opens at. With five more levels
   it wins them all except the Ink Tyrant. No number was changed for it; the owner decides.
-- Mastery 10 doesn't break the Magic branch. At the same level, a Mastery 10 build kills Pacha's camps 1.7–3× as fast
-  as Mastery 1. It gets there only after the story, and Pacha's fights stay above 10 s.
+- Mastery 10 doesn't break the Magic branch. At the same level, a Mastery 10 build kills Pacha's camps
+  1.7–3× as fast as Mastery 1. But it gets there only after the story, and its Wardens and hunts still
+  take 12–63 s.
 
 ## Method
 
