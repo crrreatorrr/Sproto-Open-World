@@ -2,7 +2,8 @@
  * Pacha's quests (expansion plan §6.10): Act Two's main chain (1 to 9) and the Grand Wizard's two
  * side quests, "Lucid Hunts" and the eight "Mastery Trials". Step ids and quest-log text are the
  * draft's (`docs/dialogue-drafts/pacha.md`, Quests). No step asks for a number of kills: a fight is
- * for its prize (a sigil, a Heart, a trophy, the Last Verse).
+ * for its prize (a sigil, a Heart, a trophy, the Last Verse). The sigils, Hearts and the Last Verse
+ * stay in the bag afterwards, as keepsakes: only the hunt trophies are handed over.
  *
  * Tuned for levels 20 to 30 (owner decision): XP between the Frostspine finale's and twice that.
  * Pure data; only `import type` from the registries.
@@ -118,7 +119,7 @@ const quests: QuestDef[] = [
       ...LESSONS.map((l) => ({ id: l, text: LESSON_TEXT[l], objectives: [collect(`itm_sigil_${l}`)], marker: 'pacha_spellcourt' })),
       {
         id: 'return', text: 'Show the Grand Wizard your five sigils.', marker: WIZARD,
-        objectives: [...LESSONS.map((l) => collect(`itm_sigil_${l}`, true)), talk('ropes_done')],
+        objectives: [talk('ropes_done')],
       },
     ],
     rewards: [{ give: 'itm_staff_glowcap' }, { masteryRank: 2 }, { xp: 2500 }],
@@ -148,7 +149,7 @@ const quests: QuestDef[] = [
       { id: 'reach', text: 'Cross a root bridge to the Heartwood.', objectives: [{ kind: 'reach', trigger: 'pacha_heartwood' }], marker: 'pacha_heartwood' },
       {
         id: 'sockets', text: 'Set the four Hearts into the sockets of the heart-tree to open the arena.', marker: 'pacha_heartwood',
-        objectives: [...HEART_SOCKETS.map((s) => interact(s.id)), ...HEART_SOCKETS.map((s) => collect(s.heart, true))],
+        objectives: HEART_SOCKETS.map((s) => interact(s.id)),
         onComplete: [{ spawnUnique: UNSUNG_CALL }, { spawnUnique: SPROUTS_CALL }],
       },
       { id: 'verse', text: 'Face the Unsung and take the Last Verse.', objectives: [collect('itm_last_verse')], marker: 'pacha_heartwood' },
@@ -162,7 +163,7 @@ const quests: QuestDef[] = [
     steps: [
       {
         id: 'elder', text: 'Take the Last Verse home to Elder Pepe.', marker: 'elder_pepe',
-        objectives: [collect('itm_last_verse', true), { kind: 'talk', npc: 'elder_pepe', node: 'lv_sing' }],
+        objectives: [{ kind: 'talk', npc: 'elder_pepe', node: 'lv_sing' }],
       },
       { id: 'granny', text: 'Let Granny Nod write the last page of your dream journal.', objectives: [{ kind: 'talk', npc: 'granny_nod', node: 'lv_page' }], marker: 'granny_nod' },
     ],
