@@ -7,10 +7,11 @@ import { RANKS, masteryTrial } from '../../src/content/packs/pacha/ranks';
 import { PACHA_GLADE_SHRINE, type PachaVerse } from '../../src/content/packs/pacha/region';
 import { DREAM_SECRETS, LEY_SITES, dreamCacheId, type SecretRegion } from '../../src/content/packs/pacha/secrets';
 import { GRAND_WIZARD, PACHA_TOMES } from '../../src/content/packs/pacha/shop';
-import { PACHA_STAFF_ITEMS } from '../../src/content/packs/pacha/staffs';
 import { HUNTS, trialOf } from '../../src/content/packs/pacha/trials';
 import { WIZARD } from '../../src/content/packs/pacha/wizard';
 import { EXPANSION_PACKS } from '../../src/content/packs/expansion';
+import { DREAMGATE_GLADE } from '../../src/content/packs/rootdeep';
+import { merchantPrice } from '../../src/content/loot';
 import { LEVEL_CAP } from '../../src/content/progression';
 import { QUESTS } from '../../src/content/quests';
 import { isKeepsake } from '../../src/content/relics';
@@ -223,6 +224,8 @@ function waystone(r: Run, from: string): void {
   if (r.w.view().dreaming) wake(r.w);
   atShrine(r.w, from, [{ kind: 'waystone' }]);
   const p = player(r.w).tf.pos;
+  // From an overworld shrine to Pacha's Glade, or from the Glade back to the overworld.
+  expect(p.x > 5000, `the Waystone from ${from} goes across`).toBe(r.w.locate(from)!.x <= 5000);
   ensure(r.w, p.x, p.z);
   for (let i = 0; i < 10; i++) tick(r.w);
 }
@@ -284,7 +287,12 @@ export async function play(cls: ClassId): Promise<Run> {
   await saveAndLoad(r, "Act Two's opening");
 
   // ---- Act Three: the regions' questlines, with their secrets on the way ----
-  waystone(r, PACHA_GLADE_SHRINE);
+  // Home the way the run came, back through the Dreamgate: the Waystone learns its way back to the
+  // overworld only once it is used from an overworld shrine (it has nowhere to go back to before).
+  use(r.w, DREAMGATE_GLADE);
+  for (let i = 0; i < 10; i++) tick(r.w);
+  expect(player(r.w).tf.pos.x, 'back through the Dreamgate, in the Rootdeep').toBeLessThan(5000);
+  ensure(r.w, player(r.w).tf.pos.x, player(r.w).tf.pos.z);
   regionSecrets(r, 'sproutvale');
   for (const reg of REGIONS) {
     for (const id of reg.quests) {
@@ -358,8 +366,10 @@ export async function play(cls: ClassId): Promise<Run> {
   for (const n of RANKS) expect(statusOf(r.w, masteryTrial(n)), masteryTrial(n)).toBe('complete');
   buyTomes(r);
   // Fennel's two staffs, if the purse runs to them.
-  const fennel = Object.keys(FENNEL_MERCHANTS.fennel.stock).filter((id) => (PACHA_STAFF_ITEMS[id]?.price ?? Infinity) <= prog(r.w).sprouts);
-  if (fennel.length) shop(r.w, 'fennel', 'fennel', fennel.slice(0, 1));
+  const fennel = Object.keys(FENNEL_MERCHANTS.fennel.stock).filter((id) => (merchantPrice('fennel', id) ?? Infinity) <= prog(r.w).sprouts);
+  expect(fennel.length, "the purse runs to one of Fennel's staffs").toBeGreaterThan(0);
+  shop(r.w, 'fennel', 'fennel', fennel.slice(0, 1));
+  expect(has(r.w, fennel[0]), `${fennel[0]} bought from Fennel`).toBe(true);
   wear(r.w, weapon);
   mark(r, 'Mastery 10, every Mastery Trial');
 
