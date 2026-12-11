@@ -1,4 +1,4 @@
-import { ANCHOR_LUCIDITY, DREAMCATCHER, LUCIDITY_DRAIN_PER_S, LUCIDITY_START } from '../../content/dream';
+import { ANCHOR_LUCIDITY, DREAM_KEY_SHRINES, DREAMCATCHER, LUCIDITY_DRAIN_PER_S, maxLucidity } from '../../content/dream';
 import { DUNGEON_OF_SHRINE } from '../../content/dungeons/catalog';
 import { OBJECTS } from '../../content/objects';
 import { DT } from '../../content/tuning';
@@ -61,7 +61,8 @@ export function dreamActions(ctx: RpgCtx, e: Entity, ui: readonly UiAction[], ho
 
 /**
  * Refuse a portal or other level transition while dreaming (Review Focus 4), with code `dreaming`.
- * True if refused. C1's Dreamgate, a portal used in a dream, will need its own exemption here.
+ * True if refused. Act One's Dreamgate is opened in the dream (a dream-only object, the Dreamer's Path
+ * pack) and stepped through awake, so it needs no exemption here.
  */
 export function refuseDreamTravel(events: SimEvent[], e: Entity, action: string): boolean {
   if (!e.dream) return false;
@@ -78,6 +79,9 @@ export function sleepRefusal(e: Readonly<Entity>, place: (id: string) => Vec3 | 
   if ((p.inventory[DREAMCATCHER] ?? 0) <= 0) return 'You need a Dreamcatcher to dream.';
   const at = p.atShrine ? place(p.atShrine) : null;
   if (!p.atShrine || !at) return 'Sleep at a shrine.';
+  // A key shrine dreams while you carry its key (the Echo Pit's, with the Dream Incense).
+  const key = DREAM_KEY_SHRINES[p.atShrine];
+  if (key) return (p.inventory[key] ?? 0) > 0 ? null : 'Nothing dreams here. Not without something to burn.';
   // Dreams are the overworld's: not the Rootdeep, not Pacha, not a Campaign Dungeon.
   if (zoneAt(at.x, at.z) !== 'overworld' || DUNGEON_OF_SHRINE[p.atShrine]) return 'Nothing dreams here.';
   return null;
@@ -90,7 +94,7 @@ function sleep(ctx: RpgCtx, e: Entity, host: DreamHost): void {
   // Sleeping is resting there: health and tonics back, and the shrine is where you wake (and respawn).
   rest(ctx, e, shrine);
   e.progress!.atShrine = null;
-  e.dream = { lucidity: LUCIDITY_START, shrine };
+  e.dream = { lucidity: maxLucidity(ctx.world.flags), shrine };
   ctx.events.push({ type: 'dreamStart', entity: e.id, shrine });
 }
 
@@ -166,11 +170,11 @@ export function syncLayer(e: Entity, dreaming: boolean): void {
 }
 
 /** A dream anchor, used in a dream: lucidity back, up to the most a dream holds. Spent until you wake. */
-export function holdAnchor(events: SimEvent[], e: Entity, anchor: Entity): void {
+export function holdAnchor(events: SimEvent[], e: Entity, anchor: Entity, flags: Readonly<Record<string, number>> = {}): void {
   const d = e.dream;
   const ia = anchor.interactable;
   if (!d || !ia) return;
   ia.used = true;
-  d.lucidity = Math.min(LUCIDITY_START, d.lucidity + ANCHOR_LUCIDITY);
+  d.lucidity = Math.min(maxLucidity(flags), d.lucidity + ANCHOR_LUCIDITY);
   events.push({ type: 'interact', entity: e.id, object: ia.id, kind: 'object' });
 }

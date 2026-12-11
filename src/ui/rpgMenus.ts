@@ -1,5 +1,5 @@
 import { DIALOGUE, type DialogueNode } from '../content/dialogue';
-import { DREAMCATCHER } from '../content/dream';
+import { DREAM_KEY_SHRINES, DREAMCATCHER } from '../content/dream';
 import { DUNGEON_OF_SHRINE } from '../content/dungeons/catalog';
 import { NPCS } from '../content/npcs';
 import { GEAR_LOCK_TICKS } from '../content/progression';
@@ -299,6 +299,9 @@ export class RpgMenus {
     const p = this.progress();
     if (!p?.atShrine || (p.inventory[DREAMCATCHER] ?? 0) <= 0) return 'none';
     const at = view?.locate(p.atShrine);
+    // A key shrine (the Echo Pit's) dreams only while you carry its key.
+    const key = DREAM_KEY_SHRINES[p.atShrine];
+    if (key) return (p.inventory[key] ?? 0) > 0 ? 'sleep' : 'none';
     // The sim's sleepRefusal (systems/dream.ts) decides; this only keeps the button off where it refuses.
     return at && zoneAt(at.x, at.z) === 'overworld' && !DUNGEON_OF_SHRINE[p.atShrine] ? 'sleep' : 'none';
   }

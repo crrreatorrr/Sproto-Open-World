@@ -137,7 +137,10 @@ describe('every quest, start to finish, on the baked world', () => {
 
   it('every villager still has something to say when it is all over', async () => {
     const w = await playAll();
+    // Someone met only in a dream (Act One's Voice) is not there to talk to awake.
+    const dreamOnly = new Set(EXPANSION_PACKS.flatMap((p) => p.region.npcs ?? []).filter((n) => n.layer === 'dream').map((n) => n.npc));
     for (const npc of Object.keys(NPCS)) {
+      if (dreamOnly.has(npc)) continue;
       const loc = w.locate(npc);
       if (loc && ((loc.x >= 0 && loc.x < 512 && loc.z >= 0 && loc.z < 512) || loc.x >= 4096)) talk(w, npc);
     }

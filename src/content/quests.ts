@@ -23,6 +23,8 @@ export type Objective =
   | { kind: 'reach'; trigger: string; label?: string }
   /** Interact with object `object` (a chest, a shrine, a lever). */
   | { kind: 'interact'; object: string; label?: string }
+  /** Fall asleep at shrine `shrine` and dream there (the dream layer, expansion plan §4.1). */
+  | { kind: 'sleep'; shrine: string; label?: string }
   /**
    * Do a combat feat `count` times: land a heavy, perfect-dodge an attack, parry one (M4 drills),
    * or fell something with a reflected shot (`reflectKill`). `against` limits it to that enemy.
