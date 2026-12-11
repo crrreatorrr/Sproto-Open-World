@@ -15,7 +15,9 @@ export class BarkBubbles {
   /** A sim event: a resident's bark starts its bubble. */
   event(ev: SimEvent, now: number): void {
     if (ev.type !== 'npcBark') return;
-    const text = DIALOGUE[NPCS[ev.npc]?.dialogue ?? ev.npc]?.nodes[ev.node]?.text;
+    const graph = NPCS[ev.npc]?.dialogue ?? ev.npc;
+    // A bark picked by a `<dialogue>_barks` graph (sim/systems/wander.ts) is that graph's node.
+    const text = (DIALOGUE[`${graph}_barks`] ?? DIALOGUE[graph])?.nodes[ev.node]?.text;
     if (text) this.shown = { npc: ev.npc, text, from: now };
   }
 
