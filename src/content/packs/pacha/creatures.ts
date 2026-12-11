@@ -88,7 +88,8 @@ const MOTE: EnemyDef = {
   id: 'mote',
   name: 'Mote',
   placeholder: { shape: 'swarmMote', color: 0xd9d6f0, glow: 0xfff6d8 },
-  xp: 30,
+  // Balance Q1: 30 → 12. A Mote dies to one Bolt, so 30 was 4–5× any other creature's XP for its health.
+  xp: 12,
   // One Arcane Bolt from the first staff at level 1: 20 × 0.6 = 12, × 0.8 for the level gap
   // (computeDamage clamps it there) = 9.6, which rounds to 10.
   hp: 10,
@@ -417,6 +418,9 @@ const NIGHTMARE_SPROUT: EnemyDef = {
   body: { radius: 0.35, height: 1.3 },
   profile: { damage: WARDED, status: { burn: 'weak', chill: 'weak', shock: 'weak' } },
   level: 28,
+  // Balance Q1: 300 → 1200. They're summoned for the Unsung's fight and come back while it lasts:
+  // every 5 s, six of them never went away (and paid 900 Mastery XP a kill, again and again).
+  respawnTicks: 1200,
   moveSpeed: 4.6,
   turnRate: Math.PI * 1.6,
   moves: [
@@ -439,7 +443,9 @@ const THRICE_BURNT: EnemyDef = {
   body: { radius: 1, height: 3.4 },
   defense: { physical: 10, arcane: 6 },
   profile: { damage: WARDED, status: { burn: 'resist', chill: 'weak', shock: 'normal' } },
-  level: 26,
+  // Balance Q1: 26 → 23. The first trial opens at Mastery 2, around level 21–23: at 26 it took the
+  // level gap's whole −20 % / +20 % against a player still in its land's band (21–22).
+  level: 23,
   moveSpeed: 3,
   staggerTicks: 140,
   cameraScale: 1.4,
@@ -534,7 +540,9 @@ const UNSUNG: EnemyDef = {
   name: 'The Unsung',
   placeholder: { shape: 'floater', color: 0x3b2766, glow: 0xfff6d8, boss: true, dream: true },
   xp: 6000,
-  hp: 9000,
+  // Balance Q1: 9000 → 7500 and its volleys trimmed (below). It outlasted a caster's mana by far
+  // and its homing volleys hit twice as hard as the Unwritten's; the bot lost it in every kit.
+  hp: 7500,
   poise: 520,
   body: { radius: 2.4, height: 7 },
   defense: { physical: 12, arcane: 4 },
@@ -547,9 +555,9 @@ const UNSUNG: EnemyDef = {
   hover: 1.5,
   moves: solo([
     // The element wave: a circle in the phase's colour.
-    circle({ id: 'element_wave', windup: 60, damage: 56, poise: 40, range: 22, minRange: 0, weight: 3, cooldown: 200, area: { radius: 5 }, decal: 'jagged', unblockable: true, hyperArmor: true, hitstop: 8 }),
-    shot({ id: 'shadow_hands', windup: 44, active: 40, damage: 30, hitbox: { forward: 1.2, up: 5, radius: 0.4 }, range: 28, weight: 3, cooldown: 120, hyperArmor: true, hitstop: 5, projectile: { speed: 11, radius: 0.6, range: 32, count: 5, interval: 8, spread: 0.3, homing: 1.4, reflectBonus: { hpFrac: 0.02, stagger: 60 } } }),
-    shot({ id: 'moon_tears', windup: 50, active: 50, damage: 26, hitbox: { forward: 1, up: 5.5, radius: 0.4 }, range: 30, minRange: 6, weight: 2, cooldown: 260, hyperArmor: true, hitstop: 4, projectile: { speed: 15, radius: 0.5, range: 34, count: 6, interval: 8, spread: 0.4 } }),
+    circle({ id: 'element_wave', windup: 60, damage: 50, poise: 40, range: 22, minRange: 0, weight: 3, cooldown: 200, area: { radius: 5 }, decal: 'jagged', unblockable: true, hyperArmor: true, hitstop: 8 }),
+    shot({ id: 'shadow_hands', windup: 44, active: 40, damage: 26, hitbox: { forward: 1.2, up: 5, radius: 0.4 }, range: 28, weight: 3, cooldown: 120, hyperArmor: true, hitstop: 5, projectile: { speed: 11, radius: 0.6, range: 32, count: 4, interval: 8, spread: 0.3, homing: 1.4, reflectBonus: { hpFrac: 0.02, stagger: 60 } } }),
+    shot({ id: 'moon_tears', windup: 50, active: 50, damage: 24, hitbox: { forward: 1, up: 5.5, radius: 0.4 }, range: 30, minRange: 6, weight: 2, cooldown: 260, hyperArmor: true, hitstop: 4, projectile: { speed: 15, radius: 0.5, range: 34, count: 5, interval: 8, spread: 0.4 } }),
   ]),
 };
 

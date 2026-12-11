@@ -161,8 +161,9 @@ const ENEMIES: RegionContent['enemies'] = [
   ...trialOf('storms').objects.slice(0, 2).map(([x, y, z], i) => ({ ...at(`pacha_thistle_totem_${i + 1}`, [x + 3, y, z + 3]), def: 'conductor_totem' })),
   // The Heartwood: the Unsung, and its Nightmare Sprouts round it while the fight is on (they go when it does).
   summon('pacha_unsung', 'unsung', UNSUNG_AT, [active('q_the_unsung', 2), lacks('itm_last_verse'), called(UNSUNG_CALL)], 0),
-  ...[0, 1, 2, 3, 4, 5].map((i) => {
-    const a = (i / 6) * Math.PI * 2 + 0.3;
+  // Four (balance Q1: six with a 5 s respawn swamped every kit the bot tried).
+  ...[0, 1, 2, 3].map((i) => {
+    const a = (i / 4) * Math.PI * 2 + 0.3;
     const pos: [number, number, number] = [Math.round((UNSUNG_AT[0] + Math.sin(a) * 9) * 10) / 10, HEART_Y, Math.round((UNSUNG_AT[2] + Math.cos(a) * 9) * 10) / 10];
     return summon(`pacha_nightmare_sprout_${i + 1}`, 'nightmare_sprout', pos, [active('q_the_unsung', 2), called(SPROUTS_CALL)], a);
   }),
