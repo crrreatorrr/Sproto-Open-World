@@ -383,7 +383,8 @@ export const FROST_QUESTS: Record<string, QuestDef> = {
     steps: [
       {
         id: 'packs', text: "Search the 3 abandoned packs on the snowburrow slope for Juno's Journal.", clue: 'footprints',
-        objectives: [...PACKS.map((object) => ({ kind: 'interact' as const, object })), { kind: 'collect', item: 'itm_junos_journal', count: 1 }],
+        // The last pack is a chest (it holds the Journal); its line reads like the other two.
+        objectives: [...PACKS.map((object) => ({ kind: 'interact' as const, object, label: 'Abandoned Pack' })), { kind: 'collect', item: 'itm_junos_journal', count: 1 }],
       },
       { id: 'marrow', text: "Show Juno's Journal to Innkeeper Marrow.", objectives: [{ kind: 'talk', npc: 'innkeeper_marrow', node: 'q2_done' }], marker: 'innkeeper_marrow' },
     ],

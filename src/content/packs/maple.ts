@@ -215,7 +215,7 @@ export const MAPLE_QUESTS: Record<string, QuestDef> = {
     steps: [
       {
         id: 'chest', text: "Open the koi-keeper's chest by the east pond and take the Koi Oil. The Stone Koi guard it.", marker: 'maple_koi_chest',
-        objectives: [{ kind: 'interact', object: 'maple_koi_chest' }, { kind: 'collect', item: 'itm_koi_oil', count: 1 }],
+        objectives: [{ kind: 'interact', object: 'maple_koi_chest', label: "Koi-keeper's chest" }, { kind: 'collect', item: 'itm_koi_oil', count: 1 }],
       },
       { id: 'report', text: 'Bring the Koi Oil to Lamplighter Ember.', marker: 'lamplighter_ember', objectives: [{ kind: 'talk', npc: 'lamplighter_ember', node: 'q2_done' }] },
     ],
