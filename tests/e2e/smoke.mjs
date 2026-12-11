@@ -22,6 +22,9 @@
  *   npm run test:e2e                 # headless
  *   npm run test:e2e -- --shots DIR  # also save screenshots
  *   SMOKE_STRICT_LONGTASKS=1 npm run test:e2e   # real GPU, long tasks asserted
+ *   SMOKE_QUALITY=low node tests/e2e/smoke.mjs   # a graphics quality (low, medium, high) set before load
+ *
+ * Over the gameplay window it also reports frame time (p50, p95, worst), draw calls and the JS heap.
  */
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
@@ -35,6 +38,8 @@ const url = server.resolvedUrls.local[0];
 
 // SMOKE_STRICT_LONGTASKS=1: use the machine's real GPU and assert long tasks (run it on the target laptop).
 const strictLongTasks = process.env.SMOKE_STRICT_LONGTASKS === '1';
+// SMOKE_QUALITY: start with this graphics quality (the settings' `quality`), as a player who chose it.
+const quality = process.env.SMOKE_QUALITY ?? null;
 // Headless Chromium never gets a GPU, so strict mode opens a visible window.
 const browser = await chromium.launch(strictLongTasks ? { headless: false } : { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const errors = [];
@@ -77,6 +82,7 @@ async function openPage() {
   });
   p.on('pageerror', (e) => errors.push(String(e)));
   await p.addInitScript(padInit);
+  if (quality) await p.addInitScript((q) => localStorage.setItem('sow.settings', JSON.stringify({ quality: q })), quality);
   return p;
 }
 let page = await openPage();
@@ -157,6 +163,18 @@ try {
   await page.evaluate(() => {
     window.__long = [];
     new PerformanceObserver((l) => window.__long.push(...l.getEntries().map((e) => e.duration))).observe({ type: 'longtask', buffered: false });
+    // Frame times, draw calls and the heap over the same window: reported, not asserted.
+    const r = window.__qa.app.renderer.renderer;
+    const f = window.__frames = { dts: [], calls: 0, heap: 0, on: true };
+    let last = performance.now();
+    const step = (now) => {
+      f.dts.push(now - last);
+      last = now;
+      f.calls = Math.max(f.calls, r.info.render.calls);
+      f.heap = Math.max(f.heap, performance.memory?.usedJSHeapSize ?? 0);
+      if (f.on) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   });
 
   const start = s.player.pos;
@@ -190,6 +208,14 @@ try {
   // count is reported, not asserted. SMOKE_STRICT_LONGTASKS=1 asserts it anyway.
   // Measured over gameplay only: the context-loss step below rebuilds every shader on purpose.
   const long = await page.evaluate(() => window.__long.splice(0));
+  const ft = await page.evaluate(() => {
+    const f = window.__frames;
+    f.on = false;
+    const d = f.dts.slice(1).sort((a, b) => a - b);
+    const at = (p) => d[Math.min(d.length - 1, Math.floor(p * d.length))];
+    return { n: d.length, p50: at(0.5), p95: at(0.95), worst: d[d.length - 1], over: d.filter((x) => x > 1000 / 30).length, calls: f.calls, heapMb: f.heap / 1048576 };
+  });
+  console.log(`  info gameplay${quality ? ` on ${quality}` : ''}: ${ft.n} frames, p50 ${ft.p50.toFixed(1)} ms, p95 ${ft.p95.toFixed(1)} ms, worst ${ft.worst.toFixed(1)} ms, ${ft.over} over 33.3 ms; draw calls up to ${ft.calls}; JS heap up to ${ft.heapMb.toFixed(0)} MB`);
   const worst = long.length ? Math.max(...long) : 0;
   const gpu = await page.evaluate(() => {
     const gl = document.querySelector('canvas.game-canvas').getContext('webgl2');

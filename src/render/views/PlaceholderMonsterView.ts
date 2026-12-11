@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { EnemyDef, EnemyMoveDef, PlaceholderShape, PlaceholderSpec } from '../../content/enemies';
 import { TICK_HZ } from '../../content/tuning';
 import type { Entity } from '../../sim/entity';
@@ -29,13 +30,11 @@ export function buildPlaceholderMonster(spec: PlaceholderSpec, body: { radius: n
   });
   const shape = new THREE.Group();
   shape.name = 'shape';
-  for (const [geo, x, y, z, sx = 1, sy = 1, sz = 1] of partsOf(spec.shape, H, R)) {
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.position.set(x, y, z);
-    mesh.scale.set(sx, sy, sz);
-    mesh.castShadow = true;
-    shape.add(mesh);
-  }
+  // One mesh of all the parts (they share the material): one draw a pass, not one a part.
+  const mesh = new THREE.Mesh(mergeParts(partsOf(spec.shape, H, R)), mat);
+  mesh.name = 'body';
+  mesh.castShadow = true;
+  shape.add(mesh);
   // Fit the assembled shape to the body: feet on the ground, head at the body's height.
   const box = new THREE.Box3().setFromObject(shape);
   const fit = H / Math.max(1e-3, box.max.y - box.min.y);
@@ -61,15 +60,26 @@ export function buildPlaceholderMonster(spec: PlaceholderSpec, body: { radius: n
     motes.name = 'motes';
     const geo = new THREE.SphereGeometry(Math.max(0.025, R * 0.07), 6, 5);
     const mm = new THREE.MeshBasicMaterial({ color: 0xc9a8ff, transparent: true, opacity: 0.8, depthWrite: false });
+    const parts: Part[] = [];
     for (let i = 0; i < MOTE_COUNT; i++) {
       const a = (i / MOTE_COUNT) * Math.PI * 2;
-      const m = new THREE.Mesh(geo, mm);
-      m.position.set(Math.cos(a) * R * 1.1, H * (0.15 + 0.7 * ((i * 0.37) % 1)), Math.sin(a) * R * 1.1);
-      motes.add(m);
+      parts.push([geo, Math.cos(a) * R * 1.1, H * (0.15 + 0.7 * ((i * 0.37) % 1)), Math.sin(a) * R * 1.1]);
     }
+    // The motes turn together: one mesh.
+    motes.add(new THREE.Mesh(mergeParts(parts), mm));
     g.add(motes);
   }
   return g;
+}
+
+/** The parts baked where they sit into one geometry. The parts' own geometries are disposed. */
+function mergeParts(parts: readonly Part[]): THREE.BufferGeometry {
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), k = new THREE.Vector3();
+  const merged = mergeGeometries(parts.map(([geo, x, y, z, sx = 1, sy = 1, sz = 1]) =>
+    geo.clone().applyMatrix4(m.compose(p.set(x, y, z), q, k.set(sx, sy, sz)))));
+  for (const geo of new Set(parts.map((part) => part[0]))) geo.dispose();
+  if (!merged) throw new Error('placeholder parts do not merge');
+  return merged;
 }
 
 /** The pieces of each silhouette, sized for a body `H` tall and `R` wide (fitted to H afterwards). */

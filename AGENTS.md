@@ -54,6 +54,13 @@ any frame where the camera pops (feedback WORLD-0005). It measures frame to fram
 frame times: run it by hand with `CAMERA_GPU=1` before a camera PR. It is not in `test:e2e` or CI.
 `tests/camera/smoothness.test.ts` covers the same in `npm test`, at 60, 120 and 240 Hz.
 
+Two performance runs are by hand, not in `test:e2e` or CI (`docs/qa/2026-12-11-pacha-perf.md`).
+`npm run test:e2e:busy` stands in the Bellmere market with every crowd and animal cap filled, on
+low, medium and high, and reports frame time, long tasks, draw calls and the JS heap.
+`npm run test:e2e:camps-all` holds every camp in every region to the 200 draw-call budget. Run both
+with `SMOKE_STRICT_LONGTASKS=1` (a visible window on the GPU) on a quiet machine;
+`SMOKE_QUALITY=low|medium|high` sets the smoke run's graphics quality.
+
 ## Working with other agents
 
 Claude Code, Codex, Cursor and Grok Bot all work on this repo.
