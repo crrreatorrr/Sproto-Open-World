@@ -13,8 +13,7 @@ import { ctxOf } from './m1bHelpers';
 
 const ARCHETYPES = ['grunt', 'slinger', 'wisp', 'brute'] as const;
 const KINDS: DamageKind[] = ['physical', 'arcane'];
-// `warded` is Pacha's magic-only rule (expansion plan §6.3): physical hits do a tenth. Still nothing is immune.
-const AFFINITIES = ['weak', 'normal', 'resist', 'warded'];
+const AFFINITIES = ['weak', 'normal', 'resist'];
 
 const info = (over: Partial<HitInfo>): HitInfo => ({
   move: 'test', base: 20, kind: 'physical', poise: 8, hitstun: 0, knockdown: false, pushback: 0, hitstop: 0,
@@ -34,8 +33,7 @@ describe('profiles (plan §4.6, §4.9)', () => {
     for (const [id, def] of Object.entries(ENEMIES)) {
       expect(Object.keys(def.profile.damage).sort(), id).toEqual(['arcane', 'physical']);
       expect(Object.keys(def.profile.status).sort(), id).toEqual(['burn', 'chill', 'shock']);
-      // Pacha's Sigil Constructs are practice dummies, immune to all but their lesson's answer (expansion plan §6.5),
-      // and its Rank Constructs to all but their current rune's.
+      // Pacha's Sigil and Rank Constructs are practice dummies, immune to all but their lesson's answer (expansion plan §6.5).
       if (def.sigil || def.runes) continue;
       for (const a of [...Object.values(def.profile.damage), ...Object.values(def.profile.status)]) expect(AFFINITIES, `${id}: ${a}`).toContain(a);
     }

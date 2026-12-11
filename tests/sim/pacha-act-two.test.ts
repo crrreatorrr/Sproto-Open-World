@@ -136,7 +136,12 @@ function converse(w: SimWorld, npc: string, goal: Goal = {}): void {
       const near = open.map((o) => ({ o, d: fires(o.c, goal) ? 0 : o.c.next ? distance(graph, o.c.next, goal) + 1 : Infinity }));
       const best = near.reduce((a, b) => (b.d < a.d ? b : a));
       const toward = met || best.d === Infinity ? undefined : best.o;
-      const away = open.find((o) => !o.c.next && !o.c.do) ?? open.find((o) => !!o.c.next && !seen.has(o.c.next)) ?? open[0];
+      // Away from the goal: a choice that ends the talk, else one that does nothing and goes somewhere new.
+      const away =
+        open.find((o) => !o.c.next && !o.c.do) ??
+        open.find((o) => !o.c.do && !!o.c.next && !seen.has(o.c.next)) ??
+        open.find((o) => !!o.c.next && !seen.has(o.c.next)) ??
+        open[0];
       if (toward && fires(toward.c, goal)) met = true;
       pick = (toward ?? away).index;
     }

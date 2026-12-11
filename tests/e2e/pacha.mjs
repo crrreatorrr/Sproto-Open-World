@@ -7,10 +7,11 @@
  *   2. The Ropes of Magic: the Wizard calls the Sigil of Light, broken with Arcane Bolt (spell
  *      modifier + X); the sigil is taken; the turn-in gives the Glowcap Staff and Mastery 2, and the
  *      Spellbook (his shop) opens and closes by pad.
- *   3. The Trial of Embers, through the Wizard's menus by pad (The trials. → The Trial of Embers. →
- *      I will take it on.): the land's wall opens, the three ember-flowers wake the Thrice-Burnt, it
+ *   3. The Trial of Embers, by pad (the Wizard hears the Verse on you and offers the trial: I will
+ *      take it on.): the land's wall opens, the three ember-flowers wake the Thrice-Burnt, it
  *      falls to Arcane Bolt, its Ember Heart opens the root bridge, and the Emberbloom Staff is given.
- *   4. A Mastery Trial menu, by pad: Rank 3 starts and calls its Construct.
+ *   4. A Mastery Trial, by pad through the Wizard's menus (past the Gifts offer with "Not yet."):
+ *      Rank 3 starts and calls its Construct.
  *   5. Draw calls in the Waking Glade, by the Wizard, stay within the camps' budget.
  *
  * Every press is a pad press. The cheats beyond teleport: the save starts past Act One at level 22;
@@ -90,14 +91,14 @@ const done = async (id) => (await questOf(id))?.status === 'complete';
 const has = async (item) => ((await progress()).inventory[item] ?? 0) >= 1;
 const where = (id) => page.evaluate((name) => { const at = window.__qa.app.sim.locate(name); return at ? { x: at.x, z: at.z } : null; }, id);
 
-/** Put the player on the ground at (x, z), facing east, and wait for the ground to be there. */
-async function teleport(x, z) {
-  await page.evaluate(([a, b]) => {
+/** Put the player on the ground at (x, z), facing `yaw` (east), and wait for the ground to be there. */
+async function teleport(x, z, yaw = Math.PI / 2) {
+  await page.evaluate(([a, b, y]) => {
     window.__qa.teleport(a, b);
     const p = window.__qa.app.sim.playerEntity(0);
-    p.tf.yaw = p.tf.prevYaw = Math.PI / 2;
+    p.tf.yaw = p.tf.prevYaw = y;
     p.progress.god = true;
-  }, [x, z]);
+  }, [x, z, yaw]);
   await frames(2);
   await page.waitForFunction(() => {
     const s = window.__qa.state();
@@ -130,8 +131,12 @@ async function choose(text) {
   for (let i = 0; i < 8; i++) {
     const f = (await state()).focused ?? '';
     if (f.trim().startsWith(text)) {
-      await press('a');
-      await frames(4);
+      // The first A may only finish typing the line: press again until the talk moves on.
+      const at = (await progress()).dialogue;
+      for (let k = 0; k < 3 && (await progress()).dialogue === at && ((await state()).focused ?? '').trim().startsWith(text); k++) {
+        await press('a');
+        await frames(4);
+      }
       return true;
     }
     if (seen.includes(f)) break;
@@ -144,7 +149,8 @@ async function choose(text) {
 
 /**
  * Talk to `npc` with Y, then go through the lines with A, taking each of `picks` (choice texts, in
- * order) when it is open. A shop the talk opens is closed with B.
+ * order) when it is open, and leaving with B at the first menu after them. A shop the talk opens
+ * is closed with B.
  */
 async function talk(npc, picks = []) {
   await pressY(npc);
@@ -154,10 +160,15 @@ async function talk(npc, picks = []) {
       want.shift();
       continue;
     }
-    await press('a');
+    // Done with the picks and facing a menu (not a Continue or Farewell line): leave with B, so a
+    // question menu can't loop.
+    const f = (await state()).focused?.trim();
+    if (!want.length && f && f !== 'Continue' && f !== 'Farewell') await press('b');
+    else await press('a');
     await frames(4);
   }
   check(want.length === 0, `talking to ${npc} offers ${picks.join(' → ') || 'its lines'}`, want.join(', '));
+  check(!(await progress()).dialogue, `the talk with ${npc} ends`);
   if ((await progress()).shop) {
     check(true, `${npc}'s shop is open`);
     await press('b');
@@ -179,7 +190,9 @@ async function boltDown(def, item) {
   const felled = async () => { const i = await info(); return !i || i.dead || i.hp <= 0; };
   for (let i = 0; i < 30 && !(await felled()); i++) {
     b = (await info()) ?? b;
-    await teleport(b.x - 3, b.z);
+    // A cast flies the way the camera looks: stand 3 m back from it along the camera's facing.
+    const yaw = (await state()).camYaw ?? Math.PI / 2;
+    await teleport(b.x - Math.sin(yaw) * 3, b.z - Math.cos(yaw) * 3, yaw);
     await page.evaluate((d) => {
       const sim = window.__qa.app.sim;
       const e = sim.entities.find((x) => x.brain?.def === d && !x.brain.held);
@@ -193,7 +206,13 @@ async function boltDown(def, item) {
     await pad('lt', false);
     await frames(30);
   }
-  check(await felled(), `${def} falls to Arcane Bolt`);
+  const why = await page.evaluate((d) => {
+    const sim = window.__qa.app.sim;
+    const p = sim.playerEntity(0);
+    const e = sim.entities.find((x) => x.brain?.def === d);
+    return JSON.stringify({ hp: e?.vitals?.hp, held: e?.brain?.held, mana: p.vitals.mana, action: p.combat?.action?.kind, loadout: p.progress.loadout, yaw: p.tf.yaw, dx: e ? e.tf.pos.x - p.tf.pos.x : null, dz: e ? e.tf.pos.z - p.tf.pos.z : null, cd: p.combat?.cooldowns });
+  }, def);
+  check(await felled(), `${def} falls to Arcane Bolt`, (await felled()) ? '' : why);
   for (let i = 0; i < 12 && !(await has(item)); i++) {
     await teleport(b.x + (i % 3) - 1, b.z + (i % 2));
     await frames(20);
@@ -261,7 +280,8 @@ try {
   // 3. The Trial of Embers
   console.log('The Trial of Embers');
   await page.evaluate(() => { window.__qa.app.sim.world.flags['verse.embers'] = 1; });
-  await talk('grand_wizard', ['The trials.', 'The Trial of Embers.', 'I will take it on.']);
+  // He hears the Verse on you first, and that talk goes straight to the Trial of Embers.
+  await talk('grand_wizard', ['I will take it on.']);
   check(await active('q_trial_embers'), 'the Trial of Embers is taken');
   check((await progress()).flags['gate:pacha_wall_embers'] === 1, "the Emberbloom Fields' root wall opens");
   await teleport(5754, 405);
@@ -285,7 +305,8 @@ try {
     if ((p.mastery?.rank ?? 1) < 3) p.mastery = { ...(p.mastery ?? { points: 0 }), rank: 3, xp: 900 };
     sim.world.flags['mastery.3'] = 1;
   });
-  await talk('grand_wizard', ['Other work.', 'The Mastery Trials.', 'Rank 3.', 'Begin.']);
+  // "The Wizard's Gifts" is on offer first: "Not yet." goes on to his menus.
+  await talk('grand_wizard', ['Not yet.', 'Other work.', 'The Mastery Trials.', 'Rank 3.', 'Begin.']);
   check(await active('q_mastery_trial_3'), 'Mastery Trial: Rank 3 begins');
   await frames(10);
   const rank = await page.evaluate(() => !!window.__qa.app.sim.entities.find((e) => e.brain?.def === 'rank_construct_3' && !e.brain.held));

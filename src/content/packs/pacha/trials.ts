@@ -159,12 +159,12 @@ const ENEMIES: RegionContent['enemies'] = [
   ...PACHA_TRIALS.map((t) => summon(`pacha_warden_${t.verse}`, t.warden, t.ring, [active(t.quest, 2), lacks(t.heart), called(wardenCall(t.verse))])),
   // Conductor Totems guard the two storm-thistles the Totem camp doesn't (§6.10).
   ...trialOf('storms').objects.slice(0, 2).map(([x, y, z], i) => ({ ...at(`pacha_thistle_totem_${i + 1}`, [x + 3, y, z + 3]), def: 'conductor_totem' })),
-  // The Heartwood: the Unsung, and its Nightmare Sprouts round it while the fight is on.
+  // The Heartwood: the Unsung, and its Nightmare Sprouts round it while the fight is on (they go when it does).
   summon('pacha_unsung', 'unsung', UNSUNG_AT, [active('q_the_unsung', 2), lacks('itm_last_verse'), called(UNSUNG_CALL)], 0),
   ...[0, 1, 2, 3, 4, 5].map((i) => {
     const a = (i / 6) * Math.PI * 2 + 0.3;
     const pos: [number, number, number] = [Math.round((UNSUNG_AT[0] + Math.sin(a) * 9) * 10) / 10, HEART_Y, Math.round((UNSUNG_AT[2] + Math.cos(a) * 9) * 10) / 10];
-    return summon(`pacha_nightmare_sprout_${i + 1}`, 'nightmare_sprout', pos, [active('q_the_unsung'), called(SPROUTS_CALL)], a);
+    return summon(`pacha_nightmare_sprout_${i + 1}`, 'nightmare_sprout', pos, [active('q_the_unsung', 2), called(SPROUTS_CALL)], a);
   }),
   // The Lucid Hunts, one at a time.
   ...HUNTS.map((h) => summon(`pacha_${h.call}`, h.def, h.at, [active('q_lucid_hunts', h.step), lacks(h.trophy), called(h.call)])),

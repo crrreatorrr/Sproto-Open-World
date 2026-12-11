@@ -178,6 +178,8 @@ describe('Act Two and the trials (P5a)', () => {
       l0_gun2: ["A Soldier's rocket", "A Soldier's heavy shell"],
       t_ward2: ['The rocket is Blast', 'The heavy shell is Blast'],
     };
+    /** Busy lines that go on to the hub, so a quest under way never shuts his menus away. */
+    const TO_HUB = ['g_busy1', 'g_busy2', 'g_busy3', 'unsung_busy'];
     const wizard = Object.values(draft).find((g) => g.id === WIZARD)!;
 
     it("the Grand Wizard's lines and rules, in the draft's order", () => {
@@ -192,8 +194,12 @@ describe('Act Two and the trials (P5a)', () => {
         const live = GRAND_WIZARD_DIALOGUE.nodes[id];
         expect(live.speaker, id).toBe(n.speaker);
         expect(live.text, id).toBe(RETOLD[id] ? n.text.replace(...RETOLD[id]) : n.text);
-        expect(live.next, id).toBe(n.next);
+        expect(live.next, id).toBe(TO_HUB.includes(id) ? 'hub' : n.next);
         expect((live.choices ?? []).map((c) => c.text), id).toEqual((n.choices ?? []).filter((c) => !ley(c.next ?? '')).map((c) => c.text));
+        for (const c of live.choices ?? []) {
+          const drafted = n.choices!.find((d) => d.text === c.text)!;
+          expect(c.next, `${id}: ${c.text}`).toBe(id === 'g_offer' && c.text === 'Not yet.' ? 'hub' : drafted.next);
+        }
       }
     });
 
