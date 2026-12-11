@@ -5,7 +5,7 @@ This is the last of the three QA passes in the implementation plan (Q1 balance, 
 - every check in `AGENTS.md`, run on `main` and on this branch with `main` merged in;
 - spec §7's "Done when", line by line;
 - a play-through in a real browser, by gamepad only, of what the scripts don't see;
-- the bugs found, the four fixed here, and what is left for the owner.
+- the bugs found, the five fixed here (one sent by the playthrough-test session), and what is left for the owner.
 
 **Inputs:** `docs/plans/2026-12-08-pacha-expansion-plan.md` (§6, §7, §8),
 `docs/plans/2026-12-08-pacha-implementation-plan.md` (Review Focus, §8), and the Q1 and Q2 reports
@@ -15,7 +15,7 @@ This is the last of the three QA passes in the implementation plan (Q1 balance, 
 
 ## The checks
 
-`main` is 8669f02, before #129. The branch is `main` at 3d6732b plus the four fixes below.
+`main` is 8669f02, before #129. The branch is `main` at 3d6732b plus the fixes below.
 
 | Check | `main` (8669f02) | Branch |
 |---|---|---|
@@ -121,6 +121,15 @@ Each fix has a test that fails without it.
      `models/props/thornwood_stump_bloom.glb` to the loader, which wants `assets/…`.
    - Every Pacha flower bed 404'd and drew only its primitive. The same would happen to any art dropped in through the manifest.
    - The views now add `assets/`. The new test loads every reuse model in `EXPANSION_ASSETS` and checks that the file exists.
+5. **PLAY-001: a Lucid Hunt's trophy couldn't be handed in while The Unsung was under way** (sent by
+   the playthrough-test session; `src/content/packs/pacha/wizard.ts`, test in
+   `tests/content/pacha-wizard-order.test.ts`).
+   - The Unsung's busy line came before the hunts' turn-ins in the Wizard's entry rules, and so did
+     the Wizard's Gifts' busy lines.
+   - With the Tyrant's Quill in hand, a player saying "I am ready." first heard only "unsung_busy"
+     until the Unsung fell.
+   - The three turn-ins now come before every busy line. Each needs its trophy in hand, so they fire
+     only then. The rules were reordered; no line changed.
 
 ## Follow-ups
 

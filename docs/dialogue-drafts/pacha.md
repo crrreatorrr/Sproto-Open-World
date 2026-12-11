@@ -24,6 +24,10 @@ export const GRAND_WIZARD: DialogueGraph = {
   entry: [
     // Turn-ins and busy lines, latest quest first.
     { if: [{ quest: 'q_the_unsung', status: 'active', step: 3 }], node: 'unsung_done' },
+    // A hunt's trophy is handed in whatever else is under way (before any busy line).
+    { if: [{ quest: 'q_lucid_hunts', status: 'active', step: 0 }, { hasItem: 'itm_nightcap_spore' }], node: 'h1_done' },
+    { if: [{ quest: 'q_lucid_hunts', status: 'active', step: 1 }, { hasItem: 'itm_tyrants_quill' }], node: 'h2_done' },
+    { if: [{ quest: 'q_lucid_hunts', status: 'active', step: 2 }, { hasItem: 'itm_calfs_spark' }], node: 'h3_done' },
     { if: [{ quest: 'q_the_unsung', status: 'active' }], node: 'unsung_busy' },
     { if: [{ quest: 'q_wizards_gifts', status: 'active', step: 4 }], node: 'g_done' },
     { if: [{ quest: 'q_ropes_of_magic', status: 'active', step: 5 }], node: 'ropes_done' },
@@ -31,9 +35,6 @@ export const GRAND_WIZARD: DialogueGraph = {
     { if: [{ quest: 'q_wizards_gifts', status: 'active', step: 1 }], node: 'g_busy1' },
     { if: [{ quest: 'q_wizards_gifts', status: 'active', step: 2 }], node: 'g_busy2' },
     { if: [{ quest: 'q_wizards_gifts', status: 'active', step: 3 }], node: 'g_busy3' },
-    { if: [{ quest: 'q_lucid_hunts', status: 'active', step: 0 }, { hasItem: 'itm_nightcap_spore' }], node: 'h1_done' },
-    { if: [{ quest: 'q_lucid_hunts', status: 'active', step: 1 }, { hasItem: 'itm_tyrants_quill' }], node: 'h2_done' },
-    { if: [{ quest: 'q_lucid_hunts', status: 'active', step: 2 }, { hasItem: 'itm_calfs_spark' }], node: 'h3_done' },
     // The five lessons.
     { if: [{ quest: 'q_ropes_of_magic', status: 'active', step: 0 }], node: 'l0' },
     { if: [{ quest: 'q_ropes_of_magic', status: 'active', step: 1 }], node: 'l1' },

@@ -59,4 +59,23 @@ describe("the Grand Wizard's talk order", () => {
       }
     }
   });
+
+  // PLAY-001 (the playthrough test, 2026-12-11): with The Unsung under way, his busy line came first
+  // and the Tyrant's Quill could not be handed in until the Unsung was beaten.
+  it("a hunt's trophy is handed in while another of his quests is under way", () => {
+    const HUNTS = [['itm_nightcap_spore', 'h1_done'], ['itm_tyrants_quill', 'h2_done'], ['itm_calfs_spark', 'h3_done']] as const;
+    const underWay = [
+      ...[0, 1, 2].map((step) => ['q_the_unsung', step] as const),
+      ...[0, 1, 2, 3].map((step) => ['q_wizards_gifts', step] as const),
+    ];
+    HUNTS.forEach(([trophy, node], step) => {
+      for (const [quest, at] of underWay) {
+        const s = player({ ropes: true, rank: 6, verses: VERSES, heard: VERSES });
+        s.p.quests.q_lucid_hunts = { status: 'active', step, progress: [] };
+        s.p.quests[quest] = { status: 'active', step: at, progress: [] };
+        s.p.inventory[trophy] = 1;
+        expect(firstNode(s), `${quest} step ${at}, holding ${trophy}`).toBe(node);
+      }
+    });
+  });
 });
