@@ -23,7 +23,6 @@ import { WORLD_CONTENT as C } from '../../src/content/world/worldContent';
  */
 
 const quests = Object.values(PACHA_QUEST_DEFS);
-const ids = new Set(quests.map((q) => q.id));
 const placed = new Map<string, readonly number[]>(
   [...C.triggers, ...C.npcs, ...C.chests, ...(C.objects ?? []), ...C.shrines].map((p) => [p.id, p.pos]),
 );
