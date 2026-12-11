@@ -207,6 +207,8 @@ export const VOICE_IN_DREAM: DialogueGraph = {
 
 New lines only. Merge: the `entry` rules go to the front of the existing graph; the `nodes` are added.
 
+> Build note: his A5 line is `deep_after`, not `a5_after`: the Elder already has an `a5_after` node (The Elder's Garden), and a new line must never replace an old one. The line itself is unchanged. Where the rules go is in "Build notes" at the end.
+
 ```ts
 export const ELDER_PEPE_DREAMERS_PATH: DialogueGraph = {
   id: 'elder_pepe',
@@ -215,7 +217,7 @@ export const ELDER_PEPE_DREAMERS_PATH: DialogueGraph = {
     { if: [{ quest: 'q_restless_nights', status: 'active' }], node: 'a1_busy' },
     { if: [{ quest: 'q_restless_nights', status: 'available' }, { level: 5 }], node: 'a1_offer' },
     { if: [{ questDone: 'q_restless_nights' }, { not: { flag: 'dialogue.a1.after' } }], node: 'a1_after' },
-    { if: [{ questDone: 'q_deep_door' }, { not: { flag: 'dialogue.a5.after' } }], node: 'a5_after' },
+    { if: [{ questDone: 'q_deep_door' }, { not: { flag: 'dialogue.a5.after' } }], node: 'deep_after' },
   ],
   nodes: {
     a1_offer: {
@@ -238,7 +240,7 @@ export const ELDER_PEPE_DREAMERS_PATH: DialogueGraph = {
       text: 'That hoop suits you. Do not lose it. I lost a nightcap once, and the whole barn dreamed of ducks for a week.',
       do: [{ setFlag: 'dialogue.a1.after' }],
     },
-    a5_after: {
+    deep_after: {
       speaker: 'Elder Pepe',
       text: 'You have the look of someone who has been somewhere. Not this hill, I take it. Well. Mind the door when you come back through.',
       do: [{ setFlag: 'dialogue.a5.after' }],
@@ -304,6 +306,30 @@ export const WEAVER_TANSY_DREAMERS_PATH: DialogueGraph = {
       do: [{ give: 'itm_moon_thread' }, { setFlag: 'dream.thread_given' }],
     },
     a1_thread_after: { speaker: 'Tansy the Weaver', text: 'That is the last of the moon thread until the next full moon. Use it kindly, and do not knit it into a scarf.' },
+  },
+};
+```
+
+---
+
+## 6. The village signpost in a dream (`prop_signpost_dream`)
+
+Added at build time: A2's reality check needs words to read twice. The signpost is a dream-only copy (`prop_signpost_dream`, §10.2) whose `dreamNode` is `read`. Reading it again reaches `read_again`, which is A2 step 1.
+
+```ts
+export const PROP_SIGNPOST_DREAM: DialogueGraph = {
+  id: 'prop_signpost_dream',
+  entry: [{ node: 'read' }],
+  nodes: {
+    read: {
+      speaker: 'Village Signpost',
+      text: 'SPROUTVALE. The green, this way. The well, that way. The Orchard, the long way round.',
+      choices: [
+        { text: 'Read it again.', next: 'read_again' },
+        { text: 'Leave it.' },
+      ],
+    },
+    read_again: { speaker: 'Village Signpost', text: 'ELAVTUORPS. The way, this green. The letters will not keep still. Signposts do not do that. You are dreaming.' },
   },
 };
 ```
@@ -413,3 +439,27 @@ Node ids used as `talk` targets: `a1_brief`, `a1_parts`, `a1_thread`, `a1_done`,
 7. **The Voice's hint.** `a4_who` ("I looked up once, long ago") is the one deliberate hint that he has been there before. The owner may want it cut for subtlety. Granny's `a4_done3` (the first Sproto's journal ends on "door") hints at the story and not at the Wizard.
 8. **Granny's house** and the quest locations are not named in the spec. I kept the directions vague ("the one that is always dozing").
 9. **Collector Pepe's A5 offer comes after A4**, but the spec does not say whether `q_deep_door` should still be offered if the player skipped the Rootdeep quests. I assumed his usual Rootdeep graph is already in play.
+
+---
+
+## Build notes (C1.2, for the owner's review)
+
+What the build added or settled that this draft left open. No line above was changed except the Elder's node id.
+
+1. **Where the new rules go** (open point 1). They are spliced in where they never hide another quest's turn-in:
+   - Elder Pepe: just before Skyfire's busy line (`a12_busy`), so his Skyfire and Elder's Garden offers and turn-ins still come first, and a Skyfire under way never holds Act One back. Each rule also steps aside while Scrapjaw's turn-in (`scrapjaw_return`) is due.
+   - Collector Pepe: at the front, stepping aside while the Lost Relics or the Rootdeep turn-in is due. His `a5_after` line also steps aside while one of his own quests is on offer.
+   - Tansy: at the front, stepping aside while her own turn-in (`a7_done`) is due.
+2. **Level 5** (open point 2): both, as written, and Pest Control done too. The quest needs `q_wake_up` and `q_pest_control` done and level 5. A player can reach level 5 before taking Pest Control, and the Elder's Act One rules sit above his base-game ones, so without that they would hide Pest Control's offer and busy line.
+3. **The lucidity bonus** (open point 5): the sim reads `dream.lucid_plus30` (`content/dream.ts`, `maxLucidity`): a dream starts at 130 and holds 130. The Voice's node sets it, as drafted, and so does A3's reward.
+4. **The Dreamcatcher** (open point 6) is A1's quest reward. Its item id is the dream layer's `dreamcatcher`; `itm_dreamcatcher` is its icon.
+5. **New text**, besides §6 above:
+   - A1's quest-log clue: "A hoop, a feather and a thread, and you sleep with your eyes open."
+   - The basket's refusal: "An old basket of willow, left on the bank. Somebody may want it one day."
+   - The nest's refusal: "A nest of twigs and old feathers. The birds would rather you left it."
+   - The Dreamgate's refusal: "Roots and moonlight, woven tight. It is not ready to open."
+   - The Echo Pit shrine's refusal without the incense: "Nothing dreams here. Not without something to burn."
+   - Item blurbs for the seven new items (`src/content/packs/dreamersPath.ts`).
+6. **A5's last steps.** In the dream you open the Dreamgate, which opens the waking one (`act1.done`). A portal can't be used in a dream, so you wake (at the Echo Pit shrine) and step through to the Waking Glade.
+7. **The three dream signs** are things to look at in the dream (`interact`), not places to reach, so they count only while dreaming. The Sky Tear is a place: the top of the dream stairs.
+

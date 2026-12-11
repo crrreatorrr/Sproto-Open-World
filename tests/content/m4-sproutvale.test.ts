@@ -136,8 +136,10 @@ describe('quests (plan §6.2, §6.3)', () => {
       for (const s of q.steps) {
         for (const o of s.objectives) {
           if (o.kind === 'talk') {
-            expect(npcIds.has(o.npc), o.npc).toBe(true);
-            if (o.node) expect(DIALOGUE[NPCS[o.npc].dialogue].nodes[o.node], `${o.npc}.${o.node}`).toBeDefined();
+            // A character, or a reality check read in a dream (its own graph, ObjectDef.dreamNode).
+            const check = !!OBJECTS[o.npc]?.dreamNode && placeIds.has(o.npc);
+            expect(npcIds.has(o.npc) || check, o.npc).toBe(true);
+            if (o.node) expect(DIALOGUE[check ? o.npc : NPCS[o.npc].dialogue].nodes[o.node], `${o.npc}.${o.node}`).toBeDefined();
           } else if (o.kind === 'interact') expect(placeIds.has(o.object), o.object).toBe(true);
           else if (o.kind === 'reach') expect(triggerIds.has(o.trigger), o.trigger).toBe(true);
           else if (o.kind === 'collect') expect(obtainable.has(o.item), o.item).toBe(true);
