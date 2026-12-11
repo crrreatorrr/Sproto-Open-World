@@ -1,11 +1,12 @@
 /**
  * What the Grand Wizard's finding tools find (expansion plan §6.6, §6.10's side quests): Pacha's
  * hidden groves and the Library Pages, the Ley Stones, the dream secrets, the Starweave set, and
- * "Pip's Echo". P5b's half of Pacha's quests; P5a's (`quests.ts`) has the main chain, the Glade's
- * grove (`illusion_glade`, `grove_cache_glade`), the first Ley Stone (`ley_sproutvale_1`, with
- * `cache_ley_sproutvale_1`), and the Grand Wizard's and Fennel's own graphs, which the lines here
- * join by `dialoguePatches` (each spliced in before an existing rule and guarded, so it never hides
- * another quest's turn-in).
+ * "Pip's Echo". P5b's half of Pacha's quests; P5a's (`quests.ts`, `gifts.ts`, `wizard.ts`) has the
+ * main chain, the Glade's grove (`illusion_glade`, `grove_cache_glade`), the first Ley Stone
+ * (`ley_sproutvale_1`, with `cache_ley_sproutvale_1`) and the Grand Wizard's graph. Wandwright Fennel,
+ * who gives "Lost Pages", is in fennel.ts. The lines here for the Grand Wizard, Pip and Granny Nod
+ * join their graphs by `dialoguePatches` (each spliced in before an existing rule and guarded, so it
+ * never hides another quest's turn-in).
  *
  * - **Groves:** each of the four lands' groves (a hedge ring baked in world-src/pacha) has an
  *   illusion wall on its open side (`hidden: 'illusion'`, which never stands), a Grove Cache that
@@ -17,7 +18,7 @@
  *   Wizard's Cache beside it (`cache_ley_<region>_<n>`). "Ley Lines" asks for all twelve.
  * - **Dream secrets:** one in each waking region near a shrine: a ring of moonlight there only in a
  *   dream (`layer: 'dream'`), round a Dream Cache that is a dream's alone too. Granny Nod's "Dream
- *   Secrets" gives a Starweave charm for each region pair (south, middle, north).
+ *   Secrets" gives a Starweave charm for each region pair (south, middle, north): the last as its reward.
  *
  * Every cache holds Sprouts and Magic Mastery XP (`ChestDef.masteryXp`), tuned for levels 20–30.
  * Every spot was found on the baked world (tests/content/pacha-secrets.test.ts walks to each one):
