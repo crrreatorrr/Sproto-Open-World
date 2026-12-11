@@ -113,6 +113,8 @@ Each fix has a test that fails without it.
    - "Cache ley sproutvale 1" (the Wizard's Gifts) now reads "Wizard's Cache".
    - Three older lines, from the Frostspine, the Maple Terraces and the Rootdeep, now have labels too: "Abandoned Pack", "Koi-keeper's chest" and "The hedge where the leaves grow wrong".
    - The test requires every interact or talk objective in a multi-objective step to have a label, a named NPC or object, or a shrine.
+   - Each label is taken from its step's own text. The owner approves quest-log text, so the four are
+     listed for that (owner decision 6).
 4. **A prop placed as an interactable couldn't load its model** (d0cdb02,
    `src/render/views/expansionViews.ts`, test `tests/render/expansionPlaceholders.test.ts`).
    - The cache and placeholder-prop views passed a manifest path such as
@@ -179,3 +181,6 @@ Each fix has a test that fails without it.
    The first is a small sim change, but its notice is new text, which needs your approval.
    - ![The bull inside the Emberbloom Fields before the trial](2026-12-11-pacha-final-qa-bull-inside-embers.jpg)
    - ![Past the Frost wall by Jetpack](2026-12-11-pacha-final-qa-jetpack-past-frost-wall.jpg)
+6. **Four new tracker labels** (Bug 3): "Wizard's Cache", "Abandoned Pack", "Koi-keeper's chest" and
+   "The hedge where the leaves grow wrong". Each replaces an id the tracker showed, and each comes
+   from its step's own text. Approve them, or give other wording.
