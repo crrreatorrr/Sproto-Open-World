@@ -18,6 +18,11 @@ export interface DropTable {
     when?: 'spell' | 'stagger';
     /** With `when`: the chance on a kill that doesn't meet it (absent: 0). One roll either way. */
     otherwise?: number;
+    /**
+     * Collected once per place (expansion plan §3): from a camp's monster, this item comes once per
+     * camp. Taking it adds `"<campId>:<itemId>"` to `Progress.dropsTaken`. Outside a camp: every time.
+     */
+    dropOnce?: true;
   }[];
 }
 

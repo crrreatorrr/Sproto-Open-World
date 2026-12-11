@@ -49,6 +49,18 @@ const droppers = (item: string): (Spot & { def: string })[] =>
   camps.flatMap((c) => c.members
     .filter((m) => DROPS[m.def]?.items?.some((i) => i.item === item))
     .map((m) => ({ id: c.id, def: m.def, x: c.pos[0] + m.at[0], z: c.pos[2] + m.at[1] })));
+/** Every drop table entry that gives `item` is marked `dropOnce` (Task A1): once per camp. */
+function everyDropOnce(item: string): void {
+  const entries = Object.entries(DROPS).flatMap(([id, d]) => (d.items ?? []).filter((i) => i.item === item).map((i) => [id, i] as const));
+  expect(entries.length).toBeGreaterThan(0);
+  for (const [id, i] of entries) expect(i.dropOnce, id).toBe(true);
+}
+/** How many of `item` a quest's collect objective asks for. */
+function collectCount(quest: string, item: string): number {
+  const o = QUESTS[quest].steps.flatMap((st) => st.objectives).find((x) => x.kind === 'collect' && x.item === item);
+  if (!o || o.kind !== 'collect') throw new Error(`${quest} collects no ${item}`);
+  return o.count ?? 1;
+}
 /** Placed objects whose use gives `item`. */
 const objectsGiving = (item: string): Spot[] =>
   (WORLD_CONTENT.objects ?? [])
@@ -135,7 +147,11 @@ describe('spec §5.5: the seven quests spread across the map', () => {
       expect(camps.find((c) => c.id === s.id)!.members.map((m) => m.def).sort(), s.id).toEqual(['bramble_colossus', 'bramble_thrall', 'bramble_thrall']);
     }
   });
-  it.todo('Pumpkin Strength: each Colossus gives its pumpkin once per camp (dropOnce, Task A1)');
+  it('Pumpkin Strength: each Colossus gives its pumpkin once per camp (dropOnce, Task A1)', () => {
+    everyDropOnce('giant_pumpkin');
+    // Once per camp: the three pumpkins take all three camps.
+    expect(new Set(droppers('giant_pumpkin').map((s) => s.id)).size).toBeGreaterThanOrEqual(collectCount('q_pumpkin_strength', 'giant_pumpkin'));
+  });
 
   it("The Weaver's Thorns: four seed-bearing Wisps, one in each corner of the Thornwood; other Wisps drop none", () => {
     expect(QUESTS.q_weavers_thorns.title).toBe("The Weaver's Thorns");
@@ -160,7 +176,13 @@ describe('spec §5.5: the seven quests spread across the map', () => {
     });
     for (let i = 0; i < seeds.length; i++) for (let j = i + 1; j < seeds.length; j++) expect(dist(seeds[i], seeds[j])).toBeGreaterThan(50);
   });
-  it.todo("The Weaver's Thorns: each seed-bearing Wisp gives its seed once (dropOnce, Task A1)");
+  it("The Weaver's Thorns: each seed-bearing Wisp gives its seed once (dropOnce, Task A1)", () => {
+    everyDropOnce('thorn_seed');
+    // One seed-bearer per camp, so each Wisp's seed is its camp's one seed: four seeds, four corners.
+    const seeds = droppers('thorn_seed');
+    expect(new Set(seeds.map((s) => s.id)).size).toBe(seeds.length);
+    expect(seeds.length).toBeGreaterThanOrEqual(collectCount('q_weavers_thorns', 'thorn_seed'));
+  });
 
   it('Smoke on the Hills: five haystacks all over the Orchard', () => {
     expect(QUESTS.q_smoke_hills.title).toBe('Smoke on the Hills');

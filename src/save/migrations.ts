@@ -291,15 +291,18 @@ function bound(s: SaveFile, held = false): SaveFile {
     const objectives = QUESTS[id].steps[q.step]?.objectives ?? [];
     return [id, { ...q, progress: q.progress.map((n, i) => (objectives[i] ? upTo(n, objectiveTarget(objectives[i])) : n)) }];
   }));
-  const { mastery: _m, lastOverworldShrine: _w, ...rest } = p;
+  const { mastery: _m, lastOverworldShrine: _w, dropsTaken: _t, ...rest } = p;
   void _m;
   void _w;
+  void _t;
   const mastery = boundMastery(p.mastery);
   const player = {
     ...rest,
     ...(mastery ? { mastery } : {}),
     // The Waystone's way back (optional, like `mastery`): a shrine's name, or nothing.
     ...(isName(p.lastOverworldShrine) ? { lastOverworldShrine: p.lastOverworldShrine } : {}),
+    // The camps whose `dropOnce` items were taken (optional, like `mastery`): a list of names, held like the others.
+    ...(Array.isArray(p.dropsTaken) ? { dropsTaken: names(p.dropsTaken) } : {}),
     xp: upTo(p.xp, SAVE_LIMITS.xp),
     sprouts: upTo(p.sprouts, SAVE_LIMITS.sprouts),
     // No more points than ranks left to buy: every rank costs one, and a respec gives them all back.

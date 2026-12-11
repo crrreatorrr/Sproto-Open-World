@@ -314,6 +314,11 @@ export interface Progress {
   mastery?: { rank: number; xp: number; points: number };
   /** The shrine the Waystone last left from outside Pacha, and goes back to from the Glade (systems/finding.ts). */
   lastOverworldShrine?: string;
+  /**
+   * `dropOnce` items taken, as `"<campId>:<itemId>"` (content/loot.ts): that camp drops that item no
+   * more. Absent: none yet (an older save).
+   */
+  dropsTaken?: string[];
 }
 
 /** Session clocks for relics. Not saved: a load starts them over. */
@@ -465,6 +470,8 @@ export interface Pickup {
   amount: number;
   /** Ticks left before it disappears. */
   life: number;
+  /** A `dropOnce` item's `"<campId>:<itemId>"`: whoever takes it adds this to `Progress.dropsTaken`. */
+  dropKey?: string;
 }
 
 /** Status effects on an entity (plan §4.7). Absent = not affected. */
