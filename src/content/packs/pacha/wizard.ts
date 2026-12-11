@@ -7,6 +7,10 @@
  * paying Mastery XP (`masteryXp`). The draft's "Ley Lines" lines are P5b's, patched in with the rest
  * of its quests.
  *
+ * One change of the draft's paths, no line changed: the Gifts offer's "Not yet." and the busy lines
+ * of "The Wizard's Gifts" and "The Unsung" go on to `hub`, so a quest under way or on offer never
+ * shuts the Spellbook and the trials away.
+ *
  * His entry rules, top to bottom: the turn-ins, the lessons, the arrival, a one-time reaction to each
  * verse and to the finale, the offers that follow a finished quest, then `hub`. Every rule but `hub`
  * is held by a quest status or a one-time flag, so another pack's patch goes in `before: 'hub'`.
@@ -201,7 +205,7 @@ export const GRAND_WIZARD_DIALOGUE: DialogueGraph = {
       text: 'One more thing before you wander. Pacha hides what it loves best. A few gifts, to help you find it. Shall we start with an Eye?',
       choices: [
         { text: 'An Eye?', do: [{ startQuest: 'q_wizards_gifts' }], next: 'g_eye' },
-        { text: 'Not yet.' },
+        { text: 'Not yet.', next: 'hub' },
       ],
     },
     g_eye: {
@@ -209,9 +213,9 @@ export const GRAND_WIZARD_DIALOGUE: DialogueGraph = {
       text: "The Seer's Eye. Wear it, and illusion walls shimmer away within fifteen metres. There is one in the Glade, by the cliff.",
       do: [{ give: 'charm_seers_eye' }],
     },
-    g_busy1: { speaker: 'The Grand Wizard', text: 'The wall is by the cliff behind my Spire. Wear the Eye and look hard. Pacha hides things like a cat hides a sulk.' },
-    g_busy2: { speaker: 'The Grand Wizard', text: 'Open the cache behind the wall. A compass that finds Ley Stones sits in it, and a moonstone that carries you home and back.' },
-    g_busy3: { speaker: 'The Grand Wizard', text: 'There is a Ley Stone hidden in Sproutvale. Follow the compass needle, open the cache beside it, and then come back to me.' },
+    g_busy1: { speaker: 'The Grand Wizard', text: 'The wall is by the cliff behind my Spire. Wear the Eye and look hard. Pacha hides things like a cat hides a sulk.', next: 'hub' },
+    g_busy2: { speaker: 'The Grand Wizard', text: 'Open the cache behind the wall. A compass that finds Ley Stones sits in it, and a moonstone that carries you home and back.', next: 'hub' },
+    g_busy3: { speaker: 'The Grand Wizard', text: 'There is a Ley Stone hidden in Sproutvale. Follow the compass needle, open the cache beside it, and then come back to me.', next: 'hub' },
     g_done: {
       speaker: 'The Grand Wizard',
       text: 'A Ley Stone, in your own village! The lines run under your world like roots. I have felt them for a very long time. Here, the Starlit Map.',
@@ -406,6 +410,7 @@ export const GRAND_WIZARD_DIALOGUE: DialogueGraph = {
     unsung_busy: {
       speaker: 'The Grand Wizard',
       text: 'Four sockets, four Hearts. Then the Unsung. I will be at your side, singing. I am a poor singer. It will help anyway.',
+      next: 'hub',
     },
 
     // ---------------------------------------------------------------- the end, and the reveal
