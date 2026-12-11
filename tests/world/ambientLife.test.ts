@@ -104,7 +104,12 @@ describe('ambient wildlife', () => {
     expect(life.root.children.filter((o) => o.visible).length).toBe(2);
     expect(life.stats().visible).toBeLessThanOrEqual(3);
     life.update(4276, 178, true, 'low', false, 1.12, ground);
-    expect(life.root.children.every((o) => !o.visible)).toBe(true);
+    // No surface bird or insect shows in the cave. The ground-animal group (WS-L3) stays in the
+    // tree: the Rootdeep's own glow snails (life pack, 4262, 182) are the only animals it draws here.
+    const animals = life.root.getObjectByName('Ambient animals');
+    expect(life.root.children.filter((o) => o !== animals).every((o) => !o.visible)).toBe(true);
+    const drawn = (animals?.children ?? []).filter((o) => (o as THREE.InstancedMesh).count > 0).map((o) => o.name);
+    expect(drawn.every((n) => n === 'animal:glow_snail')).toBe(true);
     life.dispose();
   });
 
