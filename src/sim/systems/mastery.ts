@@ -47,8 +47,11 @@ export function spellKill(events: readonly SimEvent[], deathAt: number): boolean
   return !!h && h.attacker === ev.killer && Object.hasOwn(SPELLS, h.move);
 }
 
+/** What granting mastery needs: a quest effect gives it with no world scan. */
+export type MasteryGrantCtx = Pick<MasteryCtx, 'events' | 'world' | 'recompute'>;
+
 /** Give mastery XP and reach every rank it pays for (rank 10 is the last). */
-export function grantMasteryXp(ctx: MasteryCtx, e: Entity, amount: number): void {
+export function grantMasteryXp(ctx: MasteryGrantCtx, e: Entity, amount: number): void {
   const p = e.progress;
   if (!p || amount <= 0) return;
   const m = (p.mastery ??= { ...RANK_ONE });
@@ -63,6 +66,14 @@ export function grantMasteryXp(ctx: MasteryCtx, e: Entity, amount: number): void
     ranked = true;
   }
   if (ranked) ctx.recompute(e);
+}
+
+/** Raise mastery to at least `rank` (a quest reward): the XP that rank needs, if the player has less. */
+export function grantMasteryRank(ctx: MasteryGrantCtx, e: Entity, rank: number): void {
+  const p = e.progress;
+  if (!p) return;
+  const r = Math.max(1, Math.min(MASTERY_MAX_RANK, Math.floor(rank)));
+  grantMasteryXp(ctx, e, MASTERY_XP[r - 1] - masteryOf(p).xp);
 }
 
 export function masteryTick(ctx: MasteryCtx): void {

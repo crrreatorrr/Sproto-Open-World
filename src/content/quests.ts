@@ -46,7 +46,11 @@ export type Effect =
   | { spawnUnique: string }
   | { openGate: string }
   /** Skill points (each boss gives one, expansion plan §7.1). */
-  | { skillPoints: number };
+  | { skillPoints: number }
+  /** Magic Mastery XP (expansion plan §6.4), as spell kills give it: it ranks up when it reaches a rank. */
+  | { masteryXp: number }
+  /** Raise Magic Mastery to at least this rank (a quest reward, "The Ropes of Magic"). */
+  | { masteryRank: number };
 
 export type Condition =
   | { quest: string; status: QuestStatus; step?: number }
