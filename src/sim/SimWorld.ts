@@ -16,6 +16,8 @@ import { ROOTDEEP_PORTALS, isRootdeep, portalUsable } from '../content/packs/roo
 import type { ObstaclePlacement, RegionContent } from '../content/world/sproutvaleContent';
 import { SAVE_SCHEMA, type SaveFile } from '../save/schema';
 import { getDungeon } from '../content/dungeons/catalog';
+import type { Condition } from '../content/quests';
+import { syncRunes } from './combat/sigils';
 import type { DungeonId } from '../content/dungeons/types';
 import { GUN_HEAT, computeGunStats, gunDef, nextZoom, zoomStepsOf, ZOOM_FEEL, type GunRef, type GunType } from '../content/guns';
 import { SIM_HZ, createGunRuntimeState, heatMults, stepGunFire, type GunRuntimeState } from './combat/ballistics';
@@ -26,7 +28,7 @@ import { computeClassModifiers } from './systems/classSkills';
 import { createMovementTechState, stepMovementTech, type MovementTechState } from './systems/movementTech';
 import { BTN, idleInput, type InputCommand } from './commands';
 import {
-  ALL_SPELLS, availableChoices, giveItem, grantXp, interactTarget, newProgress, onKill, pickups, playerRpg, questOffers, questTick, recompute, triggers, type RpgCtx,
+  ALL_SPELLS, availableChoices, checkAll, giveItem, grantXp, interactTarget, newProgress, onKill, pickups, playerRpg, questOffers, questTick, recompute, triggers, type RpgCtx,
   refillTonics,
 } from './systems/rpg';
 import { questPolish } from './systems/encounters';
@@ -41,6 +43,8 @@ import { playerCombat, type CombatCtx, type Motion } from './combat/playerCombat
 import { wallBarrier } from './combat/powers/bramble';
 import { stepPowers } from './combat/powers/index';
 import { stepPachaSpells } from './combat/pachaSpells';
+import { pachaGunTick } from './combat/pachaGunfire';
+import { inPacha } from '../content/mastery';
 import { stepProjectiles } from './combat/projectiles';
 import { applyStatus, tickStatuses } from './combat/statuses';
 import { defaultAbilities, defaultAmmo, type Combat, type Entity, type EntityId, type Hazard, type PlayerId, type Team, type WorldState } from './entity';
@@ -124,6 +128,13 @@ interface QueuedCell {
 const SESSION_FLAGS: readonly string[] = [LENS_PREVIEW_FLAG];
 
 /** A copy of the world state for a save, or from one, without the session-only flags. */
+/** Put a summoned enemy offstage (its own hold, so a hold made by another system is never released here). */
+function holdSummon(e: Entity): void {
+  if (!e.brain || e.brain.held) return;
+  e.brain.held = true;
+  e.summonHold = true;
+}
+
 function savedWorld(world: WorldState): WorldState {
   const copy = structuredClone(world);
   for (const k of SESSION_FLAGS) delete copy.flags[k];
@@ -408,6 +419,11 @@ export class SimWorld {
     for (const en of content.enemies ?? []) {
       const e = this.spawnEnemy(en.def, { x: en.pos[0], y: en.pos[1], z: en.pos[2] }, en.yaw);
       if (en.layer) e.layer = en.layer;
+      // Called up by its conditions (Pacha's Constructs, Wardens and hunts): offstage until they hold.
+      if (en.when) {
+        this.summonGates.set(e.id, en.when);
+        holdSummon(e);
+      }
     }
     // Camps (M4): members around the camp centre; each stays dead until a rest or a respawn.
     for (const camp of content.camps ?? []) {
@@ -1062,6 +1078,8 @@ export class SimWorld {
     vitals(this.entities, frozen, this.now);
     masteryTick({ entities: this.entities, events: this.events, world: this.world, get: (id) => this.byId.get(id), recompute });
     stepDream(this.entities, this.now, this.dreamHost);
+    this.syncSummons();
+    syncRunes(this.entities, this.now);
     // After the dream step, so a layer that just changed is the one the tools see.
     this.finder.tick({ events: this.events, world: this.world });
     wander({
@@ -1289,6 +1307,12 @@ export class SimWorld {
       const canAct = e.combat?.action?.kind !== 'dead' && (!mounted || e.riding!.state === 'riding') && !e.progress.dialogue && !e.progress.shop && !e.progress.atShrine;
       const fireHeld = canAct && Boolean(cmd && ((cmd.held | cmd.pressed) & BTN.light));
       const reloadPressed = canAct && Boolean(cmd && (cmd.pressed & BTN.reload));
+      // In Pacha the trigger casts a spell instead (combat/pachaGunfire.ts): no rounds, reload or zoom.
+      if (inPacha(e.tf.pos.x, e.tf.pos.z)) {
+        pachaGunTick(ctx, e, gun.itemId, entry.runtime, canAct && Boolean(cmd && (cmd.pressed & BTN.light)), fireHeld);
+        entry.aim = undefined;
+        continue;
+      }
       // Zoom is a toggle the aim button steps through; what the gun allows decides how far.
       const rt = entry.runtime;
       const steps = mounted ? 0 : zoomStepsOf(gun.itemId, isDual);
@@ -1676,6 +1700,34 @@ export class SimWorld {
       const wasDead = e.combat?.action?.kind === 'dead';
       this.reset(e, b.home, b.homeYaw);
       if (wasDead) this.events.push({ type: 'respawn', entity: e.id });
+    }
+  }
+
+  /** Each summoned placement's conditions (`enemies[].when`), by its entity. */
+  private readonly summonGates = new Map<EntityId, readonly Condition[]>();
+
+  /**
+   * A summoned placement is there only while its conditions hold for a player; otherwise it waits
+   * offstage at home, whole. Dead and called again, it comes back by its own respawn timer.
+   */
+  private syncSummons(): void {
+    if (!this.summonGates.size) return;
+    const players = this.entities.filter((p) => p.progress && p.owner !== undefined);
+    for (const [id, when] of this.summonGates) {
+      const e = this.byId.get(id);
+      if (!e?.brain) {
+        this.summonGates.delete(id);
+        continue;
+      }
+      const on = players.some((p) => checkAll(when, p.progress!, this.world));
+      if (!on && !e.summonHold && !e.brain.held) {
+        this.reset(e, e.brain.home, e.brain.homeYaw);
+        holdSummon(e);
+      } else if (on && e.summonHold) {
+        delete e.brain.held;
+        delete e.summonHold;
+        this.events.push({ type: 'respawn', entity: e.id });
+      }
     }
   }
 

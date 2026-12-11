@@ -15,7 +15,7 @@ import { charmOf, staffOf } from '../systems/rpg';
 import { sanctuaryBlocks } from '../systems/sanctuary';
 import { absorbWard } from './pachaSpells';
 import { rootedMult } from './powers/snare';
-import { sigilAffinity } from './sigils';
+import { advanceRune, sigilAffinity } from './sigils';
 import { applyStatus } from './statuses';
 import { staffAfterReaction, staffOnHit, staffPoiseMult, staffPushback, staffStaggerBonus } from './staffTraits';
 import type { Action, Entity } from '../entity';
@@ -129,10 +129,10 @@ function strikeDamage(target: Entity, strike: MeleeStrike | null): number {
 /** The element chart (content/elements.ts): a spell's element against the enemy's. */
 export const elementalOf = (target: Entity, info: Pick<HitInfo, 'move'>): ElementAffinity => elementAffinity(moveElement(info.move), enemyElement(target.brain?.def));
 
-export function computeDamage(attacker: Entity, target: Entity, info: HitInfo, bonus = 1): { damage: number; crit: boolean; affinity: Affinity; elemental: ElementAffinity } {
+export function computeDamage(attacker: Entity, target: Entity, info: HitInfo, bonus = 1, now = 0): { damage: number; crit: boolean; affinity: Affinity; elemental: ElementAffinity } {
   const tc = target.combat!;
   const crit = info.crit;
-  const affinity = sigilAffinity(target, info, affinityOf(target, info.kind));
+  const affinity = sigilAffinity(target, info, affinityOf(target, info.kind), now);
   const elemental = elementalOf(target, info);
   if (info.fixedDamage !== undefined) return { damage: affinity === 'immune' ? 0 : Math.max(1, Math.round(info.fixedDamage)), crit, affinity, elemental };
   const mitig = (info.base * 100) / (100 + tc.defense[info.kind]);
@@ -228,7 +228,7 @@ export function resolveHit(ctx: CombatCtx, attacker: Entity, target: Entity, inf
       if (target.progress) onRelicParry(ctx, target);
       return 'parried';
     }
-    const { damage } = computeDamage(attacker, target, info);
+    const { damage } = computeDamage(attacker, target, info, 1, ctx.now);
     const chip = Math.max(1, Math.round(damage * BLOCK.chip));
     tv.hp -= chip;
     tv.stamina -= (info.poise / 2) * blockStaminaMul(target);
@@ -256,9 +256,11 @@ export function resolveHit(ctx: CombatCtx, attacker: Entity, target: Entity, inf
   if (ac && crit && ac.critNext && strike !== 'breakCrit') ac.critNext = false;
   if (strike === 'breakCrit' && ta?.kind === 'stagger') ta.critTaken = true;
   const weakSpot = weakSpotMult(target, info);
-  const rolled = computeDamage(attacker, target, { ...info, crit }, weakSpot * strikeDamage(target, strike));
+  const rolled = computeDamage(attacker, target, { ...info, crit }, weakSpot * strikeDamage(target, strike), ctx.now);
   let damage = rolled.damage;
   const affinity = rolled.affinity;
+  // A Rank Construct's rune moves on once its answer has landed.
+  if (affinity !== 'immune') advanceRune(target, info, ctx.now);
   // Surgebriar: an unguarded hit from anything but a boss can fall to block chip. Never an unblockable.
   if (target.progress && tryBriar(ctx, target, !!info.unblockable, attacker.kind === 'boss' || !!attacker.boss)) {
     damage = affinity === 'immune' ? 0 : Math.max(1, Math.round(damage * BLOCK.chip));

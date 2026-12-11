@@ -1,4 +1,3 @@
-import { unpatched } from './unpatched';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DIALOGUE, type DialogueGraph } from '../../src/content/dialogue';
@@ -12,6 +11,7 @@ import { DROPS } from '../../src/content/loot';
 import { NPCS } from '../../src/content/npcs';
 import { OBJECTS } from '../../src/content/objects';
 import { AI_STYLES } from '../../src/content/packs/aiStyles';
+import { EXPANSION_PACKS } from '../../src/content/packs/expansion';
 import {
   DREAM_AI_STYLES, DREAM_DIALOGUE, DREAM_DIALOGUE_PATCHES, DREAM_DROPS, DREAM_ELEMENTS, DREAM_ENEMIES, DREAM_OBJECTS, DREAM_QUEST_IDS,
   DREAM_QUESTS, DREAM_REGION, DREAM_SIZES, ECHO_PIT_SHRINE,
@@ -177,7 +177,14 @@ describe("the Dreamer's Path pack", () => {
       ['COLLECTOR_PEPE_DREAMERS_PATH', 'ELDER_PEPE_DREAMERS_PATH', 'GRANNY_NOD', 'PROP_SIGNPOST_DREAM', 'VOICE_IN_DREAM', 'WEAVER_TANSY_DREAMERS_PATH'],
     );
     // New characters: whole graphs, as drafted.
-    expect(unpatched(DREAM_DIALOGUE.granny_nod), 'without the later packs\' patches').toEqual(draft.GRANNY_NOD);
+    // A later pack's patches (Pacha's "The Last Verse") add to Granny Nod in place: leave them out.
+    const later = EXPANSION_PACKS.filter((p) => p.id !== 'dreamersPath').flatMap((p) => p.dialoguePatches ?? []).filter((p) => p.graph === 'granny_nod');
+    const granny = DREAM_DIALOGUE.granny_nod;
+    expect({
+      ...granny,
+      entry: granny.entry.filter((r) => !later.some((p) => p.entry.includes(r))),
+      nodes: Object.fromEntries(Object.entries(granny.nodes).filter(([id]) => !later.some((p) => id in p.nodes))),
+    }).toEqual(draft.GRANNY_NOD);
     expect(DREAM_DIALOGUE.voice_in_dream).toEqual(draft.VOICE_IN_DREAM);
     expect(DREAM_DIALOGUE.prop_signpost_dream).toEqual(draft.PROP_SIGNPOST_DREAM);
     for (const id of Object.keys(DREAM_DIALOGUE)) expect(DIALOGUE[id]).toBe(DREAM_DIALOGUE[id]);

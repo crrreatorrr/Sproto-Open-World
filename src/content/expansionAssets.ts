@@ -261,8 +261,10 @@ P('prop_frost_lily', prim('cone', [0.6, 1, 0.6], 0xbfe8ff, 0x7fc8ff));
 P('prop_storm_thistle', prim('cone', [0.7, 1.8, 0.7], 0x8a70c8, 0xfff27a));
 P('prop_chained_tome', prim('box', [0.6, 1.1, 0.5], 0x3a3a6a, VIOLET));
 P('prop_heart_sockets', prim('cylinder', [0.8, 1, 0.8], 0x6a4a2a, 0xffd890));
-// Not a §10 P id: the Ley Stone (§10.7's bld_ley_stone) as the interactable it is in the overworld, a pale post with a glow.
-P('prop_ley_stone', prim('post', [0.8, 2.4, 0.8], 0x8a90a8, 0x9fe0ff));
+// "The Wizard's Gifts" (§6.6): a Ley Stone (a standing stone with a blue vein) and the rune an
+// illusion wall shows when the Seer's Eye finds it.
+P('prop_ley_stone', prim('box', [0.8, 2.2, 0.6], 0x6a6a7a, 0x9fe0ff));
+P('prop_illusion_rune', prim('box', [1.6, 2, 0.2], 0xb0a0ff, 0xc0d0ff));
 
 /** Pacha's eight spells (§6.5), each with its element's colour and the sound it borrows. */
 const SPELLS: readonly [id: string, color: number, vfx: VfxBase, sound: ShippedSound, rate: number][] = [
