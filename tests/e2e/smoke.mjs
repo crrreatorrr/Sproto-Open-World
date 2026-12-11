@@ -22,7 +22,11 @@
  *   npm run test:e2e                 # headless
  *   npm run test:e2e -- --shots DIR  # also save screenshots
  *   SMOKE_STRICT_LONGTASKS=1 npm run test:e2e   # real GPU, long tasks asserted
+ *   SMOKE_QUALITY=low SMOKE_DSF=2 node tests/e2e/smoke.mjs   # a graphics quality set before load, on a Retina-like page
+ *
+ * Over the gameplay window it also reports frame time (p50, p95, worst), draw calls and the JS heap.
  */
+import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
 
@@ -35,6 +39,12 @@ const url = server.resolvedUrls.local[0];
 
 // SMOKE_STRICT_LONGTASKS=1: use the machine's real GPU and assert long tasks (run it on the target laptop).
 const strictLongTasks = process.env.SMOKE_STRICT_LONGTASKS === '1';
+// SMOKE_QUALITY: start with this graphics quality (the settings' `quality`), as a player who chose it.
+const quality = process.env.SMOKE_QUALITY ?? null;
+// The build's data epoch (src/save/dataEpoch.ts): without it the game wipes `sow.settings` on boot.
+const epoch = readFileSync('src/save/dataEpoch.ts', 'utf8').match(/DATA_EPOCH = '([^']+)'/)[1];
+// SMOKE_DSF: device pixels per CSS pixel (2 for a Retina laptop, where each quality's pixel ratio applies).
+const dsf = Number(process.env.SMOKE_DSF ?? 1);
 // Headless Chromium never gets a GPU, so strict mode opens a visible window.
 const browser = await chromium.launch(strictLongTasks ? { headless: false } : { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const errors = [];
@@ -71,12 +81,18 @@ function padInit() {
 
 /** A fresh page with the simulated pad; console errors from every page count. */
 async function openPage() {
-  const p = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const p = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: dsf });
   p.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text());
   });
   p.on('pageerror', (e) => errors.push(String(e)));
   await p.addInitScript(padInit);
+  if (quality) {
+    await p.addInitScript(([q, e]) => {
+      localStorage.setItem('sow.epoch', e);
+      localStorage.setItem('sow.settings', JSON.stringify({ quality: q }));
+    }, [quality, epoch]);
+  }
   return p;
 }
 let page = await openPage();
@@ -157,6 +173,18 @@ try {
   await page.evaluate(() => {
     window.__long = [];
     new PerformanceObserver((l) => window.__long.push(...l.getEntries().map((e) => e.duration))).observe({ type: 'longtask', buffered: false });
+    // Frame times, draw calls and the heap over the same window: reported, not asserted.
+    const r = window.__qa.app.renderer.renderer;
+    const f = window.__frames = { dts: [], calls: 0, heap: 0, on: true };
+    let last = performance.now();
+    const step = (now) => {
+      f.dts.push(now - last);
+      last = now;
+      f.calls = Math.max(f.calls, r.info.render.calls);
+      f.heap = Math.max(f.heap, performance.memory?.usedJSHeapSize ?? 0);
+      if (f.on) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   });
 
   const start = s.player.pos;
@@ -190,6 +218,14 @@ try {
   // count is reported, not asserted. SMOKE_STRICT_LONGTASKS=1 asserts it anyway.
   // Measured over gameplay only: the context-loss step below rebuilds every shader on purpose.
   const long = await page.evaluate(() => window.__long.splice(0));
+  const ft = await page.evaluate(() => {
+    const f = window.__frames;
+    f.on = false;
+    const d = f.dts.slice(1).sort((a, b) => a - b);
+    const at = (p) => d[Math.min(d.length - 1, Math.floor(p * d.length))];
+    return { n: d.length, p50: at(0.5), p95: at(0.95), worst: d[d.length - 1], over: d.filter((x) => x > 1000 / 30).length, calls: f.calls, heapMb: f.heap / 1048576 };
+  });
+  console.log(`  info gameplay${quality ? ` on ${quality}` : ''}: ${ft.n} frames, p50 ${ft.p50.toFixed(1)} ms, p95 ${ft.p95.toFixed(1)} ms, worst ${ft.worst.toFixed(1)} ms, ${ft.over} over 33.3 ms; draw calls up to ${ft.calls}; JS heap up to ${ft.heapMb.toFixed(0)} MB`);
   const worst = long.length ? Math.max(...long) : 0;
   const gpu = await page.evaluate(() => {
     const gl = document.querySelector('canvas.game-canvas').getContext('webgl2');
@@ -386,7 +422,9 @@ try {
     await page.evaluate(() => window.__pad.axes(0, 0));
     check(dist < 9, 'closes in on an enemy', `${dist.toFixed(2)} m away`);
     // Lock-on acquires in the camera's cone: turn the camera at it with the right stick first
-    // (whichever way the stick turns it, the error shrinks; flip if it grows).
+    // (whichever way the stick turns it, the error shrinks; flip if it grows). The steps are counted in
+    // frames, so a fast GPU (120 Hz) turns far less per step than a software one: allow enough steps
+    // for half a turn there. A run that gets there stops early.
     const camErr = (st) => {
       const me = st.player.pos;
       const near = st.enemies.filter((e) => e.action !== 'dead').sort((a, b) => Math.hypot(a.pos.x - me.x, a.pos.z - me.z) - Math.hypot(b.pos.x - me.x, b.pos.z - me.z))[0];
@@ -396,7 +434,7 @@ try {
     };
     let turn = 1;
     let err = camErr(await state());
-    for (let i = 0; i < 60 && Math.abs(err) > 0.25; i++) {
+    for (let i = 0; i < 300 && Math.abs(err) > 0.25; i++) {
       await page.evaluate((x) => window.__pad.look(x, 0), turn * Math.sign(err) * 0.7);
       await frames(2);
       const next = camErr(await state());

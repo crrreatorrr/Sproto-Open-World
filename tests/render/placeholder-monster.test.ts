@@ -27,6 +27,14 @@ describe('buildPlaceholderMonster', () => {
     });
   }
 
+  it('draws each body in one mesh, and a dream creature\'s motes in one more (one draw a pass each)', () => {
+    for (const shape of SHAPES) {
+      const meshes: THREE.Mesh[] = [];
+      buildPlaceholderMonster({ shape, color: 0x88aa44, dream: true }, BODY).traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh); });
+      expect(meshes.length, shape).toBe(2);
+    }
+  });
+
   it('crowns a boss with a ring of light', () => {
     const g = buildPlaceholderMonster({ shape: 'biped', color: 0x884444, boss: true }, BODY);
     expect(g.getObjectByName('crown')).toBeDefined();
