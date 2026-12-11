@@ -519,5 +519,29 @@ Checked and left alone:
 
 ## After P5b
 
-P5b (#126) adds caches that pay Mastery XP and Sprouts. When it merges, this branch takes it and
-reruns the route ledger; the result goes here.
+P5b (#126) adds caches that pay Mastery XP and Sprouts. This is the route ledger with P5b's head
+(f7e0a6f) merged onto this branch's tuning; it is rerun when P5b lands on `main`.
+
+```text
+Waking in Pacha                                                L20 rank 1 (0 MXP)  0 Sprouts
+Glade and Spellcourt camps, the Ropes of Magic                 L21 rank 2 (2412 MXP)  99 Sprouts
+The Wizard's Gifts                                             L21 rank 2 (2662 MXP)  229 Sprouts  bought itm_tome_ice_lance
+Hunt: Nightcap (Glade)                                         L21 rank 2 (9862 MXP)  479 Sprouts
+Trial of Embers: camps, thrice_burnt                           L23 rank 3 (26682 MXP)  841 Sprouts  [asks 2, had 2, grind 0]  bought itm_tome_emberfall, itm_tome_thunderclap
+Trial of Frost: camps, old_winterbloom                         L25 rank 4 (45652 MXP)  1990 Sprouts  [asks 3, had 3, grind 0]  bought itm_tome_moonstep
+Trial of Storms: camps, stormherd                              L27 rank 5 (66132 MXP)  2701 Sprouts  [asks 4, had 4, grind 0]  bought itm_tome_petal_ward
+Trial of Bells: camps, unwritten                               L28 rank 6 (86192 MXP)  3316 Sprouts  [asks 5, had 5, grind 0]  bought itm_tome_arcane_orb
+Hunts: Ink Tyrant (Library), then Spark of the Herd (Storms)   L30 rank 7 (103802 MXP)  3236 Sprouts  bought itm_tome_mote_familiar
+The Unsung (Heartwood)                                         L30 rank 8 (128042 MXP)  4940 Sprouts  [asks 6, had 7, grind 0]
+Side quests: Lost Pages, Ley Lines, Dream Secrets, Pip         L30 rank 8 (130642 MXP)  7120 Sprouts
+rank 10: 16 more clears of the richest camp (2580 MXP each). Shop 5250, Fennel 6000.
+```
+
+- **Rank timing doesn't move.** The caches add about 4,350 Mastery XP: 11 Ley caches at 150, six
+  grove and page caches at 250, and six dream caches at 200. That is small against a land's 16,000–20,000.
+  Every gate still opens on arrival with no rank to spare, the story still ends at rank 8, and rank 10
+  is 16 clears past it instead of 17. The table needs no change for P5b.
+- **The purse roughly doubles.** After the Unsung it holds 4,940 Sprouts, and 7,120 after the side
+  quests (3,520 without P5b). Every tome is still bought on the step it opens. After the story the
+  purse almost covers Starfall and both of Fennel's staffs (7,500). Prices stay: they are set for a
+  player who skips the caches, and the caches are the reward for finding them.
