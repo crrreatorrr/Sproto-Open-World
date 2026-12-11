@@ -21,7 +21,7 @@ export const GRAND_WIZARD = 'grand_wizard';
 
 /** Each spell's tome: its icon id's spell part, the Mastery rank it opens at, and its price. */
 export const PACHA_TOMES: readonly { spell: PachaSpellId; tome: string; rank: number; price: number }[] = ([
-  ['iceLance', 'ice_lance', 2, 300],
+  ['iceLance', 'ice_lance', 2, 250],
   ['emberfall', 'emberfall', 3, 400],
   ['thunderclap', 'thunderclap', 3, 400],
   ['moonstep', 'moonstep', 4, 500],

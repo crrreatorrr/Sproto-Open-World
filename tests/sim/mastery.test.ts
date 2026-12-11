@@ -184,12 +184,13 @@ describe('Magic Mastery', () => {
     w.dispose();
   });
 
-  it('the first-draft table is cumulative and rises every rank', () => {
+  it('the table is cumulative and rises every rank', () => {
     expect(MASTERY_XP).toHaveLength(10);
     expect(MASTERY_XP[0]).toBe(0);
     for (let r = 1; r < 10; r++) expect(MASTERY_XP[r]).toBeGreaterThan(MASTERY_XP[r - 1]);
-    // Rank 10 is never more XP than the whole level curve.
-    expect(MASTERY_XP[9]).toBeLessThan(xpForLevel(LEVEL_CAP));
+    // Rank 10 is never more XP than Pacha's multiple of the whole level curve (balance Q1: Act Two's
+    // spell kills pay three times their XP, so the tuned table passes the curve itself).
+    expect(MASTERY_XP[9]).toBeLessThan(PACHA_MASTERY_MULT * xpForLevel(LEVEL_CAP));
   });
 });
 
