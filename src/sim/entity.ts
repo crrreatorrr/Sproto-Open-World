@@ -581,6 +581,8 @@ export interface EnemyBrain {
   called?: boolean;
   /** It died staggered, so a stagger-only drop still falls. */
   wasStaggered?: boolean;
+  /** A Rank Construct's rune (content/enemies.ts RuneLock): the current answer's index, or for `mirror` the last one that landed. */
+  rune?: number;
   /** Perfect dodges against it in the current fight. */
   dodges?: number;
   /** Swings the parry-drill dummy has started. */
@@ -777,6 +779,8 @@ export interface Entity {
   offLayer?: true;
   /** The layer system set `brain.held` (going off-layer), so it alone releases it. A hold set by another system is left alone. */
   layerHold?: true;
+  /** A summoned placement (`enemies[].when`) held offstage because its conditions don't hold. */
+  summonHold?: true;
   /** Presentation hint only: which model to draw. */
   view: { model: string; tint?: number; scale?: number };
 }
