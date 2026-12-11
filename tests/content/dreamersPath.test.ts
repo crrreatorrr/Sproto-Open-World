@@ -1,3 +1,4 @@
+import { unpatched } from './unpatched';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DIALOGUE, type DialogueGraph } from '../../src/content/dialogue';
@@ -176,7 +177,7 @@ describe("the Dreamer's Path pack", () => {
       ['COLLECTOR_PEPE_DREAMERS_PATH', 'ELDER_PEPE_DREAMERS_PATH', 'GRANNY_NOD', 'PROP_SIGNPOST_DREAM', 'VOICE_IN_DREAM', 'WEAVER_TANSY_DREAMERS_PATH'],
     );
     // New characters: whole graphs, as drafted.
-    expect(DREAM_DIALOGUE.granny_nod).toEqual(draft.GRANNY_NOD);
+    expect(unpatched(DREAM_DIALOGUE.granny_nod), 'without the later packs\' patches').toEqual(draft.GRANNY_NOD);
     expect(DREAM_DIALOGUE.voice_in_dream).toEqual(draft.VOICE_IN_DREAM);
     expect(DREAM_DIALOGUE.prop_signpost_dream).toEqual(draft.PROP_SIGNPOST_DREAM);
     for (const id of Object.keys(DREAM_DIALOGUE)) expect(DIALOGUE[id]).toBe(DREAM_DIALOGUE[id]);

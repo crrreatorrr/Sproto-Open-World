@@ -42,13 +42,15 @@ function loadBaked(regionDir: string, keep: (cx: number, cz: number) => boolean 
 
 /**
  * Collection spots outside Sproutvale and the Rootdeep (a Bramble camp in Bellmere, the ford's wreck,
- * a dig site), by region: the cells within 8 m of each, so the spot and its guards stand on ground.
+ * a dig site) and Pacha's people, by region: the cells within 8 m of each, so the spot and its guards stand on ground.
  */
 const spotCells = new Map<string, Set<string>>();
 for (const p of [
   ...WORLD_CONTENT.chests.filter((c) => c.chest.items.some((i) => SPOTS[i.item])),
   ...(WORLD_CONTENT.objects ?? []).filter((o) => Object.values(SPOTS).some((k) => o.id.startsWith(k))),
   ...(WORLD_CONTENT.camps ?? []).filter((c) => c.members.some((m) => Object.values(SOURCES).includes(m.def))),
+  // Pacha's people, so they can be talked to (its other cells stay unbuilt).
+  ...(WORLD_CONTENT.npcs ?? []).filter((n) => regionAt(n.pos[0], n.pos[2]).id === 'pacha'),
 ]) {
   const region = regionAt(p.pos[0], p.pos[2]).id;
   if (region === 'sproutvale' || region === 'rootdeep') continue;
@@ -133,16 +135,22 @@ export function standBy(w: SimWorld, id: string): void {
   throw new Error(`${id} can't be used from anywhere around it`);
 }
 
-/** Talk to an NPC to the end, taking the choice that starts `start` when one is offered. */
+/**
+ * Talk to an NPC to the end, taking the choice that starts `start` when one is offered, and otherwise
+ * the first choice that does not lead back to a line already heard (a menu that returns to itself).
+ */
 export function talk(w: SimWorld, npc: string, start?: string): SimEvent[] {
   const out: SimEvent[] = [];
   standBy(w, npc);
   out.push(...tick(w, press(BTN.interact)));
   const graph = DIALOGUE[NPCS[npc].dialogue];
-  for (let i = 0; i < 12 && prog(w).dialogue; i++) {
+  const heard = new Set<string>();
+  for (let i = 0; i < 24 && prog(w).dialogue; i++) {
+    heard.add(prog(w).dialogue!.node);
     const node = graph.nodes[prog(w).dialogue!.node];
     const open = w.view().dialogueChoices(0);
-    const pick = open.find((c) => node.choices?.[c.index].do?.some((fx) => 'startQuest' in fx && fx.startQuest === start)) ?? open[0];
+    const fresh = (c: { index: number }) => { const next = node.choices?.[c.index].next; return !next || !heard.has(next); };
+    const pick = open.find((c) => node.choices?.[c.index].do?.some((fx) => 'startQuest' in fx && fx.startQuest === start)) ?? open.find(fresh) ?? open[0];
     const c = idleInput(w0Yaw);
     c.ui = [{ kind: 'dialogueChoose', choice: pick?.index ?? 0 }];
     out.push(...tick(w, c));

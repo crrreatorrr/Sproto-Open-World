@@ -261,6 +261,8 @@ P('prop_frost_lily', prim('cone', [0.6, 1, 0.6], 0xbfe8ff, 0x7fc8ff));
 P('prop_storm_thistle', prim('cone', [0.7, 1.8, 0.7], 0x8a70c8, 0xfff27a));
 P('prop_chained_tome', prim('box', [0.6, 1.1, 0.5], 0x3a3a6a, VIOLET));
 P('prop_heart_sockets', prim('cylinder', [0.8, 1, 0.8], 0x6a4a2a, 0xffd890));
+// Not a §10 P id: the Ley Stone (§10.7's bld_ley_stone) as the interactable it is in the overworld, a pale post with a glow.
+P('prop_ley_stone', prim('post', [0.8, 2.4, 0.8], 0x8a90a8, 0x9fe0ff));
 
 /** Pacha's eight spells (§6.5), each with its element's colour and the sound it borrows. */
 const SPELLS: readonly [id: string, color: number, vfx: VfxBase, sound: ShippedSound, rate: number][] = [
@@ -308,6 +310,8 @@ I('itm_tyrants_quill', 'trophy', 0x6a6ab0);
 I('itm_calfs_spark', 'trophy', 0xfff27a);
 I('itm_starweave_robe', 'robe', 0x5a5aa8, robe(0x1a1a40));
 for (let n = 1; n <= 3; n++) I(`itm_starweave_charm_${n}`, 'charm', 0x9fb0ff, charm);
+// Not in §10: the Echo of Pip's charm, §6.10's "Pip's Echo" reward (+mana for each woven spell).
+I('itm_echo_charm', 'charm', 0xd8a050, charm);
 
 for (const [id, color, base] of SPELLS) V(`vfx_spell_${id}`, base, color);
 V('vfx_illusion_reveal', 'motes', 0xc0d0ff);

@@ -1,3 +1,4 @@
+import { unpatched } from './unpatched';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DIALOGUE } from '../../src/content/dialogue';
@@ -133,8 +134,10 @@ describe('Bellmere: the dialogue matches the approved draft', () => {
       expect(g, graph[1]).toBeDefined();
       expect(DIALOGUE[graph[1]]).toBe(g);
       const nodeIds = [...block.matchAll(/^ {4}(\w+): \{/gm)].map((m) => m[1]);
-      expect(Object.keys(g.nodes).sort(), graph[1]).toEqual(nodeIds.sort());
-      for (const [id, n] of Object.entries(g.nodes)) for (const text of [n.text]) expect(block.includes(JSON.stringify(text).slice(1, -1).replace(/\\"/g, '"')) || block.includes(text.replace(/'/g, "\\'")) || block.includes(text), `${graph[1]}.${id}`).toBe(true);
+      // Other packs' lines for the same character (dialogue patches) are checked against their own drafts.
+      const own = unpatched(g);
+      expect(Object.keys(own.nodes).sort(), graph[1]).toEqual(nodeIds.sort());
+      for (const [id, n] of Object.entries(own.nodes)) for (const text of [n.text]) expect(block.includes(JSON.stringify(text).slice(1, -1).replace(/\\"/g, '"')) || block.includes(text.replace(/'/g, "\\'")) || block.includes(text), `${graph[1]}.${id}`).toBe(true);
     }
     expect(Object.keys(BELL_DIALOGUE).sort()).toEqual(['mayor_gilda', 'old_tolly', 'pip', 'sergeant_brass', 'wren']);
   });
