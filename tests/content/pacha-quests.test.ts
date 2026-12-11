@@ -14,6 +14,7 @@ import { HUNTS, PACHA_TRIALS, PACHA_TRIAL_REGION, bridgeKnot, trialObjects } fro
 import { GRAND_WIZARD_DIALOGUE, PACHA_WIZARD_PATCHES, WIZARD } from '../../src/content/packs/pacha/wizard';
 import { QUESTS, type Condition, type Effect } from '../../src/content/quests';
 import { WORLD_CONTENT as C } from '../../src/content/world/worldContent';
+import { unpatched } from './unpatched';
 
 /**
  * Act Two, the trials and the Grand Wizard's side quests (expansion plan §6.10, implementation plan
@@ -182,8 +183,10 @@ describe('Act Two and the trials (P5a)', () => {
     it("the Grand Wizard's lines and rules, in the draft's order", () => {
       expect(wizard).toBeDefined();
       expect(DIALOGUE[WIZARD]).toBe(GRAND_WIZARD_DIALOGUE);
-      expect(GRAND_WIZARD_DIALOGUE.entry.map((r) => r.node)).toEqual(wizard.entry.map((r) => r.node).filter((n) => !ley(n)));
-      expect(Object.keys(GRAND_WIZARD_DIALOGUE.nodes).sort()).toEqual(Object.keys(wizard.nodes).filter((n) => !ley(n)).sort());
+      // The Ley Lines lines are P5b's patch (secrets.ts): leave every pack's patches out.
+      const own = unpatched(GRAND_WIZARD_DIALOGUE);
+      expect(own.entry.map((r) => r.node)).toEqual(wizard.entry.map((r) => r.node).filter((n) => !ley(n)));
+      expect(Object.keys(own.nodes).sort()).toEqual(Object.keys(wizard.nodes).filter((n) => !ley(n)).sort());
       for (const [id, n] of Object.entries(wizard.nodes)) {
         if (ley(id)) continue;
         const live = GRAND_WIZARD_DIALOGUE.nodes[id];
