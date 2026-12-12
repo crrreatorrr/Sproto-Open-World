@@ -57,6 +57,8 @@ export const DIALOGUE: Record<string, DialogueGraph> = {
       { if: [{ quest: 'q_wake_up', status: 'complete' }], node: 'pest_offer' },
       { if: [{ quest: 'q_wake_up', status: 'active', step: 3 }], node: 'seed_return' },
       { if: [{ quest: 'q_wake_up', status: 'active', step: 4 }], node: 'seed_thanks' },
+      // The dummies broken, his busy line would still be about them (QA QST-08).
+      { if: [{ quest: 'q_wake_up', status: 'active', step: 2 }], node: 'chest_busy' },
       { if: [{ quest: 'q_wake_up', status: 'active' }], node: 'busy' },
       { node: 'intro' },
     ],
@@ -73,6 +75,7 @@ export const DIALOGUE: Record<string, DialogueGraph> = {
       },
       intro_deja: { speaker: 'Elder Pepe', text: 'Harvests rhyme, that is all. Go on. The dummies will not break themselves.' },
       busy: { speaker: 'Elder Pepe', text: 'The yard is just north of here. Go on, the dummies will not break themselves.' },
+      chest_busy: { speaker: 'Elder Pepe', text: 'Three dummies down, I heard. The old chest is right beside them. Go and see what it kept for you.' },
       seed_return: { speaker: 'Elder Pepe', text: 'A Sprout Seed! The old chest still had one. Good. Plant it in your heart, as my mother said.', next: 'seed_thanks' },
       seed_thanks: { speaker: 'Elder Pepe', text: 'Now rest at the Shrine of First Light. Shrines heal you, refill your tonics and let you grow stronger.' },
       pest_offer: {
@@ -109,6 +112,8 @@ export const DIALOGUE: Record<string, DialogueGraph> = {
     id: 'captain_agent',
     entry: [
       { if: [{ quest: 'q_scrapjaw', status: 'complete' }], node: 'after_quarry' },
+      // Scrapjaw beaten, the quest's last step is the Elder's (QA QST-08).
+      { if: [{ quest: 'q_scrapjaw', status: 'active', step: 3 }], node: 'scrapjaw_tell' },
       { if: [{ quest: 'q_scrapjaw', status: 'active' }], node: 'scrapjaw_busy' },
       // Pending owner decision: offer Scrapjaw here, instead of starting it when Thornwood ends.
       { if: [{ quest: 'q_scrapjaw', status: 'available' }, { not: { flag: 'dialogue.q_thornwood.done' } }], node: 'after' },
@@ -170,6 +175,7 @@ export const DIALOGUE: Record<string, DialogueGraph> = {
         ],
       },
       scrapjaw_busy: { speaker: 'Captain Agent', text: "Down through the ravine, past the gate. Don't let him rush you." },
+      scrapjaw_tell: { speaker: 'Captain Agent', text: 'Scrapjaw, down? Then go and tell Elder Pepe, recruit. He has waited long enough to hear it.' },
       after_quarry: { speaker: 'Captain Agent', text: 'Scrapjaw, down. I will be telling recruits about that one for years. Keep your guard up, all the same.' },
     },
   },
@@ -210,6 +216,8 @@ export const DIALOGUE: Record<string, DialogueGraph> = {
     entry: [
       { if: [{ quest: 'q_mill', status: 'complete' }, { not: { flag: 'dialogue.q_mill.done' } }], node: 'mill_done' },
       { if: [{ quest: 'q_mill', status: 'complete' }], node: 'after' },
+      // Big Coin gone, only the lever is left (QA QST-08).
+      { if: [{ quest: 'q_mill', status: 'active', step: 2 }], node: 'lever_busy' },
       { if: [{ quest: 'q_mill', status: 'active' }], node: 'busy' },
       { node: 'offer' },
     ],
@@ -223,6 +231,7 @@ export const DIALOGUE: Record<string, DialogueGraph> = {
         ],
       },
       busy: { speaker: 'Miller Pepe', text: 'Across the bridge and up the west bank. Big Coin hides behind his friends.' },
+      lever_busy: { speaker: 'Miller Pepe', text: 'Big Coin is gone? Then pull the lever by the wheel, and let her turn.' },
       mill_done: {
         speaker: 'Miller Pepe',
         text: 'Hear that wheel? Music. Lightning jumps from one to the next, remember that.',

@@ -47,6 +47,31 @@ describe("Pip's Echo's talk with Pip (QST-02)", () => {
   });
 });
 
+// QST-08: each busy line matched every step of its quest, so it still talked about the step just done.
+describe('busy lines follow the step', () => {
+  const pest = { q_wake_up: done, q_pest_control: done, q_watchtower: done, q_thornwood: done };
+
+  it("Elder Pepe: the dummies, then the chest beside them", () => {
+    expect(opens('elder_pepe', { q_wake_up: at(0) })).toBe('busy');
+    expect(opens('elder_pepe', { q_wake_up: at(1) })).toBe('busy');
+    expect(opens('elder_pepe', { q_wake_up: at(2) })).toBe('chest_busy');
+    expect(DIALOGUE.elder_pepe.nodes.chest_busy.text).toMatch(/chest/);
+  });
+
+  it('Captain Agent: Scrapjaw, then the Elder', () => {
+    for (const step of [0, 1, 2]) expect(opens('captain_agent', { ...pest, q_scrapjaw: at(step) })).toBe('scrapjaw_busy');
+    expect(opens('captain_agent', { ...pest, q_scrapjaw: at(3) })).toBe('scrapjaw_tell');
+    expect(DIALOGUE.captain_agent.nodes.scrapjaw_tell.text).toMatch(/Elder/);
+  });
+
+  it('Miller Pepe: Big Coin, then the lever', () => {
+    expect(opens('miller_pepe', { q_mill: at(0) })).toBe('busy');
+    expect(opens('miller_pepe', { q_mill: at(1) })).toBe('busy');
+    expect(opens('miller_pepe', { q_mill: at(2) })).toBe('lever_busy');
+    expect(DIALOGUE.miller_pepe.nodes.lever_busy.text).toMatch(/lever/);
+  });
+});
+
 describe('dream steps (QST-04)', () => {
   const layers = new Map<string, string>();
   for (const key of ['npcs', 'shrines', 'chests', 'objects', 'enemies', 'portals'] as const) {
