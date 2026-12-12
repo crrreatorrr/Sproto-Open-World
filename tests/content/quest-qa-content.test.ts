@@ -72,6 +72,30 @@ describe('busy lines follow the step', () => {
   });
 });
 
+// QST-09 and QST-10: a gun class (the Soldier, Pepe) was told about a staff it never got, and given
+// no hint that a gun can't block.
+describe('the gun classes hear about guns', () => {
+  it("QST-09: Collector Pepe names the Raygun a gun class gets, and the Moonward staff a staff class gets", () => {
+    const back = { q_relics: at(1) };
+    expect(opens('collector_pepe', back, 'wizard')).toBe('relics_done');
+    expect(opens('collector_pepe', back, 'pepe_warrior')).toBe('relics_done');
+    for (const cls of ['soldier', 'pepe'] as const) expect(opens('collector_pepe', back, cls), cls).toBe('relics_done_gun');
+    const gun = DIALOGUE.collector_pepe.nodes.relics_done_gun;
+    expect(gun.text).toMatch(/Raygun/);
+    expect(gun.text).not.toMatch(/staff/i);
+    // Both go on to the lantern, which is what the quest's turn-in waits for.
+    expect(gun.next).toBe('relics_lantern');
+    expect(DIALOGUE.collector_pepe.nodes.relics_done.next).toBe('relics_lantern');
+  });
+
+  it("QST-10: Captain Agent's parry tip tells a gun class to take up the staff", () => {
+    const drill = { q_wake_up: done, q_pest_control: done, q_watchtower: at(0) };
+    expect(opens('captain_agent', drill, 'wizard')).toBe('parry_tip');
+    expect(opens('captain_agent', drill, 'soldier')).toBe('parry_tip_gun');
+    expect(DIALOGUE.captain_agent.nodes.parry_tip_gun.text).toMatch(/staff/i);
+  });
+});
+
 describe('dream steps (QST-04)', () => {
   const layers = new Map<string, string>();
   for (const key of ['npcs', 'shrines', 'chests', 'objects', 'enemies', 'portals'] as const) {

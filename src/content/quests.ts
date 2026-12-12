@@ -60,6 +60,8 @@ export type Condition =
   | { level: number }
   /** The player has finished this quest. */
   | { questDone: string }
+  /** The player's class fights with this weapon (classes.ts `weapon`): a gun class's own lines. */
+  | { classWeapon: 'staff' | 'gun' }
   | { not: Condition };
 
 export type QuestStatus = 'locked' | 'available' | 'active' | 'complete';
@@ -231,7 +233,8 @@ export const QUESTS: Record<string, QuestDef> = {
           { kind: 'interact', object: 'relic_beanstalk', label: 'Relic chest at the Beanstalk' },
         ],
       },
-      { id: 'return', text: 'Tell Collector Pepe what you found.', objectives: [{ kind: 'talk', npc: 'collector_pepe', node: 'relics_done' }], marker: 'collector_pepe', onComplete: [{ give: 'totem_seekers_lantern' }] },
+      // The lantern's line: both the staff classes' thanks and the gun classes' lead to it (QA QST-09).
+      { id: 'return', text: 'Tell Collector Pepe what you found.', objectives: [{ kind: 'talk', npc: 'collector_pepe', node: 'relics_lantern' }], marker: 'collector_pepe', onComplete: [{ give: 'totem_seekers_lantern' }] },
     ],
     rewards: [{ give: 'staff_moonward' }, { give: 'charm_scholars_knot' }, { xp: 300 }],
   },
