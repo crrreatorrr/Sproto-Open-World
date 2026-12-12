@@ -199,6 +199,13 @@ export const CAM = {
   passSee: 1.1,
   /** The camera's place is in the clear when nothing is this far over it (m): not underground, not under a roof. */
   passSky: 6,
+  /**
+   * …and when there is ground under it within this far (m): beyond a dungeon's outer wall there is
+   * none (CAM-03). Something thin to wait for also ends within `passSide` m to one side of the boom:
+   * a trunk does, a wall doesn't.
+   */
+  passGround: 8,
+  passSide: 1,
   /** How fast the sprint's wider view comes and goes (spring, 1/s). */
   sprintFovResponse: 12,
   /** How fast it rises to keep a locked giant's head in the picture (spring, 1/s). */
@@ -291,6 +298,8 @@ export class CameraRig {
   solid: CameraSolid | null = null;
   /** The bodies the centre of the screen must see past (App sets them every frame). */
   occluders: readonly CameraOccluder[] = [];
+  /** In a dungeon (App sets it): every wall the boom meets is solid, never something to wait for (CAM-03). */
+  indoors = false;
   /** The boss fight's arena, a circle on the ground (App sets it every frame): the pull-back stays inside it. */
   arena: { x: number; z: number; radius: number } | null = null;
   private _mode: CameraMode = 'orbit';
@@ -596,6 +605,7 @@ export class CameraRig {
    * - `'solid'`: jump, as before.
    */
   private blockedBy(view: ReadonlySimView, from: THREE.Vector3, reach: number, hit: number, bodyX: number, bodyY: number, bodyZ: number): 'grazed' | 'thin' | 'thick' | 'solid' {
+    if (this.indoors) return 'solid';
     const r = CAM.collisionRadius;
     const f = this.forward;
     // From the camera's place back toward the player: the far side of whatever is in the way.
@@ -617,7 +627,20 @@ export class CameraRig {
     }
     // Under the ground or a roof, the far side of a surface is nowhere a camera should be.
     const over = { x: end.x, y: end.y + CAM.passSky, z: end.z };
-    return view.sphereCast(over, { x: 0, y: -(CAM.passSky - 0.05), z: 0 }, 0.03) === null ? kind : 'solid';
+    if (view.sphereCast(over, { x: 0, y: -(CAM.passSky - 0.05), z: 0 }, 0.03) !== null) return 'solid';
+    if (kind !== 'thin') return kind;
+    // Nor is a place with no ground under it: the void outside a dungeon's wall (CAM-03).
+    if (view.sphereCast(end, { x: 0, y: -CAM.passGround, z: 0 }, 0.03) === null) return 'solid';
+    // Something to wait for ends within a metre to one side of the boom; a wall that doesn't is no
+    // trunk going by: glide in front of it.
+    const side = CAM.passSide, past = hit + CAM.passThick;
+    const along = { x: -f.x * past, y: -f.y * past, z: -f.z * past };
+    for (const k of [1, -1]) {
+      const o = { x: from.x + this.right.x * side * k, y: from.y, z: from.z + this.right.z * side * k };
+      const h = view.sphereCast(o, along, 0.1);
+      if (!h || h.distance > hit + 0.3) return 'thin';
+    }
+    return 'thick';
   }
 
   /** How much shorter the ground behind asks the boom to be, past what lifting it gives (m): set by `groundRoom`. */

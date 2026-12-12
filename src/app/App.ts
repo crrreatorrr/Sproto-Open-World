@@ -321,6 +321,8 @@ export class App {
     this.world = new WorldViews(this.assets, this.fx);
     this.renderer.scene.add(this.world.root, this.fx.root, this.gunFx.root);
     this.rig = new CameraRig(this.renderer.camera);
+    // A dungeon's walls are walls: the camera never waits outside one for it to pass (CAM-03).
+    this.rig.indoors = MODE === 'dungeon';
     this.viewmodel = new Viewmodel(this.renderer.camera, this.assets);
     this.commands = new CommandBuilder(this.input);
     this.settings = loadSettings();

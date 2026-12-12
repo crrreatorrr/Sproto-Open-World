@@ -29,8 +29,12 @@ function postUnderRoof(cx: number, cz: number, radius: number, roof: () => boole
   return {
     sphereCast: (o: V, d: V, r: number) => {
       const len = Math.hypot(d.x, d.y, d.z);
-      // The pass check's look up from the camera's place: a roof there once it is on.
-      if (Math.hypot(d.x, d.z) < 1e-6) return d.y < 0 && o.y > 14 && roof() ? { distance: 0.5 } : null;
+      // The pass check's look down from over the camera's place: a roof there once it is on. And
+      // under it all, the ground the player stands on (y 10).
+      if (Math.hypot(d.x, d.z) < 1e-6) {
+        if (d.y < 0 && o.y > 14 && roof()) return { distance: 0.5 };
+        return d.y < 0 && o.y - r - 10 <= len ? { distance: Math.max(0, o.y - r - 10) } : null;
+      }
       const ux = d.x / len, uz = d.z / len;
       const ox = o.x - cx, oz = o.z - cz;
       const c = ox * ox + oz * oz - (radius + r) ** 2;
