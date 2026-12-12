@@ -29,7 +29,18 @@ export const CAM = {
   maxKick: 0.22,
   /** How fast the punch-in of the field of view lets go. */
   fovKickSharpness: 9,
-  closeRise: 0.6,
+  /**
+   * Pulled in close by a wall (CAM-02): from a boom of `closeFrom` m (or the mode's own, if shorter)
+   * down to `closeFull` m, the pivot comes down toward the chest, to `closePivot` m above the feet,
+   * the rise over the player lets go, and the camera moves out over the right shoulder by
+   * `closeShoulder` m, so the centre ray passes beside the player instead of over them. Eased at
+   * `closeResponse` (spring, 1/s).
+   */
+  closeFrom: 2.2,
+  closeFull: 0.5,
+  closePivot: 1.45,
+  closeShoulder: 0.45,
+  closeResponse: 12,
   /**
    * The pivot's height trails the player's, up and down, so a jump, a landing, a kerb and the bumps
    * underfoot don't reach the picture at once. It is never more than `jumpMaxLag` m below its place,
@@ -275,8 +286,8 @@ export class CameraRig {
   /** The boom is blocked short of the camera, which is in the clear; and for how long by something thin (s). */
   private passing = false;
   private passT = 0;
-  /** The rise over the shoulder when pulled in close. */
-  private readonly closeUp = new Eased(0);
+  /** How close in a wall has pulled the camera: 0 not at all, 1 right in (CAM-02). */
+  private readonly close = new Eased(0);
   /** The rise that keeps the centre of the screen off the player; `clearFresh` until it is first set. */
   private readonly clear = new Eased(0);
   private clearFresh = true;
@@ -321,11 +332,17 @@ export class CameraRig {
   }
 
   private get shoulder(): number {
-    return Math.max(0, this.shoulderGoal.x - this.sidePush.x);
+    return Math.max(0, this.shoulderWant - this.sidePush.x);
   }
 
-  private get rise(): number {
-    return Math.max(0, this.closeUp.x);
+  /** The shoulder offset asked for: the mode's, moving to `closeShoulder` as a wall pulls the camera in. */
+  private get shoulderWant(): number {
+    const k = this.closeness;
+    return Math.max(0, this.shoulderGoal.x + (CAM.closeShoulder - this.shoulderGoal.x) * k);
+  }
+
+  private get closeness(): number {
+    return Math.min(1, Math.max(0, this.close.x));
   }
 
   get mode(): CameraMode {
@@ -487,6 +504,7 @@ export class CameraRig {
     this.lockLook = 0;
     this.lookPitch = 0;
     this.pitchIn.set(0);
+    this.close.set(0);
     this.widenPitch();
     this.pivot.set(target.x, target.y + this.height.x, target.z);
     this.follow.set(this.pivot.y);
@@ -505,7 +523,7 @@ export class CameraRig {
     const rx = -Math.cos(this.yaw), rz = Math.sin(this.yaw);
     const from = {
       x: this.pivot.x + rx * this.shoulder - dir.x * this.distance,
-      y: this.pivot.y - dir.y * this.distance + this.rise,
+      y: this.pivot.y - dir.y * this.distance,
       z: this.pivot.z + rz * this.shoulder - dir.z * this.distance,
     };
     return { from, dir };
@@ -669,6 +687,11 @@ export class CameraRig {
     this.ride.to(this.riding ? 1 : 0, CAM.rideResponse, dt);
     const jet = Math.min(1, Math.max(0, this.jet.to(this.jetFlight ? 1 : 0, CAM.jetResponse, dt)));
     this.height.to(this.targetHeight(), CAM.modeResponse, dt);
+    // How close in a wall holds the boom, from where it stood last frame.
+    const closeRef = Math.min(this.reach.x, CAM.closeFrom);
+    const near = !fp && closeRef > CAM.closeFull ? smoothstep((closeRef - this.distance) / (closeRef - CAM.closeFull)) : 0;
+    this.close.to(near, CAM.closeResponse, dt);
+    const closeK = this.closeness;
     this.sinceLook += dt;
     this.sinceFlight = this.flight ? this.sinceFlight + dt : 0;
     // The chase eases in from the take-off too: it must not start at full strength (CAM-13).
@@ -681,6 +704,8 @@ export class CameraRig {
     }
     // Where the pivot is heading: above the player, leaning toward a locked target.
     const goal = this.tmp.set(target.x, target.y + this.height.x + this.lift.x + this.ride.x * CAM.rideLift, target.z);
+    // Pulled in close, the pivot comes down toward the chest, so the player stays in the picture.
+    goal.y -= Math.max(0, this.height.x - CAM.closePivot) * closeK;
     let shiftX = 0, shiftZ = 0;
     if (lockOn && !fp) {
       const dx = lockOn.x - target.x, dz = lockOn.z - target.z;
@@ -748,7 +773,8 @@ export class CameraRig {
     // The rise is added to the trailing height, so it doesn't undo the trailing, and it comes on and
     // lets go on a spring: whatever changes under the centre ray, the camera never steps.
     const sideLag = (goal.x - this.pivot.x) * this.right.x + (goal.z - this.pivot.z) * this.right.z;
-    const clear = fp ? 0 : this.clearRise(ty, sideLag);
+    // Pulled in close, the centre ray passes beside the player (the shoulder below): no rise.
+    const clear = fp ? 0 : this.clearRise(ty, sideLag) * (1 - closeK);
     if (this.clearFresh) this.clear.set(clear);
     else this.clear.to(clear, clear > this.clear.x ? CAM.clearRiseResponse : CAM.clearFallResponse, dt);
     this.clearFresh = false;
@@ -758,7 +784,7 @@ export class CameraRig {
     // never slices into a wall the camera only just misses.
     const r = CAM.collisionRadius;
     this.shoulderGoal.to(this.targetShoulder(), CAM.modeResponse, dt);
-    const wantShoulder = Math.max(0, this.shoulderGoal.x);
+    const wantShoulder = this.shoulderWant;
     let push = 0;
     if (wantShoulder > 1e-4) {
       this.desired.copy(this.right).multiplyScalar(wantShoulder);
@@ -802,22 +828,8 @@ export class CameraRig {
 
     const cam = this.camera;
     cam.position.copy(shoulder).addScaledVector(this.forward, -this.distance);
-    // Pulled in close: rise over the shoulder as far as the space above allows (3P modes only).
-    const closeRef = Math.min(reach, 2.2);
-    const close = !fp && closeRef > 0.1 ? Math.max(0, 1 - this.distance / closeRef) : 0;
-    const closeRise = CAM.closeRise * smoothstep(close);
-    const up = Math.max(closeRise, this.rise);
-    let ceiling = Infinity;
-    if (up > 0.01) {
-      const upHit = view.sphereCast(cam.position, { x: 0, y: up, z: 0 }, r);
-      if (upHit) ceiling = Math.max(0, upHit.distance - 0.02);
-    }
-    // Eased both ways; only a ceiling stops it at once.
-    this.closeUp.to(Math.min(closeRise, ceiling), CAM.sideResponse, dt);
-    if (this.closeUp.x > ceiling) this.closeUp.set(ceiling);
     // No world-height floor: the boom's sphere casts keep it out of the ground, and floors go below
     // y 0 (the Deep Seam is at y −6, OW-004).
-    cam.position.y += this.rise;
 
     const shake = this.trauma * this.trauma;
     const t = this.time * 38;
