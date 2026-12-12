@@ -1,0 +1,124 @@
+import * as THREE from 'three';
+import { describe, expect, it } from 'vitest';
+import { CAM, CameraRig } from '../../src/camera/CameraRig';
+import { PLAYER_BODY } from '../../src/content/tuning';
+import type { ReadonlySimView } from '../../src/sim/view';
+
+/**
+ * CAM-04: in Scrapjaw's arena the giant's pull-back (×2.16, a 9.9 m boom) and the lock's tilt up at
+ * him put the boom's end in the ground and the rocks; a held pass behind a spire then turned
+ * 'solid' (the place behind was under the rocks) and the camera jumped 7.3 m in one frame.
+ */
+
+type V = { x: number; y: number; z: number };
+const RATES = [60, 120, 240];
+const limit = (fps: number, at60: number) => at60 * (60 / fps) ** 2;
+
+function rigFor(feet: THREE.Vector3, yaw = 0): CameraRig {
+  const rig = new CameraRig(new THREE.PerspectiveCamera(CAM.fov, 16 / 9, 0.1, 500));
+  rig.snap(feet, yaw);
+  return rig;
+}
+
+const body = (rig: CameraRig, feet: THREE.Vector3) => {
+  rig.occluders = [{ x: feet.x, z: feet.z, yaw: rig.yaw, halfWidth: PLAYER_BODY.radius, halfLength: PLAYER_BODY.radius, top: feet.y + CAM.footTop }];
+};
+
+/** A round post standing at (cx, cz), and from `roofAt` on a roof high over everything behind it. */
+function postUnderRoof(cx: number, cz: number, radius: number, roof: () => boolean): ReadonlySimView {
+  return {
+    sphereCast: (o: V, d: V, r: number) => {
+      const len = Math.hypot(d.x, d.y, d.z);
+      // The pass check's look up from the camera's place: a roof there once it is on.
+      if (Math.hypot(d.x, d.z) < 1e-6) return d.y < 0 && o.y > 14 && roof() ? { distance: 0.5 } : null;
+      const ux = d.x / len, uz = d.z / len;
+      const ox = o.x - cx, oz = o.z - cz;
+      const c = ox * ox + oz * oz - (radius + r) ** 2;
+      if (c <= 0) return { distance: 0 };
+      const a = ux * ux + uz * uz, b = ox * ux + oz * uz;
+      if (a < 1e-9 || b >= 0 || b * b - a * c <= 0) return null;
+      const t = (-b - Math.sqrt(b * b - a * c)) / a;
+      return t <= len ? { distance: t } : null;
+    },
+  } as unknown as ReadonlySimView;
+}
+
+/** Flat ground at height `y`. */
+function flat(y: number): ReadonlySimView {
+  return {
+    sphereCast: (o: V, d: V, r: number) => {
+      const len = Math.hypot(d.x, d.y, d.z);
+      const s0 = o.y - y - r;
+      if (s0 <= 0) return { distance: 0 };
+      if (d.y >= 0) return null;
+      const t = s0 / (-d.y / len);
+      return t <= len ? { distance: t } : null;
+    },
+  } as unknown as ReadonlySimView;
+}
+
+describe('the boss camera', () => {
+  it('never jumps out of a pass: when what it was passing turns out to need getting in front of, it glides', () => {
+    for (const fps of RATES) {
+      const dt = 1 / fps;
+      const feet = new THREE.Vector3(3, 10, -4);
+      const yaw = 0.6;
+      const rig = rigFor(feet, yaw);
+      // On the boom, 2 m behind the player, from half a second in; the roof comes 0.15 s later.
+      let t = 0;
+      const post = postUnderRoof(3 - Math.sin(yaw) * 2, -4 - Math.cos(yaw) * 2, 0.3, () => t > 0.65);
+      const pos: THREE.Vector3[] = [];
+      const open = { sphereCast: () => null } as unknown as ReadonlySimView;
+      for (let i = 0; i < fps; i++) { body(rig, feet); rig.update(dt, feet, open, false); }
+      for (let i = 0; i < fps * 2; i++) {
+        t = i * dt;
+        body(rig, feet);
+        rig.update(dt, feet, t > 0.5 ? post : open, false);
+        pos.push(rig.camera.position.clone());
+      }
+      let pop = 0, at = 0;
+      for (let i = 1; i < pos.length - 1; i++) {
+        const p = pos[i - 1].clone().add(pos[i + 1]).multiplyScalar(0.5).distanceTo(pos[i]);
+        if (p > pop) { pop = p; at = i; }
+      }
+      // It ends up in front of the post all the same.
+      expect(rig.distance, `${fps} Hz`).toBeLessThan(2 - 0.3 - CAM.collisionRadius + 0.05);
+      expect(pop, `${fps} Hz, frame ${at}`).toBeLessThan(limit(fps, 0.09));
+    }
+  });
+
+  it('locked on a giant with the pull-back, the boom is lifted off the ground, not shortened by it', () => {
+    const feet = new THREE.Vector3(0, 10, 0);
+    const rig = rigFor(feet);
+    rig.distanceScale = 2.16;
+    const giant = { x: 0, y: 10, z: 3.5, radius: 1.8 * 1.6, height: 8.6 };
+    rig.solid = giant;
+    const chest = new THREE.Vector3(giant.x, giant.y + giant.height * 0.55, giant.z);
+    const ground = flat(10);
+    for (let i = 0; i < 240; i++) { body(rig, feet); rig.update(1 / 60, feet, ground, false, chest); }
+    expect(rig.pitch).toBeGreaterThan(0.2);
+    // The ground does not pull it in: it is as long as the reach asks for, and off the ground.
+    expect(rig.distance).toBeGreaterThan(CAM.distance);
+    expect(rig.camera.position.y - 10).toBeGreaterThan(0.55);
+  });
+
+  it('the pull-back stops short of the arena\'s edge, but the boom never gets shorter than its own length for it', () => {
+    const home = { x: 50, z: 50, radius: 20 };
+    for (const [name, yaw, want] of [['facing the middle from near the edge', Math.PI, 'capped'], ['facing out', 0, 'full']] as const) {
+      // 3 m from the edge on the +Z side; yaw π looks toward the middle, so the camera is out toward the edge.
+      const feet = new THREE.Vector3(home.x, 10, home.z + home.radius - 3);
+      const rig = rigFor(feet, yaw);
+      rig.distanceScale = 2.16;
+      rig.arena = home;
+      const open = { sphereCast: () => null } as unknown as ReadonlySimView;
+      for (let i = 0; i < 240; i++) { body(rig, feet); rig.update(1 / 60, feet, open, false); }
+      const c = rig.camera.position;
+      if (want === 'capped') {
+        expect(rig.distance, name).toBeCloseTo(CAM.distance, 1);
+      } else {
+        expect(rig.distance, name).toBeGreaterThan(CAM.distance * 2);
+        expect(Math.hypot(c.x - home.x, c.z - home.z), name).toBeLessThan(home.radius);
+      }
+    }
+  });
+});

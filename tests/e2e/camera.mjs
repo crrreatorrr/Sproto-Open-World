@@ -278,6 +278,32 @@ async function play(kind) {
     await wait(700);
   }, [141, 186], 0.3);
 
+  // Scrapjaw's fight in the Old Quarry (CAM-04, CAM-11): the giant's pull-back, the lock's tilt up
+  // at him and the rock spires round the arena. Lock on and circle him, then close in and back off.
+  // God mode keeps the player standing; his blows' shakes are left out as everywhere.
+  if (kind === 'staff' && (!only || 'staff: lock on to Scrapjaw and circle him'.includes(only))) {
+    await page.evaluate(() => { window.__qa.app.setGodMode(true); window.__qa.teleport(440, 440); });
+    const fighting = await page.waitForFunction(() => window.__qa.app.sim.view().entities.some((e) => e.brain?.def === 'scrapjaw' && e.boss?.state === 'fight'), null, { timeout: 30000 }).then(() => true, () => false);
+    check(fighting, 'staff: Scrapjaw is in his fight');
+    const boss = await page.evaluate(() => { const b = window.__qa.app.sim.view().entities.find((e) => e.brain?.def === 'scrapjaw'); return b ? [b.tf.pos.x, b.tf.pos.z] : [450, 450]; });
+    // Six metres from him, facing him.
+    const d = Math.hypot(boss[0] - 440, boss[1] - 440);
+    const at = [boss[0] - ((boss[0] - 440) / d) * 6, boss[1] - ((boss[1] - 440) / d) * 6];
+    await scenario('lock on to Scrapjaw and circle him', async () => {
+      await press('r3');
+      await wait(1200);
+      await stick(1, 0);
+      await wait(5000);
+      await stick(0.6, -0.8);
+      await wait(1500);
+      await stick(0, 1);
+      await wait(1500);
+      await stick(0, 0);
+      await press('r3');
+      await wait(700);
+    }, at, Math.atan2(boss[0] - at[0], boss[1] - at[1]));
+  }
+
   if (kind === 'gun') {
     const mode = () => page.evaluate(() => window.__qa.app.rig.mode);
     check((await mode()) === 'ots', 'a gun in hand uses the shoulder camera');

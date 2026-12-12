@@ -59,6 +59,8 @@ export const CAM = {
   groundMinReach: 1.2,
   groundLiftResponse: 12,
   groundDropResponse: 6,
+  /** A giant's pull-back keeps the camera this far inside the edge of its arena (m), where its rocks stand (CAM-04). */
+  arenaMargin: 1.5,
   /**
    * The pivot's height trails the player's, up and down, so a jump, a landing, a kerb and the bumps
    * underfoot don't reach the picture at once. It is never more than `jumpMaxLag` m below its place,
@@ -289,6 +291,8 @@ export class CameraRig {
   solid: CameraSolid | null = null;
   /** The bodies the centre of the screen must see past (App sets them every frame). */
   occluders: readonly CameraOccluder[] = [];
+  /** The boss fight's arena, a circle on the ground (App sets it every frame): the pull-back stays inside it. */
+  arena: { x: number; z: number; radius: number } | null = null;
   private _mode: CameraMode = 'orbit';
   private thirdPersonMode: CameraMode = 'orbit';
   private zoomFov: number | undefined = undefined;
@@ -306,6 +310,8 @@ export class CameraRig {
   /** The boom is blocked short of the camera, which is in the clear; and for how long by something thin (s). */
   private passing = false;
   private passT = 0;
+  /** Gliding in front of something after a pass ended: it never jumps out of one (CAM-04). */
+  private gliding = false;
   /** How close in a wall has pulled the camera: 0 not at all, 1 right in (CAM-02). */
   private readonly close = new Eased(0);
   /** The rise that keeps the centre of the screen off the player; `clearFresh` until it is first set. */
@@ -516,6 +522,7 @@ export class CameraRig {
     this.boomPull.set(0);
     this.passing = false;
     this.passT = 0;
+    this.gliding = false;
     this.fovNow.set(this.targetFov());
     this.lockShiftX.set(0);
     this.lockShiftZ.set(0);
@@ -647,6 +654,28 @@ export class CameraRig {
       if (per > 0.05) this.groundShort = (need - lift) / per;
     }
     return lift;
+  }
+
+  /** How long the boom may be from `from` before the camera crosses into the arena's margin (m). */
+  private roomInArena(from: THREE.Vector3, arena: { x: number; z: number; radius: number }): number {
+    const f = this.forward;
+    const flat = Math.hypot(f.x, f.z);
+    if (flat < 1e-3) return Infinity;
+    const ux = -f.x / flat, uz = -f.z / flat;
+    const ox = from.x - arena.x, oz = from.z - arena.z;
+    const R = arena.radius - CAM.arenaMargin;
+    const b = ox * ux + oz * uz;
+    const disc = b * b - (ox * ox + oz * oz - R * R);
+    if (disc <= 0) return 0;
+    return Math.max(0, -b + Math.sqrt(disc)) / flat;
+  }
+
+  /** Is the camera, `dist` m back along the boom from `from`, inside a collider? */
+  private inside(view: ReadonlySimView, from: THREE.Vector3, dist: number): boolean {
+    const f = this.forward;
+    const at = { x: from.x - f.x * dist, y: from.y - f.y * dist, z: from.z - f.z * dist };
+    const hit = view.sphereCast(at, { x: f.x * 0.05, y: f.y * 0.05, z: f.z * 0.05 }, CAM.collisionRadius * 0.6);
+    return hit !== null && hit.distance < 1e-3;
   }
 
   /**
@@ -859,6 +888,9 @@ export class CameraRig {
     // Looking up, the boom shortens: the camera slides in along the ground toward the feet (CAM-08).
     const lookUp = fp ? 1 : 1 - CAM.lookUpShorten * smoothstep(this.pitch / CAM.maxPitch);
     let reachGoal = baseDist > 0 ? baseDist * this.scaleNow * lookUp * (this.pushInT > 0 ? 0.78 : 1) : 0;
+    // A giant's pull-back stops short of its arena's edge, but never makes the boom shorter than its own (CAM-04).
+    const ownReach = baseDist * lookUp;
+    if (this.arena && reachGoal > ownReach) reachGoal = Math.max(ownReach, Math.min(reachGoal, this.roomInArena(shoulder, this.arena)));
     const liftGoal = fp ? 0 : this.groundRoom(view, shoulder, target.y, reachGoal);
     if (this.groundShort > 0) reachGoal = Math.max(Math.min(reachGoal, CAM.groundMinReach), reachGoal - this.groundShort);
     this.reach.to(reachGoal, CAM.modeResponse, dt);
@@ -872,12 +904,17 @@ export class CameraRig {
       this.desired.copy(this.forward).multiplyScalar(-reach);
       const backHit = view.sphereCast(shoulder, this.desired, r);
       const free = backHit ? Math.max(0, backHit.distance - 0.02) : reach;
+      // Already gliding in front of something: keep on until in front of it, or the way is clear.
+      if (this.gliding && (!backHit || reach - free <= this.boomPull.x + CAM.inSlack)) this.gliding = false;
       // Blocked all at once, short of where the camera is (and until it is in front, or the way is clear).
-      const sudden = backHit !== null && reach - free > this.boomPull.x + (this.passing ? 0.002 : CAM.passStep);
+      const sudden = !this.gliding && backHit !== null && reach - free > this.boomPull.x + (this.passing ? 0.002 : CAM.passStep);
       const by = sudden ? this.blockedBy(view, shoulder, reach, backHit.distance, target.x, target.y + CAM.passSee, target.z) : 'solid';
       passing = by !== 'solid';
       this.passT = by === 'thin' ? this.passT + dt : 0;
-      glide = by === 'thick' || this.passT > CAM.passGrace;
+      // Out of a pass into something it must get in front of after all (its place turned out to be
+      // under a roof, or no place): glide there, never jump, unless the camera is inside it (CAM-04).
+      if (this.passing && !passing && backHit && !this.inside(view, shoulder, reach - this.boomPull.x)) this.gliding = true;
+      glide = by === 'thick' || this.passT > CAM.passGrace || this.gliding;
       maxDist = this.clearOfSolid(shoulder, passing && !glide ? reach : free);
     }
     this.passing = passing;
