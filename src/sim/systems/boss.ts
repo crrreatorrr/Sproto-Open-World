@@ -1,5 +1,5 @@
 import { DT } from '../../content/tuning';
-import type { EnemyDef, EnemyMoveDef } from '../../content/enemies';
+import { ENEMIES, type EnemyDef, type EnemyMoveDef } from '../../content/enemies';
 import { flatDist, yawTo } from '../combat/geometry';
 import type { CombatCtx } from '../combat/playerCombat';
 import type { BossState, Entity, Hazard } from '../entity';
@@ -40,6 +40,13 @@ export const bossSpeed = (e: Readonly<Entity>, def: EnemyDef): number => (e.boss
 
 /** The fight is on (or starting): the arena is sealed and the boss bar is up. */
 export const bossEngaged = (e: Readonly<Entity>): boolean => e.boss?.state === 'intro' || e.boss?.state === 'fight';
+
+/**
+ * `p` is sealed in a fight: inside the arena of a boss whose fight is on (the brains' duel rule). Nothing
+ * comes to them from outside it: no Edge Warden, no bull (BOSS-09).
+ */
+export const sealedIn = (p: Readonly<Entity>, entities: readonly Entity[]): boolean =>
+  entities.some((b) => bossEngaged(b) && !!b.brain && flatDist(p.tf.pos, b.brain.home) <= (ENEMIES[b.brain.def]?.boss?.arenaRadius ?? 0) + 1);
 
 const liveRock = (ctx: CombatCtx) => ctx.entities.some((x) => x.hazard?.kind === 'rock' && x.hazard.fuse > 0);
 

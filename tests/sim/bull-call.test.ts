@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ENEMIES } from '../../src/content/enemies';
 import { MOUNT } from '../../src/content/mounts';
 import { DT } from '../../src/content/tuning';
 import { CELL_RES, CELL_SIZE, type CellColliders } from '../../src/content/world/format';
@@ -263,6 +264,43 @@ describe('what ends a call', () => {
     stepN(w, MOUNT.mountTicks + 2);
     expect(p.riding?.state).toBe('riding');
     w.dispose();
+  });
+
+  it('sealed in a boss fight, the call is refused; a call under way when the fight starts ends (BOSS-09)', async () => {
+    const { w, p, bull } = await field();
+    // A boss 60 m from the bull, the player inside its arena: the fight starts.
+    const boss = w.spawnEnemy('glowie', { x: BULL.x, y: VILLAGE_Y, z: BULL.z + 60 }, 0);
+    standAt(w, BULL.x, BULL.z + 50, bull.tf.pos);
+    for (let i = 0; i < 5; i++) {
+      p.vitals!.hp = p.vitals!.hpMax;
+      step(w);
+    }
+    expect(boss.boss!.state === 'intro' || boss.boss!.state === 'fight').toBe(true);
+    const ev = step(w, call());
+    expect(bull.mount!.call).toBeUndefined();
+    expect(ev.filter((e) => e.type === 'mountCall').map((e) => (e as { phase: string }).phase)).toEqual(['failed']);
+    const after = stepN(w, 120, () => {
+      p.vitals!.hp = p.vitals!.hpMax;
+      return idleInput(0);
+    });
+    expect(after.some((x) => x.ev.type === 'mountCall' && x.ev.phase !== 'failed')).toBe(false);
+    expect(flatDist(bull, boss)).toBeGreaterThan(ENEMIES.glowie.boss!.arenaRadius);
+    w.dispose();
+
+    // Called from outside, then the caller walks in and the fight starts: the bull stops coming.
+    const again = await field();
+    const boss2 = again.w.spawnEnemy('glowie', { x: BULL.x, y: VILLAGE_Y, z: BULL.z + 100 }, 0);
+    standAt(again.w, BULL.x, BULL.z + 100 - ENEMIES.glowie.boss!.arenaRadius - 8, again.bull.tf.pos);
+    step(again.w, call());
+    expect(again.bull.mount!.call).toBeDefined();
+    standAt(again.w, BULL.x, BULL.z + 90, again.bull.tf.pos);
+    for (let i = 0; i < 5 && again.bull.mount!.call; i++) {
+      again.p.vitals!.hp = again.p.vitals!.hpMax;
+      step(again.w);
+    }
+    expect(boss2.boss!.state === 'intro' || boss2.boss!.state === 'fight').toBe(true);
+    expect(again.bull.mount!.call).toBeUndefined();
+    again.w.dispose();
   });
 
   it('the caller dying ends the run', async () => {
