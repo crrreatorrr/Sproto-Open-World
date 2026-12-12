@@ -20,6 +20,7 @@
     "test:e2e:camera": "node tests/e2e/camera.mjs",
     "test:e2e:busy": "node tests/e2e/busy.mjs",
     "test:e2e:camps-all": "node tests/e2e/camps-all.mjs",
+    "test:e2e:playthrough": "node tests/e2e/playthrough.mjs",
     "gen:moves": "vite-node tools/gen-player-moves.ts --",
     "bake:world": "vite-node tools/bake-world.ts --",
     "bake:map": "node tools/bake-map.mjs",

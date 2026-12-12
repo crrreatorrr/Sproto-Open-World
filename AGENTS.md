@@ -62,6 +62,17 @@ with `SMOKE_STRICT_LONGTASKS=1` (a visible window on the GPU) on a quiet machine
 `SMOKE_QUALITY=low|medium|high` sets the smoke run's graphics quality (with `SMOKE_DSF=2` for a
 Retina-scale page, where the qualities' pixel ratios differ).
 
+The whole game is played as one save twice. `tests/sim/playthrough-*.test.ts` (in `npm test`)
+plays it by commands as a Wizard and as the Soldier, from a new game to every quest done,
+asserting each quest's rewards, the bag's cap and Mastery against the balance ledger, and saving
+and loading at each act's end. `npm run test:e2e:playthrough` plays the same arc in one browser
+page by the pad alone (talks, shops, shrine menus, the Gear and Map tabs, the Brick Phone), and
+reloads the page and Continues from the game's own save after each of its six phases. It runs on
+the machine's GPU and takes about 8 minutes as the Wizard and 9 as the Soldier (on SwiftShader,
+`-- --software`, it takes hours), so it is not in `test:e2e` or CI: run it by hand before a PR
+that changes quests, dialogue, menus or saves (`-- --class soldier` for the Soldier, `-- --from
+<phase>` to start from the save a previous run kept, `-- --debug` to see every step).
+
 ## Working with other agents
 
 Claude Code, Codex, Cursor and Grok Bot all work on this repo.
