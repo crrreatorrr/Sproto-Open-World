@@ -137,6 +137,11 @@ export const CAM = {
   /** How fast the camera moves between modes: distance, shoulder, height and field of view (spring, 1/s). */
   modeResponse: 18,
   /**
+   * A pitch outside the mode's range (stepping out of a scope looking steeply up or down, letting go
+   * of a lock on something overhead) eases back into it on a spring (1/s): in about 0.2 s (CAM-06).
+   */
+  pitchInResponse: 22,
+  /**
    * A wall pulls the camera in at once, less `inSlack` m that it takes at `inResponse` (spring, 1/s):
    * the lumps of a hedge or a rock face behind the camera are eased over, not stepped over. The
    * slack is inside the camera's own radius, so the picture never cuts into the wall.
@@ -281,6 +286,16 @@ export class CameraRig {
   private readonly lockShiftZ = new Eased(0);
   private readonly lockYaw = new Eased(0);
   private readonly lockPitch = new Eased(0);
+  /**
+   * Locked on, the pitch the player has added with the stick or mouse, on top of the lock's own aim
+   * at the target (CAM-07); and the look input's pitch since the last update.
+   */
+  private lockLook = 0;
+  private lookPitch = 0;
+  /** The pitch as it may be now: the mode's range, widened to take in a pitch that is easing back into it (CAM-06). */
+  private pitchLo: number = CAM.minPitch;
+  private pitchHi: number = CAM.maxPitch;
+  private readonly pitchIn = new Eased(0);
   private readonly fovNow = new Eased(CAM.fov);
   private readonly fovBoost = new Eased(0);
   private time = 0;
@@ -329,7 +344,8 @@ export class CameraRig {
     if (mode === 'orbit' || mode === 'ots' || mode === 'ads') {
       this.thirdPersonMode = mode;
     }
-    this.clampPitch();
+    // Out of the new mode's range, the pitch eases back into it (update), it is not clamped (CAM-06).
+    this.widenPitch();
   }
 
   /** Toggle between eye-level first-person and the last third-person mode. */
@@ -402,8 +418,15 @@ export class CameraRig {
     const s = MOUSE.sensitivity * this.mouseScale * this.lookScale;
     if (dx !== 0 || dy !== 0) this.sinceLook = 0;
     this.yaw -= dx * s;
-    this.pitch -= dy * s * (this.invertY ? -1 : 1);
+    this.lookBy(-dy * s * (this.invertY ? -1 : 1));
+  }
+
+  /** The player turns the view up or down: clamped, and remembered for the lock (CAM-07). */
+  private lookBy(dPitch: number): void {
+    const was = this.pitch;
+    this.pitch += dPitch;
     this.clampPitch();
+    this.lookPitch += this.pitch - was;
   }
 
   /** Right stick, already shaped (deadzone + curve), -1..1 with +y = down. */
@@ -417,8 +440,7 @@ export class CameraRig {
     const ramp = Math.min(1, Math.max(0, (this.padHeldEdge - A.delay) / A.rampTime));
     const yawSpeed = (G.sensitivity.yaw + A.extraYaw * ramp) * this.padScale * this.lookScale;
     this.yaw -= x * yawSpeed * dt;
-    this.pitch -= y * G.sensitivity.pitch * this.padScale * this.lookScale * dt * (this.invertY ? -1 : 1);
-    this.clampPitch();
+    this.lookBy(-y * G.sensitivity.pitch * this.padScale * this.lookScale * dt * (this.invertY ? -1 : 1));
   }
 
   /** Current damped right-shoulder offset (m). */
@@ -426,10 +448,24 @@ export class CameraRig {
     return this.shoulder;
   }
 
+  /** The mode's own pitch range. */
+  private get pitchMin(): number {
+    return this.isFirstPerson ? CAM.fpsMinPitch : CAM.minPitch;
+  }
+
+  private get pitchMax(): number {
+    return this.isFirstPerson ? CAM.fpsMaxPitch : CAM.maxPitch;
+  }
+
+  /** Keep the pitch within what it may be now: input never takes it further out of range. */
   private clampPitch(): void {
-    const lo = this.isFirstPerson ? CAM.fpsMinPitch : CAM.minPitch;
-    const hi = this.isFirstPerson ? CAM.fpsMaxPitch : CAM.maxPitch;
-    this.pitch = Math.min(hi, Math.max(lo, this.pitch));
+    this.pitch = Math.min(this.pitchHi, Math.max(this.pitchLo, this.pitch));
+  }
+
+  /** What the pitch may be: the mode's range, and as far out of it as the pitch is now (it eases back in). */
+  private widenPitch(): void {
+    this.pitchLo = Math.min(this.pitchMin, this.pitch);
+    this.pitchHi = Math.max(this.pitchMax, this.pitch);
   }
 
   /** Place the camera behind a target instantly (spawn, respawn). */
@@ -448,6 +484,10 @@ export class CameraRig {
     this.lockShiftZ.set(0);
     this.lockYaw.v = 0;
     this.lockPitch.v = 0;
+    this.lockLook = 0;
+    this.lookPitch = 0;
+    this.pitchIn.set(0);
+    this.widenPitch();
     this.pivot.set(target.x, target.y + this.height.x, target.z);
     this.follow.set(this.pivot.y);
     this.clearFresh = true;
@@ -658,8 +698,14 @@ export class CameraRig {
       const up = Math.atan2(lockOn.y - target.y - CAM.height, Math.max(1, Math.hypot(dx, dz))) - CAM.lockAirMargin;
       const air = Math.min(CAM.lockAirMaxPitch, up);
       const hi = Math.max(CAM.lockMaxPitch, air);
-      this.lockPitch.x = this.pitch;
-      this.pitch = this.lockPitch.to(Math.min(hi, Math.max(CAM.lockMinPitch, toTarget)), air > 0 ? CAM.lockAirPitchResponse : CAM.lockYawResponse, dt);
+      // The player's own pitch rides on the lock's aim, within the lock's range: the spring does
+      // not pull it away, nor back when the stick is let go (CAM-07).
+      const aim = Math.min(hi, Math.max(CAM.lockMinPitch, toTarget));
+      const look = Math.min(hi - aim, Math.max(CAM.lockMinPitch - aim, this.lockLook + this.lookPitch));
+      // Input past the lock's range does not move the view at all.
+      this.lockPitch.x = this.pitch - this.lookPitch + (look - this.lockLook);
+      this.lockLook = look;
+      this.pitch = this.lockPitch.to(aim + this.lockLook, air > 0 ? CAM.lockAirPitchResponse : CAM.lockYawResponse, dt);
     } else if (Math.abs(this.lockYaw.v) + Math.abs(this.lockPitch.v) > 1e-4) {
       // Let go of mid-turn: the turn runs out instead of stopping dead.
       const fade = Math.exp(-CAM.lockYawResponse * dt);
@@ -669,6 +715,15 @@ export class CameraRig {
       this.lockPitch.v *= fade;
       this.clampPitch();
     }
+    if (!lockOn || fp) this.lockLook = 0;
+    this.lookPitch = 0;
+    // Out of the mode's range (out of a scope, off a lock on something overhead): ease back in.
+    const lo = this.pitchMin, hi = this.pitchMax;
+    if ((!lockOn || fp) && (this.pitch < lo || this.pitch > hi)) {
+      this.pitchIn.x = this.pitch;
+      this.pitch = this.pitchIn.to(this.pitch < lo ? lo : hi, CAM.pitchInResponse, dt);
+    } else this.pitchIn.v = 0;
+    this.widenPitch();
     // The lean comes on and lets go on a spring: locking on must not lurch the camera.
     goal.x += this.lockShiftX.to(shiftX, CAM.lockShiftResponse, dt);
     goal.z += this.lockShiftZ.to(shiftZ, CAM.lockShiftResponse, dt);
