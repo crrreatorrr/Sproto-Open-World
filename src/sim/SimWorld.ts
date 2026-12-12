@@ -31,7 +31,7 @@ import {
   ALL_SPELLS, availableChoices, checkAll, giveItem, grantXp, interactTarget, newProgress, onKill, pickups, playerRpg, questOffers, questTick, recompute, triggers, type RpgCtx,
   refillTonics,
 } from './systems/rpg';
-import { questPolish, strayAdds } from './systems/encounters';
+import { carryWanted, questPolish, strayAdds } from './systems/encounters';
 import { LENS_PREVIEW_FLAG } from '../content/packs/encounterTune';
 import { DT, MOVE, PLAYER_BODY } from '../content/tuning';
 import { enemyBrains, muzzle } from './ai/brain';
@@ -1787,7 +1787,8 @@ export class SimWorld {
       delete e.brain.wasStaggered;
       e.brain.fleeTo = null;
       delete e.brain.fleeUntil;
-      if (e.brain.carryHome) e.brain.carry = e.brain.carryHome;
+      // A carrier's pumpkin comes back only while a quest still wants pumpkins (ENM-12).
+      if (e.brain.carryHome && carryWanted(this.entities, e.brain.carryHome)) e.brain.carry = e.brain.carryHome;
     }
     delete e.statuses;
     delete e.powers;

@@ -64,6 +64,28 @@ function callAdds(ctx: PolishCtx): void {
 }
 
 /**
+ * Whether a carrier gets its `item` back when its camp comes back (ENM-12): only while some player
+ * still wants it for a quest, that is a collect step for it not yet passed and fewer in the bag than
+ * it asks. A quest not yet taken still wants it. Otherwise the carry can't be farmed by resting.
+ */
+export function carryWanted(entities: readonly Entity[], item: string): boolean {
+  for (const e of entities) {
+    const p = e.progress;
+    if (!p) continue;
+    const held = p.inventory[item] ?? 0;
+    for (const [id, def] of Object.entries(QUESTS)) {
+      const q = p.quests[id];
+      if (q?.status === 'complete') continue;
+      const passed = q?.status === 'active' ? q.step : 0;
+      for (let i = passed; i < def.steps.length; i++) {
+        if (def.steps[i].objectives.some((o) => o.kind === 'collect' && o.item === item && held < o.count)) return true;
+      }
+    }
+  }
+  return false;
+}
+
+/**
  * Adds their caller is done with (ENM-01). `fell`: the caller died (or is gone), so they fall with
  * it. `gone`: its call is over, because it leashed home or came back whole (a rest, the player's
  * death, a summon going offstage), so they leave. The caller calls a fresh set next time, never a
