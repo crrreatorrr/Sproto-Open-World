@@ -24,6 +24,10 @@ export const GRAND_WIZARD: DialogueGraph = {
   entry: [
     // Turn-ins and busy lines, latest quest first.
     { if: [{ quest: 'q_the_unsung', status: 'active', step: 3 }], node: 'unsung_done' },
+    // A hunt's trophy is handed in whatever else is under way (before any busy line).
+    { if: [{ quest: 'q_lucid_hunts', status: 'active', step: 0 }, { hasItem: 'itm_nightcap_spore' }], node: 'h1_done' },
+    { if: [{ quest: 'q_lucid_hunts', status: 'active', step: 1 }, { hasItem: 'itm_tyrants_quill' }], node: 'h2_done' },
+    { if: [{ quest: 'q_lucid_hunts', status: 'active', step: 2 }, { hasItem: 'itm_calfs_spark' }], node: 'h3_done' },
     { if: [{ quest: 'q_the_unsung', status: 'active' }], node: 'unsung_busy' },
     { if: [{ quest: 'q_wizards_gifts', status: 'active', step: 4 }], node: 'g_done' },
     { if: [{ quest: 'q_ropes_of_magic', status: 'active', step: 5 }], node: 'ropes_done' },
@@ -31,9 +35,6 @@ export const GRAND_WIZARD: DialogueGraph = {
     { if: [{ quest: 'q_wizards_gifts', status: 'active', step: 1 }], node: 'g_busy1' },
     { if: [{ quest: 'q_wizards_gifts', status: 'active', step: 2 }], node: 'g_busy2' },
     { if: [{ quest: 'q_wizards_gifts', status: 'active', step: 3 }], node: 'g_busy3' },
-    { if: [{ quest: 'q_lucid_hunts', status: 'active', step: 0 }, { hasItem: 'itm_nightcap_spore' }], node: 'h1_done' },
-    { if: [{ quest: 'q_lucid_hunts', status: 'active', step: 1 }, { hasItem: 'itm_tyrants_quill' }], node: 'h2_done' },
-    { if: [{ quest: 'q_lucid_hunts', status: 'active', step: 2 }, { hasItem: 'itm_calfs_spark' }], node: 'h3_done' },
     // The five lessons.
     { if: [{ quest: 'q_ropes_of_magic', status: 'active', step: 0 }], node: 'l0' },
     { if: [{ quest: 'q_ropes_of_magic', status: 'active', step: 1 }], node: 'l1' },
@@ -45,10 +46,10 @@ export const GRAND_WIZARD: DialogueGraph = {
     { if: [{ quest: 'q_waking_in_pacha', status: 'active', step: 1 }], node: 'w1_busy' },
     { if: [{ quest: 'q_waking_in_pacha', status: 'available' }], node: 'w1_hello' },
     // Once each: his reaction to a verse, to the finale, and to the Ley Lines.
-    { if: [{ flag: 'verse.embers' }, { not: { flag: 'wiz.heard.embers' } }], node: 'verse_embers' },
-    { if: [{ flag: 'verse.frost' }, { not: { flag: 'wiz.heard.frost' } }], node: 'verse_frost' },
-    { if: [{ flag: 'verse.storms' }, { not: { flag: 'wiz.heard.storms' } }], node: 'verse_storms' },
-    { if: [{ flag: 'verse.bells' }, { not: { flag: 'wiz.heard.bells' } }], node: 'verse_bells' },
+    { if: [{ quest: 'q_trial_embers', status: 'available' }, { not: { flag: 'wiz.heard.embers' } }], node: 'verse_embers' },
+    { if: [{ quest: 'q_trial_frost', status: 'available' }, { not: { flag: 'wiz.heard.frost' } }], node: 'verse_frost' },
+    { if: [{ quest: 'q_trial_storms', status: 'available' }, { not: { flag: 'wiz.heard.storms' } }], node: 'verse_storms' },
+    { if: [{ quest: 'q_trial_bells', status: 'available' }, { not: { flag: 'wiz.heard.bells' } }], node: 'verse_bells' },
     { if: [{ quest: 'q_the_unsung', status: 'available' }, { not: { flag: 'wiz.heard.unsung' } }], node: 'unsung_offer' },
     { if: [{ questDone: 'q_ley_lines' }, { not: { flag: 'wiz.heard.ley' } }], node: 'ley_done' },
     // Offers that follow on from a finished quest.

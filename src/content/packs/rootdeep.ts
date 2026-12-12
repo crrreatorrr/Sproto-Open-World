@@ -308,7 +308,7 @@ export const ROOTDEEP_QUESTS: Record<string, QuestDef> = {
         id: 'door', text: "Dig up two more Seal Shards, on the quarry's north slope and in Bellmere's west outskirts. Then search the hedge where the leaves grow wrong.",
         objectives: [
           { kind: 'collect', item: 'seal_shard', count: 3, consume: true },
-          { kind: 'interact', object: 'rd_surface_hedge_north' },
+          { kind: 'interact', object: 'rd_surface_hedge_north', label: 'The hedge where the leaves grow wrong' },
         ],
       },
     ],
