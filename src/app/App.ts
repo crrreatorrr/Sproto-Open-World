@@ -1063,6 +1063,8 @@ export class App {
     this.renderer.setDream(this.mode === 'world' && !!this.sim?.view().dreaming);
     this.renderer.stepDream(dt);
     this.renderer.render();
+    // A full menu (not a talk's box) holds the banner and the toasts until it closes (QA QST-07).
+    this.hud.holdNotices(this.nav.open && this.nav.top !== this.rpgMenus.dialogue);
     // Under a menu the cursor is free on purpose: no "click to look around".
     this.hud.update(pad, this.input.locked || this.nav.open, this.state === 'playing' && this.commands.gunLayout, this.commands.dualWield);
     const p = this.sim?.playerEntity(LOCAL_PLAYER);
@@ -2075,7 +2077,8 @@ export class App {
         return;
       case 'refused':
         this.rpgMenus.event(e);
-        this.hud.toast(e.reason);
+        // The answer to what was just tried, in a menu or not: never held.
+        this.hud.toast(e.reason, { now: true });
         this.audio.play('noMana', 1.1, 0.6);
         return;
       case 'drink':

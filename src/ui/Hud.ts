@@ -10,6 +10,7 @@ import { keyLabel, promptLabel } from '../input/glyphs';
 import { ICONS, type IconId } from './icons';
 import type { RevealKey } from './Reveals';
 import { LucidityMeter } from './LucidityMeter';
+import { Notices, type Toast } from './notices';
 
 export interface HudVitals {
   hp: number;
@@ -138,9 +139,6 @@ interface Bar {
 /** Classes that play a CSS animation once (banners, the boss card, flashes and pulses). */
 const ONE_SHOT_CLASSES = ['go', 'bump', 'flash', 'flash-mana', 'flash-cd', 'pulse'];
 
-/** How long a toast stays up (s). */
-const TOAST_SEC = 5;
-
 /** Restart a CSS animation class. */
 function restartClass(el: HTMLElement, cls: string): void {
   el.classList.remove(cls);
@@ -202,8 +200,8 @@ export class Hud {
   private readonly counterTime: HTMLElement;
   /** The ticks the prompt on screen started with: its timer bar's full length. */
   private counterFull = 0;
-  private toastQueue: { text: string; rarity?: string; icon?: string; iconUrl?: string }[] = [];
-  private toastLeft = 0;
+  /** The banner and the toasts: what shows, what waits (held under a full menu, QA QST-07). */
+  private readonly notices: Notices;
   private last = '';
   private lastEnemyName = '';
   private lastStatus = '';
@@ -261,6 +259,15 @@ export class Hud {
     this.banner.className = 'wave-banner';
     this.toastEl = document.createElement('div');
     this.toastEl.className = 'toast';
+    this.notices = new Notices({
+      showToast: (t) => this.showToast(t),
+      hideToast: () => this.toastEl.classList.remove('active'),
+      showBanner: (title, sub) => {
+        this.banner.innerHTML = `<div class="title">${title}</div>${sub ? `<div class="sub">${sub}</div>` : ''}`;
+        restartClass(this.banner, 'go');
+      },
+      hideBanner: () => this.banner.classList.remove('go'),
+    });
     this.counterEl = document.createElement('div');
     this.counterEl.className = 'counter-prompt';
     this.counterKey = document.createElement('kbd');
@@ -370,7 +377,7 @@ export class Hud {
     this.spellBar.classList.toggle('active', !!c.spells);
     this.waveState(c.wave);
     this.counterState(c.counter);
-    this.toastTick(dt);
+    this.notices.tick(dt);
     this.crosshair.classList.toggle('active', c.crosshair !== 'off');
     this.crosshair.classList.toggle('on-enemy', c.crosshair === 'enemy');
     const r = c.reticle;
@@ -416,28 +423,33 @@ export class Hud {
 
   /** A big centred card ("Wave 2", "Wave cleared") that pops in and fades by itself. */
   waveBanner(title: string, sub = ''): void {
-    this.banner.innerHTML = `<div class="title">${title}</div>${sub ? `<div class="sub">${sub}</div>` : ''}`;
-    restartClass(this.banner, 'go');
+    this.notices.banner(title, sub);
   }
 
-  /** A one-line explanation under the top of the screen, shown for a few seconds; they queue. */
-  toast(text: string, extra?: { rarity?: string; icon?: string; iconUrl?: string }): void {
-    if (this.toastQueue.some((t) => t.text === text)) return;
-    this.toastQueue.push({ text, ...extra });
-    if (this.toastLeft <= 0) this.nextToast();
+  /**
+   * A one-line explanation under the top of the screen, shown for a few seconds; they queue. `now`:
+   * the answer to something just done in a menu, shown even while a full menu holds the others.
+   */
+  toast(text: string, extra?: Omit<Toast, 'text'>): void {
+    this.notices.toast({ text, ...extra });
+  }
+
+  /**
+   * A full menu (a shrine, a shop, the Brick Phone, the pause menu) is open, or not: while one is,
+   * the banner and the toasts wait for it to close (QA QST-07).
+   */
+  holdNotices(on: boolean): void {
+    this.notices.hold(on);
   }
 
   /** Drop the toast on screen and any queued: a session's toasts never carry into the next. */
   clearToasts(): void {
-    this.toastQueue = [];
-    this.toastLeft = 0;
-    this.toastEl.classList.remove('active');
-    this.banner.classList.remove('go');
+    this.notices.clear();
   }
 
   /** The toast on screen, if any (QA). */
   get toastText(): string | null {
-    return this.toastLeft > 0 ? this.toastEl.textContent : null;
+    return this.notices.toastText;
   }
 
   private enemyIcons(e: HudEnemy): void {
@@ -538,18 +550,7 @@ export class Hud {
     }
   }
 
-  private toastTick(dt: number): void {
-    if (this.toastLeft <= 0) return;
-    this.toastLeft -= dt;
-    if (this.toastLeft <= 0) {
-      this.toastEl.classList.remove('active');
-      if (this.toastQueue.length) this.nextToast();
-    }
-  }
-
-  private nextToast(): void {
-    const t = this.toastQueue.shift();
-    if (!t) return;
+  private showToast(t: Toast): void {
     this.toastEl.classList.remove('rare', 'epic');
     if (t.rarity) this.toastEl.classList.add(t.rarity);
     if (t.iconUrl) {
@@ -564,7 +565,6 @@ export class Hud {
     } else if (t.icon) {
       this.toastEl.innerHTML = `<span class="relic-art">${t.icon}</span>${t.text}`;
     } else this.toastEl.textContent = t.text;
-    this.toastLeft = TOAST_SEC;
     restartClass(this.toastEl, 'active');
   }
 
