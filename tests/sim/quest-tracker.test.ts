@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { QUESTS, type QuestOffer } from '../../src/content/quests';
 import { worldLevel } from '../../src/content/world/level';
+import { PACHA_OPEN_FLAG } from '../../src/content/world/zones';
 import { WORLD_CONTENT } from '../../src/content/world/worldContent';
 import { initPhysics } from '../../src/sim/physics/PhysicsWorld';
 import { SimWorld } from '../../src/sim/SimWorld';
 import { startQuest } from '../../src/sim/systems/rpg';
 import { mapQuest } from '../../src/ui/mapTab';
-import { leadLine, nextLead, questLine, questPlaces, questSteps, trackedQuest } from '../../src/ui/rpgText';
+import { leadLine, nextLead, questLine, reachableOffers, questPlaces, questSteps, trackedQuest } from '../../src/ui/rpgText';
 import { step } from './combatHelpers';
 import { choose, interact, standBy } from './m3Helpers';
 import { flatSproutvale } from './m4Helpers';
@@ -130,6 +131,38 @@ describe('Find a quest', () => {
     expect([first.npc, second.npc, third.npc]).toEqual(['a', 'c', 'b']);
     expect(next(third)!.npc).toBe('a');
     expect(nextLead([], { x: 0, z: 0 }, () => null, null)).toBeNull();
+  });
+
+  // QST-03: a new game was led 5.3 km west to the Echo of Pip, in a Pacha it could not reach yet.
+  it("never leads into Pacha before the Dreamgate opens, nor counts Pacha's offers", () => {
+    const at: Record<string, { x: number; z: number }> = { elder: { x: 260, z: 60 }, echo: { x: 5500, z: 140 }, pip: { x: 758, z: 250 } };
+    const offers: QuestOffer[] = [{ quest: 'q_a', npc: 'echo' }, { quest: 'q_b', npc: 'pip' }, { quest: 'q_c', npc: 'elder' }];
+    const locate = (id: string) => at[id] ?? null;
+    const home = { x: 256, z: 58 };
+    const shut = {};
+    const open = { [PACHA_OPEN_FLAG]: 1 };
+    const cycle = (me: { x: number; z: number }, flags: Record<string, number>) => {
+      const seen: string[] = [];
+      let lead: QuestOffer | null = null;
+      for (let i = 0; i < offers.length; i++) {
+        lead = nextLead(offers, me, locate, lead, flags);
+        if (lead && !seen.includes(lead.npc)) seen.push(lead.npc);
+      }
+      return seen;
+    };
+    expect(cycle(home, shut)).toEqual(['elder', 'pip']);
+    expect(reachableOffers(offers, home, locate, shut).map((o) => o.npc)).toEqual(['pip', 'elder']);
+    // Once the Dreamgate is open, or for a player already in Pacha (the Waystone), it leads there too.
+    expect(cycle(home, open)).toEqual(['elder', 'pip', 'echo']);
+    expect(cycle({ x: 5520, z: 120 }, shut)).toContain('echo');
+    expect(reachableOffers(offers, home, locate, open)).toHaveLength(3);
+  });
+
+  it("Pip's Echo waits for The Deep Door, as every other Pacha quest does", async () => {
+    const { w } = await flatSproutvale();
+    expect(QUESTS.q_pips_echo.prereq).toContainEqual({ questDone: 'q_deep_door' });
+    expect(offered(w)).not.toContain('q_pips_echo');
+    w.dispose();
   });
 
   it('the tracker names who to talk to, and the compass points at them', () => {

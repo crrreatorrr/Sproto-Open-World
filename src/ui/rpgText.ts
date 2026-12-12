@@ -19,6 +19,7 @@ import { LEVEL_CAP, SKILL_EFFECT, xpForLevel, xpToNext, type SkillId } from '../
 import { SPELL_BASE, SPELLS, SWAP_MIN_COOLDOWN, type SpellId } from '../content/spells';
 import { TICK_HZ } from '../content/tuning';
 import { REGIONS, regionAt } from '../content/world/regions';
+import { zoneReachable } from '../content/world/zones';
 import { keepsakeForQuest } from '../content/relics';
 import { QUESTS, type Objective, type QuestDef, type QuestOffer, type QuestState } from '../content/quests';
 import type { Progress } from '../sim/entity';
@@ -258,13 +259,27 @@ export function leadLine(lead: QuestOffer): QuestLine {
   return { id: lead.quest, title: def.title, kind: def.kind, status: 'active', step: `Talk to ${NPCS[lead.npc]?.name ?? humanize(lead.npc)} to take this quest.`, lines: [], marker: lead.npc, mark: null };
 }
 
-/** The nearest quest on offer; asked again, the next nearest after the one being followed. */
-export function nextLead(offers: readonly QuestOffer[], me: Readonly<{ x: number; z: number }>, locate: (id: string) => { x: number; z: number } | null, current: QuestOffer | null): QuestOffer | null {
+/**
+ * The offers whose giver the player can get to now (QA QST-03): none in Pacha before the Dreamgate
+ * opens. A giver who can't be located is kept (it is never led to).
+ */
+export function reachableOffers(offers: readonly QuestOffer[], me: Readonly<{ x: number; z: number }>, locate: (id: string) => { x: number; z: number } | null, flags: Readonly<Record<string, number>>): QuestOffer[] {
+  return offers.filter((o) => {
+    const at = locate(o.npc);
+    return !at || zoneReachable(at, me, flags);
+  });
+}
+
+/**
+ * The nearest quest on offer; asked again, the next nearest after the one being followed. Given the
+ * world's flags, it skips givers the player can't get to yet (`reachableOffers`).
+ */
+export function nextLead(offers: readonly QuestOffer[], me: Readonly<{ x: number; z: number }>, locate: (id: string) => { x: number; z: number } | null, current: QuestOffer | null, flags?: Readonly<Record<string, number>>): QuestOffer | null {
   const away = (o: QuestOffer) => {
     const at = locate(o.npc);
     return at ? Math.hypot(at.x - me.x, at.z - me.z) : Infinity;
   };
-  const near = offers.filter((o) => away(o) < Infinity).sort((a, b) => away(a) - away(b) || a.quest.localeCompare(b.quest));
+  const near = (flags ? reachableOffers(offers, me, locate, flags) : offers).filter((o) => away(o) < Infinity).sort((a, b) => away(a) - away(b) || a.quest.localeCompare(b.quest));
   if (!near.length) return null;
   return near[(near.findIndex((o) => o.quest === current?.quest) + 1) % near.length];
 }

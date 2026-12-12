@@ -19,7 +19,7 @@ import type { MenuNav, Screen } from './MenuNav';
 import { loadRelicCopy, pressCard, relicKey, relicPad, relicsModel, renderRelics } from './relicsTab';
 import { itemIconHtml } from './icons';
 import { MENU_TABS, type MenuTab } from './menuTabs';
-import { KIND_NAMES, SWAP_RULE, costText, dungeonShrineGroups, gearCompare, inventoryGroups, itemStats, jetPartsText, jetpackText, ownsJetpack, levelProgress, masteryBadge, nextLead, questLog, readyText, shrineGroups, skillGain, staffTraitText, swapCooldown } from './rpgText';
+import { KIND_NAMES, SWAP_RULE, costText, dungeonShrineGroups, gearCompare, inventoryGroups, itemStats, jetPartsText, jetpackText, ownsJetpack, levelProgress, masteryBadge, nextLead, questLog, reachableOffers, readyText, shrineGroups, skillGain, staffTraitText, swapCooldown } from './rpgText';
 
 export { MENU_TABS, type MenuTab } from './menuTabs';
 
@@ -546,7 +546,7 @@ export class GameMenu {
   private findQuest(offers: readonly QuestOffer[], active: readonly string[], p: Readonly<Progress>): void {
     const me = this.src.player()?.tf.pos;
     const view = this.src.view();
-    const lead = me && view ? nextLead(offers, me, (id) => view.locate(id), this.src.questLead()) : null;
+    const lead = me && view ? nextLead(offers, me, (id) => view.locate(id), this.src.questLead(), view.world.flags) : null;
     this.src.setQuestLead(lead);
     if (!lead && active.length) this.src.send({ kind: 'track', quest: active[(active.indexOf(p.tracked ?? '') + 1) % active.length] });
     this.src.resume();
@@ -555,7 +555,10 @@ export class GameMenu {
   private quests(body: HTMLElement, p: Readonly<Progress>): void {
     const list = el('div', 'list wide');
     const quests = questLog(p);
-    const offers = this.src.questOffers();
+    // Only the offers the player can get to now are counted and led to (QA QST-03).
+    const me = this.src.player()?.tf.pos;
+    const view = this.src.view();
+    const offers = me && view ? reachableOffers(this.src.questOffers(), me, (id) => view.locate(id), view.world.flags) : this.src.questOffers();
     const active = quests.filter((q) => q.status === 'active');
     if (offers.length || active.length) {
       const lead = this.src.questLead();

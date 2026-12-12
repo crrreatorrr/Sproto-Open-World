@@ -272,6 +272,8 @@ export const SECRET_QUESTS: Record<string, QuestDef> = {
   },
   q_pips_echo: {
     id: 'q_pips_echo', title: "Pip's Echo", giver: 'echo_of_pip', kind: 'side',
+    // Its giver is in Pacha: not on offer (nor led to) before the way there opens (QA QST-03).
+    prereq: [{ questDone: 'q_deep_door' }],
     steps: [
       { id: 'pip', text: 'Find the boy who rings the bell: talk to Pip in Bellmere.', objectives: [{ kind: 'talk', npc: 'pip', node: 'pe_pip' }], marker: 'pip' },
       { id: 'bell', text: 'Ring the great bell in Bellmere.', objectives: [{ kind: 'interact', object: 'pip_echo_bell' }], marker: 'pip_echo_bell' },
