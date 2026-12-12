@@ -19,7 +19,7 @@ import type { MenuNav, Screen } from './MenuNav';
 import { loadRelicCopy, pressCard, relicKey, relicPad, relicsModel, renderRelics } from './relicsTab';
 import { itemIconHtml } from './icons';
 import { MENU_TABS, type MenuTab } from './menuTabs';
-import { KIND_NAMES, SWAP_RULE, costText, dungeonShrineGroups, gearCompare, inventoryGroups, itemStats, jetPartsText, jetpackText, ownsJetpack, levelProgress, masteryBadge, nextLead, questLog, reachableOffers, readyText, shrineGroups, skillGain, staffTraitText, swapCooldown } from './rpgText';
+import { KIND_NAMES, SWAP_RULE, costText, dungeonShrineGroups, gearCompare, inventoryGroups, itemStats, jetPartsText, jetpackText, ownsJetpack, levelProgress, masteryBadge, nextLead, questLog, questOrigin, reachableOffers, readyText, shrineGroups, skillGain, staffTraitText, swapCooldown } from './rpgText';
 
 export { MENU_TABS, type MenuTab } from './menuTabs';
 
@@ -576,7 +576,9 @@ export class GameMenu {
     for (const q of quests) {
       const tracked = q.status === 'active' && p.tracked === q.id;
       const lines = q.lines.map((l) => `<span class="obj${l.done ? ' done' : ''}">${l.text}</span>`).join('');
-      const html = `<span class="name">${q.title}</span><span class="price">${q.status === 'complete' ? 'Complete' : tracked ? 'Tracked' : 'Track'}</span><span class="blurb">${q.step}</span>${lines}`;
+      // A finished quest says who gave it and where, not "Complete" twice (QA QST-11).
+      const blurb = q.status === 'complete' ? questOrigin(q.id, (id) => view?.locate(id) ?? null) : q.step;
+      const html = `<span class="name">${q.title}</span><span class="price">${q.status === 'complete' ? 'Complete' : tracked ? 'Tracked' : 'Track'}</span><span class="blurb">${blurb}</span>${lines}`;
       if (q.status === 'active') {
         const b = button(html, () => {
           this.src.setQuestLead(null);

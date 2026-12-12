@@ -254,6 +254,35 @@ export function trackedQuest(p: Readonly<Progress>): QuestLine | null {
   return null;
 }
 
+/**
+ * A finished quest's second line in the log, in place of a second "Complete" (QA QST-11): who gave
+ * it, and the region they are in ("Given by Pip in Bellmere").
+ */
+export function questOrigin(id: string, locate: (id: string) => { x: number; z: number } | null): string {
+  const giver = QUESTS[id]?.giver;
+  if (!giver) return '';
+  const who = (NPCS[giver]?.name ?? humanize(giver)).replace(/^The /, 'the ');
+  const at = locate(giver);
+  return at ? `Given by ${who} in ${regionAt(at.x, at.z).name}` : `Given by ${who}`;
+}
+
+/** The toast for block pressed with a gun in hand while a quest waits on a parry (QA QST-10). */
+export const GUN_BLOCK_HINT = "A gun can't block. Take up a staff to block and parry.";
+
+/**
+ * `GUN_BLOCK_HINT` when one of the player's quests is waiting on a parry (the Watchtower's drill),
+ * else null: with a gun in hand the block button is the gun's melee or the spell modifier, so
+ * outside a parry step a toast would only get in the way.
+ */
+export function gunBlockHint(p: Readonly<Pick<Progress, 'quests'>>): string | null {
+  for (const [id, q] of Object.entries(p.quests)) {
+    if (q.status !== 'active') continue;
+    const step = QUESTS[id]?.steps[q.step];
+    if (step?.objectives.some((o, i) => o.kind === 'feat' && o.feat === 'parry' && (q.progress[i] ?? 0) < o.count)) return GUN_BLOCK_HINT;
+  }
+  return null;
+}
+
 /** The tracker's extra line on a dream step while the player is awake (QA QST-04). */
 export const SLEEP_TO_DREAM = 'Sleep at a shrine to go back into the dream.';
 

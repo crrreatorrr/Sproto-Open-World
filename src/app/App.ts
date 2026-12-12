@@ -79,7 +79,7 @@ import { Tutorial, counterPrompt } from '../ui/tutorial';
 import { Reveals, affinityToast } from '../ui/Reveals';
 import { RpgHud, type HudRpgState } from '../ui/RpgHud';
 import { RpgMenus } from '../ui/rpgMenus';
-import { compassOffset, dreamDetour, gallopLabel, headingTo, interactLabel, leadLine, trackedQuest } from '../ui/rpgText';
+import { compassOffset, dreamDetour, gallopLabel, gunBlockHint, headingTo, interactLabel, leadLine, trackedQuest } from '../ui/rpgText';
 import { BarkBubbles } from '../ui/barkBubble';
 import { loadSettings, motionScale, saveSettings, type Settings } from '../ui/settings';
 import { GUNS, gunDef, isDualWieldGun, gunRange, zoomLevelsOf, type FixedGunDef } from '../content/guns';
@@ -273,6 +273,8 @@ export class App {
   readonly gameMenu: GameMenuShell;
   /** Where "Find a quest" is leading the player, until they take that quest. */
   private questLead: QuestOffer | null = null;
+  /** The "a gun can't block" toast has been shown this session (QA QST-10). */
+  private gunBlockSaid = false;
   /** The save found at boot (or on returning to the title): Continue loads it. */
   private bootSave: SaveFile | null = null;
   /** On the way back to the overworld page from a dungeon: leave once. */
@@ -1114,6 +1116,14 @@ export class App {
     const m = this.input.consumeMouseDelta();
     // A gun in hand switches the controls to the gun layout (fire, aim, one melee button).
     this.commands.gunLayout = !!gunDef(sim.playerEntity(LOCAL_PLAYER)?.progress?.equipment.staff);
+    // Block pressed with a gun in hand while a quest waits on a parry: say once why nothing blocks (QA QST-10).
+    if (!menu && this.commands.gunLayout && !this.gunBlockSaid && (this.input.wasPressed(KEYS.block) || pad.wasPressed(PAD.block))) {
+      const hint = gunBlockHint(sim.playerEntity(LOCAL_PLAYER)?.progress ?? { quests: {} });
+      if (hint) {
+        this.gunBlockSaid = true;
+        this.hud.toast(hint);
+      }
+    }
     // Two guns in hand: a trigger and a bumper each.
     this.commands.dualWield = this.commands.gunLayout && !!sim.gunRuntime(LOCAL_PLAYER)?.runtime.dual;
     // The quick spell wheel: while it is open the mouse and right stick pick a spell, not the view.
