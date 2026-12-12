@@ -248,8 +248,9 @@ export class CameraRig {
   private readonly jet = new Eased(0);
   /** Flying the bull (App sets it): its heading and nose pitch, for the chase camera. */
   flight: { yaw: number; pitch: number } | null = null;
-  /** Seconds since the player last turned the camera. */
+  /** Seconds since the player last turned the camera, and since the bull took off (CAM-13). */
   private sinceLook = Infinity;
+  private sinceFlight = 0;
   /** The body to keep out of (App sets it every frame). */
   solid: CameraSolid | null = null;
   /** The bodies the centre of the screen must see past (App sets them every frame). */
@@ -629,8 +630,11 @@ export class CameraRig {
     const jet = Math.min(1, Math.max(0, this.jet.to(this.jetFlight ? 1 : 0, CAM.jetResponse, dt)));
     this.height.to(this.targetHeight(), CAM.modeResponse, dt);
     this.sinceLook += dt;
-    if (this.flight && !lockOn && this.sinceLook > CAM.flyChaseAfter) {
-      const k = (1 - Math.exp(-CAM.flyChaseSharpness * dt)) * smoothstep((this.sinceLook - CAM.flyChaseAfter) / CAM.flyChaseEase);
+    this.sinceFlight = this.flight ? this.sinceFlight + dt : 0;
+    // The chase eases in from the take-off too: it must not start at full strength (CAM-13).
+    const chaseFor = Math.min(this.sinceLook, this.sinceFlight);
+    if (this.flight && !lockOn && chaseFor > CAM.flyChaseAfter) {
+      const k = (1 - Math.exp(-CAM.flyChaseSharpness * dt)) * smoothstep((chaseFor - CAM.flyChaseAfter) / CAM.flyChaseEase);
       this.yaw += Math.atan2(Math.sin(this.flight.yaw - this.yaw), Math.cos(this.flight.yaw - this.yaw)) * k;
       this.pitch += (this.flight.pitch * CAM.flyChasePitch + CAM.flyChaseAbove - this.pitch) * k;
       this.clampPitch();
