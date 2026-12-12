@@ -526,6 +526,9 @@ export interface FightState {
   detourDir: number;
   /** Ticks it still counts as cornered: a ledge or its leash stopped it. */
   cornered: number;
+  /** Stuck (plan §4.8): ticks held up with no attack and no ground gained, and the closest gap since it last gained some (m). */
+  stall: number;
+  stallGap: number;
   /** Ranged: it has a clear shot, and how many ticks it has gone without one. */
   sight: boolean;
   blind: number;

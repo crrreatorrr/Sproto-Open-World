@@ -14,7 +14,7 @@ import { next as rngNext, range as rngRange, type RngState } from '../rng';
 import { bossAttackTick, bossEngaged, bossPreTick, bossSpeed, bossThink, type BossHost } from '../systems/boss';
 import { drakeTick } from '../systems/drake';
 import { inSanctuary, keepOut, sanctuaries, type Spot } from '../systems/sanctuary';
-import { drive, fightClock, groundAt, lookForTarget, newFight, nextBeat, readTarget, ringSlots, slotPull } from './tactics';
+import { LEAP_DROP, NO_GAP, drive, fightClock, groundAt, lookForTarget, newFight, nextBeat, readTarget, ringSlots, slotPull } from './tactics';
 
 /** Spawns one projectile for an enemy's ranged move (provided by SimWorld). `angle` fans it out. */
 export type SpawnProjectile = (owner: Entity, move: EnemyMoveDef, target: Entity, angle: number) => void;
@@ -42,6 +42,15 @@ const LEASH_PATIENCE = 3;
 const LEASH_GRACE = 60;
 /** A blink looks for the ground this far above where it starts (m), and twice as far down. */
 const BLINK_GROUND_RAY = 5;
+/**
+ * Stuck (plan §4.8): this long held up with no attack and no ground gained, it goes home (ticks).
+ * Ground gained means its gap closing by STALL_GAIN (m); held up, being cornered or slower than STALL_SPEED (m/s).
+ */
+const STALL_TICKS = 300;
+const STALL_GAIN = 0.5;
+const STALL_SPEED = 0.3;
+/** A step-in that hasn't closed the gap for this long is dropped (ticks). */
+const STEP_IN_PATIENCE = 60;
 
 /**
  * Enemy brains (plan §4.8). Dummies run fixed timers. Fighters approach (melee) or hold a distance
@@ -199,6 +208,9 @@ function startAttack(ctx: CombatCtx, e: Entity, move: EnemyMoveDef, target: Enti
   if (f) {
     f.feintAt = -1;
     f.vx = f.vz = 0;
+    // An attack is progress: not stuck.
+    f.stall = 0;
+    f.stallGap = NO_GAP;
   }
   const aim = move.area && target ? { ...target.tf.pos } : undefined;
   const wait = hold > 0 ? hold : (move.holdTicks ?? 0);
@@ -368,6 +380,8 @@ function fighterThink(ctx: CombatCtx, e: Entity, def: EnemyDef, target: Entity |
     b.timer = Math.ceil(fromHome / (def.moveSpeed * 2 * DT)) * LEASH_PATIENCE + LEASH_GRACE;
   }
   if (b.state === 'leash') {
+    // On its way home it has let go of whoever it was fighting.
+    b.target = null;
     e.vitals!.hp = Math.min(e.vitals!.hpMax, e.vitals!.hp + e.vitals!.hpMax * 0.02);
     if (fromHome >= 1 && --b.timer > 0) {
       go(home.x, home.z, def.moveSpeed * 2);
@@ -418,6 +432,26 @@ function fighterThink(ctx: CombatCtx, e: Entity, def: EnemyDef, target: Entity |
   const pull = slotPull(e, target, slots) * style.flank;
   const read = readTarget(target, e);
   const pressing = read.tired || read.retreat > RETREAT_SPEED;
+  const hasTokenFor = picks.some((m) => hasToken(ctx, e, def, m, target));
+
+  // Stuck (plan §4.8): held up (a ledge, a wall, its leash) with its turn to attack (a token, and a
+  // move off cooldown), but no attack and no ground gained for STALL_TICKS: it gives up, lets go of
+  // its target and goes home. Waiting for its turn isn't being stuck.
+  const myTurn = hasTokenFor && picks.some((m) => (b.cooldowns[m.id] ?? 0) <= 0);
+  if (gap < f.stallGap - STALL_GAIN) {
+    f.stallGap = gap;
+    f.stall = 0;
+  } else if (myTurn && (f.cornered > 0 || Math.hypot(e.tf.vel.x, e.tf.vel.z) < STALL_SPEED)) f.stall++;
+  if (f.stall >= STALL_TICKS) {
+    f.stall = 0;
+    f.stallGap = NO_GAP;
+    b.stepIn = undefined;
+    b.state = 'leash';
+    b.target = null;
+    b.timer = Math.ceil(fromHome / (def.moveSpeed * 2 * DT)) * LEASH_PATIENCE + LEASH_GRACE;
+    go(home.x, home.z, def.moveSpeed * 2);
+    return;
+  }
 
   /** Its feet between attacks: circling, stepping in and back, holding its ground, as its type likes. */
   const feet = () => {
@@ -482,8 +516,6 @@ function fighterThink(ctx: CombatCtx, e: Entity, def: EnemyDef, target: Entity |
     drive(ctx, e, def, physics, f.burstX * f.burstSpeed, f.burstZ * f.burstSpeed, 1);
     return;
   }
-
-  const hasTokenFor = picks.some((m) => hasToken(ctx, e, def, m, target));
 
   // A tonic or a whiffed swing nearby is an opening: drop the rest and go.
   if (f.punishCd <= 0 && (read.drinking || read.whiffing)) {
@@ -550,13 +582,16 @@ function fighterThink(ctx: CombatCtx, e: Entity, def: EnemyDef, target: Entity |
     const shortest = picks.reduce((m, x) => (x.range < m.range ? x : m));
     b.stepIn = ready(shortest) && gap > shortest.range && rngNext(rng) < 0.35 ? shortest.range - 0.2 : 0;
   }
+  // A step-in it can't make (a ledge or a wall stops it, or it hasn't closed in for a second): it
+  // fights from here instead of walking at the ledge for good.
+  if (b.stepIn && (f.cornered > 0 || f.stall >= STEP_IN_PATIENCE)) b.stepIn = 0;
   if (b.stepIn && gap > b.stepIn) {
     orbit(pull * speed * 0.5, speed, 1);
     return;
   }
   const yawToTarget = yawTo(e.tf.pos, target.tf.pos);
-  // No leap onto ground that isn't there.
-  const usable = (m: EnemyMoveDef) => !m.leap || groundAt(e, physics, e.tf.pos.x + Math.sin(yawToTarget) * m.leap.distance, e.tf.pos.z + Math.cos(yawToTarget) * m.leap.distance);
+  // No leap onto ground that isn't there. A leap may come down off a terrace, deeper than a step.
+  const usable = (m: EnemyMoveDef) => !m.leap || groundAt(e, physics, e.tf.pos.x + Math.sin(yawToTarget) * m.leap.distance, e.tf.pos.z + Math.cos(yawToTarget) * m.leap.distance, LEAP_DROP);
   const options = picks.filter((m) => inRange(m) && ready(m) && usable(m));
   const facing = Math.abs(wrapAngle(yawToTarget - e.tf.yaw)) < 0.6;
   const allowed = options.filter((m) => hasToken(ctx, e, def, m, target));
