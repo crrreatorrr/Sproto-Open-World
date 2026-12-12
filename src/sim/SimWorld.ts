@@ -1581,6 +1581,9 @@ export class SimWorld {
             const foe = this.spawnEnemy(enemyKey, { x: cx + Math.cos(angle) * r, y: cy + 0.1, z: cz + Math.sin(angle) * r }, angle + Math.PI);
             // An encounter's squad stays down once killed (no field respawn), or the room never clears.
             foe.brain!.summoned = true;
+            // And it is met again on every visit: a dungeon boss is no unique, so it never writes its
+            // bare def id into the world's killed uniques for the overworld to inherit (BOSS-12).
+            delete foe.brain!.unique;
           }
         }
       } else if (ev.type === 'playerRespawn') {
