@@ -43,7 +43,7 @@ export const CAM = {
   closeResponse: 12,
   /**
    * Looking up (CAM-08), the boom shortens by up to this share at `maxPitch`, so the camera slides
-   * in toward the feet instead of into the ground.
+   * in toward the feet instead of into the ground. Not under a lock-on, which needs the whole boom.
    */
   lookUpShorten: 0.4,
   /**
@@ -956,7 +956,9 @@ export class CameraRig {
     if (this.pushInT > 0) this.pushInT = Math.max(0, this.pushInT - dt);
     const baseDist = this.targetDistance();
     // Looking up, the boom shortens: the camera slides in along the ground toward the feet (CAM-08).
-    const lookUp = fp ? 1 : 1 - CAM.lookUpShorten * smoothstep(this.pitch / CAM.maxPitch);
+    // Not under a lock: the lock tilts up to a tall foe's chest, and it needs the whole boom to show
+    // the foe head to feet. The ground lift keeps that boom off the ground.
+    const lookUp = fp || lockOn ? 1 : 1 - CAM.lookUpShorten * smoothstep(this.pitch / CAM.maxPitch);
     let reachGoal = baseDist > 0 ? baseDist * this.scaleNow * lookUp * (this.pushInT > 0 ? 0.78 : 1) : 0;
     // A giant's pull-back stops short of its arena's edge, but never makes the boom shorter than its own (CAM-04).
     const ownReach = baseDist * lookUp;
