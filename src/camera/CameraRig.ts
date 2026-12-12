@@ -42,6 +42,24 @@ export const CAM = {
   closeShoulder: 0.45,
   closeResponse: 12,
   /**
+   * Looking up (CAM-08), the boom shortens by up to this share at `maxPitch`, so the camera slides
+   * in toward the feet instead of into the ground.
+   */
+  lookUpShorten: 0.4,
+  /**
+   * The camera keeps this far off the ground under the boom's end (m): where the ground rises
+   * behind (a slope, a tall body's tilted lock), the boom is lifted, by up to `groundLiftMax` m and
+   * no more than `groundLiftShare` of its length (so the player stays in the picture), rather than
+   * shortened; only what that leaves shortens it, down to `groundMinReach` m. Up at
+   * `groundLiftResponse`, back down at `groundDropResponse` (spring, 1/s).
+   */
+  groundClearance: 0.6,
+  groundLiftMax: 1.5,
+  groundLiftShare: 0.3,
+  groundMinReach: 1.2,
+  groundLiftResponse: 12,
+  groundDropResponse: 6,
+  /**
    * The pivot's height trails the player's, up and down, so a jump, a landing, a kerb and the bumps
    * underfoot don't reach the picture at once. It is never more than `jumpMaxLag` m below its place,
    * nor more than `dropMaxLead` m above it in a fall: room for the tallest step the character takes
@@ -283,6 +301,8 @@ export class CameraRig {
   /** The boom length the mode asks for, and how far a wall pulls it in. */
   private readonly reach = new Eased(CAM.distance);
   private readonly boomPull = new Eased(0);
+  /** How far the boom is lifted to keep the camera off the ground behind (CAM-08, CAM-04). */
+  private readonly groundLift = new Eased(0);
   /** The boom is blocked short of the camera, which is in the clear; and for how long by something thin (s). */
   private passing = false;
   private passT = 0;
@@ -505,6 +525,7 @@ export class CameraRig {
     this.lookPitch = 0;
     this.pitchIn.set(0);
     this.close.set(0);
+    this.groundLift.set(0);
     this.widenPitch();
     this.pivot.set(target.x, target.y + this.height.x, target.z);
     this.follow.set(this.pivot.y);
@@ -523,7 +544,7 @@ export class CameraRig {
     const rx = -Math.cos(this.yaw), rz = Math.sin(this.yaw);
     const from = {
       x: this.pivot.x + rx * this.shoulder - dir.x * this.distance,
-      y: this.pivot.y - dir.y * this.distance,
+      y: this.pivot.y + this.groundLift.x - dir.y * this.distance,
       z: this.pivot.z + rz * this.shoulder - dir.z * this.distance,
     };
     return { from, dir };
@@ -590,6 +611,42 @@ export class CameraRig {
     // Under the ground or a roof, the far side of a surface is nowhere a camera should be.
     const over = { x: end.x, y: end.y + CAM.passSky, z: end.z };
     return view.sphereCast(over, { x: 0, y: -(CAM.passSky - 0.05), z: 0 }, 0.03) === null ? kind : 'solid';
+  }
+
+  /** How much shorter the ground behind asks the boom to be, past what lifting it gives (m): set by `groundRoom`. */
+  private groundShort = 0;
+
+  /**
+   * The ground under the boom's end, `reach` m back from `from` (CAM-08, CAM-04). Returns how far to
+   * lift the boom so the camera keeps `groundClearance` off it, and leaves in `groundShort` how much
+   * to shorten it for what the lift may not make up. Cast down from the boom's height over that
+   * spot: a start inside something (a wall in the way) says nothing about the ground, and the boom's
+   * own cast deals with it. `feetY` is the ground at the player, for the slope between.
+   */
+  private groundRoom(view: ReadonlySimView, from: THREE.Vector3, feetY: number, reach: number): number {
+    this.groundShort = 0;
+    if (reach < 1e-3) return 0;
+    const f = this.forward;
+    const endX = from.x - f.x * reach, endY = from.y - f.y * reach, endZ = from.z - f.z * reach;
+    const topY = Math.max(from.y, endY);
+    const depth = topY - endY + CAM.groundClearance;
+    const down = view.sphereCast({ x: endX, y: topY, z: endZ }, { x: 0, y: -depth, z: 0 }, 0.03);
+    if (!down || down.distance < 0.05) return 0;
+    const groundY = topY - down.distance;
+    const need = groundY + CAM.groundClearance - endY;
+    if (need <= 0) return 0;
+    let lift = Math.min(need, CAM.groundLiftMax, CAM.groundLiftShare * reach);
+    // Not up through a ceiling.
+    const up = view.sphereCast(from, { x: 0, y: lift, z: 0 }, CAM.collisionRadius);
+    if (up) lift = Math.max(0, up.distance - 0.02);
+    if (need > lift) {
+      // Each metre off the boom raises its end by the pitch's sine, and (ground rising behind) brings
+      // it over lower ground.
+      const flat = Math.max(0.1, Math.hypot(endX - from.x, endZ - from.z));
+      const per = Math.sin(this.pitch) + Math.max(0, (groundY - feetY) / flat) * Math.cos(this.pitch);
+      if (per > 0.05) this.groundShort = (need - lift) / per;
+    }
+    return lift;
   }
 
   /**
@@ -799,8 +856,15 @@ export class CameraRig {
     this.scaleNow = damp(this.scaleNow, this.distanceScale * (1 + this.ride.x * (CAM.rideDistance - 1)), 3, dt);
     if (this.pushInT > 0) this.pushInT = Math.max(0, this.pushInT - dt);
     const baseDist = this.targetDistance();
-    this.reach.to(baseDist > 0 ? baseDist * this.scaleNow * (this.pushInT > 0 ? 0.78 : 1) : 0, CAM.modeResponse, dt);
+    // Looking up, the boom shortens: the camera slides in along the ground toward the feet (CAM-08).
+    const lookUp = fp ? 1 : 1 - CAM.lookUpShorten * smoothstep(this.pitch / CAM.maxPitch);
+    let reachGoal = baseDist > 0 ? baseDist * this.scaleNow * lookUp * (this.pushInT > 0 ? 0.78 : 1) : 0;
+    const liftGoal = fp ? 0 : this.groundRoom(view, shoulder, target.y, reachGoal);
+    if (this.groundShort > 0) reachGoal = Math.max(Math.min(reachGoal, CAM.groundMinReach), reachGoal - this.groundShort);
+    this.reach.to(reachGoal, CAM.modeResponse, dt);
     const reach = Math.max(0, this.reach.x);
+    this.groundLift.to(liftGoal, liftGoal > this.groundLift.x ? CAM.groundLiftResponse : CAM.groundDropResponse, dt);
+    shoulder.y += Math.max(0, this.groundLift.x);
     let maxDist = reach;
     let glide = false;
     let passing = false;

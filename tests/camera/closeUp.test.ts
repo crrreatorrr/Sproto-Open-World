@@ -10,9 +10,12 @@ import type { ReadonlySimView } from '../../src/sim/view';
  * put the camera higher still, looking level, so the body was below the bottom of the view.
  */
 
-/** A wall behind the player: anything cast further than `at` m stops there (the boom, and nothing shorter). */
+/**
+ * A wall behind the player: anything cast across further than `at` m stops there (the boom, and
+ * nothing shorter). Straight up or down there is nothing: no ground, no ceiling.
+ */
 const wallAt = (at: number) => ({
-  sphereCast: (_o: unknown, d: { x: number; y: number; z: number }) => (Math.hypot(d.x, d.y, d.z) > at ? { distance: at } : null),
+  sphereCast: (_o: unknown, d: { x: number; y: number; z: number }) => (Math.hypot(d.x, d.z) > 1e-6 && Math.hypot(d.x, d.y, d.z) > at ? { distance: at } : null),
 }) as unknown as ReadonlySimView;
 
 /** Settle the rig behind the player with the wall in place, and say where the head and chest are in the picture. */
