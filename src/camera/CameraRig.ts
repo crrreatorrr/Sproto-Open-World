@@ -206,6 +206,14 @@ export const CAM = {
    */
   passGround: 8,
   passSide: 1,
+  /**
+   * Turning the view, the boom is also cast where it will be `aheadTime` s on (at the turn's speed,
+   * smoothed at `turnSmoothing`, 1/s): a wall it is turning onto starts pulling it in early, on a
+   * spring at `aheadResponse` (1/s), so the pull-in does not lurch (CAM-12).
+   */
+  aheadTime: 0.2,
+  turnSmoothing: 20,
+  aheadResponse: 14,
   /** How fast the sprint's wider view comes and goes (spring, 1/s). */
   sprintFovResponse: 12,
   /** How fast it rises to keep a locked giant's head in the picture (spring, 1/s). */
@@ -321,6 +329,9 @@ export class CameraRig {
   private passT = 0;
   /** Gliding in front of something after a pass ended: it never jumps out of one (CAM-04). */
   private gliding = false;
+  /** How fast the view is turning (rad/s, smoothed), from its yaw on the last update. */
+  private turnRate = 0;
+  private lastYaw: number | null = null;
   /** How close in a wall has pulled the camera: 0 not at all, 1 right in (CAM-02). */
   private readonly close = new Eased(0);
   /** The rise that keeps the centre of the screen off the player; `clearFresh` until it is first set. */
@@ -357,6 +368,7 @@ export class CameraRig {
   private readonly forward = new THREE.Vector3();
   private readonly right = new THREE.Vector3();
   private readonly tmp = new THREE.Vector3();
+  private readonly aheadFrom = new THREE.Vector3();
   private hasPivot = false;
 
   constructor(readonly camera: THREE.PerspectiveCamera) {}
@@ -532,6 +544,8 @@ export class CameraRig {
     this.passing = false;
     this.passT = 0;
     this.gliding = false;
+    this.turnRate = 0;
+    this.lastYaw = null;
     this.fovNow.set(this.targetFov());
     this.lockShiftX.set(0);
     this.lockShiftZ.set(0);
@@ -679,6 +693,34 @@ export class CameraRig {
     return lift;
   }
 
+  /**
+   * How far a wall will pull the boom in `aheadTime` s from now, the view turning as it is: the boom
+   * cast from the pivot `aheadTime` of the turn on. Only something the camera would have to come in
+   * front of counts (not a trunk it would wait for, nor one it can see past).
+   */
+  private pullAhead(view: ReadonlySimView, reach: number, target: THREE.Vector3): number {
+    const turn = this.turnRate * CAM.aheadTime;
+    if (Math.abs(turn) < 0.01 || reach < 1e-3) return 0;
+    const yaw = this.yaw + turn;
+    const cp = Math.cos(this.pitch);
+    const f = this.forward, right = this.right;
+    const keepF = f.clone(), keepR = right.clone();
+    f.set(Math.sin(yaw) * cp, Math.sin(this.pitch), Math.cos(yaw) * cp);
+    right.set(-Math.cos(yaw), 0, Math.sin(yaw));
+    const from = this.aheadFrom.copy(this.pivot).addScaledVector(right, this.shoulder);
+    from.y += Math.max(0, this.groundLift.x);
+    let out = 0;
+    const hit = view.sphereCast(from, { x: -f.x * reach, y: -f.y * reach, z: -f.z * reach }, CAM.collisionRadius);
+    if (hit) {
+      const free = Math.max(0, hit.distance - 0.02);
+      const by = this.blockedBy(view, from, reach, hit.distance, target.x, target.y + CAM.passSee, target.z);
+      if (by === 'solid' || by === 'thick') out = reach - free;
+    }
+    f.copy(keepF);
+    right.copy(keepR);
+    return out;
+  }
+
   /** How long the boom may be from `from` before the camera crosses into the arena's margin (m). */
   private roomInArena(from: THREE.Vector3, arena: { x: number; z: number; radius: number }): number {
     const f = this.forward;
@@ -786,6 +828,11 @@ export class CameraRig {
    */
   update(dt: number, target: THREE.Vector3, view: ReadonlySimView, sprinting: boolean, lockOn: THREE.Vector3 | null = null): void {
     this.time += dt;
+    if (this.lastYaw !== null && dt > 0) {
+      const turned = Math.atan2(Math.sin(this.yaw - this.lastYaw), Math.cos(this.yaw - this.lastYaw)) / dt;
+      this.turnRate = damp(this.turnRate, turned, CAM.turnSmoothing, dt);
+    }
+    this.lastYaw = this.yaw;
     this.trauma = Math.max(0, this.trauma - CAM.shakeDecay * dt);
     const fp = this.isFirstPerson;
     // Locked onto a giant standing on the same ground: rise, so its head stays in the picture.
@@ -944,11 +991,14 @@ export class CameraRig {
     // Pull in at once when blocked (but for the slack), ease back out. From clear air, glide in front
     // of what is in the way.
     const pull = reach - maxDist;
+    // Where the boom is turning to: a wall there starts the pull-in early (CAM-12).
+    const ahead = glide || passing ? 0 : this.pullAhead(view, reach, target);
     if (glide) this.boomPull.to(pull, CAM.passResponse, dt);
     else if (pull > this.boomPull.x) {
-      this.boomPull.to(pull, CAM.inResponse, dt);
+      this.boomPull.to(Math.max(pull, ahead), CAM.inResponse, dt);
       if (this.boomPull.x < pull - CAM.inSlack) this.boomPull.set(pull - CAM.inSlack);
-    } else this.boomPull.to(pull, CAM.outResponse, dt);
+    } else if (ahead > this.boomPull.x) this.boomPull.to(ahead, CAM.aheadResponse, dt);
+    else this.boomPull.to(pull, CAM.outResponse, dt);
 
     const cam = this.camera;
     cam.position.copy(shoulder).addScaledVector(this.forward, -this.distance);
