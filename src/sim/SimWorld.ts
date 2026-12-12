@@ -580,7 +580,8 @@ export class SimWorld {
   /** What can't be seen has no collider; it gets its collider back when it can be. */
   private syncUnseen(): void {
     for (const e of this.entities) {
-      if ((!e.boss && !e.brain?.camp && !e.layer) || !e.body) continue;
+      // A held summon (`enemies[].when`) too, whatever else it is: offstage, it mustn't block the way (ENM-02).
+      if ((!e.boss && !e.brain?.camp && !e.layer && !e.brain?.held && !this.summonGates.has(e.id)) || !e.body) continue;
       const solid = this.physics.hasCharacter(e.id);
       if (this.unseen(e) && solid) this.physics.removeCharacter(e.id);
       else if (!this.unseen(e) && !solid) this.physics.addCharacter(e.id, e.body, e.tf.pos);
