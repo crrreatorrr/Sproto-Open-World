@@ -42,10 +42,11 @@ export const GRAND_WIZARD_DIALOGUE: DialogueGraph = {
     { if: [{ quest: 'q_lucid_hunts', status: 'active', step: 0 }, { hasItem: 'itm_nightcap_spore' }], node: 'h1_done' },
     { if: [{ quest: 'q_lucid_hunts', status: 'active', step: 1 }, { hasItem: 'itm_tyrants_quill' }], node: 'h2_done' },
     { if: [{ quest: 'q_lucid_hunts', status: 'active', step: 2 }, { hasItem: 'itm_calfs_spark' }], node: 'h3_done' },
-    { if: [{ quest: 'q_the_unsung', status: 'active' }], node: 'unsung_busy' },
+    // The Gifts' Eye and their turn-in too (QA QST-01): neither waits for the Unsung's end.
     { if: [{ quest: 'q_wizards_gifts', status: 'active', step: 4 }], node: 'g_done' },
-    { if: [{ quest: 'q_ropes_of_magic', status: 'active', step: 5 }], node: 'ropes_done' },
     { if: [{ quest: 'q_wizards_gifts', status: 'active', step: 0 }], node: 'g_eye' },
+    { if: [{ quest: 'q_the_unsung', status: 'active' }], node: 'unsung_busy' },
+    { if: [{ quest: 'q_ropes_of_magic', status: 'active', step: 5 }], node: 'ropes_done' },
     { if: [{ quest: 'q_wizards_gifts', status: 'active', step: 1 }], node: 'g_busy1' },
     { if: [{ quest: 'q_wizards_gifts', status: 'active', step: 2 }], node: 'g_busy2' },
     { if: [{ quest: 'q_wizards_gifts', status: 'active', step: 3 }], node: 'g_busy3' },
@@ -238,6 +239,8 @@ export const GRAND_WIZARD_DIALOGUE: DialogueGraph = {
         { text: 'Teach me something.', next: 'teach_menu' },
         { text: 'The trials.', if: [{ questDone: 'q_ropes_of_magic' }], next: 'trials_menu' },
         { text: 'Other work.', if: [{ questDone: 'q_ropes_of_magic' }], next: 'work_menu' },
+        // The Gifts' offer, for a player whose talk opens on another quest's line (QA QST-01).
+        { text: "The Wizard's Gifts.", if: [{ quest: 'q_wizards_gifts', status: 'available' }], next: 'g_offer' },
         { text: 'Nothing, thank you.' },
       ],
     },
