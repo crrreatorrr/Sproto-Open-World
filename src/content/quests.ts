@@ -78,6 +78,11 @@ export interface QuestStep {
    * a scorch trail, or a pumpkin on a Grunt's head.
    */
   clue?: 'footprints' | 'shimmer' | 'scorch' | 'carriers';
+  /**
+   * Done in a dream: what it sends you to is on the dream layer. A player who is awake is told to
+   * sleep at a shrine, and the compass points at one (QA QST-04, `ui/rpgText.ts` dreamDetour).
+   */
+  dream?: true;
   onComplete?: Effect[];
   /**
    * A side goal that does not gate the step. Meeting it once sets `flag` (workstream B grants the item).

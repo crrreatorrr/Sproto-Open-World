@@ -3,11 +3,12 @@ import { QUESTS, type QuestOffer } from '../../src/content/quests';
 import { worldLevel } from '../../src/content/world/level';
 import { PACHA_OPEN_FLAG } from '../../src/content/world/zones';
 import { WORLD_CONTENT } from '../../src/content/world/worldContent';
+import type { Progress } from '../../src/sim/entity';
 import { initPhysics } from '../../src/sim/physics/PhysicsWorld';
 import { SimWorld } from '../../src/sim/SimWorld';
 import { startQuest } from '../../src/sim/systems/rpg';
 import { mapQuest } from '../../src/ui/mapTab';
-import { leadLine, nextLead, questLine, reachableOffers, questPlaces, questSteps, trackedQuest } from '../../src/ui/rpgText';
+import { SLEEP_TO_DREAM, dreamDetour, leadLine, nextLead, questLine, reachableOffers, questPlaces, questSteps, trackedQuest } from '../../src/ui/rpgText';
 import { step } from './combatHelpers';
 import { choose, interact, standBy } from './m3Helpers';
 import { flatSproutvale } from './m4Helpers';
@@ -197,5 +198,49 @@ describe('Lost Relics on the map', () => {
     const q = mapQuest({ quests: {}, tracked: null } as never, { quest: 'q_relics', npc: 'collector_pepe' })!;
     expect(q.places).toEqual([{ id: 'collector_pepe', name: 'Collector Pepe' }]);
     expect(q.steps).toEqual([{ text: 'Talk to Collector Pepe to take this quest.', state: 'current', lines: [] }]);
+  });
+});
+
+// QST-04: woken mid-dream (a reload, or Lucidity run out), the tracker read "In the dream, read the
+// village signpost twice" and the compass pointed at a signpost that is not there while awake.
+describe('a dream step, awake', () => {
+  const on = (id: string, step: number, extra: Partial<Progress> = {}): Progress =>
+    ({ quests: { [id]: { status: 'active', step, progress: QUESTS[id].steps[step].objectives.map(() => 0) } }, tracked: id, inventory: {}, discoveredShrines: [], ...extra }) as unknown as Progress;
+
+  it('tells the player to sleep at a shrine, and the compass points at the nearest one that dreams', async () => {
+    const w = await placed();
+    const locate = (id: string) => w.view().locate(id);
+    const p = on('q_first_dream', 1, { discoveredShrines: ['shrine_first_light', 'shrine_watchtower', 'shrine_quarry_gate'] });
+    const line = trackedQuest(p)!;
+    expect(line.marker).toBe('prop_signpost_dream');
+    // Standing by the Watchtower Shrine.
+    const by = locate('shrine_watchtower')!;
+    const awake = dreamDetour(line, p, { dreaming: false, me: by, locate })!;
+    expect(awake.step).toBe(line.step);
+    expect(awake.lines[0]).toEqual({ text: SLEEP_TO_DREAM, done: false });
+    expect(awake.marker).toBe('shrine_watchtower');
+    // In the village, the Shrine of First Light is nearer.
+    expect(dreamDetour(line, p, { dreaming: false, me: locate('elder_pepe')!, locate })!.marker).toBe('shrine_first_light');
+    // Dreaming, the step leads where it always did.
+    expect(dreamDetour(line, p, { dreaming: true, me: by, locate })).toBe(line);
+    w.dispose();
+  });
+
+  it("the Dreamgate's step sends the player back to the Echo Pit's shrine, the only dream that reaches it", async () => {
+    const w = await placed();
+    const locate = (id: string) => w.view().locate(id);
+    const p = on('q_deep_door', 4, { discoveredShrines: ['shrine_first_light', 'shrine_echo_pit'], inventory: { itm_dream_incense: 1 } });
+    const awake = dreamDetour(trackedQuest(p), p, { dreaming: false, me: locate('elder_pepe')!, locate })!;
+    expect(awake.marker).toBe('shrine_echo_pit');
+    expect(awake.lines[0].text).toBe(SLEEP_TO_DREAM);
+    w.dispose();
+  });
+
+  it('a waking step, or a quest not taken yet, is left as it is', () => {
+    const p = on('q_first_dream', 4);
+    const line = trackedQuest(p);
+    expect(dreamDetour(line, p, { dreaming: false, me: { x: 0, z: 0 }, locate: () => null })).toBe(line);
+    const lead = leadLine({ quest: 'q_first_dream', npc: 'granny_nod' });
+    expect(dreamDetour(lead, { quests: {} } as unknown as Progress, { dreaming: false, me: { x: 0, z: 0 }, locate: () => null })).toBe(lead);
   });
 });

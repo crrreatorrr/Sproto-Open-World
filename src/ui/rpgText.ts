@@ -3,7 +3,8 @@
  * the XP bar, the quest tracker's lines, the compass bearings, interact prompts, what a skill rank
  * buys, gear comparisons, spell cooldowns and the merchant's remaining stock. Pure (no DOM, no three.js), so tests/ui covers it.
  */
-import { DUNGEON_LIST } from '../content/dungeons/catalog';
+import { DREAM_KEY_SHRINES } from '../content/dream';
+import { DUNGEON_LIST, DUNGEON_OF_SHRINE } from '../content/dungeons/catalog';
 import type { DungeonShrineDef } from '../content/dungeons/types';
 import { ENEMIES } from '../content/enemies';
 import { isJetpack, ITEMS, type ItemDef, type ItemKind } from '../content/items';
@@ -19,7 +20,7 @@ import { LEVEL_CAP, SKILL_EFFECT, xpForLevel, xpToNext, type SkillId } from '../
 import { SPELL_BASE, SPELLS, SWAP_MIN_COOLDOWN, type SpellId } from '../content/spells';
 import { TICK_HZ } from '../content/tuning';
 import { REGIONS, regionAt } from '../content/world/regions';
-import { zoneReachable } from '../content/world/zones';
+import { zoneAt, zoneReachable } from '../content/world/zones';
 import { keepsakeForQuest } from '../content/relics';
 import { QUESTS, type Objective, type QuestDef, type QuestOffer, type QuestState } from '../content/quests';
 import type { Progress } from '../sim/entity';
@@ -251,6 +252,56 @@ export function trackedQuest(p: Readonly<Progress>): QuestLine | null {
     if (q && q.status === 'active') return q;
   }
   return null;
+}
+
+/** The tracker's extra line on a dream step while the player is awake (QA QST-04). */
+export const SLEEP_TO_DREAM = 'Sleep at a shrine to go back into the dream.';
+
+/**
+ * Whether sleeping at this shrine dreams (the sim's `sleepRefusal` decides; this agrees with it): a
+ * key shrine while its key is carried, else any overworld shrine outside a Campaign Dungeon.
+ */
+export function shrineDreams(id: string, at: { x: number; z: number } | null, inventory: Readonly<Record<string, number>>): boolean {
+  const key = DREAM_KEY_SHRINES[id];
+  if (key) return (inventory[key] ?? 0) > 0;
+  return !!at && zoneAt(at.x, at.z) === 'overworld' && !DUNGEON_OF_SHRINE[id];
+}
+
+/**
+ * The tracker for a player who is awake on a dream step (one marked `dream`: its places exist only
+ * in a dream). Woken by a reload or by Lucidity running out, the step's text stays, a line says to
+ * sleep at a shrine, and the compass points at one: the key shrine an earlier step slept at (the Echo
+ * Pit's dream is the only one that reaches its gate), else the nearest shrine found that dreams. A
+ * clue step keeps its dark compass. Anything else is returned as it is.
+ */
+export function dreamDetour(
+  line: QuestLine | null,
+  p: Readonly<Pick<Progress, 'quests' | 'inventory' | 'discoveredShrines'>>,
+  at: { dreaming: boolean; me: Readonly<{ x: number; z: number }>; locate: (id: string) => { x: number; z: number } | null },
+): QuestLine | null {
+  if (!line || at.dreaming || line.status !== 'active') return line;
+  const def = QUESTS[line.id];
+  const state = p.quests[line.id];
+  if (!def || state?.status !== 'active') return line;
+  const step = def.steps[state.step];
+  if (!step?.dream) return line;
+  let shrine: string | null = null;
+  for (let i = state.step - 1; i >= 0 && !shrine; i--) {
+    for (const o of def.steps[i].objectives) if (o.kind === 'sleep' && DREAM_KEY_SHRINES[o.shrine]) shrine = o.shrine;
+  }
+  if (!shrine) {
+    let best = Infinity;
+    for (const id of p.discoveredShrines) {
+      const pos = at.locate(id);
+      if (!pos || !shrineDreams(id, pos, p.inventory)) continue;
+      const d = Math.hypot(pos.x - at.me.x, pos.z - at.me.z);
+      if (d < best) {
+        best = d;
+        shrine = id;
+      }
+    }
+  }
+  return { ...line, lines: [{ text: SLEEP_TO_DREAM, done: false }, ...line.lines], marker: step.clue ? null : (shrine ?? line.marker) };
 }
 
 /** The quest "Find a quest" is leading to, as the tracker shows it until the player takes it. */

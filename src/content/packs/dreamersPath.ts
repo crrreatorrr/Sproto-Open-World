@@ -335,12 +335,13 @@ export const DREAM_QUESTS: Record<string, QuestDef> = {
     prereq: [{ questDone: 'q_restless_nights' }],
     steps: [
       { id: 'sleep', text: 'Sleep at the Shrine of First Light.', objectives: [{ kind: 'sleep', shrine: 'shrine_first_light' }], marker: 'shrine_first_light' },
-      { id: 'signpost', text: 'In the dream, read the village signpost twice.', objectives: [{ kind: 'talk', npc: 'prop_signpost_dream', node: 'read_again', label: 'Village Signpost' }], marker: 'prop_signpost_dream' },
+      { id: 'signpost', text: 'In the dream, read the village signpost twice.', objectives: [{ kind: 'talk', npc: 'prop_signpost_dream', node: 'read_again', label: 'Village Signpost' }], marker: 'prop_signpost_dream', dream: true },
       {
-        id: 'signs', text: 'Find the three dream signs: the upside-down tree, the river flowing uphill and the moon on Watchtower Hill.',
-        objectives: DREAM_SIGNS.map((object) => ({ kind: 'interact' as const, object })),
+        // One dream's Lucidity doesn't cover all three on foot: say that they keep (QA QST-05).
+        id: 'signs', text: 'Find the three dream signs: the upside-down tree, the river flowing uphill and the moon on Watchtower Hill. Each sign you find stays found, and any shrine takes you back in.',
+        objectives: DREAM_SIGNS.map((object) => ({ kind: 'interact' as const, object })), dream: true,
       },
-      { id: 'page', text: 'Pick up the Dream Journal page that lies under the moon.', objectives: [{ kind: 'collect', item: 'itm_dream_journal_page', count: 1 }], marker: 'chest_dream_page' },
+      { id: 'page', text: 'Pick up the Dream Journal page that lies under the moon.', objectives: [{ kind: 'collect', item: 'itm_dream_journal_page', count: 1 }], marker: 'chest_dream_page', dream: true },
       { id: 'wake', text: 'Wake, and tell Granny Nod what you saw.', objectives: [{ kind: 'talk', npc: 'granny_nod', node: 'a2_done' }], marker: 'granny_nod' },
     ],
     rewards: [{ xp: 600 }],
@@ -350,9 +351,9 @@ export const DREAM_QUESTS: Record<string, QuestDef> = {
     prereq: [{ questDone: 'q_first_dream' }],
     steps: [
       { id: 'sleep', text: 'Sleep at the Watchtower Shrine. Fadelings will drift in.', objectives: [{ kind: 'sleep', shrine: 'shrine_watchtower' }], marker: 'shrine_watchtower' },
-      { id: 'anchors', text: 'Touch the three dream anchors on the hill to keep your lucidity up.', objectives: DREAM_ANCHORS.map((object) => ({ kind: 'interact' as const, object })) },
-      { id: 'shard', text: 'Bring down the Great Fadeling and take the Lucid Shard it drops.', objectives: [{ kind: 'collect', item: 'itm_lucid_shard', count: 1 }], marker: 'dream_hilltop' },
-      { id: 'voice', text: 'Speak with the Voice in the Dream, at the beacon.', objectives: [{ kind: 'talk', npc: 'voice_in_dream', node: 'a3_voice' }], marker: 'voice_in_dream' },
+      { id: 'anchors', text: 'Touch the three dream anchors on the hill to keep your lucidity up.', objectives: DREAM_ANCHORS.map((object) => ({ kind: 'interact' as const, object })), dream: true },
+      { id: 'shard', text: 'Bring down the Great Fadeling and take the Lucid Shard it drops.', objectives: [{ kind: 'collect', item: 'itm_lucid_shard', count: 1 }], marker: 'dream_hilltop', dream: true },
+      { id: 'voice', text: 'Speak with the Voice in the Dream, at the beacon.', objectives: [{ kind: 'talk', npc: 'voice_in_dream', node: 'a3_voice' }], marker: 'voice_in_dream', dream: true },
     ],
     // The Dreamcatcher holds 30 more lucidity from now on (content/dream.ts maxLucidity).
     rewards: [{ xp: 900 }, { setFlag: LUCIDITY_BONUS_FLAG }],
@@ -362,8 +363,8 @@ export const DREAM_QUESTS: Record<string, QuestDef> = {
     prereq: [{ questDone: 'q_holding_on' }],
     steps: [
       { id: 'sleep', text: 'Sleep at the Watchtower Shrine. Stairs of moonlight now climb from the hilltop.', objectives: [{ kind: 'sleep', shrine: 'shrine_watchtower' }], marker: 'shrine_watchtower' },
-      { id: 'stairs', text: 'Climb the dream stairs to the Sky Tear.', objectives: [{ kind: 'reach', trigger: 'dream_sky_tear', label: 'The Sky Tear' }], marker: 'dream_sky_tear' },
-      { id: 'seed', text: "Take the Star-Seed that sits at the rift's edge, among the Fadelings.", objectives: [{ kind: 'collect', item: 'itm_star_seed', count: 1 }], marker: 'chest_star_seed' },
+      { id: 'stairs', text: 'Climb the dream stairs to the Sky Tear.', objectives: [{ kind: 'reach', trigger: 'dream_sky_tear', label: 'The Sky Tear' }], marker: 'dream_sky_tear', dream: true },
+      { id: 'seed', text: "Take the Star-Seed that sits at the rift's edge, among the Fadelings.", objectives: [{ kind: 'collect', item: 'itm_star_seed', count: 1 }], marker: 'chest_star_seed', dream: true },
       { id: 'return', text: 'Wake, and tell Granny Nod about the other world.', objectives: [{ kind: 'talk', npc: 'granny_nod', node: 'a4_done' }], marker: 'granny_nod' },
     ],
     rewards: [{ xp: 1000 }, { currency: 150 }],
@@ -377,7 +378,7 @@ export const DREAM_QUESTS: Record<string, QuestDef> = {
       { id: 'cache', text: "Reach the Dreamer's Cache in the middle of the grubs' nest and take the Dream Incense.", objectives: [{ kind: 'collect', item: 'itm_dream_incense', count: 1 }], marker: 'chest_dreamers_cache' },
       { id: 'sleep', text: 'Burn the incense and sleep at the Echo Pit shrine.', objectives: [{ kind: 'sleep', shrine: ECHO_PIT_SHRINE }], marker: ECHO_PIT_SHRINE },
       {
-        id: 'gate', text: "In the dream, the Echo Pit's wall is a door of roots and moonlight. Open the Dreamgate.", objectives: [{ kind: 'interact', object: 'bld_dreamgate' }], marker: 'bld_dreamgate',
+        id: 'gate', text: "In the dream, the Echo Pit's wall is a door of roots and moonlight. Open the Dreamgate.", objectives: [{ kind: 'interact', object: 'bld_dreamgate' }], marker: 'bld_dreamgate', dream: true,
         // The waking Dreamgate opens with it (rootdeep.ts DREAMGATE_OPEN_FLAG): wake, and step through.
         onComplete: [{ setFlag: DREAMGATE_OPEN_FLAG }],
       },

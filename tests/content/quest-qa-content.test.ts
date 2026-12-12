@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { ClassId } from '../../src/content/classes';
 import { DIALOGUE } from '../../src/content/dialogue';
+import { QUESTS, type QuestStep } from '../../src/content/quests';
+import { WORLD_CONTENT } from '../../src/content/world/worldContent';
 import type { WorldState } from '../../src/sim/entity';
 import { checkAll, newProgress } from '../../src/sim/systems/rpg';
 
 /**
- * The quest QA pass's dialogue findings (docs/qa/2026-12-11-gameplay-qa-quests.md): which line a
- * character opens on in a given state. The entry rules run top to bottom and the first that holds wins.
+ * The quest QA pass's content findings (docs/qa/2026-12-11-gameplay-qa-quests.md). For dialogue:
+ * which line a character opens on in a given state (the entry rules run top to bottom and the first
+ * that holds wins).
  */
 type Quests = Record<string, { status: 'active' | 'complete'; step?: number }>;
 
@@ -43,3 +46,37 @@ describe("Pip's Echo's talk with Pip (QST-02)", () => {
     expect(opens('pip', { ...echo, q_bellmere_silent_bell: at(2) })).toBe('saw_birds');
   });
 });
+
+describe('dream steps (QST-04)', () => {
+  const layers = new Map<string, string>();
+  for (const key of ['npcs', 'shrines', 'chests', 'objects', 'enemies', 'portals'] as const) {
+    for (const pl of WORLD_CONTENT[key] as { id: string; layer?: string }[]) if (pl.layer) layers.set(pl.id, pl.layer);
+  }
+  const places = (s: QuestStep) => [
+    ...s.objectives.map((o) => (o.kind === 'interact' ? o.object : o.kind === 'talk' ? o.npc : o.kind === 'reach' ? o.trigger : o.kind === 'sleep' ? o.shrine : '')),
+    s.marker ?? '',
+  ].filter(Boolean);
+  const steps = Object.values(QUESTS).flatMap((q) => q.steps.map((s) => [`${q.id}.${s.id}`, s] as const));
+
+  it('every step that sends you to a place only a dream has is marked as a dream step (a clue step says so itself)', () => {
+    const missing = steps.filter(([, s]) => !s.clue && !s.dream && places(s).some((id) => layers.get(id) === 'dream')).map(([id]) => id);
+    expect(missing).toEqual([]);
+  });
+
+  it('a dream step sends you nowhere that is gone in a dream, and is no sleep step itself', () => {
+    for (const [id, s] of steps.filter(([, x]) => x.dream)) {
+      expect(places(s).filter((pl) => layers.get(pl) === 'waking'), id).toEqual([]);
+      expect(s.objectives.some((o) => o.kind === 'sleep'), id).toBe(false);
+    }
+  });
+
+  it("The First Dream, Holding On, Beyond the Plane and The Deep Door's dream steps are all marked", () => {
+    const dream = steps.filter(([, s]) => s.dream).map(([id]) => id);
+    expect(dream).toEqual(expect.arrayContaining([
+      'q_first_dream.signpost', 'q_first_dream.signs', 'q_first_dream.page',
+      'q_holding_on.anchors', 'q_holding_on.shard', 'q_holding_on.voice',
+      'q_beyond_the_plane.stairs', 'q_beyond_the_plane.seed', 'q_deep_door.gate',
+    ]));
+  });
+});
+

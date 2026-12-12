@@ -79,7 +79,7 @@ import { Tutorial, counterPrompt } from '../ui/tutorial';
 import { Reveals, affinityToast } from '../ui/Reveals';
 import { RpgHud, type HudRpgState } from '../ui/RpgHud';
 import { RpgMenus } from '../ui/rpgMenus';
-import { compassOffset, gallopLabel, headingTo, interactLabel, leadLine, trackedQuest } from '../ui/rpgText';
+import { compassOffset, dreamDetour, gallopLabel, headingTo, interactLabel, leadLine, trackedQuest } from '../ui/rpgText';
 import { BarkBubbles } from '../ui/barkBubble';
 import { loadSettings, motionScale, saveSettings, type Settings } from '../ui/settings';
 import { GUNS, gunDef, isDualWieldGun, gunRange, zoomLevelsOf, type FixedGunDef } from '../content/guns';
@@ -1581,7 +1581,8 @@ export class App {
     // The lead ends once its quest is taken (it is tracked from then on) or is no longer on offer.
     const lead = this.questLead;
     if (lead && !view.questOffers(LOCAL_PLAYER).some((o) => o.quest === lead.quest)) this.questLead = null;
-    const tracker = this.questLead ? leadLine(this.questLead) : trackedQuest(pr);
+    // Awake on a dream step, the tracker and compass send the player to a shrine to sleep (QA QST-04).
+    const tracker = this.questLead ? leadLine(this.questLead) : dreamDetour(trackedQuest(pr), pr, { dreaming: view.dreaming, me: p.tf.pos, locate: (id) => view.locate(id) });
     let marker: HudRpgState['compass']['marker'] = null;
     const at = tracker?.marker ? view.locate(tracker.marker) : null;
     if (at) marker = { offset: compassOffset(this.rig.yaw, headingTo(p.tf.pos, at)), dist: Math.hypot(at.x - p.tf.pos.x, at.z - p.tf.pos.z) };
