@@ -65,7 +65,16 @@ export function enemyBrains(ctx: CombatCtx, rng: RngState, physics: PhysicsWorld
   const duels = ctx.entities.filter((e) => bossEngaged(e));
   // Shrines are safe ground: nobody standing by one is a target, and no enemy walks onto it.
   const safe = sanctuaries(ctx.entities);
+  // Who can be a target, and the attack tokens taken against each: gathered once a tick, so a crowd
+  // costs in step with its size, not with its square (ENM-13).
+  const players = ctx.entities.filter((p) => p.kind === 'player');
+  const tokens = new TokenLedger(ctx.entities);
+  ledgers.set(ctx, tokens);
+  let last: Entity | undefined;
   for (const e of ctx.entities) {
+    // The one before this has thought: its target and attack are what the rest now see.
+    if (last) tokens.sync(last);
+    last = e;
     const b = e.brain;
     const c = e.combat;
     if (!b || !c) continue;
@@ -80,7 +89,7 @@ export function enemyBrains(ctx: CombatCtx, rng: RngState, physics: PhysicsWorld
 
     // The Skyfire Drake flies its whole fight itself (expansion plan §3.5).
     if (def.drake && bossHost) {
-      drakeTick(ctx, e, def, physics, rng, bossHost, { target: () => pickTarget(ctx, e, def, duels, physics, safe), start: startAttack, run: (t) => runAttack(ctx, e, def, t, spawnProjectile, rng) });
+      drakeTick(ctx, e, def, physics, rng, bossHost, { target: () => pickTarget(e, def, players, duels, physics, safe), start: startAttack, run: (t) => runAttack(ctx, e, def, t, spawnProjectile, rng) });
       continue;
     }
 
@@ -119,7 +128,7 @@ export function enemyBrains(ctx: CombatCtx, rng: RngState, physics: PhysicsWorld
       continue;
     }
 
-    const target = pickTarget(ctx, e, def, duels, physics, safe);
+    const target = pickTarget(e, def, players, duels, physics, safe);
     b.target = target?.id ?? null;
     const boss = def.boss && bossHost ? bossHost : null;
     if (boss) bossPreTick(ctx, e, def, target, rng, boss);
@@ -143,6 +152,7 @@ export function enemyBrains(ctx: CombatCtx, rng: RngState, physics: PhysicsWorld
     }
     keepOut(e, safe, ctx.motion, def.moveSpeed);
   }
+  ledgers.delete(ctx);
 }
 
 /** A player sealed in with a boss: the fight is between the two of them (and the boss's own adds). */
@@ -150,14 +160,14 @@ function inDuel(p: Entity, duels: readonly Entity[]): boolean {
   return duels.some((b) => flatDist(p.tf.pos, b.brain!.home) <= ENEMIES[b.brain!.def].boss!.arenaRadius + 1);
 }
 
-function pickTarget(ctx: CombatCtx, e: Entity, def: EnemyDef, duels: readonly Entity[], physics: PhysicsWorld, safe: readonly Spot[]): Entity | null {
+function pickTarget(e: Entity, def: EnemyDef, players: readonly Entity[], duels: readonly Entity[], physics: PhysicsWorld, safe: readonly Spot[]): Entity | null {
   let best: Entity | null = null;
   // Hurt by someone beyond its sight: it comes for them, anywhere inside its leash.
   const hurt = !def.dummy && e.vitals!.hp < e.vitals!.hpMax;
   let bestD = hurt ? Infinity : def.aggroRange;
   const outsider = !e.boss && !e.brain!.summoned;
-  for (const p of ctx.entities) {
-    if (p.kind !== 'player' || p.combat?.action?.kind === 'dead') continue;
+  for (const p of players) {
+    if (p.combat?.action?.kind === 'dead') continue;
     if (outsider && inDuel(p, duels)) continue;
     if (inSanctuary(p.tf.pos, safe)) continue;
     const fromHome = flatDist(p.tf.pos, e.brain!.home);
@@ -175,15 +185,66 @@ function pickTarget(ctx: CombatCtx, e: Entity, def: EnemyDef, duels: readonly En
   return best;
 }
 
+type Pool = 'melee' | 'ranged';
+/** What one enemy's attack takes from its target's tokens. */
+interface TokenUse { target: EntityId; pool: Pool; cost: number }
+
+function tokenUse(e: Readonly<Entity>): TokenUse | null {
+  const b = e.brain;
+  const a = e.combat?.action;
+  if (!b || b.target === null || a?.kind !== 'attack') return null;
+  const token = ENEMIES[b.def].moves.find((m) => m.id === a.move)?.token;
+  return token ? { target: b.target, pool: token.pool, cost: token.cost } : null;
+}
+
+/**
+ * The attack tokens taken against each target, gathered in one pass and kept current as each enemy
+ * thinks (`sync`), so a token check costs the same with 8 enemies or 80 (ENM-13).
+ */
+class TokenLedger {
+  private readonly used = new Map<string, number>();
+  private readonly by = new Map<EntityId, TokenUse>();
+
+  constructor(entities: readonly Entity[]) {
+    for (const e of entities) this.sync(e);
+  }
+
+  private add(u: TokenUse, sign: number): void {
+    const key = `${u.target}:${u.pool}`;
+    this.used.set(key, (this.used.get(key) ?? 0) + sign * u.cost);
+  }
+
+  /** Bring `e`'s share up to date with its target and action now. */
+  sync(e: Readonly<Entity>): void {
+    const was = this.by.get(e.id);
+    const now = tokenUse(e);
+    if (was?.target === now?.target && was?.pool === now?.pool && was?.cost === now?.cost) return;
+    if (was) this.add(was, -1);
+    if (now) {
+      this.add(now, 1);
+      this.by.set(e.id, now);
+    } else this.by.delete(e.id);
+  }
+
+  inUse(target: EntityId, pool: Pool, except?: Readonly<Entity>): number {
+    const all = this.used.get(`${target}:${pool}`) ?? 0;
+    const own = except ? this.by.get(except.id) : undefined;
+    return own && own.target === target && own.pool === pool ? all - own.cost : all;
+  }
+}
+
+/** The ledger of the tick `enemyBrains` is running, by its context. */
+const ledgers = new WeakMap<CombatCtx, TokenLedger>();
+
 /** Tokens in use against `target` from one pool: summed over enemies currently attacking it. */
-export function tokensInUse(ctx: CombatCtx, target: Entity, pool: 'melee' | 'ranged', except?: Entity): number {
+export function tokensInUse(ctx: CombatCtx, target: Entity, pool: Pool, except?: Entity): number {
+  const ledger = ledgers.get(ctx);
+  if (ledger) return ledger.inUse(target.id, pool, except);
   let used = 0;
   for (const e of ctx.entities) {
-    if (e === except || !e.brain || e.brain.target !== target.id) continue;
-    const a = e.combat?.action;
-    if (a?.kind !== 'attack') continue;
-    const move = ENEMIES[e.brain.def].moves.find((m) => m.id === a.move);
-    if (move?.token?.pool === pool) used += move.token.cost;
+    if (e === except) continue;
+    const u = tokenUse(e);
+    if (u && u.target === target.id && u.pool === pool) used += u.cost;
   }
   return used;
 }
