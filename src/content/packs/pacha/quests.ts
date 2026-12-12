@@ -20,7 +20,7 @@ import { GRAND_WIZARD_DIALOGUE, PACHA_WIZARD_NPCS, WIZARD } from './wizard';
 
 const mastery = (n: number) => ({ flag: `mastery.${n}` });
 const talk = (node: string): Objective => ({ kind: 'talk', npc: WIZARD, node });
-const interact = (object: string): Objective => ({ kind: 'interact', object });
+const interact = (object: string, label?: string): Objective => ({ kind: 'interact', object, ...(label ? { label } : {}) });
 const collect = (item: string, consume = false): Objective => ({ kind: 'collect', item, count: 1, ...(consume ? { consume } : {}) });
 
 const LESSONS = ['light', 'embers', 'frost', 'storms', 'weaving'] as const;
@@ -134,7 +134,7 @@ const quests: QuestDef[] = [
       { id: 'grove', text: 'Open the cache in the Glade Grove behind it.', objectives: [interact(GIFTS.groveCache)], marker: 'pacha_grove_glade' },
       {
         id: 'ley', text: "Follow the Ley Compass to the Ley Stone in Sproutvale, and open its Wizard's Cache.",
-        objectives: [interact(GIFTS.ley), interact(GIFTS.leyCache)], clue: 'shimmer', marker: GIFTS.ley,
+        objectives: [interact(GIFTS.ley), interact(GIFTS.leyCache, "Wizard's Cache")], clue: 'shimmer', marker: GIFTS.ley,
       },
       { id: 'return', text: 'Tell the Grand Wizard what you found.', objectives: [talk('g_done')], marker: WIZARD },
     ],
