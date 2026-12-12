@@ -23,7 +23,7 @@ import type { MeleeStrike } from '../events';
 import type { Vec3 } from '../math';
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
 import type { CombatCtx } from './playerCombat';
-import { angleTo, bodySegment, flatDist, segmentSegmentDistSq, toWorld } from './geometry';
+import { angleTo, bodySegment, flatDist, hurtSegment, segmentSegmentDistSq, toWorld } from './geometry';
 
 /** Everything resolveHit needs to know about one connecting attack or projectile. */
 export interface HitInfo {
@@ -424,7 +424,8 @@ export function resolveAttacks(ctx: CombatCtx, physics: PhysicsWorld): void {
     for (const tgt of ctx.entities) {
       if (tgt === att || !tgt.combat || !tgt.body || tgt.combat.team === c.team) continue;
       if (tgt.combat.action?.kind === 'dead' || a.hit.includes(tgt.id)) continue;
-      const [b0, b1] = bodySegment(tgt.tf.pos, tgt.body.radius, tgt.body.height);
+      // A rider is struck up on the bull's back; a marked circle on the ground lands on whoever stands in it.
+      const [b0, b1] = shape.area ? bodySegment(tgt.tf.pos, tgt.body.radius, tgt.body.height) : hurtSegment(tgt);
       const r = shape.radius + tgt.body.radius;
       if (!shapeTouches(shape, b0, b1, r)) continue;
       // An area attack lands where its circle is: a pillar between the caster and you doesn't save you.

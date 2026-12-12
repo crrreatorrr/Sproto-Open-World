@@ -7,7 +7,7 @@ import type { Entity } from '../entity';
 const isDead = (e: Entity) => e.combat?.action?.kind === 'dead';
 import type { Vec3 } from '../math';
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
-import { bodySegment, flatDist, segmentSegmentDistSq } from './geometry';
+import { flatDist, hurtChest, hurtSegment, segmentSegmentDistSq } from './geometry';
 import { resolveHit, type HitInfo } from './hits';
 import { turnstoneReady, turnstoneSpent } from '../systems/relics';
 import type { CombatCtx } from './playerCombat';
@@ -59,7 +59,7 @@ export function stepProjectiles(ctx: CombatCtx, physics: PhysicsWorld): number[]
     for (const tgt of ctx.entities) {
       if (!tgt.combat || !tgt.body || tgt.combat.team === pr.team || tgt.combat.action?.kind === 'dead') continue;
       if (pr.struck?.includes(tgt.id)) continue;
-      const [b0, b1] = bodySegment(tgt.tf.pos, tgt.body.radius, tgt.body.height);
+      const [b0, b1] = hurtSegment(tgt);
       const r = pr.radius + tgt.body.radius;
       if (segmentSegmentDistSq(from, to, b0, b1) > r * r) continue;
       const owner = ctx.get(pr.owner) ?? e;
@@ -194,7 +194,8 @@ function steer(e: Entity, target: Entity | undefined): void {
   const v = e.tf.vel;
   const speed = Math.hypot(v.x, v.y, v.z);
   if (speed < 1e-6) return;
-  const aim = { x: target.tf.pos.x - e.tf.pos.x, y: target.tf.pos.y + target.body.height * 0.55 - e.tf.pos.y, z: target.tf.pos.z - e.tf.pos.z };
+  const chest = hurtChest(target);
+  const aim = { x: chest.x - e.tf.pos.x, y: chest.y - e.tf.pos.y, z: chest.z - e.tf.pos.z };
   const al = Math.hypot(aim.x, aim.y, aim.z);
   if (al < 1e-6) return;
   const cur = { x: v.x / speed, y: v.y / speed, z: v.z / speed };

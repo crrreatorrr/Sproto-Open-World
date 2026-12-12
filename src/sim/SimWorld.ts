@@ -37,6 +37,7 @@ import { DT, MOVE, PLAYER_BODY } from '../content/tuning';
 import { enemyBrains, muzzle } from './ai/brain';
 import type { CommandMap } from './commands';
 import { resolveAim } from './combat/aim';
+import { hurtChest } from './combat/geometry';
 import { kill, resolveAttacks, resolveHit } from './combat/hits';
 import { lockOn } from './combat/lockon';
 import { playerCombat, type CombatCtx, type Motion } from './combat/playerCombat';
@@ -725,7 +726,7 @@ export class SimWorld {
   private spawnProjectile(owner: Entity, move: EnemyMoveDef, target: Entity, angle = 0): void {
     if (!move.projectile) return;
     const from = muzzle(owner, affixedMove(move, owner.view.scale ?? 1));
-    const aim = { x: target.tf.pos.x, y: target.tf.pos.y + (target.body?.height ?? 1.8) * 0.55, z: target.tf.pos.z };
+    const aim = hurtChest(target);
     let d = { x: aim.x - from.x, y: aim.y - from.y, z: aim.z - from.z };
     if (angle) {
       // Fan a volley out around the aim (rotation about +Y).

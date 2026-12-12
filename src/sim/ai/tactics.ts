@@ -2,7 +2,7 @@ import { PLAYER_MOVES, clipTiming, type PlayerMoveId } from '../../content/comba
 import { ENEMIES, type EnemyDef } from '../../content/enemies';
 import type { AiStyle } from '../../content/packs/aiStyles';
 import { DT } from '../../content/tuning';
-import { flatDist, yawTo } from '../combat/geometry';
+import { flatDist, hurtChest, yawTo } from '../combat/geometry';
 import type { CombatCtx } from '../combat/playerCombat';
 import type { Entity, EntityId, FightState } from '../entity';
 import { clamp, wrapAngle } from '../math';
@@ -222,7 +222,8 @@ export function lookForTarget(ctx: CombatCtx, e: Entity, target: Readonly<Entity
   const f = e.brain!.fight!;
   if ((ctx.now + e.id) % SIGHT_EVERY !== 0) return;
   const from = { x: e.tf.pos.x, y: e.tf.pos.y + (e.body?.height ?? 1.8) * 0.75, z: e.tf.pos.z };
-  const dir = { x: target.tf.pos.x - from.x, y: target.tf.pos.y + (target.body?.height ?? 1.8) * 0.55 - from.y, z: target.tf.pos.z - from.z };
+  const chest = hurtChest(target);
+  const dir = { x: chest.x - from.x, y: chest.y - from.y, z: chest.z - from.z };
   f.sight = !physics.raycast(from, dir, Math.hypot(dir.x, dir.y, dir.z));
   f.blind = f.sight ? 0 : f.blind + SIGHT_EVERY;
 }

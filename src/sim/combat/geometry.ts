@@ -1,3 +1,5 @@
+import { MOUNT } from '../../content/mounts';
+import type { Entity } from '../entity';
 import type { Vec3 } from '../math';
 
 /** Squared distance between segments p1-q1 and p2-q2 (Ericson, Real-Time Collision Detection 5.1.9). */
@@ -46,6 +48,25 @@ export function bodySegment(pos: Vec3, radius: number, height: number): [Vec3, V
     { x: pos.x, y: pos.y + radius, z: pos.z },
     { x: pos.x, y: pos.y + Math.max(radius, height - radius), z: pos.z },
   ];
+}
+
+const seated = (e: Readonly<Entity>): boolean => e.riding?.state === 'riding';
+
+/**
+ * The segment a blow must come within its radius plus `e.body.radius` of to land on `e`: its body,
+ * or for a rider in the saddle, the rider up on the bull's back (`MOUNT.riderHurt`, ENM-05).
+ */
+export function hurtSegment(e: Readonly<Entity>): [Vec3, Vec3] {
+  const body = e.body!;
+  if (!seated(e)) return bodySegment(e.tf.pos, body.radius, body.height);
+  const { from, height } = MOUNT.riderHurt;
+  return bodySegment({ x: e.tf.pos.x, y: e.tf.pos.y + from, z: e.tf.pos.z }, body.radius, height);
+}
+
+/** Where a shot at `e` aims: its chest, or a rider's, up on the bull. */
+export function hurtChest(e: Readonly<Entity>): Vec3 {
+  const up = seated(e) ? MOUNT.riderHurt.from + MOUNT.riderHurt.height * 0.55 : (e.body?.height ?? 1.8) * 0.55;
+  return { x: e.tf.pos.x, y: e.tf.pos.y + up, z: e.tf.pos.z };
 }
 
 /** Rotate a point in an entity's frame (+Z forward, +X left, yaw about +Y) and add its position. */
