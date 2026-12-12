@@ -383,14 +383,28 @@ export const SECRET_DIALOGUE_PATCHES: readonly DialoguePatch[] = [
       },
     },
   },
-  // Pip the Bell-ringer: after his own quests' turn-ins and busy lines, ahead of the purse's offer.
+  // Pip the Bell-ringer. The Echo's talk step comes first of all, after only the talks his own
+  // Bellmere quests are waiting on (the clapper handed back, the birds he saw), so his other lines
+  // never hide it (QA QST-02). Its busy line waits behind his own, ahead of the purse's offer.
+  {
+    graph: 'pip',
+    before: 'purse_busy',
+    entry: [
+      {
+        if: [
+          { quest: 'q_pips_echo', status: 'active', step: 0 },
+          { not: { quest: 'q_bellmere_sticky_feathers', status: 'active', step: 2 } },
+          { not: { quest: 'q_bellmere_silent_bell', status: 'active', step: 2 } },
+        ],
+        node: 'pe_pip',
+      },
+    ],
+    nodes: {},
+  },
   {
     graph: 'pip',
     before: 'purse_offer',
-    entry: [
-      { if: [{ quest: 'q_pips_echo', status: 'active', step: 0 }], node: 'pe_pip' },
-      { if: [{ quest: 'q_pips_echo', status: 'active', step: 1 }], node: 'pe_pip_busy' },
-    ],
+    entry: [{ if: [{ quest: 'q_pips_echo', status: 'active', step: 1 }], node: 'pe_pip_busy' }],
     nodes: {
       pe_pip: {
         speaker: 'Pip the Bell-ringer',

@@ -31,4 +31,20 @@ describe('quest flows out of the usual order', () => {
     expect(p.quests.q_the_unsung).toMatchObject({ status: 'active', step: 0 });
     w.dispose();
   }, 180_000);
+
+  // QST-02: Pip's Echo's first step is a talk with Pip, but his own quests' lines (Pip's Purse under
+  // way, Sticky Feathers on offer) came first, and the step could not be done.
+  it("QST-02: Pip hears about his Echo while Pip's Purse is under way", async () => {
+    const w = await newGame('wizard');
+    const p = prog(w);
+    for (const q of ['q_wake_up', 'q_deep_door', 'q_bellmere_silent_bell', 'q_bellmere_sticky_feathers']) p.quests[q] = { status: 'complete', step: 9, progress: [] };
+    p.quests.q_bellmere_pips_purse = { status: 'active', step: 0, progress: [0, 0] };
+    p.quests.q_pips_echo = { status: 'active', step: 0, progress: [0] };
+    const heard = converse(w, 'pip');
+    expect(heard[0], `Pip opens with ${heard[0]}`).toBe('pe_pip');
+    expect(p.quests.q_pips_echo.step).toBe(1);
+    // Then his own line again.
+    expect(converse(w, 'pip')[0]).toBe('purse_busy');
+    w.dispose();
+  }, 120_000);
 });
