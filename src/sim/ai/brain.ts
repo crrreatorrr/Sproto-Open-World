@@ -360,8 +360,10 @@ function fighterThink(ctx: CombatCtx, e: Entity, def: EnemyDef, target: Entity |
   }
 
   // Leash: pulled too far from home, or the player it was fighting got away: walk back fast,
-  // healing, ignoring the player.
-  if (b.state !== 'leash' && ((!target && b.state === 'engage' && fromHome > 1) || fromHome > def.leashRange)) {
+  // healing, ignoring the player. Hurt by someone it can't go after (a shot from past its leash),
+  // it heals the same way: nobody wears it down from where it won't follow.
+  const hurt = e.vitals!.hp < e.vitals!.hpMax;
+  if (b.state !== 'leash' && ((!target && (hurt || (b.state === 'engage' && fromHome > 1))) || fromHome > def.leashRange)) {
     b.state = 'leash';
     b.timer = Math.ceil(fromHome / (def.moveSpeed * 2 * DT)) * LEASH_PATIENCE + LEASH_GRACE;
   }

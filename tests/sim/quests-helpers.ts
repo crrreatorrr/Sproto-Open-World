@@ -221,6 +221,9 @@ export function die(w: SimWorld): void {
 /** Finish an enemy with a Burn in the player's name, then walk over what it dropped (unless `leaveLoot`). */
 export function slay(w: SimWorld, e: Entity, leaveLoot = false): SimEvent[] {
   const p = w.playerEntity(0)!;
+  // From inside its leash: an enemy heals off a player past it, who can't wear it down (BOSS-04).
+  const home = e.brain?.home;
+  if (home && Math.hypot(p.tf.pos.x - home.x, p.tf.pos.z - home.z) > ENEMIES[e.brain!.def].leashRange) standAt(w, e.tf.pos.x + 3, e.tf.pos.z);
   e.vitals!.hp = 0.001;
   e.statuses = { ...e.statuses, burn: { ticks: 10, perTick: 1, source: p.id } };
   const out: SimEvent[] = [];

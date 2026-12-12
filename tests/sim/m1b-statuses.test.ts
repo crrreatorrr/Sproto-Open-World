@@ -10,7 +10,7 @@ import { ctxOf, evOf } from './m1bHelpers';
 
 /** Plan §4.7 statuses, scaled by the target's status affinity (§4.6): weak ×1.5, resist ×0.5. */
 
-const FAR = { x: 0, y: 0, z: 40 }; // beyond every aggro range from a player at the origin
+const FAR = { x: 0, y: 0, z: 30 }; // beyond every aggro range from a player at the origin, inside every leash (BOSS-04)
 
 /** Apply a status from player `p` between ticks; returns the events it emitted. */
 function apply(w: SimWorld, target: Entity, id: 'burn' | 'chill' | 'shock', stacks: number, p: Entity) {
