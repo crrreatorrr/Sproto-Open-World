@@ -5,13 +5,14 @@ import type { Entity, EntityId, Warden } from '../entity';
 import type { SimEvent } from '../events';
 import { turnToward, type Vec3 } from '../math';
 import { next as rngNext, type RngState } from '../rng';
+import { bossEngaged } from './boss';
 import { inSanctuary, sanctuaries } from './sanctuary';
 
 /** What the world lends the Warden. */
 export interface WardenHost {
   spawn(e: Omit<Entity, 'id'>): Entity;
   remove(id: EntityId): void;
-  /** No Warden now: a dungeon, the wave runner, or the Skyfire Drake's own fight. */
+  /** No Warden now: a dungeon or the wave runner. (A boss fight, its arena sealed, is busy too.) */
   busy: boolean;
 }
 
@@ -134,6 +135,8 @@ function leave(ctx: WardenCtx, e: Entity, s: Warden): void {
 export function edgeWardens(ctx: WardenCtx, bounds: WorldBounds | undefined, rng: RngState, host: WardenHost): void {
   const wardens = ctx.entities.filter((e) => e.warden);
   if (!bounds && !wardens.length) return;
+  // A boss fight seals its arena: nobody in it can turn back from the edge, so no Warden comes (BOSS-07).
+  const busy = host.busy || ctx.entities.some(bossEngaged);
   const safe = sanctuaries(ctx.entities);
   const gone: EntityId[] = [];
   const guarded = new Set<EntityId>();
@@ -145,7 +148,10 @@ export function edgeWardens(ctx: WardenCtx, bounds: WorldBounds | undefined, rng
     const found = ctx.get(s.target);
     const target = alive(found) ? found : null;
     const near = target && bounds ? edgeDistance(bounds, target.tf.pos, target.tf.vel) : Infinity;
-    if (!target || near > W.leave || host.busy) leave(ctx, e, s);
+    // Once it has come it stays its grace, however far back the player is (a wall that stops a roll
+    // past `leave` used to send it off and bring it back, a roar and a warning each time: BOSS-07).
+    const inland = near > W.leave && s.t >= W.graceTicks;
+    if (!target || inland || busy) leave(ctx, e, s);
 
     if (s.mode === 'leave') {
       // Out past the nearest edge, climbing, and gone.
@@ -196,7 +202,7 @@ export function edgeWardens(ctx: WardenCtx, bounds: WorldBounds | undefined, rng
   }
   for (const id of gone) host.remove(id);
 
-  if (!bounds || host.busy) return;
+  if (!bounds || busy) return;
   let count = wardens.length - gone.length;
   for (const p of ctx.entities) {
     if (count >= W.max) break;

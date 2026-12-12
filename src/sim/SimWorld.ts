@@ -1065,7 +1065,7 @@ export class SimWorld {
     edgeWardens(ctx, this.level.edge, this.rng.stream('warden'), {
       spawn: (e) => this.spawnSpellProjectile(e),
       remove: (id) => this.remove(id),
-      busy: !!this.dungeon || !!this.wave || this.entities.some((b) => b.boss?.flight && (b.boss.state === 'intro' || b.boss.state === 'fight')),
+      busy: !!this.dungeon || !!this.wave,
     });
     resolveAttacks(ctx, this.physics);
     this.gunRuntimeTick(ctx, rawCommands);

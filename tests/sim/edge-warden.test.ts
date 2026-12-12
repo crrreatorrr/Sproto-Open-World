@@ -147,6 +147,52 @@ describe('the Edge Warden', () => {
     w.dispose();
   });
 
+  it('once it has come, it stays its grace even if the player is stopped just past the leaving distance (BOSS-07)', async () => {
+    // A roll or a sprint at a wall brings it in by where the player was heading; the wall holds them
+    // past `leave`. It used to leave half a second later, and come back (a roar and a warning) at the next roll.
+    const { w } = await world(W.warn - 2, 256);
+    run(w, 3);
+    expect(wardens(w)).toHaveLength(1);
+    w.teleportPlayer(0, { x: W.leave + 2, y: Y + 0.05, z: 256 });
+    const held = run(w, W.graceTicks - 20);
+    expect(held.some((e) => e.type === 'edgeWarden')).toBe(false);
+    expect(wardens(w)).toHaveLength(1);
+    // After its grace, a player still past `leave` sees it go.
+    const later = run(w, 2 * SECOND);
+    expect(later.some((e) => e.type === 'edgeWarden' && e.phase === 'leave')).toBe(true);
+    w.dispose();
+  });
+
+  it('never comes to a player sealed in a boss fight by the edge, and one already there leaves (BOSS-07)', async () => {
+    const { w, p } = await world(W.warn + 40, 256);
+    // Glowie's arena (30 m) reaches to within a few metres of the west edge.
+    const boss = w.spawnEnemy('glowie', { x: 34, y: Y, z: 256 }, 0);
+    w.teleportPlayer(0, { x: 10, y: Y + 0.05, z: 256 });
+    const ev: SimEvent[] = [];
+    for (let i = 0; i < 10 * SECOND; i++) {
+      p.vitals!.hp = p.vitals!.hpMax;
+      ev.push(...step(w));
+    }
+    expect(boss.boss!.state).toBe('fight');
+    expect(ev.some((e) => e.type === 'edgeWarden')).toBe(false);
+    expect(wardens(w)).toHaveLength(0);
+    w.dispose();
+
+    // At the edge first, then into the arena: the Warden that came breaks off.
+    const again = await world(W.warn - 2, 256);
+    run(again.w, 3);
+    expect(wardens(again.w)).toHaveLength(1);
+    const glowie = again.w.spawnEnemy('glowie', { x: 34, y: Y, z: 256 }, 0);
+    const out: SimEvent[] = [];
+    for (let i = 0; i < 2 * SECOND; i++) {
+      again.p.vitals!.hp = again.p.vitals!.hpMax;
+      out.push(...step(again.w));
+    }
+    expect(glowie.boss!.state === 'intro' || glowie.boss!.state === 'fight').toBe(true);
+    expect(out.some((e) => e.type === 'edgeWarden' && e.phase === 'leave')).toBe(true);
+    again.w.dispose();
+  });
+
   it('only knocks a god about', async () => {
     const { w, p } = await world(4, 256);
     step(w, ui([{ kind: 'godMode', on: true }]));
