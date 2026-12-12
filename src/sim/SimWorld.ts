@@ -1806,11 +1806,18 @@ export class SimWorld {
     if (left) this.resetBossFights();
   }
 
-  /** Anything that falls out of the world goes back to the spawn point. */
+  /**
+   * Anything that falls out of the world comes back (ENM-08): an enemy to its own home, a loose shot
+   * or pickup is gone, and anyone else (a player) to the spawn point.
+   */
   private fallGuard(): void {
-    for (const e of this.entities) {
+    for (const e of [...this.entities]) {
       if (e.tf.pos.y >= MOVE.killY) continue;
-      const p = this.spawnPoint();
+      if (e.projectile || e.pickup) {
+        this.remove(e.id);
+        continue;
+      }
+      const p = e.brain ? { ...e.brain.home } : this.spawnPoint();
       e.tf.pos = { ...p };
       e.tf.prevPos = { ...p };
       e.tf.vel = { x: 0, y: 0, z: 0 };
