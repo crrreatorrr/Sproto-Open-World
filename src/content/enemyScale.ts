@@ -98,21 +98,30 @@ export function scaleEnemy(def: EnemyDef, k: number): EnemyDef {
   return out;
 }
 
-const affixMoves = new WeakMap<EnemyMoveDef, Map<number, EnemyMoveDef>>();
+const affixMoves = new WeakMap<EnemyMoveDef, Map<string, EnemyMoveDef>>();
 
 /**
  * A move on a body an affix made `k` times bigger (Colossal): its blow and its muzzle grow with the body.
  * Circles on the ground keep their size, since they land on the target rather than around the attacker.
+ * The range it is chosen from grows as `scaleEnemy` grows it (ENM-11): an arm's reach `k` times, a
+ * thrown move's by what the body (authored radius `bodyRadius`) grew, so its skin keeps its tuned distance.
  */
-export function affixedMove(m: EnemyMoveDef, k: number): EnemyMoveDef {
+export function affixedMove(m: EnemyMoveDef, k: number, bodyRadius = 0): EnemyMoveDef {
   if (k === 1) return m;
   let sizes = affixMoves.get(m);
   if (!sizes) affixMoves.set(m, (sizes = new Map()));
-  let out = sizes.get(k);
+  const key = `${k}:${bodyRadius}`;
+  let out = sizes.get(key);
   if (!out) {
-    out = { ...m, hitbox: { forward: m.hitbox.forward * k, up: m.hitbox.up * k, radius: m.hitbox.radius * k } };
+    const grew = bodyRadius * (k - 1);
+    out = {
+      ...m,
+      hitbox: { forward: m.hitbox.forward * k, up: m.hitbox.up * k, radius: m.hitbox.radius * k },
+      range: thrown(m) ? (m.range > 0 ? m.range + grew : 0) : m.range * k,
+    };
+    if (m.minRange !== undefined) out.minRange = m.minRange + grew;
     if (m.sweep) out.sweep = { forward: m.sweep.forward * k, up: m.sweep.up * k };
-    sizes.set(k, out);
+    sizes.set(key, out);
   }
   return out;
 }

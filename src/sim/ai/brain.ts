@@ -1,4 +1,5 @@
 import { ENEMIES, type EnemyDef, type EnemyMoveDef } from '../../content/enemies';
+import { affixedMove } from '../../content/enemyScale';
 import { BOSS_BARKS } from '../../content/story';
 import { aiStyle, type AiStyle } from '../../content/packs/aiStyles';
 import { DT } from '../../content/tuning';
@@ -297,6 +298,12 @@ function breakOff(e: Entity, move: EnemyMoveDef, rng: RngState): void {
   b.circle = rngRange(rng, FEINT_REST[0], FEINT_REST[1]);
 }
 
+/** `def`'s moves as `e`'s body swings them: at their authored reach, or grown with a Colossal's body. */
+function sizedMoves(e: Readonly<Entity>, def: EnemyDef): readonly EnemyMoveDef[] {
+  const k = e.view.scale ?? 1;
+  return k === 1 ? def.moves : def.moves.map((m) => affixedMove(m, k, def.body.radius));
+}
+
 /** Starts a fighter's chosen attack, deciding whether this one is held back or is a feint. */
 function swing(ctx: CombatCtx, e: Entity, def: EnemyDef, style: AiStyle, move: EnemyMoveDef, target: Entity, gap: number, rng: RngState): void {
   const f = e.brain!.fight!;
@@ -307,7 +314,7 @@ function swing(ctx: CombatCtx, e: Entity, def: EnemyDef, style: AiStyle, move: E
     // No feint on the move it just used while it has another to hand: with the real swing after it,
     // that would read as three in a row.
     const repeat = e.brain!.recent[e.brain!.recent.length - 1] === move.id;
-    const other = def.moves.some((m) => m !== move && !m.chainOnly && gap <= m.range && gap >= (m.minRange ?? 0));
+    const other = sizedMoves(e, def).some((m) => m.id !== move.id && !m.chainOnly && gap <= m.range && gap >= (m.minRange ?? 0));
     if (!(repeat && other) && rngNext(rng) < style.feint) feintAt = Math.max(1, Math.floor(move.windup * FEINT_AT));
     else if (rngNext(rng) < style.delay.chance) hold = rngRange(rng, style.delay.ticks[0], style.delay.ticks[1]);
   }
@@ -342,8 +349,9 @@ function dummyThink(ctx: CombatCtx, e: Entity, def: EnemyDef, target: Entity | n
 }
 
 function fighterThink(ctx: CombatCtx, e: Entity, def: EnemyDef, target: Entity | null, rng: RngState, physics: PhysicsWorld, slots: ReadonlyMap<EntityId, number>): void {
-  // Moves the AI picks itself (a string's later hits only come as follow-ups).
-  const picks = def.moves.filter((m) => !m.chainOnly);
+  // Moves the AI picks itself (a string's later hits only come as follow-ups), at their reach on a
+  // body an affix grew: a Colossal swings from as far as its blow lands (ENM-11).
+  const picks = sizedMoves(e, def).filter((m) => !m.chainOnly);
   const b = e.brain!;
   const home = b.home;
   const fromHome = flatDist(e.tf.pos, home);
@@ -521,7 +529,7 @@ function fighterThink(ctx: CombatCtx, e: Entity, def: EnemyDef, target: Entity |
   if (f.punishCd <= 0 && (read.drinking || read.whiffing)) {
     f.punishCd = PUNISH_COOLDOWN;
     const chance = read.drinking ? style.punish.heal : style.punish.whiff;
-    if (gap <= style.punish.range && hasTokenFor && rngNext(rng) < chance) {
+    if (gap <= style.punish.range * (e.view.scale ?? 1) && hasTokenFor && rngNext(rng) < chance) {
       b.circle = 0;
       f.eager = EAGER_TICKS;
       if (!def.keepRange && style.lunge && gap > reach) {
