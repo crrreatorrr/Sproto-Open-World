@@ -80,3 +80,21 @@ describe('dream steps (QST-04)', () => {
   });
 });
 
+describe('step text says what counts', () => {
+  // QST-05: the three signs are 673 m apart, more than one dream's Lucidity covers on foot.
+  it('The First Dream says each sign found stays found, and any shrine takes you back in', () => {
+    const signs = QUESTS.q_first_dream.steps.find((s) => s.id === 'signs')!;
+    expect(signs.text).toMatch(/stays found/);
+    expect(signs.text).toMatch(/any shrine/);
+  });
+
+  // QST-06: a shrine step counts when the shrine is touched (its menu opens), before Rest is chosen.
+  it('a step done by touching a shrine never asks you to rest there', () => {
+    const shrines = new Set(WORLD_CONTENT.shrines.map((s) => s.id));
+    const touch = Object.values(QUESTS).flatMap((q) =>
+      q.steps.filter((s) => s.objectives.some((o) => o.kind === 'interact' && shrines.has(o.object))).map((s) => [`${q.id}.${s.id}`, s.text] as const));
+    expect(touch.length).toBeGreaterThanOrEqual(3);
+    for (const [id, text] of touch) expect(text, id).not.toMatch(/\brest\b/i);
+  });
+});
+

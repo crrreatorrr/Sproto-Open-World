@@ -322,7 +322,7 @@ export const ROOTDEEP_QUESTS: Record<string, QuestDef> = {
     prereq: [{ questDone: 'q_collectors_map' }],
     steps: [
       {
-        id: 'lantern', text: 'Rest at the shrine in the Lantern Hall.',
+        id: 'lantern', text: 'Find the shrine in the Lantern Hall.',
         objectives: [{ kind: 'interact', object: 'shrine_rootdeep_lantern' }], marker: 'shrine_rootdeep_lantern',
       },
       {
