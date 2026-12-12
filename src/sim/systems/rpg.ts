@@ -24,7 +24,7 @@ import type { SimEvent } from '../events';
 import type { Vec3 } from '../math';
 import { affixXp } from './affixes';
 import { useWaystone } from './finding';
-import { grantMasteryRank, grantMasteryXp, masteryManaMult } from './mastery';
+import { grantMasteryRank, grantMasteryXp, masteryManaMult, spellKill } from './mastery';
 import { computeClassModifiers } from './classSkills';
 import { holdAnchor, refuseDreamTravel } from './dream';
 import { setGod } from './god';
@@ -819,11 +819,13 @@ export function onKill(ctx: RpgCtx, killer: Entity, dead: Entity): void {
     ctx.spawnPickup(at(k++), { kind: 'item', item: dead.brain.carry, amount: 1, life: PICKUP_LIFE });
     dead.brain.carry = undefined;
   }
-  const spellKill = ctx.events.some((ev) => ev.type === 'hit' && ev.target === dead.id && ev.kind === 'arcane');
+  // A spell kill is one rule everywhere (ENM-07): the killing hit is the killer's, and a spell (as Mastery counts it).
+  const deathAt = ctx.events.findIndex((ev) => ev.type === 'death' && ev.entity === dead.id);
+  const bySpell = deathAt >= 0 && spellKill(ctx.events, deathAt);
   for (const it of table.items ?? []) {
     // Gear is found once: a piece you own doesn't drop again. The roll still happens, so the loot stream stays in step.
     const owned = !ITEMS[it.item]?.stacks && (killer.progress.inventory[it.item] ?? 0) > 0;
-    const allowed = !it.when || (it.when === 'spell' && spellKill) || (it.when === 'stagger' && !!dead.brain?.wasStaggered);
+    const allowed = !it.when || (it.when === 'spell' && bySpell) || (it.when === 'stagger' && !!dead.brain?.wasStaggered);
     // Collected once per place: a camp's `dropOnce` item drops while its key is untaken and none lies waiting. Same roll either way.
     const dropKey = it.dropOnce && dead.brain?.camp ? `${dead.brain.camp}:${it.item}` : undefined;
     const spent = !!dropKey && dropTaken(ctx, killer.progress, dropKey);
