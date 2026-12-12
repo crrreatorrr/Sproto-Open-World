@@ -452,10 +452,19 @@ export class SimWorld {
   /**
    * Give every camp the affix this generation rolled (expansion plan §3.6). Uniques are never
    * affixed; a champion affix (Colossal) goes on the camp's first member that isn't already an elite.
+   * Rolling for some members only (a pack added, a later wave), a champion the camp already has
+   * outside `among` counts: one per camp (ENM-10).
    */
   private rollCampAffixes(among: readonly Entity[] = this.entities): void {
     const generation = this.world.flags[CAMP_GENERATION_FLAG] ?? 0;
     const champions = new Set<string>();
+    if (among !== this.entities) {
+      const rolling = new Set(among);
+      for (const e of this.entities) {
+        const a = e.brain?.affix;
+        if (e.brain?.camp && a && AFFIXES[a].champion && !rolling.has(e)) champions.add(e.brain.camp);
+      }
+    }
     for (const e of among) {
       const camp = e.brain?.camp;
       if (!camp || e.brain!.unique) continue;
@@ -1849,6 +1858,7 @@ export class SimWorld {
       if (!first.length || first.some((e) => e.combat?.action?.kind !== 'dead')) continue;
       const due = this.pendingWaves.filter((p) => p.camp === camp);
       this.pendingWaves = this.pendingWaves.filter((p) => p.camp !== camp);
+      const spawned: Entity[] = [];
       for (const p of due) {
         const e = this.spawnEnemy(p.def, p.pos, p.yaw);
         e.brain!.camp = p.camp;
@@ -1857,9 +1867,10 @@ export class SimWorld {
           e.brain!.carry = p.carry;
           e.brain!.carryHome = p.carry;
         }
-        const affix = rollCampAffix(this.seed, p.camp, this.world.flags[CAMP_GENERATION_FLAG] ?? 0);
-        if (applyAffix(e, affix)) this.physics.addCharacter(e.id, e.body!, e.tf.pos);
+        spawned.push(e);
       }
+      // The camp's one roll, through the camp pass: the first wave's Colossal still counts (ENM-10).
+      this.rollCampAffixes(spawned);
       const at = due[0].pos;
       this.events.push({ type: 'cue', cue: 'horn', pos: { x: at.x, y: at.y, z: at.z } });
     }
