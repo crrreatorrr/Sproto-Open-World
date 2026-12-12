@@ -338,7 +338,7 @@ export const DREAM_QUESTS: Record<string, QuestDef> = {
       { id: 'signpost', text: 'In the dream, read the village signpost twice.', objectives: [{ kind: 'talk', npc: 'prop_signpost_dream', node: 'read_again', label: 'Village Signpost' }], marker: 'prop_signpost_dream', dream: true },
       {
         // One dream's Lucidity doesn't cover all three on foot: say that they keep (QA QST-05).
-        id: 'signs', text: 'Find the three dream signs: the upside-down tree, the river flowing uphill and the moon on Watchtower Hill. Each sign you find stays found, and any shrine takes you back in.',
+        id: 'signs', text: 'Find the three dream signs: the upside-down tree, the uphill river, the moon on Watchtower Hill. Each stays found; any shrine takes you back in.',
         objectives: DREAM_SIGNS.map((object) => ({ kind: 'interact' as const, object })), dream: true,
       },
       { id: 'page', text: 'Pick up the Dream Journal page that lies under the moon.', objectives: [{ kind: 'collect', item: 'itm_dream_journal_page', count: 1 }], marker: 'chest_dream_page', dream: true },
