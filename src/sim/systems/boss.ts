@@ -137,28 +137,44 @@ export function bossThink(ctx: CombatCtx, e: Entity, def: EnemyDef, target: Enti
     return;
   }
   face(target);
-  if (gap > CLOSE_ENOUGH * (def.size ?? 1)) {
-    const speed = def.moveSpeed * bossSpeed(e, def);
+  const dir = gap > CLOSE_ENOUGH * (def.size ?? 1) ? 1 : outOfReach(e, def, gap);
+  if (dir) {
+    const speed = def.moveSpeed * bossSpeed(e, def) * dir;
     ctx.motion.set(e.id, { vx: Math.sin(e.tf.yaw) * speed, vz: Math.cos(e.tf.yaw) * speed, inputScale: 0 });
   }
 }
 
-/** A weighted pick among what's usable from here; no move three times running. */
+/** The moves it may pick in its phase, whatever their cooldowns. */
+const phaseMoves = (e: Entity, def: EnemyDef) => def.moves.filter((m) => !m.chainOnly && m.weight > 0 && (!m.phases || m.phases.includes(e.boss!.phase)));
+
+/**
+ * Close enough to stop walking, but where none of its phase's moves reaches (the Sproto Beast's gap
+ * between its fists and its missiles, BOSS-02): 1 to step in, -1 to back off when it is too close for
+ * all of them, 0 when something reaches (it waits out the cooldown).
+ */
+function outOfReach(e: Entity, def: EnemyDef, gap: number): number {
+  const moves = phaseMoves(e, def);
+  if (moves.some((m) => gap <= m.range && gap >= (m.minRange ?? 0))) return 0;
+  return moves.some((m) => gap > m.range) ? 1 : -1;
+}
+
+/**
+ * A weighted pick among what's usable from here; no move three times running, unless it is the only
+ * one in reach (a hugged boss whose one close move had gone twice stood frozen for good, BOSS-01).
+ */
 export function pickMove(ctx: CombatCtx, e: Entity, def: EnemyDef, gap: number, rng: RngState): EnemyMoveDef | null {
-  const boss = e.boss!;
   const b = e.brain!;
   const rock = liveRock(ctx);
-  const usable = def.moves.filter(
+  const inReach = phaseMoves(e, def).filter(
     (m) =>
-      !m.chainOnly &&
-      (!m.phases || m.phases.includes(boss.phase)) &&
       (b.cooldowns[m.id] ?? 0) <= 0 &&
       gap <= m.range &&
       gap >= (m.minRange ?? 0) &&
       // At most one area telegraph at a time (plan §4.10).
-      !(rock && (m.decal || m.area)) &&
-      !(b.recent.length === 2 && b.recent.every((r) => r === m.id)),
+      !(rock && (m.decal || m.area)),
   );
+  const fresh = inReach.filter((m) => !(b.recent.length === 2 && b.recent.every((r) => r === m.id)));
+  const usable = fresh.length ? fresh : inReach;
   if (!usable.length) return null;
   let roll = rngNext(rng) * usable.reduce((n, m) => n + m.weight, 0);
   for (const m of usable) {
