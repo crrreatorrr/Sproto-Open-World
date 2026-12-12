@@ -106,9 +106,11 @@ good.
 
 ## Bucket 2: owner decision (8)
 
-These change design or balance, so they wait for the owner. The fix pass doesn't touch them.
+These change design or balance, so they waited for the owner. **Decided 2026-12-12: the owner
+took the default recommendation for all seven.** The fix pass still doesn't touch them: each goes
+in its own PR after the fix PR, in the order the improvement plan gives.
 
-| # | IDs | Question | Default recommendation |
+| # | IDs | Question | Decision (the default) |
 |---|---|---|---|
 | D-1 | ENM-03 + BOSS-05 | Guns: should gunfire never run out (as the README says), and should gun damage go through defense, resistances and the level gap? | Do both together. Starter guns get an infinite reserve, gun damage goes through the normal damage steps, then re-tune the gun base damage against the boss DPS table. Either one alone breaks balance: infinite ammo with fixed damage makes the Soldier much stronger still, and finite ammo with real damage makes the Soldier much weaker. |
 | D-2 | BOSS-06 | Give the Unsung and the Pacha Wardens a full boss frame (arena, bar, intro card, music)? | Yes for the Unsung and the four Wardens. Give the hunts and the mini-bosses a lighter "named elite" bar. |
