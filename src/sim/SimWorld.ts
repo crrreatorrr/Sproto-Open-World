@@ -52,7 +52,7 @@ import { defaultAbilities, defaultAmmo, type Combat, type Entity, type EntityId,
 import type { SimEvent } from './events';
 import { hashValue } from './hash';
 import type { Vec3 } from './math';
-import { PhysicsWorld } from './physics/PhysicsWorld';
+import { GROUP, PhysicsWorld } from './physics/PhysicsWorld';
 import { Rng, type RngState } from './rng';
 import { applyAffix, rollCampAffix } from './systems/affixes';
 import { stepHazards } from './combat/hazards';
@@ -246,7 +246,8 @@ export class SimWorld {
       get: (id) => this.byId.get(id),
       playerEntity: (p) => this.playerEntity(p),
       raycast: (o, d, m) => this.physics.raycast(o, d, m),
-      sphereCast: (o, d, r) => this.physics.sphereCast(o, d, r),
+      // The camera's boom: the world only, so a standing bull is not a wall to it (CAM-01).
+      sphereCast: (o, d, r) => this.physics.sphereCast(o, d, r, GROUP.WORLD),
       hash: () => this.hash(),
       get wave() {
         return get().wave;

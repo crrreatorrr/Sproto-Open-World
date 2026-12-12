@@ -20,7 +20,7 @@ export interface ReadonlySimView {
   /** The entity a player controls, if spawned. */
   playerEntity(player: PlayerId): Readonly<Entity> | undefined;
   raycast(origin: Readonly<Vec3>, dir: Readonly<Vec3>, maxDist: number): RayHit | null;
-  /** Sweep a sphere along `dir` (its length is the distance). */
+  /** Sweep a sphere along `dir` (its length is the distance), against the world's colliders only: not standing mounts. */
   sphereCast(origin: Readonly<Vec3>, dir: Readonly<Vec3>, radius: number): { distance: number } | null;
   hash(): number;
   /** Cells whose colliders must stay loaded (players' 3 × 3, fighting or leashing enemies' own cell). */

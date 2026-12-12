@@ -184,6 +184,22 @@ describe('getting on and off a solid bull', () => {
   });
 });
 
+describe('the camera looks past the standing bull (CAM-01)', () => {
+  it('the view\'s sphere cast (the camera\'s boom) goes through its body; the sim\'s own casts and a runner still stop on it', async () => {
+    const { w, p, bull } = await field();
+    expect(solid(w, bull)).toBe(true);
+    const from = { x: bull.tf.pos.x - 3, y: bull.tf.pos.y + 0.8, z: bull.tf.pos.z };
+    const across = { x: 6, y: 0, z: 0 };
+    // It was in the world's group, so the boom stopped on it and crushed the camera into the player.
+    expect(w.view().sphereCast(from, across, 0.25)).toBeNull();
+    expect(w.physics.sphereCast(from, across, 0.25)).not.toBeNull();
+    standAt(w, bull.tf.pos.x - 4, bull.tf.pos.z);
+    hold(w, 180, push(-1, 0));
+    expect(bull.tf.pos.x - p.tf.pos.x).toBeGreaterThanOrEqual(MOUNT.bodyHalfWidth + p.body!.radius - 0.05);
+    w.dispose();
+  });
+});
+
 describe('resting with the bull at the shrine', () => {
   it('leaves it on the ground, however many times you rest', async () => {
     await initPhysics();
