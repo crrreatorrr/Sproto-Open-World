@@ -112,7 +112,11 @@ interface QuestOpts {
 /** Start `id` from its giver (unless it started by itself), play it to its end, and check its rewards. */
 async function quest(r: Run, id: string, o: QuestOpts = {}): Promise<void> {
   const def = QUESTS[id];
-  expect(offered(r.w, id), `${id} is on offer when the story reaches it`).toBe(true);
+  // A one-time line (a verse's pitch, a quest's thanks) can stand in front of the offer: a player
+  // hears it and talks again.
+  const heard: string[] = [];
+  for (let talks = 0; talks < 3 && !offered(r.w, id); talks++) heard.push(converse(r.w, def.giver).join(' → '));
+  expect(offered(r.w, id), `${id} is on offer when the story reaches it (${def.giver} says ${heard.join(' / ')})`).toBe(true);
   const before = { ...prog(r.w).inventory };
   const sprouts = prog(r.w).sprouts;
   if (!statusOf(r.w, id)) converse(r.w, def.giver, o.goal ?? { start: id });
