@@ -31,7 +31,7 @@ import {
   ALL_SPELLS, availableChoices, checkAll, giveItem, grantXp, interactTarget, newProgress, onKill, pickups, playerRpg, questOffers, questTick, recompute, triggers, type RpgCtx,
   refillTonics,
 } from './systems/rpg';
-import { questPolish } from './systems/encounters';
+import { questPolish, strayAdds } from './systems/encounters';
 import { LENS_PREVIEW_FLAG } from '../content/packs/encounterTune';
 import { DT, MOVE, PLAYER_BODY } from '../content/tuning';
 import { enemyBrains, muzzle } from './ai/brain';
@@ -1114,6 +1114,10 @@ export class SimWorld {
       spawnAdd: (def, pos, yaw) => this.spawnEnemy(def, pos, yaw),
       spawnPickup: (pos, pk) => rpg.spawnPickup(pos, pk),
     });
+    // A caller's adds fall with it, and leave with its leash or a rest (ENM-01).
+    const stray = strayAdds(this.entities, (id) => this.byId.get(id));
+    for (const e of stray.fell) kill(ctx, e, null);
+    for (const e of stray.gone) this.remove(e.id);
     this.releasePendingWaves();
     for (const e of this.entities) if (e.progress) questTick(rpg, e);
     this.respawns();

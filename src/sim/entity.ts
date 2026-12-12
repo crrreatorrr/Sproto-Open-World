@@ -561,6 +561,8 @@ export interface EnemyBrain {
   affix?: AffixId;
   /** Called in by a boss: gone for good once dead, and gone when the fight resets. */
   summoned?: boolean;
+  /** An add's caller (an elite's `adds`): it falls with the caller, and goes when the caller leashes home or rests. */
+  caller?: EntityId;
   /** Field Warden: walk here until this tick. */
   lure?: { x: number; z: number; until: number };
   /** Earthspeaker Stake: movement multiplier (1 when it isn't pulling). */

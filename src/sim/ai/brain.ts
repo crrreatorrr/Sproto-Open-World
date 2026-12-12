@@ -382,6 +382,8 @@ function fighterThink(ctx: CombatCtx, e: Entity, def: EnemyDef, target: Entity |
     }
     b.state = 'idle';
     e.vitals!.hp = e.vitals!.hpMax;
+    // Whole again: its adds left with the leash, and it may call a fresh set (ENM-01).
+    b.called = false;
     ctx.motion.set(e.id, { vx: 0, vz: 0, inputScale: 0 });
     return;
   }
