@@ -16,6 +16,7 @@ import { fnv1a } from '../hash';
 import type { Entity, PlacedTotem, RelicRuntime } from '../entity';
 import type { SimEvent } from '../events';
 import { flatDist } from '../combat/geometry';
+import { affixElite } from './affixes';
 
 const gearLocked = (e: Entity, now: number): boolean => !!e.combat && now - e.combat.targetedAt < GEAR_LOCK_TICKS && !e.progress?.atShrine;
 
@@ -205,7 +206,8 @@ export function tickTotems(entities: readonly Entity[], now: number): void {
     if (placed.id === 'totem_field_warden' && !placed.drawn && placed.age <= 4 * 60) {
       for (const o of entities) {
         const def = o.brain ? ENEMIES[o.brain.def] : undefined;
-        if (!o.brain || !def || def.elite || o.boss || o.kind === 'boss') continue;
+        // Ordinary enemies only: no elite, a Colossal (an affix elite) included (ENM-09), and no boss.
+        if (!o.brain || !def || def.elite || affixElite(o) || o.boss || o.kind === 'boss') continue;
         if (flatDist(o.tf.pos, placed) > 10) continue;
         o.brain.lure = { x: placed.x, z: placed.z, until: now + 8 };
       }
