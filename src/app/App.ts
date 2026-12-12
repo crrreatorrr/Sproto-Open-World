@@ -2126,6 +2126,8 @@ export class App {
         this.hud.waveBanner('New quest', quest(e.quest));
         hud.feed(`New quest: ${quest(e.quest)}`, 'quest');
         this.audio.play('shieldUp', 1.1);
+        // A quest just taken is kept, as each step and each finish is (QA QST-12).
+        this.saveWanted = true;
         return;
       case 'questStep':
         hud.feed(`Quest updated: ${quest(e.quest)}`, 'quest');
