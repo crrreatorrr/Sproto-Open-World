@@ -102,20 +102,19 @@ export function bossThink(ctx: CombatCtx, e: Entity, def: EnemyDef, target: Enti
   }
   if (boss.state !== 'fight' || !target) return;
 
-  const hp = e.vitals!.hp / e.vitals!.hpMax;
-  const phase = hp <= cfg.phase3 ? 3 : hp <= cfg.phase2 ? 2 : 1;
+  bossPhaseTick(ctx, e, def);
   const roar = def.moves.find((m) => m.id === cfg.roar);
-  if (phase > boss.phase && roar) {
+  if (boss.roarDue && roar) {
+    delete boss.roarDue;
     // The first phase change brings the rocks down for a while; the last just enrages it.
-    if (boss.phase === 1) {
+    if (boss.phase === 2) {
       boss.rocksUntil = ctx.now + roar.windup + cfg.rocks.ticks;
       boss.nextRock = ctx.now + roar.windup;
     }
-    boss.phase = phase;
-    ctx.events.push({ type: 'bossPhase', boss: e.id, phase });
     start(ctx, e, roar, target);
     return;
   }
+  const hp = e.vitals!.hp / e.vitals!.hpMax;
   if (!boss.summoned && hp <= cfg.summon.below) {
     boss.summoned = true;
     summonAdds(ctx, e, def, target, host);
@@ -156,6 +155,37 @@ function outOfReach(e: Entity, def: EnemyDef, gap: number): number {
   const moves = phaseMoves(e, def);
   if (moves.some((m) => gap <= m.range && gap >= (m.minRange ?? 0))) return 0;
   return moves.some((m) => gap > m.range) ? 1 : -1;
+}
+
+/**
+ * Every tick of a fight, whatever the boss is doing (BOSS-10): its phase steps the tick its health
+ * crosses a line, even mid-attack, and one phase at a time. The phase's roar is queued (`roarDue`)
+ * and plays the moment the boss is next free; the phase after waits until that roar has played, so a
+ * burst past both lines still plays phase 2 and then phase 3.
+ */
+export function bossPhaseTick(ctx: CombatCtx, e: Entity, def: EnemyDef): void {
+  const boss = e.boss;
+  const cfg = def.boss;
+  const v = e.vitals;
+  if (!boss || !cfg || !v || boss.state !== 'fight' || boss.roarDue || v.hp <= 0) return;
+  const a = e.combat?.action;
+  if (a?.kind === 'dead' || (a?.kind === 'attack' && a.move === cfg.roar)) return;
+  if (!def.moves.some((m) => m.id === cfg.roar)) return;
+  const hp = v.hp / v.hpMax;
+  const band = hp <= cfg.phase3 ? 3 : hp <= cfg.phase2 ? 2 : 1;
+  if (band <= boss.phase) return;
+  boss.phase++;
+  boss.roarDue = true;
+  ctx.events.push({ type: 'bossPhase', boss: e.id, phase: boss.phase });
+}
+
+/** `bossPhaseTick` for every boss in a fight; the world runs it each tick, before the brains. */
+export function bossPhases(ctx: CombatCtx, defOf: (e: Entity) => EnemyDef | undefined): void {
+  for (const e of ctx.entities) {
+    if (e.boss?.state !== 'fight') continue;
+    const def = defOf(e);
+    if (def) bossPhaseTick(ctx, e, def);
+  }
 }
 
 /**

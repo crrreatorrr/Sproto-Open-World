@@ -6,7 +6,7 @@ import type { Action, DrakeFlight, Entity } from '../entity';
 import { clamp, turnToward, type Vec3 } from '../math';
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
 import { next as rngNext, type RngState } from '../rng';
-import { bossSpeed, pickMove, type BossHost } from './boss';
+import { bossPhaseTick, bossSpeed, pickMove, type BossHost } from './boss';
 
 /** What the enemy brain lends the Drake: its target pick and its attack runner. */
 export interface DrakeHooks {
@@ -295,12 +295,10 @@ export function drakeTick(ctx: CombatCtx, e: Entity, def: EnemyDef, physics: Phy
   s.mode = 'orbit';
   s.lane = null;
   s.glide = null;
-  const hp = e.vitals!.hp / e.vitals!.hpMax;
-  const phase = hp <= cfg.phase3 ? 3 : hp <= cfg.phase2 ? 2 : 1;
+  bossPhaseTick(ctx, e, def);
   const roar = def.moves.find((m) => m.id === cfg.roar);
-  if (target && phase > boss.phase && roar) {
-    boss.phase = phase;
-    ctx.events.push({ type: 'bossPhase', boss: e.id, phase });
+  if (target && boss.roarDue && roar) {
+    delete boss.roarDue;
     hooks.start(ctx, e, roar, target);
   } else if (b.timer > 0) b.timer--;
   else if (target) {

@@ -600,6 +600,8 @@ export interface BossState {
   nextRock: number;
   /** The add wave has been called. */
   summoned: boolean;
+  /** Its phase has just stepped and the roar for it is still to play (BOSS-10). */
+  roarDue?: boolean;
   /** Underground (dormant, or mid-burrow): nothing can touch it, and it has no collider. */
   under?: boolean;
   /** Skylure Post already pulled this boss down in this phase. */

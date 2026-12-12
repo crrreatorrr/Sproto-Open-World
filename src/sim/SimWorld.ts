@@ -55,7 +55,7 @@ import { PhysicsWorld } from './physics/PhysicsWorld';
 import { Rng, type RngState } from './rng';
 import { applyAffix, rollCampAffix } from './systems/affixes';
 import { stepHazards } from './combat/hazards';
-import { bossArena, bossEngaged, newBossState, type BossHost } from './systems/boss';
+import { bossArena, bossEngaged, bossPhases, newBossState, type BossHost } from './systems/boss';
 import { locomotion } from './systems/locomotion';
 import { attunedSet, gearLocked, markTargeted } from './systems/loadout';
 import { relicSlowTick } from './systems/relics';
@@ -1052,6 +1052,7 @@ export class SimWorld {
     lockOn(ctx, commands, this.physics);
     playerCombat(ctx, commands, this.physics, (e) => this.spawnSpellProjectile(e));
     ridingMotion(ctx);
+    bossPhases(ctx, (e) => (e.brain ? ENEMIES[e.brain.def] : undefined));
     enemyBrains(ctx, this.rng.stream('ai'), this.physics, (o, m, t, a) => this.spawnProjectile(o, m, t, a), this.bossHost);
     this.syncUnseen();
     markTargeted(this.entities, this.now, (id) => this.byId.get(id));
