@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GAMEPAD, MOUSE } from '../input/bindings';
 import { MOUNT } from '../content/mounts';
+import { MOVE } from '../content/tuning';
 import type { AimRay } from '../sim/commands';
 import type { ReadonlySimView } from '../sim/view';
 import { Eased, smoothstep, trail, Trailing } from './ease';
@@ -166,7 +167,24 @@ export const CAM = {
   sprintFovResponse: 12,
   /** How fast it rises to keep a locked giant's head in the picture (spring, 1/s). */
   liftResponse: 8,
+  /**
+   * A landing shakes the camera and rumbles the pad only after a fall from higher than this (m): a
+   * real drop, not a plain jump (`MOVE.jumpHeight`), even one landing off a kerb (CAM-14).
+   */
+  landJoltDrop: 2,
+  /** How much faster than that (m/s) a landing must be for the full jolt. */
+  landJoltRange: 10,
 } as const;
+
+/**
+ * How hard a landing at `fallSpeed` (m/s) jolts the camera and the pad: null for none, else 0..1.
+ * The speed is that of a fall from rest through `CAM.landJoltDrop`.
+ */
+export function landingJolt(fallSpeed: number): number | null {
+  const from = Math.sqrt(2 * MOVE.gravity * CAM.landJoltDrop);
+  if (!(fallSpeed > from)) return null;
+  return Math.min(1, (fallSpeed - from) / CAM.landJoltRange);
+}
 
 export type CameraMode = 'orbit' | 'ots' | 'ads' | 'scope1' | 'scope2' | 'fps';
 

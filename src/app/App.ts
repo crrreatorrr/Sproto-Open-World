@@ -4,7 +4,7 @@ import { MODELS, STAFF_BOOT_LOD, type ModelKey } from '../assets/manifest';
 import { AudioManager } from '../audio/AudioManager';
 import { playCritSfx, playDryFireSfx, playGunshot, playHitmarkerSfx, playReloadSfx } from '../audio/gunSfx';
 import { zoneAt } from '../audio/zones';
-import { CAM, CameraRig, playCameraMode, type CameraOccluder } from '../camera/CameraRig';
+import { CAM, CameraRig, landingJolt, playCameraMode, type CameraOccluder } from '../camera/CameraRig';
 import { classOf, type ClassId } from '../content/classes';
 import { isJetpack, ITEMS } from '../content/items';
 import { keepsake, keepsakeIcon } from '../content/relics';
@@ -1743,13 +1743,14 @@ export class App {
         if (e.entity === me && (e.phase === 'start' || e.phase === 'dismount')) this.audio.play('rugWhoosh', 0.8);
         if (e.entity === me && (e.phase === 'seated' || e.phase === 'off')) pad.rumble(RUMBLE.block);
         return;
-      case 'land':
-        if (e.entity === me && e.fallSpeed > 6) {
-          const k = Math.min(1, (e.fallSpeed - 6) / 10);
+      case 'land': {
+        const k = e.entity === me ? landingJolt(e.fallSpeed) : null;
+        if (k !== null) {
           this.shake(0.15 + 0.25 * k);
           pad.rumble(GAMEPAD.rumble.land, 0.6 + k);
         }
         return;
+      }
       case 'swing': {
         if (e.entity === me) {
           this.audio.play(e.heavy ? 'carpetWhoosh' : 'rugWhoosh', 0.94 + Math.random() * 0.12);
