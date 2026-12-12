@@ -1,10 +1,9 @@
 import { LOCK } from '../../content/combat';
-import { ENEMIES } from '../../content/enemies';
 import { BTN, idleInput, type CommandMap } from '../commands';
 import type { Entity } from '../entity';
 import { wrapAngle } from '../math';
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
-import { bossEngaged } from '../systems/boss';
+import { sealedWith } from '../systems/boss';
 import { flatDist, yawTo } from './geometry';
 import type { CombatCtx } from './playerCombat';
 
@@ -37,13 +36,6 @@ function visible(physics: PhysicsWorld, from: Entity, to: Entity): boolean {
   return false;
 }
 
-/** The target is a boss whose fight is on, and the player is sealed in its arena with it: the lock holds whatever is in the way. */
-function sealedIn(p: Entity, t: Entity): boolean {
-  if (!t.boss || !t.brain || !bossEngaged(t)) return false;
-  const arena = ENEMIES[t.brain.def]?.boss?.arenaRadius;
-  return arena !== undefined && flatDist(p.tf.pos, t.brain.home) <= arena + 1;
-}
-
 const lockable = (p: Entity, e: Entity) =>
   !!e.combat && !!e.body && e.combat.team !== p.combat!.team && e.combat.action?.kind !== 'dead' && !e.projectile && !e.boss?.under && !e.brain?.held;
 
@@ -73,7 +65,7 @@ export function lockOn(ctx: CombatCtx, commands: CommandMap, physics: PhysicsWor
         c.lock = nearest(ctx, physics, p, LOCK.passRange);
       } else if (flatDist(p.tf.pos, t.tf.pos) > LOCK.breakRange) {
         c.lock = null;
-      } else if (!sealedIn(p, t) && !visible(physics, p, t)) {
+      } else if (!sealedWith(p, t) && !visible(physics, p, t)) {
         if (++c.lockLostTicks > LOCK.losGraceTicks) c.lock = null;
       } else c.lockLostTicks = 0;
     }

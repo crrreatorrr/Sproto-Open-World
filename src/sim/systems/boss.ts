@@ -41,12 +41,18 @@ export const bossSpeed = (e: Readonly<Entity>, def: EnemyDef): number => (e.boss
 /** The fight is on (or starting): the arena is sealed and the boss bar is up. */
 export const bossEngaged = (e: Readonly<Entity>): boolean => e.boss?.state === 'intro' || e.boss?.state === 'fight';
 
+/** `p` is sealed in `b`'s fight: its fight is on and `p` is inside its arena (+1 m, the brains' duel rule). */
+export function sealedWith(p: Readonly<Entity>, b: Readonly<Entity>): boolean {
+  if (!bossEngaged(b) || !b.brain) return false;
+  const arena = ENEMIES[b.brain.def]?.boss?.arenaRadius;
+  return arena !== undefined && flatDist(p.tf.pos, b.brain.home) <= arena + 1;
+}
+
 /**
- * `p` is sealed in a fight: inside the arena of a boss whose fight is on (the brains' duel rule). Nothing
- * comes to them from outside it: no Edge Warden, no bull (BOSS-09).
+ * `p` is sealed in a fight: inside the arena of a boss whose fight is on. Nothing comes to them from
+ * outside it: no Edge Warden, no bull (BOSS-09); and the boss's lock holds whatever is in the way (CAM-11).
  */
-export const sealedIn = (p: Readonly<Entity>, entities: readonly Entity[]): boolean =>
-  entities.some((b) => bossEngaged(b) && !!b.brain && flatDist(p.tf.pos, b.brain.home) <= (ENEMIES[b.brain.def]?.boss?.arenaRadius ?? 0) + 1);
+export const sealedIn = (p: Readonly<Entity>, entities: readonly Entity[]): boolean => entities.some((b) => sealedWith(p, b));
 
 const liveRock = (ctx: CombatCtx) => ctx.entities.some((x) => x.hazard?.kind === 'rock' && x.hazard.fuse > 0);
 
