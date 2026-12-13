@@ -244,40 +244,48 @@ Each fight at the rank and level it opens at, after the tuning:
 
 ### Today's regions, for comparison
 
-Today's camps of three and duel bosses, Mastery 1, each at its own level:
+Today's camps of three and duel bosses, Mastery 1, each at its own level. Re-run for D-1 (the gun
+economy, 2026-12-13): a gun's round now goes through defense, affinity and the level gap, a gun's
+damage no longer grows with the player's level, and the epic guns are cut to the staffs they stand
+in for. The bot now aims a gun at the target's chest, as a player does (it used to fire straight
+ahead), so the Soldier's and the Pepe's cells before D-1 are shown with the same bot:
 
-| Fight | Level | Wizard | Soldier | Pepe Warrior | Pepe |
-|---|---|---|---|---|---|
-| 3x snowburrow | 10 | 21 s · 78 | 54 s · 41 | 18 s · 93 | 38 s · 52 |
-| 3x rime_hawk | 11 | 9 s · 105 | 161 s · 6 (2/5) | 15 s · 63 | 78 s · 12 (2/5) |
-| 3x whisper_wraith | 13 | 12 s · 90 | 1 s · 900 | 47 s · 31 | 2 s · 608 |
-| 3x floret_sprout | 14 | 52 s · 16 | 79 s · 12 | **lost** (timeout, 0 dps) | 68 s · 13 |
-| 3x glowie_agent | 18 | 46 s · 21 | 79 s · 12 | 78 s · 12 | 52 s · 18 |
-| choir_wraith | 14 | 25 s · 128 (3/5) | 14 s · 253 | **lost** (died, 70 dps) | 42 s · 78 (4/5) |
-| old_hoarfrost | 15 | 22 s · 220 | 29 s · 166 | 26 s · 184 | 23 s · 211 |
-| broccoli_head | 18 | **lost** (died, 94 dps) | 47 s · 224 | 147 s · 57 (3/5) | **lost** (timeout, 7 dps) |
-| glowie | 22 | 96 s · 61 (3/5) | 106 s · 57 (4/5) | 91 s · 65 | 97 s · 61 (2/5) |
-| blue_monster | 24 | 45 s · 100 | 54 s · 87 (4/5) | 36 s · 122 | 41 s · 109 |
-| hex_sahil | 26 | **lost** (died, 52 dps) | 9 s · 929 | **lost** (died, 43 dps) | 106 s · 101 (4/5) |
-| mega_tinubu | 28 | 75 s · 90 (1/5) | 9 s · 893 | **lost** (died, 91 dps) | 18 s · 389 |
-| sproto_beast | 30 | **lost** (died, 81 dps) | 7 s · 1168 | **lost** (died, 80 dps) | 13 s · 680 |
+| Fight | Level | Wizard | Soldier | Soldier before D-1 | Pepe Warrior | Pepe | Pepe before D-1 |
+|---|---|---|---|---|---|---|---|
+| 3x snowburrow | 10 | 21 s · 78 | 9 s · 177 | 4 s · 413 | 18 s · 93 | 10 s · 160 | 5 s · 326 |
+| 3x rime_hawk | 11 | 9 s · 105 | 6 s · 141 | 2 s · 461 | 15 s · 63 | 15 s · 63 | 3 s · 350 |
+| 3x whisper_wraith | 13 | 12 s · 90 | 14 s · 94 | 2 s · 597 | 47 s · 31 | **lost** (timeout, 2 dps) | 3 s · 385 |
+| 3x floret_sprout | 14 | 52 s · 16 | 12 s · 67 | 2 s · 440 | **lost** (timeout, 0 dps) | 15 s · 56 | 2 s · 323 |
+| 3x glowie_agent | 18 | 46 s · 21 | 85 s · 11 | 85 s · 11 | 78 s · 12 | 53 s · 18 | 53 s · 18 |
+| choir_wraith | 14 | 25 s · 128 (3/5) | 24 s · 132 | 7 s · 440 | **lost** (died, 70 dps) | 73 s · 44 (1/5) | 21 s · 156 |
+| old_hoarfrost | 15 | 22 s · 220 | 29 s · 166 | 29 s · 166 | 26 s · 184 | 23 s · 211 | 23 s · 211 |
+| broccoli_head | 18 | 70 s · 112 (3/5) | 69 s · 109 | 16 s · 529 | **lost** (died, 68 dps) | **lost** (timeout, 2 dps) | **lost** (timeout, 7 dps) |
+| glowie | 22 | **lost** (died, 67 dps) | 96 s · 58 (1/5) | 96 s · 58 (1/5) | 88 s · 67 | **lost** (died, 54 dps) | **lost** (died, 54 dps) |
+| blue_monster | 24 | 45 s · 100 | 47 s · 95 (4/5) | 49 s · 90 (3/5) | 36 s · 122 | 42 s · 106 (4/5) | 45 s · 98 |
+| hex_sahil | 26 | **lost** (died, 52 dps) | 44 s · 198 | 9 s · 929 | **lost** (died, 43 dps) | 166 s · 52 (1/5) | 49 s · 282 |
+| mega_tinubu | 28 | 69 s · 99 (3/5) | 51 s · 133 | 7 s · 1051 | **lost** (died, 92 dps) | 73 s · 93 | 9 s · 723 |
+| sproto_beast | 30 | **lost** (died, 73 dps) | 67 s · 114 | 6 s · 1253 | **lost** (died, 80 dps) | 83 s · 92 | 8 s · 1021 |
 
-Today's gun numbers are an outlier, and they are outside this pass. At L26–30 the Soldier kills the
-duel bosses in 7–9 s at about 900–1,170 DPS, because a Raygun hit lands about 100 (150 on a crit).
-That is about seven times the Raygun's damage of 15 in `guns.ts`. See "Not numbers". Some of today's
-caster cells are bot artefacts:
+Before D-1 the guns were an outlier: at L26–30 the Soldier killed the duel bosses in 6–9 s at about
+900–1,250 DPS. A round skipped defense and the level gap, and a gun's damage grew 1.06× a level
+(5.4× at L30). After it, the Soldier's late bosses take 44–67 s at 114–198 DPS, beside the Wizard's
+78 and the Pepe Warrior's 81 (`tests/balance/guns.balance.ts` holds the Soldier's median boss DPS to
+0.5–2× the staff classes'). Some cells are bot artefacts:
 
 - the floret sprouts' and rime hawks' fights;
-- the Wizard against Broccoli Head and Hex Sahil (it walks into their melee).
+- the Wizard against Broccoli Head and Hex Sahil (it walks into their melee);
+- the Pepe's losses to the whisper wraiths and Broccoli Head. Its bot weaves spells between shots
+  and fires about half the Soldier's rounds (30 hits in a minute against the wraiths, where the
+  Soldier lands 56 in 8 s). Before D-1 each round did about twice as much at L13, so it still won.
 
 Averages (after the tuning):
 
 | Class | Pacha camps L20 M1 dps | Pacha camps L30 M10 dps | Pacha camps on schedule dps | Today camps dps | Pacha bosses on schedule dps | Today bosses L22–30 dps |
 |---|---|---|---|---|---|---|
-| Wizard | 53 | 157 | 112 | 62 | 177 | 77 |
-| Soldier | 29 | 137 | 79 | 194 | 81 | 627 |
-| Pepe Warrior | 34 | 157 | 88 | 40 | 132 | 80 |
-| Pepe | 46 | 137 | 103 | 141 | 129 | 268 |
+| Wizard | 53 | 157 | 112 | 62 | 177 | 78 |
+| Soldier | 29 | 137 | 79 | 98 (384 before D-1) | 81 | 120 (676 before D-1) |
+| Pepe Warrior | 34 | 157 | 88 | 40 | 132 | 81 |
+| Pepe | 46 | 137 | 103 | 60 (281 before D-1) | 129 | 79 (436 before D-1) |
 
 On schedule, the Wizard and the Pepe Warrior kill Pacha's camps about 1.5–2× faster than today's camps of three at L10–18.
 It kills Pacha's Wardens and hunts in about half the time of today's L22–30 duel bosses. Pacha's fights
@@ -510,9 +518,10 @@ Checked and left alone:
    left alone.
 4. **Old Winterbloom** is the fastest Warden (19–30 s on schedule) because it is weak to burn. That is
    fine as a breather, but it is the easiest of the four by far.
-5. **The Raygun outside Pacha** does about 100 a hit, about seven times `guns.ts`'s 15. Today's
-   bosses at L26–30 fall in 7–9 s to the Soldier. That is outside Pacha and outside this pass, but
-   worth a look.
+5. **The Raygun outside Pacha** did about 100 a hit, about seven times `guns.ts`'s 15, and today's
+   bosses at L26–30 fell in 7–9 s to the Soldier. D-1 (2026-12-13) fixed it: rounds go through
+   defense and the level gap, a gun no longer grows 1.06× a level, and the Raygun is 10. Those bosses
+   now take the Soldier 44–67 s (see "Today's regions").
 6. **Levels.** The route reaches level 30, the cap, by the hunts, before the Unsung (level 30). The
    Dreamgate can open around level 10, while Pacha's creatures are 20+. Both follow the spec's band;
    they are noted, not tuned.
