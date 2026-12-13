@@ -213,8 +213,9 @@ export const CAM = {
   passSide: 1,
   /**
    * Turning the view, the boom is also cast where it will be `aheadTime` s on (at the turn's speed,
-   * smoothed at `turnSmoothing`, 1/s): a wall it is turning onto starts pulling it in early, on a
-   * spring at `aheadResponse` (1/s), so the pull-in does not lurch (CAM-12).
+   * smoothed at `turnSmoothing`, 1/s): a wall it is turning onto, which it would have to come in
+   * front of at once, starts pulling it in early, on a spring at `aheadResponse` (1/s), so the
+   * pull-in does not lurch (CAM-12).
    */
   aheadTime: 0.2,
   turnSmoothing: 20,
@@ -706,8 +707,10 @@ export class CameraRig {
 
   /**
    * How far a wall will pull the boom in `aheadTime` s from now, the view turning as it is: the boom
-   * cast from the pivot `aheadTime` of the turn on. Only something the camera would have to come in
-   * front of counts (not a trunk it would wait for, nor one it can see past).
+   * cast from the pivot `aheadTime` of the turn on. Only something the camera will have to come in
+   * front of at once counts: where its place will be no place to be ('solid'). Something thick, a
+   * spire, it glides in front of when it gets there; seen ahead it would step the pull metres at once
+   * (a 13 cm lurch on the giant's boom, CAM-04). A trunk it waits for, or one it sees past, never counts.
    */
   private pullAhead(view: ReadonlySimView, reach: number, target: THREE.Vector3): number {
     const turn = this.turnRate * CAM.aheadTime;
@@ -725,7 +728,7 @@ export class CameraRig {
     if (hit) {
       const free = Math.max(0, hit.distance - 0.02);
       const by = this.blockedBy(view, from, reach, hit.distance, target.x, target.y + CAM.passSee, target.z);
-      if (by === 'solid' || by === 'thick') out = reach - free;
+      if (by === 'solid') out = reach - free;
     }
     f.copy(keepF);
     right.copy(keepR);

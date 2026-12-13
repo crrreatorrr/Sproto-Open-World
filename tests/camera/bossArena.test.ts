@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { CAM, CameraRig } from '../../src/camera/CameraRig';
+import { smoothstep } from '../../src/camera/ease';
 import { PLAYER_BODY } from '../../src/content/tuning';
 import type { ReadonlySimView } from '../../src/sim/view';
 
@@ -113,6 +114,37 @@ describe('the boss camera', () => {
     }
   });
 
+
+  it('turning the giant\'s 10 m boom onto a spire, the camera glides in front of it without a lurch', () => {
+    for (const fps of RATES) {
+      const dt = 1 / fps;
+      const feet = new THREE.Vector3(0, 10, 0);
+      // Facing −X, the camera out at +X; the lock turns the view a quarter turn in 2.2 s (up to
+      // 1 rad/s, easing in and out as the lock's spring does), swinging the camera round toward +Z,
+      // where a spire 2.4 m through stands 4 m from the player.
+      const rig = rigFor(feet, -Math.PI / 2);
+      rig.distanceScale = 2.16;
+      const spire = postUnderRoof(0, 4, 1.2, () => false);
+      for (let i = 0; i < fps; i++) { body(rig, feet); rig.update(dt, feet, spire, false); }
+      const pos: THREE.Vector3[] = [];
+      const from = rig.yaw;
+      for (let i = 0; i < fps * 3.2; i++) {
+        rig.yaw = from - (Math.PI / 2) * smoothstep((i + 1) * dt / 2.2);
+        body(rig, feet);
+        rig.update(dt, feet, spire, false);
+        pos.push(rig.camera.position.clone());
+      }
+      let pop = 0, at = 0;
+      for (let i = 1; i < pos.length - 1; i++) {
+        const p = pos[i - 1].clone().add(pos[i + 1]).multiplyScalar(0.5).distanceTo(pos[i]);
+        if (p > pop) { pop = p; at = i; }
+      }
+      // In front of the spire in the end.
+      expect(rig.distance, `${fps} Hz`).toBeLessThan(4 - 1.2);
+      // The look-ahead saw the spire coming and stepped the pull 7 m: a 13 cm lurch in the e2e.
+      expect(pop, `${fps} Hz, frame ${at}`).toBeLessThan(limit(fps, 0.04));
+    }
+  });
 
   it('and when the wall goes, the long ease back out starts gently too', () => {
     for (const fps of RATES) {
