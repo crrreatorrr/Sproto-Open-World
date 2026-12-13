@@ -282,7 +282,11 @@ async function play(kind) {
   // at him and the rock spires round the arena. Lock on and circle him, then close in and back off.
   // God mode keeps the player standing; his blows' shakes are left out as everywhere.
   if (kind === 'staff' && (!only || 'staff: lock on to Scrapjaw and circle him'.includes(only))) {
-    await page.evaluate(() => { window.__qa.app.setGodMode(true); window.__qa.teleport(440, 440); });
+    // Wait for the sim to take god mode before the teleport (as loading.mjs does): a death and the
+    // respawn at the village would read as a 440 m pop.
+    await page.evaluate(() => window.__qa.app.setGodMode(true));
+    await page.waitForFunction(() => window.__qa.app.sim.playerEntity(0)?.progress?.god === true, null, { timeout: 30000, polling: 100 });
+    await page.evaluate(() => window.__qa.teleport(440, 440));
     const fighting = await page.waitForFunction(() => window.__qa.app.sim.view().entities.some((e) => e.brain?.def === 'scrapjaw' && e.boss?.state === 'fight'), null, { timeout: 30000 }).then(() => true, () => false);
     check(fighting, 'staff: Scrapjaw is in his fight');
     const boss = await page.evaluate(() => { const b = window.__qa.app.sim.view().entities.find((e) => e.brain?.def === 'scrapjaw'); return b ? [b.tf.pos.x, b.tf.pos.z] : [450, 450]; });
@@ -302,6 +306,7 @@ async function play(kind) {
       await press('r3');
       await wait(700);
     }, at, Math.atan2(boss[0] - at[0], boss[1] - at[1]));
+    check(await page.evaluate(() => window.__qa.app.sim.playerEntity(0)?.combat?.action?.kind !== 'dead'), 'staff: the player stood through Scrapjaw (no respawn in the recording)');
   }
 
   if (kind === 'gun') {
