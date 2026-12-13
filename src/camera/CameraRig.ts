@@ -188,12 +188,14 @@ export const CAM = {
    * no place to be (`CameraRig.blockedBy`). Otherwise: what it can still see past, it ignores;
    * something thin (a tree trunk, a post, up to `passThick` m through between where the camera's
    * sphere touches it on either side) is let pass between, as in front of a real camera, and if it
-   * is still there after `passGrace` s the camera glides in front of it at `passResponse` (spring,
-   * 1/s); in front of anything thicker it glides at once.
+   * is still there after `passGrace` s the camera glides in front of it at `passResponse` (1/s);
+   * in front of anything thicker it glides at once. A glide runs on two springs, one easing the
+   * other's goal, so it starts with no jolt however far it has to go (an 8 m glide on one spring
+   * lurched 10 cm in its first frame).
    */
   passThick: 1.6,
   passGrace: 0.3,
-  passResponse: 12,
+  passResponse: 14,
   passStep: 0.3,
   /** Seeing the player means seeing this high up their body (m above the feet). */
   passSee: 1.1,
@@ -322,6 +324,8 @@ export class CameraRig {
   /** The boom length the mode asks for, and how far a wall pulls it in. */
   private readonly reach = new Eased(CAM.distance);
   private readonly boomPull = new Eased(0);
+  /** Where a glide is taking the pull: eased to the pull itself, and the pull eased to it. */
+  private readonly glideTo = new Eased(0);
   /** How far the boom is lifted to keep the camera off the ground behind (CAM-08, CAM-04). */
   private readonly groundLift = new Eased(0);
   /** The boom is blocked short of the camera, which is in the clear; and for how long by something thin (s). */
@@ -541,6 +545,7 @@ export class CameraRig {
     this.sidePush.set(0);
     this.reach.set(this.targetDistance());
     this.boomPull.set(0);
+    this.glideTo.set(0);
     this.passing = false;
     this.passT = 0;
     this.gliding = false;
@@ -995,12 +1000,17 @@ export class CameraRig {
     const pull = reach - maxDist;
     // Where the boom is turning to: a wall there starts the pull-in early (CAM-12).
     const ahead = glide || passing ? 0 : this.pullAhead(view, reach, target);
-    if (glide) this.boomPull.to(pull, CAM.passResponse, dt);
+    if (glide) this.boomPull.to(this.glideTo.to(pull, CAM.passResponse, dt), CAM.passResponse, dt);
     else if (pull > this.boomPull.x) {
       this.boomPull.to(Math.max(pull, ahead), CAM.inResponse, dt);
       if (this.boomPull.x < pull - CAM.inSlack) this.boomPull.set(pull - CAM.inSlack);
     } else if (ahead > this.boomPull.x) this.boomPull.to(ahead, CAM.aheadResponse, dt);
     else this.boomPull.to(pull, CAM.outResponse, dt);
+    // Out of a glide, the next one starts from where the pull is, at its speed.
+    if (!glide) {
+      this.glideTo.x = this.boomPull.x;
+      this.glideTo.v = this.boomPull.v;
+    }
 
     const cam = this.camera;
     cam.position.copy(shoulder).addScaledVector(this.forward, -this.distance);

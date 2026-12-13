@@ -80,8 +80,9 @@ describe('a thin wall the boom swings onto', () => {
 
   it('a long wall with ground beyond it: it glides in at once rather than waiting for it to pass', () => {
     const d = flick(slab(-2 + 0.5, Infinity, true));
-    // Gliding from the first frame: well in by a fifth of a second (waiting held it out for 0.3 s).
-    expect(d[12]).toBeLessThan(CAM.distance * 0.6);
+    // Gliding from the first frame: a metre in by a fifth of a second (waiting held it out at the
+    // full boom for 0.3 s).
+    expect(d[12]).toBeLessThan(CAM.distance - 1);
     expect(d[59]).toBeLessThan(wallIn + 0.05);
   });
 

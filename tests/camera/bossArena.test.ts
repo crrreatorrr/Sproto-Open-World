@@ -61,7 +61,59 @@ function flat(y: number): ReadonlySimView {
   } as unknown as ReadonlySimView;
 }
 
+/** Ground at y 10 and, once `on`, a wall 0.5 m thick across the whole of X between z −2.5 and −2. */
+function wallBehind(on: () => boolean): ReadonlySimView {
+  return {
+    sphereCast: (o: V, d: V, r: number) => {
+      const len = Math.hypot(d.x, d.y, d.z);
+      const u = { x: d.x / len, y: d.y / len, z: d.z / len };
+      let best: number | null = null;
+      if (on()) {
+        const lo = -2.5 - r, hi = -2 + r;
+        if (o.z >= lo && o.z <= hi) return { distance: 0 };
+        if (Math.abs(u.z) > 1e-9) {
+          const t = ((u.z < 0 ? hi : lo) - o.z) / u.z;
+          if (t >= 0 && t <= len) best = t;
+        }
+      }
+      if (u.y < 0) {
+        const t = (o.y - r - 10) / -u.y;
+        if (t <= len) best = Math.min(best ?? Infinity, Math.max(0, t));
+      }
+      return best === null ? null : { distance: best };
+    },
+  } as unknown as ReadonlySimView;
+}
+
 describe('the boss camera', () => {
+  it('a long glide in front of a wall starts gently: the giant\'s 10 m boom does not lurch into it', () => {
+    for (const fps of RATES) {
+      const dt = 1 / fps;
+      const feet = new THREE.Vector3(0, 10, 0);
+      const rig = rigFor(feet, 0);
+      rig.distanceScale = 2.16;
+      let t = 0;
+      const view = wallBehind(() => t > 1);
+      const pos: THREE.Vector3[] = [];
+      for (let i = 0; i < fps * 2.5; i++) {
+        t = i * dt;
+        body(rig, feet);
+        rig.update(dt, feet, view, false);
+        if (t > 0.5) pos.push(rig.camera.position.clone());
+      }
+      let pop = 0, at = 0;
+      for (let i = 1; i < pos.length - 1; i++) {
+        const p = pos[i - 1].clone().add(pos[i + 1]).multiplyScalar(0.5).distanceTo(pos[i]);
+        if (p > pop) { pop = p; at = i; }
+      }
+      // In front of the wall in the end, from a boom of nearly 10 m: an 8 m glide.
+      expect(rig.distance, `${fps} Hz`).toBeLessThan(2 - CAM.collisionRadius + 0.05);
+      // It lurched 10 cm in its first frames; the e2e's limit is 5 cm.
+      expect(pop, `${fps} Hz, frame ${at}`).toBeLessThan(limit(fps, 0.04));
+    }
+  });
+
+
   it('never jumps out of a pass: when what it was passing turns out to need getting in front of, it glides', () => {
     for (const fps of RATES) {
       const dt = 1 / fps;
