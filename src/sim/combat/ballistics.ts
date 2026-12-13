@@ -32,6 +32,8 @@ export const SIM_HZ = 60;
 export const DRY_FIRE_TICKS = 24;
 export const HIT_ZONE_TIE_EPS = 0.05; // 0.05 m priority tie-breaker
 export const SHIELD_DAMAGE_MULT = 0.1;
+/** A rolled critical shot's damage (hits.ts's computeDamage gives a critical hit the same ×1.5). */
+export const GUN_CRIT_DAMAGE = 1.5;
 export const SHOCK_CHAIN_TARGETS = 2;
 export const SHOCK_CHAIN_RANGE_M = 5;
 export const SHOCK_CHAIN_DMG_FRAC = 0.5;
@@ -616,7 +618,7 @@ export function resolveHitscanShot(params: HitscanShotParams): HitscanShotResult
     let dmg = stats.damage * (params.dmgMult ?? 1) * falloff;
     if (isWeak) dmg *= stats.critMult;
     const isCrit = stats.critChance > 0 && next(rng) < stats.critChance;
-    if (isCrit) dmg *= 1.5;
+    if (isCrit) dmg *= GUN_CRIT_DAMAGE;
     if (hit.zone === 'shield') dmg *= SHIELD_DAMAGE_MULT;
     dmg = Math.max(1, Math.round(dmg));
 

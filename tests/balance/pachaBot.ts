@@ -7,6 +7,7 @@ import { BRANCHES, SKILL_MAX_RANK, noSkills, pointsForLevel, xpForLevel, type Sk
 import { SANDBOX, type LevelDef } from '../../src/content/sandbox';
 import { SPELLS, WOVEN, type SpellId } from '../../src/content/spells';
 import { BTN, idleInput, type InputCommand } from '../../src/sim/commands';
+import { hurtChest } from '../../src/sim/combat/geometry';
 import { currentRune } from '../../src/sim/combat/sigils';
 import { spellCost } from '../../src/sim/combat/spells';
 import type { Entity } from '../../src/sim/entity';
@@ -245,6 +246,13 @@ export function pachaFight(f: PachaFight, limitSec = 240, opts: { focus?: boolea
     const target = boss && dist(p, nearest) - nearest.body!.radius > 3.5 ? boss : nearest;
     const def = ENEMIES[target.brain!.def];
     const c: InputCommand = idleInput(yaw(p, target));
+    // A gun aims as a player does, the crosshair on the target's chest (gunAim.ts), not level with the muzzle.
+    if (gun) {
+      const eye = { x: p.tf.pos.x, y: p.tf.pos.y + 1.6, z: p.tf.pos.z };
+      const at = hurtChest(target);
+      const len = Math.hypot(at.x - eye.x, at.y - eye.y, at.z - eye.z) || 1;
+      c.aim = { from: eye, dir: { x: (at.x - eye.x) / len, y: (at.y - eye.y) / len, z: (at.z - eye.z) / len } };
+    }
     const press = (b: number) => {
       c.pressed |= b;
       c.held |= b;

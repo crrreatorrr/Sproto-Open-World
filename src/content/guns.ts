@@ -135,8 +135,12 @@ const baseStats = (o: Partial<GunBaseStats>): GunBaseStats => ({
 });
 
 /**
- * The 9 fixed, iconic guns. Lv 1 base damage is normalized to SOW's combat scale (starter staff
- * ~20/hit, Arcane Bolt 12/shot) and scales cleanly across Lv 1–30.
+ * The 9 fixed, iconic guns, at SOW's combat scale (starter staff ~20/hit, Arcane Bolt 12/shot).
+ * A gun's damage doesn't grow with the player's level, as a staff's doesn't: levels pay out in
+ * Gunslinger points (Marksmanship, Handling), as they do in Spell Power for a caster, and a round
+ * goes through defense, affinity and the level gap like every hit (D-1). The starters keep
+ * Sproto Shooter's numbers; the epics are cut to the staffs they stand in for (Moonward 1.35×,
+ * Fighter's Might 1.6×, Rootcleaver 2.6×), measured by tests/balance/guns.balance.ts.
  */
 export const GUNS: Record<GunType, FixedGunDef> = {
   mg: {
@@ -147,6 +151,8 @@ export const GUNS: Record<GunType, FixedGunDef> = {
     short: 'MG',
     rarity: 'common',
     ammoType: 'light',
+    // A starter (classes.ts STARTER_GUNS): gunfire never runs out (README; QA ENM-03).
+    infiniteReserve: true,
     element: null,
     range: { full: 30, max: 75, min: 0.5 },
     base: baseStats({
@@ -228,6 +234,8 @@ export const GUNS: Record<GunType, FixedGunDef> = {
     short: 'SG',
     rarity: 'common',
     ammoType: 'shells',
+    // A starter (classes.ts STARTER_GUNS): gunfire never runs out (README; QA ENM-03).
+    infiniteReserve: true,
     element: null,
     range: { full: 7, max: 16, min: 0.3 },
     base: baseStats({
@@ -254,6 +262,8 @@ export const GUNS: Record<GunType, FixedGunDef> = {
     short: 'SN',
     rarity: 'rare',
     ammoType: 'sniper',
+    // A starter (classes.ts STARTER_GUNS): gunfire never runs out (README; QA ENM-03).
+    infiniteReserve: true,
     element: null,
     zoomLevels: 2,
     range: { full: 120, max: 150, min: 1.0 },
@@ -282,6 +292,8 @@ export const GUNS: Record<GunType, FixedGunDef> = {
     short: 'BZ',
     rarity: 'rare',
     ammoType: 'rockets',
+    // A starter (classes.ts STARTER_GUNS): gunfire never runs out (README; QA ENM-03).
+    infiniteReserve: true,
     element: null,
     projectile: 'rocket',
     range: { full: 40, max: 60, min: 1.0 },
@@ -318,7 +330,7 @@ export const GUNS: Record<GunType, FixedGunDef> = {
     infiniteReserve: true,
     range: { full: 60, max: 100, min: 0.6 },
     base: baseStats({
-      damage: 15,
+      damage: 10,
       fireRate: 7,
       magSize: 30,
       reloadTime: 2.2,
@@ -348,7 +360,7 @@ export const GUNS: Record<GunType, FixedGunDef> = {
     infiniteReserve: true,
     range: { full: 50, max: 90, min: 0.8 },
     base: baseStats({
-      damage: 185,
+      damage: 80,
       fireRate: 1.1,
       magSize: 4,
       reloadTime: 2.6,
@@ -361,7 +373,7 @@ export const GUNS: Record<GunType, FixedGunDef> = {
       zoomFov: 46,
       pierce: 1,
       splashRadius: 2.5,
-      splashDamage: 75,
+      splashDamage: 35,
       projectileSpeed: 70,
       recoil: 6.5,
       recoilYaw: 1.0,
@@ -381,7 +393,7 @@ export const GUNS: Record<GunType, FixedGunDef> = {
     infiniteReserve: true,
     range: { full: 45, max: 75, min: 0.8 },
     base: baseStats({
-      damage: 42,
+      damage: 34,
       fireRate: 2.2,
       magSize: 8,
       reloadTime: 2.4,
@@ -393,7 +405,7 @@ export const GUNS: Record<GunType, FixedGunDef> = {
       elementChance: 0.35,
       zoomFov: 50,
       splashRadius: 3.6,
-      splashDamage: 62,
+      splashDamage: 50,
       projectileSpeed: 36,
       bounces: 1,
       recoil: 3.0,
@@ -438,12 +450,6 @@ export function gunDef(ref: string | null | undefined): FixedGunDef | null {
   return type ? GUNS[type] : null;
 }
 
-/** Player-level damage multiplier across SOW's Lv 1–30 combat curve (~5.4x at Lv 30). */
-export function gunLevelMult(playerLevel: number): number {
-  const lv = Math.max(1, Math.min(30, Math.round(playerLevel)));
-  return Math.pow(1.06, lv - 1);
-}
-
 export interface GunSkillMods {
   /** Multiplier on direct and splash damage (default 1). */
   dmgMult?: number;
@@ -462,20 +468,17 @@ export interface GunSkillMods {
 }
 
 /**
- * Compute effective stats for a fixed gun at `playerLevel` (1–30) with optional Gunslinger skill modifiers.
+ * Compute effective stats for a fixed gun with optional Gunslinger skill modifiers. The player's level
+ * no longer scales them (it did by 1.06 a level, 5.4× at level 30: BOSS-05's outlier); it is kept in
+ * the signature for the callers.
  */
 export function computeGunStats(
   typeOrItemId: GunRef,
-  playerLevel = 1,
+  _playerLevel = 1,
   skillMods?: GunSkillMods,
 ): ComputedGunStats {
   const def = gunDef(typeOrItemId) ?? GUNS.mg;
   const s: GunBaseStats = { ...def.base };
-  const lm = gunLevelMult(playerLevel);
-
-  s.damage *= lm;
-  if (s.splashDamage > 0) s.splashDamage *= lm;
-
   if (skillMods) {
     if (skillMods.dmgMult !== undefined) {
       s.damage *= skillMods.dmgMult;
