@@ -179,8 +179,11 @@ export const CAM = {
    */
   inSlack: 0.1,
   inResponse: 40,
-  /** How fast it eases back out after a wall pulled it in (1/s), and back over the shoulder or up close. */
-  outResponse: 9.5,
+  /**
+   * How fast it eases back out after a wall pulled it in (1/s): on two springs, as a glide does, so
+   * a long way out (the giant's boom, 8 m) starts without a lurch (7 cm a frame on one spring).
+   */
+  outResponse: 13,
   sideResponse: 12,
   /**
    * A wall coming up behind the camera pulls it in as it comes. Something that blocks the boom all
@@ -324,8 +327,11 @@ export class CameraRig {
   /** The boom length the mode asks for, and how far a wall pulls it in. */
   private readonly reach = new Eased(CAM.distance);
   private readonly boomPull = new Eased(0);
-  /** Where a glide is taking the pull: eased to the pull itself, and the pull eased to it. */
-  private readonly glideTo = new Eased(0);
+  /**
+   * Where a glide or an ease back out is taking the pull: eased to the pull itself, and the pull
+   * eased to it, so neither starts with a jolt however far it goes.
+   */
+  private readonly pullLead = new Eased(0);
   /** How far the boom is lifted to keep the camera off the ground behind (CAM-08, CAM-04). */
   private readonly groundLift = new Eased(0);
   /** The boom is blocked short of the camera, which is in the clear; and for how long by something thin (s). */
@@ -545,7 +551,7 @@ export class CameraRig {
     this.sidePush.set(0);
     this.reach.set(this.targetDistance());
     this.boomPull.set(0);
-    this.glideTo.set(0);
+    this.pullLead.set(0);
     this.passing = false;
     this.passT = 0;
     this.gliding = false;
@@ -1000,16 +1006,22 @@ export class CameraRig {
     const pull = reach - maxDist;
     // Where the boom is turning to: a wall there starts the pull-in early (CAM-12).
     const ahead = glide || passing ? 0 : this.pullAhead(view, reach, target);
-    if (glide) this.boomPull.to(this.glideTo.to(pull, CAM.passResponse, dt), CAM.passResponse, dt);
-    else if (pull > this.boomPull.x) {
+    let led = false;
+    if (glide) {
+      this.boomPull.to(this.pullLead.to(pull, CAM.passResponse, dt), CAM.passResponse, dt);
+      led = true;
+    } else if (pull > this.boomPull.x) {
       this.boomPull.to(Math.max(pull, ahead), CAM.inResponse, dt);
       if (this.boomPull.x < pull - CAM.inSlack) this.boomPull.set(pull - CAM.inSlack);
     } else if (ahead > this.boomPull.x) this.boomPull.to(ahead, CAM.aheadResponse, dt);
-    else this.boomPull.to(pull, CAM.outResponse, dt);
-    // Out of a glide, the next one starts from where the pull is, at its speed.
-    if (!glide) {
-      this.glideTo.x = this.boomPull.x;
-      this.glideTo.v = this.boomPull.v;
+    else {
+      this.boomPull.to(this.pullLead.to(pull, CAM.outResponse, dt), CAM.outResponse, dt);
+      led = true;
+    }
+    // Pulled in by a wall, the next glide or ease out starts from where the pull is, at its speed.
+    if (!led) {
+      this.pullLead.x = this.boomPull.x;
+      this.pullLead.v = this.boomPull.v;
     }
 
     const cam = this.camera;

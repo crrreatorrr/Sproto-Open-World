@@ -114,6 +114,32 @@ describe('the boss camera', () => {
   });
 
 
+  it('and when the wall goes, the long ease back out starts gently too', () => {
+    for (const fps of RATES) {
+      const dt = 1 / fps;
+      const feet = new THREE.Vector3(0, 10, 0);
+      const rig = rigFor(feet, 0);
+      rig.distanceScale = 2.16;
+      let t = 0;
+      const view = wallBehind(() => t < 1.5);
+      const pos: THREE.Vector3[] = [];
+      for (let i = 0; i < fps * 3; i++) {
+        t = i * dt;
+        body(rig, feet);
+        rig.update(dt, feet, view, false);
+        if (t > 1.2) pos.push(rig.camera.position.clone());
+      }
+      let pop = 0, at = 0;
+      for (let i = 1; i < pos.length - 1; i++) {
+        const p = pos[i - 1].clone().add(pos[i + 1]).multiplyScalar(0.5).distanceTo(pos[i]);
+        if (p > pop) { pop = p; at = i; }
+      }
+      // All the way back out to the giant's boom.
+      expect(rig.distance, `${fps} Hz`).toBeGreaterThan(CAM.distance * 2);
+      expect(pop, `${fps} Hz, frame ${at}`).toBeLessThan(limit(fps, 0.04));
+    }
+  });
+
   it('never jumps out of a pass: when what it was passing turns out to need getting in front of, it glides', () => {
     for (const fps of RATES) {
       const dt = 1 / fps;
