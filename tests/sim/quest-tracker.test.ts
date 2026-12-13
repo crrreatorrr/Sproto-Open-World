@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { QUESTS, type QuestOffer } from '../../src/content/quests';
 import { worldLevel } from '../../src/content/world/level';
+import { PACHA_OPEN_FLAG } from '../../src/content/world/zones';
 import { WORLD_CONTENT } from '../../src/content/world/worldContent';
+import type { Progress } from '../../src/sim/entity';
 import { initPhysics } from '../../src/sim/physics/PhysicsWorld';
 import { SimWorld } from '../../src/sim/SimWorld';
 import { startQuest } from '../../src/sim/systems/rpg';
 import { mapQuest } from '../../src/ui/mapTab';
-import { leadLine, nextLead, questLine, questPlaces, questSteps, trackedQuest } from '../../src/ui/rpgText';
+import { SLEEP_TO_DREAM, dreamDetour, leadLine, nextLead, questLine, reachableOffers, questPlaces, questSteps, trackedQuest } from '../../src/ui/rpgText';
 import { step } from './combatHelpers';
 import { choose, interact, standBy } from './m3Helpers';
 import { flatSproutvale } from './m4Helpers';
@@ -132,6 +134,38 @@ describe('Find a quest', () => {
     expect(nextLead([], { x: 0, z: 0 }, () => null, null)).toBeNull();
   });
 
+  // QST-03: a new game was led 5.3 km west to the Echo of Pip, in a Pacha it could not reach yet.
+  it("never leads into Pacha before the Dreamgate opens, nor counts Pacha's offers", () => {
+    const at: Record<string, { x: number; z: number }> = { elder: { x: 260, z: 60 }, echo: { x: 5500, z: 140 }, pip: { x: 758, z: 250 } };
+    const offers: QuestOffer[] = [{ quest: 'q_a', npc: 'echo' }, { quest: 'q_b', npc: 'pip' }, { quest: 'q_c', npc: 'elder' }];
+    const locate = (id: string) => at[id] ?? null;
+    const home = { x: 256, z: 58 };
+    const shut = {};
+    const open = { [PACHA_OPEN_FLAG]: 1 };
+    const cycle = (me: { x: number; z: number }, flags: Record<string, number>) => {
+      const seen: string[] = [];
+      let lead: QuestOffer | null = null;
+      for (let i = 0; i < offers.length; i++) {
+        lead = nextLead(offers, me, locate, lead, flags);
+        if (lead && !seen.includes(lead.npc)) seen.push(lead.npc);
+      }
+      return seen;
+    };
+    expect(cycle(home, shut)).toEqual(['elder', 'pip']);
+    expect(reachableOffers(offers, home, locate, shut).map((o) => o.npc)).toEqual(['pip', 'elder']);
+    // Once the Dreamgate is open, or for a player already in Pacha (the Waystone), it leads there too.
+    expect(cycle(home, open)).toEqual(['elder', 'pip', 'echo']);
+    expect(cycle({ x: 5520, z: 120 }, shut)).toContain('echo');
+    expect(reachableOffers(offers, home, locate, open)).toHaveLength(3);
+  });
+
+  it("Pip's Echo waits for The Deep Door, as every other Pacha quest does", async () => {
+    const { w } = await flatSproutvale();
+    expect(QUESTS.q_pips_echo.prereq).toContainEqual({ questDone: 'q_deep_door' });
+    expect(offered(w)).not.toContain('q_pips_echo');
+    w.dispose();
+  });
+
   it('the tracker names who to talk to, and the compass points at them', () => {
     expect(leadLine({ quest: 'q_relics', npc: 'collector_pepe' })).toMatchObject({ title: 'Lost Relics', step: 'Talk to Collector Pepe to take this quest.', marker: 'collector_pepe', lines: [] });
   });
@@ -164,5 +198,49 @@ describe('Lost Relics on the map', () => {
     const q = mapQuest({ quests: {}, tracked: null } as never, { quest: 'q_relics', npc: 'collector_pepe' })!;
     expect(q.places).toEqual([{ id: 'collector_pepe', name: 'Collector Pepe' }]);
     expect(q.steps).toEqual([{ text: 'Talk to Collector Pepe to take this quest.', state: 'current', lines: [] }]);
+  });
+});
+
+// QST-04: woken mid-dream (a reload, or Lucidity run out), the tracker read "In the dream, read the
+// village signpost twice" and the compass pointed at a signpost that is not there while awake.
+describe('a dream step, awake', () => {
+  const on = (id: string, step: number, extra: Partial<Progress> = {}): Progress =>
+    ({ quests: { [id]: { status: 'active', step, progress: QUESTS[id].steps[step].objectives.map(() => 0) } }, tracked: id, inventory: {}, discoveredShrines: [], ...extra }) as unknown as Progress;
+
+  it('tells the player to sleep at a shrine, and the compass points at the nearest one that dreams', async () => {
+    const w = await placed();
+    const locate = (id: string) => w.view().locate(id);
+    const p = on('q_first_dream', 1, { discoveredShrines: ['shrine_first_light', 'shrine_watchtower', 'shrine_quarry_gate'] });
+    const line = trackedQuest(p)!;
+    expect(line.marker).toBe('prop_signpost_dream');
+    // Standing by the Watchtower Shrine.
+    const by = locate('shrine_watchtower')!;
+    const awake = dreamDetour(line, p, { dreaming: false, me: by, locate })!;
+    expect(awake.step).toBe(line.step);
+    expect(awake.lines[0]).toEqual({ text: SLEEP_TO_DREAM, done: false });
+    expect(awake.marker).toBe('shrine_watchtower');
+    // In the village, the Shrine of First Light is nearer.
+    expect(dreamDetour(line, p, { dreaming: false, me: locate('elder_pepe')!, locate })!.marker).toBe('shrine_first_light');
+    // Dreaming, the step leads where it always did.
+    expect(dreamDetour(line, p, { dreaming: true, me: by, locate })).toBe(line);
+    w.dispose();
+  });
+
+  it("the Dreamgate's step sends the player back to the Echo Pit's shrine, the only dream that reaches it", async () => {
+    const w = await placed();
+    const locate = (id: string) => w.view().locate(id);
+    const p = on('q_deep_door', 4, { discoveredShrines: ['shrine_first_light', 'shrine_echo_pit'], inventory: { itm_dream_incense: 1 } });
+    const awake = dreamDetour(trackedQuest(p), p, { dreaming: false, me: locate('elder_pepe')!, locate })!;
+    expect(awake.marker).toBe('shrine_echo_pit');
+    expect(awake.lines[0].text).toBe(SLEEP_TO_DREAM);
+    w.dispose();
+  });
+
+  it('a waking step, or a quest not taken yet, is left as it is', () => {
+    const p = on('q_first_dream', 4);
+    const line = trackedQuest(p);
+    expect(dreamDetour(line, p, { dreaming: false, me: { x: 0, z: 0 }, locate: () => null })).toBe(line);
+    const lead = leadLine({ quest: 'q_first_dream', npc: 'granny_nod' });
+    expect(dreamDetour(lead, { quests: {} } as unknown as Progress, { dreaming: false, me: { x: 0, z: 0 }, locate: () => null })).toBe(lead);
   });
 });

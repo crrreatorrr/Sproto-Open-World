@@ -7,6 +7,7 @@ import type { Body, Entity, EntityId } from '../entity';
 import type { SimEvent } from '../events';
 import { approach, turnToward, type Vec3 } from '../math';
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
+import { sealedIn } from './boss';
 
 /** The capsule a called bull runs on. */
 export const MOUNT_RUNNER: Body = { radius: MOUNT.callRadius, height: MOUNT.bodyHeight };
@@ -201,13 +202,20 @@ export function mountCalls(
   for (const p of entities) {
     if (p.owner === undefined || !((commands.get(p.owner)?.pressed ?? 0) & BTN.callMount) || p.riding || dead(p)) continue;
     const bull = entities.find((e) => e.mount);
-    if (bull) answer(p, bull, camYaw(p), physics, events, ground);
+    if (!bull) continue;
+    // Sealed in a boss fight, as fast travel is refused (BOSS-09).
+    if (sealedIn(p, entities)) events.push({ type: 'mountCall', entity: p.id, mount: bull.id, phase: 'failed' });
+    else answer(p, bull, camYaw(p), physics, events, ground);
   }
   for (const bull of entities) {
     const call = bull.mount?.call;
     if (!call) continue;
     const caller = get(call.caller);
     if (!caller || dead(caller) || caller.riding) endCall(bull);
-    else run(bull, caller, camYaw(caller), physics, events, ground);
+    else if (sealedIn(caller, entities)) {
+      // The caller walked into a fight on the way: the arena is sealed, and the bull stops.
+      endCall(bull);
+      events.push({ type: 'mountCall', entity: caller.id, mount: bull.id, phase: 'failed' });
+    } else run(bull, caller, camYaw(caller), physics, events, ground);
   }
 }

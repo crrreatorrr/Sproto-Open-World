@@ -2,7 +2,7 @@ import { PLAYER_MOVES, clipTiming, type PlayerMoveId } from '../../content/comba
 import { ENEMIES, type EnemyDef } from '../../content/enemies';
 import type { AiStyle } from '../../content/packs/aiStyles';
 import { DT } from '../../content/tuning';
-import { flatDist, yawTo } from '../combat/geometry';
+import { flatDist, hurtChest, yawTo } from '../combat/geometry';
 import type { CombatCtx } from '../combat/playerCombat';
 import type { Entity, EntityId, FightState } from '../entity';
 import { clamp, wrapAngle } from '../math';
@@ -36,6 +36,10 @@ const LEASH_MARGIN = 2.5;
 const CORNERED_TICKS = 30;
 /** Ranged enemies check their line of fire this often (ticks). */
 const SIGHT_EVERY = 12;
+/** A leap may come down this far below where it starts (m): off a terrace (Maple's is 2.7 m), not off a 4 m table. */
+export const LEAP_DROP = 3;
+/** `stallGap` before it has measured one. */
+export const NO_GAP = 1e9;
 
 export function newFight(e: Readonly<Entity>): FightState {
   return {
@@ -45,7 +49,7 @@ export function newFight(e: Readonly<Entity>): FightState {
     hits: 0, hitAge: 0, poise: e.combat!.poise,
     feintAt: -1, feinted: false,
     vx: 0, vz: 0, lastX: e.tf.pos.x, lastZ: e.tf.pos.z, stuck: 0, detour: 0, detourDir: 1, cornered: 0,
-    sight: true, blind: 0,
+    sight: true, blind: 0, stall: 0, stallGap: NO_GAP,
   };
 }
 
@@ -143,9 +147,9 @@ export function slotPull(e: Readonly<Entity>, target: Readonly<Entity>, slots: R
   return Math.abs(err) < RING_DEADBAND ? 0 : clamp(-err * 1.5, -1, 1);
 }
 
-/** Is there ground to stand on at (x, z), no deeper than a step down from its feet? */
-export function groundAt(e: Readonly<Entity>, physics: PhysicsWorld, x: number, z: number): boolean {
-  return !!physics.raycast({ x, y: e.tf.pos.y + PROBE_UP, z }, DOWN, PROBE_UP + MAX_DROP);
+/** Is there ground to stand on at (x, z), no deeper than a step down from its feet (or `drop` m)? */
+export function groundAt(e: Readonly<Entity>, physics: PhysicsWorld, x: number, z: number, drop = MAX_DROP): boolean {
+  return !!physics.raycast({ x, y: e.tf.pos.y + PROBE_UP, z }, DOWN, PROBE_UP + drop);
 }
 
 /** Is there a wall right in front of it, along (dx, dz)? */
@@ -218,7 +222,8 @@ export function lookForTarget(ctx: CombatCtx, e: Entity, target: Readonly<Entity
   const f = e.brain!.fight!;
   if ((ctx.now + e.id) % SIGHT_EVERY !== 0) return;
   const from = { x: e.tf.pos.x, y: e.tf.pos.y + (e.body?.height ?? 1.8) * 0.75, z: e.tf.pos.z };
-  const dir = { x: target.tf.pos.x - from.x, y: target.tf.pos.y + (target.body?.height ?? 1.8) * 0.55 - from.y, z: target.tf.pos.z - from.z };
+  const chest = hurtChest(target);
+  const dir = { x: chest.x - from.x, y: chest.y - from.y, z: chest.z - from.z };
   f.sight = !physics.raycast(from, dir, Math.hypot(dir.x, dir.y, dir.z));
   f.blind = f.sight ? 0 : f.blind + SIGHT_EVERY;
 }

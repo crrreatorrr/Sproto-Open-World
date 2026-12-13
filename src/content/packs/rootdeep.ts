@@ -9,7 +9,7 @@ import type { ItemDef } from '../items';
 import type { ObjectDef } from '../objects';
 import type { QuestDef } from '../quests';
 import type { CampDef, Placement, RegionContent } from '../world/sproutvaleContent';
-import { PACHA_X, ROOTDEEP_X } from '../world/zones';
+import { PACHA_OPEN_FLAG, PACHA_X, ROOTDEEP_X } from '../world/zones';
 
 /** World x of local cave x 0. The cave sits east of Sproutvale, cell column 64. */
 export const RD_X = ROOTDEEP_X;
@@ -108,7 +108,7 @@ function buildPortals(): Record<string, PortalDef> {
  * Pacha's end is always open, so whoever reaches Pacha another way (the Waystone, a god's warp)
  * can always come back, and using either end keeps both open from then on.
  */
-export const DREAMGATE_OPEN_FLAG = 'act1.done';
+export const DREAMGATE_OPEN_FLAG = PACHA_OPEN_FLAG;
 
 /** The Echo Pit's end of the Dreamgate: on the pit's east floor, 4 m in from its wall, facing in. */
 export const ECHO_PIT_GATE: readonly [number, number] = [RD_X + 162, 256];
@@ -322,7 +322,7 @@ export const ROOTDEEP_QUESTS: Record<string, QuestDef> = {
     prereq: [{ questDone: 'q_collectors_map' }],
     steps: [
       {
-        id: 'lantern', text: 'Rest at the shrine in the Lantern Hall.',
+        id: 'lantern', text: 'Find the shrine in the Lantern Hall.',
         objectives: [{ kind: 'interact', object: 'shrine_rootdeep_lantern' }], marker: 'shrine_rootdeep_lantern',
       },
       {

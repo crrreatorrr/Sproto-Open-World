@@ -1,4 +1,5 @@
 import { ENEMIES, type EnemyDef, type EnemyMoveDef } from '../../content/enemies';
+import { affixedMove } from '../../content/enemyScale';
 import { BOSS_BARKS } from '../../content/story';
 import { aiStyle, type AiStyle } from '../../content/packs/aiStyles';
 import { DT } from '../../content/tuning';
@@ -14,7 +15,7 @@ import { next as rngNext, range as rngRange, type RngState } from '../rng';
 import { bossAttackTick, bossEngaged, bossPreTick, bossSpeed, bossThink, type BossHost } from '../systems/boss';
 import { drakeTick } from '../systems/drake';
 import { inSanctuary, keepOut, sanctuaries, type Spot } from '../systems/sanctuary';
-import { drive, fightClock, groundAt, lookForTarget, newFight, nextBeat, readTarget, ringSlots, slotPull } from './tactics';
+import { LEAP_DROP, NO_GAP, drive, fightClock, groundAt, lookForTarget, newFight, nextBeat, readTarget, ringSlots, slotPull } from './tactics';
 
 /** Spawns one projectile for an enemy's ranged move (provided by SimWorld). `angle` fans it out. */
 export type SpawnProjectile = (owner: Entity, move: EnemyMoveDef, target: Entity, angle: number) => void;
@@ -42,6 +43,15 @@ const LEASH_PATIENCE = 3;
 const LEASH_GRACE = 60;
 /** A blink looks for the ground this far above where it starts (m), and twice as far down. */
 const BLINK_GROUND_RAY = 5;
+/**
+ * Stuck (plan §4.8): this long held up with no attack and no ground gained, it goes home (ticks).
+ * Ground gained means its gap closing by STALL_GAIN (m); held up, being cornered or slower than STALL_SPEED (m/s).
+ */
+const STALL_TICKS = 300;
+const STALL_GAIN = 0.5;
+const STALL_SPEED = 0.3;
+/** A step-in that hasn't closed the gap for this long is dropped (ticks). */
+const STEP_IN_PATIENCE = 60;
 
 /**
  * Enemy brains (plan §4.8). Dummies run fixed timers. Fighters approach (melee) or hold a distance
@@ -55,7 +65,16 @@ export function enemyBrains(ctx: CombatCtx, rng: RngState, physics: PhysicsWorld
   const duels = ctx.entities.filter((e) => bossEngaged(e));
   // Shrines are safe ground: nobody standing by one is a target, and no enemy walks onto it.
   const safe = sanctuaries(ctx.entities);
+  // Who can be a target, and the attack tokens taken against each: gathered once a tick, so a crowd
+  // costs in step with its size, not with its square (ENM-13).
+  const players = ctx.entities.filter((p) => p.kind === 'player');
+  const tokens = new TokenLedger(ctx.entities);
+  ledgers.set(ctx, tokens);
+  let last: Entity | undefined;
   for (const e of ctx.entities) {
+    // The one before this has thought: its target and attack are what the rest now see.
+    if (last) tokens.sync(last);
+    last = e;
     const b = e.brain;
     const c = e.combat;
     if (!b || !c) continue;
@@ -70,7 +89,7 @@ export function enemyBrains(ctx: CombatCtx, rng: RngState, physics: PhysicsWorld
 
     // The Skyfire Drake flies its whole fight itself (expansion plan §3.5).
     if (def.drake && bossHost) {
-      drakeTick(ctx, e, def, physics, rng, bossHost, { target: () => pickTarget(ctx, e, def, duels, physics, safe), start: startAttack, run: (t) => runAttack(ctx, e, def, t, spawnProjectile, rng) });
+      drakeTick(ctx, e, def, physics, rng, bossHost, { target: () => pickTarget(e, def, players, duels, physics, safe), start: startAttack, run: (t) => runAttack(ctx, e, def, t, spawnProjectile, rng) });
       continue;
     }
 
@@ -109,7 +128,7 @@ export function enemyBrains(ctx: CombatCtx, rng: RngState, physics: PhysicsWorld
       continue;
     }
 
-    const target = pickTarget(ctx, e, def, duels, physics, safe);
+    const target = pickTarget(e, def, players, duels, physics, safe);
     b.target = target?.id ?? null;
     const boss = def.boss && bossHost ? bossHost : null;
     if (boss) bossPreTick(ctx, e, def, target, rng, boss);
@@ -133,6 +152,7 @@ export function enemyBrains(ctx: CombatCtx, rng: RngState, physics: PhysicsWorld
     }
     keepOut(e, safe, ctx.motion, def.moveSpeed);
   }
+  ledgers.delete(ctx);
 }
 
 /** A player sealed in with a boss: the fight is between the two of them (and the boss's own adds). */
@@ -140,14 +160,14 @@ function inDuel(p: Entity, duels: readonly Entity[]): boolean {
   return duels.some((b) => flatDist(p.tf.pos, b.brain!.home) <= ENEMIES[b.brain!.def].boss!.arenaRadius + 1);
 }
 
-function pickTarget(ctx: CombatCtx, e: Entity, def: EnemyDef, duels: readonly Entity[], physics: PhysicsWorld, safe: readonly Spot[]): Entity | null {
+function pickTarget(e: Entity, def: EnemyDef, players: readonly Entity[], duels: readonly Entity[], physics: PhysicsWorld, safe: readonly Spot[]): Entity | null {
   let best: Entity | null = null;
   // Hurt by someone beyond its sight: it comes for them, anywhere inside its leash.
   const hurt = !def.dummy && e.vitals!.hp < e.vitals!.hpMax;
   let bestD = hurt ? Infinity : def.aggroRange;
   const outsider = !e.boss && !e.brain!.summoned;
-  for (const p of ctx.entities) {
-    if (p.kind !== 'player' || p.combat?.action?.kind === 'dead') continue;
+  for (const p of players) {
+    if (p.combat?.action?.kind === 'dead') continue;
     if (outsider && inDuel(p, duels)) continue;
     if (inSanctuary(p.tf.pos, safe)) continue;
     const fromHome = flatDist(p.tf.pos, e.brain!.home);
@@ -165,15 +185,66 @@ function pickTarget(ctx: CombatCtx, e: Entity, def: EnemyDef, duels: readonly En
   return best;
 }
 
+type Pool = 'melee' | 'ranged';
+/** What one enemy's attack takes from its target's tokens. */
+interface TokenUse { target: EntityId; pool: Pool; cost: number }
+
+function tokenUse(e: Readonly<Entity>): TokenUse | null {
+  const b = e.brain;
+  const a = e.combat?.action;
+  if (!b || b.target === null || a?.kind !== 'attack') return null;
+  const token = ENEMIES[b.def].moves.find((m) => m.id === a.move)?.token;
+  return token ? { target: b.target, pool: token.pool, cost: token.cost } : null;
+}
+
+/**
+ * The attack tokens taken against each target, gathered in one pass and kept current as each enemy
+ * thinks (`sync`), so a token check costs the same with 8 enemies or 80 (ENM-13).
+ */
+class TokenLedger {
+  private readonly used = new Map<string, number>();
+  private readonly by = new Map<EntityId, TokenUse>();
+
+  constructor(entities: readonly Entity[]) {
+    for (const e of entities) this.sync(e);
+  }
+
+  private add(u: TokenUse, sign: number): void {
+    const key = `${u.target}:${u.pool}`;
+    this.used.set(key, (this.used.get(key) ?? 0) + sign * u.cost);
+  }
+
+  /** Bring `e`'s share up to date with its target and action now. */
+  sync(e: Readonly<Entity>): void {
+    const was = this.by.get(e.id);
+    const now = tokenUse(e);
+    if (was?.target === now?.target && was?.pool === now?.pool && was?.cost === now?.cost) return;
+    if (was) this.add(was, -1);
+    if (now) {
+      this.add(now, 1);
+      this.by.set(e.id, now);
+    } else this.by.delete(e.id);
+  }
+
+  inUse(target: EntityId, pool: Pool, except?: Readonly<Entity>): number {
+    const all = this.used.get(`${target}:${pool}`) ?? 0;
+    const own = except ? this.by.get(except.id) : undefined;
+    return own && own.target === target && own.pool === pool ? all - own.cost : all;
+  }
+}
+
+/** The ledger of the tick `enemyBrains` is running, by its context. */
+const ledgers = new WeakMap<CombatCtx, TokenLedger>();
+
 /** Tokens in use against `target` from one pool: summed over enemies currently attacking it. */
-export function tokensInUse(ctx: CombatCtx, target: Entity, pool: 'melee' | 'ranged', except?: Entity): number {
+export function tokensInUse(ctx: CombatCtx, target: Entity, pool: Pool, except?: Entity): number {
+  const ledger = ledgers.get(ctx);
+  if (ledger) return ledger.inUse(target.id, pool, except);
   let used = 0;
   for (const e of ctx.entities) {
-    if (e === except || !e.brain || e.brain.target !== target.id) continue;
-    const a = e.combat?.action;
-    if (a?.kind !== 'attack') continue;
-    const move = ENEMIES[e.brain.def].moves.find((m) => m.id === a.move);
-    if (move?.token?.pool === pool) used += move.token.cost;
+    if (e === except) continue;
+    const u = tokenUse(e);
+    if (u && u.target === target.id && u.pool === pool) used += u.cost;
   }
   return used;
 }
@@ -199,6 +270,9 @@ function startAttack(ctx: CombatCtx, e: Entity, move: EnemyMoveDef, target: Enti
   if (f) {
     f.feintAt = -1;
     f.vx = f.vz = 0;
+    // An attack is progress: not stuck.
+    f.stall = 0;
+    f.stallGap = NO_GAP;
   }
   const aim = move.area && target ? { ...target.tf.pos } : undefined;
   const wait = hold > 0 ? hold : (move.holdTicks ?? 0);
@@ -285,6 +359,12 @@ function breakOff(e: Entity, move: EnemyMoveDef, rng: RngState): void {
   b.circle = rngRange(rng, FEINT_REST[0], FEINT_REST[1]);
 }
 
+/** `def`'s moves as `e`'s body swings them: at their authored reach, or grown with a Colossal's body. */
+function sizedMoves(e: Readonly<Entity>, def: EnemyDef): readonly EnemyMoveDef[] {
+  const k = e.view.scale ?? 1;
+  return k === 1 ? def.moves : def.moves.map((m) => affixedMove(m, k, def.body.radius));
+}
+
 /** Starts a fighter's chosen attack, deciding whether this one is held back or is a feint. */
 function swing(ctx: CombatCtx, e: Entity, def: EnemyDef, style: AiStyle, move: EnemyMoveDef, target: Entity, gap: number, rng: RngState): void {
   const f = e.brain!.fight!;
@@ -295,7 +375,7 @@ function swing(ctx: CombatCtx, e: Entity, def: EnemyDef, style: AiStyle, move: E
     // No feint on the move it just used while it has another to hand: with the real swing after it,
     // that would read as three in a row.
     const repeat = e.brain!.recent[e.brain!.recent.length - 1] === move.id;
-    const other = def.moves.some((m) => m !== move && !m.chainOnly && gap <= m.range && gap >= (m.minRange ?? 0));
+    const other = sizedMoves(e, def).some((m) => m.id !== move.id && !m.chainOnly && gap <= m.range && gap >= (m.minRange ?? 0));
     if (!(repeat && other) && rngNext(rng) < style.feint) feintAt = Math.max(1, Math.floor(move.windup * FEINT_AT));
     else if (rngNext(rng) < style.delay.chance) hold = rngRange(rng, style.delay.ticks[0], style.delay.ticks[1]);
   }
@@ -330,8 +410,9 @@ function dummyThink(ctx: CombatCtx, e: Entity, def: EnemyDef, target: Entity | n
 }
 
 function fighterThink(ctx: CombatCtx, e: Entity, def: EnemyDef, target: Entity | null, rng: RngState, physics: PhysicsWorld, slots: ReadonlyMap<EntityId, number>): void {
-  // Moves the AI picks itself (a string's later hits only come as follow-ups).
-  const picks = def.moves.filter((m) => !m.chainOnly);
+  // Moves the AI picks itself (a string's later hits only come as follow-ups), at their reach on a
+  // body an affix grew: a Colossal swings from as far as its blow lands (ENM-11).
+  const picks = sizedMoves(e, def).filter((m) => !m.chainOnly);
   const b = e.brain!;
   const home = b.home;
   const fromHome = flatDist(e.tf.pos, home);
@@ -360,12 +441,16 @@ function fighterThink(ctx: CombatCtx, e: Entity, def: EnemyDef, target: Entity |
   }
 
   // Leash: pulled too far from home, or the player it was fighting got away: walk back fast,
-  // healing, ignoring the player.
-  if (b.state !== 'leash' && ((!target && b.state === 'engage' && fromHome > 1) || fromHome > def.leashRange)) {
+  // healing, ignoring the player. Hurt by someone it can't go after (a shot from past its leash),
+  // it heals the same way: nobody wears it down from where it won't follow.
+  const hurt = e.vitals!.hp < e.vitals!.hpMax;
+  if (b.state !== 'leash' && ((!target && (hurt || (b.state === 'engage' && fromHome > 1))) || fromHome > def.leashRange)) {
     b.state = 'leash';
     b.timer = Math.ceil(fromHome / (def.moveSpeed * 2 * DT)) * LEASH_PATIENCE + LEASH_GRACE;
   }
   if (b.state === 'leash') {
+    // On its way home it has let go of whoever it was fighting.
+    b.target = null;
     e.vitals!.hp = Math.min(e.vitals!.hpMax, e.vitals!.hp + e.vitals!.hpMax * 0.02);
     if (fromHome >= 1 && --b.timer > 0) {
       go(home.x, home.z, def.moveSpeed * 2);
@@ -380,6 +465,8 @@ function fighterThink(ctx: CombatCtx, e: Entity, def: EnemyDef, target: Entity |
     }
     b.state = 'idle';
     e.vitals!.hp = e.vitals!.hpMax;
+    // Whole again: its adds left with the leash, and it may call a fresh set (ENM-01).
+    b.called = false;
     ctx.motion.set(e.id, { vx: 0, vz: 0, inputScale: 0 });
     return;
   }
@@ -414,6 +501,26 @@ function fighterThink(ctx: CombatCtx, e: Entity, def: EnemyDef, target: Entity |
   const pull = slotPull(e, target, slots) * style.flank;
   const read = readTarget(target, e);
   const pressing = read.tired || read.retreat > RETREAT_SPEED;
+  const hasTokenFor = picks.some((m) => hasToken(ctx, e, def, m, target));
+
+  // Stuck (plan §4.8): held up (a ledge, a wall, its leash) with its turn to attack (a token, and a
+  // move off cooldown), but no attack and no ground gained for STALL_TICKS: it gives up, lets go of
+  // its target and goes home. Waiting for its turn isn't being stuck.
+  const myTurn = hasTokenFor && picks.some((m) => (b.cooldowns[m.id] ?? 0) <= 0);
+  if (gap < f.stallGap - STALL_GAIN) {
+    f.stallGap = gap;
+    f.stall = 0;
+  } else if (myTurn && (f.cornered > 0 || Math.hypot(e.tf.vel.x, e.tf.vel.z) < STALL_SPEED)) f.stall++;
+  if (f.stall >= STALL_TICKS) {
+    f.stall = 0;
+    f.stallGap = NO_GAP;
+    b.stepIn = undefined;
+    b.state = 'leash';
+    b.target = null;
+    b.timer = Math.ceil(fromHome / (def.moveSpeed * 2 * DT)) * LEASH_PATIENCE + LEASH_GRACE;
+    go(home.x, home.z, def.moveSpeed * 2);
+    return;
+  }
 
   /** Its feet between attacks: circling, stepping in and back, holding its ground, as its type likes. */
   const feet = () => {
@@ -479,13 +586,11 @@ function fighterThink(ctx: CombatCtx, e: Entity, def: EnemyDef, target: Entity |
     return;
   }
 
-  const hasTokenFor = picks.some((m) => hasToken(ctx, e, def, m, target));
-
   // A tonic or a whiffed swing nearby is an opening: drop the rest and go.
   if (f.punishCd <= 0 && (read.drinking || read.whiffing)) {
     f.punishCd = PUNISH_COOLDOWN;
     const chance = read.drinking ? style.punish.heal : style.punish.whiff;
-    if (gap <= style.punish.range && hasTokenFor && rngNext(rng) < chance) {
+    if (gap <= style.punish.range * (e.view.scale ?? 1) && hasTokenFor && rngNext(rng) < chance) {
       b.circle = 0;
       f.eager = EAGER_TICKS;
       if (!def.keepRange && style.lunge && gap > reach) {
@@ -546,13 +651,16 @@ function fighterThink(ctx: CombatCtx, e: Entity, def: EnemyDef, target: Entity |
     const shortest = picks.reduce((m, x) => (x.range < m.range ? x : m));
     b.stepIn = ready(shortest) && gap > shortest.range && rngNext(rng) < 0.35 ? shortest.range - 0.2 : 0;
   }
+  // A step-in it can't make (a ledge or a wall stops it, or it hasn't closed in for a second): it
+  // fights from here instead of walking at the ledge for good.
+  if (b.stepIn && (f.cornered > 0 || f.stall >= STEP_IN_PATIENCE)) b.stepIn = 0;
   if (b.stepIn && gap > b.stepIn) {
     orbit(pull * speed * 0.5, speed, 1);
     return;
   }
   const yawToTarget = yawTo(e.tf.pos, target.tf.pos);
-  // No leap onto ground that isn't there.
-  const usable = (m: EnemyMoveDef) => !m.leap || groundAt(e, physics, e.tf.pos.x + Math.sin(yawToTarget) * m.leap.distance, e.tf.pos.z + Math.cos(yawToTarget) * m.leap.distance);
+  // No leap onto ground that isn't there. A leap may come down off a terrace, deeper than a step.
+  const usable = (m: EnemyMoveDef) => !m.leap || groundAt(e, physics, e.tf.pos.x + Math.sin(yawToTarget) * m.leap.distance, e.tf.pos.z + Math.cos(yawToTarget) * m.leap.distance, LEAP_DROP);
   const options = picks.filter((m) => inRange(m) && ready(m) && usable(m));
   const facing = Math.abs(wrapAngle(yawToTarget - e.tf.yaw)) < 0.6;
   const allowed = options.filter((m) => hasToken(ctx, e, def, m, target));

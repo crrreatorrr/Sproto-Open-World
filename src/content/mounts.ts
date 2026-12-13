@@ -78,6 +78,12 @@ export const MOUNT = {
   /** Sitting down lifts the wider collider this far clear of a slope; snapping to the ground takes it back (m). */
   seatLift: 0.12 * BULL_SCALE,
   /**
+   * In the saddle a blow must reach the rider where the rider is drawn, up on the bull's back: a
+   * capsule from the legs over its flanks (`from` m above the rider's feet origin) to the head
+   * (`height` m tall). The seat's hips are at 1.46 + 1.27 × (BULL_SCALE − 1) m (`ride_anim.py`'s SEAT_HIPS).
+   */
+  riderHurt: { from: 1.46 + 1.27 * (BULL_SCALE - 1) - 0.6, height: 1.5 },
+  /**
    * Flight, flown like a plane: three quick jumps in the saddle take off (and three more come down),
    * and touching the ground ends it. The stick pitches the nose (forward is down) and banks into a
    * turn, and the gallop button is the throttle between cruising and boosting.

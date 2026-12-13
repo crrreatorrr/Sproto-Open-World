@@ -3,7 +3,8 @@
  * the XP bar, the quest tracker's lines, the compass bearings, interact prompts, what a skill rank
  * buys, gear comparisons, spell cooldowns and the merchant's remaining stock. Pure (no DOM, no three.js), so tests/ui covers it.
  */
-import { DUNGEON_LIST } from '../content/dungeons/catalog';
+import { DREAM_KEY_SHRINES } from '../content/dream';
+import { DUNGEON_LIST, DUNGEON_OF_SHRINE } from '../content/dungeons/catalog';
 import type { DungeonShrineDef } from '../content/dungeons/types';
 import { ENEMIES } from '../content/enemies';
 import { isJetpack, ITEMS, type ItemDef, type ItemKind } from '../content/items';
@@ -19,6 +20,7 @@ import { LEVEL_CAP, SKILL_EFFECT, xpForLevel, xpToNext, type SkillId } from '../
 import { SPELL_BASE, SPELLS, SWAP_MIN_COOLDOWN, type SpellId } from '../content/spells';
 import { TICK_HZ } from '../content/tuning';
 import { REGIONS, regionAt } from '../content/world/regions';
+import { zoneAt, zoneReachable } from '../content/world/zones';
 import { keepsakeForQuest } from '../content/relics';
 import { QUESTS, type Objective, type QuestDef, type QuestOffer, type QuestState } from '../content/quests';
 import type { Progress } from '../sim/entity';
@@ -252,19 +254,112 @@ export function trackedQuest(p: Readonly<Progress>): QuestLine | null {
   return null;
 }
 
+/**
+ * A finished quest's second line in the log, in place of a second "Complete" (QA QST-11): who gave
+ * it, and the region they are in ("Given by Pip in Bellmere").
+ */
+export function questOrigin(id: string, locate: (id: string) => { x: number; z: number } | null): string {
+  const giver = QUESTS[id]?.giver;
+  if (!giver) return '';
+  const who = (NPCS[giver]?.name ?? humanize(giver)).replace(/^The /, 'the ');
+  const at = locate(giver);
+  return at ? `Given by ${who} in ${regionAt(at.x, at.z).name}` : `Given by ${who}`;
+}
+
+/** The toast for block pressed with a gun in hand while a quest waits on a parry (QA QST-10). */
+export const GUN_BLOCK_HINT = "A gun can't block. Take up a staff to block and parry.";
+
+/**
+ * `GUN_BLOCK_HINT` when one of the player's quests is waiting on a parry (the Watchtower's drill),
+ * else null: with a gun in hand the block button is the gun's melee or the spell modifier, so
+ * outside a parry step a toast would only get in the way.
+ */
+export function gunBlockHint(p: Readonly<Pick<Progress, 'quests'>>): string | null {
+  for (const [id, q] of Object.entries(p.quests)) {
+    if (q.status !== 'active') continue;
+    const step = QUESTS[id]?.steps[q.step];
+    if (step?.objectives.some((o, i) => o.kind === 'feat' && o.feat === 'parry' && (q.progress[i] ?? 0) < o.count)) return GUN_BLOCK_HINT;
+  }
+  return null;
+}
+
+/** The tracker's extra line on a dream step while the player is awake (QA QST-04). */
+export const SLEEP_TO_DREAM = 'Sleep at a shrine to go back into the dream.';
+
+/**
+ * Whether sleeping at this shrine dreams (the sim's `sleepRefusal` decides; this agrees with it): a
+ * key shrine while its key is carried, else any overworld shrine outside a Campaign Dungeon.
+ */
+export function shrineDreams(id: string, at: { x: number; z: number } | null, inventory: Readonly<Record<string, number>>): boolean {
+  const key = DREAM_KEY_SHRINES[id];
+  if (key) return (inventory[key] ?? 0) > 0;
+  return !!at && zoneAt(at.x, at.z) === 'overworld' && !DUNGEON_OF_SHRINE[id];
+}
+
+/**
+ * The tracker for a player who is awake on a dream step (one marked `dream`: its places exist only
+ * in a dream). Woken by a reload or by Lucidity running out, the step's text stays, a line says to
+ * sleep at a shrine, and the compass points at one: the key shrine an earlier step slept at (the Echo
+ * Pit's dream is the only one that reaches its gate), else the nearest shrine found that dreams. A
+ * clue step keeps its dark compass. Anything else is returned as it is.
+ */
+export function dreamDetour(
+  line: QuestLine | null,
+  p: Readonly<Pick<Progress, 'quests' | 'inventory' | 'discoveredShrines'>>,
+  at: { dreaming: boolean; me: Readonly<{ x: number; z: number }>; locate: (id: string) => { x: number; z: number } | null },
+): QuestLine | null {
+  if (!line || at.dreaming || line.status !== 'active') return line;
+  const def = QUESTS[line.id];
+  const state = p.quests[line.id];
+  if (!def || state?.status !== 'active') return line;
+  const step = def.steps[state.step];
+  if (!step?.dream) return line;
+  let shrine: string | null = null;
+  for (let i = state.step - 1; i >= 0 && !shrine; i--) {
+    for (const o of def.steps[i].objectives) if (o.kind === 'sleep' && DREAM_KEY_SHRINES[o.shrine]) shrine = o.shrine;
+  }
+  if (!shrine) {
+    let best = Infinity;
+    for (const id of p.discoveredShrines) {
+      const pos = at.locate(id);
+      if (!pos || !shrineDreams(id, pos, p.inventory)) continue;
+      const d = Math.hypot(pos.x - at.me.x, pos.z - at.me.z);
+      if (d < best) {
+        best = d;
+        shrine = id;
+      }
+    }
+  }
+  return { ...line, lines: [{ text: SLEEP_TO_DREAM, done: false }, ...line.lines], marker: step.clue ? null : (shrine ?? line.marker) };
+}
+
 /** The quest "Find a quest" is leading to, as the tracker shows it until the player takes it. */
 export function leadLine(lead: QuestOffer): QuestLine {
   const def = QUESTS[lead.quest];
   return { id: lead.quest, title: def.title, kind: def.kind, status: 'active', step: `Talk to ${NPCS[lead.npc]?.name ?? humanize(lead.npc)} to take this quest.`, lines: [], marker: lead.npc, mark: null };
 }
 
-/** The nearest quest on offer; asked again, the next nearest after the one being followed. */
-export function nextLead(offers: readonly QuestOffer[], me: Readonly<{ x: number; z: number }>, locate: (id: string) => { x: number; z: number } | null, current: QuestOffer | null): QuestOffer | null {
+/**
+ * The offers whose giver the player can get to now (QA QST-03): none in Pacha before the Dreamgate
+ * opens. A giver who can't be located is kept (it is never led to).
+ */
+export function reachableOffers(offers: readonly QuestOffer[], me: Readonly<{ x: number; z: number }>, locate: (id: string) => { x: number; z: number } | null, flags: Readonly<Record<string, number>>): QuestOffer[] {
+  return offers.filter((o) => {
+    const at = locate(o.npc);
+    return !at || zoneReachable(at, me, flags);
+  });
+}
+
+/**
+ * The nearest quest on offer; asked again, the next nearest after the one being followed. Given the
+ * world's flags, it skips givers the player can't get to yet (`reachableOffers`).
+ */
+export function nextLead(offers: readonly QuestOffer[], me: Readonly<{ x: number; z: number }>, locate: (id: string) => { x: number; z: number } | null, current: QuestOffer | null, flags?: Readonly<Record<string, number>>): QuestOffer | null {
   const away = (o: QuestOffer) => {
     const at = locate(o.npc);
     return at ? Math.hypot(at.x - me.x, at.z - me.z) : Infinity;
   };
-  const near = offers.filter((o) => away(o) < Infinity).sort((a, b) => away(a) - away(b) || a.quest.localeCompare(b.quest));
+  const near = (flags ? reachableOffers(offers, me, locate, flags) : offers).filter((o) => away(o) < Infinity).sort((a, b) => away(a) - away(b) || a.quest.localeCompare(b.quest));
   if (!near.length) return null;
   return near[(near.findIndex((o) => o.quest === current?.quest) + 1) % near.length];
 }

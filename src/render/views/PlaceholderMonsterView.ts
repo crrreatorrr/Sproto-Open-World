@@ -248,7 +248,8 @@ export class PlaceholderMonsterView implements EntityView {
     if (this.crown) this.crown.rotation.z = this.time * 1.6;
     if (this.motes) this.motes.rotation.y = this.time * 0.9;
     this.glow.setOpacity(1 - sink);
-    this.root.visible = sink < 1;
+    // Held offstage (a summon not yet called), it isn't there to see (ENM-02), as in EnemyBodies.
+    this.root.visible = sink < 1 && !e.brain?.held;
     this.glow.setStatus(glowStatusOf(e));
     this.glow.update(dt);
   }

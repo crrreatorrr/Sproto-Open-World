@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GAMEPAD, MOUSE } from '../input/bindings';
 import { MOUNT } from '../content/mounts';
+import { MOVE } from '../content/tuning';
 import type { AimRay } from '../sim/commands';
 import type { ReadonlySimView } from '../sim/view';
 import { Eased, smoothstep, trail, Trailing } from './ease';
@@ -28,7 +29,38 @@ export const CAM = {
   maxKick: 0.22,
   /** How fast the punch-in of the field of view lets go. */
   fovKickSharpness: 9,
-  closeRise: 0.6,
+  /**
+   * Pulled in close by a wall (CAM-02): from a boom of `closeFrom` m (or the mode's own, if shorter)
+   * down to `closeFull` m, the pivot comes down toward the chest, to `closePivot` m above the feet,
+   * the rise over the player lets go, and the camera moves out over the right shoulder by
+   * `closeShoulder` m, so the centre ray passes beside the player instead of over them. Eased at
+   * `closeResponse` (spring, 1/s).
+   */
+  closeFrom: 2.2,
+  closeFull: 0.5,
+  closePivot: 1.45,
+  closeShoulder: 0.45,
+  closeResponse: 12,
+  /**
+   * Looking up (CAM-08), the boom shortens by up to this share at `maxPitch`, so the camera slides
+   * in toward the feet instead of into the ground. Not under a lock-on, which needs the whole boom.
+   */
+  lookUpShorten: 0.4,
+  /**
+   * The camera keeps this far off the ground under the boom's end (m): where the ground rises
+   * behind (a slope, a tall body's tilted lock), the boom is lifted, by up to `groundLiftMax` m and
+   * no more than `groundLiftShare` of its length (so the player stays in the picture), rather than
+   * shortened; only what that leaves shortens it, down to `groundMinReach` m. Up at
+   * `groundLiftResponse`, back down at `groundDropResponse` (spring, 1/s).
+   */
+  groundClearance: 0.6,
+  groundLiftMax: 1.5,
+  groundLiftShare: 0.3,
+  groundMinReach: 1.2,
+  groundLiftResponse: 12,
+  groundDropResponse: 6,
+  /** A giant's pull-back keeps the camera this far inside the edge of its arena (m), where its rocks stand (CAM-04). */
+  arenaMargin: 1.5,
   /**
    * The pivot's height trails the player's, up and down, so a jump, a landing, a kerb and the bumps
    * underfoot don't reach the picture at once. It is never more than `jumpMaxLag` m below its place,
@@ -136,14 +168,22 @@ export const CAM = {
   /** How fast the camera moves between modes: distance, shoulder, height and field of view (spring, 1/s). */
   modeResponse: 18,
   /**
+   * A pitch outside the mode's range (stepping out of a scope looking steeply up or down, letting go
+   * of a lock on something overhead) eases back into it on a spring (1/s): in about 0.2 s (CAM-06).
+   */
+  pitchInResponse: 22,
+  /**
    * A wall pulls the camera in at once, less `inSlack` m that it takes at `inResponse` (spring, 1/s):
    * the lumps of a hedge or a rock face behind the camera are eased over, not stepped over. The
    * slack is inside the camera's own radius, so the picture never cuts into the wall.
    */
   inSlack: 0.1,
   inResponse: 40,
-  /** How fast it eases back out after a wall pulled it in (1/s), and back over the shoulder or up close. */
-  outResponse: 9.5,
+  /**
+   * How fast it eases back out after a wall pulled it in (1/s): on two springs, as a glide does, so
+   * a long way out (the giant's boom, 8 m) starts without a lurch (7 cm a frame on one spring).
+   */
+  outResponse: 13,
   sideResponse: 12,
   /**
    * A wall coming up behind the camera pulls it in as it comes. Something that blocks the boom all
@@ -151,22 +191,57 @@ export const CAM = {
    * no place to be (`CameraRig.blockedBy`). Otherwise: what it can still see past, it ignores;
    * something thin (a tree trunk, a post, up to `passThick` m through between where the camera's
    * sphere touches it on either side) is let pass between, as in front of a real camera, and if it
-   * is still there after `passGrace` s the camera glides in front of it at `passResponse` (spring,
-   * 1/s); in front of anything thicker it glides at once.
+   * is still there after `passGrace` s the camera glides in front of it at `passResponse` (1/s);
+   * in front of anything thicker it glides at once. A glide runs on two springs, one easing the
+   * other's goal, so it starts with no jolt however far it has to go (an 8 m glide on one spring
+   * lurched 10 cm in its first frame).
    */
   passThick: 1.6,
   passGrace: 0.3,
-  passResponse: 12,
+  passResponse: 14,
   passStep: 0.3,
   /** Seeing the player means seeing this high up their body (m above the feet). */
   passSee: 1.1,
   /** The camera's place is in the clear when nothing is this far over it (m): not underground, not under a roof. */
   passSky: 6,
+  /**
+   * …and when there is ground under it within this far (m): beyond a dungeon's outer wall there is
+   * none (CAM-03). Something thin to wait for also ends within `passSide` m to one side of the boom:
+   * a trunk does, a wall doesn't.
+   */
+  passGround: 8,
+  passSide: 1,
+  /**
+   * Turning the view, the boom is also cast where it will be `aheadTime` s on (at the turn's speed,
+   * smoothed at `turnSmoothing`, 1/s): a wall it is turning onto, which it would have to come in
+   * front of at once, starts pulling it in early, on a spring at `aheadResponse` (1/s), so the
+   * pull-in does not lurch (CAM-12).
+   */
+  aheadTime: 0.2,
+  turnSmoothing: 20,
+  aheadResponse: 14,
   /** How fast the sprint's wider view comes and goes (spring, 1/s). */
   sprintFovResponse: 12,
   /** How fast it rises to keep a locked giant's head in the picture (spring, 1/s). */
   liftResponse: 8,
+  /**
+   * A landing shakes the camera and rumbles the pad only after a fall from higher than this (m): a
+   * real drop, not a plain jump (`MOVE.jumpHeight`), even one landing off a kerb (CAM-14).
+   */
+  landJoltDrop: 2,
+  /** How much faster than that (m/s) a landing must be for the full jolt. */
+  landJoltRange: 10,
 } as const;
+
+/**
+ * How hard a landing at `fallSpeed` (m/s) jolts the camera and the pad: null for none, else 0..1.
+ * The speed is that of a fall from rest through `CAM.landJoltDrop`.
+ */
+export function landingJolt(fallSpeed: number): number | null {
+  const from = Math.sqrt(2 * MOVE.gravity * CAM.landJoltDrop);
+  if (!(fallSpeed > from)) return null;
+  return Math.min(1, (fallSpeed - from) / CAM.landJoltRange);
+}
 
 export type CameraMode = 'orbit' | 'ots' | 'ads' | 'scope1' | 'scope2' | 'fps';
 
@@ -230,12 +305,17 @@ export class CameraRig {
   private readonly jet = new Eased(0);
   /** Flying the bull (App sets it): its heading and nose pitch, for the chase camera. */
   flight: { yaw: number; pitch: number } | null = null;
-  /** Seconds since the player last turned the camera. */
+  /** Seconds since the player last turned the camera, and since the bull took off (CAM-13). */
   private sinceLook = Infinity;
+  private sinceFlight = 0;
   /** The body to keep out of (App sets it every frame). */
   solid: CameraSolid | null = null;
   /** The bodies the centre of the screen must see past (App sets them every frame). */
   occluders: readonly CameraOccluder[] = [];
+  /** In a dungeon (App sets it): every wall the boom meets is solid, never something to wait for (CAM-03). */
+  indoors = false;
+  /** The boss fight's arena, a circle on the ground (App sets it every frame): the pull-back stays inside it. */
+  arena: { x: number; z: number; radius: number } | null = null;
   private _mode: CameraMode = 'orbit';
   private thirdPersonMode: CameraMode = 'orbit';
   private zoomFov: number | undefined = undefined;
@@ -248,11 +328,23 @@ export class CameraRig {
   /** The boom length the mode asks for, and how far a wall pulls it in. */
   private readonly reach = new Eased(CAM.distance);
   private readonly boomPull = new Eased(0);
+  /**
+   * Where a glide or an ease back out is taking the pull: eased to the pull itself, and the pull
+   * eased to it, so neither starts with a jolt however far it goes.
+   */
+  private readonly pullLead = new Eased(0);
+  /** How far the boom is lifted to keep the camera off the ground behind (CAM-08, CAM-04). */
+  private readonly groundLift = new Eased(0);
   /** The boom is blocked short of the camera, which is in the clear; and for how long by something thin (s). */
   private passing = false;
   private passT = 0;
-  /** The rise over the shoulder when pulled in close. */
-  private readonly closeUp = new Eased(0);
+  /** Gliding in front of something after a pass ended: it never jumps out of one (CAM-04). */
+  private gliding = false;
+  /** How fast the view is turning (rad/s, smoothed), from its yaw on the last update. */
+  private turnRate = 0;
+  private lastYaw: number | null = null;
+  /** How close in a wall has pulled the camera: 0 not at all, 1 right in (CAM-02). */
+  private readonly close = new Eased(0);
   /** The rise that keeps the centre of the screen off the player; `clearFresh` until it is first set. */
   private readonly clear = new Eased(0);
   private clearFresh = true;
@@ -262,6 +354,16 @@ export class CameraRig {
   private readonly lockShiftZ = new Eased(0);
   private readonly lockYaw = new Eased(0);
   private readonly lockPitch = new Eased(0);
+  /**
+   * Locked on, the pitch the player has added with the stick or mouse, on top of the lock's own aim
+   * at the target (CAM-07); and the look input's pitch since the last update.
+   */
+  private lockLook = 0;
+  private lookPitch = 0;
+  /** The pitch as it may be now: the mode's range, widened to take in a pitch that is easing back into it (CAM-06). */
+  private pitchLo: number = CAM.minPitch;
+  private pitchHi: number = CAM.maxPitch;
+  private readonly pitchIn = new Eased(0);
   private readonly fovNow = new Eased(CAM.fov);
   private readonly fovBoost = new Eased(0);
   private time = 0;
@@ -277,6 +379,7 @@ export class CameraRig {
   private readonly forward = new THREE.Vector3();
   private readonly right = new THREE.Vector3();
   private readonly tmp = new THREE.Vector3();
+  private readonly aheadFrom = new THREE.Vector3();
   private hasPivot = false;
 
   constructor(readonly camera: THREE.PerspectiveCamera) {}
@@ -287,11 +390,17 @@ export class CameraRig {
   }
 
   private get shoulder(): number {
-    return Math.max(0, this.shoulderGoal.x - this.sidePush.x);
+    return Math.max(0, this.shoulderWant - this.sidePush.x);
   }
 
-  private get rise(): number {
-    return Math.max(0, this.closeUp.x);
+  /** The shoulder offset asked for: the mode's, moving to `closeShoulder` as a wall pulls the camera in. */
+  private get shoulderWant(): number {
+    const k = this.closeness;
+    return Math.max(0, this.shoulderGoal.x + (CAM.closeShoulder - this.shoulderGoal.x) * k);
+  }
+
+  private get closeness(): number {
+    return Math.min(1, Math.max(0, this.close.x));
   }
 
   get mode(): CameraMode {
@@ -310,7 +419,8 @@ export class CameraRig {
     if (mode === 'orbit' || mode === 'ots' || mode === 'ads') {
       this.thirdPersonMode = mode;
     }
-    this.clampPitch();
+    // Out of the new mode's range, the pitch eases back into it (update), it is not clamped (CAM-06).
+    this.widenPitch();
   }
 
   /** Toggle between eye-level first-person and the last third-person mode. */
@@ -383,8 +493,15 @@ export class CameraRig {
     const s = MOUSE.sensitivity * this.mouseScale * this.lookScale;
     if (dx !== 0 || dy !== 0) this.sinceLook = 0;
     this.yaw -= dx * s;
-    this.pitch -= dy * s * (this.invertY ? -1 : 1);
+    this.lookBy(-dy * s * (this.invertY ? -1 : 1));
+  }
+
+  /** The player turns the view up or down: clamped, and remembered for the lock (CAM-07). */
+  private lookBy(dPitch: number): void {
+    const was = this.pitch;
+    this.pitch += dPitch;
     this.clampPitch();
+    this.lookPitch += this.pitch - was;
   }
 
   /** Right stick, already shaped (deadzone + curve), -1..1 with +y = down. */
@@ -398,8 +515,7 @@ export class CameraRig {
     const ramp = Math.min(1, Math.max(0, (this.padHeldEdge - A.delay) / A.rampTime));
     const yawSpeed = (G.sensitivity.yaw + A.extraYaw * ramp) * this.padScale * this.lookScale;
     this.yaw -= x * yawSpeed * dt;
-    this.pitch -= y * G.sensitivity.pitch * this.padScale * this.lookScale * dt * (this.invertY ? -1 : 1);
-    this.clampPitch();
+    this.lookBy(-y * G.sensitivity.pitch * this.padScale * this.lookScale * dt * (this.invertY ? -1 : 1));
   }
 
   /** Current damped right-shoulder offset (m). */
@@ -407,10 +523,24 @@ export class CameraRig {
     return this.shoulder;
   }
 
+  /** The mode's own pitch range. */
+  private get pitchMin(): number {
+    return this.isFirstPerson ? CAM.fpsMinPitch : CAM.minPitch;
+  }
+
+  private get pitchMax(): number {
+    return this.isFirstPerson ? CAM.fpsMaxPitch : CAM.maxPitch;
+  }
+
+  /** Keep the pitch within what it may be now: input never takes it further out of range. */
   private clampPitch(): void {
-    const lo = this.isFirstPerson ? CAM.fpsMinPitch : CAM.minPitch;
-    const hi = this.isFirstPerson ? CAM.fpsMaxPitch : CAM.maxPitch;
-    this.pitch = Math.min(hi, Math.max(lo, this.pitch));
+    this.pitch = Math.min(this.pitchHi, Math.max(this.pitchLo, this.pitch));
+  }
+
+  /** What the pitch may be: the mode's range, and as far out of it as the pitch is now (it eases back in). */
+  private widenPitch(): void {
+    this.pitchLo = Math.min(this.pitchMin, this.pitch);
+    this.pitchHi = Math.max(this.pitchMax, this.pitch);
   }
 
   /** Place the camera behind a target instantly (spawn, respawn). */
@@ -422,13 +552,23 @@ export class CameraRig {
     this.sidePush.set(0);
     this.reach.set(this.targetDistance());
     this.boomPull.set(0);
+    this.pullLead.set(0);
     this.passing = false;
     this.passT = 0;
+    this.gliding = false;
+    this.turnRate = 0;
+    this.lastYaw = null;
     this.fovNow.set(this.targetFov());
     this.lockShiftX.set(0);
     this.lockShiftZ.set(0);
     this.lockYaw.v = 0;
     this.lockPitch.v = 0;
+    this.lockLook = 0;
+    this.lookPitch = 0;
+    this.pitchIn.set(0);
+    this.close.set(0);
+    this.groundLift.set(0);
+    this.widenPitch();
     this.pivot.set(target.x, target.y + this.height.x, target.z);
     this.follow.set(this.pivot.y);
     this.clearFresh = true;
@@ -446,7 +586,7 @@ export class CameraRig {
     const rx = -Math.cos(this.yaw), rz = Math.sin(this.yaw);
     const from = {
       x: this.pivot.x + rx * this.shoulder - dir.x * this.distance,
-      y: this.pivot.y - dir.y * this.distance + this.rise,
+      y: this.pivot.y + this.groundLift.x - dir.y * this.distance,
       z: this.pivot.z + rz * this.shoulder - dir.z * this.distance,
     };
     return { from, dir };
@@ -491,6 +631,7 @@ export class CameraRig {
    * - `'solid'`: jump, as before.
    */
   private blockedBy(view: ReadonlySimView, from: THREE.Vector3, reach: number, hit: number, bodyX: number, bodyY: number, bodyZ: number): 'grazed' | 'thin' | 'thick' | 'solid' {
+    if (this.indoors) return 'solid';
     const r = CAM.collisionRadius;
     const f = this.forward;
     // From the camera's place back toward the player: the far side of whatever is in the way.
@@ -512,7 +653,108 @@ export class CameraRig {
     }
     // Under the ground or a roof, the far side of a surface is nowhere a camera should be.
     const over = { x: end.x, y: end.y + CAM.passSky, z: end.z };
-    return view.sphereCast(over, { x: 0, y: -(CAM.passSky - 0.05), z: 0 }, 0.03) === null ? kind : 'solid';
+    if (view.sphereCast(over, { x: 0, y: -(CAM.passSky - 0.05), z: 0 }, 0.03) !== null) return 'solid';
+    if (kind !== 'thin') return kind;
+    // Nor is a place with no ground under it: the void outside a dungeon's wall (CAM-03).
+    if (view.sphereCast(end, { x: 0, y: -CAM.passGround, z: 0 }, 0.03) === null) return 'solid';
+    // Something to wait for ends within a metre to one side of the boom; a wall that doesn't is no
+    // trunk going by: glide in front of it.
+    const side = CAM.passSide, past = hit + CAM.passThick;
+    const along = { x: -f.x * past, y: -f.y * past, z: -f.z * past };
+    for (const k of [1, -1]) {
+      const o = { x: from.x + this.right.x * side * k, y: from.y, z: from.z + this.right.z * side * k };
+      const h = view.sphereCast(o, along, 0.1);
+      if (!h || h.distance > hit + 0.3) return 'thin';
+    }
+    return 'thick';
+  }
+
+  /** How much shorter the ground behind asks the boom to be, past what lifting it gives (m): set by `groundRoom`. */
+  private groundShort = 0;
+
+  /**
+   * The ground under the boom's end, `reach` m back from `from` (CAM-08, CAM-04). Returns how far to
+   * lift the boom so the camera keeps `groundClearance` off it, and leaves in `groundShort` how much
+   * to shorten it for what the lift may not make up. Cast down from the boom's height over that
+   * spot: a start inside something (a wall in the way) says nothing about the ground, and the boom's
+   * own cast deals with it. `feetY` is the ground at the player, for the slope between.
+   */
+  private groundRoom(view: ReadonlySimView, from: THREE.Vector3, feetY: number, reach: number): number {
+    this.groundShort = 0;
+    if (reach < 1e-3) return 0;
+    const f = this.forward;
+    const endX = from.x - f.x * reach, endY = from.y - f.y * reach, endZ = from.z - f.z * reach;
+    const topY = Math.max(from.y, endY);
+    const depth = topY - endY + CAM.groundClearance;
+    const down = view.sphereCast({ x: endX, y: topY, z: endZ }, { x: 0, y: -depth, z: 0 }, 0.03);
+    if (!down || down.distance < 0.05) return 0;
+    const groundY = topY - down.distance;
+    const need = groundY + CAM.groundClearance - endY;
+    if (need <= 0) return 0;
+    let lift = Math.min(need, CAM.groundLiftMax, CAM.groundLiftShare * reach);
+    // Not up through a ceiling.
+    const up = view.sphereCast(from, { x: 0, y: lift, z: 0 }, CAM.collisionRadius);
+    if (up) lift = Math.max(0, up.distance - 0.02);
+    if (need > lift) {
+      // Each metre off the boom raises its end by the pitch's sine, and (ground rising behind) brings
+      // it over lower ground.
+      const flat = Math.max(0.1, Math.hypot(endX - from.x, endZ - from.z));
+      const per = Math.sin(this.pitch) + Math.max(0, (groundY - feetY) / flat) * Math.cos(this.pitch);
+      if (per > 0.05) this.groundShort = (need - lift) / per;
+    }
+    return lift;
+  }
+
+  /**
+   * How far a wall will pull the boom in `aheadTime` s from now, the view turning as it is: the boom
+   * cast from the pivot `aheadTime` of the turn on. Only something the camera will have to come in
+   * front of at once counts: where its place will be no place to be ('solid'). Something thick, a
+   * spire, it glides in front of when it gets there; seen ahead it would step the pull metres at once
+   * (a 13 cm lurch on the giant's boom, CAM-04). A trunk it waits for, or one it sees past, never counts.
+   */
+  private pullAhead(view: ReadonlySimView, reach: number, target: THREE.Vector3): number {
+    const turn = this.turnRate * CAM.aheadTime;
+    if (Math.abs(turn) < 0.01 || reach < 1e-3) return 0;
+    const yaw = this.yaw + turn;
+    const cp = Math.cos(this.pitch);
+    const f = this.forward, right = this.right;
+    const keepF = f.clone(), keepR = right.clone();
+    f.set(Math.sin(yaw) * cp, Math.sin(this.pitch), Math.cos(yaw) * cp);
+    right.set(-Math.cos(yaw), 0, Math.sin(yaw));
+    const from = this.aheadFrom.copy(this.pivot).addScaledVector(right, this.shoulder);
+    from.y += Math.max(0, this.groundLift.x);
+    let out = 0;
+    const hit = view.sphereCast(from, { x: -f.x * reach, y: -f.y * reach, z: -f.z * reach }, CAM.collisionRadius);
+    if (hit) {
+      const free = Math.max(0, hit.distance - 0.02);
+      const by = this.blockedBy(view, from, reach, hit.distance, target.x, target.y + CAM.passSee, target.z);
+      if (by === 'solid') out = reach - free;
+    }
+    f.copy(keepF);
+    right.copy(keepR);
+    return out;
+  }
+
+  /** How long the boom may be from `from` before the camera crosses into the arena's margin (m). */
+  private roomInArena(from: THREE.Vector3, arena: { x: number; z: number; radius: number }): number {
+    const f = this.forward;
+    const flat = Math.hypot(f.x, f.z);
+    if (flat < 1e-3) return Infinity;
+    const ux = -f.x / flat, uz = -f.z / flat;
+    const ox = from.x - arena.x, oz = from.z - arena.z;
+    const R = arena.radius - CAM.arenaMargin;
+    const b = ox * ux + oz * uz;
+    const disc = b * b - (ox * ox + oz * oz - R * R);
+    if (disc <= 0) return 0;
+    return Math.max(0, -b + Math.sqrt(disc)) / flat;
+  }
+
+  /** Is the camera, `dist` m back along the boom from `from`, inside a collider? */
+  private inside(view: ReadonlySimView, from: THREE.Vector3, dist: number): boolean {
+    const f = this.forward;
+    const at = { x: from.x - f.x * dist, y: from.y - f.y * dist, z: from.z - f.z * dist };
+    const hit = view.sphereCast(at, { x: f.x * 0.05, y: f.y * 0.05, z: f.z * 0.05 }, CAM.collisionRadius * 0.6);
+    return hit !== null && hit.distance < 1e-3;
   }
 
   /**
@@ -600,6 +842,11 @@ export class CameraRig {
    */
   update(dt: number, target: THREE.Vector3, view: ReadonlySimView, sprinting: boolean, lockOn: THREE.Vector3 | null = null): void {
     this.time += dt;
+    if (this.lastYaw !== null && dt > 0) {
+      const turned = Math.atan2(Math.sin(this.yaw - this.lastYaw), Math.cos(this.yaw - this.lastYaw)) / dt;
+      this.turnRate = damp(this.turnRate, turned, CAM.turnSmoothing, dt);
+    }
+    this.lastYaw = this.yaw;
     this.trauma = Math.max(0, this.trauma - CAM.shakeDecay * dt);
     const fp = this.isFirstPerson;
     // Locked onto a giant standing on the same ground: rise, so its head stays in the picture.
@@ -610,15 +857,25 @@ export class CameraRig {
     this.ride.to(this.riding ? 1 : 0, CAM.rideResponse, dt);
     const jet = Math.min(1, Math.max(0, this.jet.to(this.jetFlight ? 1 : 0, CAM.jetResponse, dt)));
     this.height.to(this.targetHeight(), CAM.modeResponse, dt);
+    // How close in a wall holds the boom, from where it stood last frame.
+    const closeRef = Math.min(this.reach.x, CAM.closeFrom);
+    const near = !fp && closeRef > CAM.closeFull ? smoothstep((closeRef - this.distance) / (closeRef - CAM.closeFull)) : 0;
+    this.close.to(near, CAM.closeResponse, dt);
+    const closeK = this.closeness;
     this.sinceLook += dt;
-    if (this.flight && !lockOn && this.sinceLook > CAM.flyChaseAfter) {
-      const k = (1 - Math.exp(-CAM.flyChaseSharpness * dt)) * smoothstep((this.sinceLook - CAM.flyChaseAfter) / CAM.flyChaseEase);
+    this.sinceFlight = this.flight ? this.sinceFlight + dt : 0;
+    // The chase eases in from the take-off too: it must not start at full strength (CAM-13).
+    const chaseFor = Math.min(this.sinceLook, this.sinceFlight);
+    if (this.flight && !lockOn && chaseFor > CAM.flyChaseAfter) {
+      const k = (1 - Math.exp(-CAM.flyChaseSharpness * dt)) * smoothstep((chaseFor - CAM.flyChaseAfter) / CAM.flyChaseEase);
       this.yaw += Math.atan2(Math.sin(this.flight.yaw - this.yaw), Math.cos(this.flight.yaw - this.yaw)) * k;
       this.pitch += (this.flight.pitch * CAM.flyChasePitch + CAM.flyChaseAbove - this.pitch) * k;
       this.clampPitch();
     }
     // Where the pivot is heading: above the player, leaning toward a locked target.
     const goal = this.tmp.set(target.x, target.y + this.height.x + this.lift.x + this.ride.x * CAM.rideLift, target.z);
+    // Pulled in close, the pivot comes down toward the chest, so the player stays in the picture.
+    goal.y -= Math.max(0, this.height.x - CAM.closePivot) * closeK;
     let shiftX = 0, shiftZ = 0;
     if (lockOn && !fp) {
       const dx = lockOn.x - target.x, dz = lockOn.z - target.z;
@@ -636,8 +893,14 @@ export class CameraRig {
       const up = Math.atan2(lockOn.y - target.y - CAM.height, Math.max(1, Math.hypot(dx, dz))) - CAM.lockAirMargin;
       const air = Math.min(CAM.lockAirMaxPitch, up);
       const hi = Math.max(CAM.lockMaxPitch, air);
-      this.lockPitch.x = this.pitch;
-      this.pitch = this.lockPitch.to(Math.min(hi, Math.max(CAM.lockMinPitch, toTarget)), air > 0 ? CAM.lockAirPitchResponse : CAM.lockYawResponse, dt);
+      // The player's own pitch rides on the lock's aim, within the lock's range: the spring does
+      // not pull it away, nor back when the stick is let go (CAM-07).
+      const aim = Math.min(hi, Math.max(CAM.lockMinPitch, toTarget));
+      const look = Math.min(hi - aim, Math.max(CAM.lockMinPitch - aim, this.lockLook + this.lookPitch));
+      // Input past the lock's range does not move the view at all.
+      this.lockPitch.x = this.pitch - this.lookPitch + (look - this.lockLook);
+      this.lockLook = look;
+      this.pitch = this.lockPitch.to(aim + this.lockLook, air > 0 ? CAM.lockAirPitchResponse : CAM.lockYawResponse, dt);
     } else if (Math.abs(this.lockYaw.v) + Math.abs(this.lockPitch.v) > 1e-4) {
       // Let go of mid-turn: the turn runs out instead of stopping dead.
       const fade = Math.exp(-CAM.lockYawResponse * dt);
@@ -647,6 +910,15 @@ export class CameraRig {
       this.lockPitch.v *= fade;
       this.clampPitch();
     }
+    if (!lockOn || fp) this.lockLook = 0;
+    this.lookPitch = 0;
+    // Out of the mode's range (out of a scope, off a lock on something overhead): ease back in.
+    const lo = this.pitchMin, hi = this.pitchMax;
+    if ((!lockOn || fp) && (this.pitch < lo || this.pitch > hi)) {
+      this.pitchIn.x = this.pitch;
+      this.pitch = this.pitchIn.to(this.pitch < lo ? lo : hi, CAM.pitchInResponse, dt);
+    } else this.pitchIn.v = 0;
+    this.widenPitch();
     // The lean comes on and lets go on a spring: locking on must not lurch the camera.
     goal.x += this.lockShiftX.to(shiftX, CAM.lockShiftResponse, dt);
     goal.z += this.lockShiftZ.to(shiftZ, CAM.lockShiftResponse, dt);
@@ -671,7 +943,8 @@ export class CameraRig {
     // The rise is added to the trailing height, so it doesn't undo the trailing, and it comes on and
     // lets go on a spring: whatever changes under the centre ray, the camera never steps.
     const sideLag = (goal.x - this.pivot.x) * this.right.x + (goal.z - this.pivot.z) * this.right.z;
-    const clear = fp ? 0 : this.clearRise(ty, sideLag);
+    // Pulled in close, the centre ray passes beside the player (the shoulder below): no rise.
+    const clear = fp ? 0 : this.clearRise(ty, sideLag) * (1 - closeK);
     if (this.clearFresh) this.clear.set(clear);
     else this.clear.to(clear, clear > this.clear.x ? CAM.clearRiseResponse : CAM.clearFallResponse, dt);
     this.clearFresh = false;
@@ -681,7 +954,7 @@ export class CameraRig {
     // never slices into a wall the camera only just misses.
     const r = CAM.collisionRadius;
     this.shoulderGoal.to(this.targetShoulder(), CAM.modeResponse, dt);
-    const wantShoulder = Math.max(0, this.shoulderGoal.x);
+    const wantShoulder = this.shoulderWant;
     let push = 0;
     if (wantShoulder > 1e-4) {
       this.desired.copy(this.right).multiplyScalar(wantShoulder);
@@ -696,8 +969,20 @@ export class CameraRig {
     this.scaleNow = damp(this.scaleNow, this.distanceScale * (1 + this.ride.x * (CAM.rideDistance - 1)), 3, dt);
     if (this.pushInT > 0) this.pushInT = Math.max(0, this.pushInT - dt);
     const baseDist = this.targetDistance();
-    this.reach.to(baseDist > 0 ? baseDist * this.scaleNow * (this.pushInT > 0 ? 0.78 : 1) : 0, CAM.modeResponse, dt);
+    // Looking up, the boom shortens: the camera slides in along the ground toward the feet (CAM-08).
+    // Not under a lock: the lock tilts up to a tall foe's chest, and it needs the whole boom to show
+    // the foe head to feet. The ground lift keeps that boom off the ground.
+    const lookUp = fp || lockOn ? 1 : 1 - CAM.lookUpShorten * smoothstep(this.pitch / CAM.maxPitch);
+    let reachGoal = baseDist > 0 ? baseDist * this.scaleNow * lookUp * (this.pushInT > 0 ? 0.78 : 1) : 0;
+    // A giant's pull-back stops short of its arena's edge, but never makes the boom shorter than its own (CAM-04).
+    const ownReach = baseDist * lookUp;
+    if (this.arena && reachGoal > ownReach) reachGoal = Math.max(ownReach, Math.min(reachGoal, this.roomInArena(shoulder, this.arena)));
+    const liftGoal = fp ? 0 : this.groundRoom(view, shoulder, target.y, reachGoal);
+    if (this.groundShort > 0) reachGoal = Math.max(Math.min(reachGoal, CAM.groundMinReach), reachGoal - this.groundShort);
+    this.reach.to(reachGoal, CAM.modeResponse, dt);
     const reach = Math.max(0, this.reach.x);
+    this.groundLift.to(liftGoal, liftGoal > this.groundLift.x ? CAM.groundLiftResponse : CAM.groundDropResponse, dt);
+    shoulder.y += Math.max(0, this.groundLift.x);
     let maxDist = reach;
     let glide = false;
     let passing = false;
@@ -705,42 +990,47 @@ export class CameraRig {
       this.desired.copy(this.forward).multiplyScalar(-reach);
       const backHit = view.sphereCast(shoulder, this.desired, r);
       const free = backHit ? Math.max(0, backHit.distance - 0.02) : reach;
+      // Already gliding in front of something: keep on until in front of it, or the way is clear.
+      if (this.gliding && (!backHit || reach - free <= this.boomPull.x + CAM.inSlack)) this.gliding = false;
       // Blocked all at once, short of where the camera is (and until it is in front, or the way is clear).
-      const sudden = backHit !== null && reach - free > this.boomPull.x + (this.passing ? 0.002 : CAM.passStep);
+      const sudden = !this.gliding && backHit !== null && reach - free > this.boomPull.x + (this.passing ? 0.002 : CAM.passStep);
       const by = sudden ? this.blockedBy(view, shoulder, reach, backHit.distance, target.x, target.y + CAM.passSee, target.z) : 'solid';
       passing = by !== 'solid';
       this.passT = by === 'thin' ? this.passT + dt : 0;
-      glide = by === 'thick' || this.passT > CAM.passGrace;
+      // Out of a pass into something it must get in front of after all (its place turned out to be
+      // under a roof, or no place): glide there, never jump, unless the camera is inside it (CAM-04).
+      if (this.passing && !passing && backHit && !this.inside(view, shoulder, reach - this.boomPull.x)) this.gliding = true;
+      glide = by === 'thick' || this.passT > CAM.passGrace || this.gliding;
       maxDist = this.clearOfSolid(shoulder, passing && !glide ? reach : free);
     }
     this.passing = passing;
     // Pull in at once when blocked (but for the slack), ease back out. From clear air, glide in front
     // of what is in the way.
     const pull = reach - maxDist;
-    if (glide) this.boomPull.to(pull, CAM.passResponse, dt);
-    else if (pull > this.boomPull.x) {
-      this.boomPull.to(pull, CAM.inResponse, dt);
+    // Where the boom is turning to: a wall there starts the pull-in early (CAM-12).
+    const ahead = glide || passing ? 0 : this.pullAhead(view, reach, target);
+    let led = false;
+    if (glide) {
+      this.boomPull.to(this.pullLead.to(pull, CAM.passResponse, dt), CAM.passResponse, dt);
+      led = true;
+    } else if (pull > this.boomPull.x) {
+      this.boomPull.to(Math.max(pull, ahead), CAM.inResponse, dt);
       if (this.boomPull.x < pull - CAM.inSlack) this.boomPull.set(pull - CAM.inSlack);
-    } else this.boomPull.to(pull, CAM.outResponse, dt);
+    } else if (ahead > this.boomPull.x) this.boomPull.to(ahead, CAM.aheadResponse, dt);
+    else {
+      this.boomPull.to(this.pullLead.to(pull, CAM.outResponse, dt), CAM.outResponse, dt);
+      led = true;
+    }
+    // Pulled in by a wall, the next glide or ease out starts from where the pull is, at its speed.
+    if (!led) {
+      this.pullLead.x = this.boomPull.x;
+      this.pullLead.v = this.boomPull.v;
+    }
 
     const cam = this.camera;
     cam.position.copy(shoulder).addScaledVector(this.forward, -this.distance);
-    // Pulled in close: rise over the shoulder as far as the space above allows (3P modes only).
-    const closeRef = Math.min(reach, 2.2);
-    const close = !fp && closeRef > 0.1 ? Math.max(0, 1 - this.distance / closeRef) : 0;
-    const closeRise = CAM.closeRise * smoothstep(close);
-    const up = Math.max(closeRise, this.rise);
-    let ceiling = Infinity;
-    if (up > 0.01) {
-      const upHit = view.sphereCast(cam.position, { x: 0, y: up, z: 0 }, r);
-      if (upHit) ceiling = Math.max(0, upHit.distance - 0.02);
-    }
-    // Eased both ways; only a ceiling stops it at once.
-    this.closeUp.to(Math.min(closeRise, ceiling), CAM.sideResponse, dt);
-    if (this.closeUp.x > ceiling) this.closeUp.set(ceiling);
     // No world-height floor: the boom's sphere casts keep it out of the ground, and floors go below
     // y 0 (the Deep Seam is at y −6, OW-004).
-    cam.position.y += this.rise;
 
     const shake = this.trauma * this.trauma;
     const t = this.time * 38;

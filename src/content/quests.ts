@@ -60,6 +60,8 @@ export type Condition =
   | { level: number }
   /** The player has finished this quest. */
   | { questDone: string }
+  /** The player's class fights with this weapon (classes.ts `weapon`): a gun class's own lines. */
+  | { classWeapon: 'staff' | 'gun' }
   | { not: Condition };
 
 export type QuestStatus = 'locked' | 'available' | 'active' | 'complete';
@@ -78,6 +80,11 @@ export interface QuestStep {
    * a scorch trail, or a pumpkin on a Grunt's head.
    */
   clue?: 'footprints' | 'shimmer' | 'scorch' | 'carriers';
+  /**
+   * Done in a dream: what it sends you to is on the dream layer. A player who is awake is told to
+   * sleep at a shrine, and the compass points at one (QA QST-04, `ui/rpgText.ts` dreamDetour).
+   */
+  dream?: true;
   onComplete?: Effect[];
   /**
    * A side goal that does not gate the step. Meeting it once sets `flag` (workstream B grants the item).
@@ -130,7 +137,7 @@ export const QUESTS: Record<string, QuestDef> = {
         id: 'seed', text: 'Bring the Sprout Seed to Elder Pepe.', marker: 'elder_pepe',
         objectives: [{ kind: 'collect', item: 'sprout_seed', count: 1, consume: true }, { kind: 'talk', npc: 'elder_pepe', node: 'seed_return' }],
       },
-      { id: 'shrine', text: 'Rest at the Shrine of First Light.', objectives: [{ kind: 'interact', object: 'shrine_first_light' }], marker: 'shrine_first_light', onComplete: [{ give: 'totem_elders_hearth' }] },
+      { id: 'shrine', text: 'Find the Shrine of First Light.', objectives: [{ kind: 'interact', object: 'shrine_first_light' }], marker: 'shrine_first_light', onComplete: [{ give: 'totem_elders_hearth' }] },
     ],
     rewards: [{ xp: 60 }, { currency: 20 }],
   },
@@ -163,7 +170,7 @@ export const QUESTS: Record<string, QuestDef> = {
         bonus: { flag: 'bonus.q_watchtower.reflect', objective: { kind: 'feat', feat: 'reflectKill', count: 3, against: 'slinger', sourceMove: 'coinBurst' } },
       },
       { id: 'beacon', text: 'Light the beacon.', objectives: [{ kind: 'interact', object: 'watchtower_beacon' }], marker: 'watchtower_beacon' },
-      { id: 'rest', text: 'Rest at the Watchtower Shrine.', objectives: [{ kind: 'interact', object: 'shrine_watchtower' }], marker: 'shrine_watchtower' },
+      { id: 'rest', text: 'Find the Watchtower Shrine.', objectives: [{ kind: 'interact', object: 'shrine_watchtower' }], marker: 'shrine_watchtower' },
     ],
     rewards: [{ give: 'robe_warden' }, { xp: 300 }, { currency: 60 }],
   },
@@ -226,7 +233,8 @@ export const QUESTS: Record<string, QuestDef> = {
           { kind: 'interact', object: 'relic_beanstalk', label: 'Relic chest at the Beanstalk' },
         ],
       },
-      { id: 'return', text: 'Tell Collector Pepe what you found.', objectives: [{ kind: 'talk', npc: 'collector_pepe', node: 'relics_done' }], marker: 'collector_pepe', onComplete: [{ give: 'totem_seekers_lantern' }] },
+      // The lantern's line: both the staff classes' thanks and the gun classes' lead to it (QA QST-09).
+      { id: 'return', text: 'Tell Collector Pepe what you found.', objectives: [{ kind: 'talk', npc: 'collector_pepe', node: 'relics_lantern' }], marker: 'collector_pepe', onComplete: [{ give: 'totem_seekers_lantern' }] },
     ],
     rewards: [{ give: 'staff_moonward' }, { give: 'charm_scholars_knot' }, { xp: 300 }],
   },

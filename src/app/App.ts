@@ -4,7 +4,7 @@ import { MODELS, STAFF_BOOT_LOD, type ModelKey } from '../assets/manifest';
 import { AudioManager } from '../audio/AudioManager';
 import { playCritSfx, playDryFireSfx, playGunshot, playHitmarkerSfx, playReloadSfx } from '../audio/gunSfx';
 import { zoneAt } from '../audio/zones';
-import { CAM, CameraRig, playCameraMode, type CameraOccluder } from '../camera/CameraRig';
+import { CAM, CameraRig, landingJolt, playCameraMode, type CameraOccluder } from '../camera/CameraRig';
 import { classOf, type ClassId } from '../content/classes';
 import { isJetpack, ITEMS } from '../content/items';
 import { keepsake, keepsakeIcon } from '../content/relics';
@@ -79,7 +79,7 @@ import { Tutorial, counterPrompt } from '../ui/tutorial';
 import { Reveals, affinityToast } from '../ui/Reveals';
 import { RpgHud, type HudRpgState } from '../ui/RpgHud';
 import { RpgMenus } from '../ui/rpgMenus';
-import { compassOffset, gallopLabel, headingTo, interactLabel, leadLine, trackedQuest } from '../ui/rpgText';
+import { compassOffset, dreamDetour, gallopLabel, gunBlockHint, headingTo, interactLabel, leadLine, trackedQuest } from '../ui/rpgText';
 import { BarkBubbles } from '../ui/barkBubble';
 import { loadSettings, motionScale, saveSettings, type Settings } from '../ui/settings';
 import { GUNS, gunDef, isDualWieldGun, gunRange, zoomLevelsOf, type FixedGunDef } from '../content/guns';
@@ -273,6 +273,8 @@ export class App {
   readonly gameMenu: GameMenuShell;
   /** Where "Find a quest" is leading the player, until they take that quest. */
   private questLead: QuestOffer | null = null;
+  /** The "a gun can't block" toast has been shown this session (QA QST-10). */
+  private gunBlockSaid = false;
   /** The save found at boot (or on returning to the title): Continue loads it. */
   private bootSave: SaveFile | null = null;
   /** On the way back to the overworld page from a dungeon: leave once. */
@@ -319,6 +321,8 @@ export class App {
     this.world = new WorldViews(this.assets, this.fx);
     this.renderer.scene.add(this.world.root, this.fx.root, this.gunFx.root);
     this.rig = new CameraRig(this.renderer.camera);
+    // A dungeon's walls are walls: the camera never waits outside one for it to pass (CAM-03).
+    this.rig.indoors = MODE === 'dungeon';
     this.viewmodel = new Viewmodel(this.renderer.camera, this.assets);
     this.commands = new CommandBuilder(this.input);
     this.settings = loadSettings();
@@ -1061,6 +1065,8 @@ export class App {
     this.renderer.setDream(this.mode === 'world' && !!this.sim?.view().dreaming);
     this.renderer.stepDream(dt);
     this.renderer.render();
+    // A full menu (not a talk's box) holds the banner and the toasts until it closes (QA QST-07).
+    this.hud.holdNotices(this.nav.open && this.nav.top !== this.rpgMenus.dialogue);
     // Under a menu the cursor is free on purpose: no "click to look around".
     this.hud.update(pad, this.input.locked || this.nav.open, this.state === 'playing' && this.commands.gunLayout, this.commands.dualWield);
     const p = this.sim?.playerEntity(LOCAL_PLAYER);
@@ -1114,6 +1120,14 @@ export class App {
     const m = this.input.consumeMouseDelta();
     // A gun in hand switches the controls to the gun layout (fire, aim, one melee button).
     this.commands.gunLayout = !!gunDef(sim.playerEntity(LOCAL_PLAYER)?.progress?.equipment.staff);
+    // Block pressed with a gun in hand while a quest waits on a parry: say once why nothing blocks (QA QST-10).
+    if (!menu && this.commands.gunLayout && !this.gunBlockSaid && (this.input.wasPressed(KEYS.block) || pad.wasPressed(PAD.block))) {
+      const hint = gunBlockHint(sim.playerEntity(LOCAL_PLAYER)?.progress ?? { quests: {} });
+      if (hint) {
+        this.gunBlockSaid = true;
+        this.hud.toast(hint);
+      }
+    }
     // Two guns in hand: a trigger and a bumper each.
     this.commands.dualWield = this.commands.gunLayout && !!sim.gunRuntime(LOCAL_PLAYER)?.runtime.dual;
     // The quick spell wheel: while it is open the mouse and right stick pick a spell, not the view.
@@ -1324,6 +1338,8 @@ export class App {
     const locked = p.combat?.lock != null ? enemyDef(view.get(p.combat.lock)) : undefined;
     this.bossMoment = Math.max(0, this.bossMoment - dt);
     this.rig.distanceScale = (def?.cameraScale ?? locked?.cameraScale ?? 1) * (this.bossMoment > 0 ? 1.25 : 1);
+    // The pull-back stays inside the fight's arena, off the rocks round its edge (CAM-04).
+    this.rig.arena = boss?.brain && def?.boss ? { x: boss.brain.home.x, z: boss.brain.home.z, radius: def.boss.arenaRadius } : null;
     const solid = (p.combat?.lock != null ? view.get(p.combat.lock) : undefined) ?? boss;
     this.rig.solid = solid?.body && !solid.boss?.under ? { ...solid.tf.pos, radius: solid.body.radius, height: solid.body.height } : null;
     if (this.endCardPending && !inMenu) this.showEndCard();
@@ -1581,7 +1597,8 @@ export class App {
     // The lead ends once its quest is taken (it is tracked from then on) or is no longer on offer.
     const lead = this.questLead;
     if (lead && !view.questOffers(LOCAL_PLAYER).some((o) => o.quest === lead.quest)) this.questLead = null;
-    const tracker = this.questLead ? leadLine(this.questLead) : trackedQuest(pr);
+    // Awake on a dream step, the tracker and compass send the player to a shrine to sleep (QA QST-04).
+    const tracker = this.questLead ? leadLine(this.questLead) : dreamDetour(trackedQuest(pr), pr, { dreaming: view.dreaming, me: p.tf.pos, locate: (id) => view.locate(id) });
     let marker: HudRpgState['compass']['marker'] = null;
     const at = tracker?.marker ? view.locate(tracker.marker) : null;
     if (at) marker = { offset: compassOffset(this.rig.yaw, headingTo(p.tf.pos, at)), dist: Math.hypot(at.x - p.tf.pos.x, at.z - p.tf.pos.z) };
@@ -1730,13 +1747,14 @@ export class App {
         if (e.entity === me && (e.phase === 'start' || e.phase === 'dismount')) this.audio.play('rugWhoosh', 0.8);
         if (e.entity === me && (e.phase === 'seated' || e.phase === 'off')) pad.rumble(RUMBLE.block);
         return;
-      case 'land':
-        if (e.entity === me && e.fallSpeed > 6) {
-          const k = Math.min(1, (e.fallSpeed - 6) / 10);
+      case 'land': {
+        const k = e.entity === me ? landingJolt(e.fallSpeed) : null;
+        if (k !== null) {
           this.shake(0.15 + 0.25 * k);
           pad.rumble(GAMEPAD.rumble.land, 0.6 + k);
         }
         return;
+      }
       case 'swing': {
         if (e.entity === me) {
           this.audio.play(e.heavy ? 'carpetWhoosh' : 'rugWhoosh', 0.94 + Math.random() * 0.12);
@@ -2064,7 +2082,8 @@ export class App {
         return;
       case 'refused':
         this.rpgMenus.event(e);
-        this.hud.toast(e.reason);
+        // The answer to what was just tried, in a menu or not: never held.
+        this.hud.toast(e.reason, { now: true });
         this.audio.play('noMana', 1.1, 0.6);
         return;
       case 'drink':
@@ -2115,6 +2134,8 @@ export class App {
         this.hud.waveBanner('New quest', quest(e.quest));
         hud.feed(`New quest: ${quest(e.quest)}`, 'quest');
         this.audio.play('shieldUp', 1.1);
+        // A quest just taken is kept, as each step and each finish is (QA QST-12).
+        this.saveWanted = true;
         return;
       case 'questStep':
         hud.feed(`Quest updated: ${quest(e.quest)}`, 'quest');

@@ -1,5 +1,5 @@
 import { DT } from '../../content/tuning';
-import type { EnemyDef, EnemyMoveDef } from '../../content/enemies';
+import { ENEMIES, type EnemyDef, type EnemyMoveDef } from '../../content/enemies';
 import { flatDist, yawTo } from '../combat/geometry';
 import type { CombatCtx } from '../combat/playerCombat';
 import type { BossState, Entity, Hazard } from '../entity';
@@ -40,6 +40,19 @@ export const bossSpeed = (e: Readonly<Entity>, def: EnemyDef): number => (e.boss
 
 /** The fight is on (or starting): the arena is sealed and the boss bar is up. */
 export const bossEngaged = (e: Readonly<Entity>): boolean => e.boss?.state === 'intro' || e.boss?.state === 'fight';
+
+/** `p` is sealed in `b`'s fight: its fight is on and `p` is inside its arena (+1 m, the brains' duel rule). */
+export function sealedWith(p: Readonly<Entity>, b: Readonly<Entity>): boolean {
+  if (!bossEngaged(b) || !b.brain) return false;
+  const arena = ENEMIES[b.brain.def]?.boss?.arenaRadius;
+  return arena !== undefined && flatDist(p.tf.pos, b.brain.home) <= arena + 1;
+}
+
+/**
+ * `p` is sealed in a fight: inside the arena of a boss whose fight is on. Nothing comes to them from
+ * outside it: no Edge Warden, no bull (BOSS-09); and the boss's lock holds whatever is in the way (CAM-11).
+ */
+export const sealedIn = (p: Readonly<Entity>, entities: readonly Entity[]): boolean => entities.some((b) => sealedWith(p, b));
 
 const liveRock = (ctx: CombatCtx) => ctx.entities.some((x) => x.hazard?.kind === 'rock' && x.hazard.fuse > 0);
 
@@ -102,20 +115,19 @@ export function bossThink(ctx: CombatCtx, e: Entity, def: EnemyDef, target: Enti
   }
   if (boss.state !== 'fight' || !target) return;
 
-  const hp = e.vitals!.hp / e.vitals!.hpMax;
-  const phase = hp <= cfg.phase3 ? 3 : hp <= cfg.phase2 ? 2 : 1;
+  bossPhaseTick(ctx, e, def);
   const roar = def.moves.find((m) => m.id === cfg.roar);
-  if (phase > boss.phase && roar) {
+  if (boss.roarDue && roar) {
+    delete boss.roarDue;
     // The first phase change brings the rocks down for a while; the last just enrages it.
-    if (boss.phase === 1) {
+    if (boss.phase === 2) {
       boss.rocksUntil = ctx.now + roar.windup + cfg.rocks.ticks;
       boss.nextRock = ctx.now + roar.windup;
     }
-    boss.phase = phase;
-    ctx.events.push({ type: 'bossPhase', boss: e.id, phase });
     start(ctx, e, roar, target);
     return;
   }
+  const hp = e.vitals!.hp / e.vitals!.hpMax;
   if (!boss.summoned && hp <= cfg.summon.below) {
     boss.summoned = true;
     summonAdds(ctx, e, def, target, host);
@@ -137,28 +149,75 @@ export function bossThink(ctx: CombatCtx, e: Entity, def: EnemyDef, target: Enti
     return;
   }
   face(target);
-  if (gap > CLOSE_ENOUGH * (def.size ?? 1)) {
-    const speed = def.moveSpeed * bossSpeed(e, def);
+  const dir = gap > CLOSE_ENOUGH * (def.size ?? 1) ? 1 : outOfReach(e, def, gap);
+  if (dir) {
+    const speed = def.moveSpeed * bossSpeed(e, def) * dir;
     ctx.motion.set(e.id, { vx: Math.sin(e.tf.yaw) * speed, vz: Math.cos(e.tf.yaw) * speed, inputScale: 0 });
   }
 }
 
-/** A weighted pick among what's usable from here; no move three times running. */
+/** The moves it may pick in its phase, whatever their cooldowns. */
+const phaseMoves = (e: Entity, def: EnemyDef) => def.moves.filter((m) => !m.chainOnly && m.weight > 0 && (!m.phases || m.phases.includes(e.boss!.phase)));
+
+/**
+ * Close enough to stop walking, but where none of its phase's moves reaches (the Sproto Beast's gap
+ * between its fists and its missiles, BOSS-02): 1 to step in, -1 to back off when it is too close for
+ * all of them, 0 when something reaches (it waits out the cooldown).
+ */
+function outOfReach(e: Entity, def: EnemyDef, gap: number): number {
+  const moves = phaseMoves(e, def);
+  if (moves.some((m) => gap <= m.range && gap >= (m.minRange ?? 0))) return 0;
+  return moves.some((m) => gap > m.range) ? 1 : -1;
+}
+
+/**
+ * Every tick of a fight, whatever the boss is doing (BOSS-10): its phase steps the tick its health
+ * crosses a line, even mid-attack, and one phase at a time. The phase's roar is queued (`roarDue`)
+ * and plays the moment the boss is next free; the phase after waits until that roar has played, so a
+ * burst past both lines still plays phase 2 and then phase 3.
+ */
+export function bossPhaseTick(ctx: CombatCtx, e: Entity, def: EnemyDef): void {
+  const boss = e.boss;
+  const cfg = def.boss;
+  const v = e.vitals;
+  if (!boss || !cfg || !v || boss.state !== 'fight' || boss.roarDue || v.hp <= 0) return;
+  const a = e.combat?.action;
+  if (a?.kind === 'dead' || (a?.kind === 'attack' && a.move === cfg.roar)) return;
+  if (!def.moves.some((m) => m.id === cfg.roar)) return;
+  const hp = v.hp / v.hpMax;
+  const band = hp <= cfg.phase3 ? 3 : hp <= cfg.phase2 ? 2 : 1;
+  if (band <= boss.phase) return;
+  boss.phase++;
+  boss.roarDue = true;
+  ctx.events.push({ type: 'bossPhase', boss: e.id, phase: boss.phase });
+}
+
+/** `bossPhaseTick` for every boss in a fight; the world runs it each tick, before the brains. */
+export function bossPhases(ctx: CombatCtx, defOf: (e: Entity) => EnemyDef | undefined): void {
+  for (const e of ctx.entities) {
+    if (e.boss?.state !== 'fight') continue;
+    const def = defOf(e);
+    if (def) bossPhaseTick(ctx, e, def);
+  }
+}
+
+/**
+ * A weighted pick among what's usable from here; no move three times running, unless it is the only
+ * one in reach (a hugged boss whose one close move had gone twice stood frozen for good, BOSS-01).
+ */
 export function pickMove(ctx: CombatCtx, e: Entity, def: EnemyDef, gap: number, rng: RngState): EnemyMoveDef | null {
-  const boss = e.boss!;
   const b = e.brain!;
   const rock = liveRock(ctx);
-  const usable = def.moves.filter(
+  const inReach = phaseMoves(e, def).filter(
     (m) =>
-      !m.chainOnly &&
-      (!m.phases || m.phases.includes(boss.phase)) &&
       (b.cooldowns[m.id] ?? 0) <= 0 &&
       gap <= m.range &&
       gap >= (m.minRange ?? 0) &&
       // At most one area telegraph at a time (plan §4.10).
-      !(rock && (m.decal || m.area)) &&
-      !(b.recent.length === 2 && b.recent.every((r) => r === m.id)),
+      !(rock && (m.decal || m.area)),
   );
+  const fresh = inReach.filter((m) => !(b.recent.length === 2 && b.recent.every((r) => r === m.id)));
+  const usable = fresh.length ? fresh : inReach;
   if (!usable.length) return null;
   let roll = rngNext(rng) * usable.reduce((n, m) => n + m.weight, 0);
   for (const m of usable) {

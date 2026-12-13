@@ -23,7 +23,7 @@ import type { MeleeStrike } from '../events';
 import type { Vec3 } from '../math';
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
 import type { CombatCtx } from './playerCombat';
-import { angleTo, bodySegment, segmentSegmentDistSq, toWorld } from './geometry';
+import { angleTo, bodySegment, flatDist, hurtSegment, segmentSegmentDistSq, toWorld } from './geometry';
 
 /** Everything resolveHit needs to know about one connecting attack or projectile. */
 export interface HitInfo {
@@ -103,6 +103,19 @@ function weakSpotMult(target: Entity, info: HitInfo): number {
 const isBroken = (a: Action | null): boolean => a?.kind === 'stagger' && a.reason === 'broken';
 
 const isBoss = (e: Entity): boolean => !!e.boss || e.kind === 'boss';
+
+/**
+ * A player hitting a fighting enemy from past its leash: it would never come for them (its brain
+ * skips anyone that far from its home), so the hit does nothing (BOSS-04). A boss's arena and a
+ * dummy have their own rules.
+ */
+function beyondLeash(attacker: Entity, target: Entity): boolean {
+  const b = target.brain;
+  if (attacker.kind !== 'player' || !b) return false;
+  const def = ENEMIES[b.def];
+  if (!def || def.dummy || def.boss || def.drake) return false;
+  return flatDist(attacker.tf.pos, b.home) > def.leashRange;
+}
 
 /**
  * What a swing earned. The first melee hit on a broken enemy is its break critical (one per break);
@@ -190,6 +203,8 @@ export function resolveHit(ctx: CombatCtx, attacker: Entity, target: Entity, inf
 
   // The Momentum staff's blink can't be touched, and neither can a boss underground or a wave still waiting.
   if (ta?.kind === 'blink' || target.boss?.under || target.brain?.held) return 'dodged';
+  // Nor can an enemy be worn down by a player standing past its leash, where it would never follow.
+  if (beyondLeash(attacker, target)) return 'dodged';
   // A shrine's ground is safe: nothing an enemy does lands on a player inside it.
   if (sanctuaryBlocks(ctx.entities, attacker, target)) return 'dodged';
 
@@ -409,7 +424,8 @@ export function resolveAttacks(ctx: CombatCtx, physics: PhysicsWorld): void {
     for (const tgt of ctx.entities) {
       if (tgt === att || !tgt.combat || !tgt.body || tgt.combat.team === c.team) continue;
       if (tgt.combat.action?.kind === 'dead' || a.hit.includes(tgt.id)) continue;
-      const [b0, b1] = bodySegment(tgt.tf.pos, tgt.body.radius, tgt.body.height);
+      // A rider is struck up on the bull's back; a marked circle on the ground lands on whoever stands in it.
+      const [b0, b1] = shape.area ? bodySegment(tgt.tf.pos, tgt.body.radius, tgt.body.height) : hurtSegment(tgt);
       const r = shape.radius + tgt.body.radius;
       if (!shapeTouches(shape, b0, b1, r)) continue;
       // An area attack lands where its circle is: a pillar between the caster and you doesn't save you.

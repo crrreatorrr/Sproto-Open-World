@@ -154,6 +154,9 @@ describe("Pacha's hidden places, played by commands", () => {
     standBy(v.w, 'pip_echo_bell');
     tick1(v.w, interact());
     expect(v.w.world.flags['used:pip_echo_bell']).toBeFalsy();
+    // The Echo is idle until the Deep Door is behind you (QA QST-03: it is Pacha's, past the Dreamgate).
+    expect(talk(v, 'echo_of_pip')).toEqual(['idle']);
+    done(v, 'q_deep_door');
     expect(talk(v, 'echo_of_pip', 'I will find him.')).toEqual(['pe_offer', 'pe_brief']);
     expect(talk(v, 'echo_of_pip')).toEqual(['pe_busy']);
     expect(talk(v, 'pip')).toContain('pe_pip');

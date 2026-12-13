@@ -31,12 +31,13 @@ import {
   ALL_SPELLS, availableChoices, checkAll, giveItem, grantXp, interactTarget, newProgress, onKill, pickups, playerRpg, questOffers, questTick, recompute, triggers, type RpgCtx,
   refillTonics,
 } from './systems/rpg';
-import { questPolish } from './systems/encounters';
+import { carryWanted, questPolish, strayAdds } from './systems/encounters';
 import { LENS_PREVIEW_FLAG } from '../content/packs/encounterTune';
 import { DT, MOVE, PLAYER_BODY } from '../content/tuning';
 import { enemyBrains, muzzle } from './ai/brain';
 import type { CommandMap } from './commands';
 import { resolveAim } from './combat/aim';
+import { hurtChest } from './combat/geometry';
 import { kill, resolveAttacks, resolveHit } from './combat/hits';
 import { lockOn } from './combat/lockon';
 import { playerCombat, type CombatCtx, type Motion } from './combat/playerCombat';
@@ -51,11 +52,11 @@ import { defaultAbilities, defaultAmmo, type Combat, type Entity, type EntityId,
 import type { SimEvent } from './events';
 import { hashValue } from './hash';
 import type { Vec3 } from './math';
-import { PhysicsWorld } from './physics/PhysicsWorld';
+import { GROUP, PhysicsWorld } from './physics/PhysicsWorld';
 import { Rng, type RngState } from './rng';
 import { applyAffix, rollCampAffix } from './systems/affixes';
 import { stepHazards } from './combat/hazards';
-import { bossArena, bossEngaged, newBossState, type BossHost } from './systems/boss';
+import { bossArena, bossEngaged, bossPhases, newBossState, type BossHost } from './systems/boss';
 import { locomotion } from './systems/locomotion';
 import { attunedSet, gearLocked, markTargeted } from './systems/loadout';
 import { relicSlowTick } from './systems/relics';
@@ -245,7 +246,8 @@ export class SimWorld {
       get: (id) => this.byId.get(id),
       playerEntity: (p) => this.playerEntity(p),
       raycast: (o, d, m) => this.physics.raycast(o, d, m),
-      sphereCast: (o, d, r) => this.physics.sphereCast(o, d, r),
+      // The camera's boom: the world only, so a standing bull is not a wall to it (CAM-01).
+      sphereCast: (o, d, r) => this.physics.sphereCast(o, d, r, GROUP.WORLD),
       hash: () => this.hash(),
       get wave() {
         return get().wave;
@@ -451,10 +453,19 @@ export class SimWorld {
   /**
    * Give every camp the affix this generation rolled (expansion plan §3.6). Uniques are never
    * affixed; a champion affix (Colossal) goes on the camp's first member that isn't already an elite.
+   * Rolling for some members only (a pack added, a later wave), a champion the camp already has
+   * outside `among` counts: one per camp (ENM-10).
    */
   private rollCampAffixes(among: readonly Entity[] = this.entities): void {
     const generation = this.world.flags[CAMP_GENERATION_FLAG] ?? 0;
     const champions = new Set<string>();
+    if (among !== this.entities) {
+      const rolling = new Set(among);
+      for (const e of this.entities) {
+        const a = e.brain?.affix;
+        if (e.brain?.camp && a && AFFIXES[a].champion && !rolling.has(e)) champions.add(e.brain.camp);
+      }
+    }
     for (const e of among) {
       const camp = e.brain?.camp;
       if (!camp || e.brain!.unique) continue;
@@ -580,7 +591,8 @@ export class SimWorld {
   /** What can't be seen has no collider; it gets its collider back when it can be. */
   private syncUnseen(): void {
     for (const e of this.entities) {
-      if ((!e.boss && !e.brain?.camp && !e.layer) || !e.body) continue;
+      // A held summon (`enemies[].when`) too, whatever else it is: offstage, it mustn't block the way (ENM-02).
+      if ((!e.boss && !e.brain?.camp && !e.layer && !e.brain?.held && !this.summonGates.has(e.id)) || !e.body) continue;
       const solid = this.physics.hasCharacter(e.id);
       if (this.unseen(e) && solid) this.physics.removeCharacter(e.id);
       else if (!this.unseen(e) && !solid) this.physics.addCharacter(e.id, e.body, e.tf.pos);
@@ -724,7 +736,7 @@ export class SimWorld {
   private spawnProjectile(owner: Entity, move: EnemyMoveDef, target: Entity, angle = 0): void {
     if (!move.projectile) return;
     const from = muzzle(owner, affixedMove(move, owner.view.scale ?? 1));
-    const aim = { x: target.tf.pos.x, y: target.tf.pos.y + (target.body?.height ?? 1.8) * 0.55, z: target.tf.pos.z };
+    const aim = hurtChest(target);
     let d = { x: aim.x - from.x, y: aim.y - from.y, z: aim.z - from.z };
     if (angle) {
       // Fan a volley out around the aim (rotation about +Y).
@@ -1052,6 +1064,7 @@ export class SimWorld {
     lockOn(ctx, commands, this.physics);
     playerCombat(ctx, commands, this.physics, (e) => this.spawnSpellProjectile(e));
     ridingMotion(ctx);
+    bossPhases(ctx, (e) => (e.brain ? ENEMIES[e.brain.def] : undefined));
     enemyBrains(ctx, this.rng.stream('ai'), this.physics, (o, m, t, a) => this.spawnProjectile(o, m, t, a), this.bossHost);
     this.syncUnseen();
     markTargeted(this.entities, this.now, (id) => this.byId.get(id));
@@ -1064,7 +1077,7 @@ export class SimWorld {
     edgeWardens(ctx, this.level.edge, this.rng.stream('warden'), {
       spawn: (e) => this.spawnSpellProjectile(e),
       remove: (id) => this.remove(id),
-      busy: !!this.dungeon || !!this.wave || this.entities.some((b) => b.boss?.flight && (b.boss.state === 'intro' || b.boss.state === 'fight')),
+      busy: !!this.dungeon || !!this.wave,
     });
     resolveAttacks(ctx, this.physics);
     this.gunRuntimeTick(ctx, rawCommands);
@@ -1113,6 +1126,10 @@ export class SimWorld {
       spawnAdd: (def, pos, yaw) => this.spawnEnemy(def, pos, yaw),
       spawnPickup: (pos, pk) => rpg.spawnPickup(pos, pk),
     });
+    // A caller's adds fall with it, and leave with its leash or a rest (ENM-01).
+    const stray = strayAdds(this.entities, (id) => this.byId.get(id));
+    for (const e of stray.fell) kill(ctx, e, null);
+    for (const e of stray.gone) this.remove(e.id);
     this.releasePendingWaves();
     for (const e of this.entities) if (e.progress) questTick(rpg, e);
     this.respawns();
@@ -1580,6 +1597,9 @@ export class SimWorld {
             const foe = this.spawnEnemy(enemyKey, { x: cx + Math.cos(angle) * r, y: cy + 0.1, z: cz + Math.sin(angle) * r }, angle + Math.PI);
             // An encounter's squad stays down once killed (no field respawn), or the room never clears.
             foe.brain!.summoned = true;
+            // And it is met again on every visit: a dungeon boss is no unique, so it never writes its
+            // bare def id into the world's killed uniques for the overworld to inherit (BOSS-12).
+            delete foe.brain!.unique;
           }
         }
       } else if (ev.type === 'playerRespawn') {
@@ -1768,7 +1788,8 @@ export class SimWorld {
       delete e.brain.wasStaggered;
       e.brain.fleeTo = null;
       delete e.brain.fleeUntil;
-      if (e.brain.carryHome) e.brain.carry = e.brain.carryHome;
+      // A carrier's pumpkin comes back only while a quest still wants pumpkins (ENM-12).
+      if (e.brain.carryHome && carryWanted(this.entities, e.brain.carryHome)) e.brain.carry = e.brain.carryHome;
     }
     delete e.statuses;
     delete e.powers;
@@ -1796,11 +1817,18 @@ export class SimWorld {
     if (left) this.resetBossFights();
   }
 
-  /** Anything that falls out of the world goes back to the spawn point. */
+  /**
+   * Anything that falls out of the world comes back (ENM-08): an enemy to its own home, a loose shot
+   * or pickup is gone, and anyone else (a player) to the spawn point.
+   */
   private fallGuard(): void {
-    for (const e of this.entities) {
+    for (const e of [...this.entities]) {
       if (e.tf.pos.y >= MOVE.killY) continue;
-      const p = this.spawnPoint();
+      if (e.projectile || e.pickup) {
+        this.remove(e.id);
+        continue;
+      }
+      const p = e.brain ? { ...e.brain.home } : this.spawnPoint();
       e.tf.pos = { ...p };
       e.tf.prevPos = { ...p };
       e.tf.vel = { x: 0, y: 0, z: 0 };
@@ -1832,6 +1860,7 @@ export class SimWorld {
       if (!first.length || first.some((e) => e.combat?.action?.kind !== 'dead')) continue;
       const due = this.pendingWaves.filter((p) => p.camp === camp);
       this.pendingWaves = this.pendingWaves.filter((p) => p.camp !== camp);
+      const spawned: Entity[] = [];
       for (const p of due) {
         const e = this.spawnEnemy(p.def, p.pos, p.yaw);
         e.brain!.camp = p.camp;
@@ -1840,9 +1869,10 @@ export class SimWorld {
           e.brain!.carry = p.carry;
           e.brain!.carryHome = p.carry;
         }
-        const affix = rollCampAffix(this.seed, p.camp, this.world.flags[CAMP_GENERATION_FLAG] ?? 0);
-        if (applyAffix(e, affix)) this.physics.addCharacter(e.id, e.body!, e.tf.pos);
+        spawned.push(e);
       }
+      // The camp's one roll, through the camp pass: the first wave's Colossal still counts (ENM-10).
+      this.rollCampAffixes(spawned);
       const at = due[0].pos;
       this.events.push({ type: 'cue', cue: 'horn', pos: { x: at.x, y: at.y, z: at.z } });
     }

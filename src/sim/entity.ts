@@ -526,6 +526,9 @@ export interface FightState {
   detourDir: number;
   /** Ticks it still counts as cornered: a ledge or its leash stopped it. */
   cornered: number;
+  /** Stuck (plan §4.8): ticks held up with no attack and no ground gained, and the closest gap since it last gained some (m). */
+  stall: number;
+  stallGap: number;
   /** Ranged: it has a clear shot, and how many ticks it has gone without one. */
   sight: boolean;
   blind: number;
@@ -561,6 +564,8 @@ export interface EnemyBrain {
   affix?: AffixId;
   /** Called in by a boss: gone for good once dead, and gone when the fight resets. */
   summoned?: boolean;
+  /** An add's caller (an elite's `adds`): it falls with the caller, and goes when the caller leashes home or rests. */
+  caller?: EntityId;
   /** Field Warden: walk here until this tick. */
   lure?: { x: number; z: number; until: number };
   /** Earthspeaker Stake: movement multiplier (1 when it isn't pulling). */
@@ -600,6 +605,8 @@ export interface BossState {
   nextRock: number;
   /** The add wave has been called. */
   summoned: boolean;
+  /** Its phase has just stepped and the roar for it is still to play (BOSS-10). */
+  roarDue?: boolean;
   /** Underground (dormant, or mid-burrow): nothing can touch it, and it has no collider. */
   under?: boolean;
   /** Skylure Post already pulled this boss down in this phase. */

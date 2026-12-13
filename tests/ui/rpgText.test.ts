@@ -3,7 +3,7 @@ import { ITEMS } from '../../src/content/items';
 import { noSkills, xpForLevel, xpToNext } from '../../src/content/progression';
 import type { Progress } from '../../src/sim/entity';
 import {
-  compassOffset, gearCompare, readyText, skillGain, swapCooldown, headingTo, interactLabel, inventoryGroups, levelProgress, objectiveLines, plural, questLog, shopStock, trackedQuest, wrapAngle,
+  GUN_BLOCK_HINT, compassOffset, gearCompare, gunBlockHint, questOrigin, readyText, skillGain, swapCooldown, headingTo, interactLabel, inventoryGroups, levelProgress, objectiveLines, plural, questLog, shopStock, trackedQuest, wrapAngle,
 } from '../../src/ui/rpgText';
 
 function progress(over: Partial<Progress> = {}): Progress {
@@ -139,3 +139,28 @@ describe('prompts, level-up, shop, inventory', () => {
     expect(parts.items.map((x) => [x.item.id, x.count])).toEqual([['jet_fuel_cell', 2], ['jet_fuel_purifier', 0]]);
   });
 });
+
+// QST-11: a finished quest's row read "Complete" twice, and never said where the quest came from.
+describe('a finished quest in the log', () => {
+  it('names who gave it and where they are', () => {
+    const at: Record<string, { x: number; z: number }> = { elder_pepe: { x: 256, z: 60 }, pip: { x: 758, z: 250 }, echo_of_pip: { x: 5500, z: 140 } };
+    const locate = (id: string) => at[id] ?? null;
+    expect(questOrigin('q_wake_up', locate)).toBe('Given by Elder Pepe in Sproutvale');
+    expect(questOrigin('q_bellmere_pips_purse', locate)).toBe('Given by Pip in Bellmere');
+    expect(questOrigin('q_pips_echo', locate)).toBe('Given by the Echo of Pip in Pacha');
+    // A giver who can't be located is still named.
+    expect(questOrigin('q_relics', () => null)).toBe('Given by Collector Pepe');
+  });
+});
+
+// QST-10: the parry drill gave a gun class no sign that a gun can't block.
+describe('block pressed with a gun in hand', () => {
+  it('says a gun cannot block while a quest is waiting on a parry, and not otherwise', () => {
+    const drill = progress({ quests: { q_watchtower: { status: 'active', step: 0, progress: [0] } } });
+    expect(gunBlockHint(drill)).toBe(GUN_BLOCK_HINT);
+    expect(GUN_BLOCK_HINT).toMatch(/staff/);
+    expect(gunBlockHint(progress({ quests: { q_watchtower: { status: 'active', step: 1, progress: [0] } } }))).toBeNull();
+    expect(gunBlockHint(progress())).toBeNull();
+  });
+});
+

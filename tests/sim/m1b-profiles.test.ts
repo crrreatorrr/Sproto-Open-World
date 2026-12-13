@@ -55,7 +55,8 @@ describe('profile multipliers on damage and poise damage (M1b acceptance)', () =
         const aff = ENEMIES[id].profile.damage[kind];
         it(`${id} × ${kind} ${projectile ? 'projectile' : 'melee'}: ${aff} ×${AFFINITY_MULT[aff]}`, async () => {
           const { w, p } = await combatWorld();
-          const e = w.spawnEnemy(id, { x: 0, y: 0, z: 40 }, Math.PI);
+          // Inside its leash: a hit from a player past it does nothing (BOSS-04).
+          const e = w.spawnEnemy(id, { x: 0, y: 0, z: 30 }, Math.PI);
           p.combat!.level = e.combat!.level; // no level multiplier
           const ctx = ctxOf(w);
           resolveHit(ctx, p, e, info({ kind, projectile, from: { ...p.tf.pos } }));

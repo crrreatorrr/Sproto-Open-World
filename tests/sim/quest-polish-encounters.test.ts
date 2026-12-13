@@ -287,7 +287,8 @@ describe('pumpkin carriers', () => {
     // The player well away, so nothing but the run and the leash moves the Grunt.
     const { w } = await combatWorld({ pos: { x: -60, y: 0, z: -60 } });
     const a = w.spawnEnemy('grunt_orchard', { x: 0, y: 0, z: 0 });
-    const b = w.spawnEnemy('grunt_orchard', { x: 200, y: 0, z: 0 });
+    // Far past the leash but on the ground (the sandbox's is 200 m across), clear of its pillars and ramps.
+    const b = w.spawnEnemy('grunt_orchard', { x: 90, y: 0, z: -40 });
     a.brain!.camp = b.brain!.camp = 'orchard_a';
     // Even a stale run to a far ally (an old save, a moved Grunt) ends at the leash.
     a.brain!.fleeTo = b.id;

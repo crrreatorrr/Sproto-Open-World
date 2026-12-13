@@ -9,7 +9,9 @@
  * changes speed a little each frame; a pop is a frame whose movement differs from its neighbours'
  * by centimetres. The test fails when any frame's pop is over the limits below. The view stick is
  * moved gradually: the rig turns exactly as told, so a flicked stick is the player's own jump.
- * Frames where a blow is shaking or kicking the camera are left out: that is meant to be felt.
+ * Frames where a blow is shaking or kicking the camera are left out: that is meant to be felt. So
+ * are frames where a blow is throwing the player back (Scrapjaw's flings them 2.5 m in a tenth of a
+ * second): the camera follows the player, and that throw is the game's own jump, as a flicked stick is.
  * So are frames longer than 40 ms and their neighbours, which are counted and reported: a hitch is
  * the frame rate's jump, not the camera's, and what the camera does across one can't be told from it.
  *
@@ -83,7 +85,8 @@ function recorderInit() {
     if (!rec.on) return;
     const cam = rig.camera;
     cam.getWorldDirection(dir);
-    rec.rows.push([dt, cam.position.x, cam.position.y, cam.position.z, dir.x, dir.y, dir.z, target.x, target.y, target.z, rig.mode, cam.fov, rig.trauma + rig.kickAt.length() + rig.fovKick]);
+    const thrown = (app.sim.playerEntity(0)?.combat?.push?.ticks ?? 0) > 0;
+    rec.rows.push([dt, cam.position.x, cam.position.y, cam.position.z, dir.x, dir.y, dir.z, target.x, target.y, target.z, rig.mode, cam.fov, rig.trauma + rig.kickAt.length() + rig.fovKick, thrown]);
   };
 }
 
@@ -106,7 +109,7 @@ const report = {};
  * to the frame's length so an uneven frame rate doesn't read as one.
  */
 function analyse(rows) {
-  const out = { frames: rows.length, shaken: 0, long: 0, pop: 0, popAt: -1, turnPop: 0, turnAt: -1, fovPop: 0, worst: [] };
+  const out = { frames: rows.length, shaken: 0, thrown: 0, long: 0, pop: 0, popAt: -1, turnPop: 0, turnAt: -1, fovPop: 0, worst: [] };
   const vel = [];
   for (let i = 1; i < rows.length; i++) {
     const a = rows[i - 1], b = rows[i];
@@ -118,6 +121,8 @@ function analyse(rows) {
     const p = vel[k - 1], c = vel[k], n = vel[k + 1];
     // A blow landed: the shake and the kick are on purpose.
     if (rows[c.i][12] > 1e-3 || rows[c.i - 1][12] > 1e-3 || rows[c.i + 1]?.[12] > 1e-3) { out.shaken++; continue; }
+    // A blow is throwing the player: the camera follows them, and the throw is theirs.
+    if (rows[c.i][13] || rows[c.i - 1][13] || rows[c.i + 1]?.[13]) { out.thrown++; continue; }
     if (Math.max(p.dt, c.dt, n.dt) > LONG_FRAME) { out.long++; continue; }
     const pop = Math.hypot(...c.v.map((v, j) => v - (p.v[j] + n.v[j]) / 2)) * c.dt;
     const turnPop = Math.abs(c.w - (p.w + n.w) / 2) * c.dt;
@@ -193,7 +198,7 @@ async function play(kind) {
     await hold('l3', false);
     const a = analyse(rows);
     report[`${kind}: ${name}`] = a;
-    check(a.pop <= POP_LIMIT && a.turnPop <= TURN_POP_LIMIT, `${kind}: ${name}`, `${a.frames} frames${a.shaken ? `, ${a.shaken} shaken by a blow` : ''}${a.long ? `, ${a.long} beside a long frame` : ''}, worst pop ${(a.pop * 100).toFixed(1)} cm, worst turn pop ${a.turnPop.toFixed(2)}°`);
+    check(a.pop <= POP_LIMIT && a.turnPop <= TURN_POP_LIMIT, `${kind}: ${name}`, `${a.frames} frames${a.shaken ? `, ${a.shaken} shaken by a blow` : ''}${a.thrown ? `, ${a.thrown} thrown by one` : ''}${a.long ? `, ${a.long} beside a long frame` : ''}, worst pop ${(a.pop * 100).toFixed(1)} cm, worst turn pop ${a.turnPop.toFixed(2)}°`);
   };
 
   const sides = async (ms, times) => {
@@ -277,6 +282,37 @@ async function play(kind) {
     await press('r3');
     await wait(700);
   }, [141, 186], 0.3);
+
+  // Scrapjaw's fight in the Old Quarry (CAM-04, CAM-11): the giant's pull-back, the lock's tilt up
+  // at him and the rock spires round the arena. Lock on and circle him, then close in and back off.
+  // God mode keeps the player standing; his blows' shakes are left out as everywhere.
+  if (kind === 'staff' && (!only || 'staff: lock on to Scrapjaw and circle him'.includes(only))) {
+    // Wait for the sim to take god mode before the teleport (as loading.mjs does): a death and the
+    // respawn at the village would read as a 440 m pop.
+    await page.evaluate(() => window.__qa.app.setGodMode(true));
+    await page.waitForFunction(() => window.__qa.app.sim.playerEntity(0)?.progress?.god === true, null, { timeout: 30000, polling: 100 });
+    await page.evaluate(() => window.__qa.teleport(440, 440));
+    const fighting = await page.waitForFunction(() => window.__qa.app.sim.view().entities.some((e) => e.brain?.def === 'scrapjaw' && e.boss?.state === 'fight'), null, { timeout: 30000 }).then(() => true, () => false);
+    check(fighting, 'staff: Scrapjaw is in his fight');
+    const boss = await page.evaluate(() => { const b = window.__qa.app.sim.view().entities.find((e) => e.brain?.def === 'scrapjaw'); return b ? [b.tf.pos.x, b.tf.pos.z] : [450, 450]; });
+    // Six metres from him, facing him.
+    const d = Math.hypot(boss[0] - 440, boss[1] - 440);
+    const at = [boss[0] - ((boss[0] - 440) / d) * 6, boss[1] - ((boss[1] - 440) / d) * 6];
+    await scenario('lock on to Scrapjaw and circle him', async () => {
+      await press('r3');
+      await wait(1200);
+      await stick(1, 0);
+      await wait(5000);
+      await stick(0.6, -0.8);
+      await wait(1500);
+      await stick(0, 1);
+      await wait(1500);
+      await stick(0, 0);
+      await press('r3');
+      await wait(700);
+    }, at, Math.atan2(boss[0] - at[0], boss[1] - at[1]));
+    check(await page.evaluate(() => window.__qa.app.sim.playerEntity(0)?.combat?.action?.kind !== 'dead'), 'staff: the player stood through Scrapjaw (no respawn in the recording)');
+  }
 
   if (kind === 'gun') {
     const mode = () => page.evaluate(() => window.__qa.app.rig.mode);

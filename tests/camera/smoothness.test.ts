@@ -106,11 +106,15 @@ function sideToSide(speed: number, every: number): Shot['frame'] {
   };
 }
 
-/** A view with one round post standing at (cx, cz): the sphere cast against an upright cylinder. */
+/**
+ * A view with one round post standing at (cx, cz) on the ground the player runs on (y 10): the sphere
+ * cast against an upright cylinder, and straight down onto the ground.
+ */
 function post(cx: number, cz: number, radius: number): ReadonlySimView {
   return {
-    sphereCast: (o: { x: number; z: number }, d: { x: number; y: number; z: number }, r: number) => {
+    sphereCast: (o: { x: number; y: number; z: number }, d: { x: number; y: number; z: number }, r: number) => {
       const len = Math.hypot(d.x, d.y, d.z);
+      if (Math.hypot(d.x, d.z) < 1e-9) return d.y < 0 && o.y - r - 10 <= len ? { distance: Math.max(0, o.y - r - 10) } : null;
       const ux = d.x / len, uz = d.z / len;
       const ox = o.x - cx, oz = o.z - cz;
       const c = ox * ox + oz * oz - (radius + r) ** 2;

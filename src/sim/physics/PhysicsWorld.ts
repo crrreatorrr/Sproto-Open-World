@@ -20,7 +20,18 @@ export const GROUP = {
   WORLD: 1 << 0,
   CHARACTER: 1 << 1,
   HURTBOX: 1 << 2,
+  /**
+   * A standing mount's solid body. Characters bump into it and the sim's own casts (shots, sight,
+   * settling) stop on it as on the world, but the camera's boom does not: a bull parked behind the
+   * player is a character to the camera, not a wall (CAM-01).
+   */
+  MOUNT: 1 << 3,
 } as const;
+
+/** What the sim's casts and its characters stop on by default: the world and standing mounts. */
+export const SOLID = GROUP.WORLD | GROUP.MOUNT;
+/** What a character's capsule slides against. */
+const CHARACTER_HITS = GROUP.WORLD | GROUP.CHARACTER | GROUP.MOUNT;
 
 const groups = (member: number, filter: number) => ((member & 0xffff) << 16) | (filter & 0xffff);
 
@@ -259,7 +270,7 @@ export class PhysicsWorld {
     const y = feet.y + half[2] * 2 - halfY;
     let c = this.mountBodies.get(id);
     if (!c) {
-      const collider = this.world.createCollider(RAPIER.ColliderDesc.cuboid(half[0], halfY, half[1]).setCollisionGroups(groups(GROUP.WORLD, 0xffff)).setEnabled(false));
+      const collider = this.world.createCollider(RAPIER.ColliderDesc.cuboid(half[0], halfY, half[1]).setCollisionGroups(groups(GROUP.MOUNT, 0xffff)).setEnabled(false));
       c = { collider, x: NaN, y: NaN, z: NaN, yaw: NaN, solid: false };
       this.mountBodies.set(id, c);
     }
@@ -288,7 +299,7 @@ export class PhysicsWorld {
     const collider = this.world.createCollider(
       RAPIER.ColliderDesc.capsule(Math.max(0.01, body.height / 2 - body.radius), body.radius)
         .setTranslation(feet.x, feet.y + centerOffset, feet.z)
-        .setCollisionGroups(groups(GROUP.CHARACTER, GROUP.WORLD | GROUP.CHARACTER))
+        .setCollisionGroups(groups(GROUP.CHARACTER, CHARACTER_HITS))
         .setEnabled(false),
     );
     this.mountRunners.set(id, { collider, centerOffset, on: false });
@@ -309,7 +320,7 @@ export class PhysicsWorld {
     const r = this.mountRunners.get(id);
     if (!r) return { moved: { x: 0, y: 0, z: 0 }, grounded: false };
     r.collider.setTranslation({ x: feet.x, y: feet.y + r.centerOffset, z: feet.z });
-    this.controller.computeColliderMovement(r.collider, delta, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, groups(GROUP.CHARACTER, GROUP.WORLD | GROUP.CHARACTER));
+    this.controller.computeColliderMovement(r.collider, delta, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, groups(GROUP.CHARACTER, CHARACTER_HITS));
     const m = this.controller.computedMovement();
     r.collider.setTranslation({ x: feet.x + m.x, y: feet.y + m.y + r.centerOffset, z: feet.z + m.z });
     return { moved: { x: m.x, y: m.y, z: m.z }, grounded: this.controller.computedGrounded() };
@@ -320,7 +331,7 @@ export class PhysicsWorld {
     const RAISE = 0.5;
     const shape = new RAPIER.Capsule(Math.max(0.01, body.height / 2 - body.radius), body.radius);
     const at = { x: feet.x, y: feet.y + RAISE + body.height / 2, z: feet.z };
-    return this.world.intersectionWithShape(at, { x: 0, y: 0, z: 0, w: 1 }, shape, undefined, groups(0xffff, GROUP.WORLD | GROUP.CHARACTER)) === null;
+    return this.world.intersectionWithShape(at, { x: 0, y: 0, z: 0, w: 1 }, shape, undefined, groups(0xffff, CHARACTER_HITS)) === null;
   }
 
   /**
@@ -349,7 +360,7 @@ export class PhysicsWorld {
     const collider = this.world.createCollider(
       RAPIER.ColliderDesc.capsule(half, body.radius)
         .setTranslation(feet.x, feet.y + centerOffset, feet.z)
-        .setCollisionGroups(groups(GROUP.CHARACTER, GROUP.WORLD | GROUP.CHARACTER)),
+        .setCollisionGroups(groups(GROUP.CHARACTER, CHARACTER_HITS)),
     );
     this.characters.set(id, { collider, centerOffset, radius: body.radius });
   }
@@ -381,7 +392,7 @@ export class PhysicsWorld {
     // Start from the sim's position (it is the authority; Rapier state is derived from it).
     c.collider.setTranslation({ x: feet.x, y: feet.y + c.centerOffset, z: feet.z });
     // Characters slide against the world and against each other (no walking through the Brute).
-    this.controller.computeColliderMovement(c.collider, delta, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, groups(GROUP.CHARACTER, GROUP.WORLD | GROUP.CHARACTER));
+    this.controller.computeColliderMovement(c.collider, delta, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, groups(GROUP.CHARACTER, CHARACTER_HITS));
     const m = this.controller.computedMovement();
     // Equivalent Rapier contact orders can differ by a few nanometres after restoring a world.
     // Quantize the controller result at one micrometre before integrating it into authoritative state.
@@ -428,7 +439,7 @@ export class PhysicsWorld {
   }
 
   /** Closest world hit along a ray. `dir` need not be normalized. */
-  raycast(origin: Readonly<Vec3>, dir: Readonly<Vec3>, maxDist: number, mask: number = GROUP.WORLD): RayHit | null {
+  raycast(origin: Readonly<Vec3>, dir: Readonly<Vec3>, maxDist: number, mask: number = SOLID): RayHit | null {
     const len = Math.hypot(dir.x, dir.y, dir.z);
     if (len < 1e-9) return null;
     const d = { x: dir.x / len, y: dir.y / len, z: dir.z / len };
@@ -443,7 +454,7 @@ export class PhysicsWorld {
   }
 
   /** Sweep a sphere from `origin` along `dir` (its length is the distance). Returns the free distance. */
-  sphereCast(origin: Readonly<Vec3>, dir: Readonly<Vec3>, radius: number, mask: number = GROUP.WORLD): { distance: number } | null {
+  sphereCast(origin: Readonly<Vec3>, dir: Readonly<Vec3>, radius: number, mask: number = SOLID): { distance: number } | null {
     const len = Math.hypot(dir.x, dir.y, dir.z);
     if (len < 1e-9) return null;
     const vel = { x: dir.x / len, y: dir.y / len, z: dir.z / len };
@@ -452,7 +463,7 @@ export class PhysicsWorld {
   }
 
   /** `sphereCast`, also giving the hit surface's normal (it faces back toward the sphere). */
-  sphereCastNormal(origin: Readonly<Vec3>, dir: Readonly<Vec3>, radius: number, mask: number = GROUP.WORLD): { distance: number; normal: Vec3 } | null {
+  sphereCastNormal(origin: Readonly<Vec3>, dir: Readonly<Vec3>, radius: number, mask: number = SOLID): { distance: number; normal: Vec3 } | null {
     const len = Math.hypot(dir.x, dir.y, dir.z);
     if (len < 1e-9) return null;
     const vel = { x: dir.x / len, y: dir.y / len, z: dir.z / len };

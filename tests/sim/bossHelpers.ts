@@ -47,7 +47,8 @@ export function until(w: SimWorld, p: Entity, when: () => boolean, max = 6000, w
 export function toPhase(w: SimWorld, p: Entity, boss: Entity, phase: 2 | 3): SimEvent[] {
   const cfg = ENEMIES[boss.brain!.def].boss!;
   boss.vitals!.hp = boss.vitals!.hpMax * (phase === 2 ? cfg.phase2 : cfg.phase3) - 1;
-  return until(w, p, () => boss.boss!.phase === phase, 1200, `phase ${phase}`);
+  // The phase steps the tick its line is crossed; its roar comes when the boss is next free.
+  return until(w, p, () => boss.boss!.phase === phase && !boss.boss!.roarDue && moveOf(boss) !== cfg.roar, 1200, `phase ${phase}`);
 }
 
 /** What the boss is doing now, by move id ('' when it isn't attacking). */

@@ -88,6 +88,19 @@ describe('PlaceholderMonsterView', () => {
     expect(v.squash.scale.y).toBeLessThan(1);
     v.dispose();
   });
+
+  // ENM-02: Pacha's held summons (the Unsung, the Constructs) were drawn before they were called.
+  it('is hidden while its enemy waits offstage (held), as EnemyBodies is', () => {
+    const v = new PlaceholderMonsterView(testDef);
+    const e = entity(null);
+    (e as { brain?: unknown }).brain = { held: true };
+    v.update(e, 1, 1 / 60);
+    expect(v.root.visible).toBe(false);
+    delete (e as { brain?: { held?: boolean } }).brain!.held;
+    v.update(e, 1, 1 / 60);
+    expect(v.root.visible).toBe(true);
+    v.dispose();
+  });
 });
 
 describe('placeholderViewFor', () => {

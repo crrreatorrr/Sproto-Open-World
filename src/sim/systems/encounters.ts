@@ -7,7 +7,7 @@ import { ENEMIES } from '../../content/enemies';
 import { PUMPKIN_FLEE_M, PUMPKIN_FLEE_TICKS, SHRINE_HUM_M, TREMOR_AT, TREMOR_EVERY, TREMOR_RADIUS } from '../../content/packs/encounterTune';
 import { QUESTS, type Objective } from '../../content/quests';
 import { flatDist } from '../combat/geometry';
-import type { Entity, WorldState } from '../entity';
+import type { Entity, EntityId, WorldState } from '../entity';
 import type { SimEvent } from '../events';
 import type { Vec3 } from '../math';
 import { countFor } from './rpg';
@@ -46,7 +46,7 @@ function callAdds(ctx: PolishCtx): void {
   for (const e of [...ctx.entities]) {
     const b = e.brain;
     const v = e.vitals;
-    if (!b || !v || b.called || dead(e)) continue;
+    if (!b || !v || b.called || b.state === 'leash' || dead(e)) continue;
     const adds = ENEMIES[b.def].adds;
     if (!adds || v.hp / v.hpMax > adds.below) continue;
     b.called = true;
@@ -55,11 +55,54 @@ function callAdds(ctx: PolishCtx): void {
       const at = { x: e.tf.pos.x + Math.sin(a) * 4, y: e.tf.pos.y, z: e.tf.pos.z + Math.cos(a) * 4 };
       const g = ctx.spawnAdd(adds.def, at, e.tf.yaw);
       g.brain!.summoned = true;
+      g.brain!.caller = e.id;
       g.brain!.state = 'engage';
       if (player) g.brain!.target = player.id;
     }
     ctx.events.push({ type: 'cue', cue: adds.cue, entity: e.id, pos: { ...e.tf.pos } });
   }
+}
+
+/**
+ * Whether a carrier gets its `item` back when its camp comes back (ENM-12): only while some player
+ * still wants it for a quest, that is a collect step for it not yet passed and fewer in the bag than
+ * it asks. A quest not yet taken still wants it. Otherwise the carry can't be farmed by resting.
+ */
+export function carryWanted(entities: readonly Entity[], item: string): boolean {
+  for (const e of entities) {
+    const p = e.progress;
+    if (!p) continue;
+    const held = p.inventory[item] ?? 0;
+    for (const [id, def] of Object.entries(QUESTS)) {
+      const q = p.quests[id];
+      if (q?.status === 'complete') continue;
+      const passed = q?.status === 'active' ? q.step : 0;
+      for (let i = passed; i < def.steps.length; i++) {
+        if (def.steps[i].objectives.some((o) => o.kind === 'collect' && o.item === item && held < o.count)) return true;
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * Adds their caller is done with (ENM-01). `fell`: the caller died (or is gone), so they fall with
+ * it. `gone`: its call is over, because it leashed home or came back whole (a rest, the player's
+ * death, a summon going offstage), so they leave. The caller calls a fresh set next time, never a
+ * set on top of the last.
+ */
+export function strayAdds(entities: readonly Entity[], get: (id: EntityId) => Entity | undefined): { fell: Entity[]; gone: Entity[] } {
+  const fell: Entity[] = [];
+  const gone: Entity[] = [];
+  for (const e of entities) {
+    const id = e.brain?.caller;
+    if (id === undefined) continue;
+    const c = get(id);
+    if (!c?.brain || dead(c)) {
+      if (!dead(e)) fell.push(e);
+    } else if (c.brain.state === 'leash' || !c.brain.called) gone.push(e);
+  }
+  return { fell, gone };
 }
 
 function knockPumpkins(ctx: PolishCtx): void {
