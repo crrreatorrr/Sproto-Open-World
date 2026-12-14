@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BUS_TRIM_DB, WebMixer, dbToGain } from '../../src/audio/engine/Mixer';
-import { FakeCompressor, FakeContext, FakeFilter, FakeGain, FakeNode } from './fakeAudio';
+import { FakeCompressor, FakeContext, FakeFilter, FakeGain, FakeNode, flush } from './fakeAudio';
 
 /** The mixer (docs/audio/SOUND_ARCHITECTURE.md §3.1, §3.4, §3.17) on a fake graph. */
 function setup(o: { hidden?: boolean; noCtx?: boolean } = {}) {
@@ -51,15 +51,15 @@ describe('mixer', () => {
     expect(music.gain.goal).toBeCloseTo(0.25 * dbToGain(BUS_TRIM_DB.music));
   });
 
-  it('routes buses → master → visibility → limiter(−6 dB, 8:1) → destination', () => {
+  it('routes buses → master → mute → visibility → limiter(−6 dB, 8:1) → destination', () => {
     const t = setup();
     t.mixer.attach();
     const lim = t.ctx.nodes.find((n): n is FakeCompressor => n instanceof FakeCompressor)!;
     expect([lim.threshold.value, lim.ratio.value, lim.knee.value, lim.attack.value, lim.release.value]).toEqual([-6, 8, 0, 0.003, 0.25]);
-    expect(path(t.mixer.input('music') as unknown as FakeNode, t.ctx)).toEqual(['gain', 'gain', 'biquad', 'gain', 'gain', 'compressor', 'destination']);
-    expect(path(t.mixer.input('ui') as unknown as FakeNode, t.ctx)).toEqual(['gain', 'gain', 'gain', 'compressor', 'destination']);
+    expect(path(t.mixer.input('music') as unknown as FakeNode, t.ctx)).toEqual(['gain', 'gain', 'biquad', 'gain', 'gain', 'gain', 'compressor', 'destination']);
+    expect(path(t.mixer.input('ui') as unknown as FakeNode, t.ctx)).toEqual(['gain', 'gain', 'gain', 'gain', 'compressor', 'destination']);
     for (const bus of ['ambience', 'sfx', 'voice'] as const) {
-      expect(path(t.mixer.input(bus) as unknown as FakeNode, t.ctx)).toEqual(['gain', 'gain', 'gain', 'gain', 'compressor', 'destination']);
+      expect(path(t.mixer.input(bus) as unknown as FakeNode, t.ctx)).toEqual(['gain', 'gain', 'gain', 'gain', 'gain', 'compressor', 'destination']);
     }
     // A group feeds the sfx bus's user gain.
     const enemy = t.mixer.input('sfx', 'enemy') as unknown as FakeNode;
@@ -74,7 +74,7 @@ describe('mixer', () => {
     // sfx user → sfx duck: Howler joins at the duck stage, so legacy volumes aren't applied twice.
     const sfxUser = t.mixer.input('sfx') as unknown as FakeNode;
     expect(t.howlerMaster.outs[0]).toBe(sfxUser.outs[0]);
-    expect(path(t.howlerMaster, t.ctx)).toEqual(['gain', 'gain', 'gain', 'gain', 'compressor', 'destination']);
+    expect(path(t.howlerMaster, t.ctx)).toEqual(['gain', 'gain', 'gain', 'gain', 'gain', 'compressor', 'destination']);
   });
 
   it('turns sliders into v² × the bus trim', () => {
@@ -152,15 +152,17 @@ describe('mixer', () => {
     expect(lp.frequency.goal).toBe(22000);
   });
 
-  it('fades out and suspends when hidden, resumes and fades in when shown (OW-020)', async () => {
+  it('hidden: fades out over 50 ms, then suspends; shown: resumes, then fades in over 150 ms (§9, OW-020)', async () => {
     const t = setup();
     t.mixer.attach();
     const vis = t.ctx.nodes.find((n) => n.outs[0] instanceof FakeCompressor) as FakeGain;
     const locks: boolean[] = [];
     t.mixer.onLockChange((l) => locks.push(l));
+    t.ctx.currentTime = 10;
     t.show(true);
     expect(t.mixer.hidden).toBe(true);
     expect(vis.gain.goal).toBe(0);
+    expect(vis.gain.events.at(-1)).toEqual({ fn: 'ramp', v: 0, t: 10.05 });
     expect(t.ctx.suspends).toBe(0); // after the 50 ms fade
     for (const fn of t.timers.splice(0)) fn();
     await Promise.resolve();
@@ -168,8 +170,75 @@ describe('mixer', () => {
     expect(t.mixer.locked).toBe(true); // a fight that starts now stays silent
     t.show(false);
     expect(t.ctx.resumes).toBe(1);
+    await flush();
     expect(vis.gain.goal).toBe(1);
+    expect(vis.gain.events.at(-1)).toEqual({ fn: 'ramp', v: 1, t: 10.15 });
     expect(locks).toEqual([true, false]);
+  });
+
+  it('fades in at once (no suspend, no resume) when shown again before the suspend', () => {
+    const t = setup();
+    t.mixer.attach();
+    const vis = t.ctx.nodes.find((n) => n.outs[0] instanceof FakeCompressor) as FakeGain;
+    t.show(true);
+    t.show(false);
+    for (const fn of t.timers.splice(0)) fn(); // the suspend finds the page shown
+    expect(t.ctx.suspends).toBe(0);
+    expect(t.ctx.resumes).toBe(0);
+    expect(vis.gain.goal).toBe(1);
+  });
+
+  it('mutes with its own gain after master, kept before the graph and separate from the sliders', () => {
+    const t = setup({ noCtx: true });
+    t.mixer.setVolume('master', 0.5);
+    t.mixer.setMuted(true);
+    expect(t.mixer.muted).toBe(true);
+    t.give();
+    t.mixer.attach();
+    const master = t.ctx.nodes.find((n) => n.kind === 'gain' && (n as FakeGain).gain.goal === 0.25) as FakeGain;
+    const mute = master.outs[0] as FakeGain;
+    expect(mute.gain.value).toBe(0);
+    expect(mute.outs[0].outs[0]).toBeInstanceOf(FakeCompressor); // mute → visibility → limiter
+    t.mixer.setMuted(false);
+    expect(mute.gain.goal).toBe(1);
+    expect(master.gain.goal).toBe(0.25); // the master slider is untouched
+    expect(t.mixer.slider('master')).toBe(0.5);
+    t.mixer.setMuted(true);
+    expect(mute.gain.goal).toBe(0);
+  });
+
+  it('keys transient ducks: the deepest wins (never multiplied), each ends with its own release', () => {
+    const t = setup();
+    t.mixer.attach();
+    const stage = (t.mixer.input('music') as unknown as FakeNode).outs[0] as FakeGain;
+    // A stinger-like duck (−8 dB, 50 ms / 500 ms) and an impact (−8 dB, 30 ms / 300 ms): −8, not −16.
+    t.mixer.duck('music', -8, 1, 0.05, 0.5);
+    t.mixer.duck('music', -8, 0.1, 0.03, 0.3, 'impact');
+    expect(t.mixer.duckDb('music')).toBe(-8);
+    expect(stage.gain.goal).toBeCloseTo(dbToGain(-8));
+    t.mixer.duck('music', -12, 0.1, 0.01, 0.3, 'impact');
+    expect(t.mixer.duckDb('music')).toBe(-12);
+    expect(stage.gain.events.at(-1)).toMatchObject({ fn: 'target', tau: 0.01 / 3 }); // its own attack
+    t.ctx.currentTime = 0.2; // the impact is over: back to the stinger's −8
+    t.mixer.update();
+    expect(t.mixer.duckDb('music')).toBe(-8);
+    expect(stage.gain.events.at(-1)).toMatchObject({ fn: 'target', tau: 0.3 / 3 });
+    t.ctx.currentTime = 1.1;
+    t.mixer.update();
+    expect(t.mixer.duckDb('music')).toBe(0);
+    expect(stage.gain.events.at(-1)).toMatchObject({ fn: 'target', tau: 0.5 / 3 }); // the stinger's release
+  });
+
+  it('a hold and a duck on the same stage: the deeper one wins, the hold releases with its own time', () => {
+    const t = setup();
+    t.mixer.attach();
+    const stage = (t.mixer.input('ambience') as unknown as FakeNode).outs[0] as FakeGain;
+    const up = t.mixer.hold('pause', 'ambience', -10, 0.15, 0.4);
+    t.mixer.duck('ambience', -6, 0.2);
+    expect(t.mixer.duckDb('ambience')).toBe(-10);
+    up();
+    expect(t.mixer.duckDb('ambience')).toBe(-6);
+    expect(stage.gain.events.at(-1)).toMatchObject({ fn: 'target', tau: 0.4 / 3 });
   });
 
   it('never resumes a context it did not suspend (a page shown before any gesture)', () => {

@@ -35,7 +35,7 @@ const volume = (key: NumberKey, label: string): SettingRow => ({
   step: (s, dir) => ({ ...s, [key]: Math.round(Math.min(1, Math.max(0, s[key] + dir * 0.1)) * 10) / 10 }),
 });
 
-const toggle = (key: 'invertY' | 'rumble' | 'grass', label: string): SettingRow => ({
+const toggle = (key: 'invertY' | 'rumble' | 'grass' | 'muted', label: string): SettingRow => ({
   key,
   label,
   text: (s) => (s[key] ? 'On' : 'Off'),
@@ -79,13 +79,16 @@ export const SETTING_GROUPS: readonly { title: string; rows: readonly SettingRow
   },
   {
     title: 'Audio',
+    // No Voices row: nothing plays on the voice bus yet, so it would be a slider that does nothing.
+    // `voiceVolume` is still kept and saved; the row comes back with the first spoken line.
+    // Mute sits last, so a stray A on the first row can't silence the game.
     rows: [
       volume('masterVolume', 'Master volume'),
       volume('musicVolume', 'Music'),
       volume('sfxVolume', 'Effects'),
       volume('ambienceVolume', 'Ambience'),
       volume('uiVolume', 'Menu sounds'),
-      volume('voiceVolume', 'Voices'),
+      toggle('muted', 'Mute'),
     ],
   },
 ];

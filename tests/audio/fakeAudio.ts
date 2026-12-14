@@ -40,6 +40,10 @@ export class FakeNode {
     this.kind = kind;
     ctx.nodes.push(this);
   }
+  /** AudioNode.context (the engine reuses a pooled gain only in its own context). */
+  get context(): FakeContext {
+    return this.ctx;
+  }
   connect<T>(n: T): T {
     this.outs.push(n as unknown as FakeNode);
     return n;
@@ -128,6 +132,8 @@ export class FakeContext {
   resumes = 0;
   suspends = 0;
   decodes: ArrayBuffer[] = [];
+  /** The duration (s) decodeAudioData gives a buffer. */
+  decodeDuration = 2;
   /** decodeAudioData fails for these byte lengths. */
   failDecode = new Set<number>();
   private fns: (() => void)[] = [];
@@ -172,7 +178,7 @@ export class FakeContext {
   decodeAudioData(bytes: ArrayBuffer): Promise<{ duration: number; bytes: number }> {
     this.decodes.push(bytes);
     if (this.failDecode.has(bytes.byteLength)) return Promise.reject(new Error('decode'));
-    return Promise.resolve({ duration: 2, bytes: bytes.byteLength });
+    return Promise.resolve({ duration: this.decodeDuration, bytes: bytes.byteLength });
   }
   sources(): FakeSource[] {
     return this.nodes.filter((n): n is FakeSource => n instanceof FakeSource);

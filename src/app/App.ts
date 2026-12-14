@@ -31,7 +31,7 @@ import type { HubLink } from '../hub/link';
 import { GAMEPAD, GUN_KEYS, GUN_PAD, KEYS, PAD, SPELL_WHEEL_PAD } from '../input/bindings';
 import { freshDigitChord, godChordPressed } from '../input/godChord';
 import { CommandBuilder } from '../input/CommandBuilder';
-import { applyControlPrefs, loadControlPrefs, saveControlPrefs } from '../input/controlPrefs';
+import { applyControlPrefs, loadControlPrefs, muteKeyPressed, saveControlPrefs } from '../input/controlPrefs';
 import { padGlyph } from '../input/Gamepad';
 import { keyLabel, promptLabel } from '../input/glyphs';
 import { aimAssist, assistTargetsFromView } from '../input/aimAssist';
@@ -78,7 +78,7 @@ import { Panels } from '../ui/panels';
 import { Tutorial, counterPrompt } from '../ui/tutorial';
 import { Reveals, affinityToast } from '../ui/Reveals';
 import { RpgHud, type HudRpgState } from '../ui/RpgHud';
-import { RpgMenus } from '../ui/rpgMenus';
+import { RpgMenus, menuStepSound } from '../ui/rpgMenus';
 import { compassOffset, dreamDetour, gallopLabel, gunBlockHint, headingTo, interactLabel, leadLine, trackedQuest } from '../ui/rpgText';
 import { BarkBubbles } from '../ui/barkBubble';
 import { loadSettings, motionScale, saveSettings, type Settings } from '../ui/settings';
@@ -447,9 +447,12 @@ export class App {
       });
     }
     // MenuNav names the kind of move (a cursor step, a tab, a slider) once it tells them apart.
-    this.nav.onMove = (kind?: 'move' | 'tab' | 'adjust') => this.audio.ui(kind ?? 'move');
+    // The Brick Phone's keys and ring, and the Map tab's pins, replace the plain move and confirm.
+    this.nav.onMove = (kind?: 'move' | 'tab' | 'adjust') => {
+      if (kind === 'tab' || kind === 'adjust' || !this.menuCue('move')) this.audio.ui(kind ?? 'move');
+    };
     this.nav.onConfirm = () => {
-      this.audio.ui('confirm');
+      if (!this.menuCue('confirm')) this.audio.ui('confirm');
       this.input.pad.rumble(GAMEPAD.rumble.uiConfirm);
     };
     this.nav.onBackSound = () => this.audio.ui('back');
@@ -536,6 +539,18 @@ export class App {
     );
   }
 
+  /** Play the focused item's own menu sound (ui/rpgMenus.ts menuStepSound). False: it has none, or it was refused. */
+  private menuCue(what: 'move' | 'confirm'): boolean {
+    const id = menuStepSound(this.nav.focused(), what, this.nav.top === this.rpgMenus.phone);
+    return id !== null && this.audio.cue(id);
+  }
+
+  /** M: mute or unmute (the same setting as Settings → Audio → Mute, saved with the rest). */
+  private toggleMute(): void {
+    const muted = this.menus.toggleMute();
+    this.hud.toast(muted ? 'Sound muted (M to unmute)' : 'Sound on', { now: true });
+  }
+
   private applySettings(s: Settings): void {
     this.rig.mouseScale = s.mouseSensitivity;
     this.rig.padScale = s.padSensitivity;
@@ -577,6 +592,8 @@ export class App {
         if (e.code === 'BracketRight') this.cycleClip(1);
         if (e.code === 'BracketLeft') this.cycleClip(-1);
       }
+      // M mutes and unmutes, in play or paused. Ignored in a text field, while rebinding, and while feedback is open.
+      if ((this.state === 'playing' || this.state === 'paused') && !this.feedbackHold && muteKeyPressed(e, !!this.nav.top?.capturing?.())) this.toggleMute();
       // 99 toggles testing God Mode. Ignored in a text field, while rebinding, and while feedback is open.
       if ((this.state === 'playing' || this.state === 'paused') && this.sim && !this.feedbackHold &&
         godChordPressed(this.godChord, e, performance.now(), !!this.nav.top?.capturing?.())) {
@@ -1372,7 +1389,7 @@ export class App {
     // Far off over the valley, the Drake calls as it passes (high over the player).
     if (this.world.flyover?.takeCry()) {
       const at = this.player?.root.position;
-      if (!this.audio.cue('sfx_boss_drake_flyover', at ? { pos: { x: at.x, y: at.y + 45, z: at.z } } : undefined)) this.audio.play('bossSlam', 0.5, 0.35);
+      this.audio.flyover(at ? { x: at.x, y: at.y + 45, z: at.z } : null);
     }
   }
 

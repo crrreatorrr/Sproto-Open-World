@@ -7,10 +7,11 @@
  *
  * The `BossTension` class plays the per-boss specials from events the combat plugin owns (it only
  * observes them): a wind-up that closes the music in, a slam that ducks it, a burrowing boss heard
- * through earth, a flashbang's ringing.
+ * through earth, a flashbang's ringing (softer with "Screen flashes" reduced or off), the Drake's
+ * reflected-fireball `crack`.
  */
 import { TICK_HZ } from '../../content/tuning';
-import type { BossFamily, Mixer, PlayOptions, SoundEngine, VoiceHandle } from '../api';
+import type { AudioSettings, BossFamily, Mixer, PlayOptions, SoundEngine, VoiceHandle } from '../api';
 import type { SimEvent } from '../../sim/events';
 import type { Entity, EntityId } from '../../sim/entity';
 import { playable } from './tracks';
@@ -28,6 +29,8 @@ export type TensionSpecial =
   /** The music speeds up through the wind-up, drops at the hit, then settles (Bitcoin Obama's pump and dump). */
   | { on: 'telegraph'; move: string; do: 'rate'; up: number; hit: number }
   | { on: 'bossImpact' | 'rockLand'; do: 'duck'; db: number; minGap: number }
+  /** A combat `cue` on the boss (the Drake's `crack`: a reflected fireball breaks its stance). */
+  | { on: 'cue'; cue: CueName; do: 'duck'; db: number; minGap: number }
   /** While `boss.under` (burrowed). */
   | { on: 'under'; do: 'lowpass'; hz: number }
   /** The move hits me: everything but the player rings down, the music closes in, `sfx_tinnitus`. */
@@ -48,9 +51,14 @@ export interface BossAudioPlan {
   epilogue?: string;
 }
 
+type CueName = Extract<SimEvent, { type: 'cue' }>['cue'];
+
 export const RISER = 'sfx_boss_phase_riser';
-/** The riser's length (s): it is scheduled to end on a bar. */
-export const RISER_SEC = 2.5;
+/**
+ * The riser's length (s): it is scheduled to end on a bar (or with a wind-up, started part-way in when
+ * the wind-up is shorter). 4.0 s: the shared generic pack's `sfx_boss_riser`, copied in as this id.
+ */
+export const RISER_SEC = 4.0;
 export const PHASE_HIT = 'sfx_boss_phase_hit';
 export const INTRO_IMPACT = 'sfx_boss_intro_impact';
 export const TINNITUS = 'sfx_tinnitus';
@@ -90,6 +98,7 @@ export const BOSS_AUDIO: Readonly<Record<string, BossAudioPlan>> = {
     specials: [
       { on: 'telegraph', move: 'dive', do: 'riser', endsWithWindup: true },
       { on: 'telegraph', move: 'dive', do: 'duck', db: -3 },
+      { on: 'cue', cue: 'crack', do: 'duck', db: -4, minGap: 0.5 },
     ],
   },
   mega_tinubu: {
@@ -182,6 +191,16 @@ export function playFirst(engine: SoundEngine, chain: readonly (string | undefin
   return null;
 }
 
+/**
+ * The flashbang's ringing by the "Screen flashes" setting (AudioSettings.flash): the full ring,
+ * a shorter shallower one, or (off) only a short dip with no ring and no low-pass.
+ */
+export const TINNITUS_BY_FLASH: Readonly<Record<AudioSettings['flash'], { db: number; hold: number; lowpass: number | null; ring: number }>> = {
+  full: { db: -14, hold: 1.6, lowpass: 700, ring: 1 },
+  reduced: { db: -8, hold: 0.8, lowpass: 1400, ring: 0.5 },
+  off: { db: -4, hold: 0.4, lowpass: null, ring: 0 },
+};
+
 /** What BossTension needs of the director. */
 export interface TensionHost {
   /** Set the boss theme's playback rate (ramp s); null restores it. */
@@ -196,6 +215,8 @@ export class BossTension {
   private under = false;
   private readonly lastDuck = new Map<string, number>();
   private releases = new Map<string, () => void>();
+  /** The "Screen flashes" setting: the tinnitus softens when it is reduced or off. */
+  flash: AudioSettings['flash'] = 'full';
 
   constructor(
     private readonly engine: SoundEngine,
@@ -240,6 +261,9 @@ export class BossTension {
       case 'rockLand':
         this.impact('rockLand', now);
         return;
+      case 'cue':
+        if (e.entity === this.boss) this.impact('cue', now, e.cue);
+        return;
       case 'hit':
         if (e.target === me && e.attacker === this.boss) {
           for (const sp of this.plan.specials ?? []) if (sp.on === 'hitMe' && sp.move === e.move) this.tinnitus(now);
@@ -279,8 +303,9 @@ export class BossTension {
           this.sched.at(end, () => this.mixer.lowpass('tension', null, 0.3), 'tension');
           break;
         case 'riser': {
-          // Only a generated riser: the legacy rise on every wind-up would be noise.
-          if (playable(this.engine.def(RISER))) this.engine.play(RISER, { at: Math.max(now, end - RISER_SEC) });
+          // Only a generated riser: the legacy rise on every wind-up would be noise. A wind-up shorter
+          // than the riser starts it part-way in, so it still ends with the wind-up.
+          if (playable(this.engine.def(RISER))) this.engine.play(RISER, { at: Math.max(now, end - RISER_SEC), offset: Math.max(0, RISER_SEC - windup) });
           break;
         }
         case 'duck': {
@@ -293,7 +318,7 @@ export class BossTension {
           break;
         }
         case 'hitDuck':
-          this.sched.at(end, () => this.mixer.duck('music', sp.db, 0.25, 0.03, 0.3), 'tension');
+          this.sched.at(end, () => this.mixer.duck('music', sp.db, 0.25, 0.03, 0.3, 'tension.hit'), 'tension');
           break;
         case 'rate':
           this.host.themeRate(sp.up, windup);
@@ -307,21 +332,26 @@ export class BossTension {
     }
   }
 
-  private impact(on: 'bossImpact' | 'rockLand', now: number): void {
+  private impact(on: 'bossImpact' | 'rockLand' | 'cue', now: number, cue?: CueName): void {
     for (const sp of this.plan?.specials ?? []) {
-      if (sp.on !== on || sp.do !== 'duck') continue;
-      const last = this.lastDuck.get(on) ?? -Infinity;
+      if (sp.on !== on || sp.do !== 'duck' || (sp.on === 'cue' && sp.cue !== cue)) continue;
+      const key = sp.on === 'cue' ? `cue:${sp.cue}` : on;
+      const last = this.lastDuck.get(key) ?? -Infinity;
       if (now - last < sp.minGap) continue;
-      this.lastDuck.set(on, now);
-      this.mixer.duck('music', sp.db, 0.25, 0.03, 0.3);
+      this.lastDuck.set(key, now);
+      this.mixer.duck('music', sp.db, 0.25, 0.03, 0.3, `tension.${key}`);
+      if (sp.on === 'cue') this.host.log('tension', { special: 'duck', cue: sp.cue });
     }
   }
 
   private tinnitus(now: number): void {
-    this.mixer.duck('all-but-player', -14, 1.6, 0.02, 0.8);
-    this.mixer.lowpass('tinnitus', 700, 0.05);
-    this.sched.at(now + 1.6, () => this.mixer.lowpass('tinnitus', null, 0.8), 'tension');
-    playFirst(this.engine, [TINNITUS], undefined, false);
-    this.host.log('tension', { special: 'tinnitus' });
+    const t = TINNITUS_BY_FLASH[this.flash] ?? TINNITUS_BY_FLASH.full;
+    this.mixer.duck('all-but-player', t.db, t.hold, 0.02, 0.8, 'tinnitus');
+    if (t.lowpass !== null) {
+      this.mixer.lowpass('tinnitus', t.lowpass, 0.05);
+      this.sched.at(now + t.hold, () => this.mixer.lowpass('tinnitus', null, 0.8), 'tension');
+    }
+    if (t.ring > 0) playFirst(this.engine, [TINNITUS], { gain: t.ring }, false);
+    this.host.log('tension', { special: 'tinnitus', flash: this.flash });
   }
 }

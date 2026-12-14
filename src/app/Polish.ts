@@ -188,7 +188,7 @@ export class Polish {
     const { x, z } = p.tf.pos;
     this.d.audio.frame({
       view, me: p.id, player: p, playerView: this.player, dt, mode: this.d.mode, camera: c,
-      cells: this.d.cells, region: this.d.streamed ? regionAt(x, z).id : null,
+      cells: this.d.cells, region: this.d.streamed ? regionAt(x, z).id : null, ground: this.d.ground,
     });
   }
 

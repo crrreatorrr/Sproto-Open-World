@@ -5,7 +5,6 @@
  * through a panner at the muzzle for anyone else's). The tick's `hit` is the SimEvent hit's sound
  * (`sfx_bullet_hit_*`, combat.ts): here only a critical gets its tick, on the ui bus.
  */
-import { Howler } from 'howler';
 import type { GunType } from '../../content/guns';
 import type { AudioFrame, BusId, GunAudioEvent, SfxGroup, Vec3Like } from '../api';
 import { playCritSfx, playDryFireSfx, playGunshot, playHitmarkerSfx, playReloadSfx } from '../gunSfx';
@@ -28,13 +27,14 @@ export function createGuns(kit: CueKit): Guns {
   const { rt } = kit;
 
   /**
-   * The node a synth voice goes into, and the gain it plays at. Step 0's mixer hands out Howler's
-   * master gain for every input, which applies no effects slider, so the synth applies it itself.
+   * The node a synth voice goes into (always the mixer's input: §3.1), and the gain it plays at. A
+   * mixer with no graph (no Web Audio, or before it attaches) hands out Howler's master gain, which
+   * applies no effects slider, so then the synth applies it itself.
    */
   function route(bus: BusId, group: SfxGroup | undefined, pos: Vec3Like | null): { dest: AudioNode; gain: number } | null {
     try {
       const input = rt.mixer.input(bus, group);
-      const gain = input === legacyMaster() ? legacyOf(rt)?.sfx ?? 1 : 1;
+      const gain = (rt.mixer as { attached?: boolean }).attached === false ? legacyOf(rt)?.sfx ?? 1 : 1;
       if (!pos) return { dest: input, gain };
       const ctx = input.context;
       const p = ctx.createPanner();
@@ -79,9 +79,4 @@ export function createGuns(kit: CueKit): Guns {
       return cue(id, (g, d) => playHitmarkerSfx(g, d), mine ? null : pos, mine);
     },
   };
-}
-
-/** Howler's master gain (step 0's every input), or null. */
-function legacyMaster(): AudioNode | null {
-  return (Howler as unknown as { masterGain?: AudioNode }).masterGain ?? null;
 }

@@ -18,10 +18,13 @@ import { createGuns } from './guns';
 import { createPlayerCues } from './player';
 import { createSpellCues } from './spells';
 
-/** The legacy sounds the combat stand-ins lean on most, fetched when play starts. */
-const PRELOAD = ['clash', 'hurt', 'pillarHit', 'boltHit', 'rugWhoosh', 'carpetWhoosh', 'shieldBlock', 'shieldPerfect', 'stunHit', 'fireBurn', 'pillarCrumble', 'defeat', 'lifePackPickup'];
-/** The generated files the player hears first. */
-const PRELOAD_NEW = [
+/**
+ * Fetched when play starts: the legacy sounds the combat stand-ins lean on most, then the generated
+ * files the player hears first.
+ */
+const PRELOAD: readonly string[] = [
+  'clash', 'hurt', 'pillarHit', 'boltHit', 'rugWhoosh', 'carpetWhoosh', 'shieldBlock', 'shieldPerfect', 'stunHit', 'fireBurn',
+  'pillarCrumble', 'defeat', 'lifePackPickup',
   'sfx_staff_hit_heavy', 'sfx_staff_hit_hard', 'sfx_staff_hit_crit', 'sfx_guard_block', 'sfx_guard_parry', 'sfx_player_hurt',
   'sfx_player_hit_thud',
 ];
@@ -230,10 +233,10 @@ export const createCombat: PluginFactory<CombatPlugin> = (rt) => {
     frame(f) {
       if (!warmed) {
         warmed = true;
-        void rt.engine.preload([...PRELOAD, ...PRELOAD_NEW]);
+        void rt.engine.preload(PRELOAD);
       }
       player.frame(f);
-      enemies.frame(f, (e, ff) => bosses.engage(e, ff));
+      enemies.frame(f, bosses.engage);
       bosses.frame(f);
       spells.frame(f);
     },

@@ -21,7 +21,7 @@ const FRAGMENTS = ['core', 'music', 'combat', 'world'];
 const check = process.argv.includes('--check');
 
 /** The engine's defaults: a table entry leaves a field out when it holds this value. */
-const DEFAULTS = { variants: 1, loop: false, priority: 50, maxInstances: 4, gainDb: 0, pitchJitter: 0.03, gainJitterDb: 1.5, minGapMs: 0 };
+const DEFAULTS = { variants: 1, loop: false, priority: 50, maxInstances: 4, gainDb: 0, pitchJitter: 0.03, gainJitterDb: 1.5, minGapMs: 25 };
 /** SoundDef's fields (src/audio/api.ts), in table order. Everything else (triggers, source, notes) stays in the manifest. */
 const RUNTIME = ['id', 'status', 'bus', 'group', 'dir', 'variants', 'loop', 'priority', 'maxInstances', 'gainDb', 'pitchJitter',
   'gainJitterDb', 'minGapMs', 'scope', 'scopes', 'ducksMusic', 'spatial', 'music', 'fallback', 'sets'];

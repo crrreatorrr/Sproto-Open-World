@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { EntityId } from '../../src/sim/entity';
-import { HEARTBEAT, heartbeatGain, heartbeatRate, LowHealth, LOW_LOWPASS } from '../../src/audio/music/lowHealth';
+import { HEARTBEAT, HEARTBEAT_DB, heartbeatGain, heartbeatRate, LowHealth, LOW_ENTER, LOW_EXIT, LOW_LOWPASS } from '../../src/audio/music/lowHealth';
 import { Clock, FakeEngine, FakeMixer, harness } from './musicFakes';
 
 /** Low health (docs/audio/SOUND_ARCHITECTURE.md §3.10): enter below 0.25, exit above 0.30, the heartbeat's curves. */
@@ -14,14 +14,20 @@ function rig() {
 }
 
 describe('the heartbeat curves', () => {
-  it('gain 0.4 → 1 and rate 0.95 → 1.25 as health goes from a quarter to nothing', () => {
-    expect(heartbeatGain(0.25)).toBeCloseTo(0.4, 9);
-    expect(heartbeatGain(0.125)).toBeCloseTo(0.7, 9);
+  it('§9: enter below 25 %, exit above 30 %, a 1.2 kHz low-pass, the heartbeat at −8 dB as it comes in', () => {
+    expect([LOW_ENTER, LOW_EXIT, LOW_LOWPASS, HEARTBEAT_DB]).toEqual([0.25, 0.3, 1200, -8]);
+    expect(20 * Math.log10(heartbeatGain(0.25))).toBeCloseTo(-8, 9);
+  });
+
+  it('gain −8 dB → 0 dB and rate 0.95 → 1.25 as health goes from a quarter to nothing', () => {
+    const entry = 10 ** (-8 / 20);
+    expect(heartbeatGain(0.25)).toBeCloseTo(entry, 9);
+    expect(heartbeatGain(0.125)).toBeCloseTo((entry + 1) / 2, 9);
     expect(heartbeatGain(0)).toBeCloseTo(1, 9);
     expect(heartbeatRate(0.25)).toBeCloseTo(0.95, 9);
     expect(heartbeatRate(0)).toBeCloseTo(1.25, 9);
     // Inside the hysteresis band it stays at the threshold values.
-    expect(heartbeatGain(0.28)).toBeCloseTo(0.4, 9);
+    expect(heartbeatGain(0.28)).toBeCloseTo(entry, 9);
     expect(heartbeatRate(0.28)).toBeCloseTo(0.95, 9);
   });
 

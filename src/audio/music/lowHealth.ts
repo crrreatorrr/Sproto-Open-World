@@ -3,7 +3,9 @@
  * closes in (a low-pass) and a heartbeat loops under everything, faster and louder the lower you go.
  *
  * - Enter: alive, app playing or paused, and hp/hpMax < 0.25. Exit: above 0.30 (hysteresis), on
- *   death, on respawn, or on `end()`.
+ *   death, on respawn, or on `end()` (AUDIO_SPEC §9).
+ * - The music bus low-passes to 1.2 kHz (§9).
+ * - The heartbeat loops at −8 dB as it comes in (§9), and swells to 0 dB and 1.25× as health runs out.
  * - The heartbeat fades in over 0.5 s and out over 0.8 s, and drops a further −12 dB while paused.
  */
 import type { AppState } from '../../app/App';
@@ -14,6 +16,8 @@ export const LOW_ENTER = 0.25;
 export const LOW_EXIT = 0.3;
 export const HEARTBEAT = 'sfx_lowhealth_heartbeat';
 export const LOW_LOWPASS = 1200;
+/** The heartbeat's level on entry (§9: −8 dB). */
+export const HEARTBEAT_DB = -8;
 const LOWPASS_IN = 0.4;
 const LOWPASS_OUT = 0.8;
 const FADE_IN = 0.5;
@@ -22,8 +26,9 @@ const PAUSED_DB = -12;
 /** Gain and rate move only by more than this (no automation every frame). */
 const STEP = 0.01;
 
-/** The heartbeat's gain at health fraction `frac`: 0.4 at the threshold, 1 at zero. */
-export const heartbeatGain = (frac: number): number => 0.4 + 0.6 * depth(frac);
+const ENTRY_GAIN = dbToGain(HEARTBEAT_DB);
+/** The heartbeat's gain at health fraction `frac`: −8 dB at the threshold, 0 dB at zero. */
+export const heartbeatGain = (frac: number): number => ENTRY_GAIN + (1 - ENTRY_GAIN) * depth(frac);
 /** Its rate: 0.95 at the threshold, 1.25 at zero. */
 export const heartbeatRate = (frac: number): number => 0.95 + 0.3 * depth(frac);
 const depth = (frac: number): number => (LOW_ENTER - Math.min(LOW_ENTER, Math.max(0, frac))) / LOW_ENTER;

@@ -1996,7 +1996,7 @@
     "kind": "sfx",
     "out": "sfx",
     "status": "pending",
-    "node_id": null,
+    "node_id": "NkiasRsqobtE1WYAs4bM",
     "files": [],
     "generation_id": null,
     "credits": 0,
@@ -2012,7 +2012,7 @@
     "est_credits": 1,
     "measured": null,
     "problems": [
-      "not generated: ElevenLabs daily limit hit; node not yet added"
+      "not generated: ElevenLabs daily limit hit; node added, not run"
     ]
   },
   {
@@ -2020,7 +2020,7 @@
     "kind": "sfx",
     "out": "sfx",
     "status": "pending",
-    "node_id": null,
+    "node_id": "g7NEmBEys5Pz6CddlWry",
     "files": [],
     "generation_id": null,
     "credits": 0,
@@ -2036,7 +2036,7 @@
     "est_credits": 1,
     "measured": null,
     "problems": [
-      "not generated: ElevenLabs daily limit hit; node not yet added"
+      "not generated: ElevenLabs daily limit hit; node added, not run"
     ]
   },
   {
@@ -2044,7 +2044,7 @@
     "kind": "sfx",
     "out": "sfx",
     "status": "pending",
-    "node_id": null,
+    "node_id": "M9xgls78ueMRrTA6Ru3S",
     "files": [],
     "generation_id": null,
     "credits": 0,
@@ -2060,7 +2060,7 @@
     "est_credits": 1.7,
     "measured": null,
     "problems": [
-      "not generated: ElevenLabs daily limit hit; node not yet added"
+      "not generated: ElevenLabs daily limit hit; node added, not run"
     ]
   },
   {
@@ -2068,7 +2068,7 @@
     "kind": "sfx",
     "out": "sfx",
     "status": "pending",
-    "node_id": null,
+    "node_id": "jmTLLP4k9rI1yN8aFsiH",
     "files": [],
     "generation_id": null,
     "credits": 0,
@@ -2084,7 +2084,7 @@
     "est_credits": 1.7,
     "measured": null,
     "problems": [
-      "not generated: ElevenLabs daily limit hit; node not yet added"
+      "not generated: ElevenLabs daily limit hit; node added, not run"
     ]
   },
   {
@@ -2092,7 +2092,7 @@
     "kind": "sfx",
     "out": "sfx",
     "status": "pending",
-    "node_id": null,
+    "node_id": "jcRJCqZ9npXBDT6YzN2I",
     "files": [],
     "generation_id": null,
     "credits": 0,
@@ -2108,7 +2108,7 @@
     "est_credits": 2,
     "measured": null,
     "problems": [
-      "not generated: ElevenLabs daily limit hit; node not yet added"
+      "not generated: ElevenLabs daily limit hit; node added, not run"
     ]
   },
   {
@@ -2116,7 +2116,7 @@
     "kind": "sfx",
     "out": "sfx",
     "status": "pending",
-    "node_id": null,
+    "node_id": "udcCwyMJvZNRvDucxYYi",
     "files": [],
     "generation_id": null,
     "credits": 0,
@@ -2132,7 +2132,7 @@
     "est_credits": 1.4,
     "measured": null,
     "problems": [
-      "not generated: ElevenLabs daily limit hit; node not yet added"
+      "not generated: ElevenLabs daily limit hit; node added, not run"
     ]
   },
   {
@@ -2140,7 +2140,7 @@
     "kind": "sfx",
     "out": "sfx",
     "status": "pending",
-    "node_id": null,
+    "node_id": "r0vFIxofG1asoQ6o3djM",
     "files": [],
     "generation_id": null,
     "credits": 0,
@@ -2156,7 +2156,7 @@
     "est_credits": 1.4,
     "measured": null,
     "problems": [
-      "not generated: ElevenLabs daily limit hit; node not yet added"
+      "not generated: ElevenLabs daily limit hit; node added, not run"
     ]
   }
 ]

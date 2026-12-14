@@ -111,9 +111,10 @@ production build has no such endpoint, so it saves in the browser only.
 | Open the journal on Gear | I | View, then LB / RB |
 | Switch menu tabs | Q / E | LB / RB |
 | Menus: move, choose, back | Arrows or WASD, Enter, Esc, or the mouse | D-pad or left stick, A, B |
+| Mute / unmute the sound | M | Settings → Audio → Mute |
 | Send feedback (the game pauses; options, a note, a screenshot): 1–7 pick, Tab moves, Enter sends, Esc closes | N twice | — (keyboard only) |
 
-Everything is remappable in Settings → Controls (N stays the feedback key), and the prompts switch to
+Everything is remappable in Settings → Controls (N stays the feedback key and M the mute key), and the prompts switch to
 your pad's glyphs when you use it.
 
 **Feedback** works as in Sproto Duel and Sproto Shooter: the hub SDK's window (`vendor/hub-sdk`,

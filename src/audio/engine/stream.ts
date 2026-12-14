@@ -1,4 +1,5 @@
 import type { StreamHandle } from '../api';
+import { ramp } from './Mixer';
 
 /**
  * Streamed loops (docs/audio/SOUND_ARCHITECTURE.md §3.5): two media elements, each through a
@@ -79,23 +80,16 @@ export class Stream implements StreamHandle {
     else g.setValueAtTime(this.base, t);
   }
 
-  setGain(linear: number, ramp = 0.05): void {
-    if (!this.isAlive) return;
-    const t = this.deps.ctx.currentTime;
-    const g = this.out.gain;
-    g.cancelScheduledValues(t);
-    g.setValueAtTime(g.value, t);
-    g.linearRampToValueAtTime(this.base * linear, t + Math.max(0.001, ramp));
+  setGain(linear: number, time = 0.05): void {
+    if (this.isAlive) ramp(this.out.gain, this.base * linear, this.deps.ctx.currentTime, Math.max(0.001, time));
   }
 
   stop(fade = 0.5): void {
     if (!this.isAlive) return;
     const t = this.deps.ctx.currentTime;
-    const g = this.out.gain;
-    g.cancelScheduledValues(t);
-    g.setValueAtTime(g.value, t);
-    g.linearRampToValueAtTime(0, t + Math.max(0.01, fade));
-    this.stopAt = t + Math.max(0.01, fade);
+    const f = Math.max(0.01, fade);
+    ramp(this.out.gain, 0, t, f);
+    this.stopAt = t + f;
     if (!this.started) this.dispose();
   }
 
@@ -124,8 +118,8 @@ export class Stream implements StreamHandle {
       this.crossing = true;
       b.el.currentTime = 0;
       play(b.el);
-      ramp(b.gain.gain, 1, t, x);
-      ramp(a.gain.gain, 0, t, x);
+      ramp(b.gain.gain, 1, t, Math.max(0.01, x));
+      ramp(a.gain.gain, 0, t, Math.max(0.01, x));
     } else if (this.crossing && (a.el.currentTime < d - x || a.el.paused)) {
       // The old side looped round (or ended): the crossfade is over.
       a.el.pause();
@@ -153,12 +147,6 @@ export class Stream implements StreamHandle {
       // Audio is optional.
     }
   }
-}
-
-function ramp(p: AudioParam, goal: number, t: number, time: number): void {
-  p.cancelScheduledValues(t);
-  p.setValueAtTime(p.value, t);
-  p.linearRampToValueAtTime(goal, t + Math.max(0.01, time));
 }
 
 function play(el: MediaLike): void {

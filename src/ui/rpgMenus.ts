@@ -365,3 +365,18 @@ export class RpgMenus {
   }
 
 }
+
+/**
+ * A menu step's own sound, where the screen has one (docs/audio/SOUND_MAP.md); null keeps the usual
+ * ui_move / ui_confirm. App's MenuNav hooks call it with the item in focus (after a move, before a
+ * confirm's click), so the pad and the keyboard hear the same thing.
+ * - The Brick Phone (`onPhone`): every move and confirm is a keypad press, and calling a shrine (a
+ *   CALL row, `data-shrine`) rings out instead.
+ * - The Map tab: stepping onto a row lights its pin (mapTab.ts marks those rows `data-pin`; that
+ *   module is a deferred chunk, so the check lives here on the boot path).
+ */
+export function menuStepSound(item: { readonly dataset: DOMStringMap } | undefined, what: 'move' | 'confirm', onPhone: boolean): string | null {
+  if (onPhone) return what === 'confirm' && item?.dataset.shrine !== undefined ? 'ui_phone_ring' : 'ui_phone_key';
+  if (what === 'move' && item?.dataset.pin !== undefined) return 'ui_map_pin';
+  return null;
+}

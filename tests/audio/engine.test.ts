@@ -1,16 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import type { SoundDef, VoiceHandle } from '../../src/audio/api';
-import { WebMixer } from '../../src/audio/engine/Mixer';
-import { BUS_CAP, Engine } from '../../src/audio/engine/SoundEngine';
+import { WebMixer, dbToGain } from '../../src/audio/engine/Mixer';
+import { BUS_CAP, Engine, VOICE_CAP } from '../../src/audio/engine/SoundEngine';
 import type { MediaLike } from '../../src/audio/engine/stream';
 import type { SoundTableEntry } from '../../src/audio/generated/soundTable';
 import { FakeContext, FakeGain, FakePanner, FakeSource, flush } from './fakeAudio';
 
 /** The engine (docs/audio/SOUND_ARCHITECTURE.md §3.5) on a fake graph, a fake fetch and a fake clock. */
 type Entry = SoundTableEntry & Partial<SoundDef>;
-const sfx = (id: string, o: Partial<SoundDef> = {}): Entry => ({ id, status: 'new', bus: 'sfx', dir: 'sfx', scope: 'play', ...o });
+/** An sfx entry; minGapMs 0 unless given, so a test can play an id twice in one instant. */
+const sfx = (id: string, o: Partial<SoundDef> = {}): Entry => ({ id, status: 'new', bus: 'sfx', dir: 'sfx', scope: 'play', minGapMs: 0, ...o });
 
-function setup(table: Entry[], o: { attach?: boolean; running?: boolean; missing?: string[]; late?: boolean } = {}) {
+function setup(table: Entry[], o: { attach?: boolean; running?: boolean; missing?: string[]; late?: boolean; maxVoices?: number } = {}) {
   const ctx = new FakeContext();
   if (o.running === false) ctx.state = 'suspended';
   let have = o.attach !== false;
@@ -40,6 +41,7 @@ function setup(table: Entry[], o: { attach?: boolean; running?: boolean; missing
       return seed / 2147483647;
     },
     wallMs: () => wall,
+    maxVoices: o.maxVoices,
     media: (url) => {
       const m = new FakeMedia(url);
       media.push(m);
@@ -121,7 +123,7 @@ describe('sound engine', () => {
   });
 
   it('at a bus cap, steals a lower-or-equal priority voice, else rejects (null) below 80', async () => {
-    const t = setup([sfx('sfx_hi', { priority: 70, maxInstances: 99 }), sfx('sfx_lo', { priority: 10 }), sfx('sfx_hit', { priority: 80 })]);
+    const t = setup([sfx('sfx_hi', { priority: 70, maxInstances: 99 }), sfx('sfx_lo', { priority: 10 }), sfx('sfx_hit', { priority: 80 })], { maxVoices: 99 });
     await t.ready(['sfx_hi', 'sfx_lo', 'sfx_hit']);
     const hi: VoiceHandle[] = [];
     for (let i = 0; i < BUS_CAP.sfx; i++) hi.push(t.engine.play('sfx_hi')!);
@@ -137,7 +139,7 @@ describe('sound engine', () => {
   it('accepts a priority ≥ 80 sound even when nothing can be stolen', async () => {
     const t = setup([sfx('sfx_boss', { priority: 95, maxInstances: 99 }), sfx('sfx_hit', { priority: 80 })]);
     await t.ready(['sfx_boss', 'sfx_hit']);
-    for (let i = 0; i < BUS_CAP.sfx; i++) t.engine.play('sfx_boss');
+    for (let i = 0; i < VOICE_CAP; i++) t.engine.play('sfx_boss');
     const h = t.engine.play('sfx_hit');
     expect(h).not.toBeNull();
     expect(h!.alive).toBe(false);
@@ -216,7 +218,7 @@ describe('sound engine', () => {
   });
 
   it('while locked: a one-shot is dropped (accepted), a loop is created and waits for the context', async () => {
-    const t = setup([sfx('sfx_o'), { id: 'amb_x', status: 'new', bus: 'ambience', dir: 'ambience', scope: 'play', loop: true }], { running: false });
+    const t = setup([sfx('sfx_o'), { id: 'amb_x', status: 'new', bus: 'ambience', dir: 'ambience', scope: 'play', loop: true, spatial: {} }], { running: false });
     await t.ready(['sfx_o', 'amb_x']);
     const one = t.engine.play('sfx_o');
     expect(one).not.toBeNull();
@@ -415,5 +417,238 @@ describe('sound engine', () => {
     expect(() => t.engine.play('sfx_a')).not.toThrow();
     expect(() => t.engine.stopAll()).not.toThrow();
     expect(() => t.engine.update()).not.toThrow();
+  });
+
+  // ------------------------------------------------------------ architecture pass (AUDIO_SPEC §9)
+  it('gives one-shots a 25 ms minGapMs by default; loops are exempt and a def keeps its own value', async () => {
+    const t = setup([
+      { id: 'sfx_d', status: 'new', bus: 'sfx', dir: 'sfx', scope: 'play', maxInstances: 9 },
+      { id: 'amb_l', status: 'new', bus: 'ambience', dir: 'ambience', scope: 'play', loop: true, maxInstances: 9 },
+      sfx('sfx_own', { minGapMs: 60, maxInstances: 9 }),
+    ]);
+    expect(t.engine.def('sfx_d')?.minGapMs).toBe(25);
+    expect(t.engine.def('sfx_own')?.minGapMs).toBe(60);
+    await t.ready(['sfx_d', 'amb_l', 'sfx_own']);
+    t.engine.play('sfx_d');
+    expect(t.engine.play('sfx_d')?.alive).toBe(false);
+    t.tick(24);
+    expect(t.engine.play('sfx_d')?.alive).toBe(false); // 24 ms after the first that played
+    t.tick(2);
+    expect(t.engine.play('sfx_d')?.alive).toBe(true);
+    expect([t.engine.play('amb_l')?.alive, t.engine.play('amb_l')?.alive]).toEqual([true, true]);
+    t.engine.play('sfx_own');
+    t.tick(40);
+    expect(t.engine.play('sfx_own')?.alive).toBe(false);
+  });
+
+  it('caps all voices at 32: steals the lowest priority, oldest first, across buses; never music', async () => {
+    const t = setup([
+      sfx('sfx_w', { priority: 40, maxInstances: 99, group: 'world' }),
+      sfx('sfx_e', { priority: 60, maxInstances: 99 }),
+      { id: 'amb_a', status: 'new', bus: 'ambience', dir: 'ambience', scope: 'play', priority: 30, maxInstances: 99, minGapMs: 0 },
+      { id: 'mus_a', status: 'new', bus: 'music', dir: 'music', scope: 'play', loop: true, priority: 20, maxInstances: 9 },
+      sfx('sfx_lo', { priority: 10 }),
+    ]);
+    await t.ready(['sfx_w', 'sfx_e', 'amb_a', 'mus_a', 'sfx_lo']);
+    const mus = t.engine.play('mus_a')!; // priority 20, the lowest: still never stolen for the cap
+    const amb = [t.engine.play('amb_a')!, t.engine.play('amb_a')!];
+    const w = [t.engine.play('sfx_w')!, t.engine.play('sfx_w')!];
+    for (let i = 0; i < VOICE_CAP - 5; i++) t.engine.play('sfx_e');
+    const n = (): number => Object.values(t.engine.stats().voices).reduce((a, b) => a + b, 0);
+    expect(n()).toBe(VOICE_CAP);
+    expect(t.engine.play('sfx_lo')).toBeNull(); // 10 < everything stealable
+    expect(amb.every((v) => v.alive)).toBe(true);
+    t.engine.play('sfx_e');
+    expect([amb[0].alive, amb[1].alive]).toEqual([false, true]); // ambience 30: lowest, oldest first
+    t.engine.play('sfx_e');
+    t.engine.play('sfx_e');
+    expect(amb[1].alive).toBe(false);
+    expect([w[0].alive, w[1].alive]).toEqual([false, true]);
+    expect(mus.alive).toBe(true);
+    expect(n()).toBe(VOICE_CAP);
+    expect(t.engine.stats().voices).toMatchObject({ music: 1, ambience: 0 });
+  });
+
+  it('stops its victims only once the new voice has started', async () => {
+    const t = setup([sfx('sfx_one', { maxInstances: 1 })]);
+    await t.ready(['sfx_one']);
+    const first = t.engine.play('sfx_one')!;
+    (t.ctx as unknown as { createBufferSource: unknown }).createBufferSource = () => {
+      throw new Error('boom');
+    };
+    t.engine.play('sfx_one');
+    expect(first.alive).toBe(true);
+    expect(t.sources()[0].stoppedAt).toBeNull();
+    expect(t.engine.stats().voices.sfx).toBe(1);
+  });
+
+  it('fades a stolen voice over 15 ms', async () => {
+    const t = setup([sfx('sfx_a', { maxInstances: 1 })]);
+    await t.ready(['sfx_a']);
+    t.ctx.currentTime = 1;
+    t.engine.play('sfx_a');
+    t.engine.play('sfx_a');
+    const g = gainOf(t.sources()[0]).gain;
+    expect(g.events.at(-1)).toEqual({ fn: 'ramp', v: 0, t: 1.015 });
+    expect(t.sources()[0].stoppedAt).toBeCloseTo(1.02);
+  });
+
+  it('round-robins variants (each once per bag, a set narrows them) with pitch and gain jitter that varies', async () => {
+    const t = setup([sfx('sfx_fs', { variants: 6, maxInstances: 99, pitchJitter: 0.06, gainJitterDb: 1.5, sets: { grass: [1, 2, 3], stone: [4, 5, 6] } })]);
+    await t.ready(['sfx_fs']);
+    const urls: string[] = [];
+    const rates = new Set<number>();
+    const gains = new Set<number>();
+    for (let i = 0; i < 12; i++) {
+      const h = t.engine.play('sfx_fs', { variant: 'grass' }) as unknown as { url: string };
+      urls.push(h.url);
+      const s = t.sources().at(-1)!;
+      rates.add(s.playbackRate.value);
+      gains.add(gainOf(s).gain.value);
+    }
+    const idx = urls.map((u) => Number(u.slice(-5, -4)));
+    expect(idx.every((i) => i >= 1 && i <= 3)).toBe(true);
+    for (let i = 0; i < 12; i += 3) expect(new Set(idx.slice(i, i + 3)).size).toBe(3);
+    for (let i = 1; i < idx.length; i++) expect(idx[i]).not.toBe(idx[i - 1]);
+    expect(rates.size).toBeGreaterThan(6);
+    expect(gains.size).toBeGreaterThan(6);
+    const all = Array.from({ length: 6 }, () => Number(((t.engine.play('sfx_fs') as unknown as { url: string }).url).slice(-5, -4)));
+    expect(new Set(all).size).toBe(6);
+  });
+
+  it('loops music to the shortest of its bars, its loopEnd and the decoded buffer; position() is loop time', async () => {
+    const mus = (id: string, music: NonNullable<SoundDef['music']>): Entry => ({ id, status: 'new', bus: 'music', dir: 'music', scope: 'play', loop: true, pitchJitter: 0, gainJitterDb: 0, music });
+    const t = setup([
+      mus('mus_bars', { bpm: 120, beatsPerBar: 4, bars: 4, loopEnd: 7.94, lead: { ogg: 0.05 } }), // bars: 8.05 > loopEnd
+      mus('mus_short', { bpm: 120, beatsPerBar: 4, bars: 8 }), // bars: 16 s > the 10 s buffer
+      mus('mus_none', { bpm: 0, beatsPerBar: 4, bars: 0 }),
+    ]);
+    t.ctx.decodeDuration = 10;
+    await t.ready(['mus_bars', 'mus_short', 'mus_none']);
+    const h = t.engine.play('mus_bars')!;
+    const s = t.sources()[0];
+    expect([s.loopStart, s.loopEnd]).toEqual([0.05, 7.94]);
+    expect(t.engine.loopLength?.('mus_bars')).toBeCloseTo(7.89);
+    expect(s.startedAt).toEqual([0, 0.05]); // the lead-in is skipped
+    expect(h.position()).toBe(0); // counted from the loop start, not the buffer
+    t.ctx.currentTime = 3;
+    expect(h.position()).toBeCloseTo(3);
+    t.ctx.currentTime = 9;
+    expect(h.position()).toBeCloseTo(9 - 7.89);
+    t.engine.play('mus_short');
+    expect(t.sources()[1].loopEnd).toBe(10);
+    expect(t.engine.loopLength?.('mus_short')).toBe(10);
+    expect(t.engine.loopLength?.('mus_none')).toBe(10);
+    expect(t.engine.loopLength?.('mus_nope')).toBeNaN();
+  });
+
+  it('takes a music offset in loop time, modulo the loop (boss p1 → p2), and keeps position() through a rate change', async () => {
+    const t = setup([{ id: 'mus_p2', status: 'new', bus: 'music', dir: 'music', scope: 'play', loop: true, pitchJitter: 0, music: { bpm: 120, beatsPerBar: 4, bars: 2, lead: { ogg: 0.1 } } }]);
+    t.ctx.decodeDuration = 10;
+    await t.ready(['mus_p2']);
+    const h = t.engine.play('mus_p2', { offset: 5 })!; // the loop is 4 s: 5 → 1 into it
+    expect(t.sources()[0].startedAt?.[1]).toBeCloseTo(1.1);
+    expect(h.position()).toBeCloseTo(1);
+    t.ctx.currentTime = 1;
+    h.setRate(0.5);
+    expect(h.position()).toBeCloseTo(2);
+    t.ctx.currentTime = 3;
+    expect(h.position()).toBeCloseTo(3);
+  });
+
+  it('starts a fade-in at `at`, and setGain (the PlayOptions.gain scale) before then keeps the fade', async () => {
+    const t = setup([sfx('sfx_f', { gainDb: -6, gainJitterDb: 0, loop: true })]);
+    await t.ready(['sfx_f']);
+    const h = t.engine.play('sfx_f', { at: 2, fadeIn: 0.5, gain: 0.5 })!;
+    const g = gainOf(t.sources()[0]).gain;
+    const lvl = (x: number): number => dbToGain(-6) * x;
+    expect(t.sources()[0].startedAt?.[0]).toBe(2);
+    expect(g.events.filter((e) => e.fn !== 'cancel')).toEqual([{ fn: 'set', v: 0, t: 2 }, { fn: 'ramp', v: lvl(0.5), t: 2.5 }]);
+    t.ctx.currentTime = 1;
+    h.setGain(0.8);
+    expect(g.events.filter((e) => e.fn !== 'cancel').slice(-2)).toEqual([{ fn: 'set', v: 0, t: 2 }, { fn: 'ramp', v: lvl(0.8), t: 2.5 }]);
+    t.ctx.currentTime = 3;
+    h.setGain(0.25, 0.1);
+    expect(g.events.at(-1)).toEqual({ fn: 'ramp', v: lvl(0.25), t: 3.1 });
+    // The same scale as PlayOptions.gain: a play at gain 0.25 starts where setGain(0.25) ends.
+    const u = setup([sfx('sfx_f', { gainDb: -6, gainJitterDb: 0 })]);
+    await u.ready(['sfx_f']);
+    u.engine.play('sfx_f', { gain: 0.25 });
+    expect(gainOf(u.sources()[0]).gain.value).toBeCloseTo(lvl(0.25));
+  });
+
+  it('decodes and loops a legacy music loop (musicBattle) on the music bus, with its gainDb', async () => {
+    const t = setup([{ id: 'musicBattle', status: 'existing', bus: 'music', dir: 'legacy', scope: 'play', loop: true, gainDb: 7.7, gainJitterDb: 0, music: { bpm: 0, beatsPerBar: 4, bars: 0, loopEnd: 1.5 } }]);
+    expect(t.engine.ready('musicBattle')).toBe(false);
+    await t.engine.loadScope('play');
+    await flush();
+    t.engine.update();
+    expect(t.fetched).toEqual(['a/musicBattle.webm']);
+    expect(t.engine.ready('musicBattle')).toBe(true);
+    const h = t.engine.play('musicBattle', { loop: true })!;
+    expect(h.alive).toBe(true);
+    expect(t.legacy).toEqual([]);
+    const s = t.sources()[0];
+    expect([s.loop, s.loopEnd]).toEqual([true, 1.5]);
+    expect(gainOf(s).gain.value).toBeCloseTo(dbToGain(7.7));
+    expect(gainOf(s).outs[0]).toBe(t.mixer.input('music'));
+  });
+
+  it('loops a legacy fallback only where the fallback says loop; otherwise a pending loop stays silent', async () => {
+    const t = setup([
+      sfx('sfx_charge', { status: 'pending', loop: true, pitchJitter: 0, gainJitterDb: 0, fallback: { legacy: 'shieldUp', rate: 1.1, gain: 0.6, loop: true } }),
+      sfx('sfx_quiet', { status: 'pending', loop: true, fallback: { legacy: 'blastExplode' } }),
+    ]);
+    await t.ready(['sfx_charge']);
+    expect(t.fetched).toEqual(['a/shieldUp.webm']);
+    const h = t.engine.play('sfx_charge')!;
+    expect(h.alive).toBe(true);
+    const s = t.sources()[0];
+    expect(s.loop).toBe(true);
+    expect(s.playbackRate.value).toBeCloseTo(1.1);
+    expect(gainOf(s).gain.value).toBeCloseTo(0.6);
+    expect(gainOf(s).outs[0]).toBe(t.mixer.input('sfx'));
+    expect(t.engine.play('sfx_quiet')?.alive).toBe(false);
+    expect(t.legacy).toEqual([]); // Howler never loops it
+    expect(t.sources()).toHaveLength(1);
+  });
+
+  it('reuses the gain node of a voice that ended', async () => {
+    const t = setup([sfx('sfx_a')]);
+    await t.ready(['sfx_a']);
+    t.engine.play('sfx_a');
+    const g = gainOf(t.sources()[0]);
+    t.sources()[0].end();
+    const gains = t.ctx.nodes.filter((n) => n instanceof FakeGain).length;
+    t.engine.play('sfx_a');
+    expect(gainOf(t.sources()[1])).toBe(g);
+    expect(t.ctx.nodes.filter((n) => n instanceof FakeGain).length).toBe(gains);
+  });
+
+  it('never evicts a music buffer a queued loop waits for', async () => {
+    const mus = (id: string): Entry => ({ id, status: 'new', bus: 'music', dir: 'music', scope: 'play', loop: true, music: { bpm: 0, beatsPerBar: 4, bars: 0 } });
+    const t = setup(['mus_a', 'mus_b', 'mus_c', 'mus_d'].map(mus), { running: false });
+    const h = t.engine.play('mus_a')!; // queued: not decoded yet
+    await flush();
+    await t.ready(['mus_b']);
+    await t.ready(['mus_c']);
+    await t.ready(['mus_d']);
+    expect(h.alive).toBe(true);
+    expect(t.engine.stats().decodedMusic).toContain('mus_a');
+  });
+
+  it('never decodes an ambience bed (it is streamed), but decodes spatial ambience emitters', async () => {
+    const t = setup([
+      { id: 'amb_bed', status: 'new', bus: 'ambience', dir: 'ambience', scope: 'region:sproutvale', loop: true },
+      { id: 'amb_em_fire', status: 'new', bus: 'ambience', dir: 'ambience', scope: 'region:sproutvale', loop: true, spatial: {} },
+    ]);
+    await t.engine.loadScope('region:sproutvale');
+    await flush();
+    t.engine.update();
+    expect(t.fetched).toEqual(['a/ambience/amb_em_fire.ogg']);
+    expect(t.engine.ready('amb_em_fire')).toBe(true);
+    expect(t.engine.stats().decodedMusic).toEqual([]);
+    expect(t.engine.stream('amb_bed')?.alive).toBe(true);
+    expect(t.media.map((m) => m.src)).toEqual(['a/ambience/amb_bed.ogg', 'a/ambience/amb_bed.ogg']);
   });
 });

@@ -39,12 +39,15 @@ describe('quantisation (the bar maths)', () => {
     expect(nextBoundary(0, 0.1, 1, beat140, 40 * 4 * beat140)).toBeCloseTo(beat140 - 0.1, 9);
   });
 
-  it('skips a boundary closer than 50 ms, and wraps at the loop end', () => {
+  it('skips a boundary closer than 0.1 s (§9), and wraps at the loop end', () => {
+    expect(T.minLead).toBe(0.1);
     expect(nextBoundary(0, 2.39, 1, 2.4, 76.8)).toBeCloseTo(2.41, 9);
+    expect(nextBoundary(0, 2.31, 1, 2.4, 76.8)).toBeCloseTo(2.49, 9);
+    expect(nextBoundary(0, 2.29, 1, 2.4, 76.8)).toBeCloseTo(0.11, 9);
     // The Frostspine's last bar is 60 ms short: the loop's end is a boundary, then bar 1 of the next loop.
     const bar76 = (4 * 60) / 76;
-    expect(nextBoundary(0, 75.67, 1, bar76, 75.7286)).toBeCloseTo(0.0586, 6);
-    expect(nextBoundary(0, 75.71, 1, bar76, 75.7286)).toBeCloseTo(75.7286 - 75.71 + bar76, 6);
+    expect(nextBoundary(0, 75.6, 1, bar76, 75.7286)).toBeCloseTo(0.1286, 6);
+    expect(nextBoundary(0, 75.67, 1, bar76, 75.7286)).toBeCloseTo(75.7286 - 75.67 + bar76, 6);
     // A position past the loop wraps.
     expect(nextBoundary(0, 76.8 + 1, 1, 2.4, 76.8)).toBeCloseTo(1.4, 9);
   });
@@ -53,11 +56,15 @@ describe('quantisation (the bar maths)', () => {
     expect(nextBoundary(0, 1, 0.94, 2.4, 76.8)).toBeCloseTo(1.4 / 0.94, 9);
   });
 
-  it('a bar more than 3 s away falls back to the beat; no tempo means now', () => {
+  it('a bar more than 2.5 s away falls back to the beat (§9); no tempo means now', () => {
+    expect(T.maxBarWait).toBe(2.5);
     const g = { beatLen: 60 / 70, barLen: (4 * 60) / 70, loopLen: (20 * 4 * 60) / 70 };
     const q = quantise(0, { grid: g, pos: 0.01, rate: 1 }, 'bar');
     expect(q.q).toBe('beat');
     expect(q.at).toBeCloseTo(g.beatLen - 0.01, 9);
+    // 2.63 s to the bar: the beat (the one 57 ms ahead is under 0.1 s, so the one after).
+    expect(quantise(0, { grid: g, pos: 0.8, rate: 1 }, 'bar')).toEqual({ at: expect.closeTo(2 * g.beatLen - 0.8, 9), q: 'beat', gridless: false });
+    // 2.43 s: the bar.
     expect(quantise(0, { grid: g, pos: 1.0, rate: 1 }, 'bar')).toEqual({ at: expect.closeTo(g.barLen - 1.0, 9), q: 'bar', gridless: false });
     expect(quantise(3, { grid: null, pos: 1, rate: 1 }, 'bar')).toEqual({ at: 3, q: 'now', gridless: true });
   });
@@ -104,6 +111,10 @@ describe('the track maps and the music manifest', () => {
 
   it('a boss theme not generated yet falls back to the legacy musicBattle, and plays itself once it exists', () => {
     const e = new FakeEngine(new Clock(), new FakeMixer(new Clock()));
+    // The beast's base theme is generated (152 BPM, 40 bars); its _p2 is not.
+    expect(e.def('mus_boss_beast')).toMatchObject({ status: 'new', music: { bpm: 152, beatsPerBar: 4, bars: 40 } });
+    expect(pick(e, bossTracks('beast').base)).toBe('mus_boss_beast');
+    e.fileMissing('mus_boss_beast');
     for (const f of ['beast', 'sky', 'tyrant', 'arcane', 'unsung'] as const) {
       expect(pick(e, bossTracks(f).base), f).toBe('musicBattle');
       expect(pick(e, bossTracks(f).p2), f).toBeNull();
@@ -468,26 +479,37 @@ describe('stingers', () => {
     expect(r.s.current).toBeNull();
   });
 
-  it('the director dips the music track −9 dB under a stinger and lifts it after', () => {
+  it('the director dips the music track −8 dB in 50 ms under a stinger, holds it, and lifts it over 500 ms (§9)', () => {
     const h = playing();
     const ex = h.engine.last('mus_explore_sproutvale')!.h;
     h.event({ type: 'levelUp', entity: 1 as EntityId, level: 2, points: 1 });
     expect(h.dir.stinger).toBe('stg_level_up');
-    expect(ex.lastGain).toBeCloseTo(10 ** (-9 / 20), 6);
+    expect(ex.gains.at(-1)).toMatchObject({ g: expect.closeTo(10 ** (-8 / 20), 6), ramp: 0.05 });
+    const n = ex.gains.length;
+    h.run(1);
+    expect(ex.gains.length).toBe(n);
     h.engine.last('stg_level_up')!.h.end();
-    expect(ex.lastGain).toBeCloseTo(1, 6);
+    expect(ex.gains.at(-1)).toMatchObject({ g: expect.closeTo(1, 6), ramp: 0.5 });
     expect(h.dir.stinger).toBeNull();
   });
 });
 
 describe('modifiers', () => {
-  it('pause holds the music −6 dB, ambience −9 dB and effects −12 dB', () => {
+  it('pause holds the music −8 dB under a 900 Hz low-pass and ambience −10 dB (§9), effects −12 dB', () => {
     const h = playing();
     h.idle(0.1, 'paused');
-    expect(h.mixer.holds.get('pause.music')).toEqual({ target: 'music', db: -6 });
+    expect(h.mixer.holds.get('pause.music')).toEqual({ target: 'music', db: -8 });
     expect(h.mixer.holds.get('pause.sfx')).toEqual({ target: 'sfx', db: -12 });
-    expect(h.mixer.holds.get('pause.ambience')).toEqual({ target: 'ambience', db: -9 });
+    expect(h.mixer.holds.get('pause.ambience')).toEqual({ target: 'ambience', db: -10 });
+    expect(h.mixer.lowpasses.get('pause')).toBe(900);
+    expect(h.mixer.lowpassLog.filter((l) => l.key === 'pause')).toHaveLength(1);
     h.idle(0.1, 'playing');
+    expect(h.mixer.holds.size).toBe(0);
+    expect(h.mixer.lowpasses.has('pause')).toBe(false);
+    // Quit from the pause menu: the low-pass goes with everything else.
+    h.idle(0.1, 'paused');
+    h.dir.end();
+    expect(h.mixer.lowpasses.has('pause')).toBe(false);
     expect(h.mixer.holds.size).toBe(0);
   });
 
@@ -502,31 +524,56 @@ describe('modifiers', () => {
     expect(ex.lastGain).toBeCloseTo(1, 6);
   });
 
-  it('logs every transition with its track and ctx time', () => {
+  it('logs every transition with { from, to, reason } and its ctx time (§9 ?audiolog=1)', () => {
     const h = playing();
     const l = h.logs.find((x) => x.what === 'menu→explore')!;
-    expect(l.data).toMatchObject({ reason: 'play' });
+    expect(l.data).toMatchObject({ from: 'menu', to: 'explore', reason: 'play' });
     expect(typeof l.data!.at).toBe('number');
     expect(near(h.dir.state === 'explore' ? 1 : 0, 1)).toBe(true);
+    h.frameOpts.region = 'town';
+    h.run(6);
+    h.world.target();
+    h.run(1);
+    const all = h.logs.filter((x) => x.what.includes('→'));
+    expect(all.length).toBeGreaterThanOrEqual(4);
+    for (const x of all) {
+      const [from, to] = x.what.split('→');
+      expect(x.data, x.what).toMatchObject({ from, to, reason: expect.any(String) });
+    }
+    // The region change names the track it leaves without shadowing `from`.
+    expect(all.find((x) => x.data?.reason === 'region')!.data).toMatchObject({ from: 'explore', fromTrack: 'mus_explore_sproutvale', track: 'mus_town_bellmere' });
   });
 });
 
 describe('streamed music (a low-memory device)', () => {
-  it('streams every track: transitions are now with 1.5 s crossfades, a generated theme beats the legacy loop', () => {
+  it('streams every track: transitions are now with 1.5 s equal-power crossfades, a generated theme beats the legacy loop', () => {
     const h = harness();
     h.engine.streamMusic = true;
     h.dir.title();
     h.idle(0.2, 'title');
     expect(h.engine.streams.map((s) => s.id)).toEqual(['mus_title']);
+    const t0 = h.clock.t;
     h.run(frame);
     const title = h.engine.streams[0].h;
     const ex = h.engine.streams.find((s) => s.id === 'mus_explore_sproutvale')!;
-    expect(ex.o.fadeIn).toBe(T.gridless);
-    expect(title.stopped?.fade).toBe(T.gridless);
+    // From silence on the director's curve, not the engine's linear fade.
+    expect(ex.o.fadeIn).toBeUndefined();
+    expect(ex.o.gain).toBe(0);
+    h.run(T.gridless + 0.1);
+    expect(title.stopped?.fade).toBe(0.05);
+    expect(title.stopped!.t - t0).toBeGreaterThanOrEqual(T.gridless);
+    expect(title.lastGain).toBeCloseTo(0, 6);
+    expect(ex.h.lastGain).toBeCloseTo(1, 6);
+    for (let i = 0; i < 6; i++) expect(title.gains[i].g ** 2 + ex.h.gains[i].g ** 2, `step ${i}`).toBeCloseTo(1, 6);
     expect(h.engine.played('mus_explore_sproutvale')).toHaveLength(0);
     h.world.target();
     h.run(frame);
-    expect(h.engine.streams.find((s) => s.id === 'mus_combat')!.o.fadeIn).toBe(T.gridless);
+    const combat = h.engine.streams.find((s) => s.id === 'mus_combat')!;
+    expect(combat.o.gain).toBe(0);
+    h.run(T.gridless + 0.1);
+    expect(combat.h.lastGain).toBeCloseTo(1, 6);
+    expect(ex.h.lastGain).toBeCloseTo(0, 6);
+    expect(ex.h.stopped).toBeNull();
     h.engine.fileArrives('mus_boss_tyrant');
     h.world.add({ ...bossEntity(50, 'glowie', 'fight') });
     h.run(2 * frame);

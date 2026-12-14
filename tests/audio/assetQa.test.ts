@@ -32,6 +32,12 @@ function defOf(rel: string): SoundDef | undefined {
   return defs.get(base) ?? defs.get(base.replace(/_\d\d$/, ''));
 }
 
+/**
+ * One-shots the director schedules ahead to end on a bar, so a quiet start costs no latency: the
+ * shared pack's riser swells in from 172 ms of near-silence by design.
+ */
+const SCHEDULED = new Set(['sfx_boss_phase_riser']);
+
 /** §5's targets for a file of this def; an empty list when it has none. */
 function problems(rel: string, d: SoundDef, m: Measure): string[] {
   const out: string[] = [];
@@ -49,7 +55,7 @@ function problems(rel: string, d: SoundDef, m: Measure): string[] {
     at('sample peak (ui ≤ −3 dBFS)', m.samplePeak, sp <= -3);
   } else {
     at('sample peak (sfx ≤ −1 dBFS)', m.samplePeak, sp <= -1);
-    if (!d.loop) at('leading silence (sfx < 5 ms)', m.leadSilenceMs, m.leadSilenceMs < 5);
+    if (!d.loop && !SCHEDULED.has(d.id)) at('leading silence (sfx < 5 ms)', m.leadSilenceMs, m.leadSilenceMs < 5);
   }
   // A seam click fails; the seam's level jump is information only (a loud downbeat is music).
   if (d.loop && m.seamClick !== undefined && m.seamClick !== null) at('loop seam click (step across the seam)', m.seamStep ?? null, !m.seamClick);

@@ -8,7 +8,9 @@
  */
 import { SPELLS, type SpellElement, type SpellId } from '../../content/spells';
 import type { EntityId } from '../../sim/entity';
-import type { AudioFrame, AudioRuntime, HitEvent, PlayOptions, SoundStatus, Vec3Like, VoiceHandle } from '../api';
+import { isSoftPowerHit } from '../../render/fx/powerSpark';
+import type { AudioFrame, AudioRuntime, HitEvent, PlayOptions, Vec3Like, VoiceHandle } from '../api';
+import { hasFiles } from '../engine/format';
 import { HARD, voiceOf } from './enemyVoices';
 
 /** A legacy Howler sound and how it played (the stand-in for a cue a sibling WP owns). */
@@ -39,9 +41,6 @@ export interface CueKit {
   reset(): void;
 }
 
-/** Statuses with files on disk (the rest play their fallback). */
-const HAS_FILES: ReadonlySet<SoundStatus> = new Set<SoundStatus>(['existing', 'new', 'generated']);
-
 /** Where an entity's voice comes from: its chest. */
 export function chest(f: AudioFrame, id: EntityId | null | undefined): Vec3Like | null {
   if (id == null) return null;
@@ -62,7 +61,7 @@ export function createKit(rt: AudioRuntime): CueKit {
   const at = (id: string, pos: Vec3Like | null | undefined, o?: PlayOptions) => play(id, pos ? { ...o, pos } : o);
   const ready = (id: string): boolean => {
     const d = rt.engine.def(id);
-    return d !== undefined && d !== null && HAS_FILES.has(d.status);
+    return d !== undefined && d !== null && hasFiles(d);
   };
   const asLegacy = (l: LegacyCue, pos: Vec3Like | null | undefined, o?: PlayOptions) =>
     at(l.id, pos, { ...o, rate: (l.rate ?? 1) * (o?.rate ?? 1), gain: (l.gain ?? 1) * (o?.gain ?? 1) });
@@ -118,9 +117,6 @@ export const isSpell = (move: string): move is SpellId => move in SPELLS;
 /** The sim names a gun's hits after the gun (SimWorld: `gun_shot`, `gun_shock_chain`). */
 export const isGunHit = (move: string): boolean => move.startsWith('gun_');
 
-/** Damage that ticks over and over sounds softer (render/fx/powerSpark isSoftPowerHit). */
-const SOFT = new Set(['emberBreath', 'brambleWall']);
-
 /**
  * A hit's impact: what struck what (render-independent, so the test can call it). `mine`: the local
  * player struck it (2D); else it is placed at the hit. The caller layers the victim's voice.
@@ -139,8 +135,8 @@ export function impactId(e: HitEvent, f: AudioFrame): string {
   return 'sfx_staff_hit_light';
 }
 
-/** How the impact plays: dull when resisted, bright when weak (plan §4.6), soft for ticking damage. */
+/** How the impact plays: dull when resisted, bright when weak (plan §4.6), soft for ticking damage (isSoftPowerHit). */
 export function impactOptions(e: HitEvent): PlayOptions {
   const rate = e.affinity === 'resist' ? 0.85 : e.affinity === 'weak' || e.weakSpot ? 1.12 : 1;
-  return SOFT.has(e.move) ? { rate, gain: 0.35 } : { rate };
+  return isSoftPowerHit(e.move) ? { rate, gain: 0.35 } : { rate };
 }

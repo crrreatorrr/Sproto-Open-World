@@ -1,7 +1,13 @@
 /**
- * Transition timing (docs/audio/SOUND_ARCHITECTURE.md §3.8): bar and beat quantisation on the
- * playing track, a small scheduler for gain moves that must happen at a future context time, and the
- * fade lengths of the transition table. Pure: everything takes `now` (ctx seconds) as an argument.
+ * Transition timing (docs/audio/SOUND_ARCHITECTURE.md §3.8, AUDIO_SPEC §9 "Music timing"): bar and
+ * beat quantisation on the playing track, a small scheduler for gain moves that must happen at a
+ * future context time, and the fade lengths of the transition table. Pure: everything takes `now`
+ * (ctx seconds) as an argument.
+ *
+ * §9: a transition goes on the next bar at least 0.1 s ahead (`minLead`); a bar more than 2.5 s away
+ * becomes the next beat (`maxBarWait`); a track with no tempo crossfades now over 1.5 s on an
+ * equal-power curve (`gridless`, `equalPowerAt`). Boss p1 → p2 crossfades over 0.4 s (`phaseXfade`).
+ * The grid's loop length is the decoded loop's, not bpm × bars (the director passes it in `Grid`).
  */
 import type { Grid } from './tracks';
 
@@ -26,11 +32,14 @@ export const T = {
   /** 7: the old track out as the theme starts. */
   themeLead: 0.05,
   oldOut: 0.3,
-  /** 8–9: phase music lift (dB) and the base theme out under `_p2`. */
+  /** 8–9: phase music lift (dB); the base theme out when `_p2` has no file and it quickens instead. */
   phaseLiftDb: 1.5,
   baseOut: 0.25,
-  /** 10: the final blow's near-silence and the theme out. */
+  /** 9: p1 → p2, an equal-power crossfade from the bar (§9). */
+  phaseXfade: 0.4,
+  /** 10: the final blow's near-silence (§9): music and ambience −30 dB, other sfx −12 dB; 10 / 220 / 300 ms. */
   finalBlowDb: -30,
+  finalBlowSfxDb: -12,
   finalBlowHold: 0.22,
   finalBlowAttack: 0.01,
   finalBlowRelease: 0.3,
@@ -51,12 +60,16 @@ export const T = {
   endOut: 1.0,
   /** 16: into and out of the dream layer. */
   dreamXfade: 2,
-  /** A track without a tempo: transitions are now, with these crossfades. */
+  /** A track without a tempo: transitions are now, with these equal-power crossfades (§9). */
   gridless: 1.5,
-  /** A `bar` wait longer than this falls back to `beat`. */
-  maxBarWait: 3,
-  /** The nearest boundary must be at least this far ahead, else the next one is used. */
-  minLead: 0.05,
+  /** A `bar` wait longer than this falls back to `beat` (§9: 2.5 s). */
+  maxBarWait: 2.5,
+  /** The nearest boundary must be at least this far ahead, else the next one is used (§9: 0.1 s). */
+  minLead: 0.1,
+  /** The stinger dip (§9): −8 dB in 50 ms, held for the stinger, out over 500 ms. */
+  stingerDipDb: -8,
+  stingerAttack: 0.05,
+  stingerRelease: 0.5,
 } as const;
 
 export type Quantum = 'now' | 'bar' | 'beat';
@@ -118,6 +131,15 @@ export function barAfter(now: number, clock: Clock | null, lead: number): number
 }
 
 export const dbToGain = (db: number): number => Math.pow(10, db / 20);
+
+/**
+ * The level at `x` (0..1) of an equal-power move from `from` to `to`: a rise follows sin, a fall
+ * follows cos, so a track going out and one coming in over the same span keep their summed power.
+ */
+export function equalPowerAt(from: number, to: number, x: number): number {
+  const k = Math.min(1, Math.max(0, x)) * (Math.PI / 2);
+  return to >= from ? from + (to - from) * Math.sin(k) : to + (from - to) * Math.cos(k);
+}
 
 /** Things to do at a future ctx time; run by `pump(now)` each frame (gain moves that follow a quantised start). */
 export class Scheduler {

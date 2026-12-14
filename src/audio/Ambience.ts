@@ -31,8 +31,6 @@ const BEDS: Record<SynthBed, Bed> = {
   cave: { wind: 0.025, cut: 220, water: 0.018, drone: 0.075, hz: 37, life: ['drip', 'drip', 'pebbles'], every: [2.5, 7] },
 };
 
-export const SYNTH_BEDS = Object.keys(BEDS) as SynthBed[];
-
 /** How fast one bed turns into the next (time constant, s). */
 const BLEND = 1.4;
 const NOISE_SEC = 4;
@@ -65,8 +63,8 @@ interface Graph {
  * It is the fallback bed while a zone's file bed is pending, and the "life" layer over a file bed
  * (`setFileBed`): then wind, water and drone go to 0 and the life sounds carry on at −6 dB, or stop
  * for a bed without life. It also draws the storm's rain and thunder while their files are pending.
- * Everything goes into the node given to `start` (the mixer's ambience input). Without Web Audio it
- * stays silent.
+ * Everything goes into the node given to `start` (the mixer's ambience input), so the bus applies the
+ * slider, the holds and the hidden tab's fade (§3.17). Without Web Audio it stays silent.
  */
 export class Ambience {
   private g: Graph | null = null;
@@ -77,10 +75,6 @@ export class Ambience {
   private fileBed = false;
   private life = 1;
   private nextLife = 2;
-
-  constructor() {
-    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => this.applyLevel());
-  }
 
   get started(): boolean {
     return this.g !== null;
@@ -244,9 +238,7 @@ export class Ambience {
 
   private applyLevel(): void {
     const g = this.g;
-    if (!g) return;
-    const hidden = typeof document !== 'undefined' && document.hidden;
-    g.bus.gain.setTargetAtTime(hidden ? 0 : this.level, g.ctx.currentTime, hidden ? 0.03 : 0.5);
+    if (g) g.bus.gain.setTargetAtTime(this.level, g.ctx.currentTime, 0.5);
   }
 
   /** Once per frame in play: scatter the bed's small sounds on a ring around the listener. */

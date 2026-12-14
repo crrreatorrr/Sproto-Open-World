@@ -7,12 +7,12 @@
 import type { AppState } from '../../app/App';
 import type { Entity } from '../../sim/entity';
 import type { SimEvent } from '../../sim/events';
-import { DUNGEON_OWNER, EVENT_OWNER, type AudioFrame, type BusId, type PlayOptions, type PluginFactory, type Scope, type Vec3Like, type VoiceHandle, type WorldPlugin } from '../api';
+import { DUNGEON_OWNER, EVENT_OWNER, type AudioFrame, type PlayOptions, type PluginFactory, type VoiceHandle, type WorldPlugin } from '../api';
 import { Ambience } from '../Ambience';
 import { audioZone, type Surface, type ZoneId } from '../zones';
-import { Beds, hasFile, TITLE_ZONE } from './beds';
+import { Beds, DREAM_GAIN, hasFile, TITLE_ZONE } from './beds';
 import { Emitters } from './emitters';
-import { Footsteps } from './footsteps';
+import { Footsteps, type LegsSource } from './footsteps';
 import { Locomotion } from './locomotion';
 import { dungeonCues, rpgEventCues, type Cue, type RpgContext } from './rpg';
 import { surfaceAt } from './surfaces';
@@ -25,11 +25,6 @@ const SURFACE_EVERY = 0.15;
 const TELEPORT = 40;
 /** The bed under the title music: −10 dB. */
 const TITLE_GAIN = 0.316;
-/** Step 0's mixer applies no bus holds, so the beds duck themselves under a menu and a boss fight. */
-const LEGACY_PAUSED = 0.35;
-const LEGACY_BOSS = 0.45;
-/** The dream's region bed: −4 dB. */
-const DREAM_LEVEL = 0.63;
 /** The storm: the drake is baited and alive (App's `renderer.setStorm`). */
 const stormOn = (flags: Readonly<Record<string, number>>) => (flags['drake.baited'] ?? 0) > 0 && (flags['boss.drake.dead'] ?? 0) === 0;
 const THUNDER_EVERY: readonly [number, number] = [12, 30];
@@ -57,20 +52,11 @@ export const createWorld: PluginFactory<WorldPlugin> = (rt) => {
   const emitters = new Emitters(cue, has);
 
   /**
-   * Whether the mixer's bus graph stands (WP1's WebMixer once attached). Without it (no Web Audio, or a
-   * mixer with no graph) the synth bed applies the ambience slider and its own pause and boss ducks,
-   * as step 0 did; with it the ambience bus does both (WP2 holds pause and boss, §3.4).
+   * Whether the mixer's bus graph stands (WP1's WebMixer once attached). The synth bed is built only
+   * into it: the ambience bus applies the slider, the pause and boss holds (WP2, §3.4) and the hidden
+   * tab's fade (§3.17), so the synth never applies them itself.
    */
-  const graphed = (): boolean => {
-    const m = rt.mixer as { attached?: boolean };
-    return m.attached !== false;
-  };
-  /** The ambience slider to apply in the synth, or null when the bus applies it. */
-  const legacySlider = (bus: BusId): number | null => {
-    if (graphed()) return null;
-    const m = rt.mixer as { slider?: (b: BusId) => number };
-    return typeof m.slider === 'function' ? m.slider(bus) : 1;
-  };
+  const graphed = (): boolean => (rt.mixer as { attached?: boolean }).attached !== false;
 
   let started = false;
   let zone: ZoneId = TITLE_ZONE;
@@ -78,10 +64,13 @@ export const createWorld: PluginFactory<WorldPlugin> = (rt) => {
   let surface: Surface = 'grass';
   let surfaceClock = 0;
   let fresh = true;
-  let last: Vec3Like | null = null;
-  let fighting = false;
+  /** The player's position last frame (reused: no allocation per frame), valid once `hasLast`. */
+  const last = { x: 0, y: 0, z: 0 };
+  let hasLast = false;
+  /** The feet handed to the footsteps each frame (reused). */
+  const legs: LegsSource = { phase: null, body: undefined };
+  let emitting = false;
   let dreaming = false;
-  let scope: Scope | null = null;
   let storm = false;
   let rain: ReturnType<typeof engine.stream> = null;
   let thunderIn = THUNDER_EVERY[0];
@@ -96,14 +85,6 @@ export const createWorld: PluginFactory<WorldPlugin> = (rt) => {
     } catch {
       // Audio is optional.
     }
-  }
-
-  /** The region's (or the dungeon's) sounds load while the player is there. */
-  function enterScope(next: Scope | null): void {
-    if (next === scope) return;
-    if (scope) engine.releaseScope(scope, 90);
-    scope = next;
-    if (next) void engine.loadScope(next);
   }
 
   function frameStorm(f: AudioFrame): void {
@@ -148,20 +129,21 @@ export const createWorld: PluginFactory<WorldPlugin> = (rt) => {
     },
 
     frame(f) {
+      // The play, region and dungeon scopes are the runtime's (SoundRuntime.scopes, §3.5).
       if (!started) {
         started = true;
         fresh = true;
-        void engine.loadScope('play');
       }
       startSynth();
-      enterScope(f.mode === 'dungeon' ? 'dungeon' : f.region ? (`region:${f.region}` as Scope) : null);
-      fighting = f.view.entities.some((e) => e.boss?.state === 'intro' || e.boss?.state === 'fight');
       dreaming = f.view.dreaming;
       const p = f.player;
       if (p) {
         const pos = p.tf.pos;
-        const jumped = last !== null && Math.hypot(pos.x - last.x, pos.z - last.z) > TELEPORT;
-        last = { x: pos.x, y: pos.y, z: pos.z };
+        const jumped = hasLast && Math.hypot(pos.x - last.x, pos.z - last.z) > TELEPORT;
+        last.x = pos.x;
+        last.y = pos.y;
+        last.z = pos.z;
+        hasLast = true;
         zoneClock -= f.dt;
         if (zoneClock <= 0 || jumped || fresh) {
           zoneClock = ZONE_EVERY;
@@ -175,11 +157,20 @@ export const createWorld: PluginFactory<WorldPlugin> = (rt) => {
         beds.update(zone, dreaming, f.dt, 1, jumped || fresh);
         fresh = false;
         const pv = f.playerView;
-        footsteps.frame(p, { phase: pv?.animator?.locomotionPhase() ?? null, body: pv?.body }, surface, f.dt, mountSpeed(f, p));
+        legs.phase = pv?.animator?.locomotionPhase() ?? null;
+        legs.body = pv?.body;
+        footsteps.frame(p, legs, surface, f.dt, mountSpeed(f, p));
         locomotion.frame(p, f.dt);
       }
       ambience.frame(f.dt);
-      if (f.mode === 'world' || f.mode === 'dungeon') emitters.frame(f.dt, f.camera.pos, f.cells, f.view);
+      if (f.mode === 'world' || f.mode === 'dungeon') {
+        emitters.frame(f.dt, f.camera.pos, f.cells, f.view, f.ground);
+        emitting = true;
+      } else if (emitting) {
+        // Out of the world (the yard, the sandbox): its loops stop, and their buffers can go.
+        emitters.stop();
+        emitting = false;
+      }
       frameStorm(f);
       frameRevealed(f);
     },
@@ -191,11 +182,9 @@ export const createWorld: PluginFactory<WorldPlugin> = (rt) => {
         // The village's bed under the title music.
         beds.update(TITLE_ZONE, false, 0, TITLE_GAIN, true);
       }
-      const legacy = legacySlider('ambience');
-      const state = app === 'playing' ? 1 : app === 'title' ? TITLE_GAIN : app === 'paused' ? (legacy !== null ? LEGACY_PAUSED : 1) : 0;
-      const boss = fighting && legacy !== null ? LEGACY_BOSS : 1;
-      const dream = dreaming && app !== 'title' ? DREAM_LEVEL : 1;
-      ambience.setLevel(state * boss * dream * (legacy ?? 1));
+      // Paused and the boss fight are the ambience bus's holds (WP2), not the synth's.
+      const state = app === 'playing' || app === 'paused' ? 1 : app === 'title' ? TITLE_GAIN : 0;
+      ambience.setLevel(state * (dreaming && app !== 'title' ? DREAM_GAIN : 1));
     },
 
     event(e: SimEvent, f: AudioFrame) {
@@ -238,19 +227,17 @@ export const createWorld: PluginFactory<WorldPlugin> = (rt) => {
     end() {
       beds.stop();
       emitters.stop();
+      emitting = false;
       locomotion.end();
       ui.end();
       rain?.stop(1);
       rain = null;
       storm = false;
       ambience.setRain(0);
-      enterScope(null);
-      if (started) engine.releaseScope('play');
       started = false;
-      fighting = false;
       dreaming = false;
       revealed = null;
-      last = null;
+      hasLast = false;
     },
   };
 };

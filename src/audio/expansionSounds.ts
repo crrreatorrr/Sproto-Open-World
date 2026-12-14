@@ -47,14 +47,31 @@ export function playExpansionSound(audio: AudioManager, id: string, rate = 1, vo
 }
 
 const FILES = new Map<string, Howl>();
+
+/**
+ * Unload the cached file Howls. AudioManager calls it when it rebuilds a closed audio context (the
+ * hub hand-back): a Howl decoded in the old context cannot play in the new one. The next play loads
+ * the file again.
+ */
+export function resetExpansionSounds(): void {
+  for (const h of FILES.values()) {
+    try {
+      h.unload();
+    } catch {
+      // Audio is optional.
+    }
+  }
+  FILES.clear();
+}
+
 /**
  * Play a real sound file by its path under public/assets, without its extension (the .webm and .m4a
- * are both tried), at the effects volume. Loaded on first play.
+ * are both tried), at the effects volume. Loaded on first play, and again once unloaded.
  */
 function playFile(audio: AudioManager, base: string, rate: number, volume: number): boolean {
   try {
     let h = FILES.get(base);
-    if (!h) {
+    if (!h || h.state() === 'unloaded') {
       const src = `${import.meta.env.BASE_URL}assets/${base}`;
       h = new Howl({ src: [`${src}.webm`, `${src}.m4a`], preload: true });
       FILES.set(base, h);

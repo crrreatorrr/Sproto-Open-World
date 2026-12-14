@@ -42,14 +42,20 @@ export function urlsOf(base: string, d: Pick<SoundDef, 'id' | 'variants' | 'dir'
   return f.ogg ? [ogg, m4a] : [m4a, ogg];
 }
 
-/** The loop of a music def, in buffer seconds, or null to loop the whole buffer. */
-export function loopOf(d: Pick<SoundDef, 'music'>, ext: string): { start: number; end: number } | null {
+/**
+ * The loop of a music def, in buffer seconds, or null to loop the whole buffer (AUDIO_SPEC §9: the
+ * real decoded length is the bar grid's truth). It starts after the format's encoder lead-in and ends
+ * at the shortest of `lead + bars × beatsPerBar × 60 / bpm`, an explicit `loopEnd` and the decoded
+ * buffer's `dur`: a file a few ms short (AAC) or a loopEnd measured shorter than the bars (Frostspine)
+ * never loops past its real end.
+ */
+export function loopOf(d: Pick<SoundDef, 'music'>, ext: string, dur = Infinity): { start: number; end: number } | null {
   const m = d.music;
   if (!m) return null;
-  const lead = (m.lead as Record<string, number | undefined> | undefined)?.[ext] ?? 0;
-  if (m.bpm > 0 && m.bars > 0) return { start: lead, end: lead + (m.bars * m.beatsPerBar * 60) / m.bpm };
-  if (m.loopEnd) return { start: lead, end: m.loopEnd };
-  return null;
+  const start = (m.lead as Record<string, number | undefined> | undefined)?.[ext] ?? 0;
+  let end = Math.min(dur, m.loopEnd || Infinity);
+  if (m.bpm > 0 && m.bars > 0) end = Math.min(end, start + (m.bars * m.beatsPerBar * 60) / m.bpm);
+  return end > start && end < Infinity ? { start, end } : null;
 }
 
 /** The extension of a URL ('ogg', 'm4a', 'webm'). */

@@ -2,7 +2,9 @@
  * Fakes for the music plugin's tests (WP2): a clock, an engine that records every play with its
  * scheduled time, voices whose loop position follows the clock, a mixer that records ducks, holds
  * and low-pass requests, and a tiny sim view. The defs are the real generated table, so the tests
- * also check the music manifest; `fileArrives(id)` turns a planned entry into a generated one.
+ * also check the music manifest; `fileArrives(id)` turns a planned entry into a generated one and
+ * `fileMissing(id)` the reverse (a test that needs the fallback says so, whatever the manifest holds).
+ * `decoded.set(id, s)` gives a track a decoded loop length that differs from its bars (§9).
  */
 import type { AppState } from '../../src/app/App';
 import type {
@@ -84,7 +86,7 @@ export interface PlayCall { id: string; o: PlayOptions; t: number; h: FakeVoice 
 export class FakeMixer implements Mixer {
   locked = false;
   hidden = false;
-  readonly ducks: { t: number; target: DuckTarget; db: number; hold: number; attack?: number; release?: number }[] = [];
+  readonly ducks: { t: number; target: DuckTarget; db: number; hold: number; attack?: number; release?: number; key?: string }[] = [];
   readonly holds = new Map<string, { target: DuckTarget; db: number }>();
   readonly holdLog: { t: number; key: string; on: boolean; db?: number }[] = [];
   readonly lowpasses = new Map<string, number>();
@@ -102,8 +104,8 @@ export class FakeMixer implements Mixer {
 
   setVolume(): void {}
 
-  duck(target: DuckTarget, db: number, hold: number, attack?: number, release?: number): void {
-    this.ducks.push({ t: this.clock.t, target, db, hold, attack, release });
+  duck(target: DuckTarget, db: number, hold: number, attack?: number, release?: number, key?: string): void {
+    this.ducks.push({ t: this.clock.t, target, db, hold, attack, release, ...(key === undefined ? {} : { key }) });
   }
 
   hold(key: string, target: DuckTarget, db: number): () => void {
@@ -144,6 +146,20 @@ export class FakeEngine implements SoundEngine {
     return this.defs.get(id);
   }
 
+  /** Decoded loop lengths (s) by id, as `loopLength` reports them; a voice of the id loops there. */
+  readonly decoded = new Map<string, number>();
+
+  loopLength(id: string): number {
+    return this.decoded.get(id) ?? NaN;
+  }
+
+  /** The entry has no file (pending): it plays its fallback, or nothing. */
+  fileMissing(id: string): void {
+    const d = this.defs.get(id);
+    if (!d) throw new Error(`no def ${id}`);
+    this.defs.set(id, { ...d, status: 'pending' });
+  }
+
   /** The planned entry's file is generated: it is `new` now (optionally with music meta). */
   fileArrives(id: string, music?: SoundDef['music']): void {
     const d = this.defs.get(id);
@@ -155,7 +171,7 @@ export class FakeEngine implements SoundEngine {
     const d = this.defs.get(id);
     if (!d) return null;
     const m = d.music;
-    const loopLen = m && m.bpm > 0 ? Math.min((m.bars * m.beatsPerBar * 60) / m.bpm, m.loopEnd ?? Infinity) : (m?.loopEnd ?? 0);
+    const loopLen = this.decoded.get(id) ?? (m && m.bpm > 0 ? Math.min((m.bars * m.beatsPerBar * 60) / m.bpm, m.loopEnd ?? Infinity) : (m?.loopEnd ?? 0));
     const h = new FakeVoice(this.clock, id, o.at ?? this.clock.t, o.offset ?? 0, o.rate ?? 1, loopLen, o);
     this.plays.push({ id, o, t: this.clock.t, h });
     return h;

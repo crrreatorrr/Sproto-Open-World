@@ -166,7 +166,7 @@ export function createSpellCues(kit: CueKit): SpellCues {
       kit.at('sfx_status_burn', pos, { rate: 1.3, gain: 0.4 });
     },
     frame(f) {
-      for (const [id, t] of thaw) {
+      if (thaw.size > 0) for (const [id, t] of thaw) {
         if (f.view.now < t) continue;
         thaw.delete(id);
         const who = f.view.get(id);

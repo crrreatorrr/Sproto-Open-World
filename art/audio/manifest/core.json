@@ -555,6 +555,7 @@
     "scope": "play",
     "priority": 70,
     "maxInstances": 2,
+    "gainDb": 7.7,
     "pitchJitter": 0,
     "gainJitterDb": 0,
     "music": {

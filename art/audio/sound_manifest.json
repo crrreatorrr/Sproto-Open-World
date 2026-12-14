@@ -687,6 +687,7 @@
     "scope": "play",
     "priority": 70,
     "maxInstances": 2,
+    "gainDb": 7.7,
     "pitchJitter": 0,
     "gainJitterDb": 0,
     "music": {
@@ -1058,7 +1059,7 @@
   },
   {
     "id": "mus_boss_beast",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "files": [
       "audio/music/mus_boss_beast.ogg",
@@ -1073,14 +1074,27 @@
     "gainJitterDb": 0,
     "scope": "boss:beast",
     "music": {
-      "bpm": 0,
+      "bpm": 152,
       "beatsPerBar": 4,
-      "bars": 0
+      "bars": 40
     },
     "triggers": [
       "music.boss_p1.beast"
     ],
-    "notes": "pending generation (64.74 s): Big cartoon fantasy boss battle music in a whimsical storybook folk-orchestral world, darker and heavier: pounding taiko and tribal toms, low brass stabs, chugging cellos and basses, clanking metal percussion hits, a fierce fiddle and horn melody, 152 BPM in 4/4, D minor, menacing and powerful but still adventurous, steady high energy, seamless loop, no intro fade, no ending."
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Big cartoon fantasy boss battle music in a whimsical storybook folk-orchestral world, darker and heavier: pounding taiko and tribal toms, low brass stabs, chugging cellos and basses, clanking metal percussion hits, a fierce fiddle and horn melody, 152 BPM in 4/4, D minor, menacing and powerful but still adventurous, steady high energy, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 64.74,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "bu9eFNdFnvCRmNVd7pjm",
+      "credits": 485,
+      "alt_takes": []
+    }
   },
   {
     "id": "mus_boss_beast_p2",
@@ -1443,6 +1457,111 @@
     "notes": "pending generation (4 s): Ominous storybook orchestral boss intro sting: a low brass blast with a timpani roll and a dark choir hit, 4 seconds, clear ending."
   },
   {
+    "id": "stg_boss_intro_beast",
+    "status": "planned",
+    "bus": "music",
+    "files": [
+      "audio/stinger/stg_boss_intro_beast.ogg",
+      "audio/stinger/stg_boss_intro_beast.m4a"
+    ],
+    "dir": "stinger",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "boss:beast",
+    "triggers": [
+      "music.boss_intro.sting.beast"
+    ],
+    "notes": "planned (4 s), the beast family's own intro sting; until it exists the director plays stg_boss_intro: Ominous storybook orchestral boss intro sting for a hulking beast: a low brass growl over pounding timpani and taiko, a snarling string stab, 4 seconds, clear ending."
+  },
+  {
+    "id": "stg_boss_intro_sky",
+    "status": "planned",
+    "bus": "music",
+    "files": [
+      "audio/stinger/stg_boss_intro_sky.ogg",
+      "audio/stinger/stg_boss_intro_sky.m4a"
+    ],
+    "dir": "stinger",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "boss:sky",
+    "triggers": [
+      "music.boss_intro.sting.sky"
+    ],
+    "notes": "planned (4 s), the sky family's own intro sting; until it exists the director plays stg_boss_intro: Soaring storybook orchestral boss intro sting for a sky dragon: a wild horn call over rolling timpani, rushing strings and a high choir cry, 4 seconds, clear ending."
+  },
+  {
+    "id": "stg_boss_intro_tyrant",
+    "status": "planned",
+    "bus": "music",
+    "files": [
+      "audio/stinger/stg_boss_intro_tyrant.ogg",
+      "audio/stinger/stg_boss_intro_tyrant.m4a"
+    ],
+    "dir": "stinger",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "boss:tyrant",
+    "triggers": [
+      "music.boss_intro.sting.tyrant"
+    ],
+    "notes": "planned (4 s), the tyrant family's own intro sting; until it exists the director plays stg_boss_intro: Brash storybook orchestral boss intro sting for a pompous tyrant: a stadium horn brass fanfare, a snare roll and a heavy orchestral hit, 4 seconds, clear ending."
+  },
+  {
+    "id": "stg_boss_intro_arcane",
+    "status": "planned",
+    "bus": "music",
+    "files": [
+      "audio/stinger/stg_boss_intro_arcane.ogg",
+      "audio/stinger/stg_boss_intro_arcane.m4a"
+    ],
+    "dir": "stinger",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "boss:arcane",
+    "triggers": [
+      "music.boss_intro.sting.arcane"
+    ],
+    "notes": "planned (4 s), the arcane family's own intro sting; until it exists the director plays stg_boss_intro: Eerie storybook orchestral boss intro sting for an arcane sorcerer: shimmering celesta and glassy swell, a low choir, a reversed cymbal into a dark brass hit, 4 seconds, clear ending."
+  },
+  {
+    "id": "stg_boss_intro_unsung",
+    "status": "planned",
+    "bus": "music",
+    "files": [
+      "audio/stinger/stg_boss_intro_unsung.ogg",
+      "audio/stinger/stg_boss_intro_unsung.m4a"
+    ],
+    "dir": "stinger",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "boss:unsung",
+    "triggers": [
+      "music.boss_intro.sting.unsung"
+    ],
+    "notes": "planned (4 s), the unsung family's own intro sting; until it exists the director plays stg_boss_intro: Haunting storybook orchestral boss intro sting for the final nightmare: a lone music-box lullaby over a deep choir and drowned low brass, swelling into a crushing orchestral hit, 4 seconds, clear ending."
+  },
+  {
     "id": "stg_victory",
     "status": "pending",
     "bus": "music",
@@ -1624,7 +1743,7 @@
   },
   {
     "id": "sfx_boss_intro_impact",
-    "status": "pending",
+    "status": "new",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -1636,18 +1755,28 @@
     "loop": false,
     "priority": 90,
     "maxInstances": 2,
+    "gainDb": 0,
     "scope": "play",
+    "ducksMusic": -3,
     "triggers": [
       "music.boss_p1"
     ],
     "fallback": {
       "legacy": "bossSlam"
     },
-    "notes": "pending generation (2 s): Massive deep boom, sub-bass impact with a long rumbling tail, stylized cartoon game sound, clean, punchy"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "flow_id": "3jOmPvrjWMphsQEldbTm",
+      "generation_id": "pW7G5XSF3aLEvTwjUI5k",
+      "pack": "audio-overhaul/shared-pack",
+      "pack_id": "sfx_boss_intro_impact",
+      "seconds": 2.63
+    }
   },
   {
     "id": "sfx_boss_phase_riser",
-    "status": "pending",
+    "status": "new",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -1659,6 +1788,7 @@
     "loop": false,
     "priority": 90,
     "maxInstances": 1,
+    "gainDb": 0,
     "scope": "play",
     "triggers": [
       "sim.bossPhase",
@@ -1667,11 +1797,19 @@
     "fallback": {
       "legacy": "bossRise"
     },
-    "notes": "pending generation (2.5 s): Tension riser, rising dark orchestral swell with a whooshing build, ending abruptly, stylized cartoon game sound, clean, punchy"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "flow_id": "3jOmPvrjWMphsQEldbTm",
+      "generation_id": "4betUHILLC8DgiRMWpXf",
+      "pack": "audio-overhaul/shared-pack",
+      "pack_id": "sfx_boss_riser",
+      "seconds": 4
+    }
   },
   {
     "id": "sfx_boss_phase_hit",
-    "status": "pending",
+    "status": "new",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -1683,11 +1821,21 @@
     "loop": false,
     "priority": 90,
     "maxInstances": 1,
+    "gainDb": 0,
     "scope": "play",
+    "ducksMusic": -3,
     "triggers": [
       "sim.bossPhase.hit"
     ],
-    "notes": "pending generation (1.5 s): Huge low brass-like impact hit with a cymbal crash and a deep rumble, stylized cartoon game sound, clean, punchy"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "flow_id": "3jOmPvrjWMphsQEldbTm",
+      "generation_id": "wdid3WFbPuNXBfmTPDlp",
+      "pack": "audio-overhaul/shared-pack",
+      "pack_id": "sfx_boss_phase_hit",
+      "seconds": 2.466
+    }
   },
   {
     "id": "sfx_tinnitus",
@@ -1749,6 +1897,10 @@
     "priority": 90,
     "maxInstances": 1,
     "scope": "boss:beast",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
     "triggers": [
       "sim.bossIntro.scrapjaw"
     ],
@@ -1772,6 +1924,10 @@
     "priority": 90,
     "maxInstances": 1,
     "scope": "boss:beast",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
     "triggers": [
       "sim.bossIntro.burrow"
     ],
@@ -1795,6 +1951,10 @@
     "priority": 90,
     "maxInstances": 1,
     "scope": "boss:sky",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
     "triggers": [
       "sim.bossIntro.drake"
     ],
@@ -1818,6 +1978,10 @@
     "priority": 90,
     "maxInstances": 1,
     "scope": "boss:tyrant",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
     "triggers": [
       "sim.bossIntro.tinubu"
     ],
@@ -1841,6 +2005,10 @@
     "priority": 90,
     "maxInstances": 1,
     "scope": "boss:tyrant",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
     "triggers": [
       "sim.bossIntro.obama"
     ],
@@ -1864,6 +2032,10 @@
     "priority": 90,
     "maxInstances": 1,
     "scope": "boss:tyrant",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
     "triggers": [
       "sim.bossIntro.broccoli"
     ],
@@ -1887,6 +2059,10 @@
     "priority": 90,
     "maxInstances": 1,
     "scope": "boss:tyrant",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
     "triggers": [
       "sim.bossIntro.glowie"
     ],
@@ -1910,6 +2086,10 @@
     "priority": 90,
     "maxInstances": 1,
     "scope": "boss:arcane",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
     "triggers": [
       "sim.bossIntro.hex"
     ],
@@ -1933,6 +2113,10 @@
     "priority": 90,
     "maxInstances": 1,
     "scope": "boss:arcane",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
     "triggers": [
       "sim.bossIntro.warden"
     ],
@@ -1956,6 +2140,10 @@
     "priority": 90,
     "maxInstances": 1,
     "scope": "boss:unsung",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
     "triggers": [
       "sim.bossIntro.unsung"
     ],
@@ -1979,6 +2167,10 @@
     "priority": 90,
     "maxInstances": 1,
     "scope": "boss:beast",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
     "triggers": [
       "sim.bossDefeated.scrapjaw"
     ],
@@ -1999,6 +2191,10 @@
     "priority": 90,
     "maxInstances": 1,
     "scope": "boss:beast",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
     "triggers": [
       "sim.bossDefeated.burrow"
     ],
@@ -2019,6 +2215,10 @@
     "priority": 90,
     "maxInstances": 1,
     "scope": "boss:sky",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
     "triggers": [
       "sim.bossDefeated.drake"
     ],
@@ -2039,6 +2239,10 @@
     "priority": 90,
     "maxInstances": 1,
     "scope": "boss:tyrant",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
     "triggers": [
       "sim.bossDefeated.tinubu"
     ],
@@ -2059,6 +2263,10 @@
     "priority": 90,
     "maxInstances": 1,
     "scope": "boss:tyrant",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
     "triggers": [
       "sim.bossDefeated.obama"
     ],
@@ -2079,6 +2287,10 @@
     "priority": 90,
     "maxInstances": 1,
     "scope": "boss:tyrant",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
     "triggers": [
       "sim.bossDefeated.broccoli"
     ],
@@ -2099,6 +2311,10 @@
     "priority": 90,
     "maxInstances": 1,
     "scope": "boss:tyrant",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
     "triggers": [
       "sim.bossDefeated.glowie"
     ],
@@ -2119,6 +2335,10 @@
     "priority": 90,
     "maxInstances": 1,
     "scope": "boss:arcane",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
     "triggers": [
       "sim.bossDefeated.hex"
     ],
@@ -2139,6 +2359,10 @@
     "priority": 90,
     "maxInstances": 1,
     "scope": "boss:arcane",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
     "triggers": [
       "sim.bossDefeated.warden"
     ],
@@ -2159,6 +2383,10 @@
     "priority": 90,
     "maxInstances": 1,
     "scope": "boss:unsung",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
     "triggers": [
       "sim.bossDefeated.unsung"
     ],
@@ -2179,6 +2407,10 @@
     "priority": 90,
     "maxInstances": 1,
     "scope": "boss:beast",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
     "triggers": [
       "sim.bossDefeated.beast"
     ],
@@ -2227,17 +2459,15 @@
   },
   {
     "id": "sfx_boss_beast_roar",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
-      "audio/sfx/sfx_boss_beast_roar_01.ogg",
-      "audio/sfx/sfx_boss_beast_roar_01.m4a",
-      "audio/sfx/sfx_boss_beast_roar_02.ogg",
-      "audio/sfx/sfx_boss_beast_roar_02.m4a"
+      "audio/sfx/sfx_boss_beast_roar.ogg",
+      "audio/sfx/sfx_boss_beast_roar.m4a"
     ],
     "dir": "sfx",
-    "variants": 2,
+    "variants": 1,
     "loop": false,
     "priority": 90,
     "maxInstances": 2,
@@ -2262,11 +2492,13 @@
         "prompt_influence": 0.5,
         "loop": false
       },
-      "variant_prompts": [
-        "Giant monster roar, deep guttural bellow with a rumbling growl, stylized cartoon game sound, clean, punchy",
-        "Huge beast roar, ferocious booming howl, stylized cartoon game sound, clean, punchy"
-      ]
-    }
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_ids": [
+        "aM0CEgF2hSr9ckiok35E"
+      ],
+      "credits": 3
+    },
+    "notes": "Only take 01 of 2 is generated, so it plays as one variant (file renamed from sfx_boss_beast_roar_01). When the other takes exist, rename it back to _01 and set variants to 2."
   },
   {
     "id": "sfx_boss_beast_rush",
@@ -3273,7 +3505,7 @@
   },
   {
     "id": "sfx_boss_final_blow",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -3297,7 +3529,12 @@
         "duration_seconds": 2,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_ids": [
+        "aV2gekpIPdgvbfuoPzxH"
+      ],
+      "credits": 3
     },
     "ducksMusic": -6
   },
@@ -3959,7 +4196,7 @@
   },
   {
     "id": "sfx_boss_pillar_impact",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -3994,22 +4231,25 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_ids": [
+        "fsut3bHdKePVQ1sjyRnf"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_rock_fall",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
-      "audio/sfx/sfx_boss_rock_fall_01.ogg",
-      "audio/sfx/sfx_boss_rock_fall_01.m4a",
-      "audio/sfx/sfx_boss_rock_fall_02.ogg",
-      "audio/sfx/sfx_boss_rock_fall_02.m4a"
+      "audio/sfx/sfx_boss_rock_fall.ogg",
+      "audio/sfx/sfx_boss_rock_fall.m4a"
     ],
     "dir": "sfx",
-    "variants": 2,
+    "variants": 1,
     "loop": false,
     "priority": 90,
     "maxInstances": 3,
@@ -4036,11 +4276,13 @@
         "prompt_influence": 0.5,
         "loop": false
       },
-      "variant_prompts": [
-        "Boulder crashing down onto the ground, heavy rock impact with shattering debris, stylized cartoon game sound, clean, punchy",
-        "Falling rock smashing into the earth, deep crunchy thud with scattering stones, stylized cartoon game sound, clean, punchy"
-      ]
-    }
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_ids": [
+        "iY0BLgqQlq3uTiz797qj"
+      ],
+      "credits": 2
+    },
+    "notes": "Only take 01 of 2 is generated, so it plays as one variant (file renamed from sfx_boss_rock_fall_01). When the other takes exist, rename it back to _01 and set variants to 2."
   },
   {
     "id": "sfx_boss_scrapjaw_bite",

@@ -59,8 +59,9 @@ export class Loader {
     return e.buffer;
   }
 
-  state(url: string): LoadState | null {
-    return this.entries.get(url)?.state ?? null;
+  /** The URL an entry really loaded from: its own, or the other format after a failure. */
+  actual(url: string): string {
+    return this.entries.get(url)?.url ?? url;
   }
 
   failed(url: string): boolean {
@@ -105,7 +106,7 @@ export class Loader {
     if (!this.fetched.size) return;
     const ctx = this.deps.ctx();
     if (!ctx) return;
-    for (const e of [...this.fetched]) {
+    for (const e of this.fetched) {
       this.fetched.delete(e);
       if (e.state === 'fetched' && this.entries.get(e.url) === e) this.decode(e, ctx);
     }

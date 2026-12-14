@@ -2,7 +2,8 @@
  * The sound runtime (docs/audio/SOUND_ARCHITECTURE.md §3.2): the deferred chunk `SoundRuntime-*`
  * that AudioManager.load() fetches while the title shows. It builds the mixer and the engine, then
  * the three plugins (music, combat, world), and hands them each frame and each event. Every plugin
- * call is caught on its own: an error drops that call, never the game.
+ * call is caught on its own: an error drops that call, never the game, and is shown once (dev).
+ * Nothing here gives gameplay a clock: the audio clock stays inside src/audio (AUDIO_SPEC §9).
  */
 import { Howler } from 'howler';
 import type { AppState } from '../app/App';
@@ -13,9 +14,9 @@ import type { SimEvent } from '../sim/events';
 import type { ReadonlySimView } from '../sim/view';
 import {
   BUSES, type AudioFrame, type AudioPlugin, type AudioRuntime, type AudioSettings, type CombatPlugin,
-  type GunAudioEvent, type HitEvent, type MusicPlugin, type Scope, type UiSound, type WorldPlugin,
+  type GunAudioEvent, type HitEvent, type MusicPlugin, type Scope, type UiSound, type Vec3Like, type WorldPlugin,
 } from './api';
-import { isSoundId, type AudioManager } from './AudioManager';
+import { audioLog, audioLogOn, isSoundId, type AudioManager } from './AudioManager';
 import { createCombat } from './cues';
 import { detectFormats } from './engine/format';
 import { lowFetch } from './engine/loader';
@@ -41,6 +42,8 @@ export interface SoundRuntime extends AudioRuntime {
   ui(kind: UiSound): void;
   title(): void;
   end(): void;
+  /** The Drake's far cry (CombatPlugin.flyoverCry); null: no place, played flat. */
+  flyover(pos: Vec3Like | null): void;
   applySettings(s: AudioSettings): void;
   /** Build the mixer graph if Howler's context exists now (unlock). True when attached. */
   attach(): boolean;
@@ -50,7 +53,7 @@ export interface SoundRuntime extends AudioRuntime {
 const REGION_GRACE = 90;
 const SCOPE_GRACE = 30;
 
-const VOLUME: Record<(typeof BUSES)[number], keyof AudioSettings> = {
+const VOLUME: Record<(typeof BUSES)[number], 'musicVolume' | 'ambienceVolume' | 'sfxVolume' | 'uiVolume' | 'voiceVolume'> = {
   music: 'musicVolume', ambience: 'ambienceVolume', sfx: 'sfxVolume', ui: 'uiVolume', voice: 'voiceVolume',
 };
 
@@ -66,6 +69,7 @@ class Runtime implements SoundRuntime {
   /** Scopes the runtime itself keeps (play, the region, dungeon, dream), by what holds them. */
   private playing = false;
   private region: Scope | null = null;
+  private regionId: AudioFrame['region'] = null;
   private dungeon = false;
 
   constructor(manager: AudioManager) {
@@ -118,6 +122,13 @@ class Runtime implements SoundRuntime {
 
   log(kind: 'music' | 'audio', what: string, data?: Record<string, unknown>): void {
     try {
+      if (audioLogOn()) {
+        // `?audiolog=1`: a transition `a→b` keeps its ends; anything else is `kind → what`.
+        const arrow = what.indexOf('→');
+        const reason = typeof data?.reason === 'string' ? data.reason : '';
+        if (arrow > 0) audioLog(what.slice(0, arrow), what.slice(arrow + 1), reason, data);
+        else audioLog(kind, what, reason, data);
+      }
       if (QA_LOG_ENABLED) qaLog.add({ kind, tick: this.frame?.view.now, what: data ? `${what} ${JSON.stringify(data)}` : what });
       else if (import.meta.env.DEV && !this.logged.has(`${kind}:${what}`)) {
         this.logged.add(`${kind}:${what}`);
@@ -166,8 +177,10 @@ class Runtime implements SoundRuntime {
       this.engine.allowLateLoads();
       void this.engine.loadScope('play');
     }
-    const region: Scope | null = f.region ? `region:${f.region}` : null;
-    if (region !== this.region) {
+    // The scope string is built only when the region changes (no string per frame).
+    if ((f.region ?? null) !== this.regionId) {
+      this.regionId = f.region ?? null;
+      const region: Scope | null = f.region ? `region:${f.region}` : null;
       if (this.region) this.engine.releaseScope(this.region, REGION_GRACE);
       if (region) void this.engine.loadScope(region);
       this.region = region;
@@ -208,6 +221,10 @@ class Runtime implements SoundRuntime {
     guard(() => this.music.title());
   }
 
+  flyover(pos: Vec3Like | null): void {
+    guard(() => (pos ? this.combat.flyoverCry(pos) : void this.engine.play('sfx_boss_drake_flyover')));
+  }
+
   end(): void {
     for (const p of this.plugins) guard(() => p.end?.());
     this.pending = null;
@@ -216,12 +233,18 @@ class Runtime implements SoundRuntime {
     for (const s of ['play', 'dungeon', 'dream', this.region] as const) if (s) guard(() => this.engine.releaseScope(s, SCOPE_GRACE));
     this.playing = false;
     this.region = null;
+    this.regionId = null;
     this.dungeon = false;
   }
 
   applySettings(s: AudioSettings): void {
-    this.mixer.setVolume('master', s.masterVolume);
-    for (const bus of BUSES) this.mixer.setVolume(bus, s[VOLUME[bus]]);
+    // Mute is separate from master (§9): the mixer's own switch when it has one, else master at 0.
+    const m = this.mixer as WebMixer & { setMuted?(muted: boolean): void };
+    const own = typeof m.setMuted === 'function';
+    if (own) guard(() => m.setMuted!(!!s.muted));
+    guard(() => this.mixer.setVolume('master', s.muted && !own ? 0 : s.masterVolume));
+    for (const bus of BUSES) guard(() => this.mixer.setVolume(bus, s[VOLUME[bus]]));
+    for (const p of this.plugins) guard(() => p.settings?.(s));
   }
 
   /**
@@ -238,12 +261,20 @@ class Runtime implements SoundRuntime {
   }
 }
 
-/** Run one plugin call; an error is swallowed (audio is optional) and gives undefined. */
+const warned = new Set<string>();
+
+/** Run one plugin call; an error is swallowed (audio is optional), shown once per message in dev, and gives undefined. */
 function guard<T>(fn: () => T): T | undefined {
   try {
     return fn();
   } catch (err) {
-    if (import.meta.env.DEV) console.warn('[audio]', err);
+    if (import.meta.env.DEV) {
+      const key = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+      if (!warned.has(key)) {
+        warned.add(key);
+        console.warn('[audio]', err);
+      }
+    }
     return undefined;
   }
 }

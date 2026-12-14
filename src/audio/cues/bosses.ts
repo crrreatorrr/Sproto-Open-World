@@ -176,6 +176,12 @@ export interface BossCues {
   end(): void;
 }
 
+/** The Burrowmother while she is under the ground, if she is (a loop, not `find`: it runs every frame). */
+function burrowing(entities: readonly Readonly<Entity>[]): Readonly<Entity> | undefined {
+  for (const x of entities) if (x.brain?.def === 'burrowmother' && x.boss?.under) return x;
+  return undefined;
+}
+
 export function createBossCues(kit: CueKit): BossCues {
   /** Bosses already felled (one final blow each). */
   const felled = new Set<EntityId>();
@@ -231,7 +237,7 @@ export function createBossCues(kit: CueKit): BossCues {
       return true;
     },
     death(e, f) {
-      for (const l of [...loops.values()]) if (l.entity === e.entity) stopLoop(l.entity, l.move);
+      for (const l of loops.values()) if (l.entity === e.entity) stopLoop(l.entity, l.move);
       if (burrow?.entity === e.entity) {
         burrow.h?.stop(0.1);
         burrow = null;
@@ -283,7 +289,7 @@ export function createBossCues(kit: CueKit): BossCues {
     },
     frame(f) {
       // The Burrowmother's dig follows her under the ground.
-      const under = burrow ? f.view.get(burrow.entity) : f.view.entities.find((x) => x.brain?.def === 'burrowmother' && x.boss?.under);
+      const under = burrow ? f.view.get(burrow.entity) : burrowing(f.view.entities);
       if (under?.boss?.under) {
         if (!burrow || burrow.entity !== under.id) burrow = { h: null, entity: under.id };
         if (!burrow.h) burrow.h = kit.follow('sfx_boss_burrow_loop', under.id);
@@ -291,8 +297,10 @@ export function createBossCues(kit: CueKit): BossCues {
         burrow.h?.stop(0.3);
         burrow = null;
       }
-      // A move's loop ends with the move (or when its body has gone).
-      for (const l of [...loops.values()]) {
+      // A move's loop ends with the move (or when its body has gone). Deleting the entry being
+      // visited is safe in a Map's iteration, so no copy is made each frame.
+      if (loops.size === 0) return;
+      for (const l of loops.values()) {
         const a = f.view.get(l.entity)?.combat?.action;
         if (!(a?.kind === 'attack' && a.move === l.move)) stopLoop(l.entity, l.move);
       }

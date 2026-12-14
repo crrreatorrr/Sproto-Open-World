@@ -2,7 +2,7 @@ import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS, SETTINGS_KEY, loadSettings, sanitizeSettings, saveSettings } from '../../src/ui/settings';
 import { SETTING_GROUPS, settingRow } from '../../src/ui/settingsRows';
 
-/** The audio settings (docs/audio/SOUND_ARCHITECTURE.md §3.15): menu-sound and voice volumes. */
+/** The audio settings (docs/audio/SOUND_ARCHITECTURE.md §3.15): the volumes and mute. */
 describe('audio settings', () => {
   const store = new Map<string, string>();
   const g = globalThis as { localStorage?: unknown };
@@ -29,13 +29,59 @@ describe('audio settings', () => {
     expect(sanitizeSettings({ uiVolume: 'loud' }).uiVolume).toBe(0.8);
   });
 
-  it('shows Menu sounds and Voices in the Audio group, stepped by left and right like the others', () => {
+  it('shows Menu sounds and Mute in the Audio group, stepped by left and right like the others; Voices is hidden', () => {
     const audio = SETTING_GROUPS.find((x) => x.title === 'Audio')!;
-    expect(audio.rows.map((r) => r.label)).toEqual(['Master volume', 'Music', 'Effects', 'Ambience', 'Menu sounds', 'Voices']);
+    expect(audio.rows.map((r) => r.label)).toEqual(['Master volume', 'Music', 'Effects', 'Ambience', 'Menu sounds', 'Mute']);
     const row = settingRow('uiVolume')!;
     expect(row.step(DEFAULT_SETTINGS, -1, false).uiVolume).toBe(0.7);
     expect(row.step({ ...DEFAULT_SETTINGS, uiVolume: 1 }, 1, false).uiVolume).toBe(1);
     expect(row.text(DEFAULT_SETTINGS)).toBe('80%');
-    expect(settingRow('voiceVolume')!.range).toEqual({ key: 'voiceVolume', min: 0, max: 1, step: 0.1 });
+    // Nothing plays on the voice bus yet: no row, but the value is still kept.
+    expect(settingRow('voiceVolume')).toBeUndefined();
+  });
+
+  it('every volume persists, clamps and reloads', () => {
+    const keys = ['masterVolume', 'musicVolume', 'sfxVolume', 'ambienceVolume', 'uiVolume', 'voiceVolume'] as const;
+    const set = Object.fromEntries(keys.map((k, i) => [k, (i + 1) / 10])) as Record<(typeof keys)[number], number>;
+    saveSettings({ ...DEFAULT_SETTINGS, ...set });
+    expect(loadSettings()).toMatchObject(set);
+    for (const k of keys) {
+      expect(sanitizeSettings({ [k]: 2 })[k]).toBe(1);
+      expect(sanitizeSettings({ [k]: -0.5 })[k]).toBe(0);
+      expect(sanitizeSettings({ [k]: Number.NaN })[k]).toBe(DEFAULT_SETTINGS[k]);
+      expect(sanitizeSettings({ [k]: '0.5' })[k]).toBe(DEFAULT_SETTINGS[k]);
+    }
+    // A volume row's step stays inside 0..1 too.
+    for (const k of keys.filter((x) => x !== 'voiceVolume')) {
+      expect(settingRow(k)!.step({ ...DEFAULT_SETTINGS, [k]: 0 }, -1, false)[k]).toBe(0);
+      expect(settingRow(k)!.step({ ...DEFAULT_SETTINGS, [k]: 1 }, 1, false)[k]).toBe(1);
+    }
+  });
+
+  it('muted defaults off, persists and reloads, and never touches the volumes', () => {
+    expect(DEFAULT_SETTINGS.muted).toBe(false);
+    store.set(SETTINGS_KEY, JSON.stringify({ masterVolume: 0.4 }));
+    expect(loadSettings().muted).toBe(false);
+    saveSettings({ ...DEFAULT_SETTINGS, muted: true, masterVolume: 0.4 });
+    expect(JSON.parse(store.get(SETTINGS_KEY)!).muted).toBe(true);
+    expect(loadSettings()).toMatchObject({ muted: true, masterVolume: 0.4 });
+    expect(sanitizeSettings({ muted: 'yes' }).muted).toBe(false);
+    expect(sanitizeSettings({ muted: 1 }).muted).toBe(false);
+  });
+
+  it('the Mute row toggles with left, right or A, and reads On / Off', () => {
+    const row = settingRow('muted')!;
+    expect(row.range).toBeUndefined();
+    expect(row.text(DEFAULT_SETTINGS)).toBe('Off');
+    const on = row.step(DEFAULT_SETTINGS, 1, true);
+    expect(on.muted).toBe(true);
+    expect(row.text(on)).toBe('On');
+    expect(row.step(on, -1, false).muted).toBe(false);
+    expect(on.masterVolume).toBe(DEFAULT_SETTINGS.masterVolume);
+  });
+
+  it('keeps the motion settings the audio reads (Screen flashes softens the tinnitus)', () => {
+    saveSettings({ ...DEFAULT_SETTINGS, flash: 'reduced' });
+    expect(loadSettings().flash).toBe('reduced');
   });
 });

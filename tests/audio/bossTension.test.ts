@@ -80,6 +80,10 @@ describe('every boss has a plan', () => {
 describe('a boss fight with the themes not generated yet (the fallbacks)', () => {
   it('explore → boss_intro → boss_p1 → p2 by rate → victory → explore', () => {
     const h = explore();
+    // Whatever the manifest holds today: this fight has no generated theme, riser or phase hit.
+    h.engine.fileMissing('mus_boss_beast');
+    h.engine.fileMissing('sfx_boss_phase_riser');
+    h.engine.fileMissing('sfx_boss_phase_hit');
     const ex = h.engine.last('mus_explore_sproutvale')!.h;
     const b = h.world.add(bossEntity(BOSS, 'scrapjaw', 'idle'));
     h.run(frame);
@@ -108,12 +112,15 @@ describe('a boss fight with the themes not generated yet (the fallbacks)', () =>
     expect(theme.o.at).toBeCloseTo(theme.t + T.themeLead, 9);
     expect(h.engine.last('sfx_boss_intro_impact')!.o.at).toBeCloseTo(theme.o.at!, 9);
 
-    // Row 8: phase 2. The legacy rise plays at once (as it always did); the lift comes 2.55 s later.
+    // Row 8: phase 2. The legacy rise plays at once (as it always did); the lift comes on the next
+    // "bar", which on the gridless legacy loop is now + 0.1 s (§9's minimum lead).
     const t2 = h.clock.t;
     h.event({ type: 'bossPhase', boss: BOSS, phase: 2 });
     expect(h.engine.last('sfx_boss_phase_riser')!.t).toBeCloseTo(t2, 9);
     expect(h.state()).toBe('boss_p1');
-    h.run(RISER_SEC + 0.2);
+    h.run(0.05);
+    expect(theme.h.gains).toHaveLength(0);
+    h.run(0.1);
     expect(theme.h.lastGain).toBeCloseTo(10 ** (1.5 / 20), 6);
 
     // Row 9: phase 3 with no _p2 file: the theme quickens 4% (the legacy behaviour).
@@ -128,7 +135,12 @@ describe('a boss fight with the themes not generated yet (the fallbacks)', () =>
     h.event({ type: 'bossDefeated', boss: BOSS });
     b.boss!.state = 'dead';
     expect(h.state()).toBe('victory');
-    expect(h.mixer.ducks.at(-1)).toEqual({ t: tk, target: 'all-but-player', db: -30, hold: 0.22, attack: 0.01, release: 0.3 });
+    // §9's near-silence: music and ambience −30 dB, every other sound but mine −12 dB; 10 / 220 / 300 ms.
+    const blow = h.mixer.ducks.filter((d) => d.t === tk);
+    expect(Object.fromEntries(blow.map((d) => [d.target, d.db]))).toEqual({
+      music: -30, ambience: -30, 'sfx.enemy': -12, 'sfx.boss': -12, 'sfx.world': -12, voice: -12,
+    });
+    for (const d of blow) expect(d).toMatchObject({ hold: 0.22, attack: 0.01, release: 0.3 });
     expect(theme.h.stopped?.fade).toBe(T.themeOut);
     expect(h.engine.played('stg_victory')).toHaveLength(0);
     h.run(0.25);
@@ -166,7 +178,7 @@ describe('a boss fight with the themes not generated yet (the fallbacks)', () =>
 });
 
 describe('a boss fight with its themes generated (no code change)', () => {
-  it('the riser ends on a bar with the hit; phase 3 starts _p2 from bar 1 on that bar', () => {
+  it('the riser ends on a bar with the hit; phase 3 crossfades to _p2 on that bar, carrying the place', () => {
     const h = explore();
     for (const id of ['mus_boss_beast', 'mus_boss_beast_p2']) h.engine.fileArrives(id, { bpm: 120, beatsPerBar: 4, bars: 16 });
     for (const id of ['sfx_boss_phase_riser', 'sfx_boss_phase_hit', 'sfx_boss_intro_impact', 'sfx_boss_scrapjaw_death', 'stg_boss_intro', 'sfx_boss_scrapjaw_intro']) {
@@ -194,15 +206,18 @@ describe('a boss fight with its themes generated (no code change)', () => {
     expect(riser.o.at! + RISER_SEC).toBeCloseTo(hit.o.at!, 9);
     expect(riser.o.at!).toBeGreaterThanOrEqual(h.clock.t);
 
-    h.run(4);
+    h.run(5);
     h.event({ type: 'bossPhase', boss: BOSS, phase: 3 });
     const p2 = h.engine.last('mus_boss_beast_p2')!;
     expect(barPhase(theme.h, p2.o.at!, bar)).toBeLessThan(1e-6);
-    expect(p2.o.offset).toBe(0);
-    expect(h.engine.last('sfx_boss_phase_hit')!.o.at).toBeCloseTo(p2.o.at!, 9);
-    h.run(3);
-    expect(theme.h.stopped?.fade).toBe(T.baseOut);
-    expect(theme.h.stopped!.t).toBeGreaterThanOrEqual(p2.o.at! - 1e-9);
+    // It starts where the base theme is on that bar (both loops are 32 s here).
+    const at = p2.o.at!;
+    expect(p2.o.offset).toBeCloseTo((theme.h.offset + (at - theme.h.at) * theme.h.rate) % 32, 6);
+    expect(p2.o.offset).toBeGreaterThan(0);
+    expect(h.engine.last('sfx_boss_phase_hit')!.o.at).toBeCloseTo(at, 9);
+    h.run(at - h.clock.t + T.phaseXfade + 0.1);
+    expect(theme.h.stopped?.fade).toBe(0.05);
+    expect(theme.h.stopped!.t).toBeGreaterThanOrEqual(at + T.phaseXfade - 1e-9);
 
     const tk = h.clock.t;
     h.event({ type: 'bossDefeated', boss: BOSS });
@@ -219,6 +234,7 @@ describe('a boss fight with its themes generated (no code change)', () => {
 describe('row 14: the boss gets away', () => {
   it('no boss in intro or fight for 1 s: explore comes back, the scope is released', () => {
     const h = explore();
+    h.engine.fileMissing('mus_boss_beast');
     const b = scrapjawFight(h);
     const theme = h.engine.last('musicBattle')!.h;
     b.boss!.state = 'idle';
@@ -227,8 +243,16 @@ describe('row 14: the boss gets away', () => {
     h.run(0.2);
     expect(h.state()).toBe('explore');
     expect(h.transitions()).toContain('boss_p1→explore');
-    expect(theme.stopped?.fade).toBe(T.gridless);
-    expect(h.engine.last('mus_explore_sproutvale')!.o.fadeIn).toBe(T.gridless);
+    // The legacy loop has no tempo: a 1.5 s equal-power crossfade, now (§9).
+    const back = h.engine.last('mus_explore_sproutvale')!;
+    expect(back.o.fadeIn).toBeUndefined();
+    expect(back.o.gain).toBe(0);
+    h.run(T.gridless + 0.1);
+    expect(theme.stopped?.fade).toBe(0.05);
+    expect(theme.lastGain).toBeCloseTo(0, 6);
+    expect(back.h.lastGain).toBeCloseTo(1, 6);
+    const tg = theme.gains.slice(-6);
+    for (let i = 0; i < 6; i++) expect(tg[i].g ** 2 + back.h.gains[i].g ** 2, `step ${i}`).toBeCloseTo(1, 6);
     expect(h.mixer.holds.has('boss.ambience')).toBe(false);
     expect(h.dir.bossFamily).toBeNull();
   });

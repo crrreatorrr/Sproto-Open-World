@@ -1,6 +1,7 @@
 import { GAMEPAD, GUN_KEYS, GUN_PAD, KEYS, PAD, SPELL_FACE } from './bindings';
 import { PAD_BUTTONS, type PadButton } from './Gamepad';
 import { keyLabel } from './glyphs';
+import { isTypingTarget, type GodKey } from './godChord';
 
 /**
  * Controller settings, ported from sproto-duel `src/input/controlPrefs.ts`: the player's keyboard
@@ -84,14 +85,26 @@ export const GUN_PAD_OPTIONAL: ReadonlySet<GunPadAction> = new Set<GunPadAction>
 export const KEY_SLOTS = 2;
 
 
+/** M mutes and unmutes all sound in play (the pad's way is Settings → Audio → Mute). */
+export const MUTE_KEY = 'KeyM';
+
 /**
  * Keys that keep a fixed job and cannot be bound: Esc (pause, back), Enter (menus), ` (debug
  * overlay), N (N twice opens the hub feedback window, which takes the key from the game), 9 (9 twice
- * toggles testing God Mode) and the browser's own keys.
+ * toggles testing God Mode), M (mute) and the browser's own keys.
  */
 export const RESERVED_KEYS: ReadonlySet<string> = new Set([
-  'Escape', 'Enter', 'NumpadEnter', 'Backquote', 'KeyN', 'Digit9', 'Numpad9', 'Tab', 'F11', 'F12', 'MetaLeft', 'MetaRight', 'ContextMenu', 'CapsLock',
+  'Escape', 'Enter', 'NumpadEnter', 'Backquote', 'KeyN', 'Digit9', 'Numpad9', MUTE_KEY, 'Tab', 'F11', 'F12', 'MetaLeft', 'MetaRight', 'ContextMenu', 'CapsLock',
 ]);
+
+/**
+ * A keydown that mutes or unmutes: M alone, not held down (no repeat), not typed into a field, and
+ * not while a controls rebind is capturing the keyboard (`blocked`).
+ */
+export function muteKeyPressed(key: GodKey, blocked = false): boolean {
+  if (blocked || key.code !== MUTE_KEY || key.repeat || isTypingTarget(key.target)) return false;
+  return !(key.ctrlKey || key.metaKey || key.altKey || key.shiftKey);
+}
 /** Why a reserved key is reserved, for the controls screen's note. */
 export function reservedReason(code: string): string {
   switch (code) {
@@ -100,6 +113,7 @@ export function reservedReason(code: string): string {
     case 'Backquote': return '` opens the debug overlay';
     case 'KeyN': return 'N twice sends feedback';
     case 'Digit9': case 'Numpad9': return '9 twice toggles god mode';
+    case MUTE_KEY: return 'M mutes the sound';
     default: return 'the browser uses it';
   }
 }

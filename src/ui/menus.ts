@@ -300,6 +300,18 @@ export class Menus {
     this.nav.focusWhere(item => item.dataset.group === this.settingsGroup);
   }
 
+  /**
+   * M in play: mute or unmute, exactly as the Audio group's Mute row does (applied and saved through
+   * `settingsChanged`). Returns whether sound is now muted.
+   */
+  toggleMute(): boolean {
+    const v = { ...this.settingsValue, muted: !this.settingsValue.muted };
+    this.settingsValue = v;
+    this.actions.settingsChanged(v);
+    if (this.nav.top === this.settings) this.nav.refresh();
+    return v.muted;
+  }
+
   private makeSettings(): Screen {
     const s = this.screen('screen-settings');
     const render = () => {

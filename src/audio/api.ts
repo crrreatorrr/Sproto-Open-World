@@ -31,7 +31,8 @@ export interface Mixer {
   /** User volume, 0..1 linear slider; the mixer applies gain = v² (perceptual) × the bus trim. */
   setVolume(bus: BusId | 'master', slider: number): void;
   /** A transient duck: down by `db` in `attack` s, held `hold` s, back in `release` s. Deepest active duck wins. */
-  duck(target: DuckTarget, db: number, hold: number, attack?: number, release?: number): void; // defaults 0.03 / 0.3
+  /** `key` (optional): ducks with the same key extend each other; default: one key per attack/release pair. */
+  duck(target: DuckTarget, db: number, hold: number, attack?: number, release?: number, key?: string): void; // defaults 0.03 / 0.3
   /** A sustained duck under `key` until the returned release is called (re-using a key replaces it). */
   hold(key: string, target: DuckTarget, db: number, attack?: number, release?: number): () => void;
   /** Music low-pass request under `key` (Hz, or null to drop it). The lowest active cutoff wins. Ramp in s. */
@@ -56,7 +57,7 @@ export type LegacySoundId = string;   // AudioManager's SoundId; kept loose so a
 
 export interface SpatialDef {
   /** 'auto': HRTF for group boss, or within 15 m while fewer than 8 HRTF voices play; else equalpower. */
-  model?: 'hrtf' | 'equalpower' | 'auto';   // default 'auto'
+  model?: 'hrtf' | 'equalpower' | 'auto';   // default 'auto'; at most 8 HRTF panners at once (AUDIO_SPEC §9), 'hrtf' and boss voices included
   ref?: number;      // refDistance m, default 4
   max?: number;      // maxDistance m, default 60 (enemy 45, boss 120); beyond it a one-shot is culled
   rolloff?: number;  // default 1, distanceModel 'inverse'
@@ -90,7 +91,9 @@ export interface SoundDef {
   spatial?: SpatialDef;        // absent = 2D
   music?: MusicMeta;           // bus music loops
   /** Played (through Howler) when this id has no file yet or failed to load. */
-  fallback?: { legacy: LegacySoundId; rate?: number; gain?: number };
+  fallback?: { legacy: LegacySoundId; rate?: number; gain?: number;
+    /** A loop with no file yet loops this legacy file (decoded, on the def's bus) instead of staying silent. */
+    loop?: boolean };
   /** Optional variant per surface (footsteps): suffix → variant indices (1-based, as the files `_01`…). */
   sets?: Record<string, readonly number[]>;
 }
@@ -102,11 +105,13 @@ export interface PlayOptions {
   pos?: Vec3Like;              // world position (spatial defs); absent on a spatial def = 2D
   follow?: () => Vec3Like | null;  // re-read every frame for loops and long one-shots; null = stop
   at?: number;                 // start at this ctx time (scheduling, quantisation)
-  offset?: number;             // seconds into the buffer
+  offset?: number;             // seconds into the buffer; for a music loop, loop time (wrapped modulo the loop length)
   fadeIn?: number;             // s
   loop?: boolean;              // override def.loop
   variant?: number | string;   // fixed variant index (1-based), or a `sets` key
   priority?: number;           // override def.priority
+  /** Per-play distances (m) over the def's `spatial` ref and max: an emitter's own reach (world/emitters.ts). */
+  spatial?: { ref?: number; max?: number };
 }
 export interface VoiceHandle {
   readonly id: string;
@@ -148,6 +153,12 @@ export interface SoundEngine {
   releaseScope(scope: Scope, grace?: number): void;
   preload(ids: readonly string[]): Promise<void>;
   ready(id: string): boolean;
+  /**
+   * Optional (music director, AUDIO_SPEC §9): one loop of a decoded music id as it really plays, in
+   * seconds (loop end − loop start, clamped to the decoded buffer). NaN when unknown (not decoded,
+   * streamed, no loop points). The bar grid's loop length; the manifest's bars × bar length otherwise.
+   */
+  loopLength?(id: string): number;
   stopAll(filter?: { bus?: BusId; group?: SfxGroup }, fade?: number): void;
   now(): number;               // ctx.currentTime
   stats(): EngineStats;
@@ -169,6 +180,8 @@ export interface AudioFrame {
   cells: ((cx: number, cz: number) => CellData | null) | null;
   /** The streamed region the player stands in (null outside the world). */
   region: RegionId | null;
+  /** The ground's height at a point once its cell has loaded (terrain occlusion); absent or null elsewhere. */
+  ground?: ((x: number, z: number) => number | null) | null;
 }
 /** The fields of SimWorld's GunTickEvent that sound needs (redeclared: audio never imports SimWorld). */
 export interface GunAudioEvent {
@@ -212,6 +225,8 @@ export interface AudioPlugin {
   dungeon?(e: DungeonEvent, f: AudioFrame): void;
   /** Back to the title: stop loops, drop holds. */
   end?(): void;
+  /** Optional: the audio settings, at start and on every change (music softens the tinnitus by `flash`). */
+  settings?(s: Readonly<AudioSettings>): void;
 }
 export interface MusicPlugin extends AudioPlugin, MusicState { title(): void }
 export interface CombatPlugin extends AudioPlugin {
@@ -260,4 +275,4 @@ export const DUNGEON_OWNER: Record<DungeonEvent['type'], Owner> = {
   returnToOverworld: 'silent',
 } as const;
 
-export type AudioSettings = Pick<Settings, 'masterVolume' | 'musicVolume' | 'sfxVolume' | 'ambienceVolume' | 'uiVolume' | 'voiceVolume'>;
+export type AudioSettings = Pick<Settings, 'masterVolume' | 'musicVolume' | 'sfxVolume' | 'ambienceVolume' | 'uiVolume' | 'voiceVolume' | 'muted' | 'flash'>;

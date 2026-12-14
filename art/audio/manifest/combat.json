@@ -36,11 +36,11 @@
   },
   {
     "id": "sfx_boss_beast_roar",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "dir": "sfx",
-    "variants": 2,
+    "variants": 1,
     "loop": false,
     "priority": 90,
     "maxInstances": 2,
@@ -61,15 +61,17 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Giant monster roar, deep guttural bellow with a rumbling growl, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 2.0,
+        "duration_seconds": 2,
         "prompt_influence": 0.5,
         "loop": false
       },
-      "variant_prompts": [
-        "Giant monster roar, deep guttural bellow with a rumbling growl, stylized cartoon game sound, clean, punchy",
-        "Huge beast roar, ferocious booming howl, stylized cartoon game sound, clean, punchy"
-      ]
-    }
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_ids": [
+        "aM0CEgF2hSr9ckiok35E"
+      ],
+      "credits": 3
+    },
+    "notes": "Only take 01 of 2 is generated, so it plays as one variant (file renamed from sfx_boss_beast_roar_01). When the other takes exist, rename it back to _01 and set variants to 2."
   },
   {
     "id": "sfx_boss_beast_rush",
@@ -165,7 +167,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Heavy monster fist smashing the ground, deep punchy thud with gravel, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       },
@@ -303,7 +305,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Big vape cloud exhale, long hissing puff of vapor, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -402,7 +404,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Underground burrowing rumble, steady churning earth and grinding rock, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 3.0,
+        "duration_seconds": 3,
         "prompt_influence": 0.4,
         "loop": true
       }
@@ -471,7 +473,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Giant insect-like monster screech, deep chittering roar, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 2.0,
+        "duration_seconds": 2,
         "prompt_influence": 0.5,
         "loop": false
       },
@@ -579,7 +581,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Deep underground rumble with gravel trickling, low shaking sub-bass, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 2.0,
+        "duration_seconds": 2,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -614,7 +616,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Dragon scales cracking under a hit, sharp glassy crack with a pained screech, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -679,7 +681,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Dragon diving from the sky, rising wind-shear whistle and rushing air, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 2.0,
+        "duration_seconds": 2,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -752,7 +754,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Dragon spitting a fireball, explosive roaring flame burst, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -787,7 +789,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Dragon flying overhead, rushing wind and heavy wingbeats passing by, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 3.0,
+        "duration_seconds": 3,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -817,7 +819,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Dragon inhaling deeply before breathing fire, rising rushing breath with a flame flicker, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -847,7 +849,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Dragon charging a huge fire blast, long building roar with intensifying flames, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 2.0,
+        "duration_seconds": 2,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -915,7 +917,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Dragon roar, huge fiery bellow with a raspy growl, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 2.0,
+        "duration_seconds": 2,
         "prompt_influence": 0.5,
         "loop": false
       },
@@ -962,7 +964,7 @@
   },
   {
     "id": "sfx_boss_final_blow",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "dir": "sfx",
@@ -979,10 +981,15 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Final blow, enormous slowed-down punch impact with a deep boom and a glassy ringing tail, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 2.0,
+        "duration_seconds": 2,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_ids": [
+        "aV2gekpIPdgvbfuoPzxH"
+      ],
+      "credits": 3
     },
     "ducksMusic": -6
   },
@@ -1044,7 +1051,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Small attack drone buzzing overhead, whirring rotors, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 2.0,
+        "duration_seconds": 2,
         "prompt_influence": 0.4,
         "loop": true
       }
@@ -1142,7 +1149,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Minigun firing, rapid continuous buzzing gunfire, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 2.0,
+        "duration_seconds": 2,
         "prompt_influence": 0.4,
         "loop": true
       }
@@ -1301,7 +1308,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Magic sigil detonating, sharp dark arcane burst with a booming thrum, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -1366,7 +1373,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Dark hex volley, several quick warbling magic shots, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -1470,7 +1477,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Market crash, collapsing coins and breaking glass with a deep boom, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 2.0,
+        "duration_seconds": 2,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -1500,7 +1507,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Smartphone ringing urgently, bright electronic ringtone, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -1572,7 +1579,7 @@
   },
   {
     "id": "sfx_boss_pillar_impact",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "dir": "sfx",
@@ -1603,16 +1610,21 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_ids": [
+        "fsut3bHdKePVQ1sjyRnf"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_rock_fall",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "dir": "sfx",
-    "variants": 2,
+    "variants": 1,
     "loop": false,
     "priority": 90,
     "maxInstances": 3,
@@ -1635,15 +1647,17 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Boulder crashing down onto the ground, heavy rock impact with shattering debris, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       },
-      "variant_prompts": [
-        "Boulder crashing down onto the ground, heavy rock impact with shattering debris, stylized cartoon game sound, clean, punchy",
-        "Falling rock smashing into the earth, deep crunchy thud with scattering stones, stylized cartoon game sound, clean, punchy"
-      ]
-    }
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_ids": [
+        "iY0BLgqQlq3uTiz797qj"
+      ],
+      "credits": 2
+    },
+    "notes": "Only take 01 of 2 is generated, so it plays as one variant (file renamed from sfx_boss_rock_fall_01). When the other takes exist, rename it back to _01 and set variants to 2."
   },
   {
     "id": "sfx_boss_scrapjaw_bite",
@@ -1703,7 +1717,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Metal jaws grinding open, screeching metal and a low growl, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -1835,7 +1849,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Huge metal-jawed beast roar, deep growl with rattling scrap metal, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 2.0,
+        "duration_seconds": 2,
         "prompt_influence": 0.5,
         "loop": false
       },
@@ -1938,7 +1952,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Heavy scrap-metal fist smashing the ground, clanging metal and a deep thud, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -1973,7 +1987,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Chunk of scrap metal hurled, tumbling clanking whoosh, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -2008,7 +2022,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Huge monster bellowing a rallying call to its minions, deep guttural roar with a rising end, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -2042,7 +2056,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Giant blade cleave, massive heavy whoosh with a ringing metallic edge, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -2075,7 +2089,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Huge tyrant bellowing laugh-roar, booming and arrogant, no words, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 2.0,
+        "duration_seconds": 2,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -2279,7 +2293,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Ethereal titan pained wail, deep choral groan, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       },
@@ -2317,7 +2331,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Falling moonlight tears, crystalline droplets chiming as they land with soft booms, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 2.0,
+        "duration_seconds": 2,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -2737,7 +2751,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Small hand bell ringing rapidly, bright clanging summons, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -2771,7 +2785,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "War horn blowing a long low call, rough brass blare, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 2.0,
+        "duration_seconds": 2,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -2801,7 +2815,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Cleansing magic, bright rinsing shimmer with a clean rising chime, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -2864,7 +2878,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Training dummy breaking, wood splintering and straw bursting out, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -3031,7 +3045,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Man defeated, long groan then radio static cutting out, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       },
@@ -3168,7 +3182,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Big beast defeated, long dying roar fading to a heavy thud, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       },
@@ -3305,7 +3319,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Bird defeated, falling squawk with feathers fluttering down, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       },
@@ -3442,7 +3456,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Blob creature defeated, wet deflating gurgle collapsing into a puddle, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       },
@@ -3579,7 +3593,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Big troll brute defeated, long deep groan collapsing with a heavy body thud, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       },
@@ -3716,7 +3730,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Coin creature defeated, a burst of coins spilling and scattering across the ground, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       },
@@ -3853,7 +3867,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Small critter defeated, falling squeak and a soft flop, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       },
@@ -3990,7 +4004,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Crystal construct shattering, explosive glassy burst with shards raining down, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       },
@@ -4127,7 +4141,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Fire spirit extinguished, long steam hiss and fading crackle, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       },
@@ -4264,7 +4278,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Stone golem collapsing, rocks crumbling and tumbling into a heavy rubble pile, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       },
@@ -4401,7 +4415,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Scarecrow collapsing, straw scattering with a creaky wooden fall, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       },
@@ -4538,7 +4552,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Tiny imp defeated, high warbling squeal spiraling down, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       },
@@ -4675,7 +4689,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Giant moth defeated, fluttering wings slowing into a dusty papery collapse, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       },
@@ -4812,7 +4826,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Robot destroyed, power-down whine with sparking electrics and metal parts clattering, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       },
@@ -5052,7 +5066,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Water serpent defeated, long fading hiss sinking with bubbling splashes, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       },
@@ -5189,7 +5203,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Ghostly spirit fading away, long airy sigh dissolving into soft chimes, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       },
@@ -5422,7 +5436,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Small goblin creature defeated, long squeaky deflating whine fading out, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       },
@@ -5569,7 +5583,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Heavy creature weapon slamming into the ground, deep thud with a dirt crunch and a short rumble, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -5738,7 +5752,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Creature digging in to charge, low snorting growl with scraping claws building up, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -6110,7 +6124,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Rocket launcher firing, deep hollow thump and a roaring whoosh of ignition, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -6317,7 +6331,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Ray gun recharging, rising electronic whir ending in a ready beep, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -6506,7 +6520,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Sniper rifle shot, loud sharp crack with a long rolling echo tail, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       },
@@ -6721,7 +6735,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Slow-motion air whoosh, a deep reversed swell into a bright shimmering ring, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -6858,7 +6872,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Falling through the air, steady rushing wind with a rising whistle tone, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 2.0,
+        "duration_seconds": 2,
         "prompt_influence": 0.4,
         "loop": true
       }
@@ -6892,7 +6906,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Downward wooden staff slam into the ground, heavy wooden crack and an earth-shaking thud with a dirt burst, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -7054,7 +7068,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Slow humming arcane orb launched, soft purple magical whoomp with a warbling hum, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -7146,7 +7160,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Bramble wall withering, dry wood creaking and crumbling with leaves rustling down, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -7176,7 +7190,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Enemy slammed into a wall of thorny brambles, woody crunch with a springy branch thwack, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -7236,7 +7250,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Magic charge held, steady humming energy with a slowly rising shimmer, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 2.0,
+        "duration_seconds": 2,
         "prompt_influence": 0.4,
         "loop": true
       }
@@ -7267,7 +7281,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Short puff of dragon-like fire breath, soft whooshing flame burst, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -7297,7 +7311,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Fiery embers raining down, crackling sizzling impacts pattering across the ground, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 2.0,
+        "duration_seconds": 2,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -7328,7 +7342,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Continuous fire breath, roaring flame jet with crackling and hissing, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 3.0,
+        "duration_seconds": 3,
         "prompt_influence": 0.4,
         "loop": true
       }
@@ -7613,7 +7627,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Ice lance spell fired, crystalline crack and a sharp whistling shard flying off, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -7948,7 +7962,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Tiny magic sprite appearing, cute high chirpy twinkle with a soft fluttering buzz, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -8134,7 +8148,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Stars falling from the sky, descending sparkly whistles ending in bright twinkling impacts, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 2.0,
+        "duration_seconds": 2,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -8195,7 +8209,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Magic power fully charged, bright rising sparkle chime with a warm glow, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -8286,7 +8300,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Vine lashing out and yanking, whipping swish then a taut creaking pull, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -8376,7 +8390,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Magic shield forming, resonant glassy hum swelling with a shimmering ring, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -8407,7 +8421,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Woven spell rune forming at the hands, bright shimmering glass chime with a soft swirl, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }
@@ -8432,7 +8446,7 @@
       "model": "eleven_text_to_sound_v3",
       "prompt": "Rising charge-up, a wooden staff creaking under strain with a building airy whine, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1.0,
+        "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
       }

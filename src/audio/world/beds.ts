@@ -8,6 +8,7 @@
  */
 import type { SoundEngine, StreamHandle } from '../api';
 import type { Ambience, SynthBed } from '../Ambience';
+import { hasFiles } from '../engine/format';
 import type { ZoneId } from '../zones';
 
 export interface BedDef {
@@ -67,7 +68,7 @@ export const DREAM_GAIN = 0.63;
 /** The engine has a file for this id (its manifest entry is not pending). */
 export function hasFile(engine: SoundEngine, id: string): boolean {
   const d = engine.def(id);
-  return !!d && (d.status === 'new' || d.status === 'generated' || d.status === 'existing');
+  return !!d && hasFiles(d);
 }
 
 /** The bed file to stream for a zone (dreaming or not), or null when none exists yet. */

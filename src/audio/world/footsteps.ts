@@ -32,7 +32,11 @@ const HOOF_MIN_SPEED = 0.6;
 const SNORT_FROM = 4;
 const SNORT_WINDOW = 1.5;
 
-export const hoofGait = (speed: number) => HOOF_GAITS.find((g) => speed < g.below) ?? HOOF_GAITS[HOOF_GAITS.length - 1];
+/** The bull's gait at a speed (a loop, not `find`: it runs every riding frame). */
+export function hoofGait(speed: number): (typeof HOOF_GAITS)[number] {
+  for (const g of HOOF_GAITS) if (speed < g.below) return g;
+  return HOOF_GAITS[HOOF_GAITS.length - 1];
+}
 
 /** The step gain for a gait. */
 export function stepGain(speed: number, sprinting: boolean): number {
