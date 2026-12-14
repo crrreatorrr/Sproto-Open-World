@@ -3,6 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PLAYER_MOVES } from '../../src/content/combat';
 import { ENEMY_ELEMENTS } from '../../src/content/elements';
+import { creatureModelFor } from '../../src/content/creatureModels';
 import { ENEMIES, type PlaceholderShape } from '../../src/content/enemies';
 import { ENEMY_SIZES } from '../../src/content/enemyScale';
 import { EXPANSION_CONTENT } from '../../src/content/expansionRegistry';
@@ -44,14 +45,14 @@ describe("Pacha's creatures", () => {
     }
   });
 
-  it('every one is warded, a placeholder, and has an element and an AI style', () => {
+  it('every one is warded, drawn with its batch 5 model, and has an element and an AI style', () => {
     for (const id of ids) {
       const def = ENEMIES[id];
       expect(def.profile.damage.physical, id).toBe('warded');
       // Spells always land: nothing here is warded or immune to magic.
       expect(['weak', 'normal'], id).toContain(def.profile.damage.arcane);
       for (const a of Object.values(def.profile.status)) expect(['weak', 'normal', 'resist'], `${id} status`).toContain(a);
-      expect(def.model, id).toBe('placeholder');
+      expect(def.model, id).toBe(creatureModelFor(id) ?? 'placeholder');
       expect(SHAPES, id).toContain(def.placeholder?.shape);
       expect(def.placeholder!.color, id).toBeGreaterThan(0);
       expect(PACHA_CREATURE_ELEMENTS[id], id).toBeTruthy();

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { AssetLoader, ModelInstance } from '../../assets/AssetLoader';
 import { MODELS, type ModelEntry } from '../../assets/manifest';
+import { CREATURE_MODELS } from '../../content/creatureModels';
 import { enemyStage, type EnemyDef, type EnemyMoveDef } from '../../content/enemies';
 import { TICK_HZ } from '../../content/tuning';
 import type { Entity } from '../../sim/entity';
@@ -314,12 +315,14 @@ export function modelSize(key: keyof typeof MODELS, def: EnemyDef): number {
 
 /**
  * The models `HumanoidEnemyView` draws (manifest.ts): M1b's three, M4's veterans and Big Coin, the
- * robots, and every stage of Sproto Duel's bosses.
+ * robots, every stage of Sproto Duel's bosses, and batch 5's creatures.
  */
 export const HUMANOID_MODELS = [
   'grunt', 'slinger', 'wisp', 'grunt_vet', 'slinger_vet', 'big_coin', 'robot_shooter', 'robot_laser',
   'midget_stage3', 'obama_stage3', 'sahil_stage1', 'sahil_stage2', 'sahil_stage3', 'tinubu_stage1', 'tinubu_stage2', 'tinubu_stage3',
   'broccoli_stage1', 'broccoli_stage2', 'broccoli_stage3', 'agent_stage1', 'agent_stage2', 'agent_stage3',
+  // Batch 5's creatures and bosses (content/creatureModels.ts).
+  ...CREATURE_MODELS,
 ] as const satisfies readonly (keyof typeof MODELS)[];
 export type HumanoidModel = (typeof HUMANOID_MODELS)[number];
 export const isHumanoidModel = (key: string): key is HumanoidModel => (HUMANOID_MODELS as readonly string[]).includes(key);

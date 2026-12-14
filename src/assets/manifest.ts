@@ -1,3 +1,4 @@
+import { CREATURE_BOSS_MODELS, CREATURE_CLIPS, CREATURE_MODEL_HEIGHTS, CREATURE_MODELS, type CreatureModel } from '../content/creatureModels';
 import { MOUNT } from '../content/mounts';
 
 /**
@@ -70,6 +71,19 @@ export const DRAKE_CLIPS = ['fly', 'fireball'] as const;
 
 /** Villagers keep only their idle (the importer drops the rest). */
 export const NPC_CLIPS = ['idle'] as const;
+
+/** Batch 5's story villagers (art/tools/batch5_creature.py): an idle, and a walk for a resident's route. */
+export const STORY_NPC_CLIPS = ['idle', 'walk'] as const;
+
+/**
+ * Batch 5's creatures and bosses (content/creatureModels.ts), each the height it was made at, its feet
+ * at y = 0 and facing +Z; HumanoidEnemyView draws them.
+ */
+const CREATURE_ENTRIES = {} as Record<CreatureModel, { path: string; rigged: true; clips: typeof CREATURE_CLIPS; fitHeight: number; inPlace: true }>;
+for (const key of CREATURE_MODELS) {
+  const folder = CREATURE_BOSS_MODELS.has(key) ? 'bosses' : 'enemies';
+  CREATURE_ENTRIES[key] = { path: `models/${folder}/${key}.glb`, rigged: true, clips: CREATURE_CLIPS, fitHeight: CREATURE_MODEL_HEIGHTS[key], inPlace: true };
+}
 
 export const MODELS = {
   /** sproto-duel's rigged wizard plus the Blender melee clips (art/README.md). Never optimized again. */
@@ -184,6 +198,25 @@ export const MODELS = {
   npc_miner: { path: 'models/npcs/pepe.glb', rigged: true, clips: NPC_CLIPS, fitHeight: 1.8 },
   /** Nobu, the mechanical hound. No hound mesh yet: a short pale villager stands in (story.ts). */
   npc_nobu: { path: 'models/npcs/pepe.glb', rigged: true, clips: NPC_CLIPS, fitHeight: 1.15 },
+  /** Batch 5's story villagers (docs/ASSET-QA-BATCH-5.md): Higgsfield meshes, rigged and walked in Blender. */
+  npc_granny_nod: { path: 'models/npcs/npc_granny_nod.glb', rigged: true, clips: STORY_NPC_CLIPS, fitHeight: 1.5 },
+  npc_grand_wizard: { path: 'models/npcs/npc_grand_wizard.glb', rigged: true, clips: STORY_NPC_CLIPS, fitHeight: 2.0 },
+  /** The Voice in the Dream is the Grand Wizard's double (dreamersPath.ts). */
+  npc_voice_in_dream: { path: 'models/npcs/npc_grand_wizard.glb', rigged: true, clips: STORY_NPC_CLIPS, fitHeight: 2.0 },
+  npc_mayor_gilda: { path: 'models/npcs/npc_mayor_gilda.glb', rigged: true, clips: STORY_NPC_CLIPS, fitHeight: 1.8 },
+  npc_pip: { path: 'models/npcs/npc_pip.glb', rigged: true, clips: STORY_NPC_CLIPS, fitHeight: 1.3 },
+  npc_wren: { path: 'models/npcs/npc_wren.glb', rigged: true, clips: STORY_NPC_CLIPS, fitHeight: 1.8 },
+  npc_old_tolly: { path: 'models/npcs/npc_old_tolly.glb', rigged: true, clips: STORY_NPC_CLIPS, fitHeight: 1.7 },
+  npc_hazel: { path: 'models/npcs/npc_hazel.glb', rigged: true, clips: STORY_NPC_CLIPS, fitHeight: 1.8 },
+  npc_granny_fern: { path: 'models/npcs/npc_granny_fern.glb', rigged: true, clips: STORY_NPC_CLIPS, fitHeight: 1.5 },
+  npc_doctor_sprig: { path: 'models/npcs/npc_doctor_sprig.glb', rigged: true, clips: STORY_NPC_CLIPS, fitHeight: 1.85 },
+  npc_keeper_juniper: { path: 'models/npcs/npc_keeper_juniper.glb', rigged: true, clips: STORY_NPC_CLIPS, fitHeight: 1.8 },
+  npc_lamplighter_ember: { path: 'models/npcs/npc_lamplighter_ember.glb', rigged: true, clips: STORY_NPC_CLIPS, fitHeight: 1.5 },
+  npc_climber_juno: { path: 'models/npcs/npc_climber_juno.glb', rigged: true, clips: STORY_NPC_CLIPS, fitHeight: 1.7 },
+  npc_guide_hollis: { path: 'models/npcs/npc_guide_hollis.glb', rigged: true, clips: STORY_NPC_CLIPS, fitHeight: 1.8 },
+  npc_innkeeper_marrow: { path: 'models/npcs/npc_innkeeper_marrow.glb', rigged: true, clips: STORY_NPC_CLIPS, fitHeight: 1.9 },
+  npc_old_flint: { path: 'models/npcs/npc_old_flint.glb', rigged: true, clips: STORY_NPC_CLIPS, fitHeight: 1.7 },
+  ...CREATURE_ENTRIES,
   /**
    * M4 interactables and pickups (sproto-shooter's cartoon kit; vertex colours). The shrine is
    * 2.46 m tall at scale 1 (its crystal, `shrine_focus`, has its own clip); the chest's lid is the

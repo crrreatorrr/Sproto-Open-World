@@ -99,7 +99,8 @@ describe('the lessons', () => {
       const d = ENEMIES[sigilConstruct(lesson)];
       expect(d.sigil).toBe(lesson);
       expect(d.profile.damage).toEqual({ physical: 'immune', arcane: 'immune' });
-      expect(d.model).toBe('placeholder');
+      // Batch 5's one Sigil Construct model draws all five (content/creatureModels.ts).
+      expect(d.model).toBe('sigil_construct');
       expect(d.placeholder).toBeDefined();
       expect(d.dummy && d.breakable).toBeTruthy();
       expect(ENEMY_ELEMENTS).toHaveProperty(d.id);
