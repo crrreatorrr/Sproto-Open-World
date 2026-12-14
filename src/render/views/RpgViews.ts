@@ -198,6 +198,8 @@ export class NpcView implements EntityView {
   private animator: Animator | null = null;
   /** The idle's speed (each villager's own), and whether the model can walk (a resident on a route). */
   private idleRate = 1;
+  /** The gorilla greets new arrivals, then beats its chest occasionally on the green. */
+  private nextDisplay = Infinity;
   private walks = false;
   /** The model's holder (scaled to the body), breathing when there is no idle clip. */
   private holder: THREE.Object3D | null = null;
@@ -252,6 +254,10 @@ export class NpcView implements EntityView {
         this.animator = anim;
       } else if (anim.has('idle')) {
         this.idleRate = 0.9 + 0.2 * Math.random();
+        if (anim.has('chest_beat')) {
+          this.tag.position.y = h * 1.2 + 0.32;
+          this.nextDisplay = this.bob + 2.5;
+        }
         this.walks = anim.has('walk');
         anim.loop('idle', this.idleRate, 0);
         // Out of step with the other villagers.
@@ -273,6 +279,12 @@ export class NpcView implements EntityView {
         const turn = e.tf.yaw - e.tf.prevYaw;
         const bank = Math.max(-0.34, Math.min(0.34, -turn * 22));
         this.holder.rotation.z = THREE.MathUtils.damp(this.holder.rotation.z, bank, 6, dt);
+      }
+      if (this.nextDisplay !== Infinity) {
+        if (this.bob >= this.nextDisplay) {
+          this.animator.playOnce('chest_beat');
+          this.nextDisplay = this.bob + 14;
+        } else if (!this.animator.overridden) this.animator.loop('idle', this.idleRate);
       }
       // A resident on its route walks while the sim moves it (Pacha L1), and idles at its points.
       if (this.walks) {

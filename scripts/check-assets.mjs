@@ -50,6 +50,7 @@ const CAPS = [
 ];
 /** Clips the views play from the M4 models (the importer keeps only these on the villagers). */
 const REQUIRED_CLIPS = {
+  'models/npcs/gorilla.glb': ['idle', 'chest_beat'],
   'models/npcs/condor.glb': ['flight'],
   'models/elites/gatekeeper.glb': ['idle', 'walk', 'run', 'smash'],
   'models/bosses/drake.glb': ['fly', 'fireball'],
@@ -67,7 +68,7 @@ const GUNS = ['mg', 'shotgun', 'sniper', 'bazooka', 'raygun', 'bigbullets', 'duc
 /** Files made by this repo's own pipelines (not copied from a sibling). */
 const OWN = new Set([
   // Original Moonlit Shrine menu paintings.
-  'menus/shrine.webp', 'menus/astrolabe.webp', 'menus/quest-book.webp', 'menus/settings-book.webp','textures/environment/brush-grain.jpg', 'models/characters/player.glb', 'models/characters/player.melee.json', 'models/mounts/pepe_bull.glb', 'models/staffs/staff_rootcleaver.glb', 'models/staffs/staff_brick_phone.glb', 'models/gear/jetpack.glb', 'models/npcs/condor.glb', 'IMPORTED.json', ...CLASS_BODIES, ...GUNS]);
+  'menus/shrine.webp', 'menus/astrolabe.webp', 'menus/quest-book.webp', 'menus/settings-book.webp','textures/environment/brush-grain.jpg', 'models/characters/player.glb', 'models/characters/player.melee.json', 'models/mounts/pepe_bull.glb', 'models/staffs/staff_rootcleaver.glb', 'models/staffs/staff_brick_phone.glb', 'models/gear/jetpack.glb', 'models/npcs/condor.glb', 'models/npcs/gorilla.glb', 'IMPORTED.json', ...CLASS_BODIES, ...GUNS]);
 /**
  * Relic and totem icons. Design expert finals from the approved Higgsfield sheets
  * (relics hf_20261119_155949_8f60c417, totems hf_20261119_160337_090c3573). Not sibling imports,

@@ -46,6 +46,22 @@ export const DIALOGUE_LINE_LIMIT = 150;
 export { BOSS_BARKS as QUEST_BOSS_BARKS } from './story';
 
 export const DIALOGUE: Record<string, DialogueGraph> = {
+  gorilla: {
+    id: 'gorilla',
+    entry: [{ node: 'hello' }],
+    nodes: {
+      hello: {
+        speaker: 'Gorilla', text: 'Hear that drumming? That’s how I say hello. Welcome to Sproutvale!',
+        choices: [
+          { text: 'Where should I start?', next: 'village' },
+          { text: 'Will you come with me?', next: 'hub' },
+          { text: 'See you around!' },
+        ],
+      },
+      village: { speaker: 'Gorilla', text: 'See Elder Pepe across the green? Go say hello. A wave will do.' },
+      hub: { speaker: 'Gorilla', text: 'I guard the green here. In the Hub, open Pets and pick Gorilla. I’ll keep up, even if you sprint.' },
+    },
+  },
   condor: {
     id: 'condor',
     entry: [{ node: 'hello' }],

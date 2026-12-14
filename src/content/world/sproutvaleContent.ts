@@ -85,6 +85,7 @@ function ring(def: string, n: number, r: number, from = 0): CampDef['members'] {
 
 export const SPROUTVALE_CONTENT: RegionContent = {
   npcs: [
+    { id: 'gorilla', npc: 'gorilla', pos: [252, V, 65], yaw: Math.PI * 5 / 6 },
     { id: 'elder_pepe', npc: 'elder_pepe', pos: [262, V, 68], yaw: Math.PI },
     { id: 'merchant_village', npc: 'merchant_village', pos: [246, V, 74], yaw: Math.PI * 0.8 },
     { id: 'collector_pepe', npc: 'collector_pepe', pos: [278, V, 70], yaw: -Math.PI * 0.6 },
