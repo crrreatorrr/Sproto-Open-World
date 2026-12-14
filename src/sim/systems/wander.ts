@@ -29,6 +29,7 @@ export interface WanderCtx {
   locate(id: string): Readonly<Vec3> | null;
   /** An NPC moved: its quest marker follows it. Called only on a tick it moved. */
   moved(id: string, pos: Readonly<Vec3>): void;
+  fly(npc: Entity): void;
 }
 
 /** Near enough to a route point to stand at it (m). */
@@ -52,6 +53,11 @@ export function wander(ctx: WanderCtx): void {
   }
   for (const e of ctx.entities) {
     if (!e.npc) continue;
+    if (e.npc.flight) {
+      ctx.fly(e);
+      ctx.moved(e.npc.id, e.tf.pos);
+      continue;
+    }
     const def = NPCS[e.npc.id];
     if (!def) continue;
     if (def.route || def.travel) {

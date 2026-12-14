@@ -447,6 +447,8 @@ export interface Riding {
 /** A talkable NPC. */
 export interface Npc {
   id: string;
+  /** Condor's patrol origin and transient visit. The visitor is an entity id, including zero. */
+  flight?: { home: Vec3; visitor?: number; approach?: number; until: number; talking: boolean; cooldown: number };
   /** Where a resident is on its route, or a traveller on its journey (`systems/wander.ts`). */
   walk?: NpcWalk;
   /** The tick it last barked, and whether a player is still near since it last noticed one. */

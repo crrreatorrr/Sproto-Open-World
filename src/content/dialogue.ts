@@ -46,6 +46,22 @@ export const DIALOGUE_LINE_LIMIT = 150;
 export { BOSS_BARKS as QUEST_BOSS_BARKS } from './story';
 
 export const DIALOGUE: Record<string, DialogueGraph> = {
+  condor: {
+    id: 'condor',
+    entry: [{ node: 'hello' }],
+    nodes: {
+      hello: {
+        speaker: 'Condor', text: 'Easy there! I heard you the first time. What do you need?',
+        choices: [
+          { text: 'What can you see from up there?', next: 'village' },
+          { text: 'Can you fly with me?', next: 'hub' },
+          { text: 'All clear. Back to the skies!' },
+        ],
+      },
+      village: { speaker: 'Condor', text: 'Elder Pepe is down by the village green. Look for the fountain. I use it to line up my turns.' },
+      hub: { speaker: 'Condor', text: 'Meet me in the Hub. Open Pets and choose Condor. I fly for free.' },
+    },
+  },
   elder_pepe: {
     id: 'elder_pepe',
     entry: [

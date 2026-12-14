@@ -11,6 +11,7 @@ import { flatDist, hurtChest, hurtSegment, segmentSegmentDistSq } from './geomet
 import { resolveHit, type HitInfo } from './hits';
 import { turnstoneReady, turnstoneSpent } from '../systems/relics';
 import type { CombatCtx } from './playerCombat';
+import { signalCondor } from '../systems/condor';
 import { wardProjectile } from './powers/mirrorWard';
 import { snareHit } from './powers/snare';
 import { applyStatus } from './statuses';
@@ -57,6 +58,13 @@ export function stepProjectiles(ctx: CombatCtx, physics: PhysicsWorld): number[]
     let consumed = false;
     let reflected = false;
     for (const tgt of ctx.entities) {
+      if (tgt.npc?.flight && pr.team === 'player' && !pr.reflected && (!wall || wall.distance > segLen)) {
+        const caller = ctx.get(pr.owner);
+        if (caller && signalCondor(tgt, caller, from, to, ctx.now, pr.radius)) {
+          consumed = true;
+          break;
+        }
+      }
       if (!tgt.combat || !tgt.body || tgt.combat.team === pr.team || tgt.combat.action?.kind === 'dead') continue;
       if (pr.struck?.includes(tgt.id)) continue;
       const [b0, b1] = hurtSegment(tgt);

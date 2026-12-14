@@ -168,6 +168,7 @@ export const MODELS = {
    * M4 villagers (NpcDef.model), fitted to 1.8 m (views rescale to the NPC's body). The Miller is
    * the Trader's model, tinted by the view.
    */
+  npc_condor: { path: 'models/npcs/condor.glb', rigged: true, clips: ['flight'], inPlace: true },
   npc_elder: { path: 'models/npcs/pepe_general.glb', rigged: true, clips: NPC_CLIPS, fitHeight: 1.8 },
   npc_trader: { path: 'models/npcs/pepe.glb', rigged: true, clips: NPC_CLIPS, fitHeight: 1.8 },
   npc_miller: { path: 'models/npcs/pepe.glb', rigged: true, clips: NPC_CLIPS, fitHeight: 1.8 },
