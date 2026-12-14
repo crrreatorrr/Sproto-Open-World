@@ -352,7 +352,7 @@
   },
   {
     "id": "mus_boss_beast_p2",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "dir": "music",
     "variants": 1,
@@ -363,18 +363,31 @@
     "gainJitterDb": 0,
     "scope": "boss:beast",
     "music": {
-      "bpm": 0,
+      "bpm": 152,
       "beatsPerBar": 4,
-      "bars": 0
+      "bars": 40
     },
     "triggers": [
       "music.boss_p2.beast"
     ],
-    "notes": "pending generation (64.74 s): Intense final-phase version of the same boss theme, same instruments, key and tempo: Big cartoon fantasy boss battle music in a whimsical storybook folk-orchestral world, darker and heavier: pounding taiko and tribal toms, low brass stabs, chugging cellos and basses, clanking metal percussion hits, a fierce fiddle and horn melody, 152 BPM in 4/4, D minor, faster and more frantic, added choir and alarm-like ostinatos, maximum intensity, seamless loop, no intro fade, no ending."
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Intense final-phase version of the same boss theme, same instruments, key and tempo: Big cartoon fantasy boss battle music in a whimsical storybook folk-orchestral world, darker and heavier: pounding taiko and tribal toms, low brass stabs, chugging cellos and basses, clanking metal percussion hits, a fierce fiddle and horn melody, 152 BPM in 4/4, D minor, faster and more frantic, added choir and alarm-like ostinatos, maximum intensity, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 64.74,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "gJrAMaIcERqSAPX0K8IB",
+      "credits": 485,
+      "alt_takes": []
+    }
   },
   {
     "id": "mus_boss_sky",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "dir": "music",
     "variants": 1,
@@ -385,18 +398,31 @@
     "gainJitterDb": 0,
     "scope": "boss:sky",
     "music": {
-      "bpm": 0,
+      "bpm": 153,
       "beatsPerBar": 4,
-      "bars": 0
+      "bars": 40
     },
     "triggers": [
       "music.boss_p1.sky"
     ],
-    "notes": "pending generation (64.31 s): Soaring cartoon fantasy dragon boss battle music in a whimsical storybook folk-orchestral world, bigger and darker: sweeping strings, a heroic but threatened French horn melody, booming timpani and snare rolls, fiery brass swells, harp glissandi like rushing wind, 153 BPM in 4/4, E minor, airborne, urgent and epic, steady high energy, seamless loop, no intro fade, no ending."
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Soaring cartoon fantasy dragon boss battle music in a whimsical storybook folk-orchestral world, bigger and darker: sweeping strings, a heroic but threatened French horn melody, booming timpani and snare rolls, fiery brass swells, harp glissandi like rushing wind, 153 BPM in 4/4, E minor, airborne, urgent and epic, steady high energy, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 64.31,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "you0jrufKQbHMRWeVD6z",
+      "credits": 482,
+      "alt_takes": []
+    }
   },
   {
     "id": "mus_boss_sky_p2",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "dir": "music",
     "variants": 1,
@@ -407,18 +433,31 @@
     "gainJitterDb": 0,
     "scope": "boss:sky",
     "music": {
-      "bpm": 0,
+      "bpm": 153,
       "beatsPerBar": 4,
-      "bars": 0
+      "bars": 40
     },
     "triggers": [
       "music.boss_p2.sky"
     ],
-    "notes": "pending generation (64.31 s): Intense final-phase version of the same boss theme, same instruments, key and tempo: Soaring cartoon fantasy dragon boss battle music in a whimsical storybook folk-orchestral world, bigger and darker: sweeping strings, a heroic but threatened French horn melody, booming timpani and snare rolls, fiery brass swells, harp glissandi like rushing wind, 153 BPM in 4/4, E minor, faster and more frantic, added choir and alarm-like ostinatos, maximum intensity, seamless loop, no intro fade, no ending."
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Intense final-phase version of the same boss theme, same instruments, key and tempo: Soaring cartoon fantasy dragon boss battle music in a whimsical storybook folk-orchestral world, bigger and darker: sweeping strings, a heroic but threatened French horn melody, booming timpani and snare rolls, fiery brass swells, harp glissandi like rushing wind, 153 BPM in 4/4, E minor, faster and more frantic, added choir and alarm-like ostinatos, maximum intensity, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 64.31,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "7PtMYe3Yu8rjOdpvGMhJ",
+      "credits": 482,
+      "alt_takes": []
+    }
   },
   {
     "id": "mus_boss_tyrant",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "dir": "music",
     "variants": 1,
@@ -429,18 +468,31 @@
     "gainJitterDb": 0,
     "scope": "boss:tyrant",
     "music": {
-      "bpm": 0,
+      "bpm": 150,
       "beatsPerBar": 4,
-      "bars": 0
+      "bars": 40
     },
     "triggers": [
       "music.boss_p1.tyrant"
     ],
-    "notes": "pending generation (65.6 s): Brash cartoon fantasy villain boss battle music in a whimsical storybook folk-orchestral world with a comic swagger: pompous brass fanfares, oompah tuba bass, marching snare, booming low drums under the orchestra, mischievous bassoon and pizzicato, 150 BPM in 4/4, C minor, arrogant, bombastic and a little silly, steady high energy, seamless loop, no intro fade, no ending."
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Brash cartoon fantasy villain boss battle music in a whimsical storybook folk-orchestral world with a comic swagger: pompous brass fanfares, oompah tuba bass, marching snare, booming low drums under the orchestra, mischievous bassoon and pizzicato, 150 BPM in 4/4, C minor, arrogant, bombastic and a little silly, steady high energy, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 65.6,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "vK0mz6Zt7yodQ6JEBweK",
+      "credits": 492,
+      "alt_takes": []
+    }
   },
   {
     "id": "mus_boss_tyrant_p2",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "dir": "music",
     "variants": 1,
@@ -451,18 +503,31 @@
     "gainJitterDb": 0,
     "scope": "boss:tyrant",
     "music": {
-      "bpm": 0,
+      "bpm": 150,
       "beatsPerBar": 4,
-      "bars": 0
+      "bars": 40
     },
     "triggers": [
       "music.boss_p2.tyrant"
     ],
-    "notes": "pending generation (65.6 s): Intense final-phase version of the same boss theme, same instruments, key and tempo: Brash cartoon fantasy villain boss battle music in a whimsical storybook folk-orchestral world with a comic swagger: pompous brass fanfares, oompah tuba bass, marching snare, booming low drums under the orchestra, mischievous bassoon and pizzicato, 150 BPM in 4/4, C minor, faster and more frantic, added choir and alarm-like ostinatos, maximum intensity, seamless loop, no intro fade, no ending."
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Intense final-phase version of the same boss theme, same instruments, key and tempo: Brash cartoon fantasy villain boss battle music in a whimsical storybook folk-orchestral world with a comic swagger: pompous brass fanfares, oompah tuba bass, marching snare, booming low drums under the orchestra, mischievous bassoon and pizzicato, 150 BPM in 4/4, C minor, faster and more frantic, added choir and alarm-like ostinatos, maximum intensity, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 65.6,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "0GpxagI81Jn5ANTX1Bhh",
+      "credits": 492,
+      "alt_takes": []
+    }
   },
   {
     "id": "mus_boss_arcane",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "dir": "music",
     "variants": 1,
@@ -473,18 +538,31 @@
     "gainJitterDb": 0,
     "scope": "boss:arcane",
     "music": {
-      "bpm": 0,
+      "bpm": 123,
       "beatsPerBar": 4,
-      "bars": 0
+      "bars": 32
     },
     "triggers": [
       "music.boss_p1.arcane"
     ],
-    "notes": "pending generation (64.39 s): Dark mystical sorcerer boss battle music in a whimsical storybook folk-orchestral world: ritual frame drums and gongs, pulsing low strings, eerie celesta and harp arpeggios, wordless dark choir pads, a sinister oboe melody, 123 BPM in 4/4, F-sharp minor, ominous and hypnotic, steady high energy, seamless loop, no intro fade, no ending."
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Dark mystical sorcerer boss battle music in a whimsical storybook folk-orchestral world: ritual frame drums and gongs, pulsing low strings, eerie celesta and harp arpeggios, wordless dark choir pads, a sinister oboe melody, 123 BPM in 4/4, F-sharp minor, ominous and hypnotic, steady high energy, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 64.39,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "sLrDQ8xLCGbGucvyznOM",
+      "credits": 483,
+      "alt_takes": []
+    }
   },
   {
     "id": "mus_boss_arcane_p2",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "dir": "music",
     "variants": 1,
@@ -495,18 +573,31 @@
     "gainJitterDb": 0,
     "scope": "boss:arcane",
     "music": {
-      "bpm": 0,
+      "bpm": 123,
       "beatsPerBar": 4,
-      "bars": 0
+      "bars": 32
     },
     "triggers": [
       "music.boss_p2.arcane"
     ],
-    "notes": "pending generation (64.39 s): Intense final-phase version of the same boss theme, same instruments, key and tempo: Dark mystical sorcerer boss battle music in a whimsical storybook folk-orchestral world: ritual frame drums and gongs, pulsing low strings, eerie celesta and harp arpeggios, wordless dark choir pads, a sinister oboe melody, 123 BPM in 4/4, F-sharp minor, faster and more frantic, added choir and alarm-like ostinatos, maximum intensity, seamless loop, no intro fade, no ending."
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Intense final-phase version of the same boss theme, same instruments, key and tempo: Dark mystical sorcerer boss battle music in a whimsical storybook folk-orchestral world: ritual frame drums and gongs, pulsing low strings, eerie celesta and harp arpeggios, wordless dark choir pads, a sinister oboe melody, 123 BPM in 4/4, F-sharp minor, faster and more frantic, added choir and alarm-like ostinatos, maximum intensity, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 64.39,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "sh0wJERGj3oB02ZBhFcz",
+      "credits": 483,
+      "alt_takes": []
+    }
   },
   {
     "id": "mus_unsung",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "dir": "music",
     "variants": 1,
@@ -517,18 +608,31 @@
     "gainJitterDb": 0,
     "scope": "boss:unsung",
     "music": {
-      "bpm": 0,
+      "bpm": 108,
       "beatsPerBar": 4,
-      "bars": 0
+      "bars": 28
     },
     "triggers": [
       "music.boss_p1.unsung"
     ],
-    "notes": "pending generation; not in the draft manifest"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Grand final boss battle music for a storybook fantasy finale, full folk-orchestra: huge wordless choir, thundering timpani and taiko, dark sweeping strings, a mournful solo fiddle melody echoing a gentle folk lullaby, music box and celesta glints, tolling bells, 108 BPM in 4/4, B minor, tragic, epic and haunting, steady high energy, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 64.44,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "tOxWMiv6cSlXIRBsk0B7",
+      "credits": 483,
+      "alt_takes": []
+    }
   },
   {
     "id": "mus_unsung_p2",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "dir": "music",
     "variants": 1,
@@ -539,14 +643,27 @@
     "gainJitterDb": 0,
     "scope": "boss:unsung",
     "music": {
-      "bpm": 0,
+      "bpm": 108,
       "beatsPerBar": 4,
-      "bars": 0
+      "bars": 28
     },
     "triggers": [
       "music.boss_p2.unsung"
     ],
-    "notes": "pending generation; not in the draft manifest"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Intense final-phase version of the same boss theme, same instruments, key and tempo: Grand final boss battle music for a storybook fantasy finale, full folk-orchestra: huge wordless choir, thundering timpani and taiko, dark sweeping strings, a mournful solo fiddle melody echoing a gentle folk lullaby, music box and celesta glints, tolling bells, 108 BPM in 4/4, B minor, faster and more frantic, added choir and alarm-like ostinatos, maximum intensity, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 64.44,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "HBal4L4fbPPLQEJyuUkl",
+      "credits": 483,
+      "alt_takes": []
+    }
   },
   {
     "id": "mus_old_song",
@@ -638,7 +755,7 @@
   },
   {
     "id": "stg_boss_intro",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "dir": "stinger",
     "variants": 1,
@@ -652,7 +769,19 @@
       "sim.bossIntro",
       "music.boss_intro.elite"
     ],
-    "notes": "pending generation (4 s): Ominous storybook orchestral boss intro sting: a low brass blast with a timpani roll and a dark choir hit, 4 seconds, clear ending."
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Ominous storybook orchestral boss intro sting: a low brass blast with a timpani roll and a dark choir hit, 4 seconds, clear ending.",
+      "settings": {
+        "duration_seconds": 4,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "vd2ePayuuKarxH78PQMv",
+      "credits": 30
+    }
   },
   {
     "id": "stg_boss_intro_beast",
@@ -741,7 +870,7 @@
   },
   {
     "id": "stg_victory",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "dir": "stinger",
     "variants": 1,
@@ -758,11 +887,23 @@
     "fallback": {
       "legacy": "victory"
     },
-    "notes": "pending generation (5 s): Triumphant whimsical storybook folk-orchestral victory fanfare: bright brass and strings with a joyful flute flourish and a cymbal swell, 5 seconds, clear ending."
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Triumphant whimsical storybook folk-orchestral victory fanfare: bright brass and strings with a joyful flute flourish and a cymbal swell, 5 seconds, clear ending.",
+      "settings": {
+        "duration_seconds": 5,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "ukubzRbwZzndk8Vd24rF",
+      "credits": 37
+    }
   },
   {
     "id": "stg_defeat",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "dir": "stinger",
     "variants": 1,
@@ -775,7 +916,19 @@
     "triggers": [
       "music.defeat"
     ],
-    "notes": "pending generation (4 s): Gentle sad storybook orchestral defeat sting: soft descending bassoon and pizzicato with a wistful harp, 4 seconds, clear ending."
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Gentle sad storybook orchestral defeat sting: soft descending bassoon and pizzicato with a wistful harp, 4 seconds, clear ending.",
+      "settings": {
+        "duration_seconds": 4,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "XW0hxLylboDxIymJHUvp",
+      "credits": 30
+    }
   },
   {
     "id": "stg_level_up",
@@ -942,7 +1095,7 @@
       "generation_id": "4betUHILLC8DgiRMWpXf",
       "pack": "audio-overhaul/shared-pack",
       "pack_id": "sfx_boss_riser",
-      "seconds": 4.0
+      "seconds": 4
     }
   },
   {
@@ -1010,7 +1163,7 @@
   },
   {
     "id": "sfx_boss_scrapjaw_intro",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "dir": "sfx",
@@ -1029,11 +1182,23 @@
     "fallback": {
       "legacy": "bossRoar"
     },
-    "notes": "pending generation (2.5 s): Scrap metal monster awakening, clanking metal plates and a furnace roar building into a growl, stylized cartoon game sound, clean, punchy"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Scrap metal monster awakening, clanking metal plates and a furnace roar building into a growl, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 2.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "FMtih9QEqeCwqU9UeK8Z",
+      "credits": 4
+    }
   },
   {
     "id": "sfx_boss_burrow_intro",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "dir": "sfx",
@@ -1052,7 +1217,19 @@
     "fallback": {
       "legacy": "bossRoar"
     },
-    "notes": "pending generation (3 s): Earth splitting open, deep rumbling crack with gravel raining and a low monstrous growl, stylized cartoon game sound, clean, punchy"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Earth splitting open, deep rumbling crack with gravel raining and a low monstrous growl, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 3,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "wAt2IvrOMcbzADWlK4Nc",
+      "credits": 5
+    }
   },
   {
     "id": "sfx_boss_drake_intro",
@@ -1240,7 +1417,7 @@
   },
   {
     "id": "sfx_boss_scrapjaw_death",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "dir": "sfx",
@@ -1256,7 +1433,19 @@
     "triggers": [
       "sim.bossDefeated.scrapjaw"
     ],
-    "notes": "pending generation (3 s): Scrap metal monster collapsing, metal pieces crashing down into a pile with a dying furnace hiss, stylized cartoon game sound, clean, punchy"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Scrap metal monster collapsing, metal pieces crashing down into a pile with a dying furnace hiss, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 3,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "cKAtASu1anXCGMRzDsRL",
+      "credits": 5
+    }
   },
   {
     "id": "sfx_boss_burrow_death",
@@ -1440,7 +1629,7 @@
   },
   {
     "id": "sfx_boss_beast_death",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "dir": "sfx",
@@ -1456,6 +1645,18 @@
     "triggers": [
       "sim.bossDefeated.beast"
     ],
-    "notes": "pending generation (2.5 s): Giant monster dying, long agonized roar fading into a heavy groan, stylized cartoon game sound, clean, punchy"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Giant monster dying, long agonized roar fading into a heavy groan, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 2.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "N2uouyhRUYH2FCL1byxp",
+      "credits": 4
+    }
   }
 ]

@@ -80,8 +80,9 @@ describe('every boss has a plan', () => {
 describe('a boss fight with the themes not generated yet (the fallbacks)', () => {
   it('explore → boss_intro → boss_p1 → p2 by rate → victory → explore', () => {
     const h = explore();
-    // Whatever the manifest holds today: this fight has no generated theme, riser or phase hit.
-    h.engine.fileMissing('mus_boss_beast');
+    // Whatever the manifest holds today: this fight has no generated theme, riser, phase hit or intro
+    // stinger (the fake stinger never ends, so its dip would stay on).
+    for (const id of ['mus_boss_beast', 'mus_boss_beast_p2', 'stg_boss_intro']) h.engine.fileMissing(id);
     h.engine.fileMissing('sfx_boss_phase_riser');
     h.engine.fileMissing('sfx_boss_phase_hit');
     const ex = h.engine.last('mus_explore_sproutvale')!.h;
@@ -234,7 +235,7 @@ describe('a boss fight with its themes generated (no code change)', () => {
 describe('row 14: the boss gets away', () => {
   it('no boss in intro or fight for 1 s: explore comes back, the scope is released', () => {
     const h = explore();
-    h.engine.fileMissing('mus_boss_beast');
+    for (const id of ['mus_boss_beast', 'stg_boss_intro']) h.engine.fileMissing(id);
     const b = scrapjawFight(h);
     const theme = h.engine.last('musicBattle')!.h;
     b.boss!.state = 'idle';
@@ -277,6 +278,7 @@ describe('elite bosses (no BossDef): by presence and health', () => {
 
   it('engages within 40 m on me, phases at 0.66 and 0.33, and its death is the victory', () => {
     const h = explore();
+    for (const id of ['mus_unsung', 'mus_unsung_p2']) h.engine.fileMissing(id);
     const u = elite(h, 'unsung', ELITE_ENGAGE_M + 5);
     h.run(0.5);
     expect(h.state()).toBe('explore');
@@ -383,6 +385,7 @@ describe('specials (BossTension)', () => {
 
   it('Bitcoin Obama\'s pump and dump speeds the theme up, drops it at the hit, then settles', () => {
     const h = explore();
+    for (const id of ['mus_boss_tyrant', 'mus_boss_tyrant_p2']) h.engine.fileMissing(id);
     h.world.add(bossEntity(BOSS, 'duel_obama', 'fight'));
     h.run(2 * frame);
     const theme = h.engine.last('musicBattle')!.h;

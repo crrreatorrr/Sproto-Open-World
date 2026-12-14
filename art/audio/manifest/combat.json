@@ -1,7 +1,7 @@
 [
   {
     "id": "sfx_boss_beast_pain",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "dir": "sfx",
@@ -28,10 +28,16 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Giant monster pained growl, short and deep, stylized cartoon game sound, clean, punchy",
         "Huge beast hurt snarl, booming grunt, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "ajonjI2IMqeoMjhBfrUj",
+        "xgR7CqahbLmWPeEAPcyJ"
+      ],
+      "credits": 2
     }
   },
   {
@@ -75,7 +81,7 @@
   },
   {
     "id": "sfx_boss_beast_rush",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "dir": "sfx",
@@ -100,12 +106,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "Hq8ftT6VSH8udKjszTwn",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_beast_slam",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "dir": "sfx",
@@ -135,12 +144,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "iA7w84s8DVetg7MHdiac",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_beast_smash",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "dir": "sfx",
@@ -171,15 +183,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Heavy monster fist smashing the ground, deep punchy thud with gravel, stylized cartoon game sound, clean, punchy",
         "Giant fist pounding the earth, booming thump with a crunch, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "GKRmOY9EBPmDU6c6mCnu",
+        "z4Q1s3bYhAGIYCXHXlwY"
+      ],
+      "credits": 4
     }
   },
   {
     "id": "sfx_boss_beast_spit",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "dir": "sfx",
@@ -209,7 +227,10 @@
         "duration_seconds": 0.8,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "V7f7cJ41Ahff2aO1EzUS",
+      "credits": 1
     }
   },
   {
@@ -348,7 +369,7 @@
   },
   {
     "id": "sfx_boss_burrow_erupt",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "dir": "sfx",
@@ -377,12 +398,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "Yw7ziqW7BsjdHhx18Mg7",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_burrow_loop",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "dir": "sfx",
@@ -407,16 +431,19 @@
         "duration_seconds": 3,
         "prompt_influence": 0.4,
         "loop": true
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "oG975ctoQ1DUiXPAFA0z",
+      "credits": 5
     }
   },
   {
     "id": "sfx_boss_burrow_pain",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "dir": "sfx",
-    "variants": 2,
+    "variants": 1,
     "loop": false,
     "priority": 90,
     "maxInstances": 2,
@@ -439,15 +466,15 @@
         "prompt_influence": 0.5,
         "loop": false
       },
-      "variant_prompts": [
-        "Giant insect monster pained screech, short and shrill, stylized cartoon game sound, clean, punchy",
-        "Burrowing beast hurt, clicking hiss and a grunt, stylized cartoon game sound, clean, punchy"
-      ]
-    }
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "Rfxq3iw48aFbYMKYWWkm",
+      "credits": 1
+    },
+    "notes": "Only take 01 of 2 is generated, so it plays as one variant (file renamed from sfx_boss_burrow_pain_01). When the other take exists, rename it back to _01 and set variants to 2."
   },
   {
     "id": "sfx_boss_burrow_roar",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "dir": "sfx",
@@ -477,15 +504,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Giant insect-like monster screech, deep chittering roar, stylized cartoon game sound, clean, punchy",
         "Huge burrowing beast roar, low rumbling screech with clicking mandibles, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "DQw92jAgbq6dC1DXeebV",
+        "EjBRykTxoRQ5sdNHoCae"
+      ],
+      "credits": 6
     }
   },
   {
     "id": "sfx_boss_burrow_sink",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "dir": "sfx",
@@ -514,12 +547,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "oV2A3WvX6rwZAw80Q0rb",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_burrow_spit",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "dir": "sfx",
@@ -549,7 +585,10 @@
         "duration_seconds": 0.8,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "92ENyAbLvRDT62kVI3Br",
+      "credits": 1
     }
   },
   {
@@ -1661,7 +1700,7 @@
   },
   {
     "id": "sfx_boss_scrapjaw_bite",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "dir": "sfx",
@@ -1690,12 +1729,15 @@
         "duration_seconds": 0.7,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "srgRR0ltMUVWra7C4Y9q",
+      "credits": 1
     }
   },
   {
     "id": "sfx_boss_scrapjaw_bite_tell",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "dir": "sfx",
@@ -1720,12 +1762,15 @@
         "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "iqt2TrJKewcZH4arKkUJ",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_scrapjaw_charge",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "dir": "sfx",
@@ -1754,12 +1799,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "8vqUjVKvzV4klLzaQJTo",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_scrapjaw_charge_tell",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "dir": "sfx",
@@ -1784,12 +1832,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "wxUVjKkSMKSDjjC6jyxP",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_scrapjaw_pain",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "dir": "sfx",
@@ -1816,15 +1867,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Metal beast pained growl with a clanking shudder, stylized cartoon game sound, clean, punchy",
         "Scrap beast hurt snarl with rattling metal, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "Z0wOkQQmQ5IweSekLrar",
+        "0sNKfMQQRFDVxbWfPb5h"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_scrapjaw_roar",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "dir": "sfx",
@@ -1853,15 +1910,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Huge metal-jawed beast roar, deep growl with rattling scrap metal, stylized cartoon game sound, clean, punchy",
         "Scrap beast bellow, furnace-like roaring breath with clanking, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "5ghSJvqzf4qShvRNGS8o",
+        "77uiKTP8lNL3bAwDVG2u"
+      ],
+      "credits": 6
     }
   },
   {
     "id": "sfx_boss_scrapjaw_slam",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "dir": "sfx",
@@ -1890,12 +1953,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "tSwcydrjerTPv3nvro7Z",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_scrapjaw_slam_tell",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "dir": "sfx",
@@ -1920,12 +1986,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "FLmaJj1tQf2ZmxdO72TU",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_scrapjaw_smash",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "dir": "sfx",
@@ -1955,12 +2024,15 @@
         "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "nUdudHpHo746o29XuAzO",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_scrapjaw_throw",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "dir": "sfx",
@@ -1990,7 +2062,10 @@
         "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "h1n3wRO5ftLAemFj4hxE",
+      "credits": 2
     }
   },
   {
