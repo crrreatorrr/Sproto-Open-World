@@ -72,6 +72,10 @@ const BATCH5 = {
   ...Object.fromEntries(BATCH5_NPCS.map((id) => [`models/npcs/npc_${id}.glb`, ['idle', 'walk']])),
 };
 Object.assign(REQUIRED_CLIPS, BATCH5);
+// Batch 6 side villagers (docs/ASSET-QA-BATCH-6.md): the batch 5 biped rig, idle and walk.
+const BATCH6_NPCS = ['cook_pottage', 'easel', 'fennel', 'ferryman_lute'];
+const BATCH6 = Object.fromEntries(BATCH6_NPCS.map((id) => [`models/npcs/npc_${id}.glb`, ['idle', 'walk']]));
+Object.assign(REQUIRED_CLIPS, BATCH6);
 const PLAYER_CLIPS = ['idle', 'run', 'run_back', 'strafe_l', 'strafe_r', 'jump', 'roll', 'hit', 'stun', 'defeat', 'victory', 'cast', 'cast_big', 'attack_light_1', 'attack_light_2', 'attack_light_3', 'attack_heavy', 'block', 'mount', 'ride', 'dismount'];
 /** Class bodies (art/tools/classes): the wizard's clips plus the upper-body gun layers. */
 const CLASS_BODIES = ['models/characters/soldier.glb', 'models/characters/pepe_player.glb', 'models/characters/pepe_warrior.glb'];
@@ -82,7 +86,7 @@ const GUNS = ['mg', 'shotgun', 'sniper', 'bazooka', 'raygun', 'bigbullets', 'duc
 /** Files made by this repo's own pipelines (not copied from a sibling). */
 const OWN = new Set([
   // Original Moonlit Shrine menu paintings.
-  'menus/shrine.webp', 'menus/astrolabe.webp', 'menus/quest-book.webp', 'menus/settings-book.webp','textures/environment/brush-grain.jpg', 'models/characters/player.glb', 'models/characters/player.melee.json', 'models/mounts/pepe_bull.glb', 'models/staffs/staff_rootcleaver.glb', 'models/staffs/staff_brick_phone.glb', 'models/gear/jetpack.glb', 'models/npcs/condor.glb', 'models/npcs/gorilla.glb', 'IMPORTED.json', ...CLASS_BODIES, ...GUNS, ...Object.keys(BATCH5)]);
+  'menus/shrine.webp', 'menus/astrolabe.webp', 'menus/quest-book.webp', 'menus/settings-book.webp','textures/environment/brush-grain.jpg', 'models/characters/player.glb', 'models/characters/player.melee.json', 'models/mounts/pepe_bull.glb', 'models/staffs/staff_rootcleaver.glb', 'models/staffs/staff_brick_phone.glb', 'models/gear/jetpack.glb', 'models/npcs/condor.glb', 'models/npcs/gorilla.glb', 'IMPORTED.json', ...CLASS_BODIES, ...GUNS, ...Object.keys(BATCH5), ...Object.keys(BATCH6)]);
 /**
  * Relic and totem icons. Design expert finals from the approved Higgsfield sheets
  * (relics hf_20261119_155949_8f60c417, totems hf_20261119_160337_090c3573). Not sibling imports,

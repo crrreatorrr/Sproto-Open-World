@@ -216,6 +216,12 @@ export const MODELS = {
   npc_guide_hollis: { path: 'models/npcs/npc_guide_hollis.glb', rigged: true, clips: STORY_NPC_CLIPS, fitHeight: 1.8 },
   npc_innkeeper_marrow: { path: 'models/npcs/npc_innkeeper_marrow.glb', rigged: true, clips: STORY_NPC_CLIPS, fitHeight: 1.9 },
   npc_old_flint: { path: 'models/npcs/npc_old_flint.glb', rigged: true, clips: STORY_NPC_CLIPS, fitHeight: 1.7 },
+  // Batch 6 side villagers (docs/ASSET-QA-BATCH-6.md). The Echo of Pip is Pip's model, tinted bronze (RpgViews NPC_TINTS).
+  npc_echo_of_pip: { path: 'models/npcs/npc_pip.glb', rigged: true, clips: STORY_NPC_CLIPS, fitHeight: 1.3 },
+  npc_cook_pottage: { path: 'models/npcs/npc_cook_pottage.glb', rigged: true, clips: STORY_NPC_CLIPS, fitHeight: 1.5 },
+  npc_easel: { path: 'models/npcs/npc_easel.glb', rigged: true, clips: STORY_NPC_CLIPS, fitHeight: 1.7 },
+  npc_fennel: { path: 'models/npcs/npc_fennel.glb', rigged: true, clips: STORY_NPC_CLIPS, fitHeight: 1.6 },
+  npc_ferryman_lute: { path: 'models/npcs/npc_ferryman_lute.glb', rigged: true, clips: STORY_NPC_CLIPS, fitHeight: 1.8 },
   ...CREATURE_ENTRIES,
   /**
    * M4 interactables and pickups (sproto-shooter's cartoon kit; vertex colours). The shrine is
