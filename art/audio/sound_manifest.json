@@ -1098,7 +1098,7 @@
   },
   {
     "id": "mus_boss_beast_p2",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "files": [
       "audio/music/mus_boss_beast_p2.ogg",
@@ -1113,18 +1113,31 @@
     "gainJitterDb": 0,
     "scope": "boss:beast",
     "music": {
-      "bpm": 0,
+      "bpm": 152,
       "beatsPerBar": 4,
-      "bars": 0
+      "bars": 40
     },
     "triggers": [
       "music.boss_p2.beast"
     ],
-    "notes": "pending generation (64.74 s): Intense final-phase version of the same boss theme, same instruments, key and tempo: Big cartoon fantasy boss battle music in a whimsical storybook folk-orchestral world, darker and heavier: pounding taiko and tribal toms, low brass stabs, chugging cellos and basses, clanking metal percussion hits, a fierce fiddle and horn melody, 152 BPM in 4/4, D minor, faster and more frantic, added choir and alarm-like ostinatos, maximum intensity, seamless loop, no intro fade, no ending."
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Intense final-phase version of the same boss theme, same instruments, key and tempo: Big cartoon fantasy boss battle music in a whimsical storybook folk-orchestral world, darker and heavier: pounding taiko and tribal toms, low brass stabs, chugging cellos and basses, clanking metal percussion hits, a fierce fiddle and horn melody, 152 BPM in 4/4, D minor, faster and more frantic, added choir and alarm-like ostinatos, maximum intensity, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 64.74,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "gJrAMaIcERqSAPX0K8IB",
+      "credits": 485,
+      "alt_takes": []
+    }
   },
   {
     "id": "mus_boss_sky",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "files": [
       "audio/music/mus_boss_sky.ogg",
@@ -1139,18 +1152,31 @@
     "gainJitterDb": 0,
     "scope": "boss:sky",
     "music": {
-      "bpm": 0,
+      "bpm": 153,
       "beatsPerBar": 4,
-      "bars": 0
+      "bars": 40
     },
     "triggers": [
       "music.boss_p1.sky"
     ],
-    "notes": "pending generation (64.31 s): Soaring cartoon fantasy dragon boss battle music in a whimsical storybook folk-orchestral world, bigger and darker: sweeping strings, a heroic but threatened French horn melody, booming timpani and snare rolls, fiery brass swells, harp glissandi like rushing wind, 153 BPM in 4/4, E minor, airborne, urgent and epic, steady high energy, seamless loop, no intro fade, no ending."
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Soaring cartoon fantasy dragon boss battle music in a whimsical storybook folk-orchestral world, bigger and darker: sweeping strings, a heroic but threatened French horn melody, booming timpani and snare rolls, fiery brass swells, harp glissandi like rushing wind, 153 BPM in 4/4, E minor, airborne, urgent and epic, steady high energy, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 64.31,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "you0jrufKQbHMRWeVD6z",
+      "credits": 482,
+      "alt_takes": []
+    }
   },
   {
     "id": "mus_boss_sky_p2",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "files": [
       "audio/music/mus_boss_sky_p2.ogg",
@@ -1165,18 +1191,31 @@
     "gainJitterDb": 0,
     "scope": "boss:sky",
     "music": {
-      "bpm": 0,
+      "bpm": 153,
       "beatsPerBar": 4,
-      "bars": 0
+      "bars": 40
     },
     "triggers": [
       "music.boss_p2.sky"
     ],
-    "notes": "pending generation (64.31 s): Intense final-phase version of the same boss theme, same instruments, key and tempo: Soaring cartoon fantasy dragon boss battle music in a whimsical storybook folk-orchestral world, bigger and darker: sweeping strings, a heroic but threatened French horn melody, booming timpani and snare rolls, fiery brass swells, harp glissandi like rushing wind, 153 BPM in 4/4, E minor, faster and more frantic, added choir and alarm-like ostinatos, maximum intensity, seamless loop, no intro fade, no ending."
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Intense final-phase version of the same boss theme, same instruments, key and tempo: Soaring cartoon fantasy dragon boss battle music in a whimsical storybook folk-orchestral world, bigger and darker: sweeping strings, a heroic but threatened French horn melody, booming timpani and snare rolls, fiery brass swells, harp glissandi like rushing wind, 153 BPM in 4/4, E minor, faster and more frantic, added choir and alarm-like ostinatos, maximum intensity, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 64.31,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "7PtMYe3Yu8rjOdpvGMhJ",
+      "credits": 482,
+      "alt_takes": []
+    }
   },
   {
     "id": "mus_boss_tyrant",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "files": [
       "audio/music/mus_boss_tyrant.ogg",
@@ -1191,18 +1230,31 @@
     "gainJitterDb": 0,
     "scope": "boss:tyrant",
     "music": {
-      "bpm": 0,
+      "bpm": 150,
       "beatsPerBar": 4,
-      "bars": 0
+      "bars": 40
     },
     "triggers": [
       "music.boss_p1.tyrant"
     ],
-    "notes": "pending generation (65.6 s): Brash cartoon fantasy villain boss battle music in a whimsical storybook folk-orchestral world with a comic swagger: pompous brass fanfares, oompah tuba bass, marching snare, booming low drums under the orchestra, mischievous bassoon and pizzicato, 150 BPM in 4/4, C minor, arrogant, bombastic and a little silly, steady high energy, seamless loop, no intro fade, no ending."
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Brash cartoon fantasy villain boss battle music in a whimsical storybook folk-orchestral world with a comic swagger: pompous brass fanfares, oompah tuba bass, marching snare, booming low drums under the orchestra, mischievous bassoon and pizzicato, 150 BPM in 4/4, C minor, arrogant, bombastic and a little silly, steady high energy, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 65.6,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "vK0mz6Zt7yodQ6JEBweK",
+      "credits": 492,
+      "alt_takes": []
+    }
   },
   {
     "id": "mus_boss_tyrant_p2",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "files": [
       "audio/music/mus_boss_tyrant_p2.ogg",
@@ -1217,18 +1269,31 @@
     "gainJitterDb": 0,
     "scope": "boss:tyrant",
     "music": {
-      "bpm": 0,
+      "bpm": 150,
       "beatsPerBar": 4,
-      "bars": 0
+      "bars": 40
     },
     "triggers": [
       "music.boss_p2.tyrant"
     ],
-    "notes": "pending generation (65.6 s): Intense final-phase version of the same boss theme, same instruments, key and tempo: Brash cartoon fantasy villain boss battle music in a whimsical storybook folk-orchestral world with a comic swagger: pompous brass fanfares, oompah tuba bass, marching snare, booming low drums under the orchestra, mischievous bassoon and pizzicato, 150 BPM in 4/4, C minor, faster and more frantic, added choir and alarm-like ostinatos, maximum intensity, seamless loop, no intro fade, no ending."
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Intense final-phase version of the same boss theme, same instruments, key and tempo: Brash cartoon fantasy villain boss battle music in a whimsical storybook folk-orchestral world with a comic swagger: pompous brass fanfares, oompah tuba bass, marching snare, booming low drums under the orchestra, mischievous bassoon and pizzicato, 150 BPM in 4/4, C minor, faster and more frantic, added choir and alarm-like ostinatos, maximum intensity, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 65.6,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "0GpxagI81Jn5ANTX1Bhh",
+      "credits": 492,
+      "alt_takes": []
+    }
   },
   {
     "id": "mus_boss_arcane",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "files": [
       "audio/music/mus_boss_arcane.ogg",
@@ -1243,18 +1308,31 @@
     "gainJitterDb": 0,
     "scope": "boss:arcane",
     "music": {
-      "bpm": 0,
+      "bpm": 123,
       "beatsPerBar": 4,
-      "bars": 0
+      "bars": 32
     },
     "triggers": [
       "music.boss_p1.arcane"
     ],
-    "notes": "pending generation (64.39 s): Dark mystical sorcerer boss battle music in a whimsical storybook folk-orchestral world: ritual frame drums and gongs, pulsing low strings, eerie celesta and harp arpeggios, wordless dark choir pads, a sinister oboe melody, 123 BPM in 4/4, F-sharp minor, ominous and hypnotic, steady high energy, seamless loop, no intro fade, no ending."
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Dark mystical sorcerer boss battle music in a whimsical storybook folk-orchestral world: ritual frame drums and gongs, pulsing low strings, eerie celesta and harp arpeggios, wordless dark choir pads, a sinister oboe melody, 123 BPM in 4/4, F-sharp minor, ominous and hypnotic, steady high energy, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 64.39,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "sLrDQ8xLCGbGucvyznOM",
+      "credits": 483,
+      "alt_takes": []
+    }
   },
   {
     "id": "mus_boss_arcane_p2",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "files": [
       "audio/music/mus_boss_arcane_p2.ogg",
@@ -1269,18 +1347,31 @@
     "gainJitterDb": 0,
     "scope": "boss:arcane",
     "music": {
-      "bpm": 0,
+      "bpm": 123,
       "beatsPerBar": 4,
-      "bars": 0
+      "bars": 32
     },
     "triggers": [
       "music.boss_p2.arcane"
     ],
-    "notes": "pending generation (64.39 s): Intense final-phase version of the same boss theme, same instruments, key and tempo: Dark mystical sorcerer boss battle music in a whimsical storybook folk-orchestral world: ritual frame drums and gongs, pulsing low strings, eerie celesta and harp arpeggios, wordless dark choir pads, a sinister oboe melody, 123 BPM in 4/4, F-sharp minor, faster and more frantic, added choir and alarm-like ostinatos, maximum intensity, seamless loop, no intro fade, no ending."
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Intense final-phase version of the same boss theme, same instruments, key and tempo: Dark mystical sorcerer boss battle music in a whimsical storybook folk-orchestral world: ritual frame drums and gongs, pulsing low strings, eerie celesta and harp arpeggios, wordless dark choir pads, a sinister oboe melody, 123 BPM in 4/4, F-sharp minor, faster and more frantic, added choir and alarm-like ostinatos, maximum intensity, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 64.39,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "sh0wJERGj3oB02ZBhFcz",
+      "credits": 483,
+      "alt_takes": []
+    }
   },
   {
     "id": "mus_unsung",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "files": [
       "audio/music/mus_unsung.ogg",
@@ -1295,18 +1386,31 @@
     "gainJitterDb": 0,
     "scope": "boss:unsung",
     "music": {
-      "bpm": 0,
+      "bpm": 108,
       "beatsPerBar": 4,
-      "bars": 0
+      "bars": 28
     },
     "triggers": [
       "music.boss_p1.unsung"
     ],
-    "notes": "pending generation; not in the draft manifest"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Grand final boss battle music for a storybook fantasy finale, full folk-orchestra: huge wordless choir, thundering timpani and taiko, dark sweeping strings, a mournful solo fiddle melody echoing a gentle folk lullaby, music box and celesta glints, tolling bells, 108 BPM in 4/4, B minor, tragic, epic and haunting, steady high energy, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 64.44,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "tOxWMiv6cSlXIRBsk0B7",
+      "credits": 483,
+      "alt_takes": []
+    }
   },
   {
     "id": "mus_unsung_p2",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "files": [
       "audio/music/mus_unsung_p2.ogg",
@@ -1321,14 +1425,27 @@
     "gainJitterDb": 0,
     "scope": "boss:unsung",
     "music": {
-      "bpm": 0,
+      "bpm": 108,
       "beatsPerBar": 4,
-      "bars": 0
+      "bars": 28
     },
     "triggers": [
       "music.boss_p2.unsung"
     ],
-    "notes": "pending generation; not in the draft manifest"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Intense final-phase version of the same boss theme, same instruments, key and tempo: Grand final boss battle music for a storybook fantasy finale, full folk-orchestra: huge wordless choir, thundering timpani and taiko, dark sweeping strings, a mournful solo fiddle melody echoing a gentle folk lullaby, music box and celesta glints, tolling bells, 108 BPM in 4/4, B minor, faster and more frantic, added choir and alarm-like ostinatos, maximum intensity, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 64.44,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "HBal4L4fbPPLQEJyuUkl",
+      "credits": 483,
+      "alt_takes": []
+    }
   },
   {
     "id": "mus_old_song",
@@ -1436,7 +1553,7 @@
   },
   {
     "id": "stg_boss_intro",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "files": [
       "audio/stinger/stg_boss_intro.ogg",
@@ -1454,7 +1571,19 @@
       "sim.bossIntro",
       "music.boss_intro.elite"
     ],
-    "notes": "pending generation (4 s): Ominous storybook orchestral boss intro sting: a low brass blast with a timpani roll and a dark choir hit, 4 seconds, clear ending."
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Ominous storybook orchestral boss intro sting: a low brass blast with a timpani roll and a dark choir hit, 4 seconds, clear ending.",
+      "settings": {
+        "duration_seconds": 4,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "vd2ePayuuKarxH78PQMv",
+      "credits": 30
+    }
   },
   {
     "id": "stg_boss_intro_beast",
@@ -1563,7 +1692,7 @@
   },
   {
     "id": "stg_victory",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "files": [
       "audio/stinger/stg_victory.ogg",
@@ -1584,11 +1713,23 @@
     "fallback": {
       "legacy": "victory"
     },
-    "notes": "pending generation (5 s): Triumphant whimsical storybook folk-orchestral victory fanfare: bright brass and strings with a joyful flute flourish and a cymbal swell, 5 seconds, clear ending."
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Triumphant whimsical storybook folk-orchestral victory fanfare: bright brass and strings with a joyful flute flourish and a cymbal swell, 5 seconds, clear ending.",
+      "settings": {
+        "duration_seconds": 5,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "ukubzRbwZzndk8Vd24rF",
+      "credits": 37
+    }
   },
   {
     "id": "stg_defeat",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "files": [
       "audio/stinger/stg_defeat.ogg",
@@ -1605,7 +1746,19 @@
     "triggers": [
       "music.defeat"
     ],
-    "notes": "pending generation (4 s): Gentle sad storybook orchestral defeat sting: soft descending bassoon and pizzicato with a wistful harp, 4 seconds, clear ending."
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Gentle sad storybook orchestral defeat sting: soft descending bassoon and pizzicato with a wistful harp, 4 seconds, clear ending.",
+      "settings": {
+        "duration_seconds": 4,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "XW0hxLylboDxIymJHUvp",
+      "credits": 30
+    }
   },
   {
     "id": "stg_level_up",
@@ -1884,7 +2037,7 @@
   },
   {
     "id": "sfx_boss_scrapjaw_intro",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -1907,11 +2060,23 @@
     "fallback": {
       "legacy": "bossRoar"
     },
-    "notes": "pending generation (2.5 s): Scrap metal monster awakening, clanking metal plates and a furnace roar building into a growl, stylized cartoon game sound, clean, punchy"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Scrap metal monster awakening, clanking metal plates and a furnace roar building into a growl, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 2.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "FMtih9QEqeCwqU9UeK8Z",
+      "credits": 4
+    }
   },
   {
     "id": "sfx_boss_burrow_intro",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -1934,7 +2099,19 @@
     "fallback": {
       "legacy": "bossRoar"
     },
-    "notes": "pending generation (3 s): Earth splitting open, deep rumbling crack with gravel raining and a low monstrous growl, stylized cartoon game sound, clean, punchy"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Earth splitting open, deep rumbling crack with gravel raining and a low monstrous growl, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 3,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "wAt2IvrOMcbzADWlK4Nc",
+      "credits": 5
+    }
   },
   {
     "id": "sfx_boss_drake_intro",
@@ -2154,7 +2331,7 @@
   },
   {
     "id": "sfx_boss_scrapjaw_death",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -2174,7 +2351,19 @@
     "triggers": [
       "sim.bossDefeated.scrapjaw"
     ],
-    "notes": "pending generation (3 s): Scrap metal monster collapsing, metal pieces crashing down into a pile with a dying furnace hiss, stylized cartoon game sound, clean, punchy"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Scrap metal monster collapsing, metal pieces crashing down into a pile with a dying furnace hiss, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 3,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "cKAtASu1anXCGMRzDsRL",
+      "credits": 5
+    }
   },
   {
     "id": "sfx_boss_burrow_death",
@@ -2394,7 +2583,7 @@
   },
   {
     "id": "sfx_boss_beast_death",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -2414,11 +2603,23 @@
     "triggers": [
       "sim.bossDefeated.beast"
     ],
-    "notes": "pending generation (2.5 s): Giant monster dying, long agonized roar fading into a heavy groan, stylized cartoon game sound, clean, punchy"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Giant monster dying, long agonized roar fading into a heavy groan, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 2.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "N2uouyhRUYH2FCL1byxp",
+      "credits": 4
+    }
   },
   {
     "id": "sfx_boss_beast_pain",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -2451,10 +2652,16 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Giant monster pained growl, short and deep, stylized cartoon game sound, clean, punchy",
         "Huge beast hurt snarl, booming grunt, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "ajonjI2IMqeoMjhBfrUj",
+        "xgR7CqahbLmWPeEAPcyJ"
+      ],
+      "credits": 2
     }
   },
   {
@@ -2502,7 +2709,7 @@
   },
   {
     "id": "sfx_boss_beast_rush",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -2531,12 +2738,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "Hq8ftT6VSH8udKjszTwn",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_beast_slam",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -2570,12 +2780,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "iA7w84s8DVetg7MHdiac",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_beast_smash",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -2612,15 +2825,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Heavy monster fist smashing the ground, deep punchy thud with gravel, stylized cartoon game sound, clean, punchy",
         "Giant fist pounding the earth, booming thump with a crunch, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "GKRmOY9EBPmDU6c6mCnu",
+        "z4Q1s3bYhAGIYCXHXlwY"
+      ],
+      "credits": 4
     }
   },
   {
     "id": "sfx_boss_beast_spit",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -2654,7 +2873,10 @@
         "duration_seconds": 0.8,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "V7f7cJ41Ahff2aO1EzUS",
+      "credits": 1
     }
   },
   {
@@ -2809,7 +3031,7 @@
   },
   {
     "id": "sfx_boss_burrow_erupt",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -2842,12 +3064,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "Yw7ziqW7BsjdHhx18Mg7",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_burrow_loop",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -2876,22 +3101,23 @@
         "duration_seconds": 3,
         "prompt_influence": 0.4,
         "loop": true
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "oG975ctoQ1DUiXPAFA0z",
+      "credits": 5
     }
   },
   {
     "id": "sfx_boss_burrow_pain",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
-      "audio/sfx/sfx_boss_burrow_pain_01.ogg",
-      "audio/sfx/sfx_boss_burrow_pain_01.m4a",
-      "audio/sfx/sfx_boss_burrow_pain_02.ogg",
-      "audio/sfx/sfx_boss_burrow_pain_02.m4a"
+      "audio/sfx/sfx_boss_burrow_pain.ogg",
+      "audio/sfx/sfx_boss_burrow_pain.m4a"
     ],
     "dir": "sfx",
-    "variants": 2,
+    "variants": 1,
     "loop": false,
     "priority": 90,
     "maxInstances": 2,
@@ -2914,15 +3140,15 @@
         "prompt_influence": 0.5,
         "loop": false
       },
-      "variant_prompts": [
-        "Giant insect monster pained screech, short and shrill, stylized cartoon game sound, clean, punchy",
-        "Burrowing beast hurt, clicking hiss and a grunt, stylized cartoon game sound, clean, punchy"
-      ]
-    }
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "Rfxq3iw48aFbYMKYWWkm",
+      "credits": 1
+    },
+    "notes": "Only take 01 of 2 is generated, so it plays as one variant (file renamed from sfx_boss_burrow_pain_01). When the other take exists, rename it back to _01 and set variants to 2."
   },
   {
     "id": "sfx_boss_burrow_roar",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -2958,15 +3184,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Giant insect-like monster screech, deep chittering roar, stylized cartoon game sound, clean, punchy",
         "Huge burrowing beast roar, low rumbling screech with clicking mandibles, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "DQw92jAgbq6dC1DXeebV",
+        "EjBRykTxoRQ5sdNHoCae"
+      ],
+      "credits": 6
     }
   },
   {
     "id": "sfx_boss_burrow_sink",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -2999,12 +3231,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "oV2A3WvX6rwZAw80Q0rb",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_burrow_spit",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -3038,7 +3273,10 @@
         "duration_seconds": 0.8,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "92ENyAbLvRDT62kVI3Br",
+      "credits": 1
     }
   },
   {
@@ -4286,7 +4524,7 @@
   },
   {
     "id": "sfx_boss_scrapjaw_bite",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -4319,12 +4557,15 @@
         "duration_seconds": 0.7,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "srgRR0ltMUVWra7C4Y9q",
+      "credits": 1
     }
   },
   {
     "id": "sfx_boss_scrapjaw_bite_tell",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -4353,12 +4594,15 @@
         "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "iqt2TrJKewcZH4arKkUJ",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_scrapjaw_charge",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -4391,12 +4635,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "8vqUjVKvzV4klLzaQJTo",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_scrapjaw_charge_tell",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -4425,12 +4672,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "wxUVjKkSMKSDjjC6jyxP",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_scrapjaw_pain",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -4463,15 +4713,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Metal beast pained growl with a clanking shudder, stylized cartoon game sound, clean, punchy",
         "Scrap beast hurt snarl with rattling metal, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "Z0wOkQQmQ5IweSekLrar",
+        "0sNKfMQQRFDVxbWfPb5h"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_scrapjaw_roar",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -4506,15 +4762,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Huge metal-jawed beast roar, deep growl with rattling scrap metal, stylized cartoon game sound, clean, punchy",
         "Scrap beast bellow, furnace-like roaring breath with clanking, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "5ghSJvqzf4qShvRNGS8o",
+        "77uiKTP8lNL3bAwDVG2u"
+      ],
+      "credits": 6
     }
   },
   {
     "id": "sfx_boss_scrapjaw_slam",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -4547,12 +4809,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "tSwcydrjerTPv3nvro7Z",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_scrapjaw_slam_tell",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -4581,12 +4846,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "FLmaJj1tQf2ZmxdO72TU",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_scrapjaw_smash",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -4620,12 +4888,15 @@
         "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "nUdudHpHo746o29XuAzO",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_scrapjaw_throw",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -4659,7 +4930,10 @@
         "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "h1n3wRO5ftLAemFj4hxE",
+      "credits": 2
     }
   },
   {

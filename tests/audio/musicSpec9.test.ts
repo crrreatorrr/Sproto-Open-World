@@ -167,7 +167,8 @@ describe('§9 boss p1 → p2', () => {
 
   it('without a generated riser: the next bar, the place carried modulo the p2 loop, a 0.4 s equal-power crossfade', () => {
     const h = playing();
-    h.engine.fileMissing('sfx_boss_phase_riser');
+    // No riser, and no intro stinger (the fake stinger never ends, so its dip would stay on).
+    for (const id of ['sfx_boss_phase_riser', 'stg_boss_intro']) h.engine.fileMissing(id);
     fight(h, 29);
     const theme = h.engine.last('mus_boss_beast')!.h;
     h.event({ type: 'bossPhase', boss: BOSS, phase: 2 });

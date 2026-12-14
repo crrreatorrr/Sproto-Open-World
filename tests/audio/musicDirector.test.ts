@@ -111,10 +111,16 @@ describe('the track maps and the music manifest', () => {
 
   it('a boss theme not generated yet falls back to the legacy musicBattle, and plays itself once it exists', () => {
     const e = new FakeEngine(new Clock(), new FakeMixer(new Clock()));
-    // The beast's base theme is generated (152 BPM, 40 bars); its _p2 is not.
+    // Every family's themes are generated now (the beast's at 152 BPM, 40 bars) and play themselves.
     expect(e.def('mus_boss_beast')).toMatchObject({ status: 'new', music: { bpm: 152, beatsPerBar: 4, bars: 40 } });
-    expect(pick(e, bossTracks('beast').base)).toBe('mus_boss_beast');
-    e.fileMissing('mus_boss_beast');
+    for (const f of ['beast', 'sky', 'tyrant', 'arcane', 'unsung'] as const) {
+      expect(pick(e, bossTracks(f).base), f).toMatch(/^mus_/);
+      expect(pick(e, bossTracks(f).p2), f).toMatch(/^mus_.*_p2$/);
+    }
+    // Without their files, the legacy loop stands in and phase 3 has no _p2.
+    for (const f of ['beast', 'sky', 'tyrant', 'arcane', 'unsung'] as const) {
+      for (const id of [...bossTracks(f).base, ...bossTracks(f).p2]) if (/^mus_(boss|unsung)/.test(id)) e.fileMissing(id);
+    }
     for (const f of ['beast', 'sky', 'tyrant', 'arcane', 'unsung'] as const) {
       expect(pick(e, bossTracks(f).base), f).toBe('musicBattle');
       expect(pick(e, bossTracks(f).p2), f).toBeNull();
@@ -411,7 +417,7 @@ describe('row 17: dungeons', () => {
     expect(h.dir.bossFamily).toBe('tyrant');
     h.run(2);
     expect(h.state()).toBe('boss_p1');
-    expect(h.engine.played('musicBattle')).toHaveLength(1);
+    expect(h.engine.played('mus_boss_tyrant')).toHaveLength(1);
     h.dungeon({ type: 'encounterCleared', encounterId: 'boss', boss: 'bigObama' });
     expect(h.state()).toBe('victory');
   });

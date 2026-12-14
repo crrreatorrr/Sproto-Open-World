@@ -10,10 +10,10 @@
     "node_id": "v9HUUJLqX6Vi8TlgQoWN",
     "generation_id": "aV2gekpIPdgvbfuoPzxH",
     "credits": 3,
-    "seconds": 2.0,
+    "seconds": 2,
     "prompt": "Final blow, enormous slowed-down punch impact with a deep boom and a glassy ringing tail, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 2.0,
+      "duration_seconds": 2,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -38,10 +38,10 @@
     "node_id": "vuUkg6oXI3mLinR2ujql",
     "generation_id": "iY0BLgqQlq3uTiz797qj",
     "credits": 2,
-    "seconds": 1.0,
+    "seconds": 1,
     "prompt": "Boulder crashing down onto the ground, heavy rock impact with shattering debris, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 1.0,
+      "duration_seconds": 1,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -93,10 +93,10 @@
     "node_id": "zDDcy5bOl89bypi5HeqR",
     "generation_id": "aM0CEgF2hSr9ckiok35E",
     "credits": 3,
-    "seconds": 2.0,
+    "seconds": 2,
     "prompt": "Giant monster roar, deep guttural bellow with a rumbling growl, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 2.0,
+      "duration_seconds": 2,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -119,10 +119,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 1.0,
+    "seconds": 1,
     "prompt": "Falling rock smashing into the earth, deep crunchy thud with scattering stones, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 1.0,
+      "duration_seconds": 1,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -143,10 +143,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 2.0,
+    "seconds": 2,
     "prompt": "Huge beast roar, ferocious booming howl, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 2.0,
+      "duration_seconds": 2,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -164,9 +164,12 @@
     "out": "sfx",
     "status": "pending",
     "node_id": "MhmVQMe4fL3QIbfd0Ueh",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "files": [
+      "public/assets/audio/sfx/sfx_boss_beast_slam.ogg",
+      "public/assets/audio/sfx/sfx_boss_beast_slam.m4a"
+    ],
+    "generation_id": "iA7w84s8DVetg7MHdiac",
+    "credits": 2,
     "seconds": 1.5,
     "prompt": "Massive creature slamming the ground, huge earth-shaking boom with cracking stone and debris, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -177,10 +180,12 @@
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
     "est_credits": 2.5,
-    "measured": null,
-    "problems": [
-      "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
-    ]
+    "measured": {
+      "duration": 1.439063,
+      "lufs": -20.4,
+      "truePeak": -2.4
+    },
+    "problems": []
   },
   {
     "id": "sfx_boss_beast_smash_01",
@@ -188,23 +193,28 @@
     "out": "sfx",
     "status": "pending",
     "node_id": "n0k1JWgqgUycYuVz2dZK",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
-    "seconds": 1.0,
+    "files": [
+      "public/assets/audio/sfx/sfx_boss_beast_smash_01.ogg",
+      "public/assets/audio/sfx/sfx_boss_beast_smash_01.m4a"
+    ],
+    "generation_id": "GKRmOY9EBPmDU6c6mCnu",
+    "credits": 2,
+    "seconds": 1,
     "prompt": "Heavy monster fist smashing the ground, deep punchy thud with gravel, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 1.0,
+      "duration_seconds": 1,
       "prompt_influence": 0.5,
       "loop": false
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
     "est_credits": 1.7,
-    "measured": null,
-    "problems": [
-      "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
-    ]
+    "measured": {
+      "duration": 0.960271,
+      "lufs": -29.1,
+      "truePeak": -3.6
+    },
+    "problems": []
   },
   {
     "id": "sfx_boss_beast_smash_02",
@@ -212,23 +222,28 @@
     "out": "sfx",
     "status": "pending",
     "node_id": "AqDBdkuvuuUrQmmaezfZ",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
-    "seconds": 1.0,
+    "files": [
+      "public/assets/audio/sfx/sfx_boss_beast_smash_02.ogg",
+      "public/assets/audio/sfx/sfx_boss_beast_smash_02.m4a"
+    ],
+    "generation_id": "z4Q1s3bYhAGIYCXHXlwY",
+    "credits": 2,
+    "seconds": 1,
     "prompt": "Giant fist pounding the earth, booming thump with a crunch, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 1.0,
+      "duration_seconds": 1,
       "prompt_influence": 0.5,
       "loop": false
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
     "est_credits": 1.7,
-    "measured": null,
-    "problems": [
-      "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
-    ]
+    "measured": {
+      "duration": 0.980063,
+      "lufs": -22.8,
+      "truePeak": -2.8
+    },
+    "problems": []
   },
   {
     "id": "sfx_boss_beast_rush",
@@ -236,9 +251,12 @@
     "out": "sfx",
     "status": "pending",
     "node_id": "n31W5VPpJbbRf7J697ag",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "files": [
+      "public/assets/audio/sfx/sfx_boss_beast_rush.ogg",
+      "public/assets/audio/sfx/sfx_boss_beast_rush.m4a"
+    ],
+    "generation_id": "Hq8ftT6VSH8udKjszTwn",
+    "credits": 2,
     "seconds": 1.5,
     "prompt": "Huge beast charging, thundering heavy footfalls with a ferocious snort, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -249,10 +267,12 @@
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
     "est_credits": 2.5,
-    "measured": null,
-    "problems": [
-      "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
-    ]
+    "measured": {
+      "duration": 1.463667,
+      "lufs": -16.2,
+      "truePeak": -2.2
+    },
+    "problems": []
   },
   {
     "id": "sfx_boss_beast_spit",
@@ -260,9 +280,12 @@
     "out": "sfx",
     "status": "pending",
     "node_id": "lTH20JZ97yEaUtttrCu7",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "files": [
+      "public/assets/audio/sfx/sfx_boss_beast_spit.ogg",
+      "public/assets/audio/sfx/sfx_boss_beast_spit.m4a"
+    ],
+    "generation_id": "V7f7cJ41Ahff2aO1EzUS",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Monster spitting a big glob, thick wet hocking splurt, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -273,10 +296,12 @@
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
     "est_credits": 1.4,
-    "measured": null,
-    "problems": [
-      "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
-    ]
+    "measured": {
+      "duration": 0.760896,
+      "lufs": -19.2,
+      "truePeak": -2.8
+    },
+    "problems": []
   },
   {
     "id": "sfx_boss_beast_pain_01",
@@ -284,9 +309,12 @@
     "out": "sfx",
     "status": "pending",
     "node_id": "3NFTffwAxKbRrYYEUpCG",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "files": [
+      "public/assets/audio/sfx/sfx_boss_beast_pain_01.ogg",
+      "public/assets/audio/sfx/sfx_boss_beast_pain_01.m4a"
+    ],
+    "generation_id": "ajonjI2IMqeoMjhBfrUj",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Giant monster pained growl, short and deep, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -297,10 +325,12 @@
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
     "est_credits": 1.4,
-    "measured": null,
-    "problems": [
-      "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
-    ]
+    "measured": {
+      "duration": 0.796958,
+      "lufs": -16,
+      "truePeak": -2.1
+    },
+    "problems": []
   },
   {
     "id": "sfx_boss_beast_pain_02",
@@ -308,9 +338,12 @@
     "out": "sfx",
     "status": "pending",
     "node_id": "sJaj6vFl8U526yiTNnD3",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "files": [
+      "public/assets/audio/sfx/sfx_boss_beast_pain_02.ogg",
+      "public/assets/audio/sfx/sfx_boss_beast_pain_02.m4a"
+    ],
+    "generation_id": "xgR7CqahbLmWPeEAPcyJ",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Huge beast hurt snarl, booming grunt, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -321,10 +354,12 @@
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
     "est_credits": 1.4,
-    "measured": null,
-    "problems": [
-      "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
-    ]
+    "measured": {
+      "duration": 0.784958,
+      "lufs": -15.9,
+      "truePeak": -2.6
+    },
+    "problems": []
   },
   {
     "id": "sfx_boss_beast_death",
@@ -332,9 +367,12 @@
     "out": "sfx",
     "status": "pending",
     "node_id": "jDlGnzhbDsKM4JmTt77j",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "files": [
+      "public/assets/audio/sfx/sfx_boss_beast_death.ogg",
+      "public/assets/audio/sfx/sfx_boss_beast_death.m4a"
+    ],
+    "generation_id": "N2uouyhRUYH2FCL1byxp",
+    "credits": 4,
     "seconds": 2.5,
     "prompt": "Giant monster dying, long agonized roar fading into a heavy groan, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -345,10 +383,12 @@
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
     "est_credits": 4.2,
-    "measured": null,
-    "problems": [
-      "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
-    ]
+    "measured": {
+      "duration": 2.227979,
+      "lufs": -16.6,
+      "truePeak": -2.6
+    },
+    "problems": []
   },
   {
     "id": "sfx_boss_scrapjaw_intro",
@@ -356,9 +396,12 @@
     "out": "sfx",
     "status": "pending",
     "node_id": "oVNwMyPU2pSbhNw3to1e",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "files": [
+      "public/assets/audio/sfx/sfx_boss_scrapjaw_intro.ogg",
+      "public/assets/audio/sfx/sfx_boss_scrapjaw_intro.m4a"
+    ],
+    "generation_id": "FMtih9QEqeCwqU9UeK8Z",
+    "credits": 4,
     "seconds": 2.5,
     "prompt": "Scrap metal monster awakening, clanking metal plates and a furnace roar building into a growl, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -369,10 +412,12 @@
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
     "est_credits": 4.2,
-    "measured": null,
-    "problems": [
-      "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
-    ]
+    "measured": {
+      "duration": 2.410479,
+      "lufs": -18.9,
+      "truePeak": -2.6
+    },
+    "problems": []
   },
   {
     "id": "sfx_boss_scrapjaw_roar_01",
@@ -380,23 +425,28 @@
     "out": "sfx",
     "status": "pending",
     "node_id": "InjxisEIdNGxW3nDlCZk",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
-    "seconds": 2.0,
+    "files": [
+      "public/assets/audio/sfx/sfx_boss_scrapjaw_roar_01.ogg",
+      "public/assets/audio/sfx/sfx_boss_scrapjaw_roar_01.m4a"
+    ],
+    "generation_id": "5ghSJvqzf4qShvRNGS8o",
+    "credits": 3,
+    "seconds": 2,
     "prompt": "Huge metal-jawed beast roar, deep growl with rattling scrap metal, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 2.0,
+      "duration_seconds": 2,
       "prompt_influence": 0.5,
       "loop": false
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
     "est_credits": 3.4,
-    "measured": null,
-    "problems": [
-      "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
-    ]
+    "measured": {
+      "duration": 1.792229,
+      "lufs": -16.1,
+      "truePeak": -2.3
+    },
+    "problems": []
   },
   {
     "id": "sfx_boss_scrapjaw_roar_02",
@@ -404,23 +454,28 @@
     "out": "sfx",
     "status": "pending",
     "node_id": "VMRS8OtD7xN0Cbad5o3D",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
-    "seconds": 2.0,
+    "files": [
+      "public/assets/audio/sfx/sfx_boss_scrapjaw_roar_02.ogg",
+      "public/assets/audio/sfx/sfx_boss_scrapjaw_roar_02.m4a"
+    ],
+    "generation_id": "77uiKTP8lNL3bAwDVG2u",
+    "credits": 3,
+    "seconds": 2,
     "prompt": "Scrap beast bellow, furnace-like roaring breath with clanking, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 2.0,
+      "duration_seconds": 2,
       "prompt_influence": 0.5,
       "loop": false
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
     "est_credits": 3.4,
-    "measured": null,
-    "problems": [
-      "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
-    ]
+    "measured": {
+      "duration": 1.876375,
+      "lufs": -15.4,
+      "truePeak": -2.5
+    },
+    "problems": []
   },
   {
     "id": "sfx_boss_scrapjaw_bite_tell",
@@ -428,23 +483,28 @@
     "out": "sfx",
     "status": "pending",
     "node_id": "V1MRAEXUjbYOav28oOd3",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
-    "seconds": 1.0,
+    "files": [
+      "public/assets/audio/sfx/sfx_boss_scrapjaw_bite_tell.ogg",
+      "public/assets/audio/sfx/sfx_boss_scrapjaw_bite_tell.m4a"
+    ],
+    "generation_id": "iqt2TrJKewcZH4arKkUJ",
+    "credits": 2,
+    "seconds": 1,
     "prompt": "Metal jaws grinding open, screeching metal and a low growl, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 1.0,
+      "duration_seconds": 1,
       "prompt_influence": 0.5,
       "loop": false
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
     "est_credits": 1.7,
-    "measured": null,
-    "problems": [
-      "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
-    ]
+    "measured": {
+      "duration": 0.789208,
+      "lufs": -22.5,
+      "truePeak": -2
+    },
+    "problems": []
   },
   {
     "id": "sfx_boss_scrapjaw_glint",
@@ -464,7 +524,7 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.0,
+    "est_credits": 1,
     "measured": null,
     "problems": [
       "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
@@ -476,9 +536,12 @@
     "out": "sfx",
     "status": "pending",
     "node_id": "4KXCTRv7huVPlOPSSI4a",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "files": [
+      "public/assets/audio/sfx/sfx_boss_scrapjaw_bite.ogg",
+      "public/assets/audio/sfx/sfx_boss_scrapjaw_bite.m4a"
+    ],
+    "generation_id": "srgRR0ltMUVWra7C4Y9q",
+    "credits": 1,
     "seconds": 0.7,
     "prompt": "Giant metal jaws snapping shut, heavy clanging chomp, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -489,10 +552,12 @@
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
     "est_credits": 1.2,
-    "measured": null,
-    "problems": [
-      "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
-    ]
+    "measured": {
+      "duration": 0.677896,
+      "lufs": -20,
+      "truePeak": -2.2
+    },
+    "problems": []
   },
   {
     "id": "sfx_boss_scrapjaw_smash",
@@ -500,23 +565,28 @@
     "out": "sfx",
     "status": "pending",
     "node_id": "bQj9arNDRH7hoqL8LGou",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
-    "seconds": 1.0,
+    "files": [
+      "public/assets/audio/sfx/sfx_boss_scrapjaw_smash.ogg",
+      "public/assets/audio/sfx/sfx_boss_scrapjaw_smash.m4a"
+    ],
+    "generation_id": "nUdudHpHo746o29XuAzO",
+    "credits": 2,
+    "seconds": 1,
     "prompt": "Heavy scrap-metal fist smashing the ground, clanging metal and a deep thud, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 1.0,
+      "duration_seconds": 1,
       "prompt_influence": 0.5,
       "loop": false
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
     "est_credits": 1.7,
-    "measured": null,
-    "problems": [
-      "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
-    ]
+    "measured": {
+      "duration": 0.951042,
+      "lufs": -22.6,
+      "truePeak": -2.3
+    },
+    "problems": []
   },
   {
     "id": "sfx_boss_scrapjaw_slam_tell",
@@ -524,9 +594,12 @@
     "out": "sfx",
     "status": "pending",
     "node_id": "7lMt1zqJUpYoFe2jo6cU",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "files": [
+      "public/assets/audio/sfx/sfx_boss_scrapjaw_slam_tell.ogg",
+      "public/assets/audio/sfx/sfx_boss_scrapjaw_slam_tell.m4a"
+    ],
+    "generation_id": "FLmaJj1tQf2ZmxdO72TU",
+    "credits": 2,
     "seconds": 1.5,
     "prompt": "Rising metallic groan, straining metal creaking louder and louder, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -537,10 +610,12 @@
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
     "est_credits": 2.5,
-    "measured": null,
-    "problems": [
-      "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
-    ]
+    "measured": {
+      "duration": 1.243271,
+      "lufs": -28,
+      "truePeak": -3
+    },
+    "problems": []
   },
   {
     "id": "sfx_boss_scrapjaw_slam",
@@ -548,9 +623,12 @@
     "out": "sfx",
     "status": "pending",
     "node_id": "haaQYYzXADccb4AXWcfu",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "files": [
+      "public/assets/audio/sfx/sfx_boss_scrapjaw_slam.ogg",
+      "public/assets/audio/sfx/sfx_boss_scrapjaw_slam.m4a"
+    ],
+    "generation_id": "tSwcydrjerTPv3nvro7Z",
+    "credits": 2,
     "seconds": 1.5,
     "prompt": "Massive metal slam into the ground, huge clanging boom with rattling scrap and debris, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -561,10 +639,12 @@
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
     "est_credits": 2.5,
-    "measured": null,
-    "problems": [
-      "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
-    ]
+    "measured": {
+      "duration": 1.345625,
+      "lufs": -25,
+      "truePeak": -2.4
+    },
+    "problems": []
   },
   {
     "id": "sfx_boss_scrapjaw_charge_tell",
@@ -572,9 +652,12 @@
     "out": "sfx",
     "status": "pending",
     "node_id": "L2C4nf7l3o8wA7I2gIXq",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "files": [
+      "public/assets/audio/sfx/sfx_boss_scrapjaw_charge_tell.ogg",
+      "public/assets/audio/sfx/sfx_boss_scrapjaw_charge_tell.m4a"
+    ],
+    "generation_id": "wxUVjKkSMKSDjjC6jyxP",
+    "credits": 2,
     "seconds": 1.5,
     "prompt": "Engine-like rumbling rev with claws scraping on gravel, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -585,10 +668,12 @@
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
     "est_credits": 2.5,
-    "measured": null,
-    "problems": [
-      "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
-    ]
+    "measured": {
+      "duration": 1.247583,
+      "lufs": -18.8,
+      "truePeak": -3.5
+    },
+    "problems": []
   },
   {
     "id": "sfx_boss_scrapjaw_charge",
@@ -596,9 +681,12 @@
     "out": "sfx",
     "status": "pending",
     "node_id": "Y0Pb6dVEzQerWnakiT4a",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "files": [
+      "public/assets/audio/sfx/sfx_boss_scrapjaw_charge.ogg",
+      "public/assets/audio/sfx/sfx_boss_scrapjaw_charge.m4a"
+    ],
+    "generation_id": "8vqUjVKvzV4klLzaQJTo",
+    "credits": 2,
     "seconds": 1.5,
     "prompt": "Heavy metal beast charging, thundering stomps with clanking plates, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -609,10 +697,12 @@
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
     "est_credits": 2.5,
-    "measured": null,
-    "problems": [
-      "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
-    ]
+    "measured": {
+      "duration": 1.437917,
+      "lufs": -24.1,
+      "truePeak": -2.7
+    },
+    "problems": []
   },
   {
     "id": "sfx_boss_scrapjaw_throw",
@@ -620,23 +710,28 @@
     "out": "sfx",
     "status": "pending",
     "node_id": "KiqZjn9wXLAmeYIXq5Eg",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
-    "seconds": 1.0,
+    "files": [
+      "public/assets/audio/sfx/sfx_boss_scrapjaw_throw.ogg",
+      "public/assets/audio/sfx/sfx_boss_scrapjaw_throw.m4a"
+    ],
+    "generation_id": "h1n3wRO5ftLAemFj4hxE",
+    "credits": 2,
+    "seconds": 1,
     "prompt": "Chunk of scrap metal hurled, tumbling clanking whoosh, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 1.0,
+      "duration_seconds": 1,
       "prompt_influence": 0.5,
       "loop": false
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
     "est_credits": 1.7,
-    "measured": null,
-    "problems": [
-      "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
-    ]
+    "measured": {
+      "duration": 0.683417,
+      "lufs": -20.6,
+      "truePeak": -2.7
+    },
+    "problems": []
   },
   {
     "id": "sfx_boss_scrapjaw_scrap_land",
@@ -668,9 +763,12 @@
     "out": "sfx",
     "status": "pending",
     "node_id": "R7aALBzwLLESuSsLuYvD",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "files": [
+      "public/assets/audio/sfx/sfx_boss_scrapjaw_pain_01.ogg",
+      "public/assets/audio/sfx/sfx_boss_scrapjaw_pain_01.m4a"
+    ],
+    "generation_id": "Z0wOkQQmQ5IweSekLrar",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Metal beast pained growl with a clanking shudder, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -681,10 +779,12 @@
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
     "est_credits": 1.4,
-    "measured": null,
-    "problems": [
-      "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
-    ]
+    "measured": {
+      "duration": 0.768021,
+      "lufs": -17.9,
+      "truePeak": -2.5
+    },
+    "problems": []
   },
   {
     "id": "sfx_boss_scrapjaw_pain_02",
@@ -692,9 +792,12 @@
     "out": "sfx",
     "status": "pending",
     "node_id": "YuUa8gJPDpDAIkDNwZWR",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "files": [
+      "public/assets/audio/sfx/sfx_boss_scrapjaw_pain_02.ogg",
+      "public/assets/audio/sfx/sfx_boss_scrapjaw_pain_02.m4a"
+    ],
+    "generation_id": "0sNKfMQQRFDVxbWfPb5h",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Scrap beast hurt snarl with rattling metal, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -705,10 +808,12 @@
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
     "est_credits": 1.4,
-    "measured": null,
-    "problems": [
-      "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
-    ]
+    "measured": {
+      "duration": 0.6755,
+      "lufs": -22.1,
+      "truePeak": -2.7
+    },
+    "problems": []
   },
   {
     "id": "sfx_boss_scrapjaw_death",
@@ -716,23 +821,28 @@
     "out": "sfx",
     "status": "pending",
     "node_id": "KkBpo7d0lZbNGdwb0IJs",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
-    "seconds": 3.0,
+    "files": [
+      "public/assets/audio/sfx/sfx_boss_scrapjaw_death.ogg",
+      "public/assets/audio/sfx/sfx_boss_scrapjaw_death.m4a"
+    ],
+    "generation_id": "cKAtASu1anXCGMRzDsRL",
+    "credits": 5,
+    "seconds": 3,
     "prompt": "Scrap metal monster collapsing, metal pieces crashing down into a pile with a dying furnace hiss, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 3.0,
+      "duration_seconds": 3,
       "prompt_influence": 0.5,
       "loop": false
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
     "est_credits": 5.1,
-    "measured": null,
-    "problems": [
-      "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
-    ]
+    "measured": {
+      "duration": 3.006563,
+      "lufs": -21.1,
+      "truePeak": -2.5
+    },
+    "problems": []
   },
   {
     "id": "sfx_boss_burrow_intro",
@@ -740,23 +850,28 @@
     "out": "sfx",
     "status": "pending",
     "node_id": "JpdMhiEgEBM8sKZG665f",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
-    "seconds": 3.0,
+    "files": [
+      "public/assets/audio/sfx/sfx_boss_burrow_intro.ogg",
+      "public/assets/audio/sfx/sfx_boss_burrow_intro.m4a"
+    ],
+    "generation_id": "wAt2IvrOMcbzADWlK4Nc",
+    "credits": 5,
+    "seconds": 3,
     "prompt": "Earth splitting open, deep rumbling crack with gravel raining and a low monstrous growl, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 3.0,
+      "duration_seconds": 3,
       "prompt_influence": 0.5,
       "loop": false
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
     "est_credits": 5.1,
-    "measured": null,
-    "problems": [
-      "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
-    ]
+    "measured": {
+      "duration": 2.859042,
+      "lufs": -20.3,
+      "truePeak": -3.1
+    },
+    "problems": []
   },
   {
     "id": "sfx_boss_burrow_roar_01",
@@ -764,23 +879,28 @@
     "out": "sfx",
     "status": "pending",
     "node_id": "sexRDRYer27LyrfuC9nv",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
-    "seconds": 2.0,
+    "files": [
+      "public/assets/audio/sfx/sfx_boss_burrow_roar_01.ogg",
+      "public/assets/audio/sfx/sfx_boss_burrow_roar_01.m4a"
+    ],
+    "generation_id": "DQw92jAgbq6dC1DXeebV",
+    "credits": 3,
+    "seconds": 2,
     "prompt": "Giant insect-like monster screech, deep chittering roar, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 2.0,
+      "duration_seconds": 2,
       "prompt_influence": 0.5,
       "loop": false
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
     "est_credits": 3.4,
-    "measured": null,
-    "problems": [
-      "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
-    ]
+    "measured": {
+      "duration": 1.656292,
+      "lufs": -16.9,
+      "truePeak": -2.7
+    },
+    "problems": []
   },
   {
     "id": "sfx_boss_burrow_roar_02",
@@ -788,23 +908,28 @@
     "out": "sfx",
     "status": "pending",
     "node_id": "kb5Oi913HXywkGyyUfrR",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
-    "seconds": 2.0,
+    "files": [
+      "public/assets/audio/sfx/sfx_boss_burrow_roar_02.ogg",
+      "public/assets/audio/sfx/sfx_boss_burrow_roar_02.m4a"
+    ],
+    "generation_id": "EjBRykTxoRQ5sdNHoCae",
+    "credits": 3,
+    "seconds": 2,
     "prompt": "Huge burrowing beast roar, low rumbling screech with clicking mandibles, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 2.0,
+      "duration_seconds": 2,
       "prompt_influence": 0.5,
       "loop": false
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
     "est_credits": 3.4,
-    "measured": null,
-    "problems": [
-      "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
-    ]
+    "measured": {
+      "duration": 1.566458,
+      "lufs": -17.2,
+      "truePeak": -2.1
+    },
+    "problems": []
   },
   {
     "id": "sfx_boss_burrow_sink",
@@ -812,9 +937,12 @@
     "out": "sfx",
     "status": "pending",
     "node_id": "ZsJCWa4cbKXaEGF1v0zE",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "files": [
+      "public/assets/audio/sfx/sfx_boss_burrow_sink.ogg",
+      "public/assets/audio/sfx/sfx_boss_burrow_sink.m4a"
+    ],
+    "generation_id": "oV2A3WvX6rwZAw80Q0rb",
+    "credits": 2,
     "seconds": 1.5,
     "prompt": "Giant creature digging into the ground, churning earth and crumbling dirt, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -825,10 +953,12 @@
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
     "est_credits": 2.5,
-    "measured": null,
-    "problems": [
-      "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
-    ]
+    "measured": {
+      "duration": 1.278708,
+      "lufs": -25.8,
+      "truePeak": -2.6
+    },
+    "problems": []
   },
   {
     "id": "sfx_boss_burrow_loop",
@@ -836,23 +966,28 @@
     "out": "sfx",
     "status": "pending",
     "node_id": "ikC4jbIBquaw6hzqzh56",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
-    "seconds": 3.0,
+    "files": [
+      "public/assets/audio/sfx/sfx_boss_burrow_loop.ogg",
+      "public/assets/audio/sfx/sfx_boss_burrow_loop.m4a"
+    ],
+    "generation_id": "oG975ctoQ1DUiXPAFA0z",
+    "credits": 5,
+    "seconds": 3,
     "prompt": "Underground burrowing rumble, steady churning earth and grinding rock, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 3.0,
+      "duration_seconds": 3,
       "prompt_influence": 0.4,
       "loop": true
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
     "est_credits": 5.1,
-    "measured": null,
-    "problems": [
-      "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
-    ]
+    "measured": {
+      "duration": 2.9565,
+      "lufs": -22.3,
+      "truePeak": -2.2
+    },
+    "problems": []
   },
   {
     "id": "sfx_boss_burrow_erupt",
@@ -860,9 +995,12 @@
     "out": "sfx",
     "status": "pending",
     "node_id": "caFbPakX7cRh8yJmqTuZ",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "files": [
+      "public/assets/audio/sfx/sfx_boss_burrow_erupt.ogg",
+      "public/assets/audio/sfx/sfx_boss_burrow_erupt.m4a"
+    ],
+    "generation_id": "Yw7ziqW7BsjdHhx18Mg7",
+    "credits": 2,
     "seconds": 1.5,
     "prompt": "Giant creature erupting from the ground, explosive burst of earth and rocks, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -873,10 +1011,12 @@
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
     "est_credits": 2.5,
-    "measured": null,
-    "problems": [
-      "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
-    ]
+    "measured": {
+      "duration": 1.486563,
+      "lufs": -22.8,
+      "truePeak": -2.8
+    },
+    "problems": []
   },
   {
     "id": "sfx_boss_burrow_spit",
@@ -884,9 +1024,12 @@
     "out": "sfx",
     "status": "pending",
     "node_id": "AfqMzGGm7FFIuH1fL3Ka",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "files": [
+      "public/assets/audio/sfx/sfx_boss_burrow_spit.ogg",
+      "public/assets/audio/sfx/sfx_boss_burrow_spit.m4a"
+    ],
+    "generation_id": "92ENyAbLvRDT62kVI3Br",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Monster spitting acid, wet gurgling hork, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -897,10 +1040,12 @@
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
     "est_credits": 1.4,
-    "measured": null,
-    "problems": [
-      "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
-    ]
+    "measured": {
+      "duration": 0.806563,
+      "lufs": -17.5,
+      "truePeak": -2.8
+    },
+    "problems": []
   },
   {
     "id": "sfx_boss_burrow_splat",
@@ -932,9 +1077,12 @@
     "out": "sfx",
     "status": "pending",
     "node_id": "DiVp92bNXAq7fXYatpYf",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "files": [
+      "public/assets/audio/sfx/sfx_boss_burrow_pain.ogg",
+      "public/assets/audio/sfx/sfx_boss_burrow_pain.m4a"
+    ],
+    "generation_id": "Rfxq3iw48aFbYMKYWWkm",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Giant insect monster pained screech, short and shrill, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -945,9 +1093,14 @@
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
     "est_credits": 1.4,
-    "measured": null,
-    "problems": [
-      "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
+    "measured": {
+      "duration": 0.795583,
+      "lufs": -12,
+      "truePeak": -2.2
+    },
+    "problems": [],
+    "notes": [
+      "1 of 2 takes (daily limit): file renamed to sfx_boss_burrow_pain, variants 1"
     ]
   },
   {
@@ -983,10 +1136,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 3.0,
+    "seconds": 3,
     "prompt": "Huge burrowing creature dying, long fading screech as rocks collapse into silence, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 3.0,
+      "duration_seconds": 3,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -1007,10 +1160,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 2.0,
+    "seconds": 2,
     "prompt": "Deep underground rumble with gravel trickling, low shaking sub-bass, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 2.0,
+      "duration_seconds": 2,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -1055,10 +1208,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 2.0,
+    "seconds": 2,
     "prompt": "Dragon roar, huge fiery bellow with a raspy growl, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 2.0,
+      "duration_seconds": 2,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -1079,10 +1232,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 2.0,
+    "seconds": 2,
     "prompt": "Dragon screech, piercing roar with a rumbling end, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 2.0,
+      "duration_seconds": 2,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -1151,10 +1304,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 3.0,
+    "seconds": 3,
     "prompt": "Dragon flying overhead, rushing wind and heavy wingbeats passing by, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 3.0,
+      "duration_seconds": 3,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -1175,10 +1328,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 1.0,
+    "seconds": 1,
     "prompt": "Dragon inhaling deeply before breathing fire, rising rushing breath with a flame flicker, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 1.0,
+      "duration_seconds": 1,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -1199,10 +1352,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 1.0,
+    "seconds": 1,
     "prompt": "Dragon spitting a fireball, explosive roaring flame burst, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 1.0,
+      "duration_seconds": 1,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -1232,7 +1385,7 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 2.0,
+    "est_credits": 2,
     "measured": null,
     "problems": [
       "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
@@ -1256,7 +1409,7 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 2.0,
+    "est_credits": 2,
     "measured": null,
     "problems": [
       "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
@@ -1271,10 +1424,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 2.0,
+    "seconds": 2,
     "prompt": "Dragon charging a huge fire blast, long building roar with intensifying flames, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 2.0,
+      "duration_seconds": 2,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -1295,10 +1448,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 2.0,
+    "seconds": 2,
     "prompt": "Dragon diving from the sky, rising wind-shear whistle and rushing air, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 2.0,
+      "duration_seconds": 2,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -1343,10 +1496,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 1.0,
+    "seconds": 1,
     "prompt": "Dragon scales cracking under a hit, sharp glassy crack with a pained screech, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 1.0,
+      "duration_seconds": 1,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -1415,10 +1568,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 3.0,
+    "seconds": 3,
     "prompt": "Dragon dying, falling screech with faltering wingbeats ending in a heavy ground crash, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 3.0,
+      "duration_seconds": 3,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -1487,10 +1640,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 1.0,
+    "seconds": 1,
     "prompt": "Colossal wings beating, deep booming whooshes of air, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 1.0,
+      "duration_seconds": 1,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -1520,7 +1673,7 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 2.0,
+    "est_credits": 2,
     "measured": null,
     "problems": [
       "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
@@ -1535,10 +1688,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 2.0,
+    "seconds": 2,
     "prompt": "Huge creature flying away, fading wingbeats and a distant roar, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 2.0,
+      "duration_seconds": 2,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -1703,10 +1856,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 2.0,
+    "seconds": 2,
     "prompt": "Huge tyrant bellowing laugh-roar, booming and arrogant, no words, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 2.0,
+      "duration_seconds": 2,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -1727,10 +1880,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 1.0,
+    "seconds": 1,
     "prompt": "Giant blade cleave, massive heavy whoosh with a ringing metallic edge, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 1.0,
+      "duration_seconds": 1,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -1799,10 +1952,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 3.0,
+    "seconds": 3,
     "prompt": "Giant tyrant collapsing, long booming groan and a massive crash with a lava hiss fading, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 3.0,
+      "duration_seconds": 3,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -1823,10 +1976,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 2.0,
+    "seconds": 2,
     "prompt": "Cash register ka-ching followed by a shower of coins, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 2.0,
+      "duration_seconds": 2,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -1871,10 +2024,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 1.0,
+    "seconds": 1,
     "prompt": "Smartphone ringing urgently, bright electronic ringtone, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 1.0,
+      "duration_seconds": 1,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -1928,7 +2081,7 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 2.0,
+    "est_credits": 2,
     "measured": null,
     "problems": [
       "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
@@ -1967,10 +2120,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 2.0,
+    "seconds": 2,
     "prompt": "Market crash, collapsing coins and breaking glass with a deep boom, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 2.0,
+      "duration_seconds": 2,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -2015,10 +2168,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 2.0,
+    "seconds": 2,
     "prompt": "Giant vegetable monster rustling up, leafy crunch and a deep wet exhale, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 2.0,
+      "duration_seconds": 2,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -2039,10 +2192,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 1.0,
+    "seconds": 1,
     "prompt": "Big vape cloud exhale, long hissing puff of vapor, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 1.0,
+      "duration_seconds": 1,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -2159,10 +2312,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 2.0,
+    "seconds": 2,
     "prompt": "Military radio chatter with static and a sharp squelch, no intelligible words, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 2.0,
+      "duration_seconds": 2,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -2183,10 +2336,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 2.0,
+    "seconds": 2,
     "prompt": "Small attack drone buzzing overhead, whirring rotors, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 2.0,
+      "duration_seconds": 2,
       "prompt_influence": 0.4,
       "loop": true
     },
@@ -2279,10 +2432,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 2.0,
+    "seconds": 2,
     "prompt": "Minigun firing, rapid continuous buzzing gunfire, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 2.0,
+      "duration_seconds": 2,
       "prompt_influence": 0.4,
       "loop": true
     },
@@ -2327,10 +2480,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 2.0,
+    "seconds": 2,
     "prompt": "Agent boss defeated, groan with radio static cutting out and gear clattering, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 2.0,
+      "duration_seconds": 2,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -2351,10 +2504,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 3.0,
+    "seconds": 3,
     "prompt": "Reversed dark chanting whispers swelling into a deep gong hit, no words, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 3.0,
+      "duration_seconds": 3,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -2375,10 +2528,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 1.0,
+    "seconds": 1,
     "prompt": "Dark hex volley, several quick warbling magic shots, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 1.0,
+      "duration_seconds": 1,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -2423,10 +2576,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 1.0,
+    "seconds": 1,
     "prompt": "Magic sigil detonating, sharp dark arcane burst with a booming thrum, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 1.0,
+      "duration_seconds": 1,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -2456,7 +2609,7 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 2.0,
+    "est_credits": 2,
     "measured": null,
     "problems": [
       "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
@@ -2672,7 +2825,7 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 2.0,
+    "est_credits": 2,
     "measured": null,
     "problems": [
       "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
@@ -2720,7 +2873,7 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 2.0,
+    "est_credits": 2,
     "measured": null,
     "problems": [
       "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
@@ -2744,7 +2897,7 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 6.0,
+    "est_credits": 6,
     "measured": null,
     "problems": [
       "not run: 429 daily_generation_limit_reached (2026-12-14 resume)"
@@ -2831,10 +2984,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 2.0,
+    "seconds": 2,
     "prompt": "Elemental shift, swirling magical whoosh transforming into a deep resonant chime, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 2.0,
+      "duration_seconds": 2,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -2879,10 +3032,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 2.0,
+    "seconds": 2,
     "prompt": "Falling moonlight tears, crystalline droplets chiming as they land with soft booms, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 2.0,
+      "duration_seconds": 2,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -2903,10 +3056,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 1.0,
+    "seconds": 1,
     "prompt": "Ethereal titan pained wail, deep choral groan, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 1.0,
+      "duration_seconds": 1,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -2927,10 +3080,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 1.0,
+    "seconds": 1,
     "prompt": "Ghostly giant hurt, echoing breathy moan, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 1.0,
+      "duration_seconds": 1,
       "prompt_influence": 0.5,
       "loop": false
     },
@@ -2951,10 +3104,10 @@
     "files": [],
     "generation_id": null,
     "credits": 0,
-    "seconds": 4.0,
+    "seconds": 4,
     "prompt": "Ethereal giant fading away, long choral sigh dissolving into a single shimmering note, stylized cartoon game sound, clean, punchy",
     "settings": {
-      "duration_seconds": 4.0,
+      "duration_seconds": 4,
       "prompt_influence": 0.5,
       "loop": false
     },
