@@ -865,6 +865,81 @@
    "samplePeak": -2.8,
    "leadSilenceMs": 0
   },
+  "sfx/sfx_boss_broccoli_intro.m4a": {
+   "sha256": "09e218312f35a27eca810f9fe634c2c4a4a47997f8ee90fa9defa425736cccc9",
+   "lufs": -26.6,
+   "truePeak": -2.5,
+   "samplePeak": -2.6,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_broccoli_intro.ogg": {
+   "sha256": "18dcdf6ba926170630cf562fc492c48879101a945ac47d541cb49398d571a714",
+   "lufs": -26.4,
+   "truePeak": -2.9,
+   "samplePeak": -3.1,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_broccoli_mortar.m4a": {
+   "sha256": "be6897560d5afa2a54dcf22d04ee8e04aeb7d45d86e1ca2fe4503dd03273aa01",
+   "lufs": -22.8,
+   "truePeak": -2.5,
+   "samplePeak": -2.5,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_broccoli_mortar.ogg": {
+   "sha256": "626b481026954aace209c4f9993133adc74e63c56a63ec61288cb5b76a7fb2eb",
+   "lufs": -22.7,
+   "truePeak": -2.3,
+   "samplePeak": -2.3,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_broccoli_vape.m4a": {
+   "sha256": "59bf2950353a1e2b987103b33af13e64462ce30dec7e1d96b67387002416f815",
+   "lufs": -15.4,
+   "truePeak": -2.3,
+   "samplePeak": -2.7,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_broccoli_vape.ogg": {
+   "sha256": "f565d9975820077ab7614f670a1f682b3c2a216b5d52be7c6bf5cc638949ae30",
+   "lufs": -15.3,
+   "truePeak": -2.3,
+   "samplePeak": -2.3,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_broccoli_whip.m4a": {
+   "sha256": "496e3c7d9e7424015b6d54fae949f1ad6f01f3bdd3c969031057b79c863f7753",
+   "lufs": -23.7,
+   "truePeak": -2.1,
+   "samplePeak": -2.2,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_broccoli_whip.ogg": {
+   "sha256": "c7dc5498356b96e271c2ccbc4de5f14e6535d8e5f04f21407f9cca3eec4c9fd1",
+   "lufs": -23.6,
+   "truePeak": -2.2,
+   "samplePeak": -2.2,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_burrow_death.m4a": {
+   "sha256": "855d5fc12aae2442cc9e59926d860025f903a2162d3c6b7e33a7525127663c68",
+   "lufs": -21.4,
+   "truePeak": -1.4,
+   "samplePeak": -1.4,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_burrow_death.ogg": {
+   "sha256": "66788bf222d0646c859d5b5700a9dd75ab6852631d310cd35b0c878b4a68c9be",
+   "lufs": -21.3,
+   "truePeak": -2.7,
+   "samplePeak": -2.8,
+   "leadSilenceMs": 0
+  },
   "sfx/sfx_boss_burrow_erupt.m4a": {
    "sha256": "f464ce972940aeaa01ec3cf9ddb26be9b9670f532d8db55f96517fae041f89b9",
    "lufs": -22.8,
@@ -916,7 +991,7 @@
    "seamClick": false,
    "seamJumpDb": 8.06
   },
-  "sfx/sfx_boss_burrow_pain.m4a": {
+  "sfx/sfx_boss_burrow_pain_01.m4a": {
    "sha256": "0dd10b885f1407da8b5983a7545aed08088312a03eeffdd00b2b148dafc268ab",
    "lufs": -12,
    "truePeak": -2.5,
@@ -924,11 +999,26 @@
    "leadSilenceMs": 0,
    "aacLeadSec": 0
   },
-  "sfx/sfx_boss_burrow_pain.ogg": {
+  "sfx/sfx_boss_burrow_pain_01.ogg": {
    "sha256": "cb1cb793a988d7a7e2e4b88be9d7212e3c484dea74ba2fe1e20056c315923dbc",
    "lufs": -12,
    "truePeak": -2.2,
    "samplePeak": -2.2,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_burrow_pain_02.m4a": {
+   "sha256": "c0b064ec24fdb8aa9b9c715bea93de35cfb9180a1dc15b07f7b5f95c74d23d03",
+   "lufs": -22.5,
+   "truePeak": -2.8,
+   "samplePeak": -2.8,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_burrow_pain_02.ogg": {
+   "sha256": "a5ea77fa34f0d42a75b67a6d70767b95b58ab0eaaff369e940ac36552ba0ab2b",
+   "lufs": -22.4,
+   "truePeak": -2.5,
+   "samplePeak": -2.5,
    "leadSilenceMs": 0
   },
   "sfx/sfx_boss_burrow_roar_01.m4a": {
@@ -991,6 +1081,261 @@
    "samplePeak": -2.8,
    "leadSilenceMs": 0
   },
+  "sfx/sfx_boss_burrow_tremor.m4a": {
+   "sha256": "19e5700e03ea85ba29c43cc6007bcf81fdc105d08742195ca8fe79af506b2274",
+   "lufs": -20.7,
+   "truePeak": -2.5,
+   "samplePeak": -2.5,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_burrow_tremor.ogg": {
+   "sha256": "9dfb8ea887d26f36ace0a0a01409487e0ea09b6ec0178b6efd70fdc801706df5",
+   "lufs": -20.7,
+   "truePeak": -2.5,
+   "samplePeak": -2.5,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_drake_crack.m4a": {
+   "sha256": "0878ff6a2985b7a68db2693f32e311bbd8db0e4f3ec8e4402908ce836dcd7026",
+   "lufs": -18.3,
+   "truePeak": -2.1,
+   "samplePeak": -2.2,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_drake_crack.ogg": {
+   "sha256": "61072a6297f3db1918323bb756850667f1b53682e17bbc78702bd35dc8beca9c",
+   "lufs": -18.2,
+   "truePeak": -2.3,
+   "samplePeak": -2.5,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_drake_death.m4a": {
+   "sha256": "872cbe9cad501e4609536a5f6a8bde873e2f0bc4281dcdba780f59f35f73163b",
+   "lufs": -20.1,
+   "truePeak": -2.9,
+   "samplePeak": -3,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_drake_death.ogg": {
+   "sha256": "d152f70e16ffbea73112ab8aefd96c2b68dfb9d5b2797053010e166b6534c9e7",
+   "lufs": -20.1,
+   "truePeak": -2.5,
+   "samplePeak": -2.5,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_drake_distant_roar.m4a": {
+   "sha256": "4c0cc20ddc1a2100d69fbccce7c37805cac37a0df68c711b263367aad00037a2",
+   "lufs": -17.7,
+   "truePeak": -2.6,
+   "samplePeak": -2.6,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_drake_distant_roar.ogg": {
+   "sha256": "a38b961a48cd8925cec5b1fe01728dddeb004916b7a91e8e150e50aa0ff54544",
+   "lufs": -17.7,
+   "truePeak": -2.6,
+   "samplePeak": -2.6,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_drake_dive.m4a": {
+   "sha256": "a0fa569f2ab3a70b4002e189adcb63efa08f66528b5efed75c6c528224aac640",
+   "lufs": -11.9,
+   "truePeak": -2.6,
+   "samplePeak": -2.6,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_drake_dive.ogg": {
+   "sha256": "d1c7101518a35cc5cfb1f813728abf573ebdcce04df02d698bfe5f820afe75ce",
+   "lufs": -11.9,
+   "truePeak": -2.6,
+   "samplePeak": -2.6,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_drake_dive_impact.m4a": {
+   "sha256": "2029b258cd274326b3fb834bf7590b2de2bee0fa5dc994119a9bc700f599a64f",
+   "lufs": -22.6,
+   "truePeak": -2.6,
+   "samplePeak": -2.6,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_drake_dive_impact.ogg": {
+   "sha256": "3d4f7c6712478cd0d90d26cbbec1269b93e681e5baa5c69f2c62d979541a232d",
+   "lufs": -22.7,
+   "truePeak": -2.8,
+   "samplePeak": -2.8,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_drake_fireball.m4a": {
+   "sha256": "ca6ed7990142ba170246ed616b917cf2ef6539b035c7dcf2d2f4ae57fb27b0f4",
+   "lufs": -18.3,
+   "truePeak": -2.5,
+   "samplePeak": -2.5,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_drake_fireball.ogg": {
+   "sha256": "6d01743fa9532842a05c5f504fca2a5c0648125e8ee713451a5064b4ce0edc07",
+   "lufs": -18.3,
+   "truePeak": -2,
+   "samplePeak": -2,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_drake_flyover.m4a": {
+   "sha256": "fa255b62ea1da89d5ea097a0577ca7b17013180e99dbbf8c34cfbbfe8ac39147",
+   "lufs": -19.1,
+   "truePeak": -2.6,
+   "samplePeak": -2.6,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_drake_flyover.ogg": {
+   "sha256": "0ec772351765890fa7d8359007c80453805af57a7ad8769282db82f2c2b011fd",
+   "lufs": -19,
+   "truePeak": -2.7,
+   "samplePeak": -2.7,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_drake_inhale.m4a": {
+   "sha256": "55640653d57ab2a732dc72f7a8553bd51d72cab1f3c7f64ca2d732e7622ba1b4",
+   "lufs": -17.7,
+   "truePeak": -2.4,
+   "samplePeak": -2.4,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_drake_inhale.ogg": {
+   "sha256": "94642815974a1489b8e1df148d44ee084ea645938b17a139203292995084fda9",
+   "lufs": -17.7,
+   "truePeak": -2.7,
+   "samplePeak": -2.7,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_drake_intro.m4a": {
+   "sha256": "5d3e8503f79a0e65f3cb051a52074288a63930eeff6e6cb855b48f34a6acd70c",
+   "lufs": -13.6,
+   "truePeak": -2.6,
+   "samplePeak": -2.7,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_drake_intro.ogg": {
+   "sha256": "899078a0a8eccc84e2a029796d9c09a4d5baf1da0c6702c304a976d5f932b8bf",
+   "lufs": -13.6,
+   "truePeak": -2.7,
+   "samplePeak": -2.7,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_drake_lance_charge.m4a": {
+   "sha256": "66c37519888388a1090ca7f1f69580147f444ee8fe9a3e1efe9d08d0c252749d",
+   "lufs": -18.7,
+   "truePeak": -2.4,
+   "samplePeak": -2.4,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_drake_lance_charge.ogg": {
+   "sha256": "1e3760ed1f6b07e8a5e4fe20884b03310749552305d7245df8ba18e814dbb157",
+   "lufs": -18.6,
+   "truePeak": -2.7,
+   "samplePeak": -2.7,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_drake_pain_01.m4a": {
+   "sha256": "c14d5de553d4d06545d8794c3d51243e9a39e128e5b7944578043bd07d9fdb2a",
+   "lufs": -14.1,
+   "truePeak": -2.5,
+   "samplePeak": -2.8,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_drake_pain_01.ogg": {
+   "sha256": "b01d7fe9afe213b70a9b16564bbd6796a5fbb3931419bcbd445d376f4f644038",
+   "lufs": -14,
+   "truePeak": -2.9,
+   "samplePeak": -2.9,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_drake_pain_02.m4a": {
+   "sha256": "bd78801757e193914bdef6f2481879a229057838fae55e5798cf7f211a1a8f0e",
+   "lufs": -18.2,
+   "truePeak": -2.7,
+   "samplePeak": -2.7,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_drake_pain_02.ogg": {
+   "sha256": "bdb05d09adc051da33b52cf4fd06f00dba7e2504d5274d33ddddf1fce972d405",
+   "lufs": -18.2,
+   "truePeak": -2.6,
+   "samplePeak": -2.6,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_drake_roar_01.m4a": {
+   "sha256": "858b4f50efa9569e857cab8f10cccf22b8a04f4c9838c2ddda54eb7556cba6d3",
+   "lufs": -16.5,
+   "truePeak": -2.4,
+   "samplePeak": -2.5,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_drake_roar_01.ogg": {
+   "sha256": "e64091bd461f24ad0d77a38da4d8d61c5210efe2220f12627f915dde85828be7",
+   "lufs": -16.5,
+   "truePeak": -2.3,
+   "samplePeak": -2.3,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_drake_roar_02.m4a": {
+   "sha256": "ae9c524d6019a084223e978f539f5296371ef798743452ebf13120c105e7d551",
+   "lufs": -15.2,
+   "truePeak": -2.6,
+   "samplePeak": -2.6,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_drake_roar_02.ogg": {
+   "sha256": "460bf9fac5bddd95b87390790493536eee48b1f4362b6ab5e53bd5725dd2b71a",
+   "lufs": -15.1,
+   "truePeak": -2.3,
+   "samplePeak": -2.3,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_edge_appear.m4a": {
+   "sha256": "69ce1193f00b24e195d185b89ff2721c943a252a1c6f4683d35214d86402921d",
+   "lufs": -15.2,
+   "truePeak": -2.8,
+   "samplePeak": -2.8,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_edge_appear.ogg": {
+   "sha256": "f02ea471b6044894c58099db62d2f87711b4866ceac2b45339f51b3e554eda5c",
+   "lufs": -15.2,
+   "truePeak": -2.6,
+   "samplePeak": -2.6,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_edge_burn_charge.m4a": {
+   "sha256": "ee5710d17306d56e9e3845111c6dca548aa6f826aee9186a653550d35f8d11dd",
+   "lufs": -17.8,
+   "truePeak": -2.4,
+   "samplePeak": -2.4,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_edge_burn_charge.ogg": {
+   "sha256": "9ae72374dbf163dc8ca97e77362668191f9b0bd74932de19df41b9df886b1e44",
+   "lufs": -17.9,
+   "truePeak": -1.9,
+   "samplePeak": -2,
+   "leadSilenceMs": 0
+  },
   "sfx/sfx_boss_final_blow.m4a": {
    "sha256": "dd763a73198d20bff20cfaf342f37ff576a03a857ab6607913d4fff5936bbccf",
    "lufs": -21.8,
@@ -1019,6 +1364,126 @@
    "lufs": -13.7,
    "truePeak": -2.5,
    "samplePeak": -2.5,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_obama_coins.m4a": {
+   "sha256": "393bf2f25dfce53fd54889451ab9eecacbacb3d47a2e03ac3e5c8cf0ee10a016",
+   "lufs": -19.3,
+   "truePeak": -2.3,
+   "samplePeak": -3.5,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_obama_coins.ogg": {
+   "sha256": "a9514d528fa8b9da16d8ad13c685813fe435eb2d5541d53bfd28c81249c23c0d",
+   "lufs": -19.2,
+   "truePeak": -2.5,
+   "samplePeak": -2.7,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_obama_death.m4a": {
+   "sha256": "04e78cf32f66052d358757bb95bff78864be2b53b657767c4acc553936ffa7fd",
+   "lufs": -23.8,
+   "truePeak": -2.7,
+   "samplePeak": -2.9,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_obama_death.ogg": {
+   "sha256": "0959a42d17a04fe4a7b86b4ac534407dc2068fd25b79e0c9cbd64573309f3df9",
+   "lufs": -23.6,
+   "truePeak": -2.4,
+   "samplePeak": -2.4,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_obama_dump.m4a": {
+   "sha256": "2b3bda7c6ac7111d367afe617b4ac07e9ecc2bc3162c8e4b6262173336de768f",
+   "lufs": -22,
+   "truePeak": -2.5,
+   "samplePeak": -2.5,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_obama_dump.ogg": {
+   "sha256": "c89ec050a96e9642eb9bf5e11350d294b036090b9dbf3f2ac5066200812d7234",
+   "lufs": -21.9,
+   "truePeak": -2.6,
+   "samplePeak": -2.6,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_obama_intro.m4a": {
+   "sha256": "5da15c4b4181f9a228db1e6a5c5c49f226d867decf9c68ef032453452791d7c1",
+   "lufs": -21.9,
+   "truePeak": -2.8,
+   "samplePeak": -3.1,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_obama_intro.ogg": {
+   "sha256": "5c13ee938cca749a52a42ae05617b3e02991b5595cf156af091606de0baf4f98",
+   "lufs": -21.7,
+   "truePeak": -1.5,
+   "samplePeak": -1.7,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_obama_liquidation.m4a": {
+   "sha256": "7c47ef104788c6b99fee5bd2a4c148ce0d637cea0f0bdee7d8fa36a933d4d285",
+   "lufs": -23,
+   "truePeak": -2.1,
+   "samplePeak": -2.1,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_obama_liquidation.ogg": {
+   "sha256": "b06b7963da568c6655ec4f6dd914164dd72d8510c03f64d0b29a44ea5774acba",
+   "lufs": -22.9,
+   "truePeak": -2.5,
+   "samplePeak": -2.6,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_obama_phone_ring.m4a": {
+   "sha256": "0e1dc9b187867195368b6a0527a13053f231a59339e12924e7d02849056d26e5",
+   "lufs": -13.7,
+   "truePeak": -2.8,
+   "samplePeak": -2.8,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_obama_phone_ring.ogg": {
+   "sha256": "ab7cccb76d67c851aad1a554c720fad6288655595556bc30ea6a30d984553a66",
+   "lufs": -13.6,
+   "truePeak": -2.5,
+   "samplePeak": -2.5,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_obama_phone_swat.m4a": {
+   "sha256": "4742a3d0a48da66f7617a883371629dcf43b90f5345f4ebdb5c5282641208531",
+   "lufs": -70,
+   "truePeak": -2.2,
+   "samplePeak": -2.3,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_obama_phone_swat.ogg": {
+   "sha256": "1dd957459e01e7ce67b2cfccf30e9a15bfe5f5d3b81329828e892b39ab19f558",
+   "lufs": -70,
+   "truePeak": -2.4,
+   "samplePeak": -2.4,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_obama_pump.m4a": {
+   "sha256": "dc7e4b2383b706448d4f93f83eb8593ea38fee10980144f273ff46c9d79048bd",
+   "lufs": -15.3,
+   "truePeak": -2.4,
+   "samplePeak": -2.4,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_obama_pump.ogg": {
+   "sha256": "eaed30d2466e61041ea27596f613e3fb3210e626478055c24bdb7d7cc107122f",
+   "lufs": -15.3,
+   "truePeak": -2.1,
+   "samplePeak": -2.1,
    "leadSilenceMs": 0
   },
   "sfx/sfx_boss_phase_hit.m4a": {
@@ -1289,6 +1754,156 @@
    "lufs": -20.6,
    "truePeak": -2.7,
    "samplePeak": -2.7,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_tinubu_cleave.m4a": {
+   "sha256": "e2e6f7964e30e383da8593d8c5e9548de9af7aa7b64c753c0cd09bf20ac52ef3",
+   "lufs": -20.1,
+   "truePeak": -2.9,
+   "samplePeak": -2.9,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_tinubu_cleave.ogg": {
+   "sha256": "64e9b8c993172233ccf4d4033014ab744fcada2e50a73220e9fb18c8e686f715",
+   "lufs": -20.1,
+   "truePeak": -3.2,
+   "samplePeak": -3.3,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_tinubu_death.m4a": {
+   "sha256": "b9a16100c083410d6e41c466e5947defcb3e34d147ea473cefb8eaad84680286",
+   "lufs": -18.8,
+   "truePeak": -2.6,
+   "samplePeak": -2.6,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_tinubu_death.ogg": {
+   "sha256": "b6c127029c9fbb2d41483d1d76f84a99ac8e3f18269bd64e5ad734d7b5e42d9a",
+   "lufs": -18.8,
+   "truePeak": -2.5,
+   "samplePeak": -2.5,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_tinubu_intro.m4a": {
+   "sha256": "da9a6a0f1045d406eb8d8fcf6e6368a45a2f7682dbae132d199e09170511838e",
+   "lufs": -15.7,
+   "truePeak": -2.6,
+   "samplePeak": -2.6,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_tinubu_intro.ogg": {
+   "sha256": "b71120e9f5dd4f666746051ab3b82ba03a113a4c86d768172dfc05a41d148c95",
+   "lufs": -15.7,
+   "truePeak": -2.7,
+   "samplePeak": -2.8,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_tinubu_roar.m4a": {
+   "sha256": "99628278f70beb9db6a4c89694436f47df4c4a657b75b9befbf356651dae46f5",
+   "lufs": -20.7,
+   "truePeak": -2.5,
+   "samplePeak": -2.5,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_tinubu_roar.ogg": {
+   "sha256": "d3feb5eee756a6878f11374476b8582125e184669996bf1c44bc95dedd3577a5",
+   "lufs": -20.6,
+   "truePeak": -2.5,
+   "samplePeak": -2.5,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_tinubu_rush.m4a": {
+   "sha256": "17b736e97f781ee7f407f536c80809721eb5fbba796aed06edb306a076772356",
+   "lufs": -22.1,
+   "truePeak": -2.5,
+   "samplePeak": -2.5,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_tinubu_rush.ogg": {
+   "sha256": "4b96212c39aba19b5f1fafe79528c7685807cecb48752360ac3e4795a5c464d7",
+   "lufs": -22.2,
+   "truePeak": -2.5,
+   "samplePeak": -2.5,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_tinubu_stomp.m4a": {
+   "sha256": "24a624d3fc5daeba6526cd89bd97ddeb305f7494f56ce51e2f0224b372b1402c",
+   "lufs": -26.4,
+   "truePeak": -2.6,
+   "samplePeak": -2.6,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_tinubu_stomp.ogg": {
+   "sha256": "86adf868bcf8a404df27bf38346c2d5dd796de9a10a6b96086381540856100a5",
+   "lufs": -26.3,
+   "truePeak": -2.7,
+   "samplePeak": -2.7,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_tyrant_missile_launch_01.m4a": {
+   "sha256": "5a3226200f781ef7d7935873177b052f0c919a17860ba4a3e6b162a456578f21",
+   "lufs": -19.6,
+   "truePeak": -2.8,
+   "samplePeak": -2.8,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_tyrant_missile_launch_01.ogg": {
+   "sha256": "8c0332df661e8aa69dc517a76d746b10b1bba04447df4de0e71f0c9950e66442",
+   "lufs": -19.5,
+   "truePeak": -2.8,
+   "samplePeak": -2.8,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_tyrant_missile_launch_02.m4a": {
+   "sha256": "c554f01c38d207a95fdfb8144ae299c964416f33673d57d2c0435b4e1424e109",
+   "lufs": -22.2,
+   "truePeak": -2,
+   "samplePeak": -2,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_tyrant_missile_launch_02.ogg": {
+   "sha256": "f7bd2b36f83935b24fad41758d18e22d611286b2f4648e6e95ac17c6cf209a1a",
+   "lufs": -22.3,
+   "truePeak": -2.4,
+   "samplePeak": -2.4,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_tyrant_pain_01.m4a": {
+   "sha256": "a930ecf80463aa12685b9355aad926d848dc2f9b645d554fdf1a2355a15352a0",
+   "lufs": -18.8,
+   "truePeak": -2.6,
+   "samplePeak": -2.6,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_tyrant_pain_01.ogg": {
+   "sha256": "521c4f844b2d2f937465ce98d65e744d289fb1a6eeda8b2b5685138dd642a146",
+   "lufs": -18.8,
+   "truePeak": -2.8,
+   "samplePeak": -2.8,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_boss_tyrant_pain_02.m4a": {
+   "sha256": "e70390226700f02bb0bf8664eb518d18a095acacbc2e1958ae239f54b9e8f2b0",
+   "lufs": -23.9,
+   "truePeak": -2.5,
+   "samplePeak": -2.5,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_boss_tyrant_pain_02.ogg": {
+   "sha256": "8051c1cf88c93e151e9311e6b0a711e294b4fc6a76b935f4aa5af2e98e97f16e",
+   "lufs": -23.9,
+   "truePeak": -2.5,
+   "samplePeak": -2.5,
    "leadSilenceMs": 0
   },
   "sfx/sfx_currency_gain.m4a": {

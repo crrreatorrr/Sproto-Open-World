@@ -317,14 +317,14 @@ readonly runtime: AudioRuntime | null;  readonly locked: boolean
     where it equals `SOUND_DEFAULTS` (priority 50, maxInstances 4, pitchJitter 0.03, gainJitterDb
     1.5, …). `soundDef()` fills the defaults in; a missing `minGapMs` becomes 25.
   - `art/audio/sound_manifest.json`: every entry merged, with `files`, in the AUDIO_SPEC §7 shape.
-- **Statuses** (491 entries after the second generation turn, 2026-12-14):
+- **Statuses** (491 entries after the third generation turn, 2026-12-14):
 
   | Status | Meaning | At run time | Count |
   |---|---|---|---|
   | `existing` | a legacy flat file (`dir: 'legacy'`, camelCase id) | plays | 33 |
   | `new` | an owned file generated during the overhaul, or a shared-pack copy | plays | 81 |
-  | `generated` | an owned file from the resumed generation | plays | 54 |
-  | `pending` | no file yet | fallback or nothing | 236 |
+  | `generated` | an owned file from the resumed generation | plays | 90 |
+  | `pending` | no file yet | fallback or nothing | 200 |
   | `planned` | no file yet | fallback or nothing | 68 |
   | `synth` | made in code (the guns) | the code's synth | 19 |
 
@@ -770,7 +770,7 @@ targets. Every `aacLeadSec` measures 0, so no manifest entry sets `music.lead`.
 | Deferred sound runtime (gzip) | — | **≤ 48 KiB** (was 40) | Measured 41 KiB at the overhaul's commit and 43.9 KiB after the architecture pass (spatial voices and occlusion, the director's fixes, voice stealing, the revive path). The generated table (486 entries then) is about 6 KiB of it; a denser format saves under 0.5 KiB. Loading the table as a fetched JSON would bring the chunk back under 40 KiB. 48 is the measurement plus about 10%. Nothing waits for the chunk. |
 | Audio per scope (ogg) | — | boot ≤ 512 KiB of effects (the title track reported beside it), play ≤ 2 MiB, each `region:*` and `boss:*` ≤ 3 MiB, dream ≤ 2 MiB, dungeon reported | `check-budgets` sums the `.ogg` of every `new` and `generated` entry by scope; a sound in several scopes counts in each. |
 | Region payloads (≤ 30 MiB under `world/`) | — | unchanged | Audio is not under `world/`. |
-| Repo size | 0.9 MB audio | about 38 MB after the second generation turn (music 33 MB, sfx 2.9 MB, ui 0.4 MB, stingers 0.3 MB); about +60 MB at the full set | Each player downloads one format, by scope, on demand. |
+| Repo size | 0.9 MB audio | about 39 MB after the third generation turn (music 33 MB, sfx 4.2 MB, ui 0.4 MB, stingers 0.3 MB); about +60 MB at the full set | Each player downloads one format, by scope, on demand. |
 | Memory | about 1 MB decoded | music ≤ 81 MB decoded (3 resident), sfx scopes about 15–25 MB, beds streamed | Low-memory devices stream music. |
 
 Spec §2.3: the one raised budget is the sound runtime row, written up here and in
@@ -925,25 +925,28 @@ e749069:
   `mus_unsung_p2`; one take each). Missing: the epilogue `mus_old_song`. The warden family's
   `mus_boss_warden`/`_p2` nodes are on the flow but not run: the warden elites use the arcane pair
   (`bossTension.ts`).
+- **Boss SFX:** the beast, Scrapjaw, Burrowmother, drake, Edge, tyrant, Tinubu and Obama sounds
+  exist, and the Broccoli's are half done. 36 nodes are still pending: the Broccoli exhale and
+  death, and every Glowie, Hex, warden and Unsung sound (`pending/05_bosses.tsv`).
 - **Other music:** `mus_pacha`, `mus_pacha_combat` and `mus_dream` (the chains fall back, §3.8).
 - **Stingers:** `stg_boss_intro`, `stg_victory` and `stg_defeat` exist; 11 `stg_*` do not. Level
   up and quest complete play legacy stand-ins; the rest are skipped. The five per-family intro stings are in the manifest as
   `planned`.
 - **Beds and emitters:** every bed, crowd and emitter loop is `planned`. Beds play the synth
   stand-ins; emitters, rain and crowds are silent.
-- **Ungenerated sounds by status** (304 of 491):
+- **Ungenerated sounds by status** (268 of 491):
 
   | Status | One-shots with a fallback (play a legacy stand-in) | One-shots with none (silent) | Loops (silent) |
   |---|---|---|---|
-  | `pending` (236) | 131 | 95 | 10 |
+  | `pending` (200) | 108 | 82 | 10 |
   | `planned` (68) | 18 | 17 | 33 |
-  | **Total** | **149** | **112** | **43** |
+  | **Total** | **126** | **99** | **43** |
 
   The 43 loops: 4 music (`mus_pacha`, `mus_pacha_combat`, `mus_dream`, `mus_old_song`, covered by
   the director's chains), 30 ambience (beds covered by the synth stand-ins; emitters, rain and
   crowds silent), 7 player (charge loops, fire breath, plunge fall, the Jetpack, the bull's flight)
-  and 2 boss (Glowie's drone and minigun). The 112 silent one-shots are mostly enemy voices (56),
-  boss sounds (25), player sounds (19) and music-bus cues (9). The 19 `synth` guns play their
+  and 2 boss (Glowie's drone and minigun). The 99 silent one-shots are mostly enemy voices (56),
+  boss sounds (12), player sounds (19) and music-bus cues (9). The 19 `synth` guns play their
   synth.
 - **The resumed generations** in `docs/audio/generated/*.json` are not merged into the fragments
   yet.
