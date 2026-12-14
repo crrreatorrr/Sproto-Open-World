@@ -3,6 +3,7 @@ import type { AssetLoader, ModelInstance } from '../assets/AssetLoader';
 import { MODELS, type ModelEntry, type ModelKey } from '../assets/manifest';
 import { NPCS } from '../content/npcs';
 import { Animator } from './anim/Animator';
+import { bindCondorTrails } from './views/condorTrails';
 import { NPC_TINTS } from './views/RpgViews';
 
 /** Portrait side in pixels. */
@@ -134,6 +135,7 @@ export class PortraitStudio {
     this.scene.add(model.root);
     model.root.updateMatrixWorld(true);
     if (key === 'npc_condor') {
+      bindCondorTrails(model.root);
       this.camera.position.set(0.37, 0.13, 1.05);
       this.camera.lookAt(0, 0, 0.18);
     } else this.frameFace(model.root, (MODELS[key] as ModelEntry).fitHeight ?? 1.8);

@@ -11,6 +11,7 @@ import { Animator } from '../anim/Animator';
 import { glowTexture } from '../fx/textures';
 import type { PortalDraw } from '../portalShown';
 import type { EntityView } from './EnemyViews';
+import { bindCondorTrails } from './condorTrails';
 import { placeEntity } from './interp';
 
 /**
@@ -201,6 +202,7 @@ export class NpcView implements EntityView {
   /** The model's holder (scaled to the body), breathing when there is no idle clip. */
   private holder: THREE.Object3D | null = null;
   private breathe = false;
+  private updateTrails?: (e: Readonly<Entity>) => void;
 
   constructor(e: Readonly<Entity>, assets: AssetLoader | null = null) {
     const id = e.npc?.id ?? '';
@@ -245,6 +247,7 @@ export class NpcView implements EntityView {
       const anim = new Animator(m.root, m.clips);
       if (e.npc?.flight && anim.has('flight')) {
         m.root.scale.setScalar(2.25);
+        this.updateTrails = bindCondorTrails(m.root);
         anim.loop('flight', 1, 0);
         this.animator = anim;
       } else if (anim.has('idle')) {
@@ -266,6 +269,7 @@ export class NpcView implements EntityView {
     this.bob += dt;
     if (this.animator) {
       if (e.npc?.flight && this.holder) {
+        this.updateTrails?.(e);
         const turn = e.tf.yaw - e.tf.prevYaw;
         const bank = Math.max(-0.34, Math.min(0.34, -turn * 22));
         this.holder.rotation.z = THREE.MathUtils.damp(this.holder.rotation.z, bank, 6, dt);
