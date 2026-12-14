@@ -116,7 +116,7 @@ export class MusicDirector implements MusicPlugin {
 
   private menu: Track | null = null;
   private explore: Track | null = null;
-  private combat: Track | null = null;
+  private combatTrack: Track | null = null;
   private boss: Track | null = null;
   /** Where each explore track was when it stopped: it resumes there. */
   private readonly kept = new Map<string, number>();
@@ -459,11 +459,11 @@ export class MusicDirector implements MusicPlugin {
     if (q.gridless) {
       // No tempo: an equal-power crossfade, now, over 1.5 s (explore keeps running, silent).
       if (ex) this.curve(ex, q.at, T.gridless, 0, 'explore');
-      this.combat = id ? this.startTrack(id, { at: q.at, level: 0 }) : null;
-      if (this.combat) this.curve(this.combat, q.at, T.gridless, 1, 'combat');
+      this.combatTrack = id ? this.startTrack(id, { at: q.at, level: 0 }) : null;
+      if (this.combatTrack) this.curve(this.combatTrack, q.at, T.gridless, 1, 'combat');
     } else {
       if (ex) this.sched.at(q.at, () => this.setLevel(ex, 0, T.exploreToSilence), 'explore');
-      this.combat = id ? this.startTrack(id, { at: q.at, fadeIn: T.combatIn, level: 1 }) : null;
+      this.combatTrack = id ? this.startTrack(id, { at: q.at, fadeIn: T.combatIn, level: 1 }) : null;
     }
     this.st = 'combat';
     this.log('explore', 'combat', { track: id, at: q.at, q: q.q, reason: 'targeted' });
@@ -471,11 +471,11 @@ export class MusicDirector implements MusicPlugin {
 
   /** Row 5: 8 s after the last targeting, on combat's bar: combat out over 3 s, explore back over 2.5 s. */
   private combatToExplore(target: ExploreTarget | null, now: number): void {
-    const c = this.combat;
+    const c = this.combatTrack;
     const q = quantise(now, c ? this.clock(c) : null, 'bar');
     this.sched.cancel('combat');
     if (c) this.goOut(c, q.at, q.gridless ? T.gridless : T.combatOut, q.gridless);
-    this.combat = null;
+    this.combatTrack = null;
     this.st = 'explore';
     this.exploreBack(target, q.at, q.gridless ? T.gridless : T.exploreBack, q.gridless);
     this.log('combat', 'explore', { track: this.explore?.id ?? target?.id ?? null, at: q.at, q: q.q, reason: 'calm' });
@@ -536,12 +536,12 @@ export class MusicDirector implements MusicPlugin {
     if (!fight || this.st !== 'boss_intro') return;
     const now = this.engine.now();
     const at = now + T.themeLead;
-    for (const t of [this.explore, this.combat, this.menu]) {
+    for (const t of [this.explore, this.combatTrack, this.menu]) {
       if (!t) continue;
       if (t === this.explore) this.keep(t);
       t.h.stop(T.oldOut);
     }
-    this.explore = this.combat = this.menu = null;
+    this.explore = this.combatTrack = this.menu = null;
     this.pendingIn = null;
     this.dips.delete('intro');
     const id = pick(this.engine, bossTracks(fight.family).base, true);
@@ -659,7 +659,7 @@ export class MusicDirector implements MusicPlugin {
     }
     if (f && this.inCombat(f, GEAR_LOCK_TICKS)) {
       const id = pick(this.engine, combatChain(f), true);
-      this.combat = id ? this.startTrack(id, { at: now, fadeIn: T.victoryIn, level: 1 }) : null;
+      this.combatTrack = id ? this.startTrack(id, { at: now, fadeIn: T.victoryIn, level: 1 }) : null;
       this.st = 'combat';
       this.log('victory', 'combat', { track: id, at: now, reason: 'stinger end' });
       return;
@@ -688,12 +688,12 @@ export class MusicDirector implements MusicPlugin {
     this.family = null;
     this.dungeonBoss = null;
     const f = this.f;
-    if (this.combat) this.st = 'combat';
+    if (this.combatTrack) this.st = 'combat';
     else {
       this.st = 'explore';
       this.exploreBack(f ? exploreTarget(this.engine, f) : null, q.at, fade, q.gridless);
     }
-    this.log(from, this.st, { track: this.combat?.id ?? this.explore?.id ?? null, at: q.at, reason: 'boss gone' });
+    this.log(from, this.st, { track: this.combatTrack?.id ?? this.explore?.id ?? null, at: q.at, reason: 'boss gone' });
   }
 
   // ------------------------------------------------------------- defeat and respawn
@@ -968,10 +968,10 @@ export class MusicDirector implements MusicPlugin {
   /** Every music voice out over `fade` (the explore track keeps its place). */
   private stopAll(fade: number): void {
     if (this.explore) this.keep(this.explore);
-    for (const t of [this.menu, this.explore, this.combat, this.boss]) t?.h.stop(fade);
+    for (const t of [this.menu, this.explore, this.combatTrack, this.boss]) t?.h.stop(fade);
     for (const h of this.outgoing) h.stop(fade);
     this.outgoing.clear();
-    this.menu = this.explore = this.combat = this.boss = null;
+    this.menu = this.explore = this.combatTrack = this.boss = null;
   }
 
   private setLevel(t: Track, level: number, ramp: number): void {
@@ -1044,7 +1044,7 @@ export class MusicDirector implements MusicPlugin {
     if (db === null) {
       if (!this.dips.delete(key)) return;
     } else this.dips.set(key, db);
-    for (const t of [this.menu, this.explore, this.combat, this.boss]) if (t && t.level > 0) t.h.setGain(t.level * this.dipGain(), ramp);
+    for (const t of [this.menu, this.explore, this.combatTrack, this.boss]) if (t && t.level > 0) t.h.setGain(t.level * this.dipGain(), ramp);
   }
 
   /** A mixer hold that is on while `on`. */
