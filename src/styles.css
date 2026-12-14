@@ -153,6 +153,7 @@ h2 { margin: 0 0 4px; font-size: 34px; }
 .dmg.weak.show .in { animation: dmg-punch 0.28s cubic-bezier(0.2, 1.6, 0.4, 1); }
 .dmg.resist .in { font-size: 16px; color: #a8a8a8; text-shadow: 0 1px 0 #222; }
 .dmg.hurt .in { color: #ff7a6a; text-shadow: 0 2px 0 #3a0a04; }
+.dmg.far .in { font-size: 15px; font-weight: 700; color: #b9c4cc; text-shadow: 0 1px 0 #1a2228; letter-spacing: 0.04em; }
 @keyframes dmg-pop { from { transform: scale(0.6); } to { transform: none; } }
 @keyframes dmg-punch { 0% { transform: scale(2.1); } 100% { transform: none; } }
 

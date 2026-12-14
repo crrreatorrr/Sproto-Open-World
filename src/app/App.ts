@@ -68,6 +68,7 @@ import { SimWorld } from '../sim/SimWorld';
 import type { ReadonlySimView } from '../sim/view';
 import { BossHud } from '../ui/BossHud';
 import { DamageNumbers, type NumberStyle, type Projector } from '../ui/DamageNumbers';
+import { OutOfReach } from '../ui/outOfReach';
 import { GameMenuShell } from '../ui/gameMenuShell';
 import type { MenuTab } from '../ui/menuTabs';
 import { Hud, spellSlotGlyph, type HudCombat, type HudStatus } from '../ui/Hud';
@@ -82,7 +83,7 @@ import { RpgMenus } from '../ui/rpgMenus';
 import { compassOffset, dreamDetour, gallopLabel, gunBlockHint, headingTo, interactLabel, leadLine, trackedQuest } from '../ui/rpgText';
 import { BarkBubbles } from '../ui/barkBubble';
 import { loadSettings, motionScale, saveSettings, type Settings } from '../ui/settings';
-import { GUNS, gunDef, isDualWieldGun, gunRange, zoomLevelsOf, type FixedGunDef } from '../content/guns';
+import { GUNS, gunDef, isDualWieldGun, gunRange, hasInfiniteReserve, zoomLevelsOf, type FixedGunDef } from '../content/guns';
 import { SpellWheel } from '../ui/SpellWheel';
 import { SurgeMeter } from '../ui/SurgeMeter';
 import { WeaponBarHud, type WeaponSlotView } from '../ui/WeaponBarHud';
@@ -275,6 +276,8 @@ export class App {
   private questLead: QuestOffer | null = null;
   /** The "a gun can't block" toast has been shown this session (QA QST-10). */
   private gunBlockSaid = false;
+  /** "Too far": the player's hits from past an enemy's leash, which do nothing (QA NEW-1). */
+  private readonly outOfReach = new OutOfReach();
   /** The save found at boot (or on returning to the title): Continue loads it. */
   private bootSave: SaveFile | null = null;
   /** On the way back to the overworld page from a dungeon: leave once. */
@@ -941,6 +944,7 @@ export class App {
     this.fx.clear();
     this.gunFx.clear();
     this.numbers.clear();
+    this.outOfReach.clear();
     this.hud.clearToasts();
     this.polish.end();
     this.bossHud.update(null, 0);
@@ -1307,7 +1311,8 @@ export class App {
       magSize: rt?.magSize ?? activeGun.base.magSize,
       // Two guns: the left one's magazine shows beside the right one's.
       ...(rt?.dual ? { offhandMag: rt.dual.offhandMag } : {}),
-      reserve: prog.ammo[activeGun.ammoType] ?? 0,
+      // A gun that never runs out (the starters, the epics) reads ∞, not a count that never moves (ENM-03).
+      reserve: hasInfiniteReserve(activeGun.id) ? Infinity : prog.ammo[activeGun.ammoType] ?? 0,
     } : null;
     const reloading = !!rt && rt.reloadTicks > 0;
     const blockedAt = gunRt?.aim?.blocked ? this.project(gunRt.aim.blocked) : null;
@@ -1816,6 +1821,14 @@ export class App {
       case 'dodge':
         this.audio.play('dodge', 0.95 + Math.random() * 0.1);
         return;
+      case 'outOfReach': {
+        // The local player's hit did nothing from past the enemy's leash: say so (NEW-1).
+        if (e.attacker !== me) return;
+        const said = this.outOfReach.hit(e.target, performance.now() / 1000);
+        if (said.tag) this.numbers.spawn(e.pos, 0, 'far');
+        if (said.toast) this.hud.toast(said.toast);
+        return;
+      }
       case 'noStamina':
         if (e.entity === me) {
           this.hud.flashStamina();

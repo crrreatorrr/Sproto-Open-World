@@ -1,10 +1,13 @@
-/** Damage-number styles (plan §4.6): crit, weakness ("Weak!") and resistance ("Resisted") read apart. */
-export type NumberStyle = 'normal' | 'crit' | 'weak' | 'resist' | 'hurt';
+/**
+ * Damage-number styles (plan §4.6): crit, weakness ("Weak!") and resistance ("Resisted") read apart.
+ * `far` is no number: "Too far", a hit from past the target's leash that did nothing (NEW-1).
+ */
+export type NumberStyle = 'normal' | 'crit' | 'weak' | 'resist' | 'hurt' | 'far';
 
 /** Screen position of a world point (App projects through the camera). */
 export type Projector = (p: { x: number; y: number; z: number }) => { x: number; y: number; visible: boolean };
 
-const LIFE: Record<NumberStyle, number> = { normal: 0.85, crit: 1.05, weak: 1.1, resist: 0.8, hurt: 0.9 };
+const LIFE: Record<NumberStyle, number> = { normal: 0.85, crit: 1.05, weak: 1.1, resist: 0.8, hurt: 0.9, far: 1.0 };
 /** Metres a number rises over its life. */
 const RISE = 0.9;
 const POOL = 32;
@@ -55,7 +58,7 @@ export class DamageNumbers {
     }
     const n = Math.max(0, Math.round(amount));
     el.className = `dmg ${style}`;
-    (el.firstChild as HTMLElement).innerHTML = style === 'weak' ? `<span class="tag">Weak!</span>${n}` : style === 'resist' ? `<span class="tag">Resisted</span>${n}` : style === 'crit' ? `${n}!` : `${n}`;
+    (el.firstChild as HTMLElement).innerHTML = style === 'far' ? 'Too far' : style === 'weak' ? `<span class="tag">Weak!</span>${n}` : style === 'resist' ? `<span class="tag">Resisted</span>${n}` : style === 'crit' ? `${n}!` : `${n}`;
     // Restart the CSS punch-in.
     void el.offsetWidth;
     el.classList.add('show');

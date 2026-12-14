@@ -20,7 +20,7 @@ import type { Condition } from '../content/quests';
 import { syncRunes } from './combat/sigils';
 import type { DungeonId } from '../content/dungeons/types';
 import { GUN_HEAT, computeGunStats, gunDef, nextZoom, zoomStepsOf, ZOOM_FEEL, type GunRef, type GunType } from '../content/guns';
-import { SIM_HZ, createGunRuntimeState, heatMults, stepGunFire, type GunRuntimeState } from './combat/ballistics';
+import { GUN_CRIT_DAMAGE, SIM_HZ, createGunRuntimeState, heatMults, stepGunFire, type GunRuntimeState } from './combat/ballistics';
 import { canDualWield, createDualWieldState, stepDualWieldFire } from './combat/dualWield';
 import { aimShot, type GunHand, type WorldRay } from './combat/gunAim';
 import { createDungeonSession, stepDungeon, type DungeonEvent, type DungeonSessionState } from './dungeon/DungeonDirector';
@@ -1426,9 +1426,11 @@ export class SimWorld {
         if (!target || target.combat?.action?.kind === 'dead') continue;
         anyHit = true;
         if (hit.isCrit || hit.isWeak) anyCrit = true;
+        // A round goes through the same steps as any hit: defense, affinity, the level gap (BOSS-05).
+        // The shot's own crit is taken out here, since resolveHit puts it back for a hit marked crit.
         resolveHit(ctx, e, target, {
           move: 'gun_shot',
-          base: hit.damage,
+          base: hit.isCrit ? hit.damage / GUN_CRIT_DAMAGE : hit.damage,
           kind: 'physical',
           poise: hit.isCrit ? 18 : 8,
           hitstun: hit.isCrit ? 8 : 4,
@@ -1441,7 +1443,6 @@ export class SimWorld {
           mana: Math.round(mods.gunHitManaFrac * 20),
           from: hit.point,
           projectile: true,
-          fixedDamage: Math.max(1, Math.round(hit.damage)),
         });
         if (hit.statusProc && target.vitals && target.vitals.hp > 0) {
           applyStatus(ctx, target, hit.statusProc.status, hit.statusProc.stacks, e.id);
@@ -1464,7 +1465,6 @@ export class SimWorld {
             mana: 0,
             from: hit.point,
             projectile: true,
-            fixedDamage: Math.max(1, Math.round(chain.damage)),
           });
         }
         if (e.combat && ((hit.critWeave && mods.gunCritTriggersWeave) || mods.gunHitTriggersWeave)) {

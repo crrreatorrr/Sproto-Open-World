@@ -111,10 +111,11 @@ describe('fixed guns (src/content/guns.ts)', () => {
     expect(GUNS.duckgun.base.splashRadius).toBeGreaterThan(0);
   });
 
-  it('scales cleanly across Lv 1–30, applies skillMods, range falloff, and 2-stage sniper zoom', () => {
+  it("doesn't scale with level, applies skillMods, range falloff, and 2-stage sniper zoom", () => {
+    // Levels pay a gun out in Gunslinger points, as they pay a staff in Spell Power (D-1, BOSS-05).
     const lv1 = computeGunStats('mg', 1);
     const lv30 = computeGunStats('mg', 30);
-    expect(lv30.damage).toBeGreaterThan(lv1.damage * 4);
+    expect(lv30.damage).toBe(lv1.damage);
     expect(computeGunStats('gun_mg', 15)).toEqual(computeGunStats('mg', 15));
 
     const sniperBase = computeGunStats('sniper', 10);
@@ -302,29 +303,43 @@ describe('multi-zone hitboxes, ballistics, elements & reload (src/sim/combat/bal
 
   it('consumes reserve ammo during reload and respects empty/infinite reserves', () => {
     const ammo = defaultAmmo();
-    ammo.shells = 4;
+    ammo.light = 14;
 
-    const rt = createGunRuntimeState('shotgun');
+    // A found gun (the Handgun) pulls its rounds from the reserve.
+    const rt = createGunRuntimeState('handgun');
     rt.mag = 0;
-    const start = startReload(rt, 'shotgun', ammo);
+    const start = startReload(rt, 'handgun', ammo);
     expect(start.started).toBe(true);
-
-    // The shotgun loads by the shell: one per step, until the reserve is dry.
-    let completed = false;
-    for (let i = 0; i < start.reloadTicks; i++) tickReload(rt, 'shotgun', ammo);
-    expect(rt.mag).toBe(1);
-    for (let i = 0; i < 600 && !completed; i++) {
-      if (tickReload(rt, 'shotgun', ammo).completed) completed = true;
-    }
-    expect(completed).toBe(true);
-    expect(rt.mag).toBe(4);
-    expect(ammo.shells).toBe(0);
+    for (let i = 0; i < start.reloadTicks; i++) tickReload(rt, 'handgun', ammo);
+    expect(rt.mag).toBe(12);
+    expect(ammo.light).toBe(2);
+    rt.mag = 0;
+    const s2 = startReload(rt, 'handgun', ammo);
+    for (let i = 0; i < s2.reloadTicks; i++) tickReload(rt, 'handgun', ammo);
+    expect(rt.mag).toBe(2);
+    expect(ammo.light).toBe(0);
 
     // Empty reserve fails cleanly
     rt.mag = 0;
-    const empty = startReload(rt, 'shotgun', ammo);
+    const empty = startReload(rt, 'handgun', ammo);
     expect(empty.started).toBe(false);
     expect(empty.reason).toBe('empty_reserve');
+
+    // The shotgun loads by the shell, one per step, and as a starter it never touches the reserve (ENM-03).
+    ammo.shells = 0;
+    const shot = createGunRuntimeState('shotgun');
+    shot.mag = 0;
+    const sStart = startReload(shot, 'shotgun', ammo);
+    expect(sStart.started).toBe(true);
+    for (let i = 0; i < sStart.reloadTicks; i++) tickReload(shot, 'shotgun', ammo);
+    expect(shot.mag).toBe(1);
+    let completed = false;
+    for (let i = 0; i < 600 && !completed; i++) {
+      if (tickReload(shot, 'shotgun', ammo).completed) completed = true;
+    }
+    expect(completed).toBe(true);
+    expect(shot.mag).toBe(computeGunStats('shotgun').magSize);
+    expect(ammo.shells).toBe(0);
 
     // Infinite reserve gun (raygun) reloads without consuming reserve
     const rayRt = createGunRuntimeState('raygun');

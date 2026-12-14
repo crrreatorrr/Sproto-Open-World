@@ -51,6 +51,11 @@ export type SimEvent =
   | { type: 'parry'; attacker: EntityId; target: EntityId; projectile: boolean; pos: Vec3; stun?: number }
   | { type: 'dodgePerfect'; entity: EntityId; attacker: EntityId }
   | { type: 'dodge'; entity: EntityId }
+  /**
+   * A player's hit or shot did nothing because they stand past the target's leash, where it would
+   * never come for them (BOSS-04): the render says "Too far" (NEW-1). One per hit, like `hit`.
+   */
+  | { type: 'outOfReach'; attacker: EntityId; target: EntityId; pos: Vec3 }
   | { type: 'noStamina'; entity: EntityId }
   | { type: 'stagger'; entity: EntityId; ticks: number; reason?: 'parried' }
   /** `at`/`radius`: an area attack's circle on the ground (else the decal sits under the enemy). */

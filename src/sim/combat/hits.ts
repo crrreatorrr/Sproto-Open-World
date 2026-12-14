@@ -204,7 +204,11 @@ export function resolveHit(ctx: CombatCtx, attacker: Entity, target: Entity, inf
   // The Momentum staff's blink can't be touched, and neither can a boss underground or a wave still waiting.
   if (ta?.kind === 'blink' || target.boss?.under || target.brain?.held) return 'dodged';
   // Nor can an enemy be worn down by a player standing past its leash, where it would never follow.
-  if (beyondLeash(attacker, target)) return 'dodged';
+  // The player is told so, or it reads as a bug (NEW-1).
+  if (beyondLeash(attacker, target)) {
+    ctx.events.push({ type: 'outOfReach', attacker: attacker.id, target: target.id, pos: chest });
+    return 'dodged';
+  }
   // A shrine's ground is safe: nothing an enemy does lands on a player inside it.
   if (sanctuaryBlocks(ctx.entities, attacker, target)) return 'dodged';
 

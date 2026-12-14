@@ -30,6 +30,7 @@ export interface WeaponBarHudState {
   ammo: {
     mag: number;
     magSize: number;
+    /** Rounds left behind the magazine; `Infinity` for a gun that never runs out (shown as ∞). */
     reserve: number;
     /** Present when Dual Wielding: left-hand (offhand) magazine count. */
     offhandMag?: number;
@@ -485,7 +486,7 @@ export class WeaponBarHud {
         } else {
           this.magEl.textContent = String(s.ammo.mag);
         }
-        this.reserveEl.textContent = `/ ${s.ammo.reserve}`;
+        this.reserveEl.textContent = `/ ${Number.isFinite(s.ammo.reserve) ? s.ammo.reserve : '∞'}`;
       }
     }
 

@@ -435,9 +435,10 @@ describe('reload', () => {
   });
 
   it('an empty gun with no reserve clicks, and gun state survives a snapshot', async () => {
-    const { w, p, tick, rt, BTN, cmd } = await soldierWith(['gun_sniper', null, null, null]);
+    // A found gun: the starters never run out (ENM-03).
+    const { w, p, tick, rt, BTN, cmd } = await soldierWith(['gun_handgun', null, null, null]);
     tick();
-    p.progress!.ammo!.sniper = 0;
+    p.progress!.ammo!.light = 0;
     let dry = false;
     for (let i = 0; i < 600 && !dry; i++) {
       tick(cmd({ hold: BTN.light }));
