@@ -26,6 +26,7 @@ export interface NpcDef {
 const BODY = { radius: 0.4, height: 1.8 };
 
 export const NPCS: Record<string, NpcDef> = {
+  gorilla: { id: 'gorilla', name: 'Gorilla', model: 'npc_gorilla', dialogue: 'gorilla', body: { radius: 0.78, height: 1.65 } },
   condor: { id: 'condor', name: 'Condor', model: 'npc_condor', dialogue: 'condor', body: { radius: 0.5, height: 1 } },
   elder_pepe: { id: 'elder_pepe', name: 'Elder Pepe', model: 'npc_elder', dialogue: 'elder_pepe', body: BODY },
   merchant_village: { id: 'merchant_village', name: 'Trader Pepe', model: 'npc_trader', dialogue: 'merchant_village', merchant: 'merchant_village', body: BODY },

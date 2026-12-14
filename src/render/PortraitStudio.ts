@@ -138,6 +138,10 @@ export class PortraitStudio {
       bindCondorTrails(model.root);
       this.camera.position.set(0.37, 0.13, 1.05);
       this.camera.lookAt(0, 0, 0.18);
+    } else if (key === 'npc_gorilla') {
+      // The muzzle projects forward of the chest in the four-point stance.
+      this.camera.position.set(0.48, 1.44, 2.79);
+      this.camera.lookAt(0, 1.31, 0.84);
     } else this.frameFace(model.root, (MODELS[key] as ModelEntry).fitHeight ?? 1.8);
     try {
       // The studio's lights make their own shader variants: build them without stalling a frame.
