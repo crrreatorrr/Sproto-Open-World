@@ -1,0 +1,435 @@
+{
+ "group": "07_music",
+ "game": "Sproto-Open-World",
+ "style_tag": "stylized cartoon game sound, clean, punchy",
+ "cost_model": "sfx 1.7 credits/s (min 1), music 7.5 credits/s; est_credits includes takes",
+ "sounds": 22,
+ "entries_count": 22,
+ "total_est_credits": 8005.4,
+ "entries": [
+  {
+   "id": "mus_boss_beast",
+   "base_id": "mus_boss_beast",
+   "node_type": "music",
+   "model_id": "eleven_music_v2_5",
+   "kind": "music",
+   "out": "music",
+   "prompt": "Big cartoon fantasy boss battle music in a whimsical storybook folk-orchestral world, darker and heavier: pounding taiko and tribal toms, low brass stabs, chugging cellos and basses, clanking metal percussion hits, a fierce fiddle and horn melody, 152 BPM in 4/4, D minor, menacing and powerful but still adventurous, steady high energy, seamless loop, no intro fade, no ending.",
+   "model_parameters": {
+    "duration_seconds": 64.74,
+    "instrumental": true,
+    "lyrics_type": "instrumental"
+   },
+   "takes": 2,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 971.0,
+   "bpm": 152,
+   "bars": 40
+  },
+  {
+   "id": "mus_boss_beast_p2",
+   "base_id": "mus_boss_beast_p2",
+   "node_type": "music",
+   "model_id": "eleven_music_v2_5",
+   "kind": "music",
+   "out": "music",
+   "prompt": "Intense final-phase version of the same boss theme, same instruments, key and tempo: Big cartoon fantasy boss battle music in a whimsical storybook folk-orchestral world, darker and heavier: pounding taiko and tribal toms, low brass stabs, chugging cellos and basses, clanking metal percussion hits, a fierce fiddle and horn melody, 152 BPM in 4/4, D minor, faster and more frantic, added choir and alarm-like ostinatos, maximum intensity, seamless loop, no intro fade, no ending.",
+   "model_parameters": {
+    "duration_seconds": 64.74,
+    "instrumental": true,
+    "lyrics_type": "instrumental"
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 485.5,
+   "bpm": 152,
+   "bars": 40
+  },
+  {
+   "id": "mus_boss_sky",
+   "base_id": "mus_boss_sky",
+   "node_type": "music",
+   "model_id": "eleven_music_v2_5",
+   "kind": "music",
+   "out": "music",
+   "prompt": "Soaring cartoon fantasy dragon boss battle music in a whimsical storybook folk-orchestral world, bigger and darker: sweeping strings, a heroic but threatened French horn melody, booming timpani and snare rolls, fiery brass swells, harp glissandi like rushing wind, 153 BPM in 4/4, E minor, airborne, urgent and epic, steady high energy, seamless loop, no intro fade, no ending.",
+   "model_parameters": {
+    "duration_seconds": 64.31,
+    "instrumental": true,
+    "lyrics_type": "instrumental"
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 482.3,
+   "bpm": 153,
+   "bars": 40
+  },
+  {
+   "id": "mus_boss_sky_p2",
+   "base_id": "mus_boss_sky_p2",
+   "node_type": "music",
+   "model_id": "eleven_music_v2_5",
+   "kind": "music",
+   "out": "music",
+   "prompt": "Intense final-phase version of the same boss theme, same instruments, key and tempo: Soaring cartoon fantasy dragon boss battle music in a whimsical storybook folk-orchestral world, bigger and darker: sweeping strings, a heroic but threatened French horn melody, booming timpani and snare rolls, fiery brass swells, harp glissandi like rushing wind, 153 BPM in 4/4, E minor, faster and more frantic, added choir and alarm-like ostinatos, maximum intensity, seamless loop, no intro fade, no ending.",
+   "model_parameters": {
+    "duration_seconds": 64.31,
+    "instrumental": true,
+    "lyrics_type": "instrumental"
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 482.3,
+   "bpm": 153,
+   "bars": 40
+  },
+  {
+   "id": "mus_boss_tyrant",
+   "base_id": "mus_boss_tyrant",
+   "node_type": "music",
+   "model_id": "eleven_music_v2_5",
+   "kind": "music",
+   "out": "music",
+   "prompt": "Brash cartoon fantasy villain boss battle music in a whimsical storybook folk-orchestral world with a comic swagger: pompous brass fanfares, oompah tuba bass, marching snare, booming low drums under the orchestra, mischievous bassoon and pizzicato, 150 BPM in 4/4, C minor, arrogant, bombastic and a little silly, steady high energy, seamless loop, no intro fade, no ending.",
+   "model_parameters": {
+    "duration_seconds": 65.6,
+    "instrumental": true,
+    "lyrics_type": "instrumental"
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 492.0,
+   "bpm": 150,
+   "bars": 40
+  },
+  {
+   "id": "mus_boss_tyrant_p2",
+   "base_id": "mus_boss_tyrant_p2",
+   "node_type": "music",
+   "model_id": "eleven_music_v2_5",
+   "kind": "music",
+   "out": "music",
+   "prompt": "Intense final-phase version of the same boss theme, same instruments, key and tempo: Brash cartoon fantasy villain boss battle music in a whimsical storybook folk-orchestral world with a comic swagger: pompous brass fanfares, oompah tuba bass, marching snare, booming low drums under the orchestra, mischievous bassoon and pizzicato, 150 BPM in 4/4, C minor, faster and more frantic, added choir and alarm-like ostinatos, maximum intensity, seamless loop, no intro fade, no ending.",
+   "model_parameters": {
+    "duration_seconds": 65.6,
+    "instrumental": true,
+    "lyrics_type": "instrumental"
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 492.0,
+   "bpm": 150,
+   "bars": 40
+  },
+  {
+   "id": "mus_boss_arcane",
+   "base_id": "mus_boss_arcane",
+   "node_type": "music",
+   "model_id": "eleven_music_v2_5",
+   "kind": "music",
+   "out": "music",
+   "prompt": "Dark mystical sorcerer boss battle music in a whimsical storybook folk-orchestral world: ritual frame drums and gongs, pulsing low strings, eerie celesta and harp arpeggios, wordless dark choir pads, a sinister oboe melody, 123 BPM in 4/4, F-sharp minor, ominous and hypnotic, steady high energy, seamless loop, no intro fade, no ending.",
+   "model_parameters": {
+    "duration_seconds": 64.39,
+    "instrumental": true,
+    "lyrics_type": "instrumental"
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 482.9,
+   "bpm": 123,
+   "bars": 32
+  },
+  {
+   "id": "mus_boss_arcane_p2",
+   "base_id": "mus_boss_arcane_p2",
+   "node_type": "music",
+   "model_id": "eleven_music_v2_5",
+   "kind": "music",
+   "out": "music",
+   "prompt": "Intense final-phase version of the same boss theme, same instruments, key and tempo: Dark mystical sorcerer boss battle music in a whimsical storybook folk-orchestral world: ritual frame drums and gongs, pulsing low strings, eerie celesta and harp arpeggios, wordless dark choir pads, a sinister oboe melody, 123 BPM in 4/4, F-sharp minor, faster and more frantic, added choir and alarm-like ostinatos, maximum intensity, seamless loop, no intro fade, no ending.",
+   "model_parameters": {
+    "duration_seconds": 64.39,
+    "instrumental": true,
+    "lyrics_type": "instrumental"
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 482.9,
+   "bpm": 123,
+   "bars": 32
+  },
+  {
+   "id": "mus_boss_warden",
+   "base_id": "mus_boss_warden",
+   "node_type": "music",
+   "model_id": "eleven_music_v2_5",
+   "kind": "music",
+   "out": "music",
+   "prompt": "Ancient guardian trial battle music in a whimsical storybook folk-orchestral world, mythic and elemental: bright tuned bells and metallophones, taiko and frame drums, bold low brass, soaring strings, wordless choir, 122 BPM in 4/4, A Dorian, solemn, proud and testing, steady high energy, seamless loop, no intro fade, no ending.",
+   "model_parameters": {
+    "duration_seconds": 64.92,
+    "instrumental": true,
+    "lyrics_type": "instrumental"
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 486.9,
+   "bpm": 122,
+   "bars": 32
+  },
+  {
+   "id": "mus_boss_warden_p2",
+   "base_id": "mus_boss_warden_p2",
+   "node_type": "music",
+   "model_id": "eleven_music_v2_5",
+   "kind": "music",
+   "out": "music",
+   "prompt": "Intense final-phase version of the same boss theme, same instruments, key and tempo: Ancient guardian trial battle music in a whimsical storybook folk-orchestral world, mythic and elemental: bright tuned bells and metallophones, taiko and frame drums, bold low brass, soaring strings, wordless choir, 122 BPM in 4/4, A Dorian, faster and more frantic, added choir and alarm-like ostinatos, maximum intensity, seamless loop, no intro fade, no ending.",
+   "model_parameters": {
+    "duration_seconds": 64.92,
+    "instrumental": true,
+    "lyrics_type": "instrumental"
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 486.9,
+   "bpm": 122,
+   "bars": 32
+  },
+  {
+   "id": "mus_boss_unsung",
+   "base_id": "mus_boss_unsung",
+   "node_type": "music",
+   "model_id": "eleven_music_v2_5",
+   "kind": "music",
+   "out": "music",
+   "prompt": "Grand final boss battle music for a storybook fantasy finale, full folk-orchestra: huge wordless choir, thundering timpani and taiko, dark sweeping strings, a mournful solo fiddle melody echoing a gentle folk lullaby, music box and celesta glints, tolling bells, 108 BPM in 4/4, B minor, tragic, epic and haunting, steady high energy, seamless loop, no intro fade, no ending.",
+   "model_parameters": {
+    "duration_seconds": 64.44,
+    "instrumental": true,
+    "lyrics_type": "instrumental"
+   },
+   "takes": 2,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 966.6,
+   "bpm": 108,
+   "bars": 28
+  },
+  {
+   "id": "mus_boss_unsung_p2",
+   "base_id": "mus_boss_unsung_p2",
+   "node_type": "music",
+   "model_id": "eleven_music_v2_5",
+   "kind": "music",
+   "out": "music",
+   "prompt": "Intense final-phase version of the same boss theme, same instruments, key and tempo: Grand final boss battle music for a storybook fantasy finale, full folk-orchestra: huge wordless choir, thundering timpani and taiko, dark sweeping strings, a mournful solo fiddle melody echoing a gentle folk lullaby, music box and celesta glints, tolling bells, 108 BPM in 4/4, B minor, faster and more frantic, added choir and alarm-like ostinatos, maximum intensity, seamless loop, no intro fade, no ending.",
+   "model_parameters": {
+    "duration_seconds": 64.44,
+    "instrumental": true,
+    "lyrics_type": "instrumental"
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 483.3,
+   "bpm": 108,
+   "bars": 28
+  },
+  {
+   "id": "mus_pacha",
+   "base_id": "mus_pacha",
+   "node_type": "music",
+   "model_id": "eleven_music_v2_5",
+   "kind": "music",
+   "out": "music",
+   "prompt": "Mystical dreamland exploration music in a whimsical storybook folk-orchestral style: twinkling music box and celesta, flowing harp arpeggios, soft wordless choir pads, gentle wind chimes and a warm flute melody, light hand percussion, 76 BPM in 4/4, G Lydian, magical, curious and wondrous, calm steady energy, seamless loop, no intro fade, no ending.",
+   "model_parameters": {
+    "duration_seconds": 66.32,
+    "instrumental": true,
+    "lyrics_type": "instrumental"
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 497.4,
+   "bpm": 76,
+   "bars": 20
+  },
+  {
+   "id": "mus_dream",
+   "base_id": "mus_dream",
+   "node_type": "music",
+   "model_id": "eleven_music_v2_5",
+   "kind": "music",
+   "out": "music",
+   "prompt": "Dreamy floating lullaby music in a whimsical storybook folk-orchestral style: slow music box melody, celesta, soft reversed string swells, airy pads, gentle harp, distant soft bells, 72 BPM in 4/4, E-flat major, hazy, surreal and tender, very calm steady energy, seamless loop, no intro fade, no ending.",
+   "model_parameters": {
+    "duration_seconds": 70.0,
+    "instrumental": true,
+    "lyrics_type": "instrumental"
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 525.0,
+   "bpm": 72,
+   "bars": 20
+  },
+  {
+   "id": "stg_boss_intro",
+   "base_id": "stg_boss_intro",
+   "node_type": "music",
+   "model_id": "eleven_music_v2_5",
+   "kind": "stinger",
+   "out": "stinger",
+   "prompt": "Ominous storybook orchestral boss intro sting: a low brass blast with a timpani roll and a dark choir hit, 4 seconds, clear ending.",
+   "model_parameters": {
+    "duration_seconds": 4,
+    "instrumental": true,
+    "lyrics_type": "instrumental"
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 30.0
+  },
+  {
+   "id": "stg_victory",
+   "base_id": "stg_victory",
+   "node_type": "music",
+   "model_id": "eleven_music_v2_5",
+   "kind": "stinger",
+   "out": "stinger",
+   "prompt": "Triumphant whimsical storybook folk-orchestral victory fanfare: bright brass and strings with a joyful flute flourish and a cymbal swell, 5 seconds, clear ending.",
+   "model_parameters": {
+    "duration_seconds": 5,
+    "instrumental": true,
+    "lyrics_type": "instrumental"
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 37.5
+  },
+  {
+   "id": "stg_defeat",
+   "base_id": "stg_defeat",
+   "node_type": "music",
+   "model_id": "eleven_music_v2_5",
+   "kind": "stinger",
+   "out": "stinger",
+   "prompt": "Gentle sad storybook orchestral defeat sting: soft descending bassoon and pizzicato with a wistful harp, 4 seconds, clear ending.",
+   "model_parameters": {
+    "duration_seconds": 4,
+    "instrumental": true,
+    "lyrics_type": "instrumental"
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 30.0
+  },
+  {
+   "id": "stg_level_up",
+   "base_id": "stg_level_up",
+   "node_type": "music",
+   "model_id": "eleven_music_v2_5",
+   "kind": "stinger",
+   "out": "stinger",
+   "prompt": "Bright cheerful storybook orchestral level-up flourish: quick rising harp and glockenspiel ending on a brass hit, 3 seconds, clear ending.",
+   "model_parameters": {
+    "duration_seconds": 3,
+    "instrumental": true,
+    "lyrics_type": "instrumental"
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 22.5
+  },
+  {
+   "id": "stg_quest_complete",
+   "base_id": "stg_quest_complete",
+   "node_type": "music",
+   "model_id": "eleven_music_v2_5",
+   "kind": "stinger",
+   "out": "stinger",
+   "prompt": "Warm satisfying storybook folk-orchestral quest complete fanfare: fiddle and horn melody resolving on a bright major chord, 4 seconds, clear ending.",
+   "model_parameters": {
+    "duration_seconds": 4,
+    "instrumental": true,
+    "lyrics_type": "instrumental"
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 30.0
+  },
+  {
+   "id": "stg_region_discover",
+   "base_id": "stg_region_discover",
+   "node_type": "music",
+   "model_id": "eleven_music_v2_5",
+   "kind": "stinger",
+   "out": "stinger",
+   "prompt": "Wondrous storybook folk-orchestral discovery sting: rising strings and French horn with a harp shimmer, 4 seconds, clear ending.",
+   "model_parameters": {
+    "duration_seconds": 4,
+    "instrumental": true,
+    "lyrics_type": "instrumental"
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 30.0
+  },
+  {
+   "id": "stg_quest_start",
+   "base_id": "stg_quest_start",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "stinger",
+   "out": "stinger",
+   "prompt": "Short adventurous horn call with a light harp flourish, bright and inviting, clear ending",
+   "model_parameters": {
+    "duration_seconds": 2.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 4.2
+  },
+  {
+   "id": "stg_secret_found",
+   "base_id": "stg_secret_found",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "stinger",
+   "out": "stinger",
+   "prompt": "Magical secret found sting, sparkling ascending harp glissando with a bright bell chime, clear ending",
+   "model_parameters": {
+    "duration_seconds": 2.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 4.2
+  }
+ ]
+}

@@ -1,0 +1,2297 @@
+{
+ "group": "05_bosses",
+ "game": "Sproto-Open-World",
+ "style_tag": "stylized cartoon game sound, clean, punchy",
+ "cost_model": "sfx 1.7 credits/s (min 1), music 7.5 credits/s; est_credits includes takes",
+ "sounds": 112,
+ "entries_count": 127,
+ "total_est_credits": 344.3,
+ "entries": [
+  {
+   "id": "sfx_boss_intro_impact",
+   "base_id": "sfx_boss_intro_impact",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Massive deep boom, sub-bass impact with a long rumbling tail, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_boss_phase_riser",
+   "base_id": "sfx_boss_phase_riser",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Tension riser, rising dark orchestral swell with a whooshing build, ending abruptly, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 4.2
+  },
+  {
+   "id": "sfx_boss_phase_hit",
+   "base_id": "sfx_boss_phase_hit",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Huge low brass-like impact hit with a cymbal crash and a deep rumble, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_boss_final_blow",
+   "base_id": "sfx_boss_final_blow",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Final blow, enormous slowed-down punch impact with a deep boom and a glassy ringing tail, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_boss_rock_fall_01",
+   "base_id": "sfx_boss_rock_fall",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Boulder crashing down onto the ground, heavy rock impact with shattering debris, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_boss_rock_fall_02",
+   "base_id": "sfx_boss_rock_fall",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Falling rock smashing into the earth, deep crunchy thud with scattering stones, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_boss_pillar_impact",
+   "base_id": "sfx_boss_pillar_impact",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Giant creature crashing into a stone pillar, huge crunching stone impact with rubble falling, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_boss_beast_roar_01",
+   "base_id": "sfx_boss_beast_roar",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Giant monster roar, deep guttural bellow with a rumbling growl, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_boss_beast_roar_02",
+   "base_id": "sfx_boss_beast_roar",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Huge beast roar, ferocious booming howl, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_boss_beast_slam",
+   "base_id": "sfx_boss_beast_slam",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Massive creature slamming the ground, huge earth-shaking boom with cracking stone and debris, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_boss_beast_smash_01",
+   "base_id": "sfx_boss_beast_smash",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Heavy monster fist smashing the ground, deep punchy thud with gravel, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_boss_beast_smash_02",
+   "base_id": "sfx_boss_beast_smash",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Giant fist pounding the earth, booming thump with a crunch, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_boss_beast_rush",
+   "base_id": "sfx_boss_beast_rush",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Huge beast charging, thundering heavy footfalls with a ferocious snort, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_boss_beast_spit",
+   "base_id": "sfx_boss_beast_spit",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Monster spitting a big glob, thick wet hocking splurt, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_boss_beast_pain_01",
+   "base_id": "sfx_boss_beast_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Giant monster pained growl, short and deep, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_boss_beast_pain_02",
+   "base_id": "sfx_boss_beast_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Huge beast hurt snarl, booming grunt, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_boss_beast_death",
+   "base_id": "sfx_boss_beast_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Giant monster dying, long agonized roar fading into a heavy groan, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 4.2
+  },
+  {
+   "id": "sfx_boss_scrapjaw_intro",
+   "base_id": "sfx_boss_scrapjaw_intro",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Scrap metal monster awakening, clanking metal plates and a furnace roar building into a growl, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 4.2
+  },
+  {
+   "id": "sfx_boss_scrapjaw_roar_01",
+   "base_id": "sfx_boss_scrapjaw_roar",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Huge metal-jawed beast roar, deep growl with rattling scrap metal, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_boss_scrapjaw_roar_02",
+   "base_id": "sfx_boss_scrapjaw_roar",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Scrap beast bellow, furnace-like roaring breath with clanking, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_boss_scrapjaw_bite_tell",
+   "base_id": "sfx_boss_scrapjaw_bite_tell",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Metal jaws grinding open, screeching metal and a low growl, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_boss_scrapjaw_glint",
+   "base_id": "sfx_boss_scrapjaw_glint",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Bright metallic glint, short sharp high ting, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_boss_scrapjaw_bite",
+   "base_id": "sfx_boss_scrapjaw_bite",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Giant metal jaws snapping shut, heavy clanging chomp, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_boss_scrapjaw_smash",
+   "base_id": "sfx_boss_scrapjaw_smash",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Heavy scrap-metal fist smashing the ground, clanging metal and a deep thud, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_boss_scrapjaw_slam_tell",
+   "base_id": "sfx_boss_scrapjaw_slam_tell",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Rising metallic groan, straining metal creaking louder and louder, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_boss_scrapjaw_slam",
+   "base_id": "sfx_boss_scrapjaw_slam",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Massive metal slam into the ground, huge clanging boom with rattling scrap and debris, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_boss_scrapjaw_charge_tell",
+   "base_id": "sfx_boss_scrapjaw_charge_tell",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Engine-like rumbling rev with claws scraping on gravel, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_boss_scrapjaw_charge",
+   "base_id": "sfx_boss_scrapjaw_charge",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Heavy metal beast charging, thundering stomps with clanking plates, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_boss_scrapjaw_throw",
+   "base_id": "sfx_boss_scrapjaw_throw",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Chunk of scrap metal hurled, tumbling clanking whoosh, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_boss_scrapjaw_scrap_land",
+   "base_id": "sfx_boss_scrapjaw_scrap_land",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Scrap metal crashing onto the ground, clattering metal impact, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_boss_scrapjaw_pain_01",
+   "base_id": "sfx_boss_scrapjaw_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Metal beast pained growl with a clanking shudder, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_boss_scrapjaw_pain_02",
+   "base_id": "sfx_boss_scrapjaw_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Scrap beast hurt snarl with rattling metal, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_boss_scrapjaw_death",
+   "base_id": "sfx_boss_scrapjaw_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Scrap metal monster collapsing, metal pieces crashing down into a pile with a dying furnace hiss, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 3.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 5.1
+  },
+  {
+   "id": "sfx_boss_burrow_intro",
+   "base_id": "sfx_boss_burrow_intro",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Earth splitting open, deep rumbling crack with gravel raining and a low monstrous growl, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 3.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 5.1
+  },
+  {
+   "id": "sfx_boss_burrow_roar_01",
+   "base_id": "sfx_boss_burrow_roar",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Giant insect-like monster screech, deep chittering roar, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_boss_burrow_roar_02",
+   "base_id": "sfx_boss_burrow_roar",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Huge burrowing beast roar, low rumbling screech with clicking mandibles, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_boss_burrow_sink",
+   "base_id": "sfx_boss_burrow_sink",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Giant creature digging into the ground, churning earth and crumbling dirt, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_boss_burrow_loop",
+   "base_id": "sfx_boss_burrow_loop",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Underground burrowing rumble, steady churning earth and grinding rock, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 3.0,
+    "prompt_influence": 0.4,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 5.1
+  },
+  {
+   "id": "sfx_boss_burrow_erupt",
+   "base_id": "sfx_boss_burrow_erupt",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Giant creature erupting from the ground, explosive burst of earth and rocks, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_boss_burrow_spit",
+   "base_id": "sfx_boss_burrow_spit",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Monster spitting acid, wet gurgling hork, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_boss_burrow_splat",
+   "base_id": "sfx_boss_burrow_splat",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Acid glob splattering, wet hissing splat with a sizzle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_boss_burrow_pain_01",
+   "base_id": "sfx_boss_burrow_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Giant insect monster pained screech, short and shrill, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_boss_burrow_pain_02",
+   "base_id": "sfx_boss_burrow_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Burrowing beast hurt, clicking hiss and a grunt, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_boss_burrow_death",
+   "base_id": "sfx_boss_burrow_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Huge burrowing creature dying, long fading screech as rocks collapse into silence, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 3.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 5.1
+  },
+  {
+   "id": "sfx_boss_burrow_tremor",
+   "base_id": "sfx_boss_burrow_tremor",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Deep underground rumble with gravel trickling, low shaking sub-bass, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_boss_drake_intro",
+   "base_id": "sfx_boss_drake_intro",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Dragon cry echoing across a valley, long piercing screech, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 4.2
+  },
+  {
+   "id": "sfx_boss_drake_roar_01",
+   "base_id": "sfx_boss_drake_roar",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Dragon roar, huge fiery bellow with a raspy growl, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_boss_drake_roar_02",
+   "base_id": "sfx_boss_drake_roar",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Dragon screech, piercing roar with a rumbling end, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_boss_drake_wingbeat_01",
+   "base_id": "sfx_boss_drake_wingbeat",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Giant dragon wing beat, deep powerful leathery whoomp, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_boss_drake_wingbeat_02",
+   "base_id": "sfx_boss_drake_wingbeat",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Huge leathery wings flapping, heavy rushing gust, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_boss_drake_flyover",
+   "base_id": "sfx_boss_drake_flyover",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Dragon flying overhead, rushing wind and heavy wingbeats passing by, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 3.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 5.1
+  },
+  {
+   "id": "sfx_boss_drake_inhale",
+   "base_id": "sfx_boss_drake_inhale",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Dragon inhaling deeply before breathing fire, rising rushing breath with a flame flicker, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_boss_drake_fireball",
+   "base_id": "sfx_boss_drake_fireball",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Dragon spitting a fireball, explosive roaring flame burst, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_boss_drake_fireball_impact_01",
+   "base_id": "sfx_boss_drake_fireball_impact",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Fireball crashing into the ground, big flaming explosion with crackle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_boss_drake_fireball_impact_02",
+   "base_id": "sfx_boss_drake_fireball_impact",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Fireball impact, deep fiery whump with scattering embers, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_boss_drake_lance_charge",
+   "base_id": "sfx_boss_drake_lance_charge",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Dragon charging a huge fire blast, long building roar with intensifying flames, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_boss_drake_dive",
+   "base_id": "sfx_boss_drake_dive",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Dragon diving from the sky, rising wind-shear whistle and rushing air, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_boss_drake_dive_impact",
+   "base_id": "sfx_boss_drake_dive_impact",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Dragon slamming into the ground, massive impact boom with scattering earth, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_boss_drake_crack",
+   "base_id": "sfx_boss_drake_crack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Dragon scales cracking under a hit, sharp glassy crack with a pained screech, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_boss_drake_pain_01",
+   "base_id": "sfx_boss_drake_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Dragon hurt, short sharp screech, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_boss_drake_pain_02",
+   "base_id": "sfx_boss_drake_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Dragon pained snarl, raspy growl, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_boss_drake_death",
+   "base_id": "sfx_boss_drake_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Dragon dying, falling screech with faltering wingbeats ending in a heavy ground crash, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 3.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 5.1
+  },
+  {
+   "id": "sfx_boss_drake_distant_roar",
+   "base_id": "sfx_boss_drake_distant_roar",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Very distant dragon roar echoing through hills, faint and reverberant, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 4.2
+  },
+  {
+   "id": "sfx_boss_edge_appear",
+   "base_id": "sfx_boss_edge_appear",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Otherworldly titanic roar, deep distorted howl over a dark droning swell, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 4.2
+  },
+  {
+   "id": "sfx_boss_edge_wingbeat",
+   "base_id": "sfx_boss_edge_wingbeat",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Colossal wings beating, deep booming whooshes of air, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_boss_edge_burn_charge",
+   "base_id": "sfx_boss_edge_burn_charge",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Building fiery energy, intense rising roar of flame, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_boss_edge_leave",
+   "base_id": "sfx_boss_edge_leave",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Huge creature flying away, fading wingbeats and a distant roar, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_boss_tyrant_missile_launch_01",
+   "base_id": "sfx_boss_tyrant_missile_launch",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Missile launched, sharp thump and a hissing whoosh, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_boss_tyrant_missile_launch_02",
+   "base_id": "sfx_boss_tyrant_missile_launch",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Rocket salvo launch, punchy pop with a fizzing trail, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_boss_tyrant_missile_whistle",
+   "base_id": "sfx_boss_tyrant_missile_whistle",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Falling missile whistle, descending shrill whistle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_boss_tyrant_pain_01",
+   "base_id": "sfx_boss_tyrant_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Big boss grunting in pain, deep comic oof, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_boss_tyrant_pain_02",
+   "base_id": "sfx_boss_tyrant_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Big boss hurt, annoyed booming grunt, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_boss_tinubu_intro",
+   "base_id": "sfx_boss_tinubu_intro",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Stadium air horn blaring with a huge roaring crowd cheer, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 4.2
+  },
+  {
+   "id": "sfx_boss_tinubu_roar",
+   "base_id": "sfx_boss_tinubu_roar",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Huge tyrant bellowing laugh-roar, booming and arrogant, no words, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_boss_tinubu_cleave",
+   "base_id": "sfx_boss_tinubu_cleave",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Giant blade cleave, massive heavy whoosh with a ringing metallic edge, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_boss_tinubu_stomp",
+   "base_id": "sfx_boss_tinubu_stomp",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Volcanic stomp, huge boom with erupting lava hiss and rumbling, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_boss_tinubu_rush",
+   "base_id": "sfx_boss_tinubu_rush",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Heavy giant charging, pounding footsteps with a roaring lava rumble, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_boss_tinubu_death",
+   "base_id": "sfx_boss_tinubu_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Giant tyrant collapsing, long booming groan and a massive crash with a lava hiss fading, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 3.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 5.1
+  },
+  {
+   "id": "sfx_boss_obama_intro",
+   "base_id": "sfx_boss_obama_intro",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Cash register ka-ching followed by a shower of coins, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_boss_obama_coins",
+   "base_id": "sfx_boss_obama_coins",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Shower of coins raining down, bright jingling cascade, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_boss_obama_phone_ring",
+   "base_id": "sfx_boss_obama_phone_ring",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Smartphone ringing urgently, bright electronic ringtone, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_boss_obama_phone_swat",
+   "base_id": "sfx_boss_obama_phone_swat",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Phone swung hard, quick whoosh and a plastic smack, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_boss_obama_pump",
+   "base_id": "sfx_boss_obama_pump",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Rising synth pitch sweep, upward electronic whoosh, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_boss_obama_dump",
+   "base_id": "sfx_boss_obama_dump",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Falling synth pitch sweep crashing down, descending whoosh into a thud, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_boss_obama_liquidation",
+   "base_id": "sfx_boss_obama_liquidation",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Market crash, collapsing coins and breaking glass with a deep boom, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_boss_obama_death",
+   "base_id": "sfx_boss_obama_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Coin-covered boss defeated, deflating groan and a huge pile of coins spilling, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 4.2
+  },
+  {
+   "id": "sfx_boss_broccoli_intro",
+   "base_id": "sfx_boss_broccoli_intro",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Giant vegetable monster rustling up, leafy crunch and a deep wet exhale, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_boss_broccoli_vape",
+   "base_id": "sfx_boss_broccoli_vape",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Big vape cloud exhale, long hissing puff of vapor, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_boss_broccoli_whip",
+   "base_id": "sfx_boss_broccoli_whip",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Thick plant stalk whip, sharp leafy crack, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_boss_broccoli_mortar",
+   "base_id": "sfx_boss_broccoli_mortar",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Mortar launch, hollow deep thump, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_boss_broccoli_exhale",
+   "base_id": "sfx_boss_broccoli_exhale",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Enormous exhale, long thick fog hiss with a deep breath, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 4.2
+  },
+  {
+   "id": "sfx_boss_broccoli_death",
+   "base_id": "sfx_boss_broccoli_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Giant vegetable monster collapsing, crunching leaves and a squishy wet thud, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 4.2
+  },
+  {
+   "id": "sfx_boss_glowie_intro",
+   "base_id": "sfx_boss_glowie_intro",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Military radio chatter with static and a sharp squelch, no intelligible words, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_boss_glowie_drone_loop",
+   "base_id": "sfx_boss_glowie_drone_loop",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small attack drone buzzing overhead, whirring rotors, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.4,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_boss_glowie_drone_strike",
+   "base_id": "sfx_boss_glowie_drone_strike",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Drone missile strike, sharp whistle then an explosive boom, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_boss_glowie_flashbang",
+   "base_id": "sfx_boss_glowie_flashbang",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Flashbang explosion, sharp bang followed by a high-pitched ringing tone, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 4.2
+  },
+  {
+   "id": "sfx_boss_glowie_spinup",
+   "base_id": "sfx_boss_glowie_spinup",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Minigun barrels spinning up, rising mechanical whir, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_boss_glowie_minigun_loop",
+   "base_id": "sfx_boss_glowie_minigun_loop",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Minigun firing, rapid continuous buzzing gunfire, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.4,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_boss_glowie_baton",
+   "base_id": "sfx_boss_glowie_baton",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Electric baton swing, buzzing crackle with a whoosh, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_boss_glowie_death",
+   "base_id": "sfx_boss_glowie_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Agent boss defeated, groan with radio static cutting out and gear clattering, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_boss_hex_intro",
+   "base_id": "sfx_boss_hex_intro",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Reversed dark chanting whispers swelling into a deep gong hit, no words, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 3.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 5.1
+  },
+  {
+   "id": "sfx_boss_hex_volley",
+   "base_id": "sfx_boss_hex_volley",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Dark hex volley, several quick warbling magic shots, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_boss_hex_sigil_tell",
+   "base_id": "sfx_boss_hex_sigil_tell",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Rising magical glyph hum, eerie resonant drone building, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_boss_hex_sigil_burst",
+   "base_id": "sfx_boss_hex_sigil_burst",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Magic sigil detonating, sharp dark arcane burst with a booming thrum, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_boss_hex_nova_inhale",
+   "base_id": "sfx_boss_hex_nova_inhale",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Dark magic gathering inward, reversed whoosh sucking in, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_boss_hex_nova",
+   "base_id": "sfx_boss_hex_nova",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Arcane nova explosion, huge bloom of dark magic with a ringing shockwave, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_boss_hex_pain",
+   "base_id": "sfx_boss_hex_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Dark sorcerer hurt, distorted echoing groan, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_boss_hex_death",
+   "base_id": "sfx_boss_hex_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Dark sorcerer defeated, wailing reversed whoosh imploding into a shimmering fade, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 4.2
+  },
+  {
+   "id": "sfx_boss_warden_intro",
+   "base_id": "sfx_boss_warden_intro",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ancient guardian awakening, resonant stone hum swelling with a deep gong and chimes, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 4.2
+  },
+  {
+   "id": "sfx_boss_warden_death",
+   "base_id": "sfx_boss_warden_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Guardian defeated, deep resonant hum fading out into scattering sparkles, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 4.2
+  },
+  {
+   "id": "sfx_boss_warden_flame_wave",
+   "base_id": "sfx_boss_warden_flame_wave",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Wave of fire surging outward, roaring rush of flame, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_boss_warden_burnt_roar",
+   "base_id": "sfx_boss_warden_burnt_roar",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Burning giant roar, crackling fiery bellow, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_boss_warden_ring_freeze",
+   "base_id": "sfx_boss_warden_ring_freeze",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ring of frost spreading outward, crackling ice snapping with chimes, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_boss_warden_petals",
+   "base_id": "sfx_boss_warden_petals",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Icy petals swirling, glassy tinkling flurry, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_boss_warden_whinny",
+   "base_id": "sfx_boss_warden_whinny",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Thunderous horse whinny with a crack of thunder, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_boss_warden_ink",
+   "base_id": "sfx_boss_warden_ink",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Rushing ink wave, thick wet splashing surge, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_boss_unsung_intro",
+   "base_id": "sfx_boss_unsung_intro",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Huge ghostly choir swell rising from silence into a dissonant chord with a deep boom, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 3.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 6.0
+  },
+  {
+   "id": "sfx_boss_unsung_wave_fire",
+   "base_id": "sfx_boss_unsung_wave_fire",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Wave of fire bursting outward, roaring flame rush, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_boss_unsung_wave_frost",
+   "base_id": "sfx_boss_unsung_wave_frost",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Wave of frost bursting outward, crackling icy rush, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_boss_unsung_wave_storm",
+   "base_id": "sfx_boss_unsung_wave_storm",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Wave of lightning bursting outward, crackling thunder rush, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_boss_unsung_shift",
+   "base_id": "sfx_boss_unsung_shift",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Elemental shift, swirling magical whoosh transforming into a deep resonant chime, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_boss_unsung_hands",
+   "base_id": "sfx_boss_unsung_hands",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Shadowy hands grasping from the ground, whispering dark rush with clutching hisses, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_boss_unsung_tears",
+   "base_id": "sfx_boss_unsung_tears",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Falling moonlight tears, crystalline droplets chiming as they land with soft booms, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_boss_unsung_pain_01",
+   "base_id": "sfx_boss_unsung_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ethereal titan pained wail, deep choral groan, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_boss_unsung_pain_02",
+   "base_id": "sfx_boss_unsung_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ghostly giant hurt, echoing breathy moan, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_boss_unsung_death",
+   "base_id": "sfx_boss_unsung_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ethereal giant fading away, long choral sigh dissolving into a single shimmering note, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 4.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 6.8
+  },
+  {
+   "id": "sfx_elite_hush_wave",
+   "base_id": "sfx_elite_hush_wave",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Muffled hushing wave, a soft sweeping shhh that swallows all sound, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  }
+ ]
+}

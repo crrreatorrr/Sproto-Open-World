@@ -1,0 +1,4871 @@
+{
+ "group": "04_enemies",
+ "game": "Sproto-Open-World",
+ "style_tag": "stylized cartoon game sound, clean, punchy",
+ "cost_model": "sfx 1.7 credits/s (min 1), music 7.5 credits/s; est_credits includes takes",
+ "sounds": 137,
+ "entries_count": 270,
+ "total_est_credits": 374.5,
+ "entries": [
+  {
+   "id": "sfx_en_sprout_alert_01",
+   "base_id": "sfx_en_sprout_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small goblin-like creature spotting an enemy, squeaky surprised yelp into chattering gibberish, no words, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_sprout_alert_02",
+   "base_id": "sfx_en_sprout_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Little leafy goblin alert call, high nasal hey-hey chatter, gibberish, no words, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_sprout_attack_01",
+   "base_id": "sfx_en_sprout_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small goblin creature attack shout, quick squeaky battle cry, no words, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_sprout_attack_02",
+   "base_id": "sfx_en_sprout_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Little goblin effort grunt, short nasal hyah, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_sprout_attack_03",
+   "base_id": "sfx_en_sprout_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small creature lunging, sharp squeaky snarl, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_sprout_pain_01",
+   "base_id": "sfx_en_sprout_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small goblin creature hurt squeal, short and high, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_sprout_pain_02",
+   "base_id": "sfx_en_sprout_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Little goblin pained squeak, quick yelp, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_sprout_pain_03",
+   "base_id": "sfx_en_sprout_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small creature hit grunt, nasal oof, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_sprout_death_01",
+   "base_id": "sfx_en_sprout_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small goblin creature defeated, long squeaky deflating whine fading out, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_sprout_death_02",
+   "base_id": "sfx_en_sprout_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Little goblin collapsing, comic dying squeal with a soft leafy rustle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_sprout_idle",
+   "base_id": "sfx_en_sprout_idle",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small goblin creature idle muttering, quiet squeaky gibberish chatter and sniffing, no words, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_en_imp_alert_01",
+   "base_id": "sfx_en_imp_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Tiny imp creature shrill shriek of alarm, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_imp_alert_02",
+   "base_id": "sfx_en_imp_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Tiny imp giggling cackle, high and mischievous, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_imp_attack_01",
+   "base_id": "sfx_en_imp_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Tiny imp frenzied shriek, sharp and high, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_imp_attack_02",
+   "base_id": "sfx_en_imp_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Tiny creature quick hissing screech, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_imp_attack_03",
+   "base_id": "sfx_en_imp_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Tiny imp battle squeal ending in a giggle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_imp_pain_01",
+   "base_id": "sfx_en_imp_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Tiny imp hurt eep, very high and short, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_imp_pain_02",
+   "base_id": "sfx_en_imp_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Tiny creature yelp, squeaky and quick, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_imp_pain_03",
+   "base_id": "sfx_en_imp_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Tiny imp pained chirp, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_imp_death_01",
+   "base_id": "sfx_en_imp_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Tiny imp defeated, high warbling squeal spiraling down, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_imp_death_02",
+   "base_id": "sfx_en_imp_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Tiny creature popping with a fading squeak, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_imp_idle",
+   "base_id": "sfx_en_imp_idle",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Tiny imps giggling and whispering mischievously, high squeaky chatter, no words, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_en_brute_alert_01",
+   "base_id": "sfx_en_brute_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Big troll-like brute bellowing a challenge, deep rumbling roar, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_brute_alert_02",
+   "base_id": "sfx_en_brute_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Large brute snorting then a low angry growl, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_brute_attack_01",
+   "base_id": "sfx_en_brute_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Large brute heavy effort grunt, deep huh, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_brute_attack_02",
+   "base_id": "sfx_en_brute_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Big troll war shout, booming hrraah, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_brute_attack_03",
+   "base_id": "sfx_en_brute_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Brute heaving a punch, deep strained grunt, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_brute_pain_01",
+   "base_id": "sfx_en_brute_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Big brute pained grunt, deep and short, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_brute_pain_02",
+   "base_id": "sfx_en_brute_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Large troll hurt growl, booming oof, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_brute_pain_03",
+   "base_id": "sfx_en_brute_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Big creature hit, deep annoyed grumble, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_brute_death_01",
+   "base_id": "sfx_en_brute_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Big troll brute defeated, long deep groan collapsing with a heavy body thud, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_brute_death_02",
+   "base_id": "sfx_en_brute_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Large brute dying bellow fading into a wheezy sigh, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_brute_idle",
+   "base_id": "sfx_en_brute_idle",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Big brute idle breathing, slow heavy snorts and a low grumble, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_en_golem_alert_01",
+   "base_id": "sfx_en_golem_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Stone golem awakening, deep grinding rumble and a hollow resonant groan, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_golem_alert_02",
+   "base_id": "sfx_en_golem_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Rock giant alert, heavy gravel grind with a booming hum, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_golem_attack_01",
+   "base_id": "sfx_en_golem_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Stone golem wind-up, grinding rock creak and a deep straining groan, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_golem_attack_02",
+   "base_id": "sfx_en_golem_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Rock giant swinging, heavy scraping stone rumble, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_golem_attack_03",
+   "base_id": "sfx_en_golem_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Stone creature effort, low resonant booming grunt, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_golem_pain_01",
+   "base_id": "sfx_en_golem_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Stone golem hit, cracking rock chip with a low groan, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_golem_pain_02",
+   "base_id": "sfx_en_golem_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Rock giant hurt, gravel crumble and a hollow moan, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_golem_pain_03",
+   "base_id": "sfx_en_golem_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Stone creature struck, sharp stone crack and grind, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_golem_death_01",
+   "base_id": "sfx_en_golem_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Stone golem collapsing, rocks crumbling and tumbling into a heavy rubble pile, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_golem_death_02",
+   "base_id": "sfx_en_golem_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Rock giant falling apart, deep groan then a cascade of crashing stone, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_golem_idle",
+   "base_id": "sfx_en_golem_idle",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Stone golem idle, slow grinding stone creaks and a deep low hum, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_en_coin_alert_01",
+   "base_id": "sfx_en_coin_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Coin creature alert, rattling coin jingle and a bright cash register ding, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_coin_alert_02",
+   "base_id": "sfx_en_coin_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Coin monster spotting a target, jangling coins with a greedy rattling chuckle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_coin_attack_01",
+   "base_id": "sfx_en_coin_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Coin creature attack, quick metallic coin flick and jingling toss, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_coin_attack_02",
+   "base_id": "sfx_en_coin_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Coin monster throw, clattering coin burst with a ring, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_coin_attack_03",
+   "base_id": "sfx_en_coin_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Coins spun up for an attack, whirring metallic jingle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_coin_pain_01",
+   "base_id": "sfx_en_coin_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Coin creature hit, coins clattering and a tinny squeak, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_coin_pain_02",
+   "base_id": "sfx_en_coin_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Coin monster hurt, jangling rattle with a dull clink, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_coin_pain_03",
+   "base_id": "sfx_en_coin_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Coin creature struck, metallic clank with coins spilling, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_coin_death_01",
+   "base_id": "sfx_en_coin_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Coin creature defeated, a burst of coins spilling and scattering across the ground, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_coin_death_02",
+   "base_id": "sfx_en_coin_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Coin monster collapsing, cascading jackpot jingle fading out, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_coin_idle",
+   "base_id": "sfx_en_coin_idle",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Coin creature idle, coins softly jingling in a sack with an occasional clink, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_en_spirit_alert_01",
+   "base_id": "sfx_en_spirit_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ghostly wisp noticing someone, rising breathy whisper with an eerie shimmer, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_spirit_alert_02",
+   "base_id": "sfx_en_spirit_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Spirit alert, airy hollow moan swelling up, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_spirit_attack_01",
+   "base_id": "sfx_en_spirit_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ghostly spirit attack, hissing airy whoosh with a spectral shriek, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_spirit_attack_02",
+   "base_id": "sfx_en_spirit_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Wisp casting a hex, eerie whispering rush, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_spirit_attack_03",
+   "base_id": "sfx_en_spirit_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Spirit lunge, wailing breathy swoop, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_spirit_pain_01",
+   "base_id": "sfx_en_spirit_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ghost hurt, warbling short wail, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_spirit_pain_02",
+   "base_id": "sfx_en_spirit_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Spirit struck, distorted airy yelp with a crackle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_spirit_pain_03",
+   "base_id": "sfx_en_spirit_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Wisp hit, flickering hollow whimper, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_spirit_death_01",
+   "base_id": "sfx_en_spirit_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ghostly spirit fading away, long airy sigh dissolving into soft chimes, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_spirit_death_02",
+   "base_id": "sfx_en_spirit_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Wisp vanishing, reversed whoosh and a shimmering whisper fading, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_spirit_idle",
+   "base_id": "sfx_en_spirit_idle",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ghostly wisp idle, soft hollow airy hum with faint whispers, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_en_robot_alert_01",
+   "base_id": "sfx_en_robot_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Robot alert, quick rising beep-boop chirps and a servo whir, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_robot_alert_02",
+   "base_id": "sfx_en_robot_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Robot target acquired, sharp electronic double beep with a scanning sweep, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_robot_attack_01",
+   "base_id": "sfx_en_robot_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Robot attack wind-up, servo motor whine and a hydraulic clunk, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_robot_attack_02",
+   "base_id": "sfx_en_robot_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Robot arm swinging, mechanical whir and metal clank, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_robot_attack_03",
+   "base_id": "sfx_en_robot_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Robot charging a weapon, short rising electronic hum and click, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_robot_pain_01",
+   "base_id": "sfx_en_robot_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Robot hit, sparking metal clank with a distorted glitchy bleep, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_robot_pain_02",
+   "base_id": "sfx_en_robot_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Robot damaged, crunchy metal dent and an electric fizz, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_robot_pain_03",
+   "base_id": "sfx_en_robot_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Robot struck, tinny clang with a short static burst, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_robot_death_01",
+   "base_id": "sfx_en_robot_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Robot destroyed, power-down whine with sparking electrics and metal parts clattering, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_robot_death_02",
+   "base_id": "sfx_en_robot_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Robot breaking down, glitchy descending beeps then a heavy metal collapse, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_robot_idle",
+   "base_id": "sfx_en_robot_idle",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Robot idle, soft servo whirs and quiet computer beeps, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_en_agent_alert_01",
+   "base_id": "sfx_en_agent_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Radio squelch click then muffled garbled radio chatter, no intelligible words, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_agent_alert_02",
+   "base_id": "sfx_en_agent_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Walkie-talkie beep and a short static burst with a muffled voice, no intelligible words, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_agent_attack_01",
+   "base_id": "sfx_en_agent_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Tough man effort grunt, short gruff hup, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_agent_attack_02",
+   "base_id": "sfx_en_agent_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Gruff man barking a muffled order, no intelligible words, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_agent_attack_03",
+   "base_id": "sfx_en_agent_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Man lunging, sharp strained grunt, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_agent_pain_01",
+   "base_id": "sfx_en_agent_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Man in a suit hurt, short sharp ugh, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_agent_pain_02",
+   "base_id": "sfx_en_agent_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Man pained groan, quick oof, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_agent_pain_03",
+   "base_id": "sfx_en_agent_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Man hit, gruff grunt, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_agent_death_01",
+   "base_id": "sfx_en_agent_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Man defeated, long groan then radio static cutting out, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_agent_death_02",
+   "base_id": "sfx_en_agent_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Man collapsing, choked grunt and a dropped radio clattering, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_agent_idle",
+   "base_id": "sfx_en_agent_idle",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Distant radio chatter, quiet static crackles and garbled voices, no intelligible words, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_en_bird_alert_01",
+   "base_id": "sfx_en_bird_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Angry jay bird screeching caw, harsh and loud, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_bird_alert_02",
+   "base_id": "sfx_en_bird_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Bird of prey alarm call, sharp piercing screech, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_bird_attack_01",
+   "base_id": "sfx_en_bird_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Bird diving attack, sharp screech with fast wing flaps, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_bird_attack_02",
+   "base_id": "sfx_en_bird_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Angry bird peck, quick harsh squawk, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_bird_attack_03",
+   "base_id": "sfx_en_bird_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Hawk swooping, piercing cry with a wing whoosh, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_bird_pain_01",
+   "base_id": "sfx_en_bird_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Bird hurt, short squawk with ruffling feathers, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_bird_pain_02",
+   "base_id": "sfx_en_bird_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Jay hit, sharp squeak and a flutter, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_bird_pain_03",
+   "base_id": "sfx_en_bird_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Bird struck, startled shriek, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_bird_death_01",
+   "base_id": "sfx_en_bird_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Bird defeated, falling squawk with feathers fluttering down, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_bird_death_02",
+   "base_id": "sfx_en_bird_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Bird knocked out, weak descending chirp and a soft thump, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_bird_idle",
+   "base_id": "sfx_en_bird_idle",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Jay birds chattering, scratchy calls and wing ruffles, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_en_moth_alert_01",
+   "base_id": "sfx_en_moth_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Giant moth stirring, soft papery wing flutter with a high chittering trill, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_moth_alert_02",
+   "base_id": "sfx_en_moth_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Swarm of moths noticing, buzzing flutter rising, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_moth_attack_01",
+   "base_id": "sfx_en_moth_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Moth diving attack, fast fluttering whoosh with a dusty puff, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_moth_attack_02",
+   "base_id": "sfx_en_moth_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Giant moth wing beat attack, papery thrum and a chittering hiss, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_moth_attack_03",
+   "base_id": "sfx_en_moth_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Insect lunge, sharp buzzing zip, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_moth_pain_01",
+   "base_id": "sfx_en_moth_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Moth hit, crinkly papery crunch and a tiny squeak, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_moth_pain_02",
+   "base_id": "sfx_en_moth_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Insect struck, short chittering screech, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_moth_pain_03",
+   "base_id": "sfx_en_moth_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Moth hurt, dusty puff with a fluttery squeal, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_moth_death_01",
+   "base_id": "sfx_en_moth_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Giant moth defeated, fluttering wings slowing into a dusty papery collapse, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_moth_death_02",
+   "base_id": "sfx_en_moth_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Insect creature popping into a puff of dust with a fading chitter, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_moth_idle",
+   "base_id": "sfx_en_moth_idle",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Moths fluttering softly, papery wing flutters and faint buzzing, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_en_critter_alert_01",
+   "base_id": "sfx_en_critter_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small animal creature alert, quick squeaky chirp and a sniff, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_critter_alert_02",
+   "base_id": "sfx_en_critter_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Little critter startled, sharp squeal and scrabbling claws, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_critter_attack_01",
+   "base_id": "sfx_en_critter_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small creature attack, quick angry squeak and a snap, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_critter_attack_02",
+   "base_id": "sfx_en_critter_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Critter lunging, hissing chitter with scrabbling claws, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_critter_attack_03",
+   "base_id": "sfx_en_critter_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small beast bite, sharp snarling squeak, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_critter_pain_01",
+   "base_id": "sfx_en_critter_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small critter hurt, high squeal, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_critter_pain_02",
+   "base_id": "sfx_en_critter_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Little creature hit, startled squeak, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_critter_pain_03",
+   "base_id": "sfx_en_critter_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small animal pained chirp, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_critter_death_01",
+   "base_id": "sfx_en_critter_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small critter defeated, falling squeak and a soft flop, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_critter_death_02",
+   "base_id": "sfx_en_critter_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Little creature knocked out, wobbly descending squeal, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_critter_idle",
+   "base_id": "sfx_en_critter_idle",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small critters sniffing and chittering, quiet scratching claws, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_en_beast_alert_01",
+   "base_id": "sfx_en_beast_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Big stone lion roar, deep rumbling and resonant, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_beast_alert_02",
+   "base_id": "sfx_en_beast_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Thunder horse rearing, loud whinny with crackling static, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_beast_attack_01",
+   "base_id": "sfx_en_beast_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Big beast pouncing, ferocious snarl with heavy paws landing, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_beast_attack_02",
+   "base_id": "sfx_en_beast_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Large beast charging, snorting roar and pounding hooves, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_beast_attack_03",
+   "base_id": "sfx_en_beast_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Big cat swipe, sharp growl and a claw whoosh, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_beast_pain_01",
+   "base_id": "sfx_en_beast_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Big beast hurt, short pained roar, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_beast_pain_02",
+   "base_id": "sfx_en_beast_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Large animal hit, grunting snort, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_beast_pain_03",
+   "base_id": "sfx_en_beast_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Big cat struck, angry yowl, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_beast_death_01",
+   "base_id": "sfx_en_beast_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Big beast defeated, long dying roar fading to a heavy thud, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_beast_death_02",
+   "base_id": "sfx_en_beast_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Great horse creature falling, strained whinny and a crashing collapse, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_beast_idle",
+   "base_id": "sfx_en_beast_idle",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Big beast idle, slow heavy breathing with a low purring rumble, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_en_blob_alert_01",
+   "base_id": "sfx_en_blob_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Blob creature noticing, wet bubbling gurgle rising, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_blob_alert_02",
+   "base_id": "sfx_en_blob_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Toad creature alert, loud deep croak, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_blob_attack_01",
+   "base_id": "sfx_en_blob_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Slime creature spitting, wet splurt and a gloopy splat, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_blob_attack_02",
+   "base_id": "sfx_en_blob_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Blob creature lunging, squishy squelch and a wet slap, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_blob_attack_03",
+   "base_id": "sfx_en_blob_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Toad tongue lash, quick sticky thwip, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_blob_pain_01",
+   "base_id": "sfx_en_blob_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Blob creature hit, squishy squelch with a gurgle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_blob_pain_02",
+   "base_id": "sfx_en_blob_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Slime creature hurt, wet bloop and a pained gurgle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_blob_pain_03",
+   "base_id": "sfx_en_blob_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Mud creature struck, sloppy splat, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_blob_death_01",
+   "base_id": "sfx_en_blob_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Blob creature defeated, wet deflating gurgle collapsing into a puddle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_blob_death_02",
+   "base_id": "sfx_en_blob_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Slime creature bursting, gooey splatter and dripping, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_blob_idle",
+   "base_id": "sfx_en_blob_idle",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Blob creature idle, slow wet bubbling and soft squelching, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_en_serpent_alert_01",
+   "base_id": "sfx_en_serpent_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Water serpent rising, sloshing splash with a long hiss, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_serpent_alert_02",
+   "base_id": "sfx_en_serpent_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Eel creature surfacing, bubbling water and a sharp hiss, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_serpent_attack_01",
+   "base_id": "sfx_en_serpent_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Serpent striking, quick lunging hiss with a water splash, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_serpent_attack_02",
+   "base_id": "sfx_en_serpent_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Water creature bite, snapping jaws and a wet slap, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_serpent_attack_03",
+   "base_id": "sfx_en_serpent_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Serpent tail sweep, heavy water swoosh, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_serpent_pain_01",
+   "base_id": "sfx_en_serpent_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Serpent hurt, sharp hissing squeal, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_serpent_pain_02",
+   "base_id": "sfx_en_serpent_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Water creature hit, splashy thrash and a hiss, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_serpent_pain_03",
+   "base_id": "sfx_en_serpent_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Eel struck, wet slap and a gurgling screech, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_serpent_death_01",
+   "base_id": "sfx_en_serpent_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Water serpent defeated, long fading hiss sinking with bubbling splashes, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_serpent_death_02",
+   "base_id": "sfx_en_serpent_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Eel creature collapsing, thrashing splash then gurgling bubbles, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_serpent_idle",
+   "base_id": "sfx_en_serpent_idle",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Water creature lurking, soft sloshing and occasional bubbles, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_en_crystal_alert_01",
+   "base_id": "sfx_en_crystal_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Crystal construct activating, rising resonant crystal hum with chiming, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_crystal_alert_02",
+   "base_id": "sfx_en_crystal_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ice creature stirring, cracking ice groan with glassy tinkles, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_crystal_attack_01",
+   "base_id": "sfx_en_crystal_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Crystal construct attack, sharp glassy whoosh with ringing chimes, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_crystal_attack_02",
+   "base_id": "sfx_en_crystal_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ice creature lunging, crackling frost burst, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_crystal_attack_03",
+   "base_id": "sfx_en_crystal_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Crystal shards launched, tinkling glassy spray, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_crystal_pain_01",
+   "base_id": "sfx_en_crystal_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Crystal hit, sharp glassy crack with a ringing ping, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_crystal_pain_02",
+   "base_id": "sfx_en_crystal_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ice creature struck, crunchy ice chip and a tinkle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_crystal_pain_03",
+   "base_id": "sfx_en_crystal_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Crystal construct damaged, discordant chime with a crack, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_crystal_death_01",
+   "base_id": "sfx_en_crystal_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Crystal construct shattering, explosive glassy burst with shards raining down, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_crystal_death_02",
+   "base_id": "sfx_en_crystal_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ice creature breaking apart, cracking groan into a tinkling collapse, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_crystal_idle",
+   "base_id": "sfx_en_crystal_idle",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Crystal construct idle, low steady crystalline hum with faint chimes, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_en_husk_alert_01",
+   "base_id": "sfx_en_husk_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Scarecrow creature stirring, dry straw rustle with a raspy hiss, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_husk_alert_02",
+   "base_id": "sfx_en_husk_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Bamboo creature alert, hollow bamboo clacks and a sharp hiss, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_husk_attack_01",
+   "base_id": "sfx_en_husk_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Straw creature swiping, dry rustling whoosh with a creak, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_husk_attack_02",
+   "base_id": "sfx_en_husk_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Bamboo blade slash, sharp hollow swish and clack, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_husk_attack_03",
+   "base_id": "sfx_en_husk_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Plant creature lashing out, whipping stems and a hiss, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_husk_pain_01",
+   "base_id": "sfx_en_husk_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Straw creature hit, dry crunchy rustle and a raspy croak, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_husk_pain_02",
+   "base_id": "sfx_en_husk_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Bamboo creature struck, hollow wooden knock and a hiss, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_husk_pain_03",
+   "base_id": "sfx_en_husk_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Plant creature hurt, snapping twigs and a squeak, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_husk_death_01",
+   "base_id": "sfx_en_husk_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Scarecrow collapsing, straw scattering with a creaky wooden fall, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_husk_death_02",
+   "base_id": "sfx_en_husk_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Plant creature withering, dry crackling crumble and rustling leaves settling, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_husk_idle",
+   "base_id": "sfx_en_husk_idle",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Scarecrow creature idle, wind-blown straw rustle and creaking wood with a distant crow caw, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_en_ember_alert_01",
+   "base_id": "sfx_en_ember_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Fire spirit flaring up, roaring whoosh of flame with crackle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_ember_alert_02",
+   "base_id": "sfx_en_ember_alert",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ember creature alert, hissing flare and popping embers, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_en_ember_attack_01",
+   "base_id": "sfx_en_ember_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Fire creature attack, fiery whoosh with a crackling burst, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_ember_attack_02",
+   "base_id": "sfx_en_ember_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ember spirit darting, quick flame hiss and sparks, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_ember_attack_03",
+   "base_id": "sfx_en_ember_attack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Flame creature lunge, roaring fire swoosh, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_ember_pain_01",
+   "base_id": "sfx_en_ember_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Fire creature hit, sputtering flame hiss, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_ember_pain_02",
+   "base_id": "sfx_en_ember_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ember spirit struck, crackling pop and a sizzle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_ember_pain_03",
+   "base_id": "sfx_en_ember_pain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Flame creature hurt, flaring hiss with sparks, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_ember_death_01",
+   "base_id": "sfx_en_ember_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Fire spirit extinguished, long steam hiss and fading crackle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_ember_death_02",
+   "base_id": "sfx_en_ember_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ember creature dying out, sputtering flame into a smoky hiss, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_en_ember_idle",
+   "base_id": "sfx_en_ember_idle",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Fire creature idle, steady soft crackling flame and occasional pops, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_en_imp_propeller",
+   "base_id": "sfx_en_imp_propeller",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small propeller beanie buzzing, fast whirring flutter of a tiny motor, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.4,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_en_spirit_sing_01",
+   "base_id": "sfx_en_spirit_sing",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ghostly choir voice singing one long eerie note, low pitched, no words, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_en_spirit_sing_02",
+   "base_id": "sfx_en_spirit_sing",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ghostly choir voice singing one long eerie note, middle pitched, no words, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_en_spirit_sing_03",
+   "base_id": "sfx_en_spirit_sing",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ghostly choir voice singing one long eerie note, high pitched, no words, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_en_spirit_pages",
+   "base_id": "sfx_en_spirit_pages",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Swirling storm of paper pages, rapid fluttering and rustling whoosh, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_en_robot_step_01",
+   "base_id": "sfx_en_robot_step",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Robot footstep, heavy metallic clank with a hydraulic hiss, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_robot_step_02",
+   "base_id": "sfx_en_robot_step",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Robot step, servo whir and a metal thud, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_robot_rivet_01",
+   "base_id": "sfx_en_robot_rivet",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Rivet gun firing, sharp pneumatic thunk with a metal ping, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_robot_rivet_02",
+   "base_id": "sfx_en_robot_rivet",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Rivet gun burst shot, punchy pneumatic pop and clank, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_robot_laser_loop",
+   "base_id": "sfx_en_robot_laser_loop",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Continuous laser beam, intense buzzing electric hum with a crackling sizzle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.4,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_en_robot_laser_charge",
+   "base_id": "sfx_en_robot_laser_charge",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Laser lens charging, rising high whine with a focusing electronic hum, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_en_bird_wingflap_01",
+   "base_id": "sfx_en_bird_wingflap",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Large bird wing flaps, heavy feathery whooshes, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_bird_wingflap_02",
+   "base_id": "sfx_en_bird_wingflap",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Big bird taking off, fast flapping feathers, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_swarm_loop",
+   "base_id": "sfx_en_swarm_loop",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small insect swarm buzzing, dense steady humming flutter, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.5,
+    "prompt_influence": 0.4,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 4.2
+  },
+  {
+   "id": "sfx_en_spore_puff_01",
+   "base_id": "sfx_en_spore_puff",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Mushroom spore puff, soft dusty pffft burst, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_spore_puff_02",
+   "base_id": "sfx_en_spore_puff",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Spore cloud released, airy powdery puff with a soft hiss, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_seed_pop_01",
+   "base_id": "sfx_en_seed_pop",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Seed pod popping, sharp woody pop with seeds spraying, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_en_seed_pop_02",
+   "base_id": "sfx_en_seed_pop",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Plant pod bursting, crisp crack with a scatter of seeds, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_dummy_hit_01",
+   "base_id": "sfx_dummy_hit",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Wooden training dummy struck, hollow wooden thunk with a straw rustle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_dummy_hit_02",
+   "base_id": "sfx_dummy_hit",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Straw training dummy hit, dry stuffed thump, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_dummy_hit_03",
+   "base_id": "sfx_dummy_hit",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Training dummy whacked, solid wooden knock with a wobbly creak, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_dummy_break",
+   "base_id": "sfx_dummy_break",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Training dummy breaking, wood splintering and straw bursting out, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_enemy_swing_light_01",
+   "base_id": "sfx_enemy_swing_light",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Creature claw swipe, quick sharp air whoosh, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_enemy_swing_light_02",
+   "base_id": "sfx_enemy_swing_light",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Monster arm swing, short rough whoosh, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_enemy_swing_light_03",
+   "base_id": "sfx_enemy_swing_light",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Creature slash, fast swishing whoosh, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_enemy_swing_heavy_01",
+   "base_id": "sfx_enemy_swing_heavy",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Big monster heavy swing, deep slow whoosh, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_enemy_swing_heavy_02",
+   "base_id": "sfx_enemy_swing_heavy",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Large creature smash swing, thick heavy rush of air, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_enemy_tell_unblockable",
+   "base_id": "sfx_enemy_tell_unblockable",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Danger warning, sharp rising metallic shimmer ending in a bright ping, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_enemy_projectile_01",
+   "base_id": "sfx_enemy_projectile",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Creature spitting a projectile, quick wet launch whoosh, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_enemy_projectile_02",
+   "base_id": "sfx_enemy_projectile",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Monster launching a missile, short puff and whoosh, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_enemy_projectile_arcane_01",
+   "base_id": "sfx_enemy_projectile_arcane",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Dark magic projectile launched, eerie warbling whoosh, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_enemy_projectile_arcane_02",
+   "base_id": "sfx_enemy_projectile_arcane",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Hex bolt fired, buzzing dark zap, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_enemy_spawn",
+   "base_id": "sfx_enemy_spawn",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Creature appearing, puff of smoke with a soft magical pop, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_enemy_dissolve",
+   "base_id": "sfx_enemy_dissolve",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Defeated creature dissolving, soft ashy whoosh with fading sparkles, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_enemy_stagger",
+   "base_id": "sfx_enemy_stagger",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Monster stunned, dizzy wobble with a short twinkling ring, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_enemy_step_heavy_01",
+   "base_id": "sfx_enemy_step_heavy",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Heavy monster footstep, deep earthy thud with a slight rumble, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_enemy_step_heavy_02",
+   "base_id": "sfx_enemy_step_heavy",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Big creature stomp, dull heavy thump with grit, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_camp_horn",
+   "base_id": "sfx_camp_horn",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "War horn blowing a long low call, rough brass blare, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_call_adds_bell",
+   "base_id": "sfx_call_adds_bell",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small hand bell ringing rapidly, bright clanging summons, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_coin_ring",
+   "base_id": "sfx_coin_ring",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single coin ringing, bright sustained metallic ping, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_whine_charge",
+   "base_id": "sfx_whine_charge",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Capacitor charging, rising electronic whine climbing steadily in pitch, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_animal_cluck_01",
+   "base_id": "sfx_animal_cluck",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Hen clucking, a few contented bawk-bawk clucks",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.4,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_animal_cluck_02",
+   "base_id": "sfx_animal_cluck",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Chicken cluck, short curious buk-buk",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.4,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_animal_moo_01",
+   "base_id": "sfx_animal_moo",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Cow mooing, long low lazy moo",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.4,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_animal_moo_02",
+   "base_id": "sfx_animal_moo",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Cow short moo, deep and mellow",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.4,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_animal_bleat_01",
+   "base_id": "sfx_animal_bleat",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Sheep bleating, a single wavering baa",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.4,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_animal_bleat_02",
+   "base_id": "sfx_animal_bleat",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Goat bleat, quick nasal meh-eh",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.4,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_animal_quack_01",
+   "base_id": "sfx_animal_quack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Duck quacking, a few cheerful quacks",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.4,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_animal_quack_02",
+   "base_id": "sfx_animal_quack",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single duck quack, short and nasal",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.4,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_animal_caw_01",
+   "base_id": "sfx_animal_caw",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Crow cawing, two harsh caws",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.4,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_animal_caw_02",
+   "base_id": "sfx_animal_caw",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single crow caw, raspy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.4,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_animal_croak_01",
+   "base_id": "sfx_animal_croak",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Frog croaking, a deep ribbit",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.4,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_animal_croak_02",
+   "base_id": "sfx_animal_croak",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small frog chirping croak, quick double ribbit",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.4,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_animal_marmot_whistle",
+   "base_id": "sfx_animal_marmot_whistle",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Marmot alarm whistle, a sharp high single whistle",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.4,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_animal_eagle_cry",
+   "base_id": "sfx_animal_eagle_cry",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Eagle crying, a piercing high screech with echo",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.4,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_animal_gull_01",
+   "base_id": "sfx_animal_gull",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Seagull calling, laughing cries",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.4,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_animal_gull_02",
+   "base_id": "sfx_animal_gull",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single gull squawk",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.4,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_animal_bats",
+   "base_id": "sfx_animal_bats",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Bats flying out, rapid fluttering wings and tiny squeaks",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.4,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_animal_splash_01",
+   "base_id": "sfx_animal_splash",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Fish jumping out of water, small splash",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.4,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_animal_splash_02",
+   "base_id": "sfx_animal_splash",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Otter diving, quick water plop and splash",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.4,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_animal_owl",
+   "base_id": "sfx_animal_owl",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Owl hooting, a soft two-note hoo-hoo",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.4,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_animal_meow",
+   "base_id": "sfx_animal_meow",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Cat meowing, a short friendly meow",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.4,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_animal_coo",
+   "base_id": "sfx_animal_coo",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Pigeon cooing, soft throaty coo-coo",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.4,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_animal_songbird_01",
+   "base_id": "sfx_animal_songbird",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small songbird chirping a quick melodic tweet",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.4,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_animal_songbird_02",
+   "base_id": "sfx_animal_songbird",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Finch twittering, a bright short trill",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.4,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_animal_heron",
+   "base_id": "sfx_animal_heron",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Heron call, harsh low croaking squawk",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.4,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_mount_hoof_walk_01",
+   "base_id": "sfx_mount_hoof_walk",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single heavy bull hoof step on dirt, solid clop with a soft thud, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_mount_hoof_walk_02",
+   "base_id": "sfx_mount_hoof_walk",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single bull hoof step on grass, dull heavy thump, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_mount_hoof_walk_03",
+   "base_id": "sfx_mount_hoof_walk",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single bull hoof step on stone, hard hollow clop, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_mount_hoof_walk_04",
+   "base_id": "sfx_mount_hoof_walk",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single bull hoof step with a small dirt scrape, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_mount_hoof_gallop_01",
+   "base_id": "sfx_mount_hoof_gallop",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Heavy bull galloping hoofbeat, deep pounding thud on dirt, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_mount_hoof_gallop_02",
+   "base_id": "sfx_mount_hoof_gallop",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Galloping bull hoof strike, heavy thump with flying dirt, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_mount_hoof_gallop_03",
+   "base_id": "sfx_mount_hoof_gallop",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Fast gallop hoofbeat, punchy low thud on packed earth, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_mount_hoof_gallop_04",
+   "base_id": "sfx_mount_hoof_gallop",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Galloping hoof strike, deep thud with a gravel crunch, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_mount_snort_01",
+   "base_id": "sfx_mount_snort",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Bull snorting, heavy nasal huff with a short grunt, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_mount_snort_02",
+   "base_id": "sfx_mount_snort",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Bull blowing air, double snort through the nose, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_mount_bellow",
+   "base_id": "sfx_mount_bellow",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Bull bellowing, a deep loud moo-roar",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_mount_call_whistle",
+   "base_id": "sfx_mount_call_whistle",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Two-finger whistle, a sharp loud rising call",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_mount_saddle",
+   "base_id": "sfx_mount_saddle",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Climbing into a leather saddle, creaking leather and a jingling buckle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_mount_dismount",
+   "base_id": "sfx_mount_dismount",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Jumping down from a saddle, leather creak and a soft landing thud, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_mount_takeoff",
+   "base_id": "sfx_mount_takeoff",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Big heavy leap into the air, powerful whoosh with a rising magical lift, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_mount_flight_loop",
+   "base_id": "sfx_mount_flight_loop",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Flying fast through open air, steady rushing wind with a soft flutter",
+   "model_parameters": {
+    "duration_seconds": 3.0,
+    "prompt_influence": 0.4,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 5.1
+  },
+  {
+   "id": "sfx_mount_land",
+   "base_id": "sfx_mount_land",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Heavy bull landing, big thud with dirt scatter and a grunt, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.4
+  }
+ ]
+}
