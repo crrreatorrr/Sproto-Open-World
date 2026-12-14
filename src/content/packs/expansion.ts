@@ -2,6 +2,7 @@
  * The seven expansion packs' tables in one list: what `expansionRegistry.ts` merges into the shared
  * tables, and what tests and tools walk. Only the lazy expansion chunk (and tests) may import this.
  */
+import { withCreatureModels } from '../creatureModels';
 import type { DialogueGraph } from '../dialogue';
 import type { EnemyDef } from '../enemies';
 import type { ItemDef } from '../items';
@@ -59,33 +60,33 @@ export interface ExpansionPack {
 
 export const EXPANSION_PACKS: readonly ExpansionPack[] = [
   {
-    id: 'dreamersPath', enemies: DREAM_ENEMIES, npcs: DREAM_NPCS, items: DREAM_ITEMS, objects: DREAM_OBJECTS, quests: DREAM_QUESTS, dialogue: DREAM_DIALOGUE,
+    id: 'dreamersPath', enemies: withCreatureModels(DREAM_ENEMIES), npcs: DREAM_NPCS, items: DREAM_ITEMS, objects: DREAM_OBJECTS, quests: DREAM_QUESTS, dialogue: DREAM_DIALOGUE,
     drops: DREAM_DROPS, region: DREAM_REGION, elements: DREAM_ELEMENTS, sizes: DREAM_SIZES, aiStyles: DREAM_AI_STYLES, clues: DREAM_QUEST_CLUES, merchants: {},
     shrineTitles: DREAM_SHRINE_TITLES, dialoguePatches: DREAM_DIALOGUE_PATCHES,
   },
   {
-    id: 'bellmere', enemies: BELL_ENEMIES, npcs: BELL_NPCS, items: BELL_ITEMS, objects: BELL_OBJECTS, quests: BELL_QUESTS, dialogue: BELL_DIALOGUE,
+    id: 'bellmere', enemies: withCreatureModels(BELL_ENEMIES), npcs: BELL_NPCS, items: BELL_ITEMS, objects: BELL_OBJECTS, quests: BELL_QUESTS, dialogue: BELL_DIALOGUE,
     drops: BELL_DROPS, region: BELL_REGION, elements: BELL_ELEMENTS, sizes: BELL_SIZES, aiStyles: BELL_AI_STYLES, clues: BELL_QUEST_CLUES, merchants: {},
   },
   {
-    id: 'willowrun', enemies: WILLOW_ENEMIES, npcs: WILLOW_NPCS, items: WILLOW_ITEMS, objects: WILLOW_OBJECTS, quests: WILLOW_QUESTS, dialogue: WILLOW_DIALOGUE,
+    id: 'willowrun', enemies: withCreatureModels(WILLOW_ENEMIES), npcs: WILLOW_NPCS, items: WILLOW_ITEMS, objects: WILLOW_OBJECTS, quests: WILLOW_QUESTS, dialogue: WILLOW_DIALOGUE,
     drops: WILLOW_DROPS, region: WILLOW_REGION, elements: WILLOW_ELEMENTS, sizes: WILLOW_SIZES, aiStyles: WILLOW_AI_STYLES, clues: WILLOW_QUEST_CLUES, merchants: {},
   },
   {
-    id: 'maple', enemies: MAPLE_ENEMIES, npcs: MAPLE_NPCS, items: MAPLE_ITEMS, objects: MAPLE_OBJECTS, quests: MAPLE_QUESTS, dialogue: MAPLE_DIALOGUE,
+    id: 'maple', enemies: withCreatureModels(MAPLE_ENEMIES), npcs: MAPLE_NPCS, items: MAPLE_ITEMS, objects: MAPLE_OBJECTS, quests: MAPLE_QUESTS, dialogue: MAPLE_DIALOGUE,
     drops: MAPLE_DROPS, region: MAPLE_REGION, elements: MAPLE_ELEMENTS, sizes: MAPLE_SIZES, aiStyles: MAPLE_AI_STYLES, clues: MAPLE_QUEST_CLUES, merchants: {},
   },
   {
-    id: 'frostspine', enemies: FROST_ENEMIES, npcs: FROST_NPCS, items: FROST_ITEMS, objects: FROST_OBJECTS, quests: FROST_QUESTS, dialogue: FROST_DIALOGUE,
+    id: 'frostspine', enemies: withCreatureModels(FROST_ENEMIES), npcs: FROST_NPCS, items: FROST_ITEMS, objects: FROST_OBJECTS, quests: FROST_QUESTS, dialogue: FROST_DIALOGUE,
     drops: FROST_DROPS, region: FROST_REGION, elements: FROST_ELEMENTS, sizes: FROST_SIZES, aiStyles: FROST_AI_STYLES, clues: FROST_QUEST_CLUES, merchants: {},
   },
   {
-    id: 'life', enemies: LIFE_ENEMIES, npcs: LIFE_NPCS, items: LIFE_ITEMS, objects: LIFE_OBJECTS, quests: LIFE_QUESTS, dialogue: LIFE_DIALOGUE,
+    id: 'life', enemies: withCreatureModels(LIFE_ENEMIES), npcs: LIFE_NPCS, items: LIFE_ITEMS, objects: LIFE_OBJECTS, quests: LIFE_QUESTS, dialogue: LIFE_DIALOGUE,
     drops: LIFE_DROPS, region: LIFE_REGION, elements: LIFE_ELEMENTS, sizes: LIFE_SIZES, aiStyles: LIFE_AI_STYLES, clues: LIFE_QUEST_CLUES, merchants: LIFE_MERCHANTS,
     animals: LIFE_ANIMALS,
   },
   {
-    id: 'pacha', enemies: PACHA_ENEMIES, npcs: PACHA_NPCS, items: PACHA_ITEMS, objects: PACHA_OBJECTS, quests: PACHA_QUESTS, dialogue: PACHA_DIALOGUE,
+    id: 'pacha', enemies: withCreatureModels(PACHA_ENEMIES), npcs: PACHA_NPCS, items: PACHA_ITEMS, objects: PACHA_OBJECTS, quests: PACHA_QUESTS, dialogue: PACHA_DIALOGUE,
     drops: PACHA_DROPS, region: PACHA_PACK_REGION, elements: PACHA_ELEMENTS, sizes: PACHA_SIZES, aiStyles: PACHA_AI_STYLES, clues: PACHA_QUEST_CLUES, merchants: PACHA_MERCHANTS,
     shrineTitles: PACHA_SHRINE_TITLES, mapAreas: PACHA_MAP_AREAS, spells: PACHA_SPELLS, dialoguePatches: PACHA_DIALOGUE_PATCHES,
   },

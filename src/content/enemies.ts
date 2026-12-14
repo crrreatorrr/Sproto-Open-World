@@ -3,6 +3,7 @@
  * Enemy hitboxes are defined by hand: a sphere at `forward` / `up` metres from the feet.
  */
 import type { DamageKind } from './combat';
+import type { CreatureModel } from './creatureModels';
 import { ENEMY_SIZES, scaleEnemy } from './enemyScale';
 import { C4_ENEMIES } from './packs/c4';
 import { BIG_COIN_ADD_BELOW, BIG_COIN_ADD_COUNT, BIG_COIN_ADD_DEF, DRILL_FAST_WINDUP, GATEKEEPER_STRING3_HOLD } from './packs/encounterTune';
@@ -206,7 +207,7 @@ export interface PlaceholderSpec {
 export interface EnemyDef {
   id: string;
   name: string;
-  model: 'placeholder' | 'brute' | 'dummy' | 'grunt' | 'slinger' | 'wisp' | 'grunt_vet' | 'slinger_vet' | 'big_coin' | 'gatekeeper' | 'robot_shooter' | 'robot_laser' | 'scrapjaw' | 'burrowmother' | 'drake' | StageModel;
+  model: 'placeholder' | 'brute' | 'dummy' | 'grunt' | 'slinger' | 'wisp' | 'grunt_vet' | 'slinger_vet' | 'big_coin' | 'gatekeeper' | 'robot_shooter' | 'robot_laser' | 'scrapjaw' | 'burrowmother' | 'drake' | StageModel | CreatureModel;
   /**
    * Its stages, as in Sproto Duel and Sproto Shooter, where a boss evolves as it loses health: the
    * model drawn at stage 1, 2 and 3 (keys of `MODELS`). `model` is the first of them.

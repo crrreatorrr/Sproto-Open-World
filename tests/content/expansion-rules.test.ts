@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DIALOGUE } from '../../src/content/dialogue';
+import { creatureModelFor } from '../../src/content/creatureModels';
 import { ITEMS } from '../../src/content/items';
 import { DROPS, MERCHANTS } from '../../src/content/loot';
 import { EXPANSION_PACKS } from '../../src/content/packs/expansion';
@@ -115,10 +116,10 @@ describe('expansion rules', () => {
     }
   });
 
-  it('new creatures use placeholders', () => {
+  it('new creatures keep their placeholder spec, drawn with a batch 5 model where one exists', () => {
     for (const pack of EXPANSION_PACKS) {
       for (const [id, def] of Object.entries(pack.enemies)) {
-        expect(def.model, `${pack.id}: ${id}`).toBe('placeholder');
+        expect(def.model, `${pack.id}: ${id}`).toBe(creatureModelFor(id) ?? 'placeholder');
         expect(def.placeholder?.shape, `${pack.id}: ${id}`).toBeDefined();
       }
     }
