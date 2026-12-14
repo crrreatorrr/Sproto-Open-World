@@ -9,6 +9,9 @@ beats.
   `bpm`/`bars` on music and an optional `fallback`).
 - Generation prompts: [`prompts/`](prompts) (one file per group, in generation order) and
   [`prompts.json`](prompts.json) (all groups merged).
+- Who plays each id: the plugin that owns its event ([`SOUND_ARCHITECTURE.md`](SOUND_ARCHITECTURE.md) §3.7). The music
+  plugin also plays the boss intro cries and deaths, sleep, wake, the dream break and the respawn. The live
+  status of each id is in `art/audio/manifest/*.json` (§3.6 there); the Status column here is the design's.
 - Style tag on every SFX/UI prompt: "stylized cartoon game sound, clean, punchy". Ambience beds and wildlife are prompted to sound natural, without it.
 
 ## Conventions
@@ -132,10 +135,10 @@ wood, river shallows → water, mountains → snow above the snow line, rootdeep
 | `ui_toast` | notice; ui:Hud.toast; ui:notices feed line | ui | ui | 1 |  | 20 | 2 | boot | no | new |
 | `ui_quest_update` | questStep[me]; questProgress[me] | ui | ui | 1 |  | 20 | 1 | boot | no | new |
 | `ui_map_open` | ui:Map tab open | ui | ui | 1 |  | 20 | 1 | boot | no | new |
-| `ui_map_pin` | ui:Map pin placed / waypoint set | ui | ui | 1 |  | 20 | 1 | boot | no | new |
+| `ui_map_pin` | ui:Map tab, focus moves onto a row with a pin (`data-pin`) | ui | ui | 1 |  | 20 | 1 | boot | no | new |
 | `ui_phone_open` | phoneOpen[me] | ui | ui | 1 |  | 20 | 1 | boot | no | new |
-| `ui_phone_ring` | ui:Brick Phone incoming call (quest hook) | ui | ui | 1 |  | 20 | 1 | boot | no | new |
-| `ui_phone_key` | ui:Brick Phone menu move/confirm (replaces ui_move/ui_confirm while the phone is open) | ui | ui | 3 |  | 20 | 2 | boot | no | new |
+| `ui_phone_ring` | ui:Brick Phone, confirm on a shrine's CALL row (calling a shrine; there is no incoming call) | ui | ui | 1 |  | 20 | 1 | boot | no | new |
+| `ui_phone_key` | ui:Brick Phone, every menu move and confirm while the phone is open (replaces ui_move/ui_confirm; calling a shrine plays `ui_phone_ring` instead) | ui | ui | 3 |  | 20 | 2 | boot | no | new |
 | `ui_shop_buy` | bought[me] | ui | ui | 1 |  | 20 | 1 | boot | no | new |
 | `ui_dialogue_open` | talk[me] | ui | ui | 1 |  | 20 | 1 | boot | no | new |
 | `ui_dialogue_blip` | ui:dialogue text reveal (every ~3 chars; pick variant by NPC voice); npcBark (soft, spatial at the NPC) | ui | ui | 3 |  | 20 | 2 | boot | no | new |
@@ -221,7 +224,7 @@ Swing whooshes start 3-5 ticks before `activeStart` (from `PLAYER_MOVE_TIMING`),
 | `sfx_player_stagger` | stagger[entity=me] | sfx | player | 1 |  | 70 | 1 | boot | no | new |
 | `sfx_player_death` | death[entity=me] (with stg_defeat) | sfx | player | 1 |  | 70 | 1 | boot | no | new |
 | `sfx_player_bodyfall` | render:defeat clip contact | sfx | player | 1 |  | 70 | 1 | boot | no | new |
-| `sfx_player_respawn` | respawn[me]; dungeon playerRespawn | sfx | player | 1 |  | 70 | 1 | boot | no | new |
+| `sfx_player_respawn` | respawn[me] (played by the music plugin); dungeon playerRespawn (world plugin) | sfx | player | 1 |  | 70 | 1 | boot | no | new |
 | `sfx_lowhealth_heartbeat` | render:me hp/hpMax < 0.25 (loop; with music low-pass) | sfx | player | 1 | loop | 70 | 1 | boot | no | new |
 | `sfx_tonic_uncork` | drink[me] (t=0) | sfx | player | 1 |  | 70 | 1 | boot | no | new |
 | `sfx_tonic_gulp` | drink[me] (t=0.15) | sfx | player | 2 |  | 70 | 1 | boot | no | new |
@@ -258,9 +261,9 @@ Swing whooshes start 3-5 ticks before `activeStart` (from `PLAYER_MOVE_TIMING`),
 | `sfx_door_seal` | dungeon encounterStarted (lockdown); dungeon doorStateChanged[closed] | sfx | world | 1 |  | 30 | 1 | dungeon | yes | new |
 | `sfx_portal_travel` | portalTravel[me] | sfx | world | 1 |  | 30 | 1 | boot | yes | new |
 | `sfx_fast_travel` | travel[me] | sfx | world | 1 |  | 30 | 1 | boot | yes | new |
-| `sfx_sleep` | dreamStart[me] | sfx | world | 1 |  | 30 | 1 | boot | yes | new |
-| `sfx_wake` | dreamEnd[me, reason=wake\|lucidity] | sfx | world | 1 |  | 30 | 1 | boot | yes | new |
-| `sfx_dream_break` | dreamEnd[me, reason=hurt] | sfx | world | 1 |  | 30 | 1 | boot | yes | new |
+| `sfx_sleep` | dreamStart[me] (played by the music plugin) | sfx | world | 1 |  | 30 | 1 | boot | yes | new |
+| `sfx_wake` | dreamEnd[me, reason=wake\|lucidity] (played by the music plugin) | sfx | world | 1 |  | 30 | 1 | boot | yes | new |
+| `sfx_dream_break` | dreamEnd[me, reason=hurt] (played by the music plugin) | sfx | world | 1 |  | 30 | 1 | boot | yes | new |
 | `sfx_dreamgate` | act1.done Dreamgate opens / portalTravel[to=pacha] (Echo Pit) | sfx | world | 1 |  | 30 | 1 | region:rootdeep | yes | new |
 | `sfx_seal_drop` | cue sealDrop | sfx | world | 1 |  | 30 | 1 | boot | yes | new |
 | `sfx_beanstalk_reveal` | cue beanstalkReveal (+ stg_secret_found) | sfx | world | 1 |  | 30 | 1 | boot | yes | new |
@@ -558,8 +561,8 @@ Shared flow sounds come first, then one block per boss. Elites treated as bosses
 | `sfx_boss_beast_rush` | telegraph[move=charge\|monster_rush\|beast_rush] | sfx | boss | 1 |  | 90 | 2 | boss:beast | yes | new |
 | `sfx_boss_beast_spit` | fire[move=monster_spit] | sfx | boss | 1 |  | 90 | 2 | boss:beast | yes | new |
 | `sfx_boss_beast_pain` | hit[target=beast boss] (1 per 0.6 s) | sfx | boss | 2 |  | 90 | 2 | boss:beast | yes | new |
-| `sfx_boss_beast_death` | bossDefeated[Blue Monster, Sproto Beast] | sfx | boss | 1 |  | 90 | 1 | boss:beast | yes | new |
-| `sfx_boss_scrapjaw_intro` | bossIntro[scrapjaw] | sfx | boss | 1 |  | 90 | 1 | boss:scrapjaw | yes | new |
+| `sfx_boss_beast_death` | bossDefeated[Blue Monster, Sproto Beast] (played by the music plugin) | sfx | boss | 1 |  | 90 | 1 | boss:beast | yes | new |
+| `sfx_boss_scrapjaw_intro` | bossIntro[scrapjaw] (played by the music plugin) | sfx | boss | 1 |  | 90 | 1 | boss:scrapjaw | yes | new |
 | `sfx_boss_scrapjaw_roar` | move roar / bossPhase[scrapjaw] | sfx | boss | 2 |  | 90 | 2 | boss:scrapjaw | yes | new |
 | `sfx_boss_scrapjaw_bite_tell` | telegraph[scrapjaw bite] (beat 1) | sfx | boss | 1 |  | 90 | 2 | boss:scrapjaw | yes | new |
 | `sfx_boss_scrapjaw_glint` | telegraph[scrapjaw bite] at the gold glint (parry window cue) | sfx | boss | 1 |  | 95 | 2 | boss:scrapjaw | yes | new |
@@ -572,8 +575,8 @@ Shared flow sounds come first, then one block per boss. Elites treated as bosses
 | `sfx_boss_scrapjaw_throw` | fire[scrapjaw scrap_throw] | sfx | boss | 1 |  | 90 | 2 | boss:scrapjaw | yes | new |
 | `sfx_boss_scrapjaw_scrap_land` | render:scrap projectile lands / hits | sfx | boss | 1 |  | 90 | 3 | boss:scrapjaw | yes | new |
 | `sfx_boss_scrapjaw_pain` | hit[target=scrapjaw] (1 per 0.6 s) | sfx | boss | 2 |  | 90 | 2 | boss:scrapjaw | yes | new |
-| `sfx_boss_scrapjaw_death` | bossDefeated[scrapjaw] | sfx | boss | 1 |  | 90 | 1 | boss:scrapjaw | yes | new |
-| `sfx_boss_burrow_intro` | bossIntro[burrowmother] | sfx | boss | 1 |  | 90 | 1 | boss:burrowmother | yes | new |
+| `sfx_boss_scrapjaw_death` | bossDefeated[scrapjaw] (played by the music plugin) | sfx | boss | 1 |  | 90 | 1 | boss:scrapjaw | yes | new |
+| `sfx_boss_burrow_intro` | bossIntro[burrowmother] (played by the music plugin) | sfx | boss | 1 |  | 90 | 1 | boss:burrowmother | yes | new |
 | `sfx_boss_burrow_roar` | cue roar[burrowmother phase]; move roar | sfx | boss | 2 |  | 90 | 2 | boss:burrowmother | yes | new |
 | `sfx_boss_burrow_sink` | swing[burrow_sink] | sfx | boss | 1 |  | 90 | 2 | boss:burrowmother | yes | new |
 | `sfx_boss_burrow_loop` | render:burrowed (spatial loop following the boss under ground) | sfx | boss | 1 | loop | 90 | 1 | boss:burrowmother | yes | new |
@@ -581,9 +584,9 @@ Shared flow sounds come first, then one block per boss. Elites treated as bosses
 | `sfx_boss_burrow_spit` | fire[spit_volley, spit_far] | sfx | boss | 1 |  | 90 | 3 | boss:burrowmother | yes | new |
 | `sfx_boss_burrow_splat` | render:burrowmother spit lands | sfx | boss | 1 |  | 90 | 4 | boss:burrowmother | yes | new |
 | `sfx_boss_burrow_pain` | hit[target=burrowmother] (1 per 0.6 s) | sfx | boss | 2 |  | 90 | 2 | boss:burrowmother | yes | new |
-| `sfx_boss_burrow_death` | bossDefeated[burrowmother] | sfx | boss | 1 |  | 90 | 1 | boss:burrowmother | yes | new |
+| `sfx_boss_burrow_death` | bossDefeated[burrowmother] (played by the music plugin) | sfx | boss | 1 |  | 90 | 1 | boss:burrowmother | yes | new |
 | `sfx_boss_burrow_tremor` | cue tremor (quest Tremors, before the fight) | sfx | boss | 1 |  | 90 | 1 | boss:burrowmother | yes | new |
-| `sfx_boss_drake_intro` | bossIntro[skyfire_drake] | sfx | boss | 1 |  | 90 | 1 | boss:skyfire_drake | yes | new |
+| `sfx_boss_drake_intro` | bossIntro[skyfire_drake] (played by the music plugin) | sfx | boss | 1 |  | 90 | 1 | boss:skyfire_drake | yes | new |
 | `sfx_boss_drake_roar` | move roar / bossPhase[drake] | sfx | boss | 2 |  | 90 | 2 | boss:skyfire_drake | yes | new |
 | `sfx_boss_drake_wingbeat` | render:drake wing cycle (spatial) | sfx | boss | 2 |  | 90 | 3 | boss:skyfire_drake | yes | new |
 | `sfx_boss_drake_flyover` | render:world.flyover.takeCry (far flyover before the fight; App.ts:1352) | sfx | boss | 1 |  | 90 | 1 | boss:skyfire_drake | yes | new |
@@ -595,7 +598,7 @@ Shared flow sounds come first, then one block per boss. Elites treated as bosses
 | `sfx_boss_drake_dive_impact` | swing[dive] contact | sfx | boss | 1 |  | 90 | 2 | boss:skyfire_drake | yes | new |
 | `sfx_boss_drake_crack` | cue crack (reflected fireball bonus hit) | sfx | boss | 1 |  | 90 | 2 | boss:skyfire_drake | yes | new |
 | `sfx_boss_drake_pain` | hit[target=drake] (1 per 0.6 s) | sfx | boss | 2 |  | 90 | 2 | boss:skyfire_drake | yes | new |
-| `sfx_boss_drake_death` | bossDefeated[skyfire_drake] | sfx | boss | 1 |  | 90 | 1 | boss:skyfire_drake | yes | new |
+| `sfx_boss_drake_death` | bossDefeated[skyfire_drake] (played by the music plugin) | sfx | boss | 1 |  | 90 | 1 | boss:skyfire_drake | yes | new |
 | `sfx_boss_drake_distant_roar` | cue distantRoar (drake bait post) | sfx | boss | 1 |  | 90 | 1 | region:sproutvale | no | new |
 | `sfx_boss_edge_appear` | edgeWarden[appear]; cue roar[edge warden] | sfx | boss | 1 |  | 90 | 1 | boss:edge_warden | yes | new |
 | `sfx_boss_edge_wingbeat` | render:edge warden circling (spatial) | sfx | boss | 1 |  | 90 | 2 | boss:edge_warden | yes | new |
@@ -604,51 +607,51 @@ Shared flow sounds come first, then one block per boss. Elites treated as bosses
 | `sfx_boss_tyrant_missile_launch` | fire[missile_salvo, beast_missiles, floret_mortar, drone missiles] | sfx | boss | 2 |  | 90 | 4 | boss:tyrant | yes | new |
 | `sfx_boss_tyrant_missile_whistle` | render:missile/mortar descending onto a decal | sfx | boss | 1 |  | 90 | 3 | boss:tyrant | yes | new |
 | `sfx_boss_tyrant_pain` | hit[target=tyrant boss] (1 per 0.6 s) | sfx | boss | 2 |  | 90 | 2 | boss:tyrant | yes | new |
-| `sfx_boss_tinubu_intro` | bossIntro[mega_tinubu] | sfx | boss | 1 |  | 90 | 1 | boss:mega_tinubu | yes | new |
+| `sfx_boss_tinubu_intro` | bossIntro[mega_tinubu] (played by the music plugin) | sfx | boss | 1 |  | 90 | 1 | boss:mega_tinubu | yes | new |
 | `sfx_boss_tinubu_roar` | move roar / bossPhase[mega_tinubu] | sfx | boss | 1 |  | 90 | 2 | boss:mega_tinubu | yes | new |
 | `sfx_boss_tinubu_cleave` | swing[sovereign_cleave] | sfx | boss | 1 |  | 90 | 2 | boss:mega_tinubu | yes | new |
 | `sfx_boss_tinubu_stomp` | swing[inferno_stomp] | sfx | boss | 1 |  | 90 | 2 | boss:mega_tinubu | yes | new |
 | `sfx_boss_tinubu_rush` | telegraph[caldera_rush] | sfx | boss | 1 |  | 90 | 2 | boss:mega_tinubu | yes | new |
-| `sfx_boss_tinubu_death` | bossDefeated[mega_tinubu] | sfx | boss | 1 |  | 90 | 1 | boss:mega_tinubu | yes | new |
-| `sfx_boss_obama_intro` | bossIntro[bitcoin_obama]; move obama_roar | sfx | boss | 1 |  | 90 | 1 | boss:bitcoin_obama | yes | new |
+| `sfx_boss_tinubu_death` | bossDefeated[mega_tinubu] (played by the music plugin) | sfx | boss | 1 |  | 90 | 1 | boss:mega_tinubu | yes | new |
+| `sfx_boss_obama_intro` | bossIntro[bitcoin_obama] (played by the music plugin); move obama_roar | sfx | boss | 1 |  | 90 | 1 | boss:bitcoin_obama | yes | new |
 | `sfx_boss_obama_coins` | fire[coin_burst]; swing[green_candles] | sfx | boss | 1 |  | 90 | 3 | boss:bitcoin_obama | yes | new |
 | `sfx_boss_obama_phone_ring` | telegraph[phone_swat, shill_calls] | sfx | boss | 1 |  | 90 | 2 | boss:bitcoin_obama | yes | new |
 | `sfx_boss_obama_phone_swat` | swing[phone_swat] | sfx | boss | 1 |  | 90 | 2 | boss:bitcoin_obama | yes | new |
 | `sfx_boss_obama_pump` | telegraph[pump_and_dump] | sfx | boss | 1 |  | 90 | 2 | boss:bitcoin_obama | yes | new |
 | `sfx_boss_obama_dump` | swing[pump_and_dump] | sfx | boss | 1 |  | 90 | 2 | boss:bitcoin_obama | yes | new |
 | `sfx_boss_obama_liquidation` | swing[liquidation] | sfx | boss | 1 |  | 90 | 2 | boss:bitcoin_obama | yes | new |
-| `sfx_boss_obama_death` | bossDefeated[bitcoin_obama] | sfx | boss | 1 |  | 90 | 1 | boss:bitcoin_obama | yes | new |
-| `sfx_boss_broccoli_intro` | bossIntro[broccoli_head] | sfx | boss | 1 |  | 90 | 1 | boss:broccoli_head | yes | new |
+| `sfx_boss_obama_death` | bossDefeated[bitcoin_obama] (played by the music plugin) | sfx | boss | 1 |  | 90 | 1 | boss:bitcoin_obama | yes | new |
+| `sfx_boss_broccoli_intro` | bossIntro[broccoli_head] (played by the music plugin) | sfx | boss | 1 |  | 90 | 1 | boss:broccoli_head | yes | new |
 | `sfx_boss_broccoli_vape` | telegraph[vape_bolt, floret_spray] | sfx | boss | 1 |  | 90 | 2 | boss:broccoli_head | yes | new |
 | `sfx_boss_broccoli_whip` | swing[stalk_whip] | sfx | boss | 1 |  | 90 | 2 | boss:broccoli_head | yes | new |
 | `sfx_boss_broccoli_mortar` | fire[floret_mortar] | sfx | boss | 1 |  | 90 | 3 | boss:broccoli_head | yes | new |
 | `sfx_boss_broccoli_exhale` | swing[big_exhale, hotbox] | sfx | boss | 1 |  | 90 | 2 | boss:broccoli_head | yes | new |
-| `sfx_boss_broccoli_death` | bossDefeated[broccoli_head] | sfx | boss | 1 |  | 90 | 1 | boss:broccoli_head | yes | new |
-| `sfx_boss_glowie_intro` | bossIntro[glowie] | sfx | boss | 1 |  | 90 | 1 | boss:glowie | yes | new |
+| `sfx_boss_broccoli_death` | bossDefeated[broccoli_head] (played by the music plugin) | sfx | boss | 1 |  | 90 | 1 | boss:broccoli_head | yes | new |
+| `sfx_boss_glowie_intro` | bossIntro[glowie] (played by the music plugin) | sfx | boss | 1 |  | 90 | 1 | boss:glowie | yes | new |
 | `sfx_boss_glowie_drone_loop` | telegraph[drone_strike] (spatial loop until strike) | sfx | boss | 1 | loop | 90 | 2 | boss:glowie | yes | new |
 | `sfx_boss_glowie_drone_strike` | swing[drone_strike] | sfx | boss | 1 |  | 90 | 2 | boss:glowie | yes | new |
 | `sfx_boss_glowie_flashbang` | swing[flashbang] (duck the mix for the ring) | sfx | boss | 1 |  | 90 | 1 | boss:glowie | yes | new |
 | `sfx_boss_glowie_spinup` | telegraph[full_auto] (with sfx_whine_charge) | sfx | boss | 1 |  | 90 | 2 | boss:glowie | yes | new |
 | `sfx_boss_glowie_minigun_loop` | swing[full_auto] (loop while firing) | sfx | boss | 1 | loop | 90 | 1 | boss:glowie | yes | new |
 | `sfx_boss_glowie_baton` | swing[baton] | sfx | boss | 1 |  | 90 | 2 | boss:glowie | yes | new |
-| `sfx_boss_glowie_death` | bossDefeated[glowie] | sfx | boss | 1 |  | 90 | 1 | boss:glowie | yes | new |
-| `sfx_boss_hex_intro` | bossIntro[hex_sahil] | sfx | boss | 1 |  | 90 | 1 | boss:hex_sahil | yes | new |
+| `sfx_boss_glowie_death` | bossDefeated[glowie] (played by the music plugin) | sfx | boss | 1 |  | 90 | 1 | boss:glowie | yes | new |
+| `sfx_boss_hex_intro` | bossIntro[hex_sahil] (played by the music plugin) | sfx | boss | 1 |  | 90 | 1 | boss:hex_sahil | yes | new |
 | `sfx_boss_hex_volley` | fire[hex_volley] | sfx | boss | 1 |  | 90 | 2 | boss:hex_sahil | yes | new |
 | `sfx_boss_hex_sigil_tell` | telegraph[void_sigil_storm] (per sigil) | sfx | boss | 1 |  | 90 | 3 | boss:hex_sahil | yes | new |
 | `sfx_boss_hex_sigil_burst` | swing[void_sigil_storm] per sigil | sfx | boss | 1 |  | 90 | 4 | boss:hex_sahil | yes | new |
 | `sfx_boss_hex_nova_inhale` | telegraph[arcane_nova] | sfx | boss | 1 |  | 90 | 2 | boss:hex_sahil | yes | new |
 | `sfx_boss_hex_nova` | swing[arcane_nova] | sfx | boss | 1 |  | 90 | 2 | boss:hex_sahil | yes | new |
 | `sfx_boss_hex_pain` | hit[target=hex_sahil] (1 per 0.6 s) | sfx | boss | 1 |  | 90 | 2 | boss:hex_sahil | yes | new |
-| `sfx_boss_hex_death` | bossDefeated[hex_sahil] | sfx | boss | 1 |  | 90 | 1 | boss:hex_sahil | yes | new |
-| `sfx_boss_warden_intro` | elite boss engage[thrice_burnt, old_winterbloom, stormherd, unwritten] | sfx | boss | 1 |  | 90 | 1 | boss:warden | yes | new |
-| `sfx_boss_warden_death` | death[warden] | sfx | boss | 1 |  | 90 | 1 | boss:warden | yes | new |
+| `sfx_boss_hex_death` | bossDefeated[hex_sahil] (played by the music plugin) | sfx | boss | 1 |  | 90 | 1 | boss:hex_sahil | yes | new |
+| `sfx_boss_warden_intro` | elite boss engage[thrice_burnt, old_winterbloom, stormherd, unwritten] (played by the music plugin) | sfx | boss | 1 |  | 90 | 1 | boss:warden | yes | new |
+| `sfx_boss_warden_death` | death[warden] (played by the music plugin) | sfx | boss | 1 |  | 90 | 1 | boss:warden | yes | new |
 | `sfx_boss_warden_flame_wave` | swing[thrice_burnt flame_wave] | sfx | boss | 1 |  | 90 | 2 | boss:warden | yes | new |
 | `sfx_boss_warden_burnt_roar` | telegraph[thrice_burnt flame_wave]; thrice_burnt phase | sfx | boss | 1 |  | 90 | 2 | boss:warden | yes | new |
 | `sfx_boss_warden_ring_freeze` | swing[old_winterbloom ring_freeze] | sfx | boss | 1 |  | 90 | 2 | boss:warden | yes | new |
 | `sfx_boss_warden_petals` | fire[old_winterbloom petals] | sfx | boss | 1 |  | 90 | 2 | boss:warden | yes | new |
 | `sfx_boss_warden_whinny` | telegraph[stormherd charge]; fire[mane_bolts] (with lightning release) | sfx | boss | 1 |  | 90 | 2 | boss:warden | yes | new |
 | `sfx_boss_warden_ink` | swing[unwritten ink_chase] | sfx | boss | 1 |  | 90 | 2 | boss:warden | yes | new |
-| `sfx_boss_unsung_intro` | elite boss engage[unsung] | sfx | boss | 1 |  | 90 | 1 | boss:unsung | no | new |
+| `sfx_boss_unsung_intro` | elite boss engage[unsung] (played by the music plugin) | sfx | boss | 1 |  | 90 | 1 | boss:unsung | no | new |
 | `sfx_boss_unsung_wave_fire` | swing[element_wave, phase colour=fire] | sfx | boss | 1 |  | 90 | 2 | boss:unsung | yes | new |
 | `sfx_boss_unsung_wave_frost` | swing[element_wave, phase colour=frost] | sfx | boss | 1 |  | 90 | 2 | boss:unsung | yes | new |
 | `sfx_boss_unsung_wave_storm` | swing[element_wave, phase colour=storm] | sfx | boss | 1 |  | 90 | 2 | boss:unsung | yes | new |
@@ -656,7 +659,7 @@ Shared flow sounds come first, then one block per boss. Elites treated as bosses
 | `sfx_boss_unsung_hands` | swing[shadow_hands] | sfx | boss | 1 |  | 90 | 2 | boss:unsung | yes | new |
 | `sfx_boss_unsung_tears` | swing[moon_tears] | sfx | boss | 1 |  | 90 | 2 | boss:unsung | yes | new |
 | `sfx_boss_unsung_pain` | hit[target=unsung] (1 per 0.8 s) | sfx | boss | 2 |  | 90 | 2 | boss:unsung | yes | new |
-| `sfx_boss_unsung_death` | death[unsung] (then mus_old_song / epilogue when it exists) | sfx | boss | 1 |  | 90 | 1 | boss:unsung | no | new |
+| `sfx_boss_unsung_death` | death[unsung] (played by the music plugin; then mus_old_song, the epilogue, when it exists) | sfx | boss | 1 |  | 90 | 1 | boss:unsung | no | new |
 | `sfx_elite_hush_wave` | swing[hush_queen hush_wave] (duck the mix 300 ms) | sfx | enemy | 1 |  | 60 | 1 | region:town | yes | new |
 
 ## Stingers and music tracks

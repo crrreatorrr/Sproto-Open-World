@@ -1,5 +1,8 @@
 # Sound QA audit (2026-12-14)
 
+This audit describes the game before the overhaul; "today" below means then. What is built now is in
+[`SOUND_ARCHITECTURE.md`](SOUND_ARCHITECTURE.md).
+
 The audio overhaul's step A (see `~/games/audio-overhaul/SESSION_BRIEF.md`). Three audits, each
 with file:line references, are in [`audit/`](audit/):
 

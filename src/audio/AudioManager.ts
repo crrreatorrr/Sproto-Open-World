@@ -19,6 +19,9 @@ interface HowlerGlobals {
   masterGain?: GainNode | null;
   usingWebAudio?: boolean;
   autoSuspend: boolean;
+  autoUnlock?: boolean;
+  /** Howler's one-time unlock: on a context not at 44.1 kHz it closes it and builds another. */
+  _unlockAudio?: () => void;
 }
 const howler = (): HowlerGlobals => Howler as unknown as HowlerGlobals;
 
@@ -358,6 +361,10 @@ export class AudioManager {
       void this.locked; // notes the state for ?audiolog=1
       if (h.ctx && (h.ctx.state as string) === 'closed') this.revive();
       if (!h.ctx && h.usingWebAudio !== false) Howler.volume(this.mixed ? 1 : this.masterGoal());
+      // Howler's first Howl runs its unlock, which replaces a context that is not at 44.1 kHz (most
+      // desktops run at 48 kHz) with a new one. Run it now, before the mixer attaches, so the mixer
+      // never builds its graph on a context Howler is about to close.
+      if (h.ctx && h.autoUnlock) h._unlockAudio?.();
       this.rt?.attach();
       if (this.deferred.size && h.ctx) {
         const ids = [...this.deferred];

@@ -29,6 +29,7 @@ const H = vi.hoisted(() => {
     constructor(readonly o: HowlOpts) {
       FakeHowl.all.push(this);
       if (!Howler.ctx) Howler.setup();
+      if (Howler.ctx && Howler.autoUnlock) Howler._unlockAudio();
       if (H.missingLegacy) queueMicrotask(() => o.onloaderror?.(null, 'missing'));
     }
     play(): number {
@@ -51,7 +52,19 @@ const H = vi.hoisted(() => {
     masterGain: null as unknown,
     usingWebAudio: true,
     autoSuspend: true,
+    /** Off by default; a test turns it on to have Howler's 44.1 kHz context swap, as the browser does. */
+    autoUnlock: false,
     _volume: 1,
+    /** Howler 2.2.4's unlock: once, a context not at 44.1 kHz is closed and another built. */
+    _unlockAudio(): void {
+      this.autoUnlock = false;
+      const c = this.ctx as { sampleRate?: number; close?: () => unknown } | null;
+      if (c && c.sampleRate !== 44100) {
+        c.close?.();
+        this.ctx = null;
+        this.setup();
+      }
+    },
     makeCtx: null as null | (() => { createGain(): { connect(n: unknown): unknown }; destination: unknown }),
     setup(): void {
       const ctx = this.makeCtx?.() ?? null;
@@ -235,7 +248,7 @@ beforeEach(() => {
   ctxs = [];
   H.FakeHowl.all = [];
   H.missingLegacy = false;
-  Object.assign(H.Howler, { ctx: null, masterGain: null, usingWebAudio: true, _volume: 1 });
+  Object.assign(H.Howler, { ctx: null, masterGain: null, usingWebAudio: true, autoUnlock: false, _volume: 1 });
   H.Howler.makeCtx = () => {
     const c = new Ctx();
     c.state = 'suspended';
@@ -410,6 +423,18 @@ describe('audio robustness', () => {
     m.unlock();
     expect(ctxs.length).toBe(1);
     expect(H.Howler.autoSuspend).toBe(false);
+  });
+
+  it("Howler's own 48 kHz context swap happens before the mixer attaches, so the mixer plays on the live context", async () => {
+    H.Howler.autoUnlock = true;
+    const m = await boot();
+    // A Howl made after the gesture (a legacy sound) would run Howler's unlock; it has already run.
+    m.ui('confirm');
+    m.mix('title');
+    const live = H.Howler.ctx as Ctx;
+    expect((live as unknown as { state: string }).state).not.toBe('closed');
+    expect((m.runtime!.mixer as unknown as { context: unknown }).context).toBe(live);
+    expect(H.Howler.autoUnlock).toBe(false);
   });
 
   it('a gesture resumes a suspended or interrupted context; visibility resumes only one that has run', async () => {
