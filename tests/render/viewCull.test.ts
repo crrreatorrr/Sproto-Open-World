@@ -21,6 +21,18 @@ describe('wantsView', () => {
     expect(wantsView(at(VIEW_DROP_RANGE + 1, brain), player, true)).toBe(false);
   });
 
+  it('keeps Condor throughout the call area and drops the patrol beyond the village', () => {
+    const bird = at(40, { kind: 'npc', npc: { id: 'condor', flight: {
+      home: { x: 0, y: 21, z: 0 }, until: 0, cooldown: 0, talking: false,
+    } } });
+    expect(wantsView(bird, at(-40), false)).toBe(true);
+    expect(wantsView(bird, at(55), false)).toBe(false);
+    expect(wantsView(bird, at(55), true)).toBe(true);
+    expect(wantsView(bird, at(66), true)).toBe(false);
+    bird.npc!.flight!.visitor = player.id;
+    expect(wantsView(bird, at(66), false)).toBe(true);
+  });
+
   it('waits for anything not set down yet, near or far', () => {
     expect(wantsView(at(1, { ...brain, settle: true }), player, false)).toBe(false);
     expect(wantsView(at(1, { kind: 'npc', settle: true }), player, false)).toBe(false);

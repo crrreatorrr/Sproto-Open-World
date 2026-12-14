@@ -46,6 +46,14 @@ export function wantsView(e: Readonly<Entity>, player: Readonly<Entity> | undefi
   const a = e.combat?.action;
   if (e.brain?.camp && a?.kind === 'dead' && a.t > CORPSE_TICKS) return false;
   if (!player) return true;
+  // Condor is called within 40 m of home. Cull against the patrol origin so each lap
+  // doesn't recreate its skinned meshes or draw them from the next camp.
+  if (e.npc?.flight) {
+    const { home, visitor } = e.npc.flight;
+    if (visitor !== undefined) return true;
+    const range = hasView ? 60 : 50;
+    return (home.x - player.tf.pos.x) ** 2 + (home.z - player.tf.pos.z) ** 2 <= range * range;
+  }
   const range = (hasView ? VIEW_DROP_RANGE : VIEW_MAKE_RANGE) * reachFor(e);
   const dx = e.tf.pos.x - player.tf.pos.x, dz = e.tf.pos.z - player.tf.pos.z;
   return dx * dx + dz * dz <= range * range;
