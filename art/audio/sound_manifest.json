@@ -2012,7 +2012,7 @@
   },
   {
     "id": "sfx_boss_edge_burn_charge",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -2033,7 +2033,19 @@
       "rate": 1.5,
       "gain": 0.9
     },
-    "notes": "pending generation (1.2 s): Building fiery energy, intense rising roar of flame, stylized cartoon game sound, clean, punchy"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Building fiery energy, intense rising roar of flame, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 1.2,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "ALdSvFTQeLgS5lhCGadm",
+      "credits": 2
+    }
   },
   {
     "id": "sfx_boss_scrapjaw_intro",
@@ -2115,7 +2127,7 @@
   },
   {
     "id": "sfx_boss_drake_intro",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -2138,11 +2150,23 @@
     "fallback": {
       "legacy": "bossRoar"
     },
-    "notes": "pending generation (2.5 s): Dragon cry echoing across a valley, long piercing screech, stylized cartoon game sound, clean, punchy"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Dragon cry echoing across a valley, long piercing screech, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 2.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "joOTvb6yiBnjoEKbEjkv",
+      "credits": 4
+    }
   },
   {
     "id": "sfx_boss_tinubu_intro",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -2165,11 +2189,23 @@
     "fallback": {
       "legacy": "bossRoar"
     },
-    "notes": "pending generation (2.5 s): Stadium air horn blaring with a huge roaring crowd cheer, stylized cartoon game sound, clean, punchy"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Stadium air horn blaring with a huge roaring crowd cheer, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 2.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "Xr4EIqXXy5Ochmxyg3mZ",
+      "credits": 4
+    }
   },
   {
     "id": "sfx_boss_obama_intro",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -2192,11 +2228,23 @@
     "fallback": {
       "legacy": "bossRoar"
     },
-    "notes": "pending generation (2 s): Cash register ka-ching followed by a shower of coins, stylized cartoon game sound, clean, punchy"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Cash register ka-ching followed by a shower of coins, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 2,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "6y56xYVLn9RxnUq553kG",
+      "credits": 3
+    }
   },
   {
     "id": "sfx_boss_broccoli_intro",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -2219,7 +2267,19 @@
     "fallback": {
       "legacy": "bossRoar"
     },
-    "notes": "pending generation (2 s): Giant vegetable monster rustling up, leafy crunch and a deep wet exhale, stylized cartoon game sound, clean, punchy"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Giant vegetable monster rustling up, leafy crunch and a deep wet exhale, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 2,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "uVkINgh6mX390eJRNBbA",
+      "credits": 3
+    }
   },
   {
     "id": "sfx_boss_glowie_intro",
@@ -2367,7 +2427,7 @@
   },
   {
     "id": "sfx_boss_burrow_death",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -2387,11 +2447,23 @@
     "triggers": [
       "sim.bossDefeated.burrow"
     ],
-    "notes": "pending generation (3 s): Huge burrowing creature dying, long fading screech as rocks collapse into silence, stylized cartoon game sound, clean, punchy"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Huge burrowing creature dying, long fading screech as rocks collapse into silence, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 3,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "M3P8XCMYKtjEPvJ6ka98",
+      "credits": 5
+    }
   },
   {
     "id": "sfx_boss_drake_death",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -2411,11 +2483,23 @@
     "triggers": [
       "sim.bossDefeated.drake"
     ],
-    "notes": "pending generation (3 s): Dragon dying, falling screech with faltering wingbeats ending in a heavy ground crash, stylized cartoon game sound, clean, punchy"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Dragon dying, falling screech with faltering wingbeats ending in a heavy ground crash, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 3,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "2pRGvdhLmwL9nx0Pu4V1",
+      "credits": 5
+    }
   },
   {
     "id": "sfx_boss_tinubu_death",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -2435,11 +2519,23 @@
     "triggers": [
       "sim.bossDefeated.tinubu"
     ],
-    "notes": "pending generation (3 s): Giant tyrant collapsing, long booming groan and a massive crash with a lava hiss fading, stylized cartoon game sound, clean, punchy"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Giant tyrant collapsing, long booming groan and a massive crash with a lava hiss fading, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 3,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "t9RGZyISIAFYzifXtJZ1",
+      "credits": 5
+    }
   },
   {
     "id": "sfx_boss_obama_death",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -2459,7 +2555,19 @@
     "triggers": [
       "sim.bossDefeated.obama"
     ],
-    "notes": "pending generation (2.5 s): Coin-covered boss defeated, deflating groan and a huge pile of coins spilling, stylized cartoon game sound, clean, punchy"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Coin-covered boss defeated, deflating groan and a huge pile of coins spilling, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 2.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "ye6ATQgPc1xBPEqw960R",
+      "credits": 4
+    }
   },
   {
     "id": "sfx_boss_broccoli_death",
@@ -2919,7 +3027,7 @@
   },
   {
     "id": "sfx_boss_broccoli_mortar",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -2953,12 +3061,15 @@
         "duration_seconds": 0.7,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "phI7GZsAqkhUt3mOAcVV",
+      "credits": 1
     }
   },
   {
     "id": "sfx_boss_broccoli_vape",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -2987,12 +3098,15 @@
         "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "diIt7QKIDgfQEOUjOvqm",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_broccoli_whip",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -3026,7 +3140,10 @@
         "duration_seconds": 0.7,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "0uivcLkirtoPueUSPdX9",
+      "credits": 1
     }
   },
   {
@@ -3113,11 +3230,13 @@
     "bus": "sfx",
     "group": "boss",
     "files": [
-      "audio/sfx/sfx_boss_burrow_pain.ogg",
-      "audio/sfx/sfx_boss_burrow_pain.m4a"
+      "audio/sfx/sfx_boss_burrow_pain_01.ogg",
+      "audio/sfx/sfx_boss_burrow_pain_01.m4a",
+      "audio/sfx/sfx_boss_burrow_pain_02.ogg",
+      "audio/sfx/sfx_boss_burrow_pain_02.m4a"
     ],
     "dir": "sfx",
-    "variants": 1,
+    "variants": 2,
     "loop": false,
     "priority": 90,
     "maxInstances": 2,
@@ -3141,10 +3260,16 @@
         "loop": false
       },
       "flow_id": "XstQWlvlXf16Mrs03CCx",
-      "generation_id": "Rfxq3iw48aFbYMKYWWkm",
-      "credits": 1
-    },
-    "notes": "Only take 01 of 2 is generated, so it plays as one variant (file renamed from sfx_boss_burrow_pain_01). When the other take exists, rename it back to _01 and set variants to 2."
+      "variant_prompts": [
+        "Giant insect monster pained screech, short and shrill, stylized cartoon game sound, clean, punchy",
+        "Burrowing beast hurt, clicking hiss and a grunt, stylized cartoon game sound, clean, punchy"
+      ],
+      "generation_ids": [
+        "Rfxq3iw48aFbYMKYWWkm",
+        "kBQT3hYv8MwZrQwsERkC"
+      ],
+      "credits": 2
+    }
   },
   {
     "id": "sfx_boss_burrow_roar",
@@ -3281,7 +3406,7 @@
   },
   {
     "id": "sfx_boss_burrow_tremor",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -3315,12 +3440,15 @@
         "duration_seconds": 2,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "900m4TMU3tRIFHEQamj4",
+      "credits": 3
     }
   },
   {
     "id": "sfx_boss_drake_crack",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -3354,12 +3482,15 @@
         "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "KTtseOrGLd1YACRIU1za",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_drake_distant_roar",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -3393,12 +3524,15 @@
         "duration_seconds": 2.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "btcJpdUfBPoSxspe3Faj",
+      "credits": 4
     }
   },
   {
     "id": "sfx_boss_drake_dive",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -3427,12 +3561,15 @@
         "duration_seconds": 2,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "zFY7bMcR6j0DTCPOPgnf",
+      "credits": 3
     }
   },
   {
     "id": "sfx_boss_drake_dive_impact",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -3467,12 +3604,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "hVhGmetFtzsZxhSazvq1",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_drake_fireball",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -3508,12 +3648,15 @@
         "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "qAxtbnIt0o7fyX6ybbQE",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_drake_flyover",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -3547,12 +3690,15 @@
         "duration_seconds": 3,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "xpogmtclNo7IopQ8lqkQ",
+      "credits": 5
     }
   },
   {
     "id": "sfx_boss_drake_inhale",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -3581,12 +3727,15 @@
         "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "3p6HOTHRyWl0VjUgOg4J",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_drake_lance_charge",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -3615,12 +3764,15 @@
         "duration_seconds": 2,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "ISEqmy7nQ956jRoLDSLu",
+      "credits": 3
     }
   },
   {
     "id": "sfx_boss_drake_pain",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -3653,15 +3805,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Dragon hurt, short sharp screech, stylized cartoon game sound, clean, punchy",
         "Dragon pained snarl, raspy growl, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "1kbsXQzg52PcbeoetoHs",
+        "HGfOzYKMrhRS1Xsw4DB6"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_drake_roar",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -3696,15 +3854,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Dragon roar, huge fiery bellow with a raspy growl, stylized cartoon game sound, clean, punchy",
         "Dragon screech, piercing roar with a rumbling end, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "15K4BMjkWlzlyOGMhla7",
+        "Gd8U2bcI2ccGOcAKFYpL"
+      ],
+      "credits": 6
     }
   },
   {
     "id": "sfx_boss_edge_appear",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -3738,7 +3902,10 @@
         "duration_seconds": 2.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "wqbtUH5ct8KDJZhf0LU0",
+      "credits": 4
     }
   },
   {
@@ -4212,7 +4379,7 @@
   },
   {
     "id": "sfx_boss_obama_coins",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -4247,12 +4414,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "5fPvn31Vtywv31o1uuhY",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_obama_dump",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -4285,12 +4455,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "7LOKXAC7BHjBMuAjP9gN",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_obama_liquidation",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -4323,12 +4496,15 @@
         "duration_seconds": 2,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "JuN5WeNphJQs6zYQxPPy",
+      "credits": 3
     }
   },
   {
     "id": "sfx_boss_obama_phone_ring",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -4357,12 +4533,15 @@
         "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "sdnnFZbxPJ5bfhZsldYA",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_obama_phone_swat",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -4395,12 +4574,15 @@
         "duration_seconds": 0.7,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "h1KEVh0sccGhIE8AMCWh",
+      "credits": 1
     }
   },
   {
     "id": "sfx_boss_obama_pump",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -4429,7 +4611,10 @@
         "duration_seconds": 1.2,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "UXKmpYQzM3zD6mRfugdo",
+      "credits": 2
     }
   },
   {
@@ -4977,7 +5162,7 @@
   },
   {
     "id": "sfx_boss_tinubu_cleave",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -5010,12 +5195,15 @@
         "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "m8BAphfJvQf9S6qlzrMs",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_tinubu_roar",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -5047,12 +5235,15 @@
         "duration_seconds": 2,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "PN0iM6Vq9l3q22NZZSZK",
+      "credits": 3
     }
   },
   {
     "id": "sfx_boss_tinubu_rush",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -5081,12 +5272,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "XvOIN8RgfaKiJUYtOmai",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_tinubu_stomp",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -5119,12 +5313,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "U6ikoxqQE31sCHYF86l8",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_tyrant_missile_launch",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -5162,15 +5359,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Missile launched, sharp thump and a hissing whoosh, stylized cartoon game sound, clean, punchy",
         "Rocket salvo launch, punchy pop with a fizzing trail, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "9TBCmvlUyrmElwgKL7nI",
+        "yn25u1ZVeQQ9Pvzk17Wp"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_tyrant_pain",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -5203,10 +5406,16 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Big boss grunting in pain, deep comic oof, stylized cartoon game sound, clean, punchy",
         "Big boss hurt, annoyed booming grunt, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "vGs3h6n2PH6HxGcNHL5U",
+        "589EzFzip7qPc4sh9U5n"
+      ],
+      "credits": 2
     }
   },
   {
