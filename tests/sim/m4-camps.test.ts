@@ -18,6 +18,10 @@ describe('settling content onto the ground', () => {
     expect(placed.length).toBeGreaterThan(70);
     for (const e of placed) {
       expect(e.settle, `${e.brain?.camp ?? e.npc?.id ?? e.interactable?.id}`).toBeUndefined();
+      if (e.npc?.flight) {
+        expect(e.tf.pos.y).toBeGreaterThan(VILLAGE_Y + 5);
+        continue;
+      }
       expect(e.tf.pos.y).toBeCloseTo(VILLAGE_Y + (e.body ? 0.02 : 0), 1);
     }
     w.dispose();

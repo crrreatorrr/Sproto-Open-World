@@ -46,6 +46,38 @@ export const DIALOGUE_LINE_LIMIT = 150;
 export { BOSS_BARKS as QUEST_BOSS_BARKS } from './story';
 
 export const DIALOGUE: Record<string, DialogueGraph> = {
+  gorilla: {
+    id: 'gorilla',
+    entry: [{ node: 'hello' }],
+    nodes: {
+      hello: {
+        speaker: 'Gorilla', text: 'Hear that drumming? That’s how I say hello. Welcome to Sproutvale!',
+        choices: [
+          { text: 'Where should I start?', next: 'village' },
+          { text: 'Will you come with me?', next: 'hub' },
+          { text: 'See you around!' },
+        ],
+      },
+      village: { speaker: 'Gorilla', text: 'See Elder Pepe across the green? Go say hello. A wave will do.' },
+      hub: { speaker: 'Gorilla', text: 'I guard the green here. In the Hub, open Pets and pick Gorilla. I’ll keep up, even if you sprint.' },
+    },
+  },
+  condor: {
+    id: 'condor',
+    entry: [{ node: 'hello' }],
+    nodes: {
+      hello: {
+        speaker: 'Condor', text: 'Easy there! I heard you the first time. What do you need?',
+        choices: [
+          { text: 'What can you see from up there?', next: 'village' },
+          { text: 'Can you fly with me?', next: 'hub' },
+          { text: 'All clear. Back to the skies!' },
+        ],
+      },
+      village: { speaker: 'Condor', text: 'Elder Pepe is down by the village green. Look for the fountain. I use it to line up my turns.' },
+      hub: { speaker: 'Condor', text: 'Meet me in the Hub. Open Pets and choose Condor. I fly for free.' },
+    },
+  },
   elder_pepe: {
     id: 'elder_pepe',
     entry: [

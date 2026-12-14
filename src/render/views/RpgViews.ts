@@ -11,6 +11,7 @@ import { Animator } from '../anim/Animator';
 import { glowTexture } from '../fx/textures';
 import type { PortalDraw } from '../portalShown';
 import type { EntityView } from './EnemyViews';
+import { bindCondorTrails } from './condorTrails';
 import { placeEntity } from './interp';
 
 /**
@@ -197,10 +198,13 @@ export class NpcView implements EntityView {
   private animator: Animator | null = null;
   /** The idle's speed (each villager's own), and whether the model can walk (a resident on a route). */
   private idleRate = 1;
+  /** The gorilla greets new arrivals, then beats its chest occasionally on the green. */
+  private nextDisplay = Infinity;
   private walks = false;
   /** The model's holder (scaled to the body), breathing when there is no idle clip. */
   private holder: THREE.Object3D | null = null;
   private breathe = false;
+  private updateTrails?: (e: Readonly<Entity>) => void;
 
   constructor(e: Readonly<Entity>, assets: AssetLoader | null = null) {
     const id = e.npc?.id ?? '';
@@ -224,6 +228,7 @@ export class NpcView implements EntityView {
     this.tag = nameTag(def?.name ?? id);
     this.tag.position.y = h + 0.32;
     this.root.add(this.greybox, this.tag);
+    if (e.npc?.flight) this.greybox.visible = this.tag.visible = false;
 
     const key = e.view.model;
     const tint = e.view.tint ?? NPC_TINTS[key];
@@ -238,11 +243,21 @@ export class NpcView implements EntityView {
         }
       }
       this.greybox.visible = false;
+      this.tag.visible = true;
       this.root.add(m.root);
       this.holder = m.root;
       const anim = new Animator(m.root, m.clips);
-      if (anim.has('idle')) {
+      if (e.npc?.flight && anim.has('flight')) {
+        m.root.scale.setScalar(2.25);
+        this.updateTrails = bindCondorTrails(m.root);
+        anim.loop('flight', 1, 0);
+        this.animator = anim;
+      } else if (anim.has('idle')) {
         this.idleRate = 0.9 + 0.2 * Math.random();
+        if (anim.has('chest_beat')) {
+          this.tag.position.y = h * 1.2 + 0.32;
+          this.nextDisplay = this.bob + 2.5;
+        }
         this.walks = anim.has('walk');
         anim.loop('idle', this.idleRate, 0);
         // Out of step with the other villagers.
@@ -259,6 +274,18 @@ export class NpcView implements EntityView {
     placeEntity(this.root, e, alpha);
     this.bob += dt;
     if (this.animator) {
+      if (e.npc?.flight && this.holder) {
+        this.updateTrails?.(e);
+        const turn = e.tf.yaw - e.tf.prevYaw;
+        const bank = Math.max(-0.34, Math.min(0.34, -turn * 22));
+        this.holder.rotation.z = THREE.MathUtils.damp(this.holder.rotation.z, bank, 6, dt);
+      }
+      if (this.nextDisplay !== Infinity) {
+        if (this.bob >= this.nextDisplay) {
+          this.animator.playOnce('chest_beat');
+          this.nextDisplay = this.bob + 14;
+        } else if (!this.animator.overridden) this.animator.loop('idle', this.idleRate);
+      }
       // A resident on its route walks while the sim moves it (Pacha L1), and idles at its points.
       if (this.walks) {
         const moving = Math.hypot(e.tf.pos.x - e.tf.prevPos.x, e.tf.pos.z - e.tf.prevPos.z) > 1e-4;
