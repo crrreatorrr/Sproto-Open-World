@@ -64,12 +64,18 @@ const frames = (n) => page.evaluate((k) => new Promise((r) => { let i = 0; const
 const state = () => page.evaluate(() => window.__qa.state());
 const shot = async (name) => shots && page.screenshot({ path: `${shots}/${name}.png` });
 const pad = (name, down) => page.evaluate(([n, d]) => window.__pad.set(n, d), [name, down]);
-async function press(name) {
+async function press(name, hold = 3) {
   await pad(name, true);
-  await frames(3);
+  await frames(hold);
   await pad(name, false);
   await frames(3);
 }
+/**
+ * One menu step: down for a single frame. Held for three, a slow software-GPU frame (dt capped at
+ * 0.1 s) passes MenuNav's 0.38 s key-repeat delay and the focus moves twice, wrapping a two-choice
+ * menu back to the top.
+ */
+const step = (dir) => press(dir, 1);
 let failures = 0;
 function check(ok, what, detail = '') {
   console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${what}${detail ? `  (${detail})` : ''}`);
@@ -141,9 +147,9 @@ async function choose(text) {
     }
     if (seen.includes(f)) break;
     seen.push(f);
-    await press('down');
+    await step('down');
   }
-  for (let i = 0; i < 8; i++) await press('up');
+  for (let i = 0; i < 8; i++) await step('up');
   return false;
 }
 

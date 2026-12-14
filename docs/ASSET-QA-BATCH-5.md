@@ -249,4 +249,4 @@ All checks ran in this worktree after the code changes:
 | `npm run budgets` | pass |
 | `npm run gen:moves -- --check` | pass |
 | In-game sweep (dev build) | all 68 PASS: every camp and boss arena, and the dream layer for the Fadelings and the Voice in the Dream; no console errors |
-| `npm run test:e2e` | see below |
+| `npm run test:e2e` | pass: all 21 suites, smoke through `secrets`. `pacha` failed three checks at first, all at the Mastery Trial menus. Its `press()` held the d-pad for 3 frames. With the extra models in the Waking Glade, the software GPU's frames each hit the 0.1 s dt cap, so the hold passed MenuNav's 0.38 s key-repeat delay. The focus moved twice and wrapped the two-choice menu back to "An Eye?". The base commit passed because its frames were faster. Fix: menu steps in `tests/e2e/pacha.mjs` are now one-frame taps (`step()`). Rerun alone, `pacha` passed. No game code changed. |
