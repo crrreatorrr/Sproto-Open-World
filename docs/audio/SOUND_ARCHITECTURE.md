@@ -910,7 +910,11 @@ type TensionSpecial =
 `tools/audio-qa.mjs` (WP1, `npm run qa:audio`) is a by-hand run that needs ffmpeg, like the
 camera, busy and camps e2e runs. It ports the checks of `process-audio.mjs --check` and writes
 `docs/audio/qa-measure.json` with one entry per file: `sha256`, `lufs`, `truePeak`, `samplePeak`,
-`leadSilenceMs`, `seamJumpDb` (loops) and `aacLeadSec` (m4a).
+`leadSilenceMs`, `seamClick`/`seamStep`/`seamJumpDb` (loops) and `aacLeadSec` (m4a).
+
+A loop fails only on a seam click: a sample step across the seam that is larger than 1.5× the file's
+99.9th-percentile step (and at least 0.02). The seam's level jump is information only, because a
+loud downbeat after a quiet bar end is music, not a fault.
 
 | Kind | Target |
 |---|---|

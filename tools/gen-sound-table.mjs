@@ -24,9 +24,10 @@ const check = process.argv.includes('--check');
 const DEFAULTS = { variants: 1, loop: false, priority: 50, maxInstances: 4, gainDb: 0, pitchJitter: 0.03, gainJitterDb: 1.5, minGapMs: 0 };
 /** SoundDef's fields (src/audio/api.ts), in table order. Everything else (triggers, source, notes) stays in the manifest. */
 const RUNTIME = ['id', 'status', 'bus', 'group', 'dir', 'variants', 'loop', 'priority', 'maxInstances', 'gainDb', 'pitchJitter',
-  'gainJitterDb', 'minGapMs', 'scope', 'ducksMusic', 'spatial', 'music', 'fallback', 'sets'];
+  'gainJitterDb', 'minGapMs', 'scope', 'scopes', 'ducksMusic', 'spatial', 'music', 'fallback', 'sets'];
 const REQUIRED = ['id', 'status', 'bus', 'dir', 'scope'];
-const STATUS = ['existing', 'new', 'synth', 'planned'];
+// 'new' and 'generated' have files on disk; 'planned' and 'pending' don't yet; 'synth' is made in code.
+const STATUS = ['existing', 'new', 'generated', 'synth', 'planned', 'pending'];
 const BUS = ['music', 'ambience', 'sfx', 'ui', 'voice'];
 const GROUP = ['player', 'enemy', 'boss', 'world'];
 const DIR = ['music', 'ambience', 'sfx', 'ui', 'stinger', 'voice', 'legacy'];
@@ -56,7 +57,8 @@ for (const name of order) {
     fail(`${file}: must be an array of entries`);
     continue;
   }
-  for (const e of list) {
+  for (const raw of list) {
+    const e = normalize(raw);
     const at = `${file} ${e?.id ?? '(no id)'}`;
     for (const k of REQUIRED) if (e?.[k] === undefined) fail(`${at}: missing ${k}`);
     if (typeof e?.id !== 'string') continue;
@@ -71,6 +73,12 @@ for (const name of order) {
     if (e.group !== undefined && (e.bus !== 'sfx' || !GROUP.includes(e.group))) fail(`${at}: group ${e.group} (sfx only: ${GROUP.join(', ')})`);
     if (!DIR.includes(e.dir)) fail(`${at}: dir ${e.dir}`);
     if (typeof e.scope !== 'string' || !SCOPE.test(e.scope)) fail(`${at}: scope ${e.scope}`);
+    if (e.scopes !== undefined && !(Array.isArray(e.scopes) && e.scopes.every((s) => typeof s === 'string' && SCOPE.test(s) && s !== e.scope))) {
+      fail(`${at}: scopes must be a list of further scopes (${e.scopes})`);
+    }
+    if (e.sets !== undefined && Object.values(e.sets).some((ix) => !Array.isArray(ix) || ix.some((i) => !Number.isInteger(i) || i < 1 || i > (e.variants ?? 1)))) {
+      fail(`${at}: sets name variants 1..variants`);
+    }
     if (e.dir === 'stinger' && e.bus !== 'music') fail(`${at}: a stinger plays on the music bus`);
     const variants = e.variants ?? 1;
     if (!Number.isInteger(variants) || variants < 1) fail(`${at}: variants ${e.variants}`);
@@ -87,6 +95,21 @@ for (const e of entries) if (e.fallback && !legacyIds.has(e.fallback.legacy)) fa
 if (errors.length) {
   for (const m of errors) console.error(`gen:sounds: ${m}`);
   process.exit(1);
+}
+
+/**
+ * The draft manifest's shapes (docs/audio/sound_manifest.json), read as the runtime's: a fallback
+ * given as a bare legacy id, `spatial: true | false`, and a ui or music "group" equal to its bus.
+ */
+function normalize(e) {
+  if (!e || typeof e !== 'object') return e;
+  const out = { ...e };
+  if (typeof out.fallback === 'string') out.fallback = { legacy: out.fallback };
+  if (out.fallback === null) delete out.fallback;
+  if (out.spatial === false || out.spatial === null) delete out.spatial;
+  else if (out.spatial === true) out.spatial = {};
+  if (out.group !== undefined && out.bus !== 'sfx' && out.group === out.bus) delete out.group;
+  return out;
 }
 
 /** The files an entry plays, under public/assets (spec §7 `files`). */

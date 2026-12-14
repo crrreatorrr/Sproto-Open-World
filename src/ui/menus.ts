@@ -31,6 +31,11 @@ export interface MenuActions {
   saveOwner?(): 'device' | 'pending' | 'account';
   /** Enter the Free 1v1 PvP Arena (Sim v3, no Second Wind). */
   openPvp?(): void;
+  /**
+   * The audio context is not running yet (AudioManager.locked): with the pad as the last device the
+   * title shows a quiet hint, since browsers may not count a pad press as a gesture (§3.16).
+   */
+  audioLocked?(): boolean;
   settingsChanged(s: Settings): void;
   controlsChanged(p: ControlPrefs): void;
 }
@@ -183,9 +188,34 @@ export class Menus {
       else list.append(button('Play', () => this.openClasses()));
       list.append(button('Settings', () => this.openSettings()), button('Return to Hub', () => this.actions.returnToHub()));
       if (this.actions.openPvp) list.append(button('Free 1v1 Arena', () => this.actions.openPvp?.()));
-      s.append(list, el('p', 'build', diskPath ? `build ${__BUILD_ID__} · local save: ${diskPath}` : `build ${__BUILD_ID__}`));
+      s.append(list, this.audioHint(), el('p', 'build', diskPath ? `build ${__BUILD_ID__} · local save: ${diskPath}` : `build ${__BUILD_ID__}`));
     };
     return { el: s, render, onBack: () => {} };
+  }
+
+  /**
+   * One quiet line under the title's menu while sound waits for a click or key and the pad is in use
+   * (docs/audio/SOUND_ARCHITECTURE.md §3.16). Not a menu item: it needs no input, and it checks itself
+   * twice a second until a re-render replaces it.
+   */
+  private audioHint(): HTMLElement {
+    const hint = el('p', 'note audio-hint', 'Sound is off until you click or press a key.');
+    const show = (): boolean => {
+      try {
+        return this.actions.audioLocked?.() === true && this.input.pad.device === 'gamepad';
+      } catch {
+        return false;
+      }
+    };
+    hint.hidden = !show();
+    if (this.actions.audioLocked && typeof window !== 'undefined') {
+      // A re-render replaces the line (it loses its parent): its timer stops with it.
+      const timer = window.setInterval(() => {
+        if (!hint.parentElement) return window.clearInterval(timer);
+        if (hint.isConnected) hint.hidden = !show();
+      }, 500);
+    }
+    return hint;
   }
 
   private openClasses(): void {

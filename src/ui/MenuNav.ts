@@ -28,6 +28,8 @@ export interface Screen {
 }
 
 export type NavDir = 'up' | 'down' | 'left' | 'right';
+/** What a navigation step did: moved the focus, switched tabs, or stepped a slider or toggle. */
+export type NavKind = 'move' | 'tab' | 'adjust';
 
 const REPEAT_DELAY = 0.38;
 const REPEAT_RATE = 0.09;
@@ -51,8 +53,11 @@ export class MenuNav {
   private holdTime = 0;
   /** Focused index per `Screen.focusKey` (tabs). */
   private readonly keyMemory = new Map<string, number>();
-  /** Called after a confirm or a move (UI sounds and rumble hook in here). */
-  onMove: (() => void) | null = null;
+  /**
+   * Called after a focus move, a tab switch or a slider/toggle step, with which it was (UI sounds and
+   * rumble hook in here: docs/audio/SOUND_ARCHITECTURE.md §3.13).
+   */
+  onMove: ((kind: NavKind) => void) | null = null;
   onConfirm: (() => void) | null = null;
   onBackSound: (() => void) | null = null;
   /** While true something covers the menus (the error panel): they take no keys. */
@@ -150,7 +155,7 @@ export class MenuNav {
     this.remember();
     s.onTab(dir);
     this.show(s, this.remembered(s));
-    this.onMove?.();
+    this.onMove?.('tab');
   }
 
   /** The top screen re-rendered for a new tab chosen some other way (a click): restore its focus. */
@@ -232,7 +237,7 @@ export class MenuNav {
     const n = this.items().length;
     if (!n) return;
     this.focus((this.index + dir + n) % n);
-    this.onMove?.();
+    this.onMove?.('move');
   }
 
   /** A direction press: a grid moves in 2-D; a list moves up / down and adjusts left / right. */
@@ -268,14 +273,14 @@ export class MenuNav {
       pick = row.reduce((b, c) => (Math.abs(c.x - cur.x) < Math.abs(b.x - cur.x) ? c : b)).i;
     }
     this.focus(pick);
-    this.onMove?.();
+    this.onMove?.('move');
   }
 
   adjust(dir: -1 | 1): void {
     const item = this.focused();
     if (item && this.top?.onAdjust) {
       this.top.onAdjust(item, dir);
-      this.onMove?.();
+      this.onMove?.('adjust');
     }
   }
 

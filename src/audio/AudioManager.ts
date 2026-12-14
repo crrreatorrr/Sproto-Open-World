@@ -10,6 +10,7 @@ import type { AudioFrame, AudioRuntime, AudioSettings, GunAudioEvent, HitEvent, 
 import { playGunshot } from './gunSfx';
 import { legacyGunSound, legacyHitSound, legacyUiSound } from './legacy';
 import type { SoundRuntime } from './SoundRuntime';
+import { browserUnlock } from './unlock';
 
 /** Sounds by id; files are Opus (.webm) with an AAC (.m4a) fallback, from tools/import-sibling-assets.mjs. */
 const SOUNDS = {
@@ -78,6 +79,17 @@ export class AudioManager {
   private loading: Promise<void> | null = null;
   /** The title is showing (title() since the last play frame): the runtime hears it once loaded. */
   private atTitle = false;
+  /** The sound runtime's mixer owns the master volume (Howler's stays 1). */
+  private mixed = false;
+
+  constructor() {
+    try {
+      // Gestures and pad presses resume the context (§3.16); it stops listening once it runs.
+      browserUnlock(() => this.unlock(), () => this.locked);
+    } catch {
+      // Audio is optional.
+    }
+  }
 
   /** The sound runtime, once its chunk has loaded. */
   get runtime(): AudioRuntime | null {
@@ -87,6 +99,7 @@ export class AudioManager {
   /** The audio context is missing or not running: nothing is heard yet. */
   get locked(): boolean {
     try {
+      if (this.rt) return this.rt.mixer.locked;
       const ctx = Howler.ctx as AudioContext | undefined;
       return !ctx || ctx.state !== 'running';
     } catch {
@@ -219,13 +232,30 @@ export class AudioManager {
   }
 
   /**
-   * Play, Continue or any gesture: let the audio context run. It is never created here (Howler
-   * creates it with the first sound), only resumed.
+   * Play, Continue or any gesture (§3.16): make sure Howler's context exists (this is the one place
+   * it is created besides Howler's own first sound), attach the mixer if the runtime has loaded, and
+   * resume the context. Never before a gesture: nothing calls this at boot.
    */
   unlock(): void {
     try {
-      const ctx = Howler.ctx as AudioContext | undefined;
-      if (ctx && ctx.state === 'suspended') void ctx.resume().catch(() => {});
+      const h = Howler as unknown as { ctx?: AudioContext; usingWebAudio?: boolean };
+      if (!h.ctx && h.usingWebAudio !== false) Howler.volume(Howler.volume());
+      this.rt?.attach();
+      const ctx = h.ctx;
+      const hidden = typeof document !== 'undefined' && document.hidden;
+      if (ctx && ctx.state === 'suspended' && !hidden) void ctx.resume().catch(() => {});
+    } catch {
+      // Audio is optional.
+    }
+  }
+
+  /** The runtime's mixer has built its graph: the master volume moves onto it (§3.1). */
+  mixerAttached(): void {
+    this.mixed = true;
+    try {
+      this.volume = 1;
+      Howler.volume(1);
+      this.rt?.applySettings(this.settings);
     } catch {
       // Audio is optional.
     }
@@ -269,6 +299,8 @@ export class AudioManager {
   }
 
   private setMaster(v: number): void {
+    // Once the mixer is attached it applies the master volume (applySettings forwards it there).
+    if (this.mixed) return;
     // Left alone at full volume, so the audio context still waits for the first sound.
     if (v === this.volume) return;
     this.volume = v;

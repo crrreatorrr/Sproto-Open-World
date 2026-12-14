@@ -44,7 +44,11 @@ export interface Mixer {
 }
 
 // ---------------------------------------------------------------- manifest (runtime shape)
-export type SoundStatus = 'existing' | 'new' | 'synth' | 'planned';
+/**
+ * 'existing' (legacy files), 'new' or 'generated' (owned files on disk): they play. 'planned' or
+ * 'pending' (no file yet) and 'synth' (made in code) play their `fallback`, or nothing (§3.5).
+ */
+export type SoundStatus = 'existing' | 'new' | 'synth' | 'planned' | 'generated' | 'pending';
 export type SoundDir = 'music' | 'ambience' | 'sfx' | 'ui' | 'stinger' | 'voice' | 'legacy';
 export type BossFamily = 'beast' | 'sky' | 'tyrant' | 'arcane' | 'unsung';
 export type Scope = 'boot' | 'play' | `region:${RegionId}` | `boss:${BossFamily}` | 'dream' | 'dungeon';
@@ -79,13 +83,15 @@ export interface SoundDef {
   gainJitterDb: number;        // ±dB, default 1.5
   minGapMs: number;            // drop a repeat of the same id within this window, default 0
   scope: Scope;
+  /** Further scopes that also load this sound (a track shared by regions, a dungeon's cave track). */
+  scopes?: readonly Scope[];
   /** Duck music by this many dB (negative) for ~250 ms when it starts: heavy impacts, slams. */
   ducksMusic?: number;
   spatial?: SpatialDef;        // absent = 2D
   music?: MusicMeta;           // bus music loops
   /** Played (through Howler) when this id has no file yet or failed to load. */
   fallback?: { legacy: LegacySoundId; rate?: number; gain?: number };
-  /** Optional variant per surface (footsteps): suffix → variant indices. */
+  /** Optional variant per surface (footsteps): suffix → variant indices (1-based, as the files `_01`…). */
   sets?: Record<string, readonly number[]>;
 }
 
@@ -99,7 +105,7 @@ export interface PlayOptions {
   offset?: number;             // seconds into the buffer
   fadeIn?: number;             // s
   loop?: boolean;              // override def.loop
-  variant?: number | string;   // fixed variant index, or a `sets` key
+  variant?: number | string;   // fixed variant index (1-based), or a `sets` key
   priority?: number;           // override def.priority
 }
 export interface VoiceHandle {
@@ -125,6 +131,8 @@ export interface EngineStats { voices: Record<BusId, number>; hrtf: number; deco
 
 export interface SoundEngine {
   readonly mixer: Mixer;
+  /** Music loops should be stream()ed, not played (a low-memory device, §3.5). Set once. */
+  readonly streamMusic?: boolean;
   def(id: string): Readonly<SoundDef> | undefined;
   /**
    * Start a sound. Never throws. Returns a handle when accepted: playing, queued while its scope

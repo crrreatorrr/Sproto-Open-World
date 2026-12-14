@@ -36,6 +36,7 @@ npm run build
 npm run check:assets
 npm run budgets
 npm run gen:moves -- --check
+npm run gen:sounds -- --check
 npm run bake:world -- rootdeep --check
 npm run test:e2e
 ```
@@ -48,6 +49,12 @@ off until the exhaustive world pass: `tests/world`, `tests/content/world-*` and
 `tests/sim/riding-streaming.test.ts` are excluded in `vitest.config.ts`, and `tests/e2e/world.mjs`
 (the Sproutvale laps and heap check) is out of `test:e2e` and CI. Run them by hand before a
 world-streaming PR: `npm run test:world` runs the unit suites.
+
+Sounds are listed in `art/audio/manifest/*.json` (one fragment per work package); `npm run gen:sounds`
+writes `src/audio/generated/soundTable.ts` and `art/audio/sound_manifest.json` from them, so never edit
+those two by hand. `npm run qa:audio` (by hand, needs ffmpeg) measures every file under
+`public/assets/audio` into `docs/audio/qa-measure.json`, which `tests/audio/assetQa.test.ts` checks: run
+it after adding or replacing a sound file.
 
 `npm run test:e2e:camera` runs the player about Sproutvale with a staff and with a gun and fails on
 any frame where the camera pops (feedback WORLD-0005). It measures frame to frame, so it needs even

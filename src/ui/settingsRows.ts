@@ -15,7 +15,7 @@ export interface SettingRow {
   step(s: Readonly<Settings>, dir: -1 | 1, wrap: boolean): Settings;
 }
 
-type NumberKey = 'mouseSensitivity' | 'padSensitivity' | 'masterVolume' | 'musicVolume' | 'sfxVolume' | 'ambienceVolume';
+type NumberKey = 'mouseSensitivity' | 'padSensitivity' | 'masterVolume' | 'musicVolume' | 'sfxVolume' | 'ambienceVolume' | 'uiVolume' | 'voiceVolume';
 type ChoiceKey = 'shake' | 'flash' | 'quality';
 
 const sensitivity = (key: NumberKey, label: string): SettingRow => ({
@@ -84,6 +84,8 @@ export const SETTING_GROUPS: readonly { title: string; rows: readonly SettingRow
       volume('musicVolume', 'Music'),
       volume('sfxVolume', 'Effects'),
       volume('ambienceVolume', 'Ambience'),
+      volume('uiVolume', 'Menu sounds'),
+      volume('voiceVolume', 'Voices'),
     ],
   },
 ];

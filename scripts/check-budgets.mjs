@@ -22,6 +22,10 @@
  *     are estimates, not measurements: Dreamer's Path about one region pack (~7), life about two (~15, 34
  *     residents), Pacha about four (~30, spells, staffs, creatures, quests), so about 80 KiB in all. 128 KiB is
  *     that estimate times 1.5, rounded up to a power of two; re-measure once those packs fill.
+ *   - Owned audio by scope (docs/audio/SOUND_ARCHITECTURE.md §6), as the user's format (Ogg Opus), from
+ *     the sound manifest (art/audio/manifest/*.json): boot ≤ 512 KiB of effects (the title track is
+ *     reported beside it: one ~0.9 MB track would fill the boot cap alone), play ≤ 2 MiB, each region:* and
+ *     boss:* ≤ 3 MiB, dream ≤ 2 MiB, dungeon reported. A sound in several scopes counts in each.
  *   - World (plan §3.1, §3.5): every cell (bin + json) ≤ 120 KB; each region under world/ ≤ 30 MiB.
  * Prints the Rapier chunk size, which the plan asked M0 to measure.
  */
@@ -142,6 +146,33 @@ for (const id of fs.readdirSync(WORLD).sort()) {
   regionRows.push([`region ${id}`, walk(path.join(WORLD, id)), 30 * MiB]);
 }
 
+// Owned audio per scope (the subfolders of assets/audio, which the critical path above does not count).
+const SOUND_MANIFEST = path.resolve('art/audio/manifest');
+const scopeBytes = new Map();
+const scopeMusic = new Map();
+if (fs.existsSync(SOUND_MANIFEST)) {
+  for (const f of fs.readdirSync(SOUND_MANIFEST).filter((n) => n.endsWith('.json')).sort()) {
+    for (const s of JSON.parse(fs.readFileSync(path.join(SOUND_MANIFEST, f), 'utf8'))) {
+      if ((s.status !== 'new' && s.status !== 'generated') || s.dir === 'legacy') continue;
+      const v = s.variants ?? 1;
+      const stems = v > 1 ? Array.from({ length: v }, (_, i) => `${s.id}_${String(i + 1).padStart(2, '0')}`) : [s.id];
+      const bytes = stems.reduce((n, st) => {
+        const file = path.join(DIST, 'assets/audio', s.dir, `${st}.ogg`);
+        return n + (fs.existsSync(file) ? size(file) : 0);
+      }, 0);
+      const music = s.bus === 'music' && s.loop;
+      for (const sc of [s.scope, ...(s.scopes ?? [])]) {
+        const m = music && sc === 'boot' ? scopeMusic : scopeBytes;
+        m.set(sc, (m.get(sc) ?? 0) + bytes);
+      }
+    }
+  }
+}
+const scopeCap = (sc) => (sc === 'boot' ? 512 * KiB : sc === 'play' || sc === 'dream' ? 2 * MiB : /^(region|boss):/.test(sc) ? 3 * MiB : Infinity);
+const audioRows = [...new Set([...scopeBytes.keys(), ...scopeMusic.keys()])].sort().map((sc) => [
+  `audio scope ${sc} (ogg${sc === 'boot' ? ', effects' : ''})`, scopeBytes.get(sc) ?? 0, scopeCap(sc),
+]);
+
 const rows = [
   ['title shell (gzip)', shell, 150 * KiB],
   ['deferred wildlife code (gzip)', lifeJs, 8 * KiB],
@@ -164,14 +195,16 @@ const rows = [
   ],
   ...classRows,
   ...regionRows,
+  ...audioRows,
 ];
 let bad = cellFailures + staticFailures;
 for (const [name, bytes, cap] of rows) {
   const ok = bytes <= cap;
   if (!ok) bad++;
-  console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}: ${(bytes / KiB).toFixed(0)} KiB (budget ${(cap / KiB).toFixed(0)} KiB)`);
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}: ${(bytes / KiB).toFixed(0)} KiB (${cap === Infinity ? 'no budget, reported' : `budget ${(cap / KiB).toFixed(0)} KiB`})`);
 }
 console.log(`${cellFailures ? 'FAIL' : 'ok  '} largest cell: ${largestCellName} ${(largestCell / 1000).toFixed(1)} KB (budget 120 KB)`);
+if (scopeMusic.size) console.log(`info audio scope boot music (ogg): ${[...scopeMusic.values()].reduce((a, b) => a + b, 0) / KiB | 0} KiB (the title track)`);
 console.log(`info rapier chunk (gzip): ${(rapier / KiB).toFixed(0)} KiB; all JS (gzip): ${(allJs / KiB).toFixed(0)} KiB`);
 console.log(`info village critical: ${villageRing.length} cells, ${villageProps.size} prop kinds (${[...villageProps].sort().join(', ')}) + horizon`);
 if (bad) process.exit(1);

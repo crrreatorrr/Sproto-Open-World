@@ -4,6 +4,7 @@
  * the three plugins (music, combat, world), and hands them each frame and each event. Every plugin
  * call is caught on its own: an error drops that call, never the game.
  */
+import { Howler } from 'howler';
 import type { AppState } from '../app/App';
 import { QA_LOG_ENABLED, qaLog } from '../debug/qaLog';
 import type { DungeonEvent } from '../sim/dungeon/DungeonDirector';
@@ -12,12 +13,14 @@ import type { SimEvent } from '../sim/events';
 import type { ReadonlySimView } from '../sim/view';
 import {
   BUSES, type AudioFrame, type AudioPlugin, type AudioRuntime, type AudioSettings, type CombatPlugin,
-  type GunAudioEvent, type HitEvent, type MusicPlugin, type UiSound, type WorldPlugin,
+  type GunAudioEvent, type HitEvent, type MusicPlugin, type Scope, type UiSound, type WorldPlugin,
 } from './api';
 import { isSoundId, type AudioManager } from './AudioManager';
 import { createCombat } from './cues';
-import { createMixer, type LegacyMixer } from './engine/Mixer';
-import { LegacyEngine } from './engine/SoundEngine';
+import { detectFormats } from './engine/format';
+import { lowFetch } from './engine/loader';
+import { createMixer, type WebMixer } from './engine/Mixer';
+import { Engine } from './engine/SoundEngine';
 import { bindLegacy } from './legacy';
 import { createMusic } from './music';
 import { createWorld } from './world';
@@ -39,29 +42,62 @@ export interface SoundRuntime extends AudioRuntime {
   title(): void;
   end(): void;
   applySettings(s: AudioSettings): void;
+  /** Build the mixer graph if Howler's context exists now (unlock). True when attached. */
+  attach(): boolean;
 }
+
+/** Grace before a scope's buffers go (§3.5): region 30 s + 60 s hysteresis, the rest 30 s. */
+const REGION_GRACE = 90;
+const SCOPE_GRACE = 30;
 
 const VOLUME: Record<(typeof BUSES)[number], keyof AudioSettings> = {
   music: 'musicVolume', ambience: 'ambienceVolume', sfx: 'sfxVolume', ui: 'uiVolume', voice: 'voiceVolume',
 };
 
 class Runtime implements SoundRuntime {
-  readonly mixer: LegacyMixer;
-  readonly engine: LegacyEngine;
+  readonly mixer: WebMixer;
+  readonly engine: Engine;
   frame: AudioFrame | null = null;
   private readonly trio: readonly [MusicPlugin, CombatPlugin, WorldPlugin];
   private readonly plugins: readonly AudioPlugin[];
   private pending: Omit<AudioFrame, 'app'> | null = null;
   private app: AppState = 'title';
   private readonly logged = new Set<string>();
+  /** Scopes the runtime itself keeps (play, the region, dungeon, dream), by what holds them. */
+  private playing = false;
+  private region: Scope | null = null;
+  private dungeon = false;
 
   constructor(manager: AudioManager) {
-    this.mixer = createMixer();
-    this.engine = new LegacyEngine(this.mixer, {
+    const howler = Howler as unknown as { ctx?: AudioContext; masterGain?: GainNode; usingWebAudio?: boolean; autoSuspend: boolean };
+    this.mixer = createMixer({
+      ctx: () => (howler.usingWebAudio === false ? undefined : howler.ctx),
+      howlerMaster: () => howler.masterGain,
+      onAttach: () => {
+        // The mixer suspends the context itself when hidden (§3.17); Howler's master stays at 1.
+        howler.autoSuspend = false;
+        manager.mixerAttached();
+      },
+      doc: typeof document === 'undefined' ? null : document,
+    });
+    const mem = typeof navigator === 'undefined' ? undefined : (navigator as { deviceMemory?: number }).deviceMemory;
+    this.engine = new Engine(this.mixer, {
       play: (id, rate, gain, pos) => isSoundId(id) && manager.play(id, rate, gain, pos),
       preload: (ids) => manager.preload(ids.filter(isSoundId)),
+    }, {
+      formats: detectFormats(),
+      base: `${import.meta.env.BASE_URL}assets/audio/`,
+      fetch: lowFetch,
+      media: typeof Audio === 'undefined' ? undefined : (url) => {
+        const a = new Audio();
+        a.src = url;
+        return a;
+      },
+      lowMemory: mem !== undefined && mem <= 4,
     });
     bindLegacy(this, manager);
+    // The title idle: boot sounds (menus, the title track) may download; decoding waits for the context.
+    void this.engine.loadScope('boot');
     // A plugin reads rt.music when it is called, never while it is being built.
     const music = createMusic(this);
     this.trio = [music, createCombat(this), createWorld(this)];
@@ -92,24 +128,61 @@ class Runtime implements SoundRuntime {
     }
   }
 
+  attach(): boolean {
+    const ok = guard(() => this.mixer.attach()) ?? false;
+    if (ok) guard(() => this.engine.update());
+    return ok;
+  }
+
   onFrame(f: Omit<AudioFrame, 'app'>): void {
     this.pending = f;
   }
 
   onMix(app: AppState): void {
     this.app = app;
+    if (!this.mixer.attached) guard(() => this.mixer.attach());
     const f = this.pending;
     if (f) {
       this.pending = null;
       const frame: AudioFrame = { ...f, app };
       this.frame = frame;
-      this.mixer.setListener(frame.camera.pos, frame.camera.fwd, frame.camera.up);
+      guard(() => this.mixer.setListener(frame.camera.pos, frame.camera.fwd, frame.camera.up));
+      guard(() => this.scopes(frame));
       for (const p of this.plugins) guard(() => p.frame?.(frame));
     }
     for (const p of this.plugins) guard(() => p.mix?.(app));
+    guard(() => this.engine.update());
+    guard(() => this.mixer.update());
+  }
+
+  /**
+   * The scopes a play frame implies (§3.5): `play` from the first play frame (which is also when
+   * late loads may start), the region the player stands in, and the dungeon. Boss scopes are the
+   * music plugin's; dream follows dreamStart / dreamEnd.
+   */
+  private scopes(f: AudioFrame): void {
+    if (!this.playing) {
+      this.playing = true;
+      this.engine.allowLateLoads();
+      void this.engine.loadScope('play');
+    }
+    const region: Scope | null = f.region ? `region:${f.region}` : null;
+    if (region !== this.region) {
+      if (this.region) this.engine.releaseScope(this.region, REGION_GRACE);
+      if (region) void this.engine.loadScope(region);
+      this.region = region;
+    }
+    const dungeon = f.mode === 'dungeon';
+    if (dungeon !== this.dungeon) {
+      if (dungeon) void this.engine.loadScope('dungeon');
+      else this.engine.releaseScope('dungeon', SCOPE_GRACE);
+      this.dungeon = dungeon;
+    }
   }
 
   onEvent(view: ReadonlySimView, e: SimEvent, me: EntityId | null): void {
+    if (e.type === 'dreamStart') guard(() => void this.engine.loadScope('dream'));
+    else if (e.type === 'dreamEnd') guard(() => this.engine.releaseScope('dream', SCOPE_GRACE));
     const f = this.eventFrame(view, me);
     for (const p of this.plugins) guard(() => p.event?.(e, f));
   }
@@ -139,6 +212,11 @@ class Runtime implements SoundRuntime {
     for (const p of this.plugins) guard(() => p.end?.());
     this.pending = null;
     this.frame = null;
+    // Quit: the session's scopes go (after their grace), and come back with the next Play.
+    for (const s of ['play', 'dungeon', 'dream', this.region] as const) if (s) guard(() => this.engine.releaseScope(s, SCOPE_GRACE));
+    this.playing = false;
+    this.region = null;
+    this.dungeon = false;
   }
 
   applySettings(s: AudioSettings): void {
