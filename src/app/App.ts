@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { AssetLoader } from '../assets/AssetLoader';
 import { MODELS, STAFF_BOOT_LOD, type ModelKey } from '../assets/manifest';
 import { AudioManager } from '../audio/AudioManager';
-import { playCritSfx, playDryFireSfx, playGunshot, playHitmarkerSfx, playReloadSfx } from '../audio/gunSfx';
 import { zoneAt } from '../audio/zones';
 import { CAM, CameraRig, landingJolt, playCameraMode, type CameraOccluder } from '../camera/CameraRig';
 import { classOf, type ClassId } from '../content/classes';
@@ -349,16 +348,23 @@ export class App {
     this.screenFlash.className = 'screen-flash';
     ui.appendChild(this.screenFlash);
     // Before the menus: the death and rest screens sit under them.
-    this.polish = new Polish({ host: ui, audio: this.audio, fx: this.fx, world: this.world, renderer: this.renderer, ground: (x, z) => this.stream?.heightAt(x, z) ?? null, streamed: MODE === 'world' });
+    this.polish = new Polish({ host: ui, audio: this.audio, fx: this.fx, world: this.world, renderer: this.renderer, ground: (x, z) => this.stream?.heightAt(x, z) ?? null, streamed: MODE === 'world',
+      mode: MODE === 'waves' ? 'sandbox' : MODE,
+      cells: MODE === 'world' ? (cx, cz) => this.stream?.streamer?.grassSource(cx, cz)?.json ?? null : null,
+    });
     this.applySettings(this.settings);
     this.nav = new MenuNav(this.input);
     this.menus = new Menus(ui, this.nav, this.input, {
       play: (cls) => {
         // No new game while a hub visit signs in: it could replace the account's save unasked (QA OW-ON-012).
         if (saveSlot.owner() === 'pending') return;
+        this.audio.unlock();
         void this.diskReady.then(() => this.play(null, cls));
       },
-      continueGame: () => void this.diskReady.then(() => this.play(this.bootSave)),
+      continueGame: () => {
+        this.audio.unlock();
+        void this.diskReady.then(() => this.play(this.bootSave));
+      },
       resume: () => this.resume(),
       journalAvailable: () => this.mode === 'world' || this.mode === 'dungeon',
       journal: () => {
@@ -434,12 +440,13 @@ export class App {
         this.frameData = f;
       });
     }
-    this.nav.onMove = () => this.audio.play('uiHover');
+    // MenuNav names the kind of move (a cursor step, a tab, a slider) once it tells them apart.
+    this.nav.onMove = (kind?: 'move' | 'tab' | 'adjust') => this.audio.ui(kind ?? 'move');
     this.nav.onConfirm = () => {
-      this.audio.play('uiClick');
+      this.audio.ui('confirm');
       this.input.pad.rumble(GAMEPAD.rumble.uiConfirm);
     };
-    this.nav.onBackSound = () => this.audio.play('uiClick', 0.8, 0.7);
+    this.nav.onBackSound = () => this.audio.ui('back');
 
     if (QA_LOG_ENABLED) this.bindQaLog();
     this.bindWindowEvents(canvas);
@@ -482,6 +489,10 @@ export class App {
     // The world streams in behind the title (around the player start), so Play is quick.
     this.stream?.load().catch((err: unknown) => console.warn('[world] the region manifest could not load yet', err));
     requestAnimationFrame((t) => this.frame(t));
+    // The sound runtime (audio/SoundRuntime.ts, its own chunk) loads while the title shows.
+    // Safari has no requestIdleCallback.
+    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(() => void this.audio.load(), { timeout: 2000 });
+    else window.setTimeout(() => void this.audio.load(), 200);
     // N twice opens the hub feedback window: it and its screenshot code load once play has started
     // (startLateLoads), or when N is first pressed before that (that press only starts the load).
   }
@@ -588,6 +599,7 @@ export class App {
 
   private toTitle(): void {
     this.state = 'title';
+    this.audio.title();
     this.hud.visible = false;
     if (SAVED_MODE) this.readSave();
     this.nav.reset(this.menus.title);
@@ -947,6 +959,7 @@ export class App {
     this.outOfReach.clear();
     this.hud.clearToasts();
     this.polish.end();
+    this.audio.end();
     this.bossHud.update(null, 0);
     this.endCardPending = false;
     this.rig.distanceScale = 1;
@@ -1686,6 +1699,7 @@ export class App {
     }
     if (this.dungeonView && this.sim?.dungeonEvents.length) {
       for (const ev of this.sim.dungeonEvents) {
+        this.audio.dungeon(view, ev);
         if (ev.type === 'doorStateChanged') this.dungeonView.setDoorSealed(ev.doorId, ev.sealed);
         else if (ev.type === 'checkpointActivated') {
           this.dungeonView.setCheckpointActivated(ev.checkpointId, true);
@@ -1702,10 +1716,9 @@ export class App {
       }
     }
     if (this.sim?.gunEvents.length) {
-      const vol = this.settings.sfxVolume;
       for (const ev of this.sim.gunEvents) {
+        this.audio.gun(view, ev, this.playerId);
         if (ev.fired) {
-          playGunshot(ev.gunType, vol);
           if (ev.entity === this.playerId) this.viewmodel?.kick(1, ev.hand === 'left' ? 'left' : 'right');
           if (ev.entity === this.playerId) this.player?.fired(ev.hand === 'left' ? 'left' : 'right');
           // Drawn from the model's own barrel when it is where the sim fired from (to within a
@@ -1723,19 +1736,12 @@ export class App {
           this.gunFx.shot(ev.gunType, GUNS[ev.gunType].element, onModel ? tip : ev.muzzle, ev.tracers.map((t) => t.to));
         }
         if (ev.hit) {
-          if (ev.crit) playCritSfx(vol);
-          else playHitmarkerSfx(vol);
           if (ev.entity === this.playerId) {
             if (ev.crit) this.gunCritFlash = 1;
             else this.gunHitFlash = 1;
           }
         }
-        if (ev.dryFire) playDryFireSfx(vol);
-        if (ev.reloadStarted) {
-          playReloadSfx(vol, 'start');
-          if (ev.entity === this.playerId) this.input.pad.rumble(GAMEPAD.rumble.reload);
-        }
-        if (ev.reloadCompleted) playReloadSfx(vol, 'end');
+        if (ev.reloadStarted && ev.entity === this.playerId) this.input.pad.rumble(GAMEPAD.rumble.reload);
       }
     }
   }
@@ -2214,9 +2220,8 @@ export class App {
     if (this.fx.burst(e.pos, spark) > 0) qa('spark');
     if (e.strike) this.fx.strike(e.pos, e.strike);
     this.polish.hit(e, spark, soft);
-    // Resisted hits sound dull (plan §4.6), weak and critical ones bright.
-    const rate = e.affinity === 'resist' ? 0.7 : e.affinity === 'weak' ? 1.12 : e.crit ? 1.2 : 0.95 + Math.random() * 0.1;
-    if (this.audio.play(hurt ? 'hurt' : spell ? 'boltHit' : e.heavy ? 'pillarHit' : 'clash', hurt ? 1 : rate, soft ? 0.35 : 1)) qa('sound');
+    // The hit's one sound (audio/AudioManager.ts hit), on this frame.
+    if (this.audio.hit(view, e, me)) qa('sound');
     if (!hurt) this.revealHit(view, e);
     this.numbers.spawn(e.pos, e.damage, style);
     qa('number');

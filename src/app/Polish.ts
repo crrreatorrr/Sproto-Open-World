@@ -1,8 +1,7 @@
-import { Ambience } from '../audio/Ambience';
+import type { AudioMode, Vec3Like } from '../audio/api';
 import type { AudioManager } from '../audio/AudioManager';
-import { EVENT_SOUNDS, eventSound } from '../audio/eventSounds';
-import { MusicDirector } from '../audio/MusicDirector';
-import { ZONE_SURFACE, zoneAt, type ZoneId } from '../audio/zones';
+import type { CellData } from '../content/world/format';
+import { regionAt } from '../content/world/regions';
 import type { HitFx, SparkStyle } from '../render/fx/HitFx';
 import { loadPlaceholders, placeholders } from '../render/placeholderLoader';
 import { ImpactFx } from '../render/fx/ImpactFx';
@@ -19,16 +18,6 @@ import { ScreenFades } from '../ui/ScreenFades';
 import { motionScale, type Settings } from '../ui/settings';
 import type { AppState } from './App';
 
-/** How often the player's zone is looked up (s). */
-const ZONE_EVERY = 0.5;
-/** Metres of ground covered per footfall, and the slowest speed that makes any (m/s). */
-const STRIDE = 1.9;
-const STEP_MIN_SPEED = 1.2;
-/** The beds and music under a menu, and the beds under a boss fight. */
-const PAUSED_BED = 0.35;
-const PAUSED_MUSIC = 0.5;
-const BOSS_BED = 0.45;
-
 export interface PolishDeps {
   /** The UI layer the full-screen fades go in. */
   host: HTMLElement;
@@ -40,25 +29,26 @@ export interface PolishDeps {
   ground(x: number, z: number): number | null;
   /** The streamed world: it has zones, and shrines to wake at. */
   streamed: boolean;
+  /** What is being played, for sound. */
+  mode: AudioMode;
+  /** The streamed world's loaded cells (sound emitters); null elsewhere. */
+  cells: ((cx: number, cz: number) => CellData | null) | null;
 }
 
 /**
  * The presentation layer over the game's feedback (M6): impact and status visuals, the moments of
- * light, boss music and ambient beds, the sounds of every smaller action, hit reactions, the death
- * and rest screens and the settings that scale them. App hands it each sim event and each frame.
- * It only ever reads the sim.
+ * light, hit reactions, the death and rest screens and the settings that scale them. App hands it
+ * each sim event and each frame, and it hands both on to the sound (audio/AudioManager.ts: music,
+ * beds, footsteps and every event's sound, docs/audio/SOUND_ARCHITECTURE.md). It only ever reads
+ * the sim.
  */
 export class Polish {
   readonly screens: ScreenFades;
-  private readonly music = new MusicDirector();
-  private readonly ambience = new Ambience();
   private readonly impact: ImpactFx;
   private readonly moments: MomentFx;
   private player: PlayerView | null = null;
-  private zone: ZoneId = 'meadow';
-  private zoneClock = 0;
-  private stride = 0;
-  private fighting = false;
+  /** The camera's pose, handed to the sound each frame (the listener). */
+  private readonly camera = { pos: { x: 0, y: 0, z: 0 }, fwd: { x: 0, y: 0, z: -1 }, up: { x: 0, y: 1, z: 0 } };
 
   constructor(private readonly d: PolishDeps) {
     this.screens = new ScreenFades(d.host);
@@ -66,6 +56,8 @@ export class Polish {
     this.moments = new MomentFx(d.fx);
     d.fx.root.add(this.impact.root, this.moments.root);
     d.world.onThaw = (p) => this.impact.shatter(p, 12);
+    // The expansion's placeholder sounds come from the placeholder chunk, which the audio can't import.
+    d.audio.expansionSound = (id) => placeholders()?.playExpansionSound(d.audio, id) ?? false;
   }
 
   /** Apply the player's settings (at boot, and on every change). */
@@ -75,28 +67,19 @@ export class Polish {
     const flash = motionScale(s.flash);
     fx.flashScale = flash;
     BodyGlow.flashScale = flash;
-    audio.setMaster(s.masterVolume);
-    audio.setEffects(s.sfxVolume);
-    this.music.setVolume(s.musicVolume);
-    this.ambience.setVolumes(s.ambienceVolume, s.sfxVolume);
+    audio.applySettings(s);
   }
 
   /** A play session started with this player on screen. */
   begin(player: PlayerView): void {
     this.player = player;
     this.d.world.playerBody = player.root;
-    this.d.audio.preload(EVENT_SOUNDS);
-    this.music.warm();
-    this.ambience.start();
-    this.zoneClock = 0;
   }
 
   /** Back to the title. */
   end(): void {
     this.player = null;
     this.d.world.playerBody = null;
-    this.fighting = false;
-    this.music.stop();
     this.screens.clear();
     this.impact.clear();
     this.moments.clear();
@@ -120,7 +103,7 @@ export class Polish {
 
   /** Every sim event, on the tick it happened. */
   event(view: ReadonlySimView, e: SimEvent, me: EntityId | null): void {
-    eventSound(e, this.d.audio, me);
+    this.d.audio.event(view, e, me);
     const player = this.player;
     switch (e.type) {
       case 'hit':
@@ -146,9 +129,8 @@ export class Polish {
         this.impact.shatter({ x: e.pos.x, y: e.pos.y + 0.6, z: e.pos.z }, 16);
         return;
       case 'spellFx':
-        // A Pacha spell: its placeholder effect, sized to the strike, and the sound it borrows.
+        // A Pacha spell: its placeholder effect, sized to the strike (its sound is the audio's).
         this.playExpansionFx(`vfx_spell_${e.fx}`, e.pos, e.radius ?? 1);
-        placeholders()?.playExpansionSound(this.d.audio, `sfx_spell_${e.fx}`);
         return;
       case 'explode':
         this.burn(e.pos, e.radius * 0.8, e.pos.y - 1);
@@ -158,9 +140,6 @@ export class Polish {
         return;
       case 'bossImpact':
         this.burn(e.pos, 3, e.pos.y);
-        return;
-      case 'bossPhase':
-        this.music.phase(e.phase);
         return;
       case 'death':
         if (e.entity === me) this.screens.died(this.d.streamed ? 'You will wake at the last shrine you rested at' : '');
@@ -200,37 +179,27 @@ export class Polish {
   frame(view: ReadonlySimView, p: Readonly<Entity>, dt: number): void {
     this.impact.update(dt);
     this.moments.update(dt);
-    this.fighting = view.entities.some((e) => e.boss?.state === 'intro' || e.boss?.state === 'fight');
-    this.music.setFight(this.fighting);
-    this.zoneClock -= dt;
-    if (this.zoneClock <= 0) {
-      this.zoneClock = ZONE_EVERY;
-      this.zone = this.d.streamed ? zoneAt(p.tf.pos.x, p.tf.pos.z) : 'meadow';
-      this.ambience.setZone(this.zone);
-    }
-    this.ambience.frame(dt);
-    this.footsteps(p, dt);
+    // The camera's world matrix holds its pose: position, then -Z forward and +Y up.
+    const m = this.d.renderer.camera.matrixWorld.elements;
+    const c = this.camera;
+    set(c.pos, m[12], m[13], m[14]);
+    set(c.fwd, -m[8], -m[9], -m[10]);
+    set(c.up, m[4], m[5], m[6]);
+    const { x, z } = p.tf.pos;
+    this.d.audio.frame({
+      view, me: p.id, player: p, playerView: this.player, dt, mode: this.d.mode, camera: c,
+      cells: this.d.cells, region: this.d.streamed ? regionAt(x, z).id : null,
+    });
   }
 
-  private footsteps(p: Readonly<Entity>, dt: number): void {
-    const speed = p.loco?.speed ?? 0;
-    const action = p.combat?.action?.kind;
-    if (!p.loco?.grounded || speed < STEP_MIN_SPEED || (action && action !== 'cast')) {
-      // The next step lands soon after the player sets off.
-      this.stride = 0.6;
-      return;
-    }
-    this.stride += (speed / STRIDE) * dt;
-    if (this.stride < 1) return;
-    this.stride -= 1;
-    this.ambience.footstep(ZONE_SURFACE[this.zone], p.loco.sprinting ? 1 : 0.75);
-  }
-
-  /** Every rendered frame: how loud the beds and music are in the app's current state. */
+  /** Every rendered frame, in every app state: the sound's mix follows it (menus duck it). */
   mix(state: AppState): void {
-    const paused = state === 'paused';
-    this.music.setDuck(paused ? PAUSED_MUSIC : 1);
-    const bed = state === 'playing' ? 1 : paused ? PAUSED_BED : 0;
-    this.ambience.setDuck(bed * (this.fighting ? BOSS_BED : 1));
+    this.d.audio.mix(state);
   }
+}
+
+function set(v: Vec3Like, x: number, y: number, z: number): void {
+  v.x = x;
+  v.y = y;
+  v.z = z;
 }

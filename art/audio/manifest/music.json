@@ -1,0 +1,281 @@
+[
+  {
+    "id": "mus_title",
+    "status": "new",
+    "bus": "music",
+    "dir": "music",
+    "variants": 1,
+    "loop": true,
+    "priority": 70,
+    "maxInstances": 2,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "boot",
+    "music": {
+      "bpm": 84,
+      "beatsPerBar": 4,
+      "bars": 24
+    },
+    "triggers": [
+      "music.menu"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Whimsical storybook fantasy title theme, warm folk-orchestral: plucked harp and acoustic guitar ostinato, gentle woodwind melody on flute and clarinet, soft strings and light glockenspiel, 84 BPM in 4/4, hopeful and inviting with a sense of a big adventure ahead, swells gently in the middle and settles back, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 71.4,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "IWGx6he5e0QtUSbfGc4C",
+      "credits": 1070,
+      "alt_takes": [
+        "pTlRdVAyL4MSoJRVgRHY"
+      ]
+    }
+  },
+  {
+    "id": "mus_explore_sproutvale",
+    "status": "new",
+    "bus": "music",
+    "dir": "music",
+    "variants": 1,
+    "loop": true,
+    "priority": 70,
+    "maxInstances": 2,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:sproutvale",
+    "music": {
+      "bpm": 100,
+      "beatsPerBar": 4,
+      "bars": 32
+    },
+    "triggers": [
+      "music.explore.sproutvale"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Light pastoral cartoon adventure exploration music, folk-orchestral: bouncy pizzicato strings, acoustic guitar, playful recorder and ocarina melody, soft hand percussion and shaker, 100 BPM in 4/4, sunny, curious and carefree, steady relaxed energy that stays out of the way, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 79.2,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "1aXeBG9ebO8JA0TLNrva",
+      "credits": 594
+    },
+    "notes": "loop seam level jump 8.77 dB; seam check flags 8.8 dB: a musical downbeat at the loop point; the seam is sample-continuous"
+  },
+  {
+    "id": "mus_town_bellmere",
+    "status": "new",
+    "bus": "music",
+    "dir": "music",
+    "variants": 1,
+    "loop": true,
+    "priority": 70,
+    "maxInstances": 2,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:town",
+    "music": {
+      "bpm": 112,
+      "beatsPerBar": 4,
+      "bars": 32
+    },
+    "triggers": [
+      "music.explore.town"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Cheerful bustling medieval market town music, folk ensemble: accordion and fiddle melody, lute strumming, upright bass, tambourine and frame drum, 112 BPM in 4/4, friendly and lively, a busy happy village square, steady energy, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 70.7,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "IZSP27g03MxO0J8N2u0n",
+      "credits": 530
+    }
+  },
+  {
+    "id": "mus_explore_maple",
+    "status": "new",
+    "bus": "music",
+    "dir": "music",
+    "variants": 1,
+    "loop": true,
+    "priority": 70,
+    "maxInstances": 2,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:zen",
+    "music": {
+      "bpm": 80,
+      "beatsPerBar": 4,
+      "bars": 24
+    },
+    "triggers": [
+      "music.explore.zen"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Serene East Asian inspired garden terrace music, koto and shakuhachi flute melody over soft string pads, light wind chimes and gentle taiko accents, 80 BPM in 4/4, calm, reflective and graceful, autumn maple leaves mood, steady low energy, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 75,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "r66JlKIkBt6kHU0ocJZJ",
+      "credits": 562
+    }
+  },
+  {
+    "id": "mus_explore_willowrun",
+    "status": "new",
+    "bus": "music",
+    "dir": "music",
+    "variants": 1,
+    "loop": true,
+    "priority": 70,
+    "maxInstances": 2,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:river",
+    "music": {
+      "bpm": 92,
+      "beatsPerBar": 4,
+      "bars": 28
+    },
+    "triggers": [
+      "music.explore.river",
+      "music.explore.waterfalls"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Flowing riverside fantasy exploration music, rippling harp arpeggios, celesta and soft flute melody, warm cello line, light brushed percussion, 92 BPM in 4/4, peaceful and airy like water and willow trees, gently moving steady energy, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 75.7,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "cQfZYokZZyTMmPl27rsB",
+      "credits": 568
+    }
+  },
+  {
+    "id": "mus_explore_frostspine",
+    "status": "new",
+    "bus": "music",
+    "dir": "music",
+    "variants": 1,
+    "loop": true,
+    "priority": 70,
+    "maxInstances": 2,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:mountains",
+    "music": {
+      "bpm": 76,
+      "beatsPerBar": 4,
+      "bars": 24
+    },
+    "triggers": [
+      "music.explore.mountains"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Cold mountain highland exploration music, sparse and wide: solo low whistle and horn melody, sustained icy string pads, crystalline bells and glassy piano notes, distant timpani rolls, 76 BPM in 4/4, lonely, majestic and chilly, steady restrained energy, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 78.9,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "ZVp470o9XqdwLAWA4xCW",
+      "credits": 592
+    },
+    "notes": "the file (75.729 s) is 60 ms shorter than 24 bars at 76 BPM (75.789 s): measure the loop end before quantising on it"
+  },
+  {
+    "id": "mus_dungeon_rootdeep",
+    "status": "new",
+    "bus": "music",
+    "dir": "music",
+    "variants": 1,
+    "loop": true,
+    "priority": 70,
+    "maxInstances": 2,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:rootdeep",
+    "music": {
+      "bpm": 70,
+      "beatsPerBar": 4,
+      "bars": 20
+    },
+    "triggers": [
+      "music.explore.rootdeep",
+      "music.dungeon"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Dark underground root cavern dungeon music, low droning cellos and contrabass, muted marimba and woody percussion clicks, eerie bowed glass and breathy low flute, 70 BPM in 4/4, mysterious, damp and tense but not horror, steady creeping energy, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 72,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "D76OMgFkG2NDM3mI8wBp",
+      "credits": 540
+    }
+  },
+  {
+    "id": "mus_combat",
+    "status": "new",
+    "bus": "music",
+    "dir": "music",
+    "variants": 1,
+    "loop": true,
+    "priority": 70,
+    "maxInstances": 2,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "play",
+    "music": {
+      "bpm": 140,
+      "beatsPerBar": 4,
+      "bars": 40
+    },
+    "triggers": [
+      "music.combat"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Energetic cartoon fantasy battle music for fighting a group of monsters, driving staccato strings, punchy brass stabs, snare and tom ostinato, fiddle runs, 140 BPM in 4/4, urgent and exciting but playful, high steady energy, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 70.3,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "OTiDQnkHVEGgZm6ed1ui",
+      "credits": 527
+    }
+  }
+]

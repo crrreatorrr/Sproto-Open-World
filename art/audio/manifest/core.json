@@ -1,0 +1,575 @@
+[
+  {
+    "id": "uiClick",
+    "status": "existing",
+    "bus": "ui",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "priority": 30,
+    "scope": "boot",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/uiClick.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "uiHover",
+    "status": "existing",
+    "bus": "ui",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "priority": 30,
+    "scope": "boot",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/uiHover.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "dodge",
+    "status": "existing",
+    "bus": "sfx",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "scope": "play",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/dodge.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "clash",
+    "status": "existing",
+    "bus": "sfx",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "scope": "play",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/clash.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "hurt",
+    "status": "existing",
+    "bus": "sfx",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "scope": "play",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/hurt.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "shieldBlock",
+    "status": "existing",
+    "bus": "sfx",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "scope": "play",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/shieldBlock.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "shieldPerfect",
+    "status": "existing",
+    "bus": "sfx",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "scope": "play",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/shieldPerfect.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "shieldUp",
+    "status": "existing",
+    "bus": "sfx",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "scope": "play",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/shieldUp.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "boltCast",
+    "status": "existing",
+    "bus": "sfx",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "scope": "play",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/boltCast.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "noMana",
+    "status": "existing",
+    "bus": "sfx",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "scope": "play",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/noMana.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "rugWhoosh",
+    "status": "existing",
+    "bus": "sfx",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "scope": "play",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/rugWhoosh.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "carpetWhoosh",
+    "status": "existing",
+    "bus": "sfx",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "scope": "play",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/carpetWhoosh.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "lockBeep",
+    "status": "existing",
+    "bus": "sfx",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "scope": "play",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/lockBeep.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "stunCharge",
+    "status": "existing",
+    "bus": "sfx",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "scope": "play",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/stunCharge.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "bossSlam",
+    "status": "existing",
+    "bus": "sfx",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "scope": "play",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/bossSlam.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "pillarHit",
+    "status": "existing",
+    "bus": "sfx",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "scope": "play",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/pillarHit.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "roundLose",
+    "status": "existing",
+    "bus": "sfx",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "scope": "play",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/roundLose.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "boltHit",
+    "status": "existing",
+    "bus": "sfx",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "scope": "play",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/boltHit.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "blastExplode",
+    "status": "existing",
+    "bus": "sfx",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "scope": "play",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/blastExplode.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "bossRoar",
+    "status": "existing",
+    "bus": "sfx",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "scope": "play",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/bossRoar.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "bossRise",
+    "status": "existing",
+    "bus": "sfx",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "scope": "play",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/bossRise.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "victory",
+    "status": "existing",
+    "bus": "sfx",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "scope": "play",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/victory.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "defeat",
+    "status": "existing",
+    "bus": "sfx",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "scope": "play",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/defeat.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "roundWin",
+    "status": "existing",
+    "bus": "sfx",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "scope": "play",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/roundWin.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "spellLearned",
+    "status": "existing",
+    "bus": "sfx",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "scope": "play",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/spellLearned.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "ultReady",
+    "status": "existing",
+    "bus": "sfx",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "scope": "play",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/ultReady.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "ticketPickup",
+    "status": "existing",
+    "bus": "sfx",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "scope": "play",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/ticketPickup.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "lifePackPickup",
+    "status": "existing",
+    "bus": "sfx",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "scope": "play",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/lifePackPickup.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "fireBurn",
+    "status": "existing",
+    "bus": "sfx",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "scope": "play",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/fireBurn.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "stunHit",
+    "status": "existing",
+    "bus": "sfx",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "scope": "play",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/stunHit.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "fizzle",
+    "status": "existing",
+    "bus": "sfx",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "scope": "play",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/fizzle.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "pillarCrumble",
+    "status": "existing",
+    "bus": "sfx",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": false,
+    "scope": "play",
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/pillarCrumble.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  },
+  {
+    "id": "musicBattle",
+    "status": "existing",
+    "bus": "music",
+    "dir": "legacy",
+    "variants": 1,
+    "loop": true,
+    "scope": "play",
+    "priority": 70,
+    "maxInstances": 2,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "music": {
+      "bpm": 0,
+      "beatsPerBar": 4,
+      "bars": 0,
+      "loopEnd": 15.978
+    },
+    "triggers": [],
+    "source": {
+      "generator": "import",
+      "repo": "sproto-duel",
+      "path": "public/assets/audio/placeholder/musicBattle.wav",
+      "commit": "555062752f61e76af56000c8da46ed9865a9ee7d",
+      "imported": "public/assets/IMPORTED.json"
+    }
+  }
+]

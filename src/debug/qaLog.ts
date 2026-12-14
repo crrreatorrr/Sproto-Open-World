@@ -11,7 +11,9 @@ export interface QaEntry {
   kind:
     | 'press' | 'command' | 'attackStart' | 'pose' | 'hit' | 'hitstop' | 'spark' | 'sound' | 'number'
     // M1b: spell and wave events (the smoke test's sandbox run reads them).
-    | 'castStart' | 'cast' | 'castPose' | 'noMana' | 'cooldown' | 'explode' | 'nova' | 'zap' | 'status' | 'wave' | 'waveClear';
+    | 'castStart' | 'cast' | 'castPose' | 'noMana' | 'cooldown' | 'explode' | 'nova' | 'zap' | 'status' | 'wave' | 'waveClear'
+    // The sound runtime's log (audio/SoundRuntime.ts `log`): music director transitions and audio notes.
+    | 'music' | 'audio';
   /** Sim tick, where one applies. */
   tick?: number;
   /** Hit number (pairs reactions with their hit), or the button / move. */

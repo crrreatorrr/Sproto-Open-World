@@ -93,6 +93,8 @@ const DEFERRED = [
   'render/PortraitStudio.ts',
   // The hub feedback window.
   'hub/feedback.ts',
+  // The sound runtime: mixer, engine and the music, combat and world plugins (AudioManager.load).
+  'audio/SoundRuntime.ts',
 ];
 
 describe('architecture', () => {
@@ -124,9 +126,9 @@ describe('architecture', () => {
     }
   });
 
-  it('render, camera and ui see only the ReadonlySimView, never SimWorld', () => {
+  it('render, camera, ui and audio see only the ReadonlySimView, never SimWorld', () => {
     for (const f of files(SRC)) {
-      if (!/^(render|camera|ui)\//.test(rel(f))) continue;
+      if (!/^(render|camera|ui|audio)\//.test(rel(f))) continue;
       for (const imp of imports(code(f))) expect(/SimWorld|physics\/PhysicsWorld$/.test(imp), `${rel(f)} imports ${imp}`).toBe(false);
     }
   });
@@ -180,7 +182,7 @@ describe('architecture', () => {
       expect(boot.has(d), `${d} is imported statically from the boot path`).toBe(false);
     }
     // Each deferred chunk's entry is fetched somewhere by import().
-    for (const d of ['app/PvpArenaMode.ts', 'render/dungeon/DungeonView.ts', 'world/AmbientLife.ts', 'ui/gameMenu.ts', 'render/views/lateViews.ts', 'hub/feedback.ts', 'debug/frameData.ts', 'debug/Overlay.ts']) {
+    for (const d of ['app/PvpArenaMode.ts', 'render/dungeon/DungeonView.ts', 'world/AmbientLife.ts', 'ui/gameMenu.ts', 'render/views/lateViews.ts', 'hub/feedback.ts', 'debug/frameData.ts', 'debug/Overlay.ts', 'audio/SoundRuntime.ts']) {
       expect(dynamic.has(d), `${d} is loaded by import()`).toBe(true);
     }
   });
