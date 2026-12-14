@@ -64,6 +64,7 @@ import { mountCalls, MOUNT_RUNNER } from './systems/mountCall';
 import { cancelMount, followRiders, ridingMotion } from './systems/riding';
 import { vitals } from './systems/vitals';
 import { dreamActions, isDreaming, stepDream, syncLayer, type DreamHost } from './systems/dream';
+import { flyCondor, signalCondor } from './systems/condor';
 import { wander } from './systems/wander';
 import { edgeWardens } from './systems/edgeWarden';
 import { godVitals } from './systems/god';
@@ -393,7 +394,10 @@ export class SimWorld {
       const pos = { x: n.pos[0], y: n.pos[1], z: n.pos[2] };
       this.add({
         id: this.nextId++, kind: 'npc', tf: { pos, prevPos: { ...pos }, yaw: n.yaw, prevYaw: n.yaw, vel: { x: 0, y: 0, z: 0 } },
-        body: { ...def.body }, npc: { id: n.id }, view: { model: def.model }, ...(this.streamed ? { settle: true as const } : {}),
+        view: { model: def.model },
+        ...(n.npc === 'condor'
+          ? { npc: { id: n.id, flight: { home: { ...pos }, until: 0, cooldown: 0, talking: false } } }
+          : { body: { ...def.body }, npc: { id: n.id }, ...(this.streamed ? { settle: true as const } : {}) }),
         ...(n.layer ? { layer: n.layer } : {}),
       });
       this.places.set(n.id, { ...pos });
@@ -1098,6 +1102,13 @@ export class SimWorld {
     wander({
       now: this.now, entities: this.entities, events: this.events, world: this.world, physics: this.physics, still: noGround, streamed: this.streamed,
       locate: (id) => this.places.get(id) ?? null, moved: (id, pos) => this.movePlace(id, pos),
+      fly: (bird) => {
+        for (const shot of this.gunEvents) {
+          const caller = this.byId.get(shot.entity);
+          if (caller) for (const ray of shot.tracers) signalCondor(bird, caller, ray.from, ray.to, this.now);
+        }
+        flyCondor(rpg, bird, this.physics);
+      },
     });
     godVitals(this.entities);
     // Kills feed XP and loot; then pickups, triggers and the quest runtime see this tick's events.

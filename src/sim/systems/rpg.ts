@@ -449,7 +449,7 @@ function enterNode(ctx: RpgCtx, e: Entity, npc: string, nodeId: string | undefin
   applyEffects(ctx, e, node.do);
 }
 
-function startTalk(ctx: RpgCtx, e: Entity, npc: string): void {
+export function startTalk(ctx: RpgCtx, e: Entity, npc: string): void {
   const p = e.progress!;
   const graph = DIALOGUE[NPCS[npc]?.dialogue ?? npc];
   if (!graph) return;

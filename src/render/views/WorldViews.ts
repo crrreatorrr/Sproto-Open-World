@@ -109,6 +109,7 @@ export class WorldViews {
   /** Shrine views by content id (a rest pulses its shrine). */
   private readonly shrines = new Map<string, ShrineView>();
   private rebuildViews = false;
+  private playable = false;
   /** Lazy enemy models: requested (false) and ready to draw (true). */
   private readonly lazyModels = new Map<string, boolean>();
   /** The size each view was made at: a camp's new affix (after a rest) can change it. */
@@ -134,6 +135,7 @@ export class WorldViews {
 
   /** Fetch the deferred views now (App, once play has started). */
   preloadLate(): void {
+    this.playable = true;
     this.lateViews();
   }
 
@@ -230,6 +232,8 @@ export class WorldViews {
       // Not drawn (far away, not set down yet, a faded corpse, out of the dream layer showing): the
       // sweep below drops any old view.
       if (e.offLayer || !wantsView(e, me, v !== undefined)) continue;
+      // The Condor circles spawn, but its model can wait until the player has ground underfoot.
+      if (!this.playable && e.npc?.flight) continue;
       // A mouth's look follows the flags. Sealed (and motes out of range) returns null and is not cached.
       if (e.interactable?.kind === 'portal' && v instanceof PortalView) {
         const look = portalShown(e.interactable.id, e.interactable.used, this.drawFlags, e.tf.pos, this.drawPlayer);

@@ -3,6 +3,7 @@ import type { AssetLoader, ModelInstance } from '../assets/AssetLoader';
 import { MODELS, type ModelEntry, type ModelKey } from '../assets/manifest';
 import { NPCS } from '../content/npcs';
 import { Animator } from './anim/Animator';
+import { bindCondorTrails } from './views/condorTrails';
 import { NPC_TINTS } from './views/RpgViews';
 
 /** Portrait side in pixels. */
@@ -128,11 +129,16 @@ export class PortraitStudio {
     }
     const materials = tintModel(model.root, NPC_TINTS[key]);
     const animator = new Animator(model.root, model.clips);
-    if (animator.has('idle')) animator.loop('idle', 1, 0);
+    if (animator.has('flight')) animator.loop('flight', 1, 0);
+    else if (animator.has('idle')) animator.loop('idle', 1, 0);
     animator.update(0);
     this.scene.add(model.root);
     model.root.updateMatrixWorld(true);
-    this.frameFace(model.root, (MODELS[key] as ModelEntry).fitHeight ?? 1.8);
+    if (key === 'npc_condor') {
+      bindCondorTrails(model.root);
+      this.camera.position.set(0.37, 0.13, 1.05);
+      this.camera.lookAt(0, 0, 0.18);
+    } else this.frameFace(model.root, (MODELS[key] as ModelEntry).fitHeight ?? 1.8);
     try {
       // The studio's lights make their own shader variants: build them without stalling a frame.
       await this.renderer.compileAsync(this.scene, this.camera);

@@ -10,8 +10,10 @@ import { SPELLS } from '../../src/content/spells';
 import { SPROUTVALE_CONTENT as C } from '../../src/content/world/sproutvaleContent';
 import { accountSaveCloudBody } from '../../src/save/accountSave';
 import { migrate } from '../../src/save/migrations';
+import { signalCondor } from '../../src/sim/systems/condor';
+import { choose } from './m3Helpers';
 import type { SimWorld } from '../../src/sim/SimWorld';
-import { bakedWorld, buy, die, hunt, playQuest, prog, reload, rest, statusOf, talk, tick, use } from './quests-helpers';
+import { bakedWorld, buy, die, hunt, playQuest, prog, reload, rest, standAt, statusOf, talk, tick, use } from './quests-helpers';
 
 /** The order a player meets them in: every quest in the game, from a fresh save. */
 const ORDER = [
@@ -141,6 +143,18 @@ describe('every quest, start to finish, on the baked world', () => {
     const dreamOnly = new Set(EXPANSION_PACKS.flatMap((p) => p.region.npcs ?? []).filter((n) => n.layer === 'dream').map((n) => n.npc));
     for (const npc of Object.keys(NPCS)) {
       if (dreamOnly.has(npc)) continue;
+      // An airborne visitor answers a signal, even after the last quest.
+      if (npc === 'condor') {
+        standAt(w, 256, 58);
+        const p = w.playerEntity(0)!;
+        const bird = w.entities.find(e => e.npc?.id === npc)!;
+        expect(signalCondor(bird, p, p.tf.pos, bird.tf.pos, w.now)).toBe(true);
+        for (let i = 0; i < 240 && !prog(w).dialogue; i++) tick(w);
+        expect(prog(w).dialogue?.npc).toBe(npc);
+        tick(w, choose(2));
+        expect(prog(w).dialogue).toBeNull();
+        continue;
+      }
       const loc = w.locate(npc);
       if (loc && ((loc.x >= 0 && loc.x < 512 && loc.z >= 0 && loc.z < 512) || loc.x >= 4096)) talk(w, npc);
     }

@@ -91,6 +91,8 @@ export const SPROUTVALE_CONTENT: RegionContent = {
     { id: 'captain_agent', npc: 'captain_agent', pos: [268, V, 84], yaw: -Math.PI * 0.5 },
     { id: 'farmer_broccoli', npc: 'farmer_broccoli', pos: [174, G, 124], yaw: -Math.PI * 0.7 },
     { id: 'miller_pepe', npc: 'miller_pepe', pos: [386, G, 132], yaw: Math.PI * 0.6 },
+    // First pass over the village green. Condor stays airborne and has no ground collider.
+    { id: 'condor', npc: 'condor', pos: [256, V + 7.5, 74], yaw: Math.PI / 2, layer: 'waking' },
     // Nobu at the root arch, and again at the north cliffs. He does not follow.
     { id: 'nobu', npc: 'nobu', pos: [184, G, 368], yaw: Math.PI },
     { id: 'nobu_pass', npc: 'nobu_pass', pos: [256, G, 488], yaw: Math.PI },
