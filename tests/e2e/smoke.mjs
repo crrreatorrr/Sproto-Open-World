@@ -168,6 +168,19 @@ try {
   check(s.state === 'playing', 'A on the Wizard starts the game');
   check(s.staffMounted === true, 'staff mounted on socket_staff');
   check(s.clips.length === 37 && s.clips.includes('attack_light_1') && s.clips.includes('block') && s.clips.includes('reload') && s.clips.includes('dual'), 'player.glb has all 37 clips (21 of its own, 16 from Sproto Shooter)', s.clips.join(','));
+  // The music director leaves the title for explore (docs/audio/SOUND_ARCHITECTURE.md §7). Matched as
+  // `→explore`, not `menu→explore`: a pad-only headless run may never unlock audio, so the title track
+  // never starts and the director goes `off→explore`.
+  {
+    const toExplore = (log) => log.some((e) => e.kind === 'music' && /→explore\b/.test(e.what ?? ''));
+    let log = [];
+    for (let i = 0; i < 30 && !toExplore(log); i++) {
+      if (i) await frames(10);
+      log = await page.evaluate(() => window.__qa.log());
+    }
+    const music = log.filter((e) => e.kind === 'music').map((e) => (e.what ?? '').split(' ')[0]);
+    check(toExplore(log), 'the music director goes to explore on Play', music.slice(-4).join(', ') || 'no music log');
+  }
 
   // Long tasks from here on (loading is allowed to be heavy).
   await page.evaluate(() => {

@@ -1,0 +1,1217 @@
+[
+  {
+    "id": "sfx_fs_grass_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_fs_grass_01.ogg",
+      "public/assets/audio/sfx/sfx_fs_grass_01.m4a"
+    ],
+    "node_id": "rrCIzy5OKQrfJRfCLLkR",
+    "generation_id": "obvmNFdakDrwJV6WuUaU",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Single light footstep on short grass, soft leafy swish and gentle earthy pad, left foot, heel then toe, close-mic, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.427,
+      "lufs": -21.6,
+      "truePeak": -1.9
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_fs_grass_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_fs_grass_02.ogg",
+      "public/assets/audio/sfx/sfx_fs_grass_02.m4a"
+    ],
+    "node_id": "GQ1q9HsqZVexCCqdq8oV",
+    "generation_id": "ND9gPMzaH6xkp94ZBeTO",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Single light footstep on short grass, soft leafy swish and gentle earthy pad, right foot, slightly heavier, close-mic, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.453,
+      "lufs": -19.1,
+      "truePeak": -2.6
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_fs_grass_03",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_fs_grass_03.ogg",
+      "public/assets/audio/sfx/sfx_fs_grass_03.m4a"
+    ],
+    "node_id": "iBbQzWWa3BYO9pIKJred",
+    "generation_id": "RMLczT5Pssnc4eYFMM7d",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Single light footstep on short grass, soft leafy swish and gentle earthy pad, quick light step on the ball of the foot, close-mic, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.461,
+      "lufs": -21.4,
+      "truePeak": -2.8
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_fs_grass_04",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_fs_grass_04.ogg",
+      "public/assets/audio/sfx/sfx_fs_grass_04.m4a"
+    ],
+    "node_id": "KbT9kfRtNGWFXW3aySPH",
+    "generation_id": "AInT3JRokryPjwYHlctJ",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Single light footstep on short grass, soft leafy swish and gentle earthy pad, step with a small scuff, close-mic, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.448,
+      "lufs": -19.3,
+      "truePeak": -2.3
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_fs_dirt_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_fs_dirt_01.ogg",
+      "public/assets/audio/sfx/sfx_fs_dirt_01.m4a"
+    ],
+    "node_id": "Edh07cWOgE4UXBFGRBY6",
+    "generation_id": "fPWCadNe7DrCnA7t1NZc",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Single light footstep on a packed dirt path, soft gritty crunch, left foot, heel then toe, close-mic, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.41,
+      "lufs": -26.5,
+      "truePeak": -2.4
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_fs_dirt_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_fs_dirt_02.ogg",
+      "public/assets/audio/sfx/sfx_fs_dirt_02.m4a"
+    ],
+    "node_id": "eU5nDqmfwBSVTp4Wogum",
+    "generation_id": "JLFpL6YFoYd2A8NrI8f9",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Single light footstep on a packed dirt path, soft gritty crunch, right foot, slightly heavier, close-mic, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.373,
+      "lufs": -70,
+      "truePeak": -2.8
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_fs_dirt_03",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_fs_dirt_03.ogg",
+      "public/assets/audio/sfx/sfx_fs_dirt_03.m4a"
+    ],
+    "node_id": "Km4YiASkAQi45Ui9viz6",
+    "generation_id": "iI3AIbAoqDFkdt6QDuAs",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Single light footstep on a packed dirt path, soft gritty crunch, quick light step on the ball of the foot, close-mic, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.419,
+      "lufs": -24.7,
+      "truePeak": -2.7
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_fs_dirt_04",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_fs_dirt_04.ogg",
+      "public/assets/audio/sfx/sfx_fs_dirt_04.m4a"
+    ],
+    "node_id": "Gupfbpn5kL6T14Q4bHh4",
+    "generation_id": "ZzzIRYu76wFYGJqdMGW6",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Single light footstep on a packed dirt path, soft gritty crunch, step with a small scuff, close-mic, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.399,
+      "lufs": -70,
+      "truePeak": -2.6
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_fs_stone_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_fs_stone_01.ogg",
+      "public/assets/audio/sfx/sfx_fs_stone_01.m4a"
+    ],
+    "node_id": "YU7AbKCgiosVPdGAwrOd",
+    "generation_id": "rlhVwOjJkckQUBaMUM4X",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Single light footstep on stone cobbles, crisp hard tap with a slight gritty scrape, left foot, heel then toe, close-mic, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.312,
+      "lufs": -70,
+      "truePeak": -2.5
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_fs_stone_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_fs_stone_02.ogg",
+      "public/assets/audio/sfx/sfx_fs_stone_02.m4a"
+    ],
+    "node_id": "SAt3XZ0s9H3E9WV9HZRg",
+    "generation_id": "VaST84Q1LC5tLzkWRa86",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Single light footstep on stone cobbles, crisp hard tap with a slight gritty scrape, right foot, slightly heavier, close-mic, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.411,
+      "lufs": -26.5,
+      "truePeak": -2.8
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_fs_stone_03",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_fs_stone_03.ogg",
+      "public/assets/audio/sfx/sfx_fs_stone_03.m4a"
+    ],
+    "node_id": "sarKxxoYN3gEqb75q76U",
+    "generation_id": "AYSlqtVZtYdHcM2EwktU",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Single light footstep on stone cobbles, crisp hard tap with a slight gritty scrape, quick light step on the ball of the foot, close-mic, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.266,
+      "lufs": -70,
+      "truePeak": -2.3
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_fs_stone_04",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_fs_stone_04.ogg",
+      "public/assets/audio/sfx/sfx_fs_stone_04.m4a"
+    ],
+    "node_id": "sY4AhqSPvUbB6tWxwTcl",
+    "generation_id": "m0ZQ8vc6ajUe3RdlG9Tc",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Single light footstep on stone cobbles, crisp hard tap with a slight gritty scrape, step with a small scuff, close-mic, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.387,
+      "lufs": -70,
+      "truePeak": -2.6
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_fs_wood_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_fs_wood_01.ogg",
+      "public/assets/audio/sfx/sfx_fs_wood_01.m4a"
+    ],
+    "node_id": "3cb82ZhsRSB88pqZfxN7",
+    "generation_id": "cTXSeMQrNB1FYE1Yabyu",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Single light footstep on hollow wooden planks, warm resonant knock, left foot, heel then toe, close-mic, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.28,
+      "lufs": -70,
+      "truePeak": -2.4
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_fs_wood_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_fs_wood_02.ogg",
+      "public/assets/audio/sfx/sfx_fs_wood_02.m4a"
+    ],
+    "node_id": "1pRQEfn7WwR2GEG73HzC",
+    "generation_id": "lo5V42sdU7JWSZc8t0hm",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Single light footstep on hollow wooden planks, warm resonant knock, right foot, slightly heavier, close-mic, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.306,
+      "lufs": -70,
+      "truePeak": -2.4
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_fs_wood_03",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_fs_wood_03.ogg",
+      "public/assets/audio/sfx/sfx_fs_wood_03.m4a"
+    ],
+    "node_id": "QuoUBsgvpYupgkoBIoUJ",
+    "generation_id": "OO2nDPDEET56HjTWLI31",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Single light footstep on hollow wooden planks, warm resonant knock, quick light step on the ball of the foot, close-mic, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.413,
+      "lufs": -25.6,
+      "truePeak": -2.7
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_fs_wood_04",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_fs_wood_04.ogg",
+      "public/assets/audio/sfx/sfx_fs_wood_04.m4a"
+    ],
+    "node_id": "qjrJ0ZIhL8mmEOoNdBaq",
+    "generation_id": "C4rYSGt3SomXiayOuQUs",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Single light footstep on hollow wooden planks, warm resonant knock, step with a small scuff, close-mic, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.336,
+      "lufs": -70,
+      "truePeak": -2.5
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_fs_snow_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_fs_snow_01.ogg",
+      "public/assets/audio/sfx/sfx_fs_snow_01.m4a"
+    ],
+    "node_id": "3ruXofSxjaNlLOabRQkv",
+    "generation_id": "9hBUoSgYSu77l6IHjWQZ",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Single light footstep in fresh powder snow, soft squeaky crunch, left foot, heel then toe, close-mic, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.46,
+      "lufs": -17.9,
+      "truePeak": -2.4
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_fs_snow_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_fs_snow_02.ogg",
+      "public/assets/audio/sfx/sfx_fs_snow_02.m4a"
+    ],
+    "node_id": "wGfOHYOo6WsuyEK0xY0F",
+    "generation_id": "QWpUjJdI7tizuDUyXdGp",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Single light footstep in fresh powder snow, soft squeaky crunch, right foot, slightly heavier, close-mic, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.466,
+      "lufs": -20.2,
+      "truePeak": -2.1
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_fs_snow_03",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_fs_snow_03.ogg",
+      "public/assets/audio/sfx/sfx_fs_snow_03.m4a"
+    ],
+    "node_id": "MMBCwm3kMHlitPstPVwR",
+    "generation_id": "DDnxEcpOmuiKTedLthO5",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Single light footstep in fresh powder snow, soft squeaky crunch, quick light step on the ball of the foot, close-mic, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.425,
+      "lufs": -20.3,
+      "truePeak": -3.4
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_fs_snow_04",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_fs_snow_04.ogg",
+      "public/assets/audio/sfx/sfx_fs_snow_04.m4a"
+    ],
+    "node_id": "KyhysSqg4EBVCXf3LqNJ",
+    "generation_id": "51H2fFg2biSpmKWbAZhr",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Single light footstep in fresh powder snow, soft squeaky crunch, step with a small scuff, close-mic, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.487,
+      "lufs": -17.9,
+      "truePeak": -2.3
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_fs_water_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_fs_water_01.ogg",
+      "public/assets/audio/sfx/sfx_fs_water_01.m4a"
+    ],
+    "node_id": "eXM7pfZN1CPEi4mNUMQC",
+    "generation_id": "qclaRIyTDL3C3T4zjKyT",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Single light footstep in ankle-deep shallow water, quick splash with a few drips, left foot, heel then toe, close-mic, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.372,
+      "lufs": -70,
+      "truePeak": -2.1
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_fs_water_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_fs_water_02.ogg",
+      "public/assets/audio/sfx/sfx_fs_water_02.m4a"
+    ],
+    "node_id": "mAqIou5NgOu0JZMNR9O8",
+    "generation_id": "ozWSusRZeNuAb14bK5MH",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Single light footstep in ankle-deep shallow water, quick splash with a few drips, right foot, slightly heavier, close-mic, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.391,
+      "lufs": -70,
+      "truePeak": -2.2
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_fs_water_03",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_fs_water_03.ogg",
+      "public/assets/audio/sfx/sfx_fs_water_03.m4a"
+    ],
+    "node_id": "sYWEcvRURIhm2fpTvF3X",
+    "generation_id": "LfyqRCkCAXlSZjQiwBEH",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Single light footstep in ankle-deep shallow water, quick splash with a few drips, quick light step on the ball of the foot, close-mic, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.42,
+      "lufs": -28.8,
+      "truePeak": -2.3
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_fs_water_04",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_fs_water_04.ogg",
+      "public/assets/audio/sfx/sfx_fs_water_04.m4a"
+    ],
+    "node_id": "O8MM3ml4WNz04xQJd4RG",
+    "generation_id": "Gs6CqrqzLuhJ8UavN4yp",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Single light footstep in ankle-deep shallow water, quick splash with a few drips, step with a small scuff, close-mic, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.394,
+      "lufs": -70,
+      "truePeak": -2.6
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_fs_cave_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_fs_cave_01.ogg",
+      "public/assets/audio/sfx/sfx_fs_cave_01.m4a"
+    ],
+    "node_id": "bx3BetUwdDWGbka5Vy2g",
+    "generation_id": "kkeC2BGTZQTQPbmJiscs",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Single light footstep on damp cave rock, hard tap with a faint gritty scrape, left foot, heel then toe, close-mic, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.308,
+      "lufs": -70,
+      "truePeak": -2.4
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_fs_cave_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_fs_cave_02.ogg",
+      "public/assets/audio/sfx/sfx_fs_cave_02.m4a"
+    ],
+    "node_id": "d84Z0yymwBWU0A2EACV8",
+    "generation_id": "eGGfXcJszkDNmKLsodbA",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Single light footstep on damp cave rock, hard tap with a faint gritty scrape, right foot, slightly heavier, close-mic, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.231,
+      "lufs": -70,
+      "truePeak": -2.5
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_fs_cave_03",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_fs_cave_03.ogg",
+      "public/assets/audio/sfx/sfx_fs_cave_03.m4a"
+    ],
+    "node_id": "9cdi6939bvNizhkYb1y8",
+    "generation_id": "G2oxCzwwuxZzFWT072z6",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Single light footstep on damp cave rock, hard tap with a faint gritty scrape, quick light step on the ball of the foot, close-mic, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.242,
+      "lufs": -70,
+      "truePeak": -2.7
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_fs_cave_04",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_fs_cave_04.ogg",
+      "public/assets/audio/sfx/sfx_fs_cave_04.m4a"
+    ],
+    "node_id": "7aWfEx9RvK9VEuzFudii",
+    "generation_id": "r1M8WJDBlkwQ2YeokFbn",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Single light footstep on damp cave rock, hard tap with a faint gritty scrape, step with a small scuff, close-mic, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.304,
+      "lufs": -70,
+      "truePeak": -2.4
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_player_jump_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_player_jump_01.ogg",
+      "public/assets/audio/sfx/sfx_player_jump_01.m4a"
+    ],
+    "node_id": "67SEhBJlSkbUb4q2FeC1",
+    "generation_id": "GYa3EBzEEoGEhakKvXeN",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Small cartoon character jump, quick cloth swish and a light springy push-off, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.339,
+      "lufs": -70,
+      "truePeak": -2.6
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_player_jump_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_player_jump_02.ogg",
+      "public/assets/audio/sfx/sfx_player_jump_02.m4a"
+    ],
+    "node_id": "g5vIDUvAC4uvgmzziIs6",
+    "generation_id": "EcyNRuiWG1i3qrPyZUuR",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Small cartoon character jump, short soft effort huff with a cloth flap, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.358,
+      "lufs": -70,
+      "truePeak": -2.7
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_player_jump_03",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_player_jump_03.ogg",
+      "public/assets/audio/sfx/sfx_player_jump_03.m4a"
+    ],
+    "node_id": "6FXVdTOUaMLRAM46BMdm",
+    "generation_id": "Q5fwhS2I29amT3H94cwb",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Small cartoon character hop, brisk springy lift with a light rustle, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.487,
+      "lufs": -19.2,
+      "truePeak": -2.4
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_player_double_jump_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_player_double_jump_01.ogg",
+      "public/assets/audio/sfx/sfx_player_double_jump_01.m4a"
+    ],
+    "node_id": "Ao1kxTx66hACgKH3Xbz5",
+    "generation_id": "sWx1jDlaWb4KZmC2ApAG",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Mid-air double jump, quick airy puff of wind with a light springy pop, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.359,
+      "lufs": -70,
+      "truePeak": -2.6
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_player_double_jump_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_player_double_jump_02.ogg",
+      "public/assets/audio/sfx/sfx_player_double_jump_02.m4a"
+    ],
+    "node_id": "FWuDaZUBCHYHKHxwCLcF",
+    "generation_id": "lKt0lvGnqReb3gAMlkdO",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Mid-air double jump, soft whooshing air burst with a bright little pop, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.342,
+      "lufs": -70,
+      "truePeak": -2.9
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_player_land_light_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_player_land_light_01.ogg",
+      "public/assets/audio/sfx/sfx_player_land_light_01.m4a"
+    ],
+    "node_id": "ONfmSq9C6X1SKzfVB3WZ",
+    "generation_id": "TsndgPBiVc6g1KbOtrKI",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Light landing of a small character on the ground, soft padded thump with cloth rustle, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.414,
+      "lufs": -25.6,
+      "truePeak": -1.8
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_player_land_light_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_player_land_light_02.ogg",
+      "public/assets/audio/sfx/sfx_player_land_light_02.m4a"
+    ],
+    "node_id": "kLlpYIa6fLvLCp5Lz7mz",
+    "generation_id": "Hjobipk2mk6lVrByNhHN",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Small character landing, quick double tap of both feet with a soft thud, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.443,
+      "lufs": -22.6,
+      "truePeak": -2.9
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_player_land_light_03",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_player_land_light_03.ogg",
+      "public/assets/audio/sfx/sfx_player_land_light_03.m4a"
+    ],
+    "node_id": "2NqYmGe4Jiik52iNpGJT",
+    "generation_id": "Jv000A285k2G7CyoHiRA",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Light landing, soft cushioned thump with a little dust scuff, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.336,
+      "lufs": -70,
+      "truePeak": -2.6
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_player_land_heavy_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_player_land_heavy_01.ogg",
+      "public/assets/audio/sfx/sfx_player_land_heavy_01.m4a"
+    ],
+    "node_id": "wMnHRTaFOMDKg5RAoTqm",
+    "generation_id": "B7eVgfgg5nhvvj1NLiJp",
+    "credits": 1,
+    "seconds": 0.7,
+    "prompt": "Heavy landing from a high fall, deep solid thud with dirt and gravel scatter, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.687,
+      "lufs": -24.2,
+      "truePeak": -2.4
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_player_land_heavy_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_player_land_heavy_02.ogg",
+      "public/assets/audio/sfx/sfx_player_land_heavy_02.m4a"
+    ],
+    "node_id": "AF8b8HDTV8YgOzoKTn2N",
+    "generation_id": "3JtQENU10hDnXJgliCz0",
+    "credits": 1,
+    "seconds": 0.7,
+    "prompt": "Heavy landing, hard body impact on the ground with a dull boom and pebbles skittering, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.687,
+      "lufs": -26.2,
+      "truePeak": -2.8
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_player_dash_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_player_dash_01.ogg",
+      "public/assets/audio/sfx/sfx_player_dash_01.m4a"
+    ],
+    "node_id": "KOZVtcHGLm0W32bHFm4y",
+    "generation_id": "oGpXqC4hqHG1uiPqn9cf",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Fast short dash, sharp air whoosh with a quick cloth flap, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.455,
+      "lufs": -26.5,
+      "truePeak": -2.8
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_player_dash_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_player_dash_02.ogg",
+      "public/assets/audio/sfx/sfx_player_dash_02.m4a"
+    ],
+    "node_id": "miYBDqBagp2XqbJ3hXVm",
+    "generation_id": "9pg2SdCSIirRbWgh3ppt",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Quick burst dash, tight swooshing gust with a light snap, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.446,
+      "lufs": -25.5,
+      "truePeak": -2.6
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_player_slide",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_player_slide.ogg",
+      "public/assets/audio/sfx/sfx_player_slide.m4a"
+    ],
+    "node_id": "SnWNX5jbN0IfQGTP0HnK",
+    "generation_id": "N6XamAJMJ2vqhIz6eCYm",
+    "credits": 1,
+    "seconds": 0.8,
+    "prompt": "Character sliding along the ground, gritty scraping slide with cloth friction, smooth fade-out, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.772,
+      "lufs": -15.6,
+      "truePeak": -2.4
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_grapple_fire",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_grapple_fire.ogg",
+      "public/assets/audio/sfx/sfx_grapple_fire.m4a"
+    ],
+    "node_id": "k6RGMXPpjMOGEDa9lE0n",
+    "generation_id": "kbXyr3hUGX5Q7XWrZIq6",
+    "credits": 1,
+    "seconds": 0.6,
+    "prompt": "Grappling hook launched, sharp mechanical spring snap with a rope whizzing out, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.522,
+      "lufs": -18.2,
+      "truePeak": -2.6
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_grapple_attach",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_grapple_attach.ogg",
+      "public/assets/audio/sfx/sfx_grapple_attach.m4a"
+    ],
+    "node_id": "GTlcdoaEYHntgr9qB5UC",
+    "generation_id": "eUzt2P5508uV6P839x4c",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Metal grappling hook biting into wood and stone, solid clank with a taut rope twang, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.487,
+      "lufs": -19.9,
+      "truePeak": -2.2
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_grapple_zip",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_grapple_zip.ogg",
+      "public/assets/audio/sfx/sfx_grapple_zip.m4a"
+    ],
+    "node_id": "6afGyxqrIwvuW4ioUgUK",
+    "generation_id": "CBb6M3HfHHV0QixDgUkD",
+    "credits": 2,
+    "seconds": 1,
+    "prompt": "Fast rope reel zipping in, ratcheting winch whir rising in pitch, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.995,
+      "lufs": -14.8,
+      "truePeak": -3.1
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_grapple_miss",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [
+      "public/assets/audio/sfx/sfx_grapple_miss.ogg",
+      "public/assets/audio/sfx/sfx_grapple_miss.m4a"
+    ],
+    "node_id": "tiXINjkDFvYifvFzHwoS",
+    "generation_id": "bm0u5CxqowxxAgPhMWVQ",
+    "credits": 1,
+    "seconds": 0.6,
+    "prompt": "Grappling hook missing, loose rope whip and a light metal clatter dropping, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.44,
+      "lufs": -25.3,
+      "truePeak": -2.4
+    },
+    "problems": []
+  }
+]

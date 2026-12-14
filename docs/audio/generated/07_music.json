@@ -1,0 +1,39 @@
+[
+ {
+  "id": "mus_boss_beast",
+  "kind": "music",
+  "out": "music",
+  "files": [
+   "public/assets/audio/music/mus_boss_beast.ogg",
+   "public/assets/audio/music/mus_boss_beast.m4a"
+  ],
+  "node_id": "brS9dpcGCxx9g9ArdmLd",
+  "generation_id": "bu9eFNdFnvCRmNVd7pjm",
+  "credits": 485,
+  "seconds": 64.74,
+  "prompt": "Big cartoon fantasy boss battle music in a whimsical storybook folk-orchestral world, darker and heavier: pounding taiko and tribal toms, low brass stabs, chugging cellos and basses, clanking metal percussion hits, a fierce fiddle and horn melody, 152 BPM in 4/4, D minor, menacing and powerful but still adventurous, steady high energy, seamless loop, no intro fade, no ending.",
+  "settings": {
+   "duration_seconds": 64.74,
+   "instrumental": true,
+   "lyrics_type": "instrumental"
+  },
+  "model": "eleven_music_v2_5",
+  "flow_id": "XstQWlvlXf16Mrs03CCx",
+  "bpm": 152,
+  "bars": 40,
+  "bars_measured": 39.993,
+  "measured": {
+   "duration": 63.147604,
+   "lufs": -16,
+   "truePeak": -4.5
+  },
+  "take_choice": "only one take: the second take of the 2-take run was refused (429 daily_generation_limit_reached) and not charged; no comparison made",
+  "alt_takes": [],
+  "problems": [
+   "takes: 2 planned, 1 generated (daily limit)",
+   "m4a seam click (AAC 6 ms short): re-encoded from the .ogg with a 6 ms fade-in and 20 ms fade-out; seam-click now clean on .ogg and .m4a",
+   "p2 match not checked: mus_boss_beast_p2 not generated yet",
+   "pending: the other 21 entries of 07_music (nodes on the flow, ids in pending/07_music.tsv; mus_boss_unsung takes 2)"
+  ]
+ }
+]

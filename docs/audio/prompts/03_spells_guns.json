@@ -1,0 +1,1883 @@
+{
+ "group": "03_spells_guns",
+ "game": "Sproto-Open-World",
+ "style_tag": "stylized cartoon game sound, clean, punchy",
+ "cost_model": "sfx 1.7 credits/s (min 1), music 7.5 credits/s; est_credits includes takes",
+ "sounds": 72,
+ "entries_count": 104,
+ "total_est_credits": 159.8,
+ "entries": [
+  {
+   "id": "sfx_spell_arcane_windup",
+   "base_id": "sfx_spell_arcane_windup",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Magic energy gathering, soft rising hum with swirling airy shimmer and faint chimes, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_spell_arcane_release_01",
+   "base_id": "sfx_spell_arcane_release",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Arcane magic bolt fired, bright snappy zap-whoosh with a sparkling tail, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_spell_arcane_release_02",
+   "base_id": "sfx_spell_arcane_release",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Magic missile launched, quick resonant pew with a shimmering whoosh, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_spell_arcane_impact_01",
+   "base_id": "sfx_spell_arcane_impact",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Arcane bolt impact, bright crackling burst with a soft magical thump, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_spell_arcane_impact_02",
+   "base_id": "sfx_spell_arcane_impact",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Magic bolt hitting a creature, sparkly pop with a punchy low thud, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_spell_arcane_impact_03",
+   "base_id": "sfx_spell_arcane_impact",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Arcane orb burst on impact, shimmering crack with scattering chimes, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_spell_fire_windup",
+   "base_id": "sfx_spell_fire_windup",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Fire spell building, rising roar of flame with crackling embers swelling, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_spell_fire_release_01",
+   "base_id": "sfx_spell_fire_release",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Fireball launched, deep whooshing flame burst with crackle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_spell_fire_release_02",
+   "base_id": "sfx_spell_fire_release",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Fire blast cast, quick roaring flame puff with a sharp hiss, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_spell_fire_impact_01",
+   "base_id": "sfx_spell_fire_impact",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Fireball impact, punchy flame whump with crackling sizzle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_spell_fire_impact_02",
+   "base_id": "sfx_spell_fire_impact",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small fire explosion on a creature, hot burst with popping embers, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_spell_ice_windup",
+   "base_id": "sfx_spell_ice_windup",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ice spell forming, crystalline crackling and a cold airy shimmer rising, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_spell_ice_release_01",
+   "base_id": "sfx_spell_ice_release",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ice shard launched, sharp glassy whoosh with a frosty crackle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_spell_ice_release_02",
+   "base_id": "sfx_spell_ice_release",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ice lance cast, piercing crystalline zing with a cold hiss, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_spell_ice_impact_01",
+   "base_id": "sfx_spell_ice_impact",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ice shard impact, crisp glassy shatter with a frosty crunch, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_spell_ice_impact_02",
+   "base_id": "sfx_spell_ice_impact",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ice spell hit, sharp cracking freeze with tinkling ice fragments, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_spell_lightning_windup",
+   "base_id": "sfx_spell_lightning_windup",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Electric charge building, rising crackling buzz with sparks snapping, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_spell_lightning_release_01",
+   "base_id": "sfx_spell_lightning_release",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Lightning bolt cast, sharp electric zap with a crackling snap, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_spell_lightning_release_02",
+   "base_id": "sfx_spell_lightning_release",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Electric spell released, bright buzzing crack with a quick thunder pop, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_spell_lightning_impact_01",
+   "base_id": "sfx_spell_lightning_impact",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Lightning impact, sharp electric snap with a sizzling buzz, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_spell_lightning_impact_02",
+   "base_id": "sfx_spell_lightning_impact",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Electric shock hitting a creature, crackling zap with a punchy jolt, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_spell_nature_windup",
+   "base_id": "sfx_spell_nature_windup",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Nature magic gathering, rustling leaves and creaking wood with a soft earthy hum, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_spell_nature_release_01",
+   "base_id": "sfx_spell_nature_release",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Nature spell cast, whipping vine swish with a burst of rustling leaves, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_spell_nature_release_02",
+   "base_id": "sfx_spell_nature_release",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Plant magic released, quick woody creak and a leafy whoosh, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_spell_nature_impact_01",
+   "base_id": "sfx_spell_nature_impact",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Thorny vines striking, sharp woody crack with a rustling lash, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_spell_nature_impact_02",
+   "base_id": "sfx_spell_nature_impact",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Nature spell impact, thick wooden thump with snapping twigs and leaves, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_spell_charge_loop",
+   "base_id": "sfx_spell_charge_loop",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Magic charge held, steady humming energy with a slowly rising shimmer, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.4,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_spell_arcane_travel",
+   "base_id": "sfx_spell_arcane_travel",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Magic projectile flying, steady soft humming whoosh with a faint sparkle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.4,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_spell_fire_travel",
+   "base_id": "sfx_spell_fire_travel",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Fireball flying, steady rushing flame roar with crackle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.4,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_spell_fire_explode_01",
+   "base_id": "sfx_spell_fire_explode",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Fire spell explosion, big booming flame burst with a crackling roar, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_spell_fire_explode_02",
+   "base_id": "sfx_spell_fire_explode",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Fire blast explosion, deep whump of flame with sizzling embers scattering, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_spell_fire_breath",
+   "base_id": "sfx_spell_fire_breath",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Continuous fire breath, roaring flame jet with crackling and hissing, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 3.0,
+    "prompt_influence": 0.4,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 5.1
+  },
+  {
+   "id": "sfx_spell_emberfall",
+   "base_id": "sfx_spell_emberfall",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Fiery embers raining down, crackling sizzling impacts pattering across the ground, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_spell_ice_nova",
+   "base_id": "sfx_spell_ice_nova",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Frost nova burst, explosive icy whoosh spreading out with crackling freeze and chimes, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_spell_ice_freeze",
+   "base_id": "sfx_spell_ice_freeze",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Creature frozen solid, quick crackling ice encasing with a crunchy lock, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_spell_ice_shatter",
+   "base_id": "sfx_spell_ice_shatter",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ice block shattering, bright glassy burst with tinkling shards falling, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_spell_lightning_chain",
+   "base_id": "sfx_spell_lightning_chain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Chain lightning arcing between targets, rapid crackling electric zaps jumping, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_spell_snare_root",
+   "base_id": "sfx_spell_snare_root",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Electric snare trap snapping shut, crackling buzz with a tight metallic snap, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_spell_thunderclap",
+   "base_id": "sfx_spell_thunderclap",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Thunderclap spell, sharp explosive crack of thunder with a short rumbling boom, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_spell_bramble_wall",
+   "base_id": "sfx_spell_bramble_wall",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Thorny bramble wall bursting from the ground, cracking wood and rustling thorns rising, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_spell_bramble_end",
+   "base_id": "sfx_spell_bramble_end",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Bramble wall withering, dry wood creaking and crumbling with leaves rustling down, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_spell_vine_pull",
+   "base_id": "sfx_spell_vine_pull",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Vine lashing out and yanking, whipping swish then a taut creaking pull, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_spell_surge",
+   "base_id": "sfx_spell_surge",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Explosive burst of growth, deep earthy boom with roots cracking and leaves bursting, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_spell_heal_bloom",
+   "base_id": "sfx_spell_heal_bloom",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Healing flower blooming, soft rising shimmer with gentle chimes and a warm petal swell, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_spell_ward_up",
+   "base_id": "sfx_spell_ward_up",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Magic shield forming, resonant glassy hum swelling with a shimmering ring, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_spell_ward_reflect",
+   "base_id": "sfx_spell_ward_reflect",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Magic shield reflecting a projectile, bright glassy ping with a ricochet whoosh, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_spell_ward_block",
+   "base_id": "sfx_spell_ward_block",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Magic shield blocking a hit, dull resonant glassy thud with a short shimmer, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_spell_petal_ward",
+   "base_id": "sfx_spell_petal_ward",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Swirl of flower petals forming a shield, soft fluttering whoosh with gentle chimes, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_spell_swarm_launch",
+   "base_id": "sfx_spell_swarm_launch",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Swarm of tiny magic seekers released, fluttering buzzing whoosh scattering outward, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_spell_moonstep",
+   "base_id": "sfx_spell_moonstep",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Magical teleport blink, quick soft whoosh vanishing with a bright airy pop, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_spell_starfall",
+   "base_id": "sfx_spell_starfall",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Stars falling from the sky, descending sparkly whistles ending in bright twinkling impacts, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_spell_mote_familiar",
+   "base_id": "sfx_spell_mote_familiar",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Tiny magic sprite appearing, cute high chirpy twinkle with a soft fluttering buzz, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_spell_fizzle",
+   "base_id": "sfx_spell_fizzle",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Spell fizzling out, weak sputtering hiss with a dull deflating pop, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_spell_interrupt",
+   "base_id": "sfx_spell_interrupt",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Spell interrupted, sharp crackling snap with a short broken shimmer, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_status_burn_01",
+   "base_id": "sfx_status_burn",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small burn tick, short fiery sizzle with a crackle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_status_burn_02",
+   "base_id": "sfx_status_burn",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Flame flaring up, quick hot hiss and crackle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_status_chill",
+   "base_id": "sfx_status_chill",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Chill setting in, cold crackling frost with a shivering icy tinkle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_status_shock_01",
+   "base_id": "sfx_status_shock",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Static shock tick, short crackling electric buzz, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_status_shock_02",
+   "base_id": "sfx_status_shock",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Quick electric jolt, sharp zap with a fizz, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_status_end",
+   "base_id": "sfx_status_end",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Soft fading whoosh with a tiny sparkle, status wearing off, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_cleanse",
+   "base_id": "sfx_cleanse",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Cleansing magic, bright rinsing shimmer with a clean rising chime, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_gun_mg_01",
+   "base_id": "sfx_gun_mg",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Machine gun single shot, punchy compact bang with a short snappy tail, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_gun_mg_02",
+   "base_id": "sfx_gun_mg",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Machine gun shot, tight crisp bang with a quick mechanical clack, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_gun_mg_03",
+   "base_id": "sfx_gun_mg",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Machine gun round fired, short punchy pop with a light metallic rattle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_gun_machinepistol_01",
+   "base_id": "sfx_gun_machinepistol",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small submachine pistol shot, light snappy pop with a quick metallic click, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_gun_machinepistol_02",
+   "base_id": "sfx_gun_machinepistol",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Compact machine pistol shot, sharp thin bang with a fast clack, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_gun_machinepistol_03",
+   "base_id": "sfx_gun_machinepistol",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Machine pistol round, quick crackling pop with a small rattle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_gun_handgun_01",
+   "base_id": "sfx_gun_handgun",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Handgun shot, sharp crisp bang with a short echoing tail, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_gun_handgun_02",
+   "base_id": "sfx_gun_handgun",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Pistol shot, punchy snappy crack with a brief slapback, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_gun_shotgun_01",
+   "base_id": "sfx_gun_shotgun",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Shotgun blast, wide booming bang with a thick spray crackle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_gun_shotgun_02",
+   "base_id": "sfx_gun_shotgun",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Shotgun shot, heavy punchy boom with a rattling pellet spread, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_gun_sniper_01",
+   "base_id": "sfx_gun_sniper",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Sniper rifle shot, loud sharp crack with a long rolling echo tail, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_gun_sniper_02",
+   "base_id": "sfx_gun_sniper",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Long rifle shot, powerful supersonic crack with a distant rumbling echo, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_gun_bazooka",
+   "base_id": "sfx_gun_bazooka",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Rocket launcher firing, deep hollow thump and a roaring whoosh of ignition, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_gun_raygun_01",
+   "base_id": "sfx_gun_raygun",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Retro sci-fi ray gun shot, bright wobbly laser zap with a descending pew, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_gun_raygun_02",
+   "base_id": "sfx_gun_raygun",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Toy ray gun blast, warbling electronic zap with a bubbly sparkle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_gun_bigbullets_01",
+   "base_id": "sfx_gun_bigbullets",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Heavy hand cannon shot, deep chunky boom with a metallic clank, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_gun_bigbullets_02",
+   "base_id": "sfx_gun_bigbullets",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Big bore gun shot, thick bassy bang with a heavy mechanical thunk, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_gun_duckgun_01",
+   "base_id": "sfx_gun_duckgun",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Toy duck gun shot, a squeaky rubber duck quack with a soft popping bang, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_gun_duckgun_02",
+   "base_id": "sfx_gun_duckgun",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Silly duck blaster shot, honking squeak and a light cork pop, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_gun_rocket_loop",
+   "base_id": "sfx_gun_rocket_loop",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Rocket flying, steady hissing roar with a whistling flame jet, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.4,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_explosion_rocket_01",
+   "base_id": "sfx_explosion_rocket",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Rocket explosion, big booming blast with crackling debris and a deep rumble, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_explosion_rocket_02",
+   "base_id": "sfx_explosion_rocket",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Explosion, heavy punchy boom with scattering rubble and a short rolling tail, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_bullet_hit_flesh_01",
+   "base_id": "sfx_bullet_hit_flesh",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Bullet hitting a creature, quick punchy thwip with a soft fleshy thud, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_bullet_hit_flesh_02",
+   "base_id": "sfx_bullet_hit_flesh",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Bullet impact on a monster, short wet smack with a muffled punch, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_bullet_hit_flesh_03",
+   "base_id": "sfx_bullet_hit_flesh",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Round hitting a body, tight thud with a quick slap, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_bullet_hit_terrain_01",
+   "base_id": "sfx_bullet_hit_terrain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Bullet hitting dirt, quick puff thud with a scatter of soil, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_bullet_hit_terrain_02",
+   "base_id": "sfx_bullet_hit_terrain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Bullet hitting stone, sharp chip crack with a tiny ricochet ping, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_bullet_hit_terrain_03",
+   "base_id": "sfx_bullet_hit_terrain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Bullet hitting wood, dry splintery thunk, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_bullet_hit_metal_01",
+   "base_id": "sfx_bullet_hit_metal",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Bullet hitting metal plating, sharp bright clank with a ricochet whine, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_bullet_hit_metal_02",
+   "base_id": "sfx_bullet_hit_metal",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Round striking steel armor, hard ping with a tinny ring, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_bullet_crit",
+   "base_id": "sfx_bullet_crit",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Critical bullet hit, sharp heavy crack with a bright satisfying ding, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_bullet_whiz_01",
+   "base_id": "sfx_bullet_whiz",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Bullet whizzing past close by, sharp quick zip with doppler, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_bullet_whiz_02",
+   "base_id": "sfx_bullet_whiz",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Projectile flying past the ear, fast hissing whip with doppler, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_gun_shell_01",
+   "base_id": "sfx_gun_shell",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small brass shell casing bouncing on the ground, light tinkling clinks, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_gun_shell_02",
+   "base_id": "sfx_gun_shell",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Brass casing dropping on stone, two tiny metallic tinks, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_gun_reload_out",
+   "base_id": "sfx_gun_reload_out",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Gun magazine released, mechanical click and a sliding metal clack, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_gun_reload_in",
+   "base_id": "sfx_gun_reload_in",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Gun magazine inserted, firm metal slap and a locking click, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_gun_shotgun_shell",
+   "base_id": "sfx_gun_shotgun_shell",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Shotgun shell pushed into the tube, short metal click and slide, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_gun_shotgun_pump",
+   "base_id": "sfx_gun_shotgun_pump",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Shotgun pump action, hard double clack of the slide racking, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_gun_sniper_bolt",
+   "base_id": "sfx_gun_sniper_bolt",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Rifle bolt cycled, metallic clack up, slide back and forward, lock, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_gun_ray_charge",
+   "base_id": "sfx_gun_ray_charge",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ray gun recharging, rising electronic whir ending in a ready beep, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_gun_empty",
+   "base_id": "sfx_gun_empty",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Empty gun dry fire, hollow metallic click, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_gun_swap",
+   "base_id": "sfx_gun_swap",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Weapon drawn, quick cloth rustle and a solid metal grip click, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  }
+ ]
+}

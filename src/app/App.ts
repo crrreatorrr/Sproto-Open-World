@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { AssetLoader } from '../assets/AssetLoader';
 import { MODELS, STAFF_BOOT_LOD, type ModelKey } from '../assets/manifest';
 import { AudioManager } from '../audio/AudioManager';
-import { playCritSfx, playDryFireSfx, playGunshot, playHitmarkerSfx, playReloadSfx } from '../audio/gunSfx';
 import { zoneAt } from '../audio/zones';
 import { CAM, CameraRig, landingJolt, playCameraMode, type CameraOccluder } from '../camera/CameraRig';
 import { classOf, type ClassId } from '../content/classes';
@@ -32,7 +31,7 @@ import type { HubLink } from '../hub/link';
 import { GAMEPAD, GUN_KEYS, GUN_PAD, KEYS, PAD, SPELL_WHEEL_PAD } from '../input/bindings';
 import { freshDigitChord, godChordPressed } from '../input/godChord';
 import { CommandBuilder } from '../input/CommandBuilder';
-import { applyControlPrefs, loadControlPrefs, saveControlPrefs } from '../input/controlPrefs';
+import { applyControlPrefs, loadControlPrefs, muteKeyPressed, saveControlPrefs } from '../input/controlPrefs';
 import { padGlyph } from '../input/Gamepad';
 import { keyLabel, promptLabel } from '../input/glyphs';
 import { aimAssist, assistTargetsFromView } from '../input/aimAssist';
@@ -79,7 +78,7 @@ import { Panels } from '../ui/panels';
 import { Tutorial, counterPrompt } from '../ui/tutorial';
 import { Reveals, affinityToast } from '../ui/Reveals';
 import { RpgHud, type HudRpgState } from '../ui/RpgHud';
-import { RpgMenus } from '../ui/rpgMenus';
+import { RpgMenus, menuStepSound } from '../ui/rpgMenus';
 import { compassOffset, dreamDetour, gallopLabel, gunBlockHint, headingTo, interactLabel, leadLine, trackedQuest } from '../ui/rpgText';
 import { BarkBubbles } from '../ui/barkBubble';
 import { loadSettings, motionScale, saveSettings, type Settings } from '../ui/settings';
@@ -253,6 +252,9 @@ export class App {
   private conflictPanel = 0;
   /** "Load the newer save" is tearing the stale session down: nothing of it is saved or asked again. */
   private droppingSession = false;
+  /** Menu sounds read off the menus each frame (§3.12): the Map tab's opening, a dialogue line typing out. */
+  private mapShown = false;
+  private blipIn = 0;
   /** Set while the feedback window holds the game: nothing ticks and the pad is ignored. */
   private feedbackHold: FeedbackHold | null = null;
   /** The feedback window's breadcrumbs: every sim event after its tick. */
@@ -349,17 +351,27 @@ export class App {
     this.screenFlash.className = 'screen-flash';
     ui.appendChild(this.screenFlash);
     // Before the menus: the death and rest screens sit under them.
-    this.polish = new Polish({ host: ui, audio: this.audio, fx: this.fx, world: this.world, renderer: this.renderer, ground: (x, z) => this.stream?.heightAt(x, z) ?? null, streamed: MODE === 'world' });
+    this.polish = new Polish({ host: ui, audio: this.audio, fx: this.fx, world: this.world, renderer: this.renderer, ground: (x, z) => this.stream?.heightAt(x, z) ?? null, streamed: MODE === 'world',
+      mode: MODE === 'waves' ? 'sandbox' : MODE,
+      cells: MODE === 'world' ? (cx, cz) => this.stream?.streamer?.grassSource(cx, cz)?.json ?? null : null,
+    });
     this.applySettings(this.settings);
     this.nav = new MenuNav(this.input);
     this.menus = new Menus(ui, this.nav, this.input, {
       play: (cls) => {
         // No new game while a hub visit signs in: it could replace the account's save unasked (QA OW-ON-012).
         if (saveSlot.owner() === 'pending') return;
+        this.audio.unlock();
+        this.audio.cue('ui_class_select');
         void this.diskReady.then(() => this.play(null, cls));
       },
-      continueGame: () => void this.diskReady.then(() => this.play(this.bootSave)),
+      continueGame: () => {
+        this.audio.unlock();
+        this.audio.cue('ui_title_start');
+        void this.diskReady.then(() => this.play(this.bootSave));
+      },
       resume: () => this.resume(),
+      audioLocked: () => this.audio.locked,
       journalAvailable: () => this.mode === 'world' || this.mode === 'dungeon',
       journal: () => {
         this.gameMenu.open('quests');
@@ -434,12 +446,16 @@ export class App {
         this.frameData = f;
       });
     }
-    this.nav.onMove = () => this.audio.play('uiHover');
+    // MenuNav names the kind of move (a cursor step, a tab, a slider) once it tells them apart.
+    // The Brick Phone's keys and ring, and the Map tab's pins, replace the plain move and confirm.
+    this.nav.onMove = (kind?: 'move' | 'tab' | 'adjust') => {
+      if (kind === 'tab' || kind === 'adjust' || !this.menuCue('move')) this.audio.ui(kind ?? 'move');
+    };
     this.nav.onConfirm = () => {
-      this.audio.play('uiClick');
+      if (!this.menuCue('confirm')) this.audio.ui('confirm');
       this.input.pad.rumble(GAMEPAD.rumble.uiConfirm);
     };
-    this.nav.onBackSound = () => this.audio.play('uiClick', 0.8, 0.7);
+    this.nav.onBackSound = () => this.audio.ui('back');
 
     if (QA_LOG_ENABLED) this.bindQaLog();
     this.bindWindowEvents(canvas);
@@ -482,6 +498,10 @@ export class App {
     // The world streams in behind the title (around the player start), so Play is quick.
     this.stream?.load().catch((err: unknown) => console.warn('[world] the region manifest could not load yet', err));
     requestAnimationFrame((t) => this.frame(t));
+    // The sound runtime (audio/SoundRuntime.ts, its own chunk) loads while the title shows.
+    // Safari has no requestIdleCallback.
+    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(() => void this.audio.load(), { timeout: 2000 });
+    else window.setTimeout(() => void this.audio.load(), 200);
     // N twice opens the hub feedback window: it and its screenshot code load once play has started
     // (startLateLoads), or when N is first pressed before that (that press only starts the load).
   }
@@ -517,6 +537,18 @@ export class App {
         this.portraitLoad = null;
       },
     );
+  }
+
+  /** Play the focused item's own menu sound (ui/rpgMenus.ts menuStepSound). False: it has none, or it was refused. */
+  private menuCue(what: 'move' | 'confirm'): boolean {
+    const id = menuStepSound(this.nav.focused(), what, this.nav.top === this.rpgMenus.phone);
+    return id !== null && this.audio.cue(id);
+  }
+
+  /** M: mute or unmute (the same setting as Settings → Audio → Mute, saved with the rest). */
+  private toggleMute(): void {
+    const muted = this.menus.toggleMute();
+    this.hud.toast(muted ? 'Sound muted (M to unmute)' : 'Sound on', { now: true });
   }
 
   private applySettings(s: Settings): void {
@@ -560,6 +592,8 @@ export class App {
         if (e.code === 'BracketRight') this.cycleClip(1);
         if (e.code === 'BracketLeft') this.cycleClip(-1);
       }
+      // M mutes and unmutes, in play or paused. Ignored in a text field, while rebinding, and while feedback is open.
+      if ((this.state === 'playing' || this.state === 'paused') && !this.feedbackHold && muteKeyPressed(e, !!this.nav.top?.capturing?.())) this.toggleMute();
       // 99 toggles testing God Mode. Ignored in a text field, while rebinding, and while feedback is open.
       if ((this.state === 'playing' || this.state === 'paused') && this.sim && !this.feedbackHold &&
         godChordPressed(this.godChord, e, performance.now(), !!this.nav.top?.capturing?.())) {
@@ -588,6 +622,7 @@ export class App {
 
   private toTitle(): void {
     this.state = 'title';
+    this.audio.title();
     this.hud.visible = false;
     if (SAVED_MODE) this.readSave();
     this.nav.reset(this.menus.title);
@@ -947,6 +982,7 @@ export class App {
     this.outOfReach.clear();
     this.hud.clearToasts();
     this.polish.end();
+    this.audio.end();
     this.bossHud.update(null, 0);
     this.endCardPending = false;
     this.rig.distanceScale = 1;
@@ -1051,6 +1087,7 @@ export class App {
       this.rpgMenus.frame(dt);
       this.gameMenu.frame();
     }
+    this.menuSounds(dt);
     // An equip or a track chosen in the pause menu reaches the sim through one tick of its own.
     if (this.state === 'paused' && this.sim && this.commands.hasUi && !this.groundWait) this.pausedTick();
 
@@ -1145,6 +1182,7 @@ export class App {
       costMult: spellCostMult(me?.progress?.equipment.staff),
       cooldowns: me?.combat?.cooldowns ?? {},
     });
+    if (wheelOpen && !this.commands.wheelOpen) this.audio.cue('ui_spell_wheel_open');
     this.commands.wheelOpen = wheelOpen;
     if (!menu && !wheelOpen) {
       if (m.x || m.y) this.rig.rotateMouse(locked ? 0 : m.x, m.y);
@@ -1348,8 +1386,11 @@ export class App {
     const solid = (p.combat?.lock != null ? view.get(p.combat.lock) : undefined) ?? boss;
     this.rig.solid = solid?.body && !solid.boss?.under ? { ...solid.tf.pos, radius: solid.body.radius, height: solid.body.height } : null;
     if (this.endCardPending && !inMenu) this.showEndCard();
-    // Far off over the valley, the Drake calls as it passes.
-    if (this.world.flyover?.takeCry()) this.audio.play('bossSlam', 0.5, 0.35);
+    // Far off over the valley, the Drake calls as it passes (high over the player).
+    if (this.world.flyover?.takeCry()) {
+      const at = this.player?.root.position;
+      this.audio.flyover(at ? { x: at.x, y: at.y + 45, z: at.z } : null);
+    }
   }
 
   /** The end card (plan §6.2): a menu screen over the paused game; Continue returns to play. */
@@ -1376,19 +1417,16 @@ export class App {
         const bark = def ? BOSS_BARKS[def.id] : undefined;
         if (bark) this.hud.toast(`${bark.speaker}: ${bark.text}`);
         if (def?.drake) this.hud.toast('Raise Mirror Ward as its fireball lands, and send it back.');
-        this.audio.play('bossSlam', 0.7);
         this.shake(0.35);
         return;
       }
       case 'bossPhase':
         this.bossMoment = 1.1;
-        this.audio.play('bossSlam', 0.6);
         this.shake(0.55);
         this.flashScreen();
         pad.rumble(RUMBLE.hurt, 1.4);
         return;
       case 'bossImpact':
-        this.audio.play('pillarHit', e.pillar ? 0.5 : 0.65);
         this.shake(e.pillar ? 0.7 : 0.5);
         pad.rumble(RUMBLE.heavyHit, 1.4);
         return;
@@ -1397,26 +1435,17 @@ export class App {
         return;
       case 'bossDefeated':
         this.hud.waveBanner(`${enemyDef(view.get(e.boss))?.name ?? 'The boss'} falls`);
-        this.audio.play('bossSlam', 0.5);
         this.shake(0.8);
         return;
       case 'rockLand': {
         const at = this.player?.root.position;
         const d = at ? Math.hypot(at.x - e.pos.x, at.z - e.pos.z) : BLAST_SHAKE_RANGE;
-        this.audio.play('pillarHit', 0.9);
         this.shake(TRAUMA.blast * Math.max(0.25, 1 - d / BLAST_SHAKE_RANGE));
         return;
       }
       case 'gateOpened':
         this.hud.toast('The Quarry Gate grinds open.');
-        this.audio.play('bossSlam', 1.3, 0.7);
         return;
-      case 'telegraph': {
-        // A charge or a dive has no decal of its own: it roars as it digs in. A burrow rumbles on its way up.
-        const move = enemyDef(view.get(e.entity))?.moves.find((m) => m.id === e.move);
-        if (move?.charge || move?.dive || move?.burrow === 'rise') this.audio.play('stunCharge', 0.8);
-        return;
-      }
       case 'questComplete':
         if (e.entity === this.playerId && e.quest === 'q_scrapjaw') this.endCardPending = true;
         if (e.entity === this.playerId && e.quest === SKYFIRE_END_CARD.quest) {
@@ -1686,6 +1715,7 @@ export class App {
     }
     if (this.dungeonView && this.sim?.dungeonEvents.length) {
       for (const ev of this.sim.dungeonEvents) {
+        this.audio.dungeon(view, ev);
         if (ev.type === 'doorStateChanged') this.dungeonView.setDoorSealed(ev.doorId, ev.sealed);
         else if (ev.type === 'checkpointActivated') {
           this.dungeonView.setCheckpointActivated(ev.checkpointId, true);
@@ -1702,10 +1732,9 @@ export class App {
       }
     }
     if (this.sim?.gunEvents.length) {
-      const vol = this.settings.sfxVolume;
       for (const ev of this.sim.gunEvents) {
+        this.audio.gun(view, ev, this.playerId);
         if (ev.fired) {
-          playGunshot(ev.gunType, vol);
           if (ev.entity === this.playerId) this.viewmodel?.kick(1, ev.hand === 'left' ? 'left' : 'right');
           if (ev.entity === this.playerId) this.player?.fired(ev.hand === 'left' ? 'left' : 'right');
           // Drawn from the model's own barrel when it is where the sim fired from (to within a
@@ -1723,19 +1752,12 @@ export class App {
           this.gunFx.shot(ev.gunType, GUNS[ev.gunType].element, onModel ? tip : ev.muzzle, ev.tracers.map((t) => t.to));
         }
         if (ev.hit) {
-          if (ev.crit) playCritSfx(vol);
-          else playHitmarkerSfx(vol);
           if (ev.entity === this.playerId) {
             if (ev.crit) this.gunCritFlash = 1;
             else this.gunHitFlash = 1;
           }
         }
-        if (ev.dryFire) playDryFireSfx(vol);
-        if (ev.reloadStarted) {
-          playReloadSfx(vol, 'start');
-          if (ev.entity === this.playerId) this.input.pad.rumble(GAMEPAD.rumble.reload);
-        }
-        if (ev.reloadCompleted) playReloadSfx(vol, 'end');
+        if (ev.reloadStarted && ev.entity === this.playerId) this.input.pad.rumble(GAMEPAD.rumble.reload);
       }
     }
   }
@@ -1749,7 +1771,6 @@ export class App {
     const pad = this.input.pad;
     switch (e.type) {
       case 'mount':
-        if (e.entity === me && (e.phase === 'start' || e.phase === 'dismount')) this.audio.play('rugWhoosh', 0.8);
         if (e.entity === me && (e.phase === 'seated' || e.phase === 'off')) pad.rumble(RUMBLE.block);
         return;
       case 'land': {
@@ -1760,25 +1781,11 @@ export class App {
         }
         return;
       }
-      case 'swing': {
-        if (e.entity === me) {
-          this.audio.play(e.heavy ? 'carpetWhoosh' : 'rugWhoosh', 0.94 + Math.random() * 0.12);
-          return;
-        }
-        const ent = view.get(e.entity);
-        const mv = enemyDef(ent)?.moves.find((x) => x.id === e.move);
-        // The unblockable slam hits the ground: a slam, not a whoosh. Bigger bodies swing lower.
-        if (mv?.unblockable) this.audio.play('bossSlam');
-        else this.audio.play('rugWhoosh', ent?.view.model === 'brute' ? 0.72 : 0.86);
-        return;
-      }
       case 'hit':
         this.presentHit(view, e);
         return;
       case 'block': {
         this.fx.burst(e.pos, 'block');
-        this.audio.play('shieldBlock', 0.95 + Math.random() * 0.1);
-        if (e.guardBreak) this.audio.play('clash', 0.6);
         if (e.target === me) {
           pad.rumble(e.guardBreak ? RUMBLE.hurt : RUMBLE.block);
           this.shake(e.guardBreak ? TRAUMA.guardBreak : TRAUMA.block);
@@ -1797,9 +1804,6 @@ export class App {
         this.fx.burst(e.pos, 'parry');
         this.fx.ring(e.pos, 0xbfe8ff, 0.3, 2.6, 0.32);
         this.fx.ring(e.pos, 0xffffff, 0.2, 1.5, 0.18);
-        // A high ring of steel over the chime: nothing like the dull knock of a plain block.
-        this.audio.play('shieldPerfect', 1.1);
-        this.audio.play('clash', 1.9, 0.9);
         const foe = e.stun ? view.get(e.attacker) : undefined;
         if (foe) this.fx.ring({ x: foe.tf.pos.x, y: foe.tf.pos.y + (foe.body?.height ?? 1.8) * 0.9, z: foe.tf.pos.z }, 0xffe27a, 0.3, 1.9, 0.4);
         if (e.target === me) {
@@ -1814,13 +1818,9 @@ export class App {
       case 'dodgePerfect': {
         const pos = e.entity === me && this.player ? this.player.root.position : view.get(e.entity)?.tf.pos;
         if (pos) this.fx.ring(pos, 0x8ff0ff, 0.4, 2.2, 0.3);
-        this.audio.play('shieldUp', 1.35, 0.8);
         if (e.entity === me) pad.rumble(RUMBLE.perfectDodge);
         return;
       }
-      case 'dodge':
-        this.audio.play('dodge', 0.95 + Math.random() * 0.1);
-        return;
       case 'outOfReach': {
         // The local player's hit did nothing from past the enemy's leash: say so (NEW-1).
         if (e.attacker !== me) return;
@@ -1830,34 +1830,16 @@ export class App {
         return;
       }
       case 'noStamina':
-        if (e.entity === me) {
-          this.hud.flashStamina();
-          this.audio.play('noMana', 1.2, 0.7);
-        }
-        return;
-      case 'stagger':
-        // Poise broken: a heavy thud on top of the hit (a parry has its own sharp sound).
-        if (e.entity !== me && e.reason !== 'parried') this.audio.play('pillarHit', 0.6);
+        if (e.entity === me) this.hud.flashStamina();
         return;
       case 'telegraph':
         this.world.event(view, e);
-        if (e.unblockable) this.audio.play('stunCharge');
         return;
-      case 'fire': {
-        // Spells sound on their `cast` event; enemy shots here (a hex lower and softer than a coin).
-        const pr = view.get(e.projectile)?.projectile;
-        if (pr?.spell) return;
-        this.audio.play('boltCast', pr?.kind === 'arcane' ? 0.85 : 1.6, 0.6);
-        return;
-      }
       case 'death':
         if (e.entity === me) {
           pad.rumble(RUMBLE.hurt, 1.2);
           this.shake(TRAUMA.death);
-        } else {
-          this.audio.play('pillarHit', 0.75);
-          if (this.lastHitEnemy === e.entity) this.lastHitEnemy = null;
-        }
+        } else if (this.lastHitEnemy === e.entity) this.lastHitEnemy = null;
         return;
       case 'respawn':
         if (e.entity === me) {
@@ -1911,16 +1893,12 @@ export class App {
         }
         return;
       }
-      case 'lock':
-        if (e.entity === me && e.target !== null) this.audio.play('lockBeep');
-        return;
       case 'power':
         this.world.event(view, e);
-        powerFeedback(e, { audio: this.audio, mine: e.entity === me, rumble: (r) => pad.rumble(r), shake: (t) => this.shake(t) });
+        powerFeedback(e, { mine: e.entity === me, rumble: (r) => pad.rumble(r), shake: (t) => this.shake(t) });
         return;
       case 'plunge':
         this.fx.ring({ x: e.pos.x, y: e.pos.y + 0.1, z: e.pos.z }, 0xffe2a8, 0.4, e.radius, 0.4);
-        this.audio.play('bossSlam', 1.15, 0.8);
         if (e.entity === me) {
           this.shake(TRAUMA.heavyHit);
           pad.rumble(RUMBLE.heavyHit);
@@ -1944,45 +1922,33 @@ export class App {
       case 'castStart':
         qa('castStart', e.spell);
         if (e.entity === me && e.woven) {
-          // Woven (plan §1): a cyan rune at the hands and a bright chime.
+          // Woven (plan §1): a cyan rune at the hands (its chime is the combat cues').
           const p = this.player?.root;
           if (p) this.world.spells.rune({ x: p.position.x + Math.sin(p.rotation.y) * 0.5, y: p.position.y + 1.3, z: p.position.z + Math.cos(p.rotation.y) * 0.5 });
-          this.audio.play('shieldUp', 1.7, 0.7);
         }
         return;
       case 'boltCharge':
-        // Charged Bolt: a rune at the hands and a chime that climbs as the charge grows.
+        // Charged Bolt: a rune at the hands (the climbing chime is the combat cues').
         if (e.entity === me) {
           const p = this.player?.root;
           if (p) this.world.spells.rune({ x: p.position.x + Math.sin(p.rotation.y) * 0.5, y: p.position.y + 1.3, z: p.position.z + Math.cos(p.rotation.y) * 0.5 });
-          this.audio.play('shieldUp', 1.1 + e.frac, 0.6);
         }
         return;
       case 'cast':
         qa('cast', e.spell);
-        if (e.spell === 'bolt') this.audio.play('boltCast', e.woven ? 1.15 : 1);
-        else if (e.spell === 'blast') this.audio.play('boltCast', 0.62, 1.2);
-        else if (e.spell === 'staticSnare') this.audio.play('boltCast', 1.45, 0.9);
         if (e.entity === me) pad.rumble(RUMBLE.cast);
         return;
       case 'noMana':
         qa('noMana', e.spell);
-        if (e.entity === me) {
-          this.hud.flashSpell(e.spell, 'mana');
-          this.audio.play('noMana');
-        }
+        if (e.entity === me) this.hud.flashSpell(e.spell, 'mana');
         return;
       case 'cooldown':
         qa('cooldown', e.spell);
-        if (e.entity === me) {
-          this.hud.flashSpell(e.spell, 'cooldown');
-          this.audio.play('uiHover', 0.7, 0.8);
-        }
+        if (e.entity === me) this.hud.flashSpell(e.spell, 'cooldown');
         return;
       case 'explode': {
         qa('explode', e.spell ?? undefined);
         this.world.event(view, e);
-        this.audio.play('blastExplode', 0.95 + Math.random() * 0.1);
         const p = this.player?.root.position;
         const d = p ? Math.hypot(p.x - e.pos.x, p.z - e.pos.z) : BLAST_SHAKE_RANGE;
         this.shake(TRAUMA.blast * Math.max(0.25, 1 - d / BLAST_SHAKE_RANGE));
@@ -1992,8 +1958,6 @@ export class App {
       case 'nova':
         qa('nova');
         this.world.event(view, e);
-        this.audio.play('shieldPerfect', 0.6);
-        this.audio.play('shieldBlock', 1.5, 0.6);
         if (e.entity === me) {
           this.shake(TRAUMA.nova);
           pad.rumble(RUMBLE.nova);
@@ -2002,8 +1966,6 @@ export class App {
       case 'zap':
         qa('zap');
         this.world.event(view, e);
-        this.audio.play('boltHit', 1.5);
-        this.audio.play('boltCast', 1.9, 0.6);
         if (e.entity === me) pad.rumble(RUMBLE.zap);
         return;
       case 'status': {
@@ -2015,7 +1977,6 @@ export class App {
       }
       case 'frozen':
         this.world.event(view, e);
-        this.audio.play('shieldBlock', 0.55);
         return;
       case 'interrupt': {
         // A ranged wind-up cut short (a Bolt, or Shock): a bright crack on the caster.
@@ -2025,23 +1986,19 @@ export class App {
           const pos = v?.root.position ?? t.tf.pos;
           this.fx.burst({ x: pos.x, y: pos.y + (v?.height ?? 1.8) * 0.7, z: pos.z }, 'shock');
         }
-        this.audio.play('clash', 1.35, 0.8);
         return;
       }
       case 'blink':
         this.world.event(view, e);
-        this.audio.play('shieldUp', 1.6, 0.6);
         return;
       case 'wave':
         qa('wave', String(e.wave));
         // `wave` counts on through the loops (1, 2, 3, 4…).
         this.hud.waveBanner(`Wave ${e.wave}`, `${e.enemies} enemies`);
-        this.audio.play('shieldUp', 0.8);
         return;
       case 'waveClear':
         qa('waveClear', String(e.wave));
         this.hud.waveBanner('Wave cleared');
-        this.audio.play('shieldPerfect', 1.2);
         return;
       default:
         this.presentRpg(view, e);
@@ -2066,14 +2023,12 @@ export class App {
         this.hud.waveBanner('Level up!', `Level ${e.level} · +${e.points} skill points`);
         this.hud.toast(`+${e.points} skill points: spend them on the Skills tab.`);
         hud.feed(`Reached level ${e.level}`, 'level');
-        this.audio.play('shieldPerfect', 1.3);
         this.saveWanted = true;
         return;
       case 'itemGained':
         if (e.keepsake) {
           const def = keepsake(e.item);
           this.hud.toast(e.keepsake.text, { rarity: def?.rarity, iconUrl: keepsakeIcon(e.item)?.png });
-          if (def?.rarity === 'epic') this.audio.play('victory', 0.55);
           return;
         }
         hud.feed(`Got ${ITEMS[e.item]?.name ?? e.item}${e.count > 1 ? ` ×${e.count}` : ''}`, 'item');
@@ -2087,7 +2042,6 @@ export class App {
         return;
       case 'bought':
         hud.feed(`Bought ${ITEMS[e.item]?.name ?? e.item} for ${e.price} Sprouts`, 'item');
-        this.audio.play('uiClick', 0.8);
         return;
       case 'mountCall':
         if (e.phase === 'coming' || e.phase === 'appeared') hud.feed('The Pepe Bull is on its way', 'item');
@@ -2097,16 +2051,6 @@ export class App {
         this.rpgMenus.event(e);
         // The answer to what was just tried, in a menu or not: never held.
         this.hud.toast(e.reason, { now: true });
-        this.audio.play('noMana', 1.1, 0.6);
-        return;
-      case 'drink':
-        this.audio.play('shieldUp', 0.7, 0.6);
-        return;
-      case 'pickup':
-        this.audio.play('uiHover', e.kind === 'heart' ? 0.8 : 1.5, 0.7);
-        return;
-      case 'interact':
-        if (e.kind === 'chest') this.audio.play('shieldBlock', 0.6);
         return;
       case 'notice':
         this.hud.toast(e.text);
@@ -2138,7 +2082,6 @@ export class App {
         this.world.event(view, e);
         hud.feed('Rested: health and tonics restored', 'info');
         this.rpgMenus.event(e);
-        this.audio.play('shieldPerfect', 0.8);
         this.saveWanted = true;
         return;
       case 'questStarted':
@@ -2146,19 +2089,16 @@ export class App {
         if (e.entity === this.sim?.playerEntity(LOCAL_PLAYER)?.id) this.questLead = null;
         this.hud.waveBanner('New quest', quest(e.quest));
         hud.feed(`New quest: ${quest(e.quest)}`, 'quest');
-        this.audio.play('shieldUp', 1.1);
         // A quest just taken is kept, as each step and each finish is (QA QST-12).
         this.saveWanted = true;
         return;
       case 'questStep':
         hud.feed(`Quest updated: ${quest(e.quest)}`, 'quest');
-        this.audio.play('uiClick', 1.3);
         this.saveWanted = true;
         return;
       case 'questComplete':
         this.hud.waveBanner('Quest complete', quest(e.quest));
         hud.feed(`Quest complete: ${quest(e.quest)}`, 'quest');
-        this.audio.play('shieldPerfect', 1.1);
         this.saveWanted = true;
         return;
       case 'spellLearned':
@@ -2172,7 +2112,6 @@ export class App {
         else if (e.type === 'skillsReset') hud.feed(`Skills reset: ${e.refunded} points back for ${e.cost} Sprouts`, 'level');
         else hud.feed(`Slot ${e.slot + 1}: ${e.spell ? SPELLS[e.spell as SpellId]?.name ?? e.spell : 'empty'}${e.cooldown > 0 ? ` (ready in ${Math.ceil(e.cooldown / 60)} s)` : ''}`, 'info');
         // Saved like a rest, so a reload keeps it.
-        this.audio.play('uiClick', 1.1);
         this.saveWanted = true;
         return;
       case 'relicEquipped':
@@ -2214,9 +2153,8 @@ export class App {
     if (this.fx.burst(e.pos, spark) > 0) qa('spark');
     if (e.strike) this.fx.strike(e.pos, e.strike);
     this.polish.hit(e, spark, soft);
-    // Resisted hits sound dull (plan §4.6), weak and critical ones bright.
-    const rate = e.affinity === 'resist' ? 0.7 : e.affinity === 'weak' ? 1.12 : e.crit ? 1.2 : 0.95 + Math.random() * 0.1;
-    if (this.audio.play(hurt ? 'hurt' : spell ? 'boltHit' : e.heavy ? 'pillarHit' : 'clash', hurt ? 1 : rate, soft ? 0.35 : 1)) qa('sound');
+    // The hit's one sound (audio/AudioManager.ts hit), on this frame.
+    if (this.audio.hit(view, e, me)) qa('sound');
     if (!hurt) this.revealHit(view, e);
     this.numbers.spawn(e.pos, e.damage, style);
     qa('number');
@@ -2514,6 +2452,21 @@ export class App {
    * Now autosave stops and the player picks: load the newer save, or keep playing this one, which
    * then replaces it (the newer one is kept in this browser as a backup).
    */
+  /** The Map tab coming up, and a blip every few letters while a dialogue line types out. */
+  private menuSounds(dt: number): void {
+    const map = this.nav.has(this.gameMenu.screen) && this.gameMenu.tab === 'map';
+    if (map && !this.mapShown) this.audio.cue('ui_map_open');
+    this.mapShown = map;
+    if (!this.rpgMenus.typing) {
+      this.blipIn = 0;
+      return;
+    }
+    this.blipIn -= dt;
+    if (this.blipIn > 0) return;
+    this.blipIn = 0.075;
+    this.audio.cue('ui_dialogue_blip');
+  }
+
   private askSaveConflict(): void {
     if (this.conflictPanel && this.panels.errorOpen) return;
     if (this.state === 'playing') this.pause();

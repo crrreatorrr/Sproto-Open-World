@@ -7,6 +7,8 @@ const RUN_CLIP_SPEED = 5.2;
 export const LOCO_FADE = 0.16;
 /** Combat entries crossfade over 4 ticks (plan §4.2: combo heavy and riposte enter mid-clip). */
 export const ENTRY_FADE = 4 / 60;
+/** The free-running locomotion loops whose phase footsteps follow (`locomotionPhase`). */
+const LOCOMOTION_LOOPS: ReadonlySet<string> = new Set(['run', 'run_back', 'strafe_l', 'strafe_r']);
 
 export interface LocomotionPose {
   grounded: boolean;
@@ -156,6 +158,22 @@ export class Animator {
       if (!this.has(clip)) clip = 'run';
     }
     this.loop(clip, scale);
+  }
+
+  /**
+   * Where the legs are in the free-running locomotion loop (run, run_back, strafe_l, strafe_r), for
+   * footsteps (docs/audio/SOUND_ARCHITECTURE.md §3.12): `phase` is the loop's time over its length
+   * (0..1), `rate` its playback rate. Null when no locomotion loop is the base state (idle, jump, a
+   * scrubbed combat clip) or a debug one-shot covers it.
+   */
+  locomotionPhase(): { clip: string; phase: number; rate: number } | null {
+    const a = this.current;
+    const clip = this.currentName;
+    if (!a || !clip || this.oneShot || a.paused || !LOCOMOTION_LOOPS.has(clip)) return null;
+    const d = a.getClip().duration;
+    if (!(d > 0)) return null;
+    const t = a.time % d;
+    return { clip, phase: (t < 0 ? t + d : t) / d, rate: a.timeScale };
   }
 
   /**

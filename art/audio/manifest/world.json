@@ -1,0 +1,3991 @@
+[
+  {
+    "id": "ui_move",
+    "status": "new",
+    "bus": "ui",
+    "dir": "ui",
+    "variants": 1,
+    "loop": false,
+    "priority": 20,
+    "maxInstances": 3,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "minGapMs": 35,
+    "scope": "boot",
+    "fallback": {
+      "legacy": "uiHover"
+    },
+    "triggers": [
+      "ui.move"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Tiny soft wooden tick, a single muted marimba tap, very short and dry, close-mic, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.5,
+        "prompt_influence": 0.6,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "tKfsjbu3TKki7wDKzJ5V",
+      "credits": 1
+    }
+  },
+  {
+    "id": "ui_tab",
+    "status": "new",
+    "bus": "ui",
+    "dir": "ui",
+    "variants": 1,
+    "loop": false,
+    "priority": 30,
+    "maxInstances": 2,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "minGapMs": 35,
+    "scope": "boot",
+    "fallback": {
+      "legacy": "uiHover"
+    },
+    "triggers": [
+      "ui.tab"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Quick crisp paper page flick with a soft wooden tap, very short, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.5,
+        "prompt_influence": 0.6,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "Rh8e0CnAJ1HTHxqwE6jo",
+      "credits": 1
+    }
+  },
+  {
+    "id": "ui_slider_tick",
+    "status": "new",
+    "bus": "ui",
+    "dir": "ui",
+    "variants": 1,
+    "loop": false,
+    "priority": 20,
+    "maxInstances": 3,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "minGapMs": 35,
+    "scope": "boot",
+    "fallback": {
+      "legacy": "uiHover"
+    },
+    "triggers": [
+      "ui.adjust"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Tiny dry click of a small wooden bead ticking along a string, very short, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.5,
+        "prompt_influence": 0.6,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "UdeI4RzAyY2TFh3wYaM6",
+      "credits": 1
+    }
+  },
+  {
+    "id": "ui_confirm",
+    "status": "new",
+    "bus": "ui",
+    "dir": "ui",
+    "variants": 1,
+    "loop": false,
+    "priority": 30,
+    "maxInstances": 2,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "boot",
+    "fallback": {
+      "legacy": "uiClick"
+    },
+    "triggers": [
+      "ui.confirm"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Bright two-note rising kalimba pluck, warm and round, short clean decay, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.5,
+        "prompt_influence": 0.6,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "3Ix9RKCmMoZEcbQPEPRE",
+      "credits": 1
+    }
+  },
+  {
+    "id": "ui_back",
+    "status": "new",
+    "bus": "ui",
+    "dir": "ui",
+    "variants": 1,
+    "loop": false,
+    "priority": 30,
+    "maxInstances": 2,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "boot",
+    "fallback": {
+      "legacy": "uiClick",
+      "rate": 0.8,
+      "gain": 0.7
+    },
+    "triggers": [
+      "ui.back",
+      "sim.dialogueEnd",
+      "sim.spellAttuned.off"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Soft two-note falling kalimba pluck, mellow and gentle, short clean decay, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.5,
+        "prompt_influence": 0.6,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "dx0bqzsm3WdsqiyRBL74",
+      "credits": 1
+    }
+  },
+  {
+    "id": "ui_error",
+    "status": "new",
+    "bus": "ui",
+    "dir": "ui",
+    "variants": 1,
+    "loop": false,
+    "priority": 30,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "minGapMs": 120,
+    "scope": "boot",
+    "fallback": {
+      "legacy": "noMana",
+      "rate": 1.1,
+      "gain": 0.6
+    },
+    "triggers": [
+      "ui.error",
+      "sim.refused"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Low dull double wooden knock with a short soft muted buzz, negative and brief, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.5,
+        "prompt_influence": 0.6,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "MWkO93p7GKSMkMiqBOhn",
+      "credits": 1
+    }
+  },
+  {
+    "id": "ui_menu_open",
+    "status": "new",
+    "bus": "ui",
+    "dir": "ui",
+    "variants": 1,
+    "loop": false,
+    "priority": 30,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "boot",
+    "fallback": {
+      "legacy": "uiClick"
+    },
+    "triggers": [
+      "ui.pauseOpen",
+      "ui.menuOpen"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Small leather-bound book flipped open with a light paper flutter, short soft whoosh, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.6,
+        "prompt_influence": 0.6,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "xRuaqqzYf63tftYnzAgL",
+      "credits": 1
+    }
+  },
+  {
+    "id": "ui_menu_close",
+    "status": "new",
+    "bus": "ui",
+    "dir": "ui",
+    "variants": 1,
+    "loop": false,
+    "priority": 30,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "boot",
+    "fallback": {
+      "legacy": "uiClick",
+      "rate": 0.9,
+      "gain": 0.8
+    },
+    "triggers": [
+      "ui.pauseClose",
+      "ui.menuClose"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Small leather-bound book closing with a soft padded thump, short, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.5,
+        "prompt_influence": 0.6,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "fgeLN6LuYt7ToqpkeWvJ",
+      "credits": 1
+    }
+  },
+  {
+    "id": "ui_toast",
+    "status": "new",
+    "bus": "ui",
+    "dir": "ui",
+    "variants": 1,
+    "loop": false,
+    "priority": 20,
+    "maxInstances": 2,
+    "gainDb": -3,
+    "pitchJitter": 0.03,
+    "minGapMs": 1000,
+    "scope": "boot",
+    "triggers": [
+      "ui.toast",
+      "sim.notice"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Gentle single glockenspiel ding, soft and light, short ringing decay, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.6,
+        "prompt_influence": 0.6,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "pdzoUS7NDWETpLRzMMz0",
+      "credits": 1
+    }
+  },
+  {
+    "id": "ui_quest_update",
+    "status": "new",
+    "bus": "ui",
+    "dir": "ui",
+    "variants": 1,
+    "loop": false,
+    "priority": 30,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "minGapMs": 250,
+    "scope": "boot",
+    "fallback": {
+      "legacy": "uiHover",
+      "rate": 1.3,
+      "gain": 0.8
+    },
+    "triggers": [
+      "sim.questStarted",
+      "sim.questStep",
+      "sim.questProgress"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Quick quill pen scribble on parchment, short scratchy stroke ending on a tiny soft chime, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.6,
+        "prompt_influence": 0.6,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "rfse16ECsmaK1QGC0J1d",
+      "credits": 1
+    }
+  },
+  {
+    "id": "ui_map_open",
+    "status": "new",
+    "bus": "ui",
+    "dir": "ui",
+    "variants": 1,
+    "loop": false,
+    "priority": 30,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "boot",
+    "fallback": {
+      "legacy": "uiClick"
+    },
+    "triggers": [
+      "app.mapTab.open"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Large paper map unfolding, crisp parchment rustle and snap, short, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.6,
+        "prompt_influence": 0.6,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "iEbuAKF1pxwPMu91XSSd",
+      "credits": 1
+    }
+  },
+  {
+    "id": "ui_map_pin",
+    "status": "new",
+    "bus": "ui",
+    "dir": "ui",
+    "variants": 1,
+    "loop": false,
+    "priority": 30,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "boot",
+    "fallback": {
+      "legacy": "uiClick"
+    },
+    "triggers": [
+      "app.mapTab.pin"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Clear crisp thumbtack pushed firmly into a cork board, sharp close-mic plastic click with a small woody thud, short and distinct, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.5,
+        "prompt_influence": 0.6,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "74XMhxMM13u99EeXilwe",
+      "credits": 2
+    },
+    "notes": "regenerated once: first take (aXLbwaAoaiu86i7ITJV9, 1 credit) was near-silent (raw peak -44 dBFS); prompt changed; credits include both takes"
+  },
+  {
+    "id": "ui_phone_open",
+    "status": "new",
+    "bus": "ui",
+    "dir": "ui",
+    "variants": 1,
+    "loop": false,
+    "priority": 30,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "boot",
+    "fallback": {
+      "legacy": "uiClick"
+    },
+    "triggers": [
+      "sim.phoneOpen"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Chunky old plastic mobile phone slid open, hard plastic click and a short electronic power-on beep, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.6,
+        "prompt_influence": 0.6,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "bOTWYZLR34DdYk5kfjn7",
+      "credits": 1
+    }
+  },
+  {
+    "id": "ui_phone_ring",
+    "status": "new",
+    "bus": "ui",
+    "dir": "ui",
+    "variants": 1,
+    "loop": false,
+    "priority": 30,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "boot",
+    "fallback": {
+      "legacy": "uiClick"
+    },
+    "triggers": [
+      "app.phone.ring"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Retro 1990s brick mobile phone ringtone, monophonic electronic beeping melody, two short rings",
+      "settings": {
+        "duration_seconds": 1.5,
+        "prompt_influence": 0.6,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "zzWQ4Ovt5Rgpd8CRUxRP",
+      "credits": 2
+    }
+  },
+  {
+    "id": "ui_phone_key",
+    "status": "new",
+    "bus": "ui",
+    "dir": "ui",
+    "variants": 3,
+    "loop": false,
+    "priority": 20,
+    "maxInstances": 2,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "minGapMs": 35,
+    "scope": "boot",
+    "fallback": {
+      "legacy": "uiHover"
+    },
+    "triggers": [
+      "app.phone.key"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Single retro mobile phone keypad press, hard plastic button click with a high monophonic beep, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.5,
+        "prompt_influence": 0.6,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_ids": [
+        "nxwtt4hVQp5Jgyll6djk",
+        "H5DmKf837buvcJaJf45p",
+        "XqzEQN67NHpRduoKHv4p"
+      ],
+      "prompts": [
+        "Single retro mobile phone keypad press, hard plastic button click with a high monophonic beep, stylized cartoon game sound, clean, punchy",
+        "Single retro mobile phone keypad press, hard plastic button click with a mid-pitched monophonic beep, stylized cartoon game sound, clean, punchy",
+        "Single retro mobile phone keypad press, soft plastic button click with a lower monophonic beep, stylized cartoon game sound, clean, punchy"
+      ],
+      "credits": 3
+    }
+  },
+  {
+    "id": "ui_shop_buy",
+    "status": "new",
+    "bus": "ui",
+    "dir": "ui",
+    "variants": 1,
+    "loop": false,
+    "priority": 30,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "boot",
+    "fallback": {
+      "legacy": "uiClick",
+      "rate": 0.8
+    },
+    "triggers": [
+      "sim.bought"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Small brass cash register bell ding with a few coins dropping into a wooden tray, short, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.8,
+        "prompt_influence": 0.6,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "nHi5T7K8nfE4OLNZnHxi",
+      "credits": 1
+    }
+  },
+  {
+    "id": "ui_dialogue_open",
+    "status": "new",
+    "bus": "ui",
+    "dir": "ui",
+    "variants": 1,
+    "loop": false,
+    "priority": 30,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "boot",
+    "fallback": {
+      "legacy": "uiHover",
+      "rate": 0.9,
+      "gain": 0.7
+    },
+    "triggers": [
+      "sim.talk"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Soft paper scroll unrolling, short gentle rustle, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.5,
+        "prompt_influence": 0.6,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "Tr0BHeN90Z6XOTscQIop",
+      "credits": 1
+    }
+  },
+  {
+    "id": "ui_dialogue_blip",
+    "status": "new",
+    "bus": "ui",
+    "dir": "ui",
+    "variants": 3,
+    "loop": false,
+    "priority": 20,
+    "maxInstances": 2,
+    "gainDb": 0,
+    "pitchJitter": 0.06,
+    "minGapMs": 60,
+    "scope": "boot",
+    "triggers": [
+      "sim.npcBark",
+      "app.dialogue.reveal"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Short cartoon mumble voice blip, one soft babbled syllable, low pitched, no words, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.5,
+        "prompt_influence": 0.6,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_ids": [
+        "prM3qW7V8HCdIgKCw1Iw",
+        "bOH6sNFdLU4TGZ1BNRGN",
+        "t79DzxpqIr7cQaH7nT7m"
+      ],
+      "prompts": [
+        "Short cartoon mumble voice blip, one soft babbled syllable, low pitched, no words, stylized cartoon game sound, clean, punchy",
+        "Short cartoon mumble voice blip, one soft babbled syllable, mid pitched, no words, stylized cartoon game sound, clean, punchy",
+        "Short cartoon mumble voice blip, one soft babbled syllable, high squeaky pitch, no words, stylized cartoon game sound, clean, punchy"
+      ],
+      "credits": 3
+    }
+  },
+  {
+    "id": "ui_spell_wheel_open",
+    "status": "new",
+    "bus": "ui",
+    "dir": "ui",
+    "variants": 1,
+    "loop": false,
+    "priority": 30,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "boot",
+    "fallback": {
+      "legacy": "uiClick"
+    },
+    "triggers": [
+      "app.spellWheel.open"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Quick soft airy whoosh with a light rising shimmer, short, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.5,
+        "prompt_influence": 0.6,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "LKam9mOuIYpNgwm3Tlht",
+      "credits": 1
+    }
+  },
+  {
+    "id": "ui_spell_equip",
+    "status": "new",
+    "bus": "ui",
+    "dir": "ui",
+    "variants": 1,
+    "loop": false,
+    "priority": 30,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "boot",
+    "fallback": {
+      "legacy": "uiClick",
+      "rate": 1.1
+    },
+    "triggers": [
+      "sim.spellEquipped",
+      "sim.spellAttuned.on",
+      "sim.skillSpent",
+      "sim.relicEquipped",
+      "sim.totemEquipped"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Small crystal gem clicking into a metal socket with a bright tiny chime, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.5,
+        "prompt_influence": 0.6,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "qJAtc43iVd7FyhBNlHQB",
+      "credits": 1
+    }
+  },
+  {
+    "id": "ui_lock_on",
+    "status": "new",
+    "bus": "ui",
+    "dir": "ui",
+    "variants": 1,
+    "loop": false,
+    "priority": 30,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "boot",
+    "fallback": {
+      "legacy": "lockBeep"
+    },
+    "triggers": [
+      "combat.lock.on"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Short bright magical targeting ping, two quick rising tones, crisp, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.5,
+        "prompt_influence": 0.6,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "Af6x32wTjlehVwBH7xvd",
+      "credits": 1
+    }
+  },
+  {
+    "id": "ui_lock_off",
+    "status": "new",
+    "bus": "ui",
+    "dir": "ui",
+    "variants": 1,
+    "loop": false,
+    "priority": 20,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "boot",
+    "triggers": [
+      "combat.lock.off"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Short soft single descending ping, light and quiet, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.5,
+        "prompt_influence": 0.6,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "h2eIATLowVwBCJl8SNAp",
+      "credits": 1
+    }
+  },
+  {
+    "id": "ui_cooldown",
+    "status": "new",
+    "bus": "ui",
+    "dir": "ui",
+    "variants": 1,
+    "loop": false,
+    "priority": 20,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "minGapMs": 150,
+    "scope": "boot",
+    "fallback": {
+      "legacy": "uiHover",
+      "rate": 0.7,
+      "gain": 0.8
+    },
+    "triggers": [
+      "combat.cooldown"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Muted soft wooden tock, short dull and dry, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.5,
+        "prompt_influence": 0.6,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "zjJVaf2CyZmiO02A8rGi",
+      "credits": 1
+    }
+  },
+  {
+    "id": "ui_title_start",
+    "status": "new",
+    "bus": "ui",
+    "dir": "ui",
+    "variants": 1,
+    "loop": false,
+    "priority": 30,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "boot",
+    "fallback": {
+      "legacy": "uiClick"
+    },
+    "triggers": [
+      "app.title.start"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Bright magical chime swell with a soft sparkle tail, short and uplifting, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 1,
+        "prompt_influence": 0.6,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "Wu4Udr2jpRFzvTb21zHZ",
+      "credits": 2
+    }
+  },
+  {
+    "id": "ui_class_select",
+    "status": "new",
+    "bus": "ui",
+    "dir": "ui",
+    "variants": 1,
+    "loop": false,
+    "priority": 30,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "boot",
+    "fallback": {
+      "legacy": "uiClick"
+    },
+    "triggers": [
+      "app.title.classSelect"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Warm wooden hand drum tap with a bright little chime accent, short, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.5,
+        "prompt_influence": 0.6,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "Cs9OiN9VtH3AmIWe0hDk",
+      "credits": 1
+    }
+  },
+  {
+    "id": "ui_skills_reset",
+    "status": "new",
+    "bus": "ui",
+    "dir": "ui",
+    "variants": 1,
+    "loop": false,
+    "priority": 30,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "boot",
+    "fallback": {
+      "legacy": "uiClick"
+    },
+    "triggers": [
+      "sim.skillsReset"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Quick reversed paper shuffle whoosh with a soft falling chime, short, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.6,
+        "prompt_influence": 0.6,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "lS6olshGFTSCwftG3Qu4",
+      "credits": 1
+    }
+  },
+  {
+    "id": "sfx_fs_grass",
+    "status": "new",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 4,
+    "loop": false,
+    "priority": 60,
+    "maxInstances": 4,
+    "gainDb": 0,
+    "pitchJitter": 0.06,
+    "minGapMs": 50,
+    "scope": "play",
+    "triggers": [
+      "anim.footstep.grass"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Single light footstep on short grass, soft leafy swish and gentle earthy pad, left foot, heel then toe, close-mic, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_ids": [
+        "obvmNFdakDrwJV6WuUaU",
+        "ND9gPMzaH6xkp94ZBeTO",
+        "RMLczT5Pssnc4eYFMM7d",
+        "AInT3JRokryPjwYHlctJ"
+      ],
+      "prompts": [
+        "Single light footstep on short grass, soft leafy swish and gentle earthy pad, left foot, heel then toe, close-mic, stylized cartoon game sound, clean, punchy",
+        "Single light footstep on short grass, soft leafy swish and gentle earthy pad, right foot, slightly heavier, close-mic, stylized cartoon game sound, clean, punchy",
+        "Single light footstep on short grass, soft leafy swish and gentle earthy pad, quick light step on the ball of the foot, close-mic, stylized cartoon game sound, clean, punchy",
+        "Single light footstep on short grass, soft leafy swish and gentle earthy pad, step with a small scuff, close-mic, stylized cartoon game sound, clean, punchy"
+      ],
+      "credits": 4
+    }
+  },
+  {
+    "id": "sfx_fs_dirt",
+    "status": "new",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 4,
+    "loop": false,
+    "priority": 60,
+    "maxInstances": 4,
+    "gainDb": 0,
+    "pitchJitter": 0.06,
+    "minGapMs": 50,
+    "scope": "play",
+    "triggers": [
+      "anim.footstep.dirt",
+      "anim.footstep.sand"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Single light footstep on a packed dirt path, soft gritty crunch, left foot, heel then toe, close-mic, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_ids": [
+        "fPWCadNe7DrCnA7t1NZc",
+        "JLFpL6YFoYd2A8NrI8f9",
+        "iI3AIbAoqDFkdt6QDuAs",
+        "ZzzIRYu76wFYGJqdMGW6"
+      ],
+      "prompts": [
+        "Single light footstep on a packed dirt path, soft gritty crunch, left foot, heel then toe, close-mic, stylized cartoon game sound, clean, punchy",
+        "Single light footstep on a packed dirt path, soft gritty crunch, right foot, slightly heavier, close-mic, stylized cartoon game sound, clean, punchy",
+        "Single light footstep on a packed dirt path, soft gritty crunch, quick light step on the ball of the foot, close-mic, stylized cartoon game sound, clean, punchy",
+        "Single light footstep on a packed dirt path, soft gritty crunch, step with a small scuff, close-mic, stylized cartoon game sound, clean, punchy"
+      ],
+      "credits": 4
+    }
+  },
+  {
+    "id": "sfx_fs_stone",
+    "status": "new",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 4,
+    "loop": false,
+    "priority": 60,
+    "maxInstances": 4,
+    "gainDb": 0,
+    "pitchJitter": 0.06,
+    "minGapMs": 50,
+    "scope": "play",
+    "triggers": [
+      "anim.footstep.stone"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Single light footstep on stone cobbles, crisp hard tap with a slight gritty scrape, left foot, heel then toe, close-mic, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_ids": [
+        "rlhVwOjJkckQUBaMUM4X",
+        "VaST84Q1LC5tLzkWRa86",
+        "AYSlqtVZtYdHcM2EwktU",
+        "m0ZQ8vc6ajUe3RdlG9Tc"
+      ],
+      "prompts": [
+        "Single light footstep on stone cobbles, crisp hard tap with a slight gritty scrape, left foot, heel then toe, close-mic, stylized cartoon game sound, clean, punchy",
+        "Single light footstep on stone cobbles, crisp hard tap with a slight gritty scrape, right foot, slightly heavier, close-mic, stylized cartoon game sound, clean, punchy",
+        "Single light footstep on stone cobbles, crisp hard tap with a slight gritty scrape, quick light step on the ball of the foot, close-mic, stylized cartoon game sound, clean, punchy",
+        "Single light footstep on stone cobbles, crisp hard tap with a slight gritty scrape, step with a small scuff, close-mic, stylized cartoon game sound, clean, punchy"
+      ],
+      "credits": 4
+    }
+  },
+  {
+    "id": "sfx_fs_wood",
+    "status": "new",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 4,
+    "loop": false,
+    "priority": 60,
+    "maxInstances": 4,
+    "gainDb": 0,
+    "pitchJitter": 0.06,
+    "minGapMs": 50,
+    "scope": "play",
+    "triggers": [
+      "anim.footstep.wood"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Single light footstep on hollow wooden planks, warm resonant knock, left foot, heel then toe, close-mic, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_ids": [
+        "cTXSeMQrNB1FYE1Yabyu",
+        "lo5V42sdU7JWSZc8t0hm",
+        "OO2nDPDEET56HjTWLI31",
+        "C4rYSGt3SomXiayOuQUs"
+      ],
+      "prompts": [
+        "Single light footstep on hollow wooden planks, warm resonant knock, left foot, heel then toe, close-mic, stylized cartoon game sound, clean, punchy",
+        "Single light footstep on hollow wooden planks, warm resonant knock, right foot, slightly heavier, close-mic, stylized cartoon game sound, clean, punchy",
+        "Single light footstep on hollow wooden planks, warm resonant knock, quick light step on the ball of the foot, close-mic, stylized cartoon game sound, clean, punchy",
+        "Single light footstep on hollow wooden planks, warm resonant knock, step with a small scuff, close-mic, stylized cartoon game sound, clean, punchy"
+      ],
+      "credits": 4
+    }
+  },
+  {
+    "id": "sfx_fs_snow",
+    "status": "new",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 4,
+    "loop": false,
+    "priority": 60,
+    "maxInstances": 4,
+    "gainDb": 0,
+    "pitchJitter": 0.06,
+    "minGapMs": 50,
+    "scope": "play",
+    "triggers": [
+      "anim.footstep.snow"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Single light footstep in fresh powder snow, soft squeaky crunch, left foot, heel then toe, close-mic, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_ids": [
+        "9hBUoSgYSu77l6IHjWQZ",
+        "QWpUjJdI7tizuDUyXdGp",
+        "DDnxEcpOmuiKTedLthO5",
+        "51H2fFg2biSpmKWbAZhr"
+      ],
+      "prompts": [
+        "Single light footstep in fresh powder snow, soft squeaky crunch, left foot, heel then toe, close-mic, stylized cartoon game sound, clean, punchy",
+        "Single light footstep in fresh powder snow, soft squeaky crunch, right foot, slightly heavier, close-mic, stylized cartoon game sound, clean, punchy",
+        "Single light footstep in fresh powder snow, soft squeaky crunch, quick light step on the ball of the foot, close-mic, stylized cartoon game sound, clean, punchy",
+        "Single light footstep in fresh powder snow, soft squeaky crunch, step with a small scuff, close-mic, stylized cartoon game sound, clean, punchy"
+      ],
+      "credits": 4
+    }
+  },
+  {
+    "id": "sfx_fs_water",
+    "status": "new",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 4,
+    "loop": false,
+    "priority": 60,
+    "maxInstances": 4,
+    "gainDb": 0,
+    "pitchJitter": 0.06,
+    "minGapMs": 50,
+    "scope": "play",
+    "triggers": [
+      "anim.footstep.water"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Single light footstep in ankle-deep shallow water, quick splash with a few drips, left foot, heel then toe, close-mic, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_ids": [
+        "qclaRIyTDL3C3T4zjKyT",
+        "ozWSusRZeNuAb14bK5MH",
+        "LfyqRCkCAXlSZjQiwBEH",
+        "Gs6CqrqzLuhJ8UavN4yp"
+      ],
+      "prompts": [
+        "Single light footstep in ankle-deep shallow water, quick splash with a few drips, left foot, heel then toe, close-mic, stylized cartoon game sound, clean, punchy",
+        "Single light footstep in ankle-deep shallow water, quick splash with a few drips, right foot, slightly heavier, close-mic, stylized cartoon game sound, clean, punchy",
+        "Single light footstep in ankle-deep shallow water, quick splash with a few drips, quick light step on the ball of the foot, close-mic, stylized cartoon game sound, clean, punchy",
+        "Single light footstep in ankle-deep shallow water, quick splash with a few drips, step with a small scuff, close-mic, stylized cartoon game sound, clean, punchy"
+      ],
+      "credits": 4
+    }
+  },
+  {
+    "id": "sfx_fs_cave",
+    "status": "new",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 4,
+    "loop": false,
+    "priority": 60,
+    "maxInstances": 4,
+    "gainDb": 0,
+    "pitchJitter": 0.06,
+    "minGapMs": 50,
+    "scope": "play",
+    "triggers": [
+      "anim.footstep.cave"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Single light footstep on damp cave rock, hard tap with a faint gritty scrape, left foot, heel then toe, close-mic, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_ids": [
+        "kkeC2BGTZQTQPbmJiscs",
+        "eGGfXcJszkDNmKLsodbA",
+        "G2oxCzwwuxZzFWT072z6",
+        "r1M8WJDBlkwQ2YeokFbn"
+      ],
+      "prompts": [
+        "Single light footstep on damp cave rock, hard tap with a faint gritty scrape, left foot, heel then toe, close-mic, stylized cartoon game sound, clean, punchy",
+        "Single light footstep on damp cave rock, hard tap with a faint gritty scrape, right foot, slightly heavier, close-mic, stylized cartoon game sound, clean, punchy",
+        "Single light footstep on damp cave rock, hard tap with a faint gritty scrape, quick light step on the ball of the foot, close-mic, stylized cartoon game sound, clean, punchy",
+        "Single light footstep on damp cave rock, hard tap with a faint gritty scrape, step with a small scuff, close-mic, stylized cartoon game sound, clean, punchy"
+      ],
+      "credits": 4
+    }
+  },
+  {
+    "id": "sfx_player_jump",
+    "status": "new",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 3,
+    "loop": false,
+    "priority": 80,
+    "maxInstances": 2,
+    "gainDb": 0,
+    "pitchJitter": 0.05,
+    "scope": "play",
+    "fallback": {
+      "legacy": "dodge",
+      "rate": 1.35,
+      "gain": 0.35
+    },
+    "triggers": [
+      "sim.jump"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Small cartoon character jump, quick cloth swish and a light springy push-off, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_ids": [
+        "GYa3EBzEEoGEhakKvXeN",
+        "EcyNRuiWG1i3qrPyZUuR",
+        "Q5fwhS2I29amT3H94cwb"
+      ],
+      "prompts": [
+        "Small cartoon character jump, quick cloth swish and a light springy push-off, stylized cartoon game sound, clean, punchy",
+        "Small cartoon character jump, short soft effort huff with a cloth flap, stylized cartoon game sound, clean, punchy",
+        "Small cartoon character hop, brisk springy lift with a light rustle, stylized cartoon game sound, clean, punchy"
+      ],
+      "credits": 3
+    }
+  },
+  {
+    "id": "sfx_player_double_jump",
+    "status": "new",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 2,
+    "loop": false,
+    "priority": 80,
+    "maxInstances": 2,
+    "gainDb": 0,
+    "pitchJitter": 0.05,
+    "scope": "play",
+    "fallback": {
+      "legacy": "dodge",
+      "rate": 1.5,
+      "gain": 0.3
+    },
+    "triggers": [
+      "anim.doubleJump"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Mid-air double jump, quick airy puff of wind with a light springy pop, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_ids": [
+        "sWx1jDlaWb4KZmC2ApAG",
+        "lKt0lvGnqReb3gAMlkdO"
+      ],
+      "prompts": [
+        "Mid-air double jump, quick airy puff of wind with a light springy pop, stylized cartoon game sound, clean, punchy",
+        "Mid-air double jump, soft whooshing air burst with a bright little pop, stylized cartoon game sound, clean, punchy"
+      ],
+      "credits": 2
+    }
+  },
+  {
+    "id": "sfx_player_land_light",
+    "status": "new",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 3,
+    "loop": false,
+    "priority": 80,
+    "maxInstances": 2,
+    "gainDb": 0,
+    "pitchJitter": 0.06,
+    "scope": "play",
+    "fallback": {
+      "legacy": "pillarHit",
+      "rate": 1.5,
+      "gain": 0.3
+    },
+    "triggers": [
+      "sim.land.light"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Light landing of a small character on the ground, soft padded thump with cloth rustle, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_ids": [
+        "TsndgPBiVc6g1KbOtrKI",
+        "Hjobipk2mk6lVrByNhHN",
+        "Jv000A285k2G7CyoHiRA"
+      ],
+      "prompts": [
+        "Light landing of a small character on the ground, soft padded thump with cloth rustle, stylized cartoon game sound, clean, punchy",
+        "Small character landing, quick double tap of both feet with a soft thud, stylized cartoon game sound, clean, punchy",
+        "Light landing, soft cushioned thump with a little dust scuff, stylized cartoon game sound, clean, punchy"
+      ],
+      "credits": 3
+    }
+  },
+  {
+    "id": "sfx_player_land_heavy",
+    "status": "new",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 2,
+    "loop": false,
+    "priority": 80,
+    "maxInstances": 2,
+    "gainDb": 0,
+    "pitchJitter": 0.06,
+    "scope": "play",
+    "ducksMusic": -3,
+    "fallback": {
+      "legacy": "pillarHit",
+      "rate": 1.5,
+      "gain": 0.6
+    },
+    "triggers": [
+      "sim.land.heavy"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Heavy landing from a high fall, deep solid thud with dirt and gravel scatter, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.7,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_ids": [
+        "B7eVgfgg5nhvvj1NLiJp",
+        "3JtQENU10hDnXJgliCz0"
+      ],
+      "prompts": [
+        "Heavy landing from a high fall, deep solid thud with dirt and gravel scatter, stylized cartoon game sound, clean, punchy",
+        "Heavy landing, hard body impact on the ground with a dull boom and pebbles skittering, stylized cartoon game sound, clean, punchy"
+      ],
+      "credits": 2
+    }
+  },
+  {
+    "id": "sfx_player_respawn",
+    "status": "new",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 80,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "fallback": {
+      "legacy": "bossRise",
+      "rate": 1.2,
+      "gain": 0.6
+    },
+    "triggers": [
+      "music.respawn",
+      "dungeon.playerRespawn"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Gentle waking breath with a soft magical shimmer rising, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 1.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "kgZKFXMTveI1JdkWNvGw",
+      "credits": 2
+    }
+  },
+  {
+    "id": "sfx_jetpack_ignite",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 80,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "triggers": [
+      "anim.jetpack.ignite"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Small rocket jetpack igniting, quick whoosh of flame catching with a sputtering pop, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.8,
+        "prompt_influence": 0.5,
+        "loop": false
+      }
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_jetpack_thrust_loop",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": true,
+    "priority": 80,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "play",
+    "triggers": [
+      "anim.jetpack.thrust"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Small rocket jetpack thrusting, steady roaring flame jet with a soft rumble, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 3,
+        "prompt_influence": 0.4,
+        "loop": true
+      }
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_jetpack_hover_loop",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": true,
+    "priority": 80,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "play",
+    "triggers": [
+      "anim.jetpack.hover"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Small rocket jetpack hovering, soft pulsing low flame burble, gentle and steady, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 3,
+        "prompt_influence": 0.4,
+        "loop": true
+      }
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_jetpack_sputter",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 80,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "triggers": [
+      "anim.jetpack.sputter"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Small rocket jetpack running out of fuel, coughing sputters and weak popping flame, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 1,
+        "prompt_influence": 0.5,
+        "loop": false
+      }
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_jetpack_off",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 80,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "triggers": [
+      "anim.jetpack.off"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Small rocket jetpack shutting off, flame cutting out with a soft hiss and a metal tick, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.6,
+        "prompt_influence": 0.5,
+        "loop": false
+      }
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_mount_hoof_walk",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 4,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 4,
+    "gainDb": 0,
+    "pitchJitter": 0.06,
+    "scope": "play",
+    "triggers": [
+      "anim.hoof.walk",
+      "anim.hoof.trot"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Single heavy bull hoof step on dirt, solid clop with a soft thud, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      }
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_mount_hoof_gallop",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 4,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 4,
+    "gainDb": 0,
+    "pitchJitter": 0.06,
+    "scope": "play",
+    "triggers": [
+      "anim.hoof.gallop"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Heavy bull galloping hoofbeat, deep pounding thud on dirt, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      }
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_mount_snort",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 2,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "triggers": [
+      "sim.mount.seated",
+      "anim.mount.stop"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Bull snorting, heavy nasal huff with a short grunt, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.8,
+        "prompt_influence": 0.5,
+        "loop": false
+      }
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_mount_bellow",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "triggers": [
+      "sim.mountCall.arrived"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Bull bellowing, a deep loud moo-roar",
+      "settings": {
+        "duration_seconds": 1.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      }
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_mount_call_whistle",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "triggers": [
+      "sim.mountCall.coming"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Two-finger whistle, a sharp loud rising call",
+      "settings": {
+        "duration_seconds": 0.8,
+        "prompt_influence": 0.5,
+        "loop": false
+      }
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_mount_saddle",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "fallback": {
+      "legacy": "rugWhoosh",
+      "rate": 0.8
+    },
+    "triggers": [
+      "sim.mount.start"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Climbing into a leather saddle, creaking leather and a jingling buckle, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.8,
+        "prompt_influence": 0.5,
+        "loop": false
+      }
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_mount_dismount",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "fallback": {
+      "legacy": "rugWhoosh",
+      "rate": 0.8
+    },
+    "triggers": [
+      "sim.mount.dismount"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Jumping down from a saddle, leather creak and a soft landing thud, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.7,
+        "prompt_influence": 0.5,
+        "loop": false
+      }
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_mount_takeoff",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "triggers": [
+      "sim.mountFlight.takeoff"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Big heavy leap into the air, powerful whoosh with a rising magical lift, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 1,
+        "prompt_influence": 0.5,
+        "loop": false
+      }
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_mount_flight_loop",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": true,
+    "priority": 70,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "play",
+    "triggers": [
+      "anim.mount.flight"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Flying fast through open air, steady rushing wind with a soft flutter",
+      "settings": {
+        "duration_seconds": 3,
+        "prompt_influence": 0.4,
+        "loop": true
+      }
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_mount_land",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "fallback": {
+      "legacy": "pillarHit",
+      "rate": 1.2,
+      "gain": 0.5
+    },
+    "triggers": [
+      "sim.mountFlight.landed",
+      "sim.mountFlight.dropped"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Heavy bull landing, big thud with dirt scatter and a grunt, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.8,
+        "prompt_influence": 0.5,
+        "loop": false
+      }
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_pickup_sprouts",
+    "status": "new",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 3,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 3,
+    "gainDb": 0,
+    "pitchJitter": 0.05,
+    "minGapMs": 40,
+    "scope": "play",
+    "fallback": {
+      "legacy": "uiHover",
+      "rate": 1.5,
+      "gain": 0.7
+    },
+    "triggers": [
+      "sim.pickup.sprouts"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Single small coin pickup, bright cheerful metallic ting with a tiny sparkle, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_ids": [
+        "Zy0EVqn9jX6ub9hn9AFL",
+        "0exTd9hFsAFf98ubi9fx",
+        "VA5fuW6oVx48dTXrMHUd"
+      ],
+      "prompts": [
+        "Single small coin pickup, bright cheerful metallic ting with a tiny sparkle, stylized cartoon game sound, clean, punchy",
+        "Two small coins picked up, quick bright jingle, stylized cartoon game sound, clean, punchy",
+        "A few small coins scooped up, short sparkling metallic jingle, stylized cartoon game sound, clean, punchy"
+      ],
+      "credits": 3
+    },
+    "notes": "note: under 0.4 s, integrated LUFS not measurable (reads -70); peak normalised; note: under 0.4 s, integrated LUFS not measurable (reads -70); peak normalised"
+  },
+  {
+    "id": "sfx_pickup_heart",
+    "status": "new",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 2,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "fallback": {
+      "legacy": "lifePackPickup"
+    },
+    "triggers": [
+      "sim.pickup.heart"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Heart pickup, warm soft rising two-note chime with a gentle glowing swell, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.7,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "HEHT4PJAKjlggcscgZXd",
+      "credits": 1
+    }
+  },
+  {
+    "id": "sfx_pickup_item",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 2,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "fallback": {
+      "legacy": "ticketPickup"
+    },
+    "triggers": [
+      "sim.itemGained"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Item pickup, quick bright pluck with a light sparkle, short, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_pickup_rare",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "fallback": {
+      "legacy": "victory",
+      "gain": 0.55
+    },
+    "triggers": [
+      "sim.itemGained.rare"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Rare treasure found, bright magical harp flourish with a shimmering sparkle, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 1.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_pickup_jetpart",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "fallback": {
+      "legacy": "ticketPickup"
+    },
+    "triggers": [
+      "sim.jetPart"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Metal machine part picked up, chunky mechanical clank and a small ratchet click, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.6,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_currency_gain",
+    "status": "new",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "minGapMs": 80,
+    "scope": "play",
+    "triggers": [
+      "sim.currency"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Handful of coins poured into a leather pouch, bright jingling cascade, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 1,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "unCMyAFhk90rgY284wdw",
+      "credits": 2
+    }
+  },
+  {
+    "id": "sfx_equip_gear",
+    "status": "new",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "fallback": {
+      "legacy": "shieldUp",
+      "rate": 1.25,
+      "gain": 0.5
+    },
+    "triggers": [
+      "sim.equip"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Equipping gear, quick cloth rustle and a small buckle click, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.6,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "7yZ3OoXIw8KXx3dMsVtO",
+      "credits": 1
+    }
+  },
+  {
+    "id": "sfx_spell_learned",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "fallback": {
+      "legacy": "spellLearned"
+    },
+    "triggers": [
+      "sim.spellLearned"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Magical spell learned, ascending harp glissando into a glowing chime with a soft airy shimmer, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 2,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_skill_point",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "fallback": {
+      "legacy": "ultReady",
+      "rate": 1.2,
+      "gain": 0.6
+    },
+    "triggers": [
+      "sim.skillPoints"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Two small bright magical chimes rising, sparkly and quick, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.8,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_perk_unlock",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "fallback": {
+      "legacy": "ultReady"
+    },
+    "triggers": [
+      "sim.perk"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Bright magical power-up chord, shimmering rising sparkle with a warm bell, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 1.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_mastery_rank",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "fallback": {
+      "legacy": "ultReady",
+      "rate": 0.8,
+      "gain": 0.8
+    },
+    "triggers": [
+      "sim.masteryRank"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Deep resonant magical gong with a rising sparkling shimmer, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 2,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_chest_open",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "world",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 40,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "spatial": {
+      "ref": 4,
+      "max": 40
+    },
+    "fallback": {
+      "legacy": "shieldBlock",
+      "rate": 0.6
+    },
+    "triggers": [
+      "sim.interact.chest"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Wooden treasure chest opening, creaky iron hinge and a heavy lid thud, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 1.2,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_lever_pull",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "world",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 40,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "spatial": {
+      "ref": 4,
+      "max": 40
+    },
+    "fallback": {
+      "legacy": "uiClick",
+      "rate": 0.7,
+      "gain": 0.6
+    },
+    "triggers": [
+      "sim.interact.object.lever",
+      "dungeon.switchActivated"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Heavy iron lever pulled, rusty metal ratchet clunk and a deep mechanism thunk, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 1,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_bell_true",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "world",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 40,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "region:town",
+    "spatial": {
+      "ref": 30,
+      "max": 240
+    },
+    "fallback": {
+      "legacy": "uiClick",
+      "rate": 0.7,
+      "gain": 0.6
+    },
+    "triggers": [
+      "sim.interact.object.bell",
+      "emitter.town_clock_tower"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Large bronze bell struck once, deep rich bong with a long shimmering ring",
+      "settings": {
+        "duration_seconds": 3,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_tome_open",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "world",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 40,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "spatial": {
+      "ref": 4,
+      "max": 40
+    },
+    "fallback": {
+      "legacy": "uiClick",
+      "rate": 0.7,
+      "gain": 0.6
+    },
+    "triggers": [
+      "sim.interact.object.tome"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Old heavy book opened, leather creak and pages fluttering, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 0.8,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_beacon_ignite",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "world",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 40,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "spatial": {
+      "ref": 4,
+      "max": 40
+    },
+    "fallback": {
+      "legacy": "uiClick",
+      "rate": 0.7,
+      "gain": 0.6
+    },
+    "triggers": [
+      "sim.interact.object.beacon"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Beacon fire ignited, whoosh of flame catching dry wood with rising crackle, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 1.2,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_stone_activate",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "world",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 40,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "spatial": {
+      "ref": 4,
+      "max": 40
+    },
+    "fallback": {
+      "legacy": "uiClick",
+      "rate": 0.7,
+      "gain": 0.6
+    },
+    "triggers": [
+      "sim.interact.object.stone"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Ancient rune stone activated, deep stone grind and a resonant magical hum swell, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 1.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_shrine_activate",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "world",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 40,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "spatial": {
+      "ref": 4,
+      "max": 40
+    },
+    "fallback": {
+      "legacy": "shieldUp",
+      "rate": 0.6,
+      "gain": 0.6
+    },
+    "triggers": [
+      "sim.interact.shrine",
+      "dungeon.checkpointActivated"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Shrine awakened, warm resonant chime chord blooming with a soft airy shimmer, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 1.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_shrine_rest",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "world",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 40,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "spatial": {
+      "ref": 4,
+      "max": 40
+    },
+    "fallback": {
+      "legacy": "shieldPerfect",
+      "rate": 0.8
+    },
+    "triggers": [
+      "sim.shrineRest"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Warm restful magical swell, soft harp arpeggio over a gentle glowing hum, fading out, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 2.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_shrine_tone",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "world",
+    "dir": "sfx",
+    "variants": 3,
+    "loop": false,
+    "priority": 40,
+    "maxInstances": 3,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "scope": "region:sproutvale",
+    "spatial": {
+      "ref": 6,
+      "max": 60
+    },
+    "triggers": [
+      "combat.cue.hum"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Pure sustained crystal singing bowl tone, soft glassy hum, low note",
+      "settings": {
+        "duration_seconds": 2,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_shrine_chord",
+    "status": "planned",
+    "bus": "sfx",
+    "group": "world",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 40,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "region:sproutvale",
+    "spatial": {
+      "ref": 6,
+      "max": 60
+    },
+    "triggers": [
+      "combat.cue.chord"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Three crystal singing bowls ringing together in a warm major chord, resolving shimmer",
+      "settings": {
+        "duration_seconds": 3,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_gate_open",
+    "status": "new",
+    "bus": "sfx",
+    "group": "world",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 40,
+    "maxInstances": 2,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "spatial": {
+      "ref": 6,
+      "max": 80
+    },
+    "fallback": {
+      "legacy": "bossSlam",
+      "rate": 0.7,
+      "gain": 0.6
+    },
+    "triggers": [
+      "sim.gateOpened",
+      "dungeon.doorStateChanged.open"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Massive stone gate grinding open, deep rumbling scrape and a heavy settling thud, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 2.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "4Rdy69DdlwFIGf5spaq5",
+      "credits": 4
+    }
+  },
+  {
+    "id": "sfx_door_seal",
+    "status": "new",
+    "bus": "sfx",
+    "group": "world",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 40,
+    "maxInstances": 2,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "spatial": {
+      "ref": 6,
+      "max": 80
+    },
+    "triggers": [
+      "dungeon.doorStateChanged.sealed",
+      "dungeon.encounterStarted.lockdown"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Heavy stone door slamming shut, deep boom with a grinding lock, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 1.2,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "AMRD6GrhEpbeh54PQR1s",
+      "credits": 2
+    }
+  },
+  {
+    "id": "sfx_portal_travel",
+    "status": "new",
+    "bus": "sfx",
+    "group": "world",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "triggers": [
+      "sim.portalTravel"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Magical portal whoosh, swirling airy vortex rising into a soft pop, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 1.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "vpxk03K56xFmJwgDaWEy",
+      "credits": 2
+    }
+  },
+  {
+    "id": "sfx_fast_travel",
+    "status": "new",
+    "bus": "sfx",
+    "group": "world",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "triggers": [
+      "sim.travel"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Fast travel, soft magical wind rush with chimes swirling away, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 1.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "pV7HDWAzXLpd5vqSYZzG",
+      "credits": 2
+    }
+  },
+  {
+    "id": "sfx_dreamgate",
+    "status": "new",
+    "bus": "sfx",
+    "group": "world",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "triggers": [
+      "sim.portalTravel.dreamgate"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Huge magical gate opening, deep resonant hum swelling with shimmering chimes and a rush of air, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 3,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "wikDitFkdR3eGJA7m1Ft",
+      "credits": 5
+    }
+  },
+  {
+    "id": "sfx_geyser_boost",
+    "status": "new",
+    "bus": "sfx",
+    "group": "world",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "dungeon",
+    "triggers": [
+      "dungeon.geyserBoost"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Steam geyser blast, powerful hissing burst of water and steam, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 1.2,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "pooMyTLW6KobgTbiLr47",
+      "credits": 2
+    }
+  },
+  {
+    "id": "sfx_illusion_wall",
+    "status": "new",
+    "bus": "sfx",
+    "group": "world",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 40,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "spatial": {
+      "ref": 6,
+      "max": 60
+    },
+    "triggers": [
+      "anim.revealed",
+      "sim.interact.object.illusion"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Illusion wall dissolving, glassy shimmering sparkle fading with a soft whoosh, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 1.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "ZDtjwNuUULVsfyN9EjXt",
+      "credits": 2
+    }
+  },
+  {
+    "id": "sfx_totem_place",
+    "status": "new",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "triggers": [
+      "combat.totemPlaced"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Small carved wooden totem planted into the ground, solid wooden thunk with a soft magical hum swell, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 1,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "OQJwir7miXYy0up8ELwq",
+      "credits": 2
+    }
+  },
+  {
+    "id": "sfx_sleep",
+    "status": "new",
+    "bus": "sfx",
+    "group": "world",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "triggers": [
+      "music.dreamStart.sleep"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Falling asleep, slow soft descending chimes with a deep gentle breath, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 2,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "TqtuutHm15RK4lzkP10m",
+      "credits": 3
+    }
+  },
+  {
+    "id": "sfx_wake",
+    "status": "new",
+    "bus": "sfx",
+    "group": "world",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "triggers": [
+      "music.dreamEnd.wake",
+      "music.dreamEnd.lucidity"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Waking up, bright rising chimes with a quick soft inhale, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 1.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "CeLocRfsD5mA4foG8IC7",
+      "credits": 2
+    }
+  },
+  {
+    "id": "sfx_dream_break",
+    "status": "new",
+    "bus": "sfx",
+    "group": "world",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "triggers": [
+      "music.dreamEnd.hurt"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Dream shattering, glassy crack and a reversed whoosh snapping away, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 1.2,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "f9SE8Hj2ehlaGXx4PkVe",
+      "credits": 2
+    }
+  },
+  {
+    "id": "sfx_seal_drop",
+    "status": "new",
+    "bus": "sfx",
+    "group": "world",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 40,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "fallback": {
+      "legacy": "ticketPickup"
+    },
+    "triggers": [
+      "combat.cue.sealDrop"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Heavy iron seal dropping into place, deep metal clunk with a short ringing tail, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 1,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "OAIA71wxB9AhwMABTkrG",
+      "credits": 2
+    }
+  },
+  {
+    "id": "sfx_beanstalk_reveal",
+    "status": "new",
+    "bus": "sfx",
+    "group": "world",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 40,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "triggers": [
+      "combat.cue.beanstalkReveal"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Giant beanstalk growing fast, creaking stretching vines and rustling leaves rising, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 2.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "SUatwBuvsbkpkbT1zeit",
+      "credits": 4
+    }
+  },
+  {
+    "id": "sfx_npc_cheer",
+    "status": "new",
+    "bus": "sfx",
+    "group": "world",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 40,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "spatial": {
+      "ref": 4,
+      "max": 40
+    },
+    "triggers": [
+      "combat.cue.react"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Small happy cartoon cheer with two quick claps, no words, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 1,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "p5P5MbLayQwG9uV6y2Pj",
+      "credits": 2
+    }
+  },
+  {
+    "id": "amb_valley_meadow",
+    "status": "planned",
+    "bus": "ambience",
+    "dir": "ambience",
+    "variants": 1,
+    "loop": true,
+    "priority": 30,
+    "maxInstances": 2,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:sproutvale",
+    "triggers": [
+      "bed.meadow",
+      "bed.yard"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Open summer meadow ambience, gentle breeze through tall grass, distant songbirds and soft crickets, peaceful and airy",
+      "settings": {
+        "duration_seconds": 24,
+        "prompt_influence": 0.3,
+        "loop": true
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "amb_valley_village",
+    "status": "planned",
+    "bus": "ambience",
+    "dir": "ambience",
+    "variants": 1,
+    "loop": true,
+    "priority": 30,
+    "maxInstances": 2,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:sproutvale",
+    "triggers": [
+      "bed.village",
+      "music.menu.bed"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Quiet countryside village ambience, light breeze, hens clucking in the distance, faint wooden wind chimes, a far-off dog bark, birdsong",
+      "settings": {
+        "duration_seconds": 24,
+        "prompt_influence": 0.3,
+        "loop": true
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "amb_valley_orchard",
+    "status": "planned",
+    "bus": "ambience",
+    "dir": "ambience",
+    "variants": 1,
+    "loop": true,
+    "priority": 30,
+    "maxInstances": 2,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:sproutvale",
+    "triggers": [
+      "bed.orchard"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Sunny orchard ambience, buzzing bees, leaves rustling in a light breeze, cheerful birdsong",
+      "settings": {
+        "duration_seconds": 24,
+        "prompt_influence": 0.3,
+        "loop": true
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "amb_valley_thornwood",
+    "status": "planned",
+    "bus": "ambience",
+    "dir": "ambience",
+    "variants": 1,
+    "loop": true,
+    "priority": 30,
+    "maxInstances": 2,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:sproutvale",
+    "triggers": [
+      "bed.thornwood"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Dense dark forest ambience, creaking branches, rustling undergrowth, a distant owl, low wind through thick trees",
+      "settings": {
+        "duration_seconds": 24,
+        "prompt_influence": 0.3,
+        "loop": true
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "amb_valley_quarry",
+    "status": "planned",
+    "bus": "ambience",
+    "dir": "ambience",
+    "variants": 1,
+    "loop": true,
+    "priority": 30,
+    "maxInstances": 2,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:sproutvale",
+    "triggers": [
+      "bed.quarry"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Open stone quarry ambience, hollow wind over rock walls, pebbles occasionally trickling, a faint low rumble",
+      "settings": {
+        "duration_seconds": 22,
+        "prompt_influence": 0.3,
+        "loop": true
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "amb_valley_hill",
+    "status": "planned",
+    "bus": "ambience",
+    "dir": "ambience",
+    "variants": 1,
+    "loop": true,
+    "priority": 30,
+    "maxInstances": 2,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:sproutvale",
+    "triggers": [
+      "bed.hill"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Windy grassy hilltop ambience, steady open wind with gusts, a distant hawk cry, grass rustling",
+      "settings": {
+        "duration_seconds": 22,
+        "prompt_influence": 0.3,
+        "loop": true
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "amb_valley_millrun",
+    "status": "planned",
+    "bus": "ambience",
+    "dir": "ambience",
+    "variants": 1,
+    "loop": true,
+    "priority": 30,
+    "maxInstances": 2,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:sproutvale",
+    "triggers": [
+      "bed.millrun"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Riverside ambience by a mill stream, water babbling over stones, birdsong, light breeze",
+      "settings": {
+        "duration_seconds": 24,
+        "prompt_influence": 0.3,
+        "loop": true
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "amb_town_bellmere",
+    "status": "planned",
+    "bus": "ambience",
+    "dir": "ambience",
+    "variants": 1,
+    "loop": true,
+    "priority": 30,
+    "maxInstances": 2,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:town",
+    "triggers": [
+      "bed.town",
+      "bed.harbour"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Busy old canal town ambience, footsteps on cobblestones, distant crowd murmur with no clear speech, cart wheels rattling, a far blacksmith hammer, gulls and lapping canal water",
+      "settings": {
+        "duration_seconds": 28,
+        "prompt_influence": 0.3,
+        "loop": true
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "amb_maple_garden",
+    "status": "planned",
+    "bus": "ambience",
+    "dir": "ambience",
+    "variants": 1,
+    "loop": true,
+    "priority": 30,
+    "maxInstances": 2,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:zen",
+    "triggers": [
+      "bed.maple"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Tranquil Japanese temple garden ambience, gentle wind chimes, bamboo creaking in a breeze, a trickling koi pond, distant cicadas, the occasional hollow knock of a bamboo water fountain",
+      "settings": {
+        "duration_seconds": 26,
+        "prompt_influence": 0.3,
+        "loop": true
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "amb_willowrun_river",
+    "status": "planned",
+    "bus": "ambience",
+    "dir": "ambience",
+    "variants": 1,
+    "loop": true,
+    "priority": 30,
+    "maxInstances": 2,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:river",
+    "triggers": [
+      "bed.willowrun"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Broad slow river valley ambience, flowing water, frogs croaking among reeds, distant sheep bells, soft wind in willow trees",
+      "settings": {
+        "duration_seconds": 26,
+        "prompt_influence": 0.3,
+        "loop": true
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "amb_veilfalls_falls",
+    "status": "planned",
+    "bus": "ambience",
+    "dir": "ambience",
+    "variants": 1,
+    "loop": true,
+    "priority": 30,
+    "maxInstances": 2,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:waterfalls",
+    "triggers": [
+      "bed.veilfalls"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Distant thundering waterfalls ambience, constant roaring rush of falling water, misty spray hiss, swifts calling",
+      "settings": {
+        "duration_seconds": 26,
+        "prompt_influence": 0.3,
+        "loop": true
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "amb_frost_wind",
+    "status": "planned",
+    "bus": "ambience",
+    "dir": "ambience",
+    "variants": 1,
+    "loop": true,
+    "priority": 30,
+    "maxInstances": 2,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:mountains",
+    "triggers": [
+      "bed.frost"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Cold high mountain ambience, howling icy wind with whistling gusts, blowing snow hiss, faint creaking ice",
+      "settings": {
+        "duration_seconds": 26,
+        "prompt_influence": 0.3,
+        "loop": true
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "amb_cave_rootdeep",
+    "status": "planned",
+    "bus": "ambience",
+    "dir": "ambience",
+    "variants": 1,
+    "loop": true,
+    "priority": 30,
+    "maxInstances": 2,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:rootdeep",
+    "triggers": [
+      "bed.cave",
+      "bed.dungeon.standin"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Deep underground cave ambience, slow water drips echoing, low hollow drone, distant rumbles, soft bubbling, long cavern reverb",
+      "settings": {
+        "duration_seconds": 28,
+        "prompt_influence": 0.3,
+        "loop": true
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "amb_pacha",
+    "status": "planned",
+    "bus": "ambience",
+    "dir": "ambience",
+    "variants": 1,
+    "loop": true,
+    "priority": 30,
+    "maxInstances": 2,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:pacha",
+    "triggers": [
+      "bed.pacha"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Magical dreamlike land ambience, soft wind chimes, gentle airy hum, distant bells, light breeze, mystical and calm",
+      "settings": {
+        "duration_seconds": 26,
+        "prompt_influence": 0.3,
+        "loop": true
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "amb_dream",
+    "status": "planned",
+    "bus": "ambience",
+    "dir": "ambience",
+    "variants": 1,
+    "loop": true,
+    "priority": 30,
+    "maxInstances": 2,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "dream",
+    "triggers": [
+      "bed.dream"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Dreamy surreal ambience, slow reversed swells, soft airy whooshes, distant muffled chimes, a gentle low hum, floating and hazy",
+      "settings": {
+        "duration_seconds": 24,
+        "prompt_influence": 0.3,
+        "loop": true
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "amb_dungeon",
+    "status": "planned",
+    "bus": "ambience",
+    "dir": "ambience",
+    "variants": 1,
+    "loop": true,
+    "priority": 30,
+    "maxInstances": 2,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "dungeon",
+    "triggers": [
+      "bed.dungeon"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Underground dungeon ambience, low hum of distant machinery, water dripping, faint stone echoes",
+      "settings": {
+        "duration_seconds": 22,
+        "prompt_influence": 0.3,
+        "loop": true
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "amb_rain",
+    "status": "planned",
+    "bus": "ambience",
+    "dir": "ambience",
+    "variants": 1,
+    "loop": true,
+    "priority": 30,
+    "maxInstances": 2,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "play",
+    "triggers": [
+      "bed.storm.rain"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Steady heavy rain shower ambience, rain pattering on grass and leaves, occasional gusts of wind",
+      "settings": {
+        "duration_seconds": 26,
+        "prompt_influence": 0.3,
+        "loop": true
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_thunder",
+    "status": "planned",
+    "bus": "ambience",
+    "dir": "ambience",
+    "variants": 3,
+    "loop": false,
+    "priority": 30,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "pitchJitter": 0.03,
+    "scope": "play",
+    "triggers": [
+      "bed.storm.thunder"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Distant rolling thunder, a long low rumble",
+      "settings": {
+        "duration_seconds": 4,
+        "prompt_influence": 0.4,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "amb_crowd_market",
+    "status": "planned",
+    "bus": "ambience",
+    "dir": "ambience",
+    "variants": 1,
+    "loop": true,
+    "priority": 30,
+    "maxInstances": 4,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:town",
+    "spatial": {
+      "model": "equalpower",
+      "ref": 8,
+      "max": 35
+    },
+    "triggers": [
+      "emitter.market_stall",
+      "emitter.town_market_stall"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Busy outdoor market crowd ambience, lively murmuring chatter with no clear words, haggling voices, goods clinking, footsteps",
+      "settings": {
+        "duration_seconds": 24,
+        "prompt_influence": 0.3,
+        "loop": true
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "amb_crowd_temple",
+    "status": "planned",
+    "bus": "ambience",
+    "dir": "ambience",
+    "variants": 1,
+    "loop": true,
+    "priority": 30,
+    "maxInstances": 4,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:zen",
+    "spatial": {
+      "model": "equalpower",
+      "ref": 8,
+      "max": 40
+    },
+    "triggers": [
+      "emitter.maple_temple"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Quiet temple courtyard ambience, soft distant murmured chanting with no words, brooms sweeping stone, a far temple bell",
+      "settings": {
+        "duration_seconds": 24,
+        "prompt_influence": 0.3,
+        "loop": true
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "amb_crowd_camp",
+    "status": "planned",
+    "bus": "ambience",
+    "dir": "ambience",
+    "variants": 1,
+    "loop": true,
+    "priority": 30,
+    "maxInstances": 4,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:waterfalls",
+    "spatial": {
+      "model": "equalpower",
+      "ref": 6,
+      "max": 30
+    },
+    "triggers": [
+      "emitter.mistwatch_camp"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Small night camp ambience, crackling campfire, low murmuring voices with no clear words, a pot clinking, wind flapping tents",
+      "settings": {
+        "duration_seconds": 24,
+        "prompt_influence": 0.3,
+        "loop": true
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "amb_em_waterfall",
+    "status": "planned",
+    "bus": "ambience",
+    "dir": "ambience",
+    "variants": 1,
+    "loop": true,
+    "priority": 30,
+    "maxInstances": 4,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:waterfalls",
+    "spatial": {
+      "model": "equalpower",
+      "ref": 8,
+      "max": 110
+    },
+    "triggers": [
+      "emitter.wf_fall_tall",
+      "emitter.wf_fall_mid",
+      "emitter.wf_cascade_steps"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Close powerful waterfall, roaring water crashing into a pool, heavy spray, constant",
+      "settings": {
+        "duration_seconds": 20,
+        "prompt_influence": 0.3,
+        "loop": true
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "amb_em_river",
+    "status": "planned",
+    "bus": "ambience",
+    "dir": "ambience",
+    "variants": 1,
+    "loop": true,
+    "priority": 30,
+    "maxInstances": 4,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:river",
+    "spatial": {
+      "model": "equalpower",
+      "ref": 4,
+      "max": 30
+    },
+    "triggers": [
+      "emitter.river_foam_ring"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Close babbling river rapids, water rushing and gurgling over rocks, constant",
+      "settings": {
+        "duration_seconds": 20,
+        "prompt_influence": 0.3,
+        "loop": true
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "amb_em_mill_wheel",
+    "status": "planned",
+    "bus": "ambience",
+    "dir": "ambience",
+    "variants": 1,
+    "loop": true,
+    "priority": 30,
+    "maxInstances": 4,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "play",
+    "spatial": {
+      "model": "equalpower",
+      "ref": 5,
+      "max": 45
+    },
+    "triggers": [
+      "emitter.river_mill_wheel"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Wooden water mill wheel turning, rhythmic creaking wood, splashing paddles, churning water",
+      "settings": {
+        "duration_seconds": 20,
+        "prompt_influence": 0.3,
+        "loop": true
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "amb_em_fountain",
+    "status": "planned",
+    "bus": "ambience",
+    "dir": "ambience",
+    "variants": 1,
+    "loop": true,
+    "priority": 30,
+    "maxInstances": 4,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "play",
+    "spatial": {
+      "model": "equalpower",
+      "ref": 3,
+      "max": 25
+    },
+    "triggers": [
+      "emitter.fountain",
+      "emitter.zen_koi"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Stone town fountain, steady gentle splashing water into a basin",
+      "settings": {
+        "duration_seconds": 20,
+        "prompt_influence": 0.3,
+        "loop": true
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "amb_em_campfire",
+    "status": "planned",
+    "bus": "ambience",
+    "dir": "ambience",
+    "variants": 1,
+    "loop": true,
+    "priority": 30,
+    "maxInstances": 4,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "play",
+    "spatial": {
+      "model": "equalpower",
+      "ref": 2,
+      "max": 20
+    },
+    "triggers": [
+      "emitter.frost_beacon",
+      "emitter.bld_signal_fire",
+      "emitter.mistwatch_fire_ring",
+      "emitter.tarnhollow_fire",
+      "emitter.mistwatch_fire"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Close campfire, crackling and popping burning wood, soft flame roar",
+      "settings": {
+        "duration_seconds": 20,
+        "prompt_influence": 0.3,
+        "loop": true
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "amb_em_forge",
+    "status": "planned",
+    "bus": "ambience",
+    "dir": "ambience",
+    "variants": 1,
+    "loop": true,
+    "priority": 30,
+    "maxInstances": 4,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:town",
+    "spatial": {
+      "model": "equalpower",
+      "ref": 4,
+      "max": 30
+    },
+    "triggers": [
+      "emitter.forge"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Blacksmith forge, roaring fire fed by bellows with occasional hammer strikes on an anvil",
+      "settings": {
+        "duration_seconds": 20,
+        "prompt_influence": 0.3,
+        "loop": true
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "amb_em_shrine_hum",
+    "status": "planned",
+    "bus": "ambience",
+    "dir": "ambience",
+    "variants": 1,
+    "loop": true,
+    "priority": 30,
+    "maxInstances": 4,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "play",
+    "spatial": {
+      "model": "equalpower",
+      "ref": 2,
+      "max": 14
+    },
+    "triggers": [
+      "emitter.shrine"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Magical shrine hum, soft sustained ethereal tone with slow shimmering overtones",
+      "settings": {
+        "duration_seconds": 20,
+        "prompt_influence": 0.3,
+        "loop": true
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "amb_em_wind_chimes",
+    "status": "planned",
+    "bus": "ambience",
+    "dir": "ambience",
+    "variants": 1,
+    "loop": true,
+    "priority": 30,
+    "maxInstances": 4,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "play",
+    "spatial": {
+      "model": "equalpower",
+      "ref": 3,
+      "max": 18
+    },
+    "triggers": [
+      "emitter.zen_lantern"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Wooden and metal wind chimes gently ringing in a light breeze",
+      "settings": {
+        "duration_seconds": 20,
+        "prompt_influence": 0.3,
+        "loop": true
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "amb_em_ember_vent",
+    "status": "planned",
+    "bus": "ambience",
+    "dir": "ambience",
+    "variants": 1,
+    "loop": true,
+    "priority": 30,
+    "maxInstances": 4,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:pacha",
+    "spatial": {
+      "model": "equalpower",
+      "ref": 3,
+      "max": 25
+    },
+    "triggers": [
+      "emitter.pacha_ember_vent"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Volcanic vent hissing steam with low bubbling and occasional pops",
+      "settings": {
+        "duration_seconds": 20,
+        "prompt_influence": 0.3,
+        "loop": true
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  },
+  {
+    "id": "sfx_singing_ice",
+    "status": "planned",
+    "bus": "ambience",
+    "dir": "ambience",
+    "variants": 1,
+    "loop": true,
+    "priority": 30,
+    "maxInstances": 4,
+    "gainDb": 0,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:mountains",
+    "spatial": {
+      "model": "equalpower",
+      "ref": 6,
+      "max": 50
+    },
+    "triggers": [
+      "emitter.bld_singing_ice"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Singing ice, eerie glassy resonant tones like wet fingers on crystal glasses, slowly shifting",
+      "settings": {
+        "duration_seconds": 20,
+        "prompt_influence": 0.3,
+        "loop": true
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx"
+    },
+    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+  }
+]

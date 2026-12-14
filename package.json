@@ -22,6 +22,8 @@
     "test:e2e:camps-all": "node tests/e2e/camps-all.mjs",
     "test:e2e:playthrough": "node tests/e2e/playthrough.mjs",
     "gen:moves": "vite-node tools/gen-player-moves.ts --",
+    "gen:sounds": "node tools/gen-sound-table.mjs",
+    "qa:audio": "node tools/audio-qa.mjs",
     "bake:world": "vite-node tools/bake-world.ts --",
     "bake:map": "node tools/bake-map.mjs",
     "build:greybox": "node tools/build-greybox-props.mjs",

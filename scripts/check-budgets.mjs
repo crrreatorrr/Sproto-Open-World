@@ -14,13 +14,18 @@
  *     Wizard's player.glb and small staff, the Soldier's and Pepe's bodies with the Toy MG.
  *     Nor do the Pacha expansion's placeholder assets (content/expansionAssets.ts and what draws them): one
  *     lazy chunk, `ExpansionPlaceholders-*`, that render/placeholderLoader.ts loads after Play.
- *   - Deferred code, gzip: the wildlife (AmbientLife-*) ≤ 8 KiB; the expansion content (ExpansionContent-*) ≤ 128 KiB;
+ *   - Deferred code, gzip: the wildlife (AmbientLife-*) ≤ 8 KiB; the sound runtime (SoundRuntime-*) ≤ 48 KiB
+ *     (docs/audio/SOUND_ARCHITECTURE.md §6; raised from 40, see the row below); the expansion content (ExpansionContent-*) ≤ 128 KiB;
  *     the expansion placeholders (ExpansionPlaceholders-*) ≤ 16 KiB (measured at 8.6 KiB with all 217
  *     placeholders, 2026-12-08). The expansion content measured 27 KiB with the four region packs filled (Bellmere, Willowrun, Maple, Frostspine, from their
  *     branches on 2026-12-08), about 7 KiB each; the Dreamer's Path, life and Pacha were still empty. Those three
  *     are estimates, not measurements: Dreamer's Path about one region pack (~7), life about two (~15, 34
  *     residents), Pacha about four (~30, spells, staffs, creatures, quests), so about 80 KiB in all. 128 KiB is
  *     that estimate times 1.5, rounded up to a power of two; re-measure once those packs fill.
+ *   - Owned audio by scope (docs/audio/SOUND_ARCHITECTURE.md §6), as the user's format (Ogg Opus), from
+ *     the sound manifest (art/audio/manifest/*.json): boot ≤ 512 KiB of effects (the title track is
+ *     reported beside it: one ~0.9 MB track would fill the boot cap alone), play ≤ 2 MiB, each region:* and
+ *     boss:* ≤ 3 MiB, dream ≤ 2 MiB, dungeon reported. A sound in several scopes counts in each.
  *   - World (plan §3.1, §3.5): every cell (bin + json) ≤ 120 KB; each region under world/ ≤ 30 MiB.
  * Prints the Rapier chunk size, which the plan asked M0 to measure.
  */
@@ -44,13 +49,16 @@ const shell = gz(path.join(DIST, 'index.html')) + entry.reduce((n, f) => n + gz(
 // quest objects, the dialogue portraits) and the hub feedback window (with its screenshot library) load
 // once the player stands in the world (App.startLateLoads), or when first wanted. The Jetpack's model
 // loads the first time one is worn (src/render/views/PlayerView.ts). The expansion placeholders
-// (render/placeholderLoader.ts) load after Play, on their first use.
+// (render/placeholderLoader.ts) load after Play, on their first use. The sound runtime
+// (audio/SoundRuntime.ts: mixer, engine, music, combat and world sound) loads while the title shows,
+// and nothing waits for it (docs/audio/SOUND_ARCHITECTURE.md §3.2).
 // A chunk by its exact name stem: `<stem>-<8-char hash>.js`, so `feedback` isn't also `feedbackFoo`.
 const chunks = (...stems) => new RegExp(`^(?:${stems.join('|')})-[A-Za-z0-9_-]{8}\\.js$`);
-const optional = chunks('PvpArenaMode', 'DungeonView', 'AmbientLife', 'gameMenu', 'lateViews', 'feedback', 'modern-screenshot', 'JetpackModel', 'ExpansionContent', 'ExpansionPlaceholders');
+const optional = chunks('PvpArenaMode', 'DungeonView', 'AmbientLife', 'gameMenu', 'lateViews', 'feedback', 'modern-screenshot', 'JetpackModel', 'ExpansionContent', 'ExpansionPlaceholders', 'SoundRuntime');
 const jsGz = (re) => files.filter((f) => f.endsWith('.js') && re.test(f)).reduce((n, f) => n + gz(path.join(build, f)), 0);
 const allJs = files.filter((f) => f.endsWith('.js') && !optional.test(f)).reduce((n, f) => n + gz(path.join(build, f)), 0);
 const lifeJs = jsGz(chunks('AmbientLife'));
+const soundChunks = files.filter((f) => chunks('SoundRuntime').test(f));
 // A deferred chunk that a boot chunk imports statically would load with it: then it isn't deferred.
 let staticFailures = 0;
 for (const f of files.filter((f) => f.endsWith('.js') && !optional.test(f))) {
@@ -138,12 +146,51 @@ for (const id of fs.readdirSync(WORLD).sort()) {
   regionRows.push([`region ${id}`, walk(path.join(WORLD, id)), 30 * MiB]);
 }
 
+// Owned audio per scope (the subfolders of assets/audio, which the critical path above does not count).
+const SOUND_MANIFEST = path.resolve('art/audio/manifest');
+const scopeBytes = new Map();
+const scopeMusic = new Map();
+if (fs.existsSync(SOUND_MANIFEST)) {
+  for (const f of fs.readdirSync(SOUND_MANIFEST).filter((n) => n.endsWith('.json')).sort()) {
+    for (const s of JSON.parse(fs.readFileSync(path.join(SOUND_MANIFEST, f), 'utf8'))) {
+      if ((s.status !== 'new' && s.status !== 'generated') || s.dir === 'legacy') continue;
+      const v = s.variants ?? 1;
+      const stems = v > 1 ? Array.from({ length: v }, (_, i) => `${s.id}_${String(i + 1).padStart(2, '0')}`) : [s.id];
+      const bytes = stems.reduce((n, st) => {
+        const file = path.join(DIST, 'assets/audio', s.dir, `${st}.ogg`);
+        return n + (fs.existsSync(file) ? size(file) : 0);
+      }, 0);
+      const music = s.bus === 'music' && s.loop;
+      for (const sc of [s.scope, ...(s.scopes ?? [])]) {
+        const m = music && sc === 'boot' ? scopeMusic : scopeBytes;
+        m.set(sc, (m.get(sc) ?? 0) + bytes);
+      }
+    }
+  }
+}
+const scopeCap = (sc) => (sc === 'boot' ? 512 * KiB : sc === 'play' || sc === 'dream' ? 2 * MiB : /^(region|boss):/.test(sc) ? 3 * MiB : Infinity);
+const audioRows = [...new Set([...scopeBytes.keys(), ...scopeMusic.keys()])].sort().map((sc) => [
+  `audio scope ${sc} (ogg${sc === 'boot' ? ', effects' : ''})`, scopeBytes.get(sc) ?? 0, scopeCap(sc),
+]);
+
 const rows = [
   ['title shell (gzip)', shell, 150 * KiB],
   ['deferred wildlife code (gzip)', lifeJs, 8 * KiB],
   ['deferred game menu code (gzip)', jsGz(chunks('gameMenu')), 14 * KiB],
   ['deferred world views code (gzip)', jsGz(chunks('lateViews')), 24 * KiB],
   ['deferred hub feedback code (gzip)', jsGz(chunks('feedback', 'modern-screenshot')), 24 * KiB],
+  // A build without the chunk would mean the sound runtime went back on the critical path: that fails.
+  // Raised from 40 KiB to 48 KiB (2026-12-14, audio architecture pass): the chunk measured 41 KiB at
+  // the overhaul's commit and 43.9 KiB after the pass (spatial voices and terrain occlusion, the music
+  // director's fixes, the engine's voice stealing and revive path). The generated sound table (486
+  // entries) is about 6 KiB of it, and gzip already takes most of its repetition: a denser format
+  // saves under 0.5 KiB. Loading the table as a fetched JSON beside the chunk would bring it back
+  // under 40 KiB; until then 48 is the measurement plus about 10% headroom. It is deferred: it loads
+  // while the title shows, and nothing waits for it.
+  [
+    `deferred sound runtime (gzip)${soundChunks.length ? '' : ': no SoundRuntime chunk'}`,
+    soundChunks.length ? jsGz(chunks('SoundRuntime')) : Infinity, 48 * KiB,
+  ],
   [
     `deferred expansion placeholders (gzip)${placeholderChunks.length ? '' : ': no ExpansionPlaceholders chunk'}`,
     placeholderChunks.length ? jsGz(chunks('ExpansionPlaceholders')) : Infinity, 16 * KiB,
@@ -155,14 +202,16 @@ const rows = [
   ],
   ...classRows,
   ...regionRows,
+  ...audioRows,
 ];
 let bad = cellFailures + staticFailures;
 for (const [name, bytes, cap] of rows) {
   const ok = bytes <= cap;
   if (!ok) bad++;
-  console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}: ${(bytes / KiB).toFixed(0)} KiB (budget ${(cap / KiB).toFixed(0)} KiB)`);
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}: ${(bytes / KiB).toFixed(0)} KiB (${cap === Infinity ? 'no budget, reported' : `budget ${(cap / KiB).toFixed(0)} KiB`})`);
 }
 console.log(`${cellFailures ? 'FAIL' : 'ok  '} largest cell: ${largestCellName} ${(largestCell / 1000).toFixed(1)} KB (budget 120 KB)`);
+if (scopeMusic.size) console.log(`info audio scope boot music (ogg): ${[...scopeMusic.values()].reduce((a, b) => a + b, 0) / KiB | 0} KiB (the title track)`);
 console.log(`info rapier chunk (gzip): ${(rapier / KiB).toFixed(0)} KiB; all JS (gzip): ${(allJs / KiB).toFixed(0)} KiB`);
 console.log(`info village critical: ${villageRing.length} cells, ${villageProps.size} prop kinds (${[...villageProps].sort().join(', ')}) + horizon`);
 if (bad) process.exit(1);

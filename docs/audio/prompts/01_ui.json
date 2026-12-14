@@ -1,0 +1,551 @@
+{
+ "group": "01_ui",
+ "game": "Sproto-Open-World",
+ "style_tag": "stylized cartoon game sound, clean, punchy",
+ "cost_model": "sfx 1.7 credits/s (min 1), music 7.5 credits/s; est_credits includes takes",
+ "sounds": 26,
+ "entries_count": 30,
+ "total_est_credits": 32.6,
+ "entries": [
+  {
+   "id": "ui_move",
+   "base_id": "ui_move",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ui",
+   "out": "ui",
+   "prompt": "Tiny soft wooden tick, a single muted marimba tap, very short and dry, close-mic, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "ui_tab",
+   "base_id": "ui_tab",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ui",
+   "out": "ui",
+   "prompt": "Quick crisp paper page flick with a soft wooden tap, very short, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "ui_slider_tick",
+   "base_id": "ui_slider_tick",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ui",
+   "out": "ui",
+   "prompt": "Tiny dry click of a small wooden bead ticking along a string, very short, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "ui_confirm",
+   "base_id": "ui_confirm",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ui",
+   "out": "ui",
+   "prompt": "Bright two-note rising kalimba pluck, warm and round, short clean decay, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "ui_back",
+   "base_id": "ui_back",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ui",
+   "out": "ui",
+   "prompt": "Soft two-note falling kalimba pluck, mellow and gentle, short clean decay, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "ui_error",
+   "base_id": "ui_error",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ui",
+   "out": "ui",
+   "prompt": "Low dull double wooden knock with a short soft muted buzz, negative and brief, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "ui_menu_open",
+   "base_id": "ui_menu_open",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ui",
+   "out": "ui",
+   "prompt": "Small leather-bound book flipped open with a light paper flutter, short soft whoosh, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.6,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "ui_menu_close",
+   "base_id": "ui_menu_close",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ui",
+   "out": "ui",
+   "prompt": "Small leather-bound book closing with a soft padded thump, short, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "ui_toast",
+   "base_id": "ui_toast",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ui",
+   "out": "ui",
+   "prompt": "Gentle single glockenspiel ding, soft and light, short ringing decay, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.6,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "ui_quest_update",
+   "base_id": "ui_quest_update",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ui",
+   "out": "ui",
+   "prompt": "Quick quill pen scribble on parchment, short scratchy stroke ending on a tiny soft chime, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.6,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "ui_map_open",
+   "base_id": "ui_map_open",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ui",
+   "out": "ui",
+   "prompt": "Large paper map unfolding, crisp parchment rustle and snap, short, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.6,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "ui_map_pin",
+   "base_id": "ui_map_pin",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ui",
+   "out": "ui",
+   "prompt": "Small pushpin pressed into a cork board, light tick with a tiny soft thud, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "ui_phone_open",
+   "base_id": "ui_phone_open",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ui",
+   "out": "ui",
+   "prompt": "Chunky old plastic mobile phone slid open, hard plastic click and a short electronic power-on beep, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.6,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "ui_phone_ring",
+   "base_id": "ui_phone_ring",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ui",
+   "out": "ui",
+   "prompt": "Retro 1990s brick mobile phone ringtone, monophonic electronic beeping melody, two short rings",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.6,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "ui_phone_key_01",
+   "base_id": "ui_phone_key",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ui",
+   "out": "ui",
+   "prompt": "Single retro mobile phone keypad press, hard plastic button click with a high monophonic beep, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "ui_phone_key_02",
+   "base_id": "ui_phone_key",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ui",
+   "out": "ui",
+   "prompt": "Single retro mobile phone keypad press, hard plastic button click with a mid-pitched monophonic beep, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "ui_phone_key_03",
+   "base_id": "ui_phone_key",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ui",
+   "out": "ui",
+   "prompt": "Single retro mobile phone keypad press, soft plastic button click with a lower monophonic beep, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "ui_shop_buy",
+   "base_id": "ui_shop_buy",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ui",
+   "out": "ui",
+   "prompt": "Small brass cash register bell ding with a few coins dropping into a wooden tray, short, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.6,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "ui_dialogue_open",
+   "base_id": "ui_dialogue_open",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ui",
+   "out": "ui",
+   "prompt": "Soft paper scroll unrolling, short gentle rustle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "ui_dialogue_blip_01",
+   "base_id": "ui_dialogue_blip",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ui",
+   "out": "ui",
+   "prompt": "Short cartoon mumble voice blip, one soft babbled syllable, low pitched, no words, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "ui_dialogue_blip_02",
+   "base_id": "ui_dialogue_blip",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ui",
+   "out": "ui",
+   "prompt": "Short cartoon mumble voice blip, one soft babbled syllable, mid pitched, no words, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "ui_dialogue_blip_03",
+   "base_id": "ui_dialogue_blip",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ui",
+   "out": "ui",
+   "prompt": "Short cartoon mumble voice blip, one soft babbled syllable, high squeaky pitch, no words, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "ui_spell_wheel_open",
+   "base_id": "ui_spell_wheel_open",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ui",
+   "out": "ui",
+   "prompt": "Quick soft airy whoosh with a light rising shimmer, short, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "ui_spell_equip",
+   "base_id": "ui_spell_equip",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ui",
+   "out": "ui",
+   "prompt": "Small crystal gem clicking into a metal socket with a bright tiny chime, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "ui_lock_on",
+   "base_id": "ui_lock_on",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ui",
+   "out": "ui",
+   "prompt": "Short bright magical targeting ping, two quick rising tones, crisp, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "ui_lock_off",
+   "base_id": "ui_lock_off",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ui",
+   "out": "ui",
+   "prompt": "Short soft single descending ping, light and quiet, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "ui_cooldown",
+   "base_id": "ui_cooldown",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ui",
+   "out": "ui",
+   "prompt": "Muted soft wooden tock, short dull and dry, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "ui_title_start",
+   "base_id": "ui_title_start",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ui",
+   "out": "ui",
+   "prompt": "Bright magical chime swell with a soft sparkle tail, short and uplifting, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.6,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "ui_class_select",
+   "base_id": "ui_class_select",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ui",
+   "out": "ui",
+   "prompt": "Warm wooden hand drum tap with a bright little chime accent, short, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "ui_skills_reset",
+   "base_id": "ui_skills_reset",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ui",
+   "out": "ui",
+   "prompt": "Quick reversed paper shuffle whoosh with a soft falling chime, short, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.6,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  }
+ ]
+}

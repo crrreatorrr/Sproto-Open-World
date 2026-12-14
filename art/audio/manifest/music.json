@@ -1,0 +1,1461 @@
+[
+  {
+    "id": "mus_title",
+    "status": "new",
+    "bus": "music",
+    "dir": "music",
+    "variants": 1,
+    "loop": true,
+    "priority": 70,
+    "maxInstances": 2,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "boot",
+    "music": {
+      "bpm": 84,
+      "beatsPerBar": 4,
+      "bars": 24
+    },
+    "triggers": [
+      "music.menu"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Whimsical storybook fantasy title theme, warm folk-orchestral: plucked harp and acoustic guitar ostinato, gentle woodwind melody on flute and clarinet, soft strings and light glockenspiel, 84 BPM in 4/4, hopeful and inviting with a sense of a big adventure ahead, swells gently in the middle and settles back, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 71.4,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "IWGx6he5e0QtUSbfGc4C",
+      "credits": 1070,
+      "alt_takes": [
+        "pTlRdVAyL4MSoJRVgRHY"
+      ]
+    }
+  },
+  {
+    "id": "mus_explore_sproutvale",
+    "status": "new",
+    "bus": "music",
+    "dir": "music",
+    "variants": 1,
+    "loop": true,
+    "priority": 70,
+    "maxInstances": 2,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:sproutvale",
+    "music": {
+      "bpm": 100,
+      "beatsPerBar": 4,
+      "bars": 32
+    },
+    "triggers": [
+      "music.explore.sproutvale"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Light pastoral cartoon adventure exploration music, folk-orchestral: bouncy pizzicato strings, acoustic guitar, playful recorder and ocarina melody, soft hand percussion and shaker, 100 BPM in 4/4, sunny, curious and carefree, steady relaxed energy that stays out of the way, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 79.2,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "1aXeBG9ebO8JA0TLNrva",
+      "credits": 594
+    },
+    "notes": "loop seam level jump 8.77 dB; seam check flags 8.8 dB: a musical downbeat at the loop point; the seam is sample-continuous"
+  },
+  {
+    "id": "mus_town_bellmere",
+    "status": "new",
+    "bus": "music",
+    "dir": "music",
+    "variants": 1,
+    "loop": true,
+    "priority": 70,
+    "maxInstances": 2,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:town",
+    "music": {
+      "bpm": 112,
+      "beatsPerBar": 4,
+      "bars": 32
+    },
+    "triggers": [
+      "music.explore.town"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Cheerful bustling medieval market town music, folk ensemble: accordion and fiddle melody, lute strumming, upright bass, tambourine and frame drum, 112 BPM in 4/4, friendly and lively, a busy happy village square, steady energy, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 70.7,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "IZSP27g03MxO0J8N2u0n",
+      "credits": 530
+    }
+  },
+  {
+    "id": "mus_explore_maple",
+    "status": "new",
+    "bus": "music",
+    "dir": "music",
+    "variants": 1,
+    "loop": true,
+    "priority": 70,
+    "maxInstances": 2,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:zen",
+    "music": {
+      "bpm": 80,
+      "beatsPerBar": 4,
+      "bars": 24
+    },
+    "triggers": [
+      "music.explore.zen"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Serene East Asian inspired garden terrace music, koto and shakuhachi flute melody over soft string pads, light wind chimes and gentle taiko accents, 80 BPM in 4/4, calm, reflective and graceful, autumn maple leaves mood, steady low energy, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 75,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "r66JlKIkBt6kHU0ocJZJ",
+      "credits": 562
+    }
+  },
+  {
+    "id": "mus_explore_willowrun",
+    "status": "new",
+    "bus": "music",
+    "dir": "music",
+    "variants": 1,
+    "loop": true,
+    "priority": 70,
+    "maxInstances": 2,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:river",
+    "scopes": [
+      "region:waterfalls"
+    ],
+    "music": {
+      "bpm": 92,
+      "beatsPerBar": 4,
+      "bars": 28
+    },
+    "triggers": [
+      "music.explore.river",
+      "music.explore.waterfalls"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Flowing riverside fantasy exploration music, rippling harp arpeggios, celesta and soft flute melody, warm cello line, light brushed percussion, 92 BPM in 4/4, peaceful and airy like water and willow trees, gently moving steady energy, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 75.7,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "cQfZYokZZyTMmPl27rsB",
+      "credits": 568
+    }
+  },
+  {
+    "id": "mus_explore_frostspine",
+    "status": "new",
+    "bus": "music",
+    "dir": "music",
+    "variants": 1,
+    "loop": true,
+    "priority": 70,
+    "maxInstances": 2,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:mountains",
+    "music": {
+      "bpm": 76,
+      "beatsPerBar": 4,
+      "bars": 24,
+      "loopEnd": 75.7286
+    },
+    "triggers": [
+      "music.explore.mountains"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Cold mountain highland exploration music, sparse and wide: solo low whistle and horn melody, sustained icy string pads, crystalline bells and glassy piano notes, distant timpani rolls, 76 BPM in 4/4, lonely, majestic and chilly, steady restrained energy, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 78.9,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "ZVp470o9XqdwLAWA4xCW",
+      "credits": 592
+    },
+    "notes": "the file (75.729 s) is 60 ms shorter than 24 bars at 76 BPM (75.789 s): measure the loop end before quantising on it"
+  },
+  {
+    "id": "mus_dungeon_rootdeep",
+    "status": "new",
+    "bus": "music",
+    "dir": "music",
+    "variants": 1,
+    "loop": true,
+    "priority": 70,
+    "maxInstances": 2,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:rootdeep",
+    "scopes": [
+      "dungeon"
+    ],
+    "music": {
+      "bpm": 70,
+      "beatsPerBar": 4,
+      "bars": 20
+    },
+    "triggers": [
+      "music.explore.rootdeep",
+      "music.dungeon"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Dark underground root cavern dungeon music, low droning cellos and contrabass, muted marimba and woody percussion clicks, eerie bowed glass and breathy low flute, 70 BPM in 4/4, mysterious, damp and tense but not horror, steady creeping energy, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 72,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "D76OMgFkG2NDM3mI8wBp",
+      "credits": 540
+    }
+  },
+  {
+    "id": "mus_combat",
+    "status": "new",
+    "bus": "music",
+    "dir": "music",
+    "variants": 1,
+    "loop": true,
+    "priority": 70,
+    "maxInstances": 2,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "play",
+    "music": {
+      "bpm": 140,
+      "beatsPerBar": 4,
+      "bars": 40
+    },
+    "triggers": [
+      "music.combat"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Energetic cartoon fantasy battle music for fighting a group of monsters, driving staccato strings, punchy brass stabs, snare and tom ostinato, fiddle runs, 140 BPM in 4/4, urgent and exciting but playful, high steady energy, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 70.3,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "OTiDQnkHVEGgZm6ed1ui",
+      "credits": 527
+    }
+  },
+  {
+    "id": "sfx_lowhealth_heartbeat",
+    "status": "new",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": true,
+    "priority": 80,
+    "maxInstances": 1,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "boot",
+    "triggers": [
+      "music.lowHealth"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Slow deep heartbeat at 75 beats per minute, heavy muffled lub-dub thumps, steady and close",
+      "settings": {
+        "duration_seconds": 3.2,
+        "prompt_influence": 0.4,
+        "loop": true
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "I6w2Eivx8k3OhtgH59tH",
+      "credits": 5
+    }
+  },
+  {
+    "id": "mus_boss_beast",
+    "status": "new",
+    "bus": "music",
+    "dir": "music",
+    "variants": 1,
+    "loop": true,
+    "priority": 70,
+    "maxInstances": 2,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "boss:beast",
+    "music": {
+      "bpm": 152,
+      "beatsPerBar": 4,
+      "bars": 40
+    },
+    "triggers": [
+      "music.boss_p1.beast"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Big cartoon fantasy boss battle music in a whimsical storybook folk-orchestral world, darker and heavier: pounding taiko and tribal toms, low brass stabs, chugging cellos and basses, clanking metal percussion hits, a fierce fiddle and horn melody, 152 BPM in 4/4, D minor, menacing and powerful but still adventurous, steady high energy, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 64.74,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "bu9eFNdFnvCRmNVd7pjm",
+      "credits": 485,
+      "alt_takes": []
+    }
+  },
+  {
+    "id": "mus_boss_beast_p2",
+    "status": "pending",
+    "bus": "music",
+    "dir": "music",
+    "variants": 1,
+    "loop": true,
+    "priority": 70,
+    "maxInstances": 2,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "boss:beast",
+    "music": {
+      "bpm": 0,
+      "beatsPerBar": 4,
+      "bars": 0
+    },
+    "triggers": [
+      "music.boss_p2.beast"
+    ],
+    "notes": "pending generation (64.74 s): Intense final-phase version of the same boss theme, same instruments, key and tempo: Big cartoon fantasy boss battle music in a whimsical storybook folk-orchestral world, darker and heavier: pounding taiko and tribal toms, low brass stabs, chugging cellos and basses, clanking metal percussion hits, a fierce fiddle and horn melody, 152 BPM in 4/4, D minor, faster and more frantic, added choir and alarm-like ostinatos, maximum intensity, seamless loop, no intro fade, no ending."
+  },
+  {
+    "id": "mus_boss_sky",
+    "status": "pending",
+    "bus": "music",
+    "dir": "music",
+    "variants": 1,
+    "loop": true,
+    "priority": 70,
+    "maxInstances": 2,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "boss:sky",
+    "music": {
+      "bpm": 0,
+      "beatsPerBar": 4,
+      "bars": 0
+    },
+    "triggers": [
+      "music.boss_p1.sky"
+    ],
+    "notes": "pending generation (64.31 s): Soaring cartoon fantasy dragon boss battle music in a whimsical storybook folk-orchestral world, bigger and darker: sweeping strings, a heroic but threatened French horn melody, booming timpani and snare rolls, fiery brass swells, harp glissandi like rushing wind, 153 BPM in 4/4, E minor, airborne, urgent and epic, steady high energy, seamless loop, no intro fade, no ending."
+  },
+  {
+    "id": "mus_boss_sky_p2",
+    "status": "pending",
+    "bus": "music",
+    "dir": "music",
+    "variants": 1,
+    "loop": true,
+    "priority": 70,
+    "maxInstances": 2,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "boss:sky",
+    "music": {
+      "bpm": 0,
+      "beatsPerBar": 4,
+      "bars": 0
+    },
+    "triggers": [
+      "music.boss_p2.sky"
+    ],
+    "notes": "pending generation (64.31 s): Intense final-phase version of the same boss theme, same instruments, key and tempo: Soaring cartoon fantasy dragon boss battle music in a whimsical storybook folk-orchestral world, bigger and darker: sweeping strings, a heroic but threatened French horn melody, booming timpani and snare rolls, fiery brass swells, harp glissandi like rushing wind, 153 BPM in 4/4, E minor, faster and more frantic, added choir and alarm-like ostinatos, maximum intensity, seamless loop, no intro fade, no ending."
+  },
+  {
+    "id": "mus_boss_tyrant",
+    "status": "pending",
+    "bus": "music",
+    "dir": "music",
+    "variants": 1,
+    "loop": true,
+    "priority": 70,
+    "maxInstances": 2,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "boss:tyrant",
+    "music": {
+      "bpm": 0,
+      "beatsPerBar": 4,
+      "bars": 0
+    },
+    "triggers": [
+      "music.boss_p1.tyrant"
+    ],
+    "notes": "pending generation (65.6 s): Brash cartoon fantasy villain boss battle music in a whimsical storybook folk-orchestral world with a comic swagger: pompous brass fanfares, oompah tuba bass, marching snare, booming low drums under the orchestra, mischievous bassoon and pizzicato, 150 BPM in 4/4, C minor, arrogant, bombastic and a little silly, steady high energy, seamless loop, no intro fade, no ending."
+  },
+  {
+    "id": "mus_boss_tyrant_p2",
+    "status": "pending",
+    "bus": "music",
+    "dir": "music",
+    "variants": 1,
+    "loop": true,
+    "priority": 70,
+    "maxInstances": 2,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "boss:tyrant",
+    "music": {
+      "bpm": 0,
+      "beatsPerBar": 4,
+      "bars": 0
+    },
+    "triggers": [
+      "music.boss_p2.tyrant"
+    ],
+    "notes": "pending generation (65.6 s): Intense final-phase version of the same boss theme, same instruments, key and tempo: Brash cartoon fantasy villain boss battle music in a whimsical storybook folk-orchestral world with a comic swagger: pompous brass fanfares, oompah tuba bass, marching snare, booming low drums under the orchestra, mischievous bassoon and pizzicato, 150 BPM in 4/4, C minor, faster and more frantic, added choir and alarm-like ostinatos, maximum intensity, seamless loop, no intro fade, no ending."
+  },
+  {
+    "id": "mus_boss_arcane",
+    "status": "pending",
+    "bus": "music",
+    "dir": "music",
+    "variants": 1,
+    "loop": true,
+    "priority": 70,
+    "maxInstances": 2,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "boss:arcane",
+    "music": {
+      "bpm": 0,
+      "beatsPerBar": 4,
+      "bars": 0
+    },
+    "triggers": [
+      "music.boss_p1.arcane"
+    ],
+    "notes": "pending generation (64.39 s): Dark mystical sorcerer boss battle music in a whimsical storybook folk-orchestral world: ritual frame drums and gongs, pulsing low strings, eerie celesta and harp arpeggios, wordless dark choir pads, a sinister oboe melody, 123 BPM in 4/4, F-sharp minor, ominous and hypnotic, steady high energy, seamless loop, no intro fade, no ending."
+  },
+  {
+    "id": "mus_boss_arcane_p2",
+    "status": "pending",
+    "bus": "music",
+    "dir": "music",
+    "variants": 1,
+    "loop": true,
+    "priority": 70,
+    "maxInstances": 2,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "boss:arcane",
+    "music": {
+      "bpm": 0,
+      "beatsPerBar": 4,
+      "bars": 0
+    },
+    "triggers": [
+      "music.boss_p2.arcane"
+    ],
+    "notes": "pending generation (64.39 s): Intense final-phase version of the same boss theme, same instruments, key and tempo: Dark mystical sorcerer boss battle music in a whimsical storybook folk-orchestral world: ritual frame drums and gongs, pulsing low strings, eerie celesta and harp arpeggios, wordless dark choir pads, a sinister oboe melody, 123 BPM in 4/4, F-sharp minor, faster and more frantic, added choir and alarm-like ostinatos, maximum intensity, seamless loop, no intro fade, no ending."
+  },
+  {
+    "id": "mus_unsung",
+    "status": "pending",
+    "bus": "music",
+    "dir": "music",
+    "variants": 1,
+    "loop": true,
+    "priority": 70,
+    "maxInstances": 2,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "boss:unsung",
+    "music": {
+      "bpm": 0,
+      "beatsPerBar": 4,
+      "bars": 0
+    },
+    "triggers": [
+      "music.boss_p1.unsung"
+    ],
+    "notes": "pending generation; not in the draft manifest"
+  },
+  {
+    "id": "mus_unsung_p2",
+    "status": "pending",
+    "bus": "music",
+    "dir": "music",
+    "variants": 1,
+    "loop": true,
+    "priority": 70,
+    "maxInstances": 2,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "boss:unsung",
+    "music": {
+      "bpm": 0,
+      "beatsPerBar": 4,
+      "bars": 0
+    },
+    "triggers": [
+      "music.boss_p2.unsung"
+    ],
+    "notes": "pending generation; not in the draft manifest"
+  },
+  {
+    "id": "mus_old_song",
+    "status": "pending",
+    "bus": "music",
+    "dir": "music",
+    "variants": 1,
+    "loop": true,
+    "priority": 70,
+    "maxInstances": 2,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "boss:unsung",
+    "music": {
+      "bpm": 0,
+      "beatsPerBar": 4,
+      "bars": 0
+    },
+    "triggers": [
+      "music.epilogue"
+    ],
+    "notes": "pending generation; not in the draft manifest"
+  },
+  {
+    "id": "mus_pacha",
+    "status": "pending",
+    "bus": "music",
+    "dir": "music",
+    "variants": 1,
+    "loop": true,
+    "priority": 70,
+    "maxInstances": 2,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:pacha",
+    "music": {
+      "bpm": 0,
+      "beatsPerBar": 4,
+      "bars": 0
+    },
+    "triggers": [
+      "music.explore.pacha"
+    ],
+    "notes": "pending generation (66.32 s): Mystical dreamland exploration music in a whimsical storybook folk-orchestral style: twinkling music box and celesta, flowing harp arpeggios, soft wordless choir pads, gentle wind chimes and a warm flute melody, light hand percussion, 76 BPM in 4/4, G Lydian, magical, curious and wondrous, calm steady energy, seamless loop, no intro fade, no ending."
+  },
+  {
+    "id": "mus_pacha_combat",
+    "status": "pending",
+    "bus": "music",
+    "dir": "music",
+    "variants": 1,
+    "loop": true,
+    "priority": 70,
+    "maxInstances": 2,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "region:pacha",
+    "music": {
+      "bpm": 0,
+      "beatsPerBar": 4,
+      "bars": 0
+    },
+    "triggers": [
+      "music.combat.pacha"
+    ],
+    "notes": "pending generation; not in the draft manifest"
+  },
+  {
+    "id": "mus_dream",
+    "status": "pending",
+    "bus": "music",
+    "dir": "music",
+    "variants": 1,
+    "loop": true,
+    "priority": 70,
+    "maxInstances": 2,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "dream",
+    "music": {
+      "bpm": 0,
+      "beatsPerBar": 4,
+      "bars": 0
+    },
+    "triggers": [
+      "music.explore.dream"
+    ],
+    "notes": "pending generation (70 s): Dreamy floating lullaby music in a whimsical storybook folk-orchestral style: slow music box melody, celesta, soft reversed string swells, airy pads, gentle harp, distant soft bells, 72 BPM in 4/4, E-flat major, hazy, surreal and tender, very calm steady energy, seamless loop, no intro fade, no ending."
+  },
+  {
+    "id": "stg_boss_intro",
+    "status": "pending",
+    "bus": "music",
+    "dir": "stinger",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "play",
+    "triggers": [
+      "sim.bossIntro",
+      "music.boss_intro.elite"
+    ],
+    "notes": "pending generation (4 s): Ominous storybook orchestral boss intro sting: a low brass blast with a timpani roll and a dark choir hit, 4 seconds, clear ending."
+  },
+  {
+    "id": "stg_boss_intro_beast",
+    "status": "planned",
+    "bus": "music",
+    "dir": "stinger",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "boss:beast",
+    "triggers": [
+      "music.boss_intro.sting.beast"
+    ],
+    "notes": "planned (4 s), the beast family's own intro sting; until it exists the director plays stg_boss_intro: Ominous storybook orchestral boss intro sting for a hulking beast: a low brass growl over pounding timpani and taiko, a snarling string stab, 4 seconds, clear ending."
+  },
+  {
+    "id": "stg_boss_intro_sky",
+    "status": "planned",
+    "bus": "music",
+    "dir": "stinger",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "boss:sky",
+    "triggers": [
+      "music.boss_intro.sting.sky"
+    ],
+    "notes": "planned (4 s), the sky family's own intro sting; until it exists the director plays stg_boss_intro: Soaring storybook orchestral boss intro sting for a sky dragon: a wild horn call over rolling timpani, rushing strings and a high choir cry, 4 seconds, clear ending."
+  },
+  {
+    "id": "stg_boss_intro_tyrant",
+    "status": "planned",
+    "bus": "music",
+    "dir": "stinger",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "boss:tyrant",
+    "triggers": [
+      "music.boss_intro.sting.tyrant"
+    ],
+    "notes": "planned (4 s), the tyrant family's own intro sting; until it exists the director plays stg_boss_intro: Brash storybook orchestral boss intro sting for a pompous tyrant: a stadium horn brass fanfare, a snare roll and a heavy orchestral hit, 4 seconds, clear ending."
+  },
+  {
+    "id": "stg_boss_intro_arcane",
+    "status": "planned",
+    "bus": "music",
+    "dir": "stinger",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "boss:arcane",
+    "triggers": [
+      "music.boss_intro.sting.arcane"
+    ],
+    "notes": "planned (4 s), the arcane family's own intro sting; until it exists the director plays stg_boss_intro: Eerie storybook orchestral boss intro sting for an arcane sorcerer: shimmering celesta and glassy swell, a low choir, a reversed cymbal into a dark brass hit, 4 seconds, clear ending."
+  },
+  {
+    "id": "stg_boss_intro_unsung",
+    "status": "planned",
+    "bus": "music",
+    "dir": "stinger",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "boss:unsung",
+    "triggers": [
+      "music.boss_intro.sting.unsung"
+    ],
+    "notes": "planned (4 s), the unsung family's own intro sting; until it exists the director plays stg_boss_intro: Haunting storybook orchestral boss intro sting for the final nightmare: a lone music-box lullaby over a deep choir and drowned low brass, swelling into a crushing orchestral hit, 4 seconds, clear ending."
+  },
+  {
+    "id": "stg_victory",
+    "status": "pending",
+    "bus": "music",
+    "dir": "stinger",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "play",
+    "triggers": [
+      "sim.bossDefeated",
+      "music.victory.elite"
+    ],
+    "fallback": {
+      "legacy": "victory"
+    },
+    "notes": "pending generation (5 s): Triumphant whimsical storybook folk-orchestral victory fanfare: bright brass and strings with a joyful flute flourish and a cymbal swell, 5 seconds, clear ending."
+  },
+  {
+    "id": "stg_defeat",
+    "status": "pending",
+    "bus": "music",
+    "dir": "stinger",
+    "variants": 1,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 1,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "play",
+    "triggers": [
+      "music.defeat"
+    ],
+    "notes": "pending generation (4 s): Gentle sad storybook orchestral defeat sting: soft descending bassoon and pizzicato with a wistful harp, 4 seconds, clear ending."
+  },
+  {
+    "id": "stg_level_up",
+    "status": "pending",
+    "bus": "music",
+    "dir": "stinger",
+    "variants": 1,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 1,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "boot",
+    "triggers": [
+      "sim.levelUp"
+    ],
+    "fallback": {
+      "legacy": "roundWin"
+    },
+    "notes": "pending generation (3 s): Bright cheerful storybook orchestral level-up flourish: quick rising harp and glockenspiel ending on a brass hit, 3 seconds, clear ending."
+  },
+  {
+    "id": "stg_quest_complete",
+    "status": "pending",
+    "bus": "music",
+    "dir": "stinger",
+    "variants": 1,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 1,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "play",
+    "triggers": [
+      "sim.questComplete",
+      "sim.waveClear",
+      "dungeon.dungeonCleared"
+    ],
+    "fallback": {
+      "legacy": "spellLearned"
+    },
+    "notes": "pending generation (4 s): Warm satisfying storybook folk-orchestral quest complete fanfare: fiddle and horn melody resolving on a bright major chord, 4 seconds, clear ending."
+  },
+  {
+    "id": "stg_region_discover",
+    "status": "pending",
+    "bus": "music",
+    "dir": "stinger",
+    "variants": 1,
+    "loop": false,
+    "priority": 30,
+    "maxInstances": 1,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "play",
+    "triggers": [
+      "music.discovery"
+    ],
+    "notes": "pending generation (4 s): Wondrous storybook folk-orchestral discovery sting: rising strings and French horn with a harp shimmer, 4 seconds, clear ending."
+  },
+  {
+    "id": "stg_edge_warning",
+    "status": "pending",
+    "bus": "music",
+    "dir": "stinger",
+    "variants": 1,
+    "loop": false,
+    "priority": 70,
+    "maxInstances": 1,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "play",
+    "triggers": [
+      "sim.edgeWarden.appear"
+    ],
+    "notes": "pending generation; not in the draft manifest"
+  },
+  {
+    "id": "stg_dream_enter",
+    "status": "pending",
+    "bus": "music",
+    "dir": "stinger",
+    "variants": 1,
+    "loop": false,
+    "priority": 50,
+    "maxInstances": 1,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "dream",
+    "triggers": [
+      "sim.dreamStart"
+    ],
+    "notes": "pending generation; not in the draft manifest"
+  },
+  {
+    "id": "stg_dream_wake",
+    "status": "pending",
+    "bus": "music",
+    "dir": "stinger",
+    "variants": 1,
+    "loop": false,
+    "priority": 50,
+    "maxInstances": 1,
+    "pitchJitter": 0,
+    "gainJitterDb": 0,
+    "scope": "dream",
+    "triggers": [
+      "sim.dreamEnd"
+    ],
+    "notes": "pending generation; not in the draft manifest"
+  },
+  {
+    "id": "sfx_boss_intro_impact",
+    "status": "new",
+    "bus": "sfx",
+    "group": "boss",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 2,
+    "gainDb": 0,
+    "scope": "play",
+    "ducksMusic": -3,
+    "triggers": [
+      "music.boss_p1"
+    ],
+    "fallback": {
+      "legacy": "bossSlam"
+    },
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "flow_id": "3jOmPvrjWMphsQEldbTm",
+      "generation_id": "pW7G5XSF3aLEvTwjUI5k",
+      "pack": "audio-overhaul/shared-pack",
+      "pack_id": "sfx_boss_intro_impact",
+      "seconds": 2.63
+    }
+  },
+  {
+    "id": "sfx_boss_phase_riser",
+    "status": "new",
+    "bus": "sfx",
+    "group": "boss",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "scope": "play",
+    "triggers": [
+      "sim.bossPhase",
+      "sim.telegraph.boss.riser"
+    ],
+    "fallback": {
+      "legacy": "bossRise"
+    },
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "flow_id": "3jOmPvrjWMphsQEldbTm",
+      "generation_id": "4betUHILLC8DgiRMWpXf",
+      "pack": "audio-overhaul/shared-pack",
+      "pack_id": "sfx_boss_riser",
+      "seconds": 4.0
+    }
+  },
+  {
+    "id": "sfx_boss_phase_hit",
+    "status": "new",
+    "bus": "sfx",
+    "group": "boss",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "gainDb": 0,
+    "scope": "play",
+    "ducksMusic": -3,
+    "triggers": [
+      "sim.bossPhase.hit"
+    ],
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "flow_id": "3jOmPvrjWMphsQEldbTm",
+      "generation_id": "wdid3WFbPuNXBfmTPDlp",
+      "pack": "audio-overhaul/shared-pack",
+      "pack_id": "sfx_boss_phase_hit",
+      "seconds": 2.466
+    }
+  },
+  {
+    "id": "sfx_tinnitus",
+    "status": "pending",
+    "bus": "sfx",
+    "group": "player",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 80,
+    "maxInstances": 1,
+    "scope": "play",
+    "triggers": [
+      "sim.hit.me.flashbang"
+    ],
+    "notes": "pending generation; not in the draft manifest"
+  },
+  {
+    "id": "sfx_boss_edge_burn_charge",
+    "status": "pending",
+    "bus": "sfx",
+    "group": "boss",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "scope": "play",
+    "triggers": [
+      "sim.edgeWarden.burn"
+    ],
+    "fallback": {
+      "legacy": "bossRoar",
+      "rate": 1.5,
+      "gain": 0.9
+    },
+    "notes": "pending generation (1.2 s): Building fiery energy, intense rising roar of flame, stylized cartoon game sound, clean, punchy"
+  },
+  {
+    "id": "sfx_boss_scrapjaw_intro",
+    "status": "pending",
+    "bus": "sfx",
+    "group": "boss",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "scope": "boss:beast",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
+    "triggers": [
+      "sim.bossIntro.scrapjaw"
+    ],
+    "fallback": {
+      "legacy": "bossRoar"
+    },
+    "notes": "pending generation (2.5 s): Scrap metal monster awakening, clanking metal plates and a furnace roar building into a growl, stylized cartoon game sound, clean, punchy"
+  },
+  {
+    "id": "sfx_boss_burrow_intro",
+    "status": "pending",
+    "bus": "sfx",
+    "group": "boss",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "scope": "boss:beast",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
+    "triggers": [
+      "sim.bossIntro.burrow"
+    ],
+    "fallback": {
+      "legacy": "bossRoar"
+    },
+    "notes": "pending generation (3 s): Earth splitting open, deep rumbling crack with gravel raining and a low monstrous growl, stylized cartoon game sound, clean, punchy"
+  },
+  {
+    "id": "sfx_boss_drake_intro",
+    "status": "pending",
+    "bus": "sfx",
+    "group": "boss",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "scope": "boss:sky",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
+    "triggers": [
+      "sim.bossIntro.drake"
+    ],
+    "fallback": {
+      "legacy": "bossRoar"
+    },
+    "notes": "pending generation (2.5 s): Dragon cry echoing across a valley, long piercing screech, stylized cartoon game sound, clean, punchy"
+  },
+  {
+    "id": "sfx_boss_tinubu_intro",
+    "status": "pending",
+    "bus": "sfx",
+    "group": "boss",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "scope": "boss:tyrant",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
+    "triggers": [
+      "sim.bossIntro.tinubu"
+    ],
+    "fallback": {
+      "legacy": "bossRoar"
+    },
+    "notes": "pending generation (2.5 s): Stadium air horn blaring with a huge roaring crowd cheer, stylized cartoon game sound, clean, punchy"
+  },
+  {
+    "id": "sfx_boss_obama_intro",
+    "status": "pending",
+    "bus": "sfx",
+    "group": "boss",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "scope": "boss:tyrant",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
+    "triggers": [
+      "sim.bossIntro.obama"
+    ],
+    "fallback": {
+      "legacy": "bossRoar"
+    },
+    "notes": "pending generation (2 s): Cash register ka-ching followed by a shower of coins, stylized cartoon game sound, clean, punchy"
+  },
+  {
+    "id": "sfx_boss_broccoli_intro",
+    "status": "pending",
+    "bus": "sfx",
+    "group": "boss",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "scope": "boss:tyrant",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
+    "triggers": [
+      "sim.bossIntro.broccoli"
+    ],
+    "fallback": {
+      "legacy": "bossRoar"
+    },
+    "notes": "pending generation (2 s): Giant vegetable monster rustling up, leafy crunch and a deep wet exhale, stylized cartoon game sound, clean, punchy"
+  },
+  {
+    "id": "sfx_boss_glowie_intro",
+    "status": "pending",
+    "bus": "sfx",
+    "group": "boss",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "scope": "boss:tyrant",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
+    "triggers": [
+      "sim.bossIntro.glowie"
+    ],
+    "fallback": {
+      "legacy": "bossRoar"
+    },
+    "notes": "pending generation (2 s): Military radio chatter with static and a sharp squelch, no intelligible words, stylized cartoon game sound, clean, punchy"
+  },
+  {
+    "id": "sfx_boss_hex_intro",
+    "status": "pending",
+    "bus": "sfx",
+    "group": "boss",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "scope": "boss:arcane",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
+    "triggers": [
+      "sim.bossIntro.hex"
+    ],
+    "fallback": {
+      "legacy": "bossRoar"
+    },
+    "notes": "pending generation (3 s): Reversed dark chanting whispers swelling into a deep gong hit, no words, stylized cartoon game sound, clean, punchy"
+  },
+  {
+    "id": "sfx_boss_warden_intro",
+    "status": "pending",
+    "bus": "sfx",
+    "group": "boss",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "scope": "boss:arcane",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
+    "triggers": [
+      "sim.bossIntro.warden"
+    ],
+    "fallback": {
+      "legacy": "bossRoar"
+    },
+    "notes": "pending generation (2.5 s): Ancient guardian awakening, resonant stone hum swelling with a deep gong and chimes, stylized cartoon game sound, clean, punchy"
+  },
+  {
+    "id": "sfx_boss_unsung_intro",
+    "status": "pending",
+    "bus": "sfx",
+    "group": "boss",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "scope": "boss:unsung",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
+    "triggers": [
+      "sim.bossIntro.unsung"
+    ],
+    "fallback": {
+      "legacy": "bossRoar"
+    },
+    "notes": "pending generation (3.5 s): Huge ghostly choir swell rising from silence into a dissonant chord with a deep boom, stylized cartoon game sound, clean, punchy"
+  },
+  {
+    "id": "sfx_boss_scrapjaw_death",
+    "status": "pending",
+    "bus": "sfx",
+    "group": "boss",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "scope": "boss:beast",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
+    "triggers": [
+      "sim.bossDefeated.scrapjaw"
+    ],
+    "notes": "pending generation (3 s): Scrap metal monster collapsing, metal pieces crashing down into a pile with a dying furnace hiss, stylized cartoon game sound, clean, punchy"
+  },
+  {
+    "id": "sfx_boss_burrow_death",
+    "status": "pending",
+    "bus": "sfx",
+    "group": "boss",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "scope": "boss:beast",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
+    "triggers": [
+      "sim.bossDefeated.burrow"
+    ],
+    "notes": "pending generation (3 s): Huge burrowing creature dying, long fading screech as rocks collapse into silence, stylized cartoon game sound, clean, punchy"
+  },
+  {
+    "id": "sfx_boss_drake_death",
+    "status": "pending",
+    "bus": "sfx",
+    "group": "boss",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "scope": "boss:sky",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
+    "triggers": [
+      "sim.bossDefeated.drake"
+    ],
+    "notes": "pending generation (3 s): Dragon dying, falling screech with faltering wingbeats ending in a heavy ground crash, stylized cartoon game sound, clean, punchy"
+  },
+  {
+    "id": "sfx_boss_tinubu_death",
+    "status": "pending",
+    "bus": "sfx",
+    "group": "boss",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "scope": "boss:tyrant",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
+    "triggers": [
+      "sim.bossDefeated.tinubu"
+    ],
+    "notes": "pending generation (3 s): Giant tyrant collapsing, long booming groan and a massive crash with a lava hiss fading, stylized cartoon game sound, clean, punchy"
+  },
+  {
+    "id": "sfx_boss_obama_death",
+    "status": "pending",
+    "bus": "sfx",
+    "group": "boss",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "scope": "boss:tyrant",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
+    "triggers": [
+      "sim.bossDefeated.obama"
+    ],
+    "notes": "pending generation (2.5 s): Coin-covered boss defeated, deflating groan and a huge pile of coins spilling, stylized cartoon game sound, clean, punchy"
+  },
+  {
+    "id": "sfx_boss_broccoli_death",
+    "status": "pending",
+    "bus": "sfx",
+    "group": "boss",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "scope": "boss:tyrant",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
+    "triggers": [
+      "sim.bossDefeated.broccoli"
+    ],
+    "notes": "pending generation (2.5 s): Giant vegetable monster collapsing, crunching leaves and a squishy wet thud, stylized cartoon game sound, clean, punchy"
+  },
+  {
+    "id": "sfx_boss_glowie_death",
+    "status": "pending",
+    "bus": "sfx",
+    "group": "boss",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "scope": "boss:tyrant",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
+    "triggers": [
+      "sim.bossDefeated.glowie"
+    ],
+    "notes": "pending generation (2 s): Agent boss defeated, groan with radio static cutting out and gear clattering, stylized cartoon game sound, clean, punchy"
+  },
+  {
+    "id": "sfx_boss_hex_death",
+    "status": "pending",
+    "bus": "sfx",
+    "group": "boss",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "scope": "boss:arcane",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
+    "triggers": [
+      "sim.bossDefeated.hex"
+    ],
+    "notes": "pending generation (2.5 s): Dark sorcerer defeated, wailing reversed whoosh imploding into a shimmering fade, stylized cartoon game sound, clean, punchy"
+  },
+  {
+    "id": "sfx_boss_warden_death",
+    "status": "pending",
+    "bus": "sfx",
+    "group": "boss",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "scope": "boss:arcane",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
+    "triggers": [
+      "sim.bossDefeated.warden"
+    ],
+    "notes": "pending generation (2.5 s): Guardian defeated, deep resonant hum fading out into scattering sparkles, stylized cartoon game sound, clean, punchy"
+  },
+  {
+    "id": "sfx_boss_unsung_death",
+    "status": "pending",
+    "bus": "sfx",
+    "group": "boss",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "scope": "boss:unsung",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
+    "triggers": [
+      "sim.bossDefeated.unsung"
+    ],
+    "notes": "pending generation (4 s): Ethereal giant fading away, long choral sigh dissolving into a single shimmering note, stylized cartoon game sound, clean, punchy"
+  },
+  {
+    "id": "sfx_boss_beast_death",
+    "status": "pending",
+    "bus": "sfx",
+    "group": "boss",
+    "dir": "sfx",
+    "variants": 1,
+    "loop": false,
+    "priority": 90,
+    "maxInstances": 1,
+    "scope": "boss:beast",
+    "spatial": {
+      "ref": 12,
+      "max": 150
+    },
+    "triggers": [
+      "sim.bossDefeated.beast"
+    ],
+    "notes": "pending generation (2.5 s): Giant monster dying, long agonized roar fading into a heavy groan, stylized cartoon game sound, clean, punchy"
+  }
+]

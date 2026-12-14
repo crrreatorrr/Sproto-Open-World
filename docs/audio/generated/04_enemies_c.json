@@ -1,0 +1,2252 @@
+[
+  {
+    "id": "sfx_en_ember_attack_03",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "1Sm2j1ofLcW2JHXZW3Xf",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.6,
+    "prompt": "Flame creature lunge, roaring fire swoosh, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_en_ember_pain_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "I3eNc5plHyRdWnVlu3vj",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.5,
+    "prompt": "Fire creature hit, sputtering flame hiss, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_en_ember_pain_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "utHSk2vNHkpTaM19y6CH",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.5,
+    "prompt": "Ember spirit struck, crackling pop and a sizzle, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_en_ember_pain_03",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "86Bw6I4mFtp4Oi93gdkP",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.5,
+    "prompt": "Flame creature hurt, flaring hiss with sparks, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_en_ember_death_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "Xy8urCs9MFOWhSO4fCIp",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 1,
+    "prompt": "Fire spirit extinguished, long steam hiss and fading crackle, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.7,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_en_ember_death_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "qK6IgpqJ4cX65CQjPWLZ",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 1,
+    "prompt": "Ember creature dying out, sputtering flame into a smoky hiss, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.7,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_en_ember_idle",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "HFrWbTiODRpoDgXotyTA",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 1.2,
+    "prompt": "Fire creature idle, steady soft crackling flame and occasional pops, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 2,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_en_imp_propeller",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "y6P4dtfBUIJzpU7pWnXo",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 2,
+    "prompt": "Small propeller beanie buzzing, fast whirring flutter of a tiny motor, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 2,
+      "prompt_influence": 0.4,
+      "loop": true
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": true,
+    "est_credits": 3.4,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_en_spirit_sing_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "96xUrlDzFIMbjPpf3o77",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 1.5,
+    "prompt": "Ghostly choir voice singing one long eerie note, low pitched, no words, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 2.5,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_en_spirit_sing_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "3fwRvDgZQ9znq8B6svLj",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 1.5,
+    "prompt": "Ghostly choir voice singing one long eerie note, middle pitched, no words, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 2.5,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_en_spirit_sing_03",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "bzRhfURVnbXx2X1IC3A2",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 1.5,
+    "prompt": "Ghostly choir voice singing one long eerie note, high pitched, no words, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 2.5,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_en_spirit_pages",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "u6S1WEZUzWtZLHKBObGH",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 1.2,
+    "prompt": "Swirling storm of paper pages, rapid fluttering and rustling whoosh, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 2,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_en_robot_step_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "CK4tO15rezmgAhEG0ssk",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.5,
+    "prompt": "Robot footstep, heavy metallic clank with a hydraulic hiss, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_en_robot_step_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "jlmHMmiPKsBNyMQFOsQy",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.5,
+    "prompt": "Robot step, servo whir and a metal thud, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_en_robot_rivet_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "sOdjDQFPqIJQ3rK5otvX",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.5,
+    "prompt": "Rivet gun firing, sharp pneumatic thunk with a metal ping, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_en_robot_rivet_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "L1C6jKTwClphHWCCsjqa",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.5,
+    "prompt": "Rivet gun burst shot, punchy pneumatic pop and clank, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_en_robot_laser_loop",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "kXlkneuLK7UDKf05DMMk",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 2,
+    "prompt": "Continuous laser beam, intense buzzing electric hum with a crackling sizzle, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 2,
+      "prompt_influence": 0.4,
+      "loop": true
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": true,
+    "est_credits": 3.4,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_en_robot_laser_charge",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "qUxJTIZAhHKNcc7OojL6",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 1.2,
+    "prompt": "Laser lens charging, rising high whine with a focusing electronic hum, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 2,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_en_bird_wingflap_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "ZK04qHZVgBkSTKLkudO7",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.6,
+    "prompt": "Large bird wing flaps, heavy feathery whooshes, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_en_bird_wingflap_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "X65TbpwHrtCN2woXHt3y",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.6,
+    "prompt": "Big bird taking off, fast flapping feathers, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_en_swarm_loop",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "GBsiS0pmz7rRMLM6fghu",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 2.5,
+    "prompt": "Small insect swarm buzzing, dense steady humming flutter, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 2.5,
+      "prompt_influence": 0.4,
+      "loop": true
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": true,
+    "est_credits": 4.2,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_en_spore_puff_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "Njv7AiNUhtziVXcPnjcH",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.6,
+    "prompt": "Mushroom spore puff, soft dusty pffft burst, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_en_spore_puff_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "tAC5vG3C85wVNfJZuatf",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.6,
+    "prompt": "Spore cloud released, airy powdery puff with a soft hiss, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_en_seed_pop_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "6je1HPszyEiP4CiNoNCF",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.5,
+    "prompt": "Seed pod popping, sharp woody pop with seeds spraying, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_en_seed_pop_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "Zj2UeWCHpFfxVBleLKCy",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.5,
+    "prompt": "Plant pod bursting, crisp crack with a scatter of seeds, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_dummy_hit_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "WYG7cTDpzEyrYhs2z6QT",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.5,
+    "prompt": "Wooden training dummy struck, hollow wooden thunk with a straw rustle, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_dummy_hit_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "WOSj18FtrJTNKWHH0O4f",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.5,
+    "prompt": "Straw training dummy hit, dry stuffed thump, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_dummy_hit_03",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "eBB6fY2Mdu5xk382SVQO",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.5,
+    "prompt": "Training dummy whacked, solid wooden knock with a wobbly creak, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_dummy_break",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "kIquuIqDP2KF9EwBjSOS",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 1,
+    "prompt": "Training dummy breaking, wood splintering and straw bursting out, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.7,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_enemy_swing_light_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "p8Fz49s0nLEziyiQVe39",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.5,
+    "prompt": "Creature claw swipe, quick sharp air whoosh, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_enemy_swing_light_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "vcc5JffF5wM3AZ8pOcuS",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.5,
+    "prompt": "Monster arm swing, short rough whoosh, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_enemy_swing_light_03",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "YVO6OAe3o5ILwvWiEhvx",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.5,
+    "prompt": "Creature slash, fast swishing whoosh, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_enemy_swing_heavy_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "S9Gl0ZQts5zR9juzDLC5",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.7,
+    "prompt": "Big monster heavy swing, deep slow whoosh, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.2,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_enemy_swing_heavy_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "5Kk0iegQPgkFDrNvCErl",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.7,
+    "prompt": "Large creature smash swing, thick heavy rush of air, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.2,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_enemy_tell_unblockable",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "NcviQpgcuqMC4fXhIxDA",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.8,
+    "prompt": "Danger warning, sharp rising metallic shimmer ending in a bright ping, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.4,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_enemy_projectile_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "LiL9baBuUxn4FMUqA7ts",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.5,
+    "prompt": "Creature spitting a projectile, quick wet launch whoosh, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_enemy_projectile_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "E0ojSuJXJXWYBYlaQoqc",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.5,
+    "prompt": "Monster launching a missile, short puff and whoosh, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_enemy_projectile_arcane_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "K0yzUxiQChWjXashXF5N",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.6,
+    "prompt": "Dark magic projectile launched, eerie warbling whoosh, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_enemy_projectile_arcane_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "kJGEwjYvYYbMMAused6P",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.6,
+    "prompt": "Hex bolt fired, buzzing dark zap, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_enemy_spawn",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "TmdNDh3k69ncTeP4wyJZ",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.7,
+    "prompt": "Creature appearing, puff of smoke with a soft magical pop, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.2,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_enemy_dissolve",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "vmJluTnVlsp1sAzZEtXK",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 1.2,
+    "prompt": "Defeated creature dissolving, soft ashy whoosh with fading sparkles, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 2,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_enemy_stagger",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "XG8kBrK9irokUDD7JXym",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.7,
+    "prompt": "Monster stunned, dizzy wobble with a short twinkling ring, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.2,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_enemy_step_heavy_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "ke2pPX5ZmPrEa5kMHD18",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.6,
+    "prompt": "Heavy monster footstep, deep earthy thud with a slight rumble, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_enemy_step_heavy_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "J7rgCbJMYCAdOi6J13dn",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.6,
+    "prompt": "Big creature stomp, dull heavy thump with grit, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_camp_horn",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "xC2SJySoETR34fTrdxVW",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 2,
+    "prompt": "War horn blowing a long low call, rough brass blare, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 2,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 3.4,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_call_adds_bell",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "daJdpE9p6sTFTr3GjHsX",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 1,
+    "prompt": "Small hand bell ringing rapidly, bright clanging summons, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.7,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_coin_ring",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "W4jcHGptM52zL1w1dQCy",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.8,
+    "prompt": "Single coin ringing, bright sustained metallic ping, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.4,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_whine_charge",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "u9GgaZeUYkg6U314TFvy",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 1.5,
+    "prompt": "Capacitor charging, rising electronic whine climbing steadily in pitch, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 2.5,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_animal_cluck_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "fbI6U4EzbTx1kOHHc57T",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 1,
+    "prompt": "Hen clucking, a few contented bawk-bawk clucks",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.4,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.7,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_animal_cluck_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "9WMxylWXawTeEaZyPRId",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 1,
+    "prompt": "Chicken cluck, short curious buk-buk",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.4,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.7,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_animal_moo_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "wpldlY4SFJjbzs4NKKco",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 1.5,
+    "prompt": "Cow mooing, long low lazy moo",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.4,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 2.5,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_animal_moo_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "v3WQaJU5ktRlD0H4swMu",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 1.5,
+    "prompt": "Cow short moo, deep and mellow",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.4,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 2.5,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_animal_bleat_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "SYpLkYCgC23T5te1sQgW",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 1,
+    "prompt": "Sheep bleating, a single wavering baa",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.4,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.7,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_animal_bleat_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "Xa1uiaHvp7XG2H2LcdpH",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 1,
+    "prompt": "Goat bleat, quick nasal meh-eh",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.4,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.7,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_animal_quack_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "KOaLZmfjgllGW9C2gIkO",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.8,
+    "prompt": "Duck quacking, a few cheerful quacks",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.4,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.4,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_animal_quack_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "3S8p1Rwvh555QnbjZKkr",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.8,
+    "prompt": "Single duck quack, short and nasal",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.4,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.4,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_animal_caw_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "MGN6bkk5qKgb48nMpyjH",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 1,
+    "prompt": "Crow cawing, two harsh caws",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.4,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.7,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_animal_caw_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "GecxHzwgueHAUVIk0G52",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 1,
+    "prompt": "Single crow caw, raspy",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.4,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.7,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_animal_croak_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "1dryYy8tpkzXW0NCgGso",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.8,
+    "prompt": "Frog croaking, a deep ribbit",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.4,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.4,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_animal_croak_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "9dkJs1nTUhHr1hicKiRr",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.8,
+    "prompt": "Small frog chirping croak, quick double ribbit",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.4,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.4,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_animal_marmot_whistle",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "DqBoe4tgO35FpsMRYIQf",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.8,
+    "prompt": "Marmot alarm whistle, a sharp high single whistle",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.4,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.4,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_animal_eagle_cry",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "pncgeaev1uSD6B4XFWkW",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 1.5,
+    "prompt": "Eagle crying, a piercing high screech with echo",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.4,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 2.5,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_animal_gull_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "pcfA6scvfLDxI7kmhpFI",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 1.2,
+    "prompt": "Seagull calling, laughing cries",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.4,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 2,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_animal_gull_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "VXC0n6nKx9EJRTJYTEf9",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 1.2,
+    "prompt": "Single gull squawk",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.4,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 2,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_animal_bats",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "5tWdUZbB1tBFutXhb1sz",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 1.5,
+    "prompt": "Bats flying out, rapid fluttering wings and tiny squeaks",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.4,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 2.5,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_animal_splash_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "k68wJ7o4QxsxRJPAxDtD",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.8,
+    "prompt": "Fish jumping out of water, small splash",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.4,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.4,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_animal_splash_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "SyUP67erqIsCCxsgv3cu",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.8,
+    "prompt": "Otter diving, quick water plop and splash",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.4,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.4,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_animal_owl",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "ybOzVlJEtfqkZFWddDaR",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 1.2,
+    "prompt": "Owl hooting, a soft two-note hoo-hoo",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.4,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 2,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_animal_meow",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "o7CBBx7mA4q9ldqMFxXp",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.8,
+    "prompt": "Cat meowing, a short friendly meow",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.4,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.4,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_animal_coo",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "ozUPKjcY5VTvrwxjNjUK",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 1,
+    "prompt": "Pigeon cooing, soft throaty coo-coo",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.4,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.7,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_animal_songbird_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "LYgJ0BHaUPxMgp4Qtfuy",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 1,
+    "prompt": "Small songbird chirping a quick melodic tweet",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.4,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.7,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_animal_songbird_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "aELU15hLXbHW0ey9nsym",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 1,
+    "prompt": "Finch twittering, a bright short trill",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.4,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.7,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_animal_heron",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "o9SxB39qYSNMIbLnb7Bc",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 1,
+    "prompt": "Heron call, harsh low croaking squawk",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.4,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.7,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_mount_hoof_walk_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "mAU9peJQ8sTB78pSqqYv",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.5,
+    "prompt": "Single heavy bull hoof step on dirt, solid clop with a soft thud, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_mount_hoof_walk_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "3HMh5Hd9j29OLszdFcGg",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.5,
+    "prompt": "Single bull hoof step on grass, dull heavy thump, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_mount_hoof_walk_03",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "qGcgv4hUF7PNsHcrthaa",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.5,
+    "prompt": "Single bull hoof step on stone, hard hollow clop, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_mount_hoof_walk_04",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "lGWTsa1JRyjhlIgIKBOW",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.5,
+    "prompt": "Single bull hoof step with a small dirt scrape, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_mount_hoof_gallop_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "p7SnM0NxSCqekbOgDqAO",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.5,
+    "prompt": "Heavy bull galloping hoofbeat, deep pounding thud on dirt, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_mount_hoof_gallop_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "LyPUoPxySouP6PFrd0dB",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.5,
+    "prompt": "Galloping bull hoof strike, heavy thump with flying dirt, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_mount_hoof_gallop_03",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "EO34rhRZgHqyccMABr4u",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.5,
+    "prompt": "Fast gallop hoofbeat, punchy low thud on packed earth, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_mount_hoof_gallop_04",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "PzryDJZLixkIzLy9H19S",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.5,
+    "prompt": "Galloping hoof strike, deep thud with a gravel crunch, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_mount_snort_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "KJJiF7gMVcV34dAE6VMN",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.8,
+    "prompt": "Bull snorting, heavy nasal huff with a short grunt, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.4,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_mount_snort_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "svrZyUIKP7oerplFyr1U",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.8,
+    "prompt": "Bull blowing air, double snort through the nose, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.4,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_mount_bellow",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "TExL53Xu87KyVqwuVcGi",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 1.5,
+    "prompt": "Bull bellowing, a deep loud moo-roar",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 2.5,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_mount_call_whistle",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "rJM6yphWM273OxXqIY7T",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.8,
+    "prompt": "Two-finger whistle, a sharp loud rising call",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.4,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_mount_saddle",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "CdpaF7FQDpsjdZK6PHFS",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.8,
+    "prompt": "Climbing into a leather saddle, creaking leather and a jingling buckle, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.4,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_mount_dismount",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "YipkWr7rlqXDbUWa9Fe7",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.7,
+    "prompt": "Jumping down from a saddle, leather creak and a soft landing thud, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.2,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_mount_takeoff",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "TYw8phGNVJ2gDo7bV7bk",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 1,
+    "prompt": "Big heavy leap into the air, powerful whoosh with a rising magical lift, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.7,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_mount_flight_loop",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "22yPdJJxLjjAUpYLIXC1",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 3,
+    "prompt": "Flying fast through open air, steady rushing wind with a soft flutter",
+    "settings": {
+      "duration_seconds": 3,
+      "prompt_influence": 0.4,
+      "loop": true
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": true,
+    "est_credits": 5.1,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  },
+  {
+    "id": "sfx_mount_land",
+    "kind": "sfx",
+    "out": "sfx",
+    "files": [],
+    "node_id": "3XxF2P5BGuoaxEyIBfk9",
+    "generation_id": null,
+    "credits": 0,
+    "seconds": 0.8,
+    "prompt": "Heavy bull landing, big thud with dirt scatter and a grunt, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "status": "pending",
+    "loop": false,
+    "est_credits": 1.4,
+    "measured": null,
+    "problems": [
+      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    ]
+  }
+]

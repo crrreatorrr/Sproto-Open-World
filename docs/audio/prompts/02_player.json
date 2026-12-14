@@ -1,0 +1,2639 @@
+{
+ "group": "02_player",
+ "game": "Sproto-Open-World",
+ "style_tag": "stylized cartoon game sound, clean, punchy",
+ "cost_model": "sfx 1.7 credits/s (min 1), music 7.5 credits/s; est_credits includes takes",
+ "sounds": 92,
+ "entries_count": 146,
+ "total_est_credits": 232.7,
+ "entries": [
+  {
+   "id": "sfx_fs_grass_01",
+   "base_id": "sfx_fs_grass",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single light footstep on short grass, soft leafy swish and gentle earthy pad, left foot, heel then toe, close-mic, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_fs_grass_02",
+   "base_id": "sfx_fs_grass",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single light footstep on short grass, soft leafy swish and gentle earthy pad, right foot, slightly heavier, close-mic, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_fs_grass_03",
+   "base_id": "sfx_fs_grass",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single light footstep on short grass, soft leafy swish and gentle earthy pad, quick light step on the ball of the foot, close-mic, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_fs_grass_04",
+   "base_id": "sfx_fs_grass",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single light footstep on short grass, soft leafy swish and gentle earthy pad, step with a small scuff, close-mic, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_fs_dirt_01",
+   "base_id": "sfx_fs_dirt",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single light footstep on a packed dirt path, soft gritty crunch, left foot, heel then toe, close-mic, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_fs_dirt_02",
+   "base_id": "sfx_fs_dirt",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single light footstep on a packed dirt path, soft gritty crunch, right foot, slightly heavier, close-mic, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_fs_dirt_03",
+   "base_id": "sfx_fs_dirt",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single light footstep on a packed dirt path, soft gritty crunch, quick light step on the ball of the foot, close-mic, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_fs_dirt_04",
+   "base_id": "sfx_fs_dirt",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single light footstep on a packed dirt path, soft gritty crunch, step with a small scuff, close-mic, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_fs_stone_01",
+   "base_id": "sfx_fs_stone",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single light footstep on stone cobbles, crisp hard tap with a slight gritty scrape, left foot, heel then toe, close-mic, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_fs_stone_02",
+   "base_id": "sfx_fs_stone",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single light footstep on stone cobbles, crisp hard tap with a slight gritty scrape, right foot, slightly heavier, close-mic, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_fs_stone_03",
+   "base_id": "sfx_fs_stone",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single light footstep on stone cobbles, crisp hard tap with a slight gritty scrape, quick light step on the ball of the foot, close-mic, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_fs_stone_04",
+   "base_id": "sfx_fs_stone",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single light footstep on stone cobbles, crisp hard tap with a slight gritty scrape, step with a small scuff, close-mic, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_fs_wood_01",
+   "base_id": "sfx_fs_wood",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single light footstep on hollow wooden planks, warm resonant knock, left foot, heel then toe, close-mic, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_fs_wood_02",
+   "base_id": "sfx_fs_wood",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single light footstep on hollow wooden planks, warm resonant knock, right foot, slightly heavier, close-mic, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_fs_wood_03",
+   "base_id": "sfx_fs_wood",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single light footstep on hollow wooden planks, warm resonant knock, quick light step on the ball of the foot, close-mic, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_fs_wood_04",
+   "base_id": "sfx_fs_wood",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single light footstep on hollow wooden planks, warm resonant knock, step with a small scuff, close-mic, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_fs_snow_01",
+   "base_id": "sfx_fs_snow",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single light footstep in fresh powder snow, soft squeaky crunch, left foot, heel then toe, close-mic, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_fs_snow_02",
+   "base_id": "sfx_fs_snow",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single light footstep in fresh powder snow, soft squeaky crunch, right foot, slightly heavier, close-mic, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_fs_snow_03",
+   "base_id": "sfx_fs_snow",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single light footstep in fresh powder snow, soft squeaky crunch, quick light step on the ball of the foot, close-mic, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_fs_snow_04",
+   "base_id": "sfx_fs_snow",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single light footstep in fresh powder snow, soft squeaky crunch, step with a small scuff, close-mic, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_fs_water_01",
+   "base_id": "sfx_fs_water",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single light footstep in ankle-deep shallow water, quick splash with a few drips, left foot, heel then toe, close-mic, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_fs_water_02",
+   "base_id": "sfx_fs_water",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single light footstep in ankle-deep shallow water, quick splash with a few drips, right foot, slightly heavier, close-mic, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_fs_water_03",
+   "base_id": "sfx_fs_water",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single light footstep in ankle-deep shallow water, quick splash with a few drips, quick light step on the ball of the foot, close-mic, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_fs_water_04",
+   "base_id": "sfx_fs_water",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single light footstep in ankle-deep shallow water, quick splash with a few drips, step with a small scuff, close-mic, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_fs_cave_01",
+   "base_id": "sfx_fs_cave",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single light footstep on damp cave rock, hard tap with a faint gritty scrape, left foot, heel then toe, close-mic, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_fs_cave_02",
+   "base_id": "sfx_fs_cave",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single light footstep on damp cave rock, hard tap with a faint gritty scrape, right foot, slightly heavier, close-mic, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_fs_cave_03",
+   "base_id": "sfx_fs_cave",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single light footstep on damp cave rock, hard tap with a faint gritty scrape, quick light step on the ball of the foot, close-mic, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_fs_cave_04",
+   "base_id": "sfx_fs_cave",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single light footstep on damp cave rock, hard tap with a faint gritty scrape, step with a small scuff, close-mic, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 4,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_player_jump_01",
+   "base_id": "sfx_player_jump",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small cartoon character jump, quick cloth swish and a light springy push-off, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_player_jump_02",
+   "base_id": "sfx_player_jump",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small cartoon character jump, short soft effort huff with a cloth flap, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_player_jump_03",
+   "base_id": "sfx_player_jump",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small cartoon character hop, brisk springy lift with a light rustle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_player_double_jump_01",
+   "base_id": "sfx_player_double_jump",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Mid-air double jump, quick airy puff of wind with a light springy pop, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_player_double_jump_02",
+   "base_id": "sfx_player_double_jump",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Mid-air double jump, soft whooshing air burst with a bright little pop, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_player_land_light_01",
+   "base_id": "sfx_player_land_light",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Light landing of a small character on the ground, soft padded thump with cloth rustle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_player_land_light_02",
+   "base_id": "sfx_player_land_light",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small character landing, quick double tap of both feet with a soft thud, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_player_land_light_03",
+   "base_id": "sfx_player_land_light",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Light landing, soft cushioned thump with a little dust scuff, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_player_land_heavy_01",
+   "base_id": "sfx_player_land_heavy",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Heavy landing from a high fall, deep solid thud with dirt and gravel scatter, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_player_land_heavy_02",
+   "base_id": "sfx_player_land_heavy",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Heavy landing, hard body impact on the ground with a dull boom and pebbles skittering, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_player_dash_01",
+   "base_id": "sfx_player_dash",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Fast short dash, sharp air whoosh with a quick cloth flap, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_player_dash_02",
+   "base_id": "sfx_player_dash",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Quick burst dash, tight swooshing gust with a light snap, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_player_slide",
+   "base_id": "sfx_player_slide",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Character sliding along the ground, gritty scraping slide with cloth friction, smooth fade-out, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_grapple_fire",
+   "base_id": "sfx_grapple_fire",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Grappling hook launched, sharp mechanical spring snap with a rope whizzing out, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_grapple_attach",
+   "base_id": "sfx_grapple_attach",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Metal grappling hook biting into wood and stone, solid clank with a taut rope twang, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_grapple_zip",
+   "base_id": "sfx_grapple_zip",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Fast rope reel zipping in, ratcheting winch whir rising in pitch, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_grapple_miss",
+   "base_id": "sfx_grapple_miss",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Grappling hook missing, loose rope whip and a light metal clatter dropping, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_grapple_release",
+   "base_id": "sfx_grapple_release",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Rope released, quick slack rope flop and a soft metal click, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_player_roll_01",
+   "base_id": "sfx_player_roll",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Quick forward roll on the ground, cloth tumble and a soft body thump, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_player_roll_02",
+   "base_id": "sfx_player_roll",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Fast dodge roll, rustling cloth and two light padded bumps, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_player_roll_03",
+   "base_id": "sfx_player_roll",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Short combat roll, swishing cloth with a dull grounded thud, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_player_backstep",
+   "base_id": "sfx_player_backstep",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Quick backward hop, light shuffle of feet and a short cloth swish, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_player_dodge_perfect",
+   "base_id": "sfx_player_dodge_perfect",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Slow-motion air whoosh, a deep reversed swell into a bright shimmering ring, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_player_plunge_fall",
+   "base_id": "sfx_player_plunge_fall",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Falling through the air, steady rushing wind with a rising whistle tone, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.4,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_player_plunge_impact",
+   "base_id": "sfx_player_plunge_impact",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Downward wooden staff slam into the ground, heavy wooden crack and an earth-shaking thud with a dirt burst, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_jetpack_ignite",
+   "base_id": "sfx_jetpack_ignite",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small rocket jetpack igniting, quick whoosh of flame catching with a sputtering pop, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_jetpack_thrust_loop",
+   "base_id": "sfx_jetpack_thrust_loop",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small rocket jetpack thrusting, steady roaring flame jet with a soft rumble, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 3.0,
+    "prompt_influence": 0.4,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 5.1
+  },
+  {
+   "id": "sfx_jetpack_hover_loop",
+   "base_id": "sfx_jetpack_hover_loop",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small rocket jetpack hovering, soft pulsing low flame burble, gentle and steady, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 3.0,
+    "prompt_influence": 0.4,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 5.1
+  },
+  {
+   "id": "sfx_jetpack_sputter",
+   "base_id": "sfx_jetpack_sputter",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small rocket jetpack running out of fuel, coughing sputters and weak popping flame, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_jetpack_off",
+   "base_id": "sfx_jetpack_off",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small rocket jetpack shutting off, flame cutting out with a soft hiss and a metal tick, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_staff_swing_light_01",
+   "base_id": "sfx_staff_swing_light",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Quick wooden staff swing, short sharp air whoosh, light and fast, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_staff_swing_light_02",
+   "base_id": "sfx_staff_swing_light",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Fast backhand wooden staff swing, tight swishing whoosh, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_staff_swing_light_03",
+   "base_id": "sfx_staff_swing_light",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Light wooden staff swipe, crisp airy swish with a slight wooden flutter, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_staff_swing_finisher_01",
+   "base_id": "sfx_staff_swing_finisher",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Wide spinning wooden staff swing, long rolling double whoosh, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_staff_swing_finisher_02",
+   "base_id": "sfx_staff_swing_finisher",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Overhead wooden staff combo finisher, long arcing whoosh with a deep tail, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_staff_swing_heavy_01",
+   "base_id": "sfx_staff_swing_heavy",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Heavy wooden staff swing, deep powerful whoosh with a low rush of air, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_staff_swing_heavy_02",
+   "base_id": "sfx_staff_swing_heavy",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Big two-handed staff swing, slow heavy whoom cutting through the air, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_staff_swing_heavy_03",
+   "base_id": "sfx_staff_swing_heavy",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Heavy overhead staff swing, thick rushing whoosh with a low wooden hum, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_staff_swing_charged_01",
+   "base_id": "sfx_staff_swing_charged",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Fully charged staff swing, huge deep whoosh with a crackling magical edge, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_staff_swing_charged_02",
+   "base_id": "sfx_staff_swing_charged",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Released charged strike, massive airy whoom with a bright sparkling tail, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_staff_charge",
+   "base_id": "sfx_staff_charge",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Rising charge-up, a wooden staff creaking under strain with a building airy whine, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_staff_charged_ping",
+   "base_id": "sfx_staff_charged_ping",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Bright crisp magical ping with a quick sparkle, short, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_staff_sunder",
+   "base_id": "sfx_staff_sunder",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ground shockwave burst, deep thump spreading outward with a rolling earth rumble and debris, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_staff_hit_light_01",
+   "base_id": "sfx_staff_hit_light",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Wooden staff striking a soft cartoon creature, solid hollow wooden thwack with a meaty thump, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_staff_hit_light_02",
+   "base_id": "sfx_staff_hit_light",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Wooden staff hitting a creature, quick punchy wooden smack with a soft fleshy slap, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_staff_hit_light_03",
+   "base_id": "sfx_staff_hit_light",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Light staff hit on a monster, dry wooden tock with a cushioned body thud, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_staff_hit_heavy_01",
+   "base_id": "sfx_staff_hit_heavy",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Heavy wooden staff blow on a creature, deep wooden crack with a big meaty thud, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_staff_hit_heavy_02",
+   "base_id": "sfx_staff_hit_heavy",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Powerful staff smash into a monster, thick wooden whack and a heavy body thump, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_staff_hit_heavy_03",
+   "base_id": "sfx_staff_hit_heavy",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Heavy staff impact, booming wooden thwack with a squashy low punch, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_staff_hit_hard_01",
+   "base_id": "sfx_staff_hit_hard",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Wooden staff striking solid stone, hard sharp clack with a dull ringing knock, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_staff_hit_hard_02",
+   "base_id": "sfx_staff_hit_hard",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Wooden staff hitting metal armor, bright clunk with a short tinny ring, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_staff_hit_hard_03",
+   "base_id": "sfx_staff_hit_hard",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Wooden staff striking ice crystal, hard glassy clack with a tiny chime, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_staff_hit_crit_01",
+   "base_id": "sfx_staff_hit_crit",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Critical staff hit, sharp explosive wooden crack with a bright sparkling ring, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_staff_hit_crit_02",
+   "base_id": "sfx_staff_hit_crit",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Critical blow, punchy wooden smack with a crisp shimmering ding on top, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_staff_hit_backstab",
+   "base_id": "sfx_staff_hit_backstab",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Sneak attack staff strike, sudden heavy wooden crack with a deep punch and a sharp sting, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_staff_hit_breakcrit",
+   "base_id": "sfx_staff_hit_breakcrit",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Guard-break finishing blow, huge wooden crunch with a heavy bass impact and scattering debris, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_guard_raise",
+   "base_id": "sfx_guard_raise",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Wooden staff raised to guard, quick cloth swish and a firm wooden grip creak, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_guard_block_01",
+   "base_id": "sfx_guard_block",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Attack blocked by a wooden staff, solid dull wooden knock with a short impact thump, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_guard_block_02",
+   "base_id": "sfx_guard_block",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Blocked strike, firm wooden clack absorbing a blow with a soft shove, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_guard_block_03",
+   "base_id": "sfx_guard_block",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Staff block, chunky wooden thud with a short rattle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_guard_parry_01",
+   "base_id": "sfx_guard_parry",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Perfect parry, sharp bright wooden clack with a crisp shimmering metallic ring, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_guard_parry_02",
+   "base_id": "sfx_guard_parry",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Perfect deflection, snappy wooden crack with a high glinting chime, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_guard_break",
+   "base_id": "sfx_guard_break",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Guard broken, splintering wooden crack with a heavy shove thud and a dull wobble, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_player_no_stamina",
+   "base_id": "sfx_player_no_stamina",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Tired breathless huff with a soft dull thud, out of breath, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_player_hurt_01",
+   "base_id": "sfx_player_hurt",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small cartoon character pain grunt, short sharp oof, light and young-sounding, no words, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_player_hurt_02",
+   "base_id": "sfx_player_hurt",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small cartoon character hurt yelp, quick ugh, light voice, no words, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_player_hurt_03",
+   "base_id": "sfx_player_hurt",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small cartoon character pained gasp, breathy short hnn, no words, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_player_hit_thud_01",
+   "base_id": "sfx_player_hit_thud",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Soft body impact, cushioned punchy thump with a cloth rustle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_player_hit_thud_02",
+   "base_id": "sfx_player_hit_thud",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Body hit, quick dull smack with a light cloth flap, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_player_stagger",
+   "base_id": "sfx_player_stagger",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Dizzy stagger, short wobbly warble with a twinkling head-spin chime, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_player_death",
+   "base_id": "sfx_player_death",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small cartoon character defeated, a long deflating sigh into a soft wobbly groan, no words, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_player_bodyfall",
+   "base_id": "sfx_player_bodyfall",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small body falling to the ground, soft cloth flop and a dull thud, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_player_respawn",
+   "base_id": "sfx_player_respawn",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Gentle waking breath with a soft magical shimmer rising, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_lowhealth_heartbeat",
+   "base_id": "sfx_lowhealth_heartbeat",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Slow deep heartbeat at 75 beats per minute, heavy muffled lub-dub thumps, steady and close",
+   "model_parameters": {
+    "duration_seconds": 3.2,
+    "prompt_influence": 0.4,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 5.4
+  },
+  {
+   "id": "sfx_tonic_uncork",
+   "base_id": "sfx_tonic_uncork",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Cork popped from a small glass bottle, bright hollow pop with a tiny glass clink, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_tonic_gulp_01",
+   "base_id": "sfx_tonic_gulp",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Two quick gulps of liquid, wet throaty swallows, close-mic, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_tonic_gulp_02",
+   "base_id": "sfx_tonic_gulp",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Quick drink, three fast gulps with a satisfied breath, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 2,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_heal_shimmer",
+   "base_id": "sfx_heal_shimmer",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Soft rising magical healing shimmer, warm bell sparkles swelling, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_totem_place",
+   "base_id": "sfx_totem_place",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small carved wooden totem planted into the ground, solid wooden thunk with a soft magical hum swell, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_equip_gear",
+   "base_id": "sfx_equip_gear",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Equipping gear, quick cloth rustle and a small buckle click, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_pickup_sprouts_01",
+   "base_id": "sfx_pickup_sprouts",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Single small coin pickup, bright cheerful metallic ting with a tiny sparkle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_pickup_sprouts_02",
+   "base_id": "sfx_pickup_sprouts",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Two small coins picked up, quick bright jingle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_pickup_sprouts_03",
+   "base_id": "sfx_pickup_sprouts",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "A few small coins scooped up, short sparkling metallic jingle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_currency_gain",
+   "base_id": "sfx_currency_gain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Handful of coins poured into a leather pouch, bright jingling cascade, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_pickup_heart",
+   "base_id": "sfx_pickup_heart",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Heart pickup, warm soft rising two-note chime with a gentle glowing swell, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.2
+  },
+  {
+   "id": "sfx_pickup_item",
+   "base_id": "sfx_pickup_item",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Item pickup, quick bright pluck with a light sparkle, short, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_pickup_rare",
+   "base_id": "sfx_pickup_rare",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Rare treasure found, bright magical harp flourish with a shimmering sparkle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_pickup_jetpart",
+   "base_id": "sfx_pickup_jetpart",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Metal machine part picked up, chunky mechanical clank and a small ratchet click, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_xp_gain",
+   "base_id": "sfx_xp_gain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Very soft tiny sparkle tick, airy and light, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.0
+  },
+  {
+   "id": "sfx_perk_unlock",
+   "base_id": "sfx_perk_unlock",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Bright magical power-up chord, shimmering rising sparkle with a warm bell, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_spell_learned",
+   "base_id": "sfx_spell_learned",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Magical spell learned, ascending harp glissando into a glowing chime with a soft airy shimmer, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_skill_point",
+   "base_id": "sfx_skill_point",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Two small bright magical chimes rising, sparkly and quick, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_mastery_rank",
+   "base_id": "sfx_mastery_rank",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Deep resonant magical gong with a rising sparkling shimmer, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_chest_open",
+   "base_id": "sfx_chest_open",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Wooden treasure chest opening, creaky iron hinge and a heavy lid thud, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_lever_pull",
+   "base_id": "sfx_lever_pull",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Heavy iron lever pulled, rusty metal ratchet clunk and a deep mechanism thunk, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_bell_true",
+   "base_id": "sfx_bell_true",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Large bronze bell struck once, deep rich bong with a long shimmering ring",
+   "model_parameters": {
+    "duration_seconds": 3.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 5.1
+  },
+  {
+   "id": "sfx_tome_open",
+   "base_id": "sfx_tome_open",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Old heavy book opened, leather creak and pages fluttering, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.4
+  },
+  {
+   "id": "sfx_beacon_ignite",
+   "base_id": "sfx_beacon_ignite",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Beacon fire ignited, whoosh of flame catching dry wood with rising crackle, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_stone_activate",
+   "base_id": "sfx_stone_activate",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ancient rune stone activated, deep stone grind and a resonant magical hum swell, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_shrine_activate",
+   "base_id": "sfx_shrine_activate",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Shrine awakened, warm resonant chime chord blooming with a soft airy shimmer, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_shrine_rest",
+   "base_id": "sfx_shrine_rest",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Warm restful magical swell, soft harp arpeggio over a gentle glowing hum, fading out, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 4.2
+  },
+  {
+   "id": "sfx_shrine_tone_01",
+   "base_id": "sfx_shrine_tone",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Pure sustained crystal singing bowl tone, soft glassy hum, low note",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_shrine_tone_02",
+   "base_id": "sfx_shrine_tone",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Pure sustained crystal singing bowl tone, soft glassy hum, middle note",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_shrine_tone_03",
+   "base_id": "sfx_shrine_tone",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Pure sustained crystal singing bowl tone, soft glassy hum, high note",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_shrine_chord",
+   "base_id": "sfx_shrine_chord",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Three crystal singing bowls ringing together in a warm major chord, resolving shimmer",
+   "model_parameters": {
+    "duration_seconds": 3.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 5.1
+  },
+  {
+   "id": "sfx_gate_open",
+   "base_id": "sfx_gate_open",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Massive stone gate grinding open, deep rumbling scrape and a heavy settling thud, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 4.2
+  },
+  {
+   "id": "sfx_door_seal",
+   "base_id": "sfx_door_seal",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Heavy stone door slamming shut, deep boom with a grinding lock, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_portal_travel",
+   "base_id": "sfx_portal_travel",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Magical portal whoosh, swirling airy vortex rising into a soft pop, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_fast_travel",
+   "base_id": "sfx_fast_travel",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Fast travel, soft magical wind rush with chimes swirling away, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_sleep",
+   "base_id": "sfx_sleep",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Falling asleep, slow soft descending chimes with a deep gentle breath, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 3.4
+  },
+  {
+   "id": "sfx_wake",
+   "base_id": "sfx_wake",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Waking up, bright rising chimes with a quick soft inhale, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_dream_break",
+   "base_id": "sfx_dream_break",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Dream shattering, glassy crack and a reversed whoosh snapping away, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_dreamgate",
+   "base_id": "sfx_dreamgate",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Huge magical gate opening, deep resonant hum swelling with shimmering chimes and a rush of air, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 3.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 5.1
+  },
+  {
+   "id": "sfx_seal_drop",
+   "base_id": "sfx_seal_drop",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Heavy iron seal dropping into place, deep metal clunk with a short ringing tail, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  },
+  {
+   "id": "sfx_beanstalk_reveal",
+   "base_id": "sfx_beanstalk_reveal",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Giant beanstalk growing fast, creaking stretching vines and rustling leaves rising, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 2.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 4.2
+  },
+  {
+   "id": "sfx_illusion_wall",
+   "base_id": "sfx_illusion_wall",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Illusion wall dissolving, glassy shimmering sparkle fading with a soft whoosh, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.5
+  },
+  {
+   "id": "sfx_geyser_boost",
+   "base_id": "sfx_geyser_boost",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Steam geyser blast, powerful hissing burst of water and steam, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.0
+  },
+  {
+   "id": "sfx_npc_cheer",
+   "base_id": "sfx_npc_cheer",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Small happy cartoon cheer with two quick claps, no words, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.7
+  }
+ ]
+}

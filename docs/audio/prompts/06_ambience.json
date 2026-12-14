@@ -1,0 +1,605 @@
+{
+ "group": "06_ambience",
+ "game": "Sproto-Open-World",
+ "style_tag": "stylized cartoon game sound, clean, punchy",
+ "cost_model": "sfx 1.7 credits/s (min 1), music 7.5 credits/s; est_credits includes takes",
+ "sounds": 31,
+ "entries_count": 33,
+ "total_est_credits": 1200.2,
+ "entries": [
+  {
+   "id": "amb_valley_meadow",
+   "base_id": "amb_valley_meadow",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ambience",
+   "out": "ambience",
+   "prompt": "Open summer meadow ambience, gentle breeze through tall grass, distant songbirds and soft crickets, peaceful and airy",
+   "model_parameters": {
+    "duration_seconds": 24,
+    "prompt_influence": 0.3,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 40.8
+  },
+  {
+   "id": "amb_valley_village",
+   "base_id": "amb_valley_village",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ambience",
+   "out": "ambience",
+   "prompt": "Quiet countryside village ambience, light breeze, hens clucking in the distance, faint wooden wind chimes, a far-off dog bark, birdsong",
+   "model_parameters": {
+    "duration_seconds": 24,
+    "prompt_influence": 0.3,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 40.8
+  },
+  {
+   "id": "amb_valley_orchard",
+   "base_id": "amb_valley_orchard",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ambience",
+   "out": "ambience",
+   "prompt": "Sunny orchard ambience, buzzing bees, leaves rustling in a light breeze, cheerful birdsong",
+   "model_parameters": {
+    "duration_seconds": 24,
+    "prompt_influence": 0.3,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 40.8
+  },
+  {
+   "id": "amb_valley_thornwood",
+   "base_id": "amb_valley_thornwood",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ambience",
+   "out": "ambience",
+   "prompt": "Dense dark forest ambience, creaking branches, rustling undergrowth, a distant owl, low wind through thick trees",
+   "model_parameters": {
+    "duration_seconds": 24,
+    "prompt_influence": 0.3,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 40.8
+  },
+  {
+   "id": "amb_valley_quarry",
+   "base_id": "amb_valley_quarry",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ambience",
+   "out": "ambience",
+   "prompt": "Open stone quarry ambience, hollow wind over rock walls, pebbles occasionally trickling, a faint low rumble",
+   "model_parameters": {
+    "duration_seconds": 22,
+    "prompt_influence": 0.3,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 37.4
+  },
+  {
+   "id": "amb_valley_hill",
+   "base_id": "amb_valley_hill",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ambience",
+   "out": "ambience",
+   "prompt": "Windy grassy hilltop ambience, steady open wind with gusts, a distant hawk cry, grass rustling",
+   "model_parameters": {
+    "duration_seconds": 22,
+    "prompt_influence": 0.3,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 37.4
+  },
+  {
+   "id": "amb_valley_millrun",
+   "base_id": "amb_valley_millrun",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ambience",
+   "out": "ambience",
+   "prompt": "Riverside ambience by a mill stream, water babbling over stones, birdsong, light breeze",
+   "model_parameters": {
+    "duration_seconds": 24,
+    "prompt_influence": 0.3,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 40.8
+  },
+  {
+   "id": "amb_town_bellmere",
+   "base_id": "amb_town_bellmere",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ambience",
+   "out": "ambience",
+   "prompt": "Busy old canal town ambience, footsteps on cobblestones, distant crowd murmur with no clear speech, cart wheels rattling, a far blacksmith hammer, gulls and lapping canal water",
+   "model_parameters": {
+    "duration_seconds": 28,
+    "prompt_influence": 0.3,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 47.6
+  },
+  {
+   "id": "amb_maple_garden",
+   "base_id": "amb_maple_garden",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ambience",
+   "out": "ambience",
+   "prompt": "Tranquil Japanese temple garden ambience, gentle wind chimes, bamboo creaking in a breeze, a trickling koi pond, distant cicadas, the occasional hollow knock of a bamboo water fountain",
+   "model_parameters": {
+    "duration_seconds": 26,
+    "prompt_influence": 0.3,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 44.2
+  },
+  {
+   "id": "amb_willowrun_river",
+   "base_id": "amb_willowrun_river",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ambience",
+   "out": "ambience",
+   "prompt": "Broad slow river valley ambience, flowing water, frogs croaking among reeds, distant sheep bells, soft wind in willow trees",
+   "model_parameters": {
+    "duration_seconds": 26,
+    "prompt_influence": 0.3,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 44.2
+  },
+  {
+   "id": "amb_veilfalls_falls",
+   "base_id": "amb_veilfalls_falls",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ambience",
+   "out": "ambience",
+   "prompt": "Distant thundering waterfalls ambience, constant roaring rush of falling water, misty spray hiss, swifts calling",
+   "model_parameters": {
+    "duration_seconds": 26,
+    "prompt_influence": 0.3,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 44.2
+  },
+  {
+   "id": "amb_frost_wind",
+   "base_id": "amb_frost_wind",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ambience",
+   "out": "ambience",
+   "prompt": "Cold high mountain ambience, howling icy wind with whistling gusts, blowing snow hiss, faint creaking ice",
+   "model_parameters": {
+    "duration_seconds": 26,
+    "prompt_influence": 0.3,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 44.2
+  },
+  {
+   "id": "amb_cave_rootdeep",
+   "base_id": "amb_cave_rootdeep",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ambience",
+   "out": "ambience",
+   "prompt": "Deep underground cave ambience, slow water drips echoing, low hollow drone, distant rumbles, soft bubbling, long cavern reverb",
+   "model_parameters": {
+    "duration_seconds": 28,
+    "prompt_influence": 0.3,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 47.6
+  },
+  {
+   "id": "amb_pacha",
+   "base_id": "amb_pacha",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ambience",
+   "out": "ambience",
+   "prompt": "Magical dreamlike land ambience, soft wind chimes, gentle airy hum, distant bells, light breeze, mystical and calm",
+   "model_parameters": {
+    "duration_seconds": 26,
+    "prompt_influence": 0.3,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 44.2
+  },
+  {
+   "id": "amb_dream",
+   "base_id": "amb_dream",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ambience",
+   "out": "ambience",
+   "prompt": "Dreamy surreal ambience, slow reversed swells, soft airy whooshes, distant muffled chimes, a gentle low hum, floating and hazy",
+   "model_parameters": {
+    "duration_seconds": 24,
+    "prompt_influence": 0.3,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 40.8
+  },
+  {
+   "id": "amb_dungeon",
+   "base_id": "amb_dungeon",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ambience",
+   "out": "ambience",
+   "prompt": "Underground dungeon ambience, low hum of distant machinery, water dripping, faint stone echoes",
+   "model_parameters": {
+    "duration_seconds": 22,
+    "prompt_influence": 0.3,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 37.4
+  },
+  {
+   "id": "amb_crowd_market",
+   "base_id": "amb_crowd_market",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ambience",
+   "out": "ambience",
+   "prompt": "Busy outdoor market crowd ambience, lively murmuring chatter with no clear words, haggling voices, goods clinking, footsteps",
+   "model_parameters": {
+    "duration_seconds": 24,
+    "prompt_influence": 0.3,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 40.8
+  },
+  {
+   "id": "amb_crowd_temple",
+   "base_id": "amb_crowd_temple",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ambience",
+   "out": "ambience",
+   "prompt": "Quiet temple courtyard ambience, soft distant murmured chanting with no words, brooms sweeping stone, a far temple bell",
+   "model_parameters": {
+    "duration_seconds": 24,
+    "prompt_influence": 0.3,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 40.8
+  },
+  {
+   "id": "amb_crowd_camp",
+   "base_id": "amb_crowd_camp",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ambience",
+   "out": "ambience",
+   "prompt": "Small night camp ambience, crackling campfire, low murmuring voices with no clear words, a pot clinking, wind flapping tents",
+   "model_parameters": {
+    "duration_seconds": 24,
+    "prompt_influence": 0.3,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 40.8
+  },
+  {
+   "id": "amb_em_waterfall",
+   "base_id": "amb_em_waterfall",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ambience",
+   "out": "ambience",
+   "prompt": "Close powerful waterfall, roaring water crashing into a pool, heavy spray, constant",
+   "model_parameters": {
+    "duration_seconds": 20,
+    "prompt_influence": 0.3,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 34.0
+  },
+  {
+   "id": "amb_em_river",
+   "base_id": "amb_em_river",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ambience",
+   "out": "ambience",
+   "prompt": "Close babbling river rapids, water rushing and gurgling over rocks, constant",
+   "model_parameters": {
+    "duration_seconds": 20,
+    "prompt_influence": 0.3,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 34.0
+  },
+  {
+   "id": "amb_em_mill_wheel",
+   "base_id": "amb_em_mill_wheel",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ambience",
+   "out": "ambience",
+   "prompt": "Wooden water mill wheel turning, rhythmic creaking wood, splashing paddles, churning water",
+   "model_parameters": {
+    "duration_seconds": 20,
+    "prompt_influence": 0.3,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 34.0
+  },
+  {
+   "id": "amb_em_fountain",
+   "base_id": "amb_em_fountain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ambience",
+   "out": "ambience",
+   "prompt": "Stone town fountain, steady gentle splashing water into a basin",
+   "model_parameters": {
+    "duration_seconds": 20,
+    "prompt_influence": 0.3,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 34.0
+  },
+  {
+   "id": "amb_em_campfire",
+   "base_id": "amb_em_campfire",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ambience",
+   "out": "ambience",
+   "prompt": "Close campfire, crackling and popping burning wood, soft flame roar",
+   "model_parameters": {
+    "duration_seconds": 20,
+    "prompt_influence": 0.3,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 34.0
+  },
+  {
+   "id": "amb_em_forge",
+   "base_id": "amb_em_forge",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ambience",
+   "out": "ambience",
+   "prompt": "Blacksmith forge, roaring fire fed by bellows with occasional hammer strikes on an anvil",
+   "model_parameters": {
+    "duration_seconds": 20,
+    "prompt_influence": 0.3,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 34.0
+  },
+  {
+   "id": "amb_em_shrine_hum",
+   "base_id": "amb_em_shrine_hum",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ambience",
+   "out": "ambience",
+   "prompt": "Magical shrine hum, soft sustained ethereal tone with slow shimmering overtones",
+   "model_parameters": {
+    "duration_seconds": 20,
+    "prompt_influence": 0.3,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 34.0
+  },
+  {
+   "id": "amb_em_wind_chimes",
+   "base_id": "amb_em_wind_chimes",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ambience",
+   "out": "ambience",
+   "prompt": "Wooden and metal wind chimes gently ringing in a light breeze",
+   "model_parameters": {
+    "duration_seconds": 20,
+    "prompt_influence": 0.3,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 34.0
+  },
+  {
+   "id": "amb_em_ember_vent",
+   "base_id": "amb_em_ember_vent",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ambience",
+   "out": "ambience",
+   "prompt": "Volcanic vent hissing steam with low bubbling and occasional pops",
+   "model_parameters": {
+    "duration_seconds": 20,
+    "prompt_influence": 0.3,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 34.0
+  },
+  {
+   "id": "sfx_singing_ice",
+   "base_id": "sfx_singing_ice",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ambience",
+   "out": "ambience",
+   "prompt": "Singing ice, eerie glassy resonant tones like wet fingers on crystal glasses, slowly shifting",
+   "model_parameters": {
+    "duration_seconds": 20,
+    "prompt_influence": 0.3,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 34.0
+  },
+  {
+   "id": "amb_rain",
+   "base_id": "amb_rain",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "ambience",
+   "out": "ambience",
+   "prompt": "Steady heavy rain shower ambience, rain pattering on grass and leaves, occasional gusts of wind",
+   "model_parameters": {
+    "duration_seconds": 26,
+    "prompt_influence": 0.3,
+    "loop": true
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": true,
+   "est_credits": 44.2
+  },
+  {
+   "id": "sfx_thunder_01",
+   "base_id": "sfx_thunder",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Distant rolling thunder, a long low rumble",
+   "model_parameters": {
+    "duration_seconds": 4.0,
+    "prompt_influence": 0.4,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 6.8
+  },
+  {
+   "id": "sfx_thunder_02",
+   "base_id": "sfx_thunder",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Close thunder crack, a sharp crack into a booming roll",
+   "model_parameters": {
+    "duration_seconds": 4.0,
+    "prompt_influence": 0.4,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 6.8
+  },
+  {
+   "id": "sfx_thunder_03",
+   "base_id": "sfx_thunder",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Thunder rumble, deep grumbling roll fading out",
+   "model_parameters": {
+    "duration_seconds": 4.0,
+    "prompt_influence": 0.4,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 3,
+   "loop": false,
+   "est_credits": 6.8
+  }
+ ]
+}
