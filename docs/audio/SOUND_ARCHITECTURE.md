@@ -205,7 +205,9 @@ readonly runtime: AudioRuntime | null;  readonly locked: boolean
 - **Loading:**
   - Fetch queue: 2 at a time, `fetch(url, { priority: 'low' })`. Only the boot scope fetches before
     the first play frame (`App.startLateLoads`); the rest waits for it.
-  - Bytes may arrive before the context exists. Decoding waits for the mixer's graph.
+  - Nothing is fetched before the mixer's graph exists (after the first gesture). Before it no
+    sound can play, and the title's download budget (`tests/e2e/loading.mjs`, 2900 KiB) has no
+    room for the title music (907 KiB). The title music starts once its fetch and decode finish.
   - Cache: decoded buffers by URL. Fetched bytes are dropped after decoding. A buffer a voice plays
     or waits for is never evicted.
 - **Scopes:**
@@ -668,7 +670,7 @@ death plays where it was last seen. A dungeon boss has no position: its sounds a
 ### 3.16 Unlock and robustness (`unlock.ts`, `AudioManager.ts`)
 
 - **No context before a gesture.** Nothing creates the context at boot. Legacy preloads before it
-  wait for `unlock()`. Boot-scope bytes may download; decoding waits. Context creation is inside
+  wait for `unlock()`, and so do the new engine's fetches (§3.5). Context creation is inside
   `AudioManager.unlock()`, which runs inside the gesture, and every step is caught: with no Web
   Audio the game runs with Howler's HTML5 fallback or silent.
 - **Gestures:** `pointerdown`, `keydown`, `touchend` and `click` on `window` (capture, passive). They

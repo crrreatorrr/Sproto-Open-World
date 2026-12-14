@@ -22,6 +22,7 @@ The game's sound, rebuilt. A Web Audio engine and mixer, a bar-quantised music d
   - Nothing from audio throws into gameplay.
   - `?audiolog=1` keeps a log of state changes and transitions.
 - **Fixed in the playtest:** Howler 2.2.4's first Howl closes any context not at 44.1 kHz and builds a new one. That left the mixer on a dead context, so the new engine was silent. `AudioManager.unlock()` now runs Howler's swap before the mixer attaches, and a regression test covers it.
+- **Fixed by the e2e run:** the title downloaded 3,906 KiB against the 2,900 KiB budget in `tests/e2e/loading.mjs`. The title music alone is 907 KiB. The loader now fetches nothing until the audio context exists, after the first gesture, so the title downloads 2,856 KiB. The title music starts about 0.5 s after the first gesture.
 - **Settings:**
   - A Mute row and an M key, saved separately from the master volume.
   - New sounds for map pins and the Brick Phone.

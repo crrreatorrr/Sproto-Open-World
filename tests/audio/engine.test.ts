@@ -236,7 +236,9 @@ describe('sound engine', () => {
     const loop = t.engine.play('mus_t')!;
     await flush();
     t.engine.update();
-    expect(loop.startedAt).toBeNaN(); // bytes in, no context to decode in yet
+    expect(loop.startedAt).toBeNaN();
+    // Nothing is fetched before the context exists: the title's download budget has no room for it.
+    expect(t.fetched).toEqual([]);
     t.attach();
     t.engine.update();
     await flush();

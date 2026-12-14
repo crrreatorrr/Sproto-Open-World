@@ -1,7 +1,8 @@
 /**
  * The sound loader (docs/audio/SOUND_ARCHITECTURE.md §3.5): a fetch queue (2 requests at a time, low
- * priority), a decode cache keyed by URL, and the music residency cap. Bytes may arrive before the
- * audio context exists; decoding waits for it (it is created on unlock, never here). A file that
+ * priority), a decode cache keyed by URL, and the music residency cap. Nothing is fetched before the
+ * audio context exists (it is created on unlock, never here): before a gesture no sound can play, and
+ * the title's download budget (tests/e2e/loading.mjs) has no room for the title music. A file that
  * fails to fetch or decode is tried once in the other format, then marked failed (the engine plays
  * the def's fallback). The fetched bytes are dropped once decoded.
  */
@@ -95,8 +96,10 @@ export class Loader {
     for (const w of e.waiters) w(null);
   }
 
-  /** Start what may start: fetches up to PARALLEL, and decodes of fetched bytes once a context exists. */
+  /** Once a context exists: start fetches up to PARALLEL, and decode what has been fetched. */
   pump(): void {
+    const ctx = this.deps.ctx();
+    if (!ctx) return;
     while (this.active < PARALLEL) {
       const i = this.queue.findIndex((q) => q.urgent || this.lateLoads);
       if (i < 0) break;
@@ -104,8 +107,6 @@ export class Loader {
       this.fetch(e);
     }
     if (!this.fetched.size) return;
-    const ctx = this.deps.ctx();
-    if (!ctx) return;
     for (const e of this.fetched) {
       this.fetched.delete(e);
       if (e.state === 'fetched' && this.entries.get(e.url) === e) this.decode(e, ctx);
