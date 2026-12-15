@@ -20,7 +20,7 @@ Where each row comes from:
 |---|---:|---:|---|
 | [Creatures](#creatures) | 0 | 0 | [making-assets.md](making-assets.md#creatures-and-bosses) |
 | [Bosses](#bosses) | 0 | 0 | [making-assets.md](making-assets.md#creatures-and-bosses) |
-| [Characters](#characters) | 43 | 0 | [making-assets.md](making-assets.md#characters) |
+| [Characters](#characters) | 20 | 0 | [making-assets.md](making-assets.md#characters) |
 | [Buildings and structures](#buildings-and-structures) | 30 | 0 | [making-assets.md](making-assets.md#buildings-and-world-props) |
 | [Props and interactables](#props-and-interactables) | 62 | 0 | [making-assets.md](making-assets.md#buildings-and-world-props) |
 | [Held and worn items](#held-and-worn-items) | 23 | 0 | [making-assets.md](making-assets.md#held-and-worn-items) |
@@ -28,7 +28,7 @@ Where each row comes from:
 | [Visual effects](#visual-effects) | 28 | 0 | [making-assets.md](making-assets.md#visual-effects) |
 | [Sounds and music](#sounds-and-music) | 44 | 0 | [making-assets.md](making-assets.md#sounds-and-music) |
 | [Interface](#interface) | 1 | 0 | [making-assets.md](making-assets.md#interface) |
-| **Total** | **325** | **0** | |
+| **Total** | **302** | **0** | |
 
 Built by another workstream, so not placeholders here: `ui_lucidity_meter` (pacha-dream), `ui_bark_bubble` (pacha-npc-routes), `ui_mastery_ranks` (pacha-growth), `ui_ley_compass` (pacha-growth).
 
@@ -50,49 +50,26 @@ How to make one: [making-assets.md](making-assets.md#characters).
 
 | Id | Used in | Placeholder now | Status | Brief | HD id |
 |---|---|---|---|---|---|
-| `npc_baker_rye` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Baker Rye. Clips: idle, walk (it walks a route). HD size: 1.85 m, broad | `npc_baker_rye` |
-| `npc_bard_tamberly` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Bard Tamberly. Clips: idle, walk (it walks a route). HD size: 1.75 m | `npc_bard_tamberly` |
-| `npc_bean` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.1 m | placeholder | Bean. Clips: idle, walk (it walks a route). HD size: 1.1 m | `npc_bean` |
 | `npc_brother_rake` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Brother Rake. Clips: idle, walk (it walks a route). HD size: 1.8 m | `npc_brother_rake` |
 | `npc_brushwell` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Brushwell. Clips: idle, walk (it walks a route). HD size: 1.7 m, elderly | `npc_brushwell` |
-| `npc_cook_pottage` | pack frostspine; quests "Firewood for Tarnhollow" | NpcView's greybox villager (a robed capsule and a head), 1.5 m | placeholder | Cook Pottage. Clips: idle. HD size: 1.5 m, capsule r 0.45 | `npc_cook_pottage` |
-| `npc_coral_fishmonger` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Coral. Clips: idle, walk (it walks a route). HD size: 1.8 m | `npc_coral_fishmonger` |
-| `npc_dill` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.1 m | placeholder | Dill. Clips: idle, walk (it walks a route). HD size: 1.1 m | `npc_dill` |
 | `npc_dock_kid_a` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.1 m | placeholder | Dock Kid. Clips: idle, walk (it walks a route). HD size: 1.1 m | `npc_dock_kid_a` |
 | `npc_dock_kid_b` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.1 m | placeholder | Dock Kid. Clips: idle, walk (it walks a route). HD size: 1.1 m | `npc_dock_kid_b` |
-| `npc_easel` | pack life; quests "The Painter's Pigment" | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Easel. Clips: idle, walk (it walks a route). HD size: 1.7 m, all elbows | `npc_easel` |
-| `npc_echo_of_pip` | pack pacha; quests "Pip's Echo" | NpcView's greybox villager (a robed capsule and a head), 1.3 m | placeholder | The Echo of Pip. Clips: idle. HD size: 1.3 m, capsule r 0.3 | `npc_echo_of_pip` |
-| `npc_fennel` | pack pacha; quests "Lost Pages" | NpcView's greybox villager (a robed capsule and a head), 1.6 m | placeholder | Wandwright Fennel. Clips: idle. HD size: 1.6 m, capsule r 0.4 | `npc_fennel` |
 | `npc_ferro_boatman` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Ferro. Clips: idle, walk (it walks a route). HD size: 1.9 m, lanky | `npc_ferro_boatman` |
-| `npc_ferryman_lute` | pack willowrun; quests "The Ferryman's Toll" | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Ferryman Lute. Clips: idle. HD size: 1.8 m, capsule r 0.4 | `npc_ferryman_lute` |
 | `npc_fisher_reed` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Fisher Reed. Clips: idle, walk (it walks a route). HD size: 1.8 m, thin | `npc_fisher_reed` |
-| `npc_fizz` | pack pacha | NpcView's greybox villager (a robed capsule and a head), 1.5 m | placeholder | Fizz. Clips: idle, walk (it walks a route). HD size: 1.6 m | `npc_fizz` |
-| `npc_gardener_bonsai` | pack maple; quests "Bonsai's Bamboo" | NpcView's greybox villager (a robed capsule and a head), 1.4 m | placeholder | Gardener Bonsai. Clips: idle. HD size: 1.4 m, capsule r 0.35 | `npc_gardener_bonsai` |
 | `npc_herder_brindle` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Herder Brindle. Clips: idle, walk (it walks a route). HD size: 1.8 m | `npc_herder_brindle` |
 | `npc_honey_pepe` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Honey Pepe. Clips: idle, walk (it walks a route). HD size: 1.8 m | `npc_honey_pepe` |
 | `npc_ice_fisher_a` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Tall Ice Fisher. Clips: idle, walk (it walks a route). HD size: 1.9 m, tall | `npc_ice_fisher_a` |
 | `npc_ice_fisher_b` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Round Ice Fisher. Clips: idle, walk (it walks a route). HD size: 1.6 m, round | `npc_ice_fisher_b` |
 | `npc_knotwell` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Knotwell. Clips: idle, walk (it walks a route). HD size: 1.7 m | `npc_knotwell` |
-| `npc_lark_busker` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Lark. Clips: idle, walk (it walks a route). HD size: 1.7 m | `npc_lark_busker` |
-| `npc_mags_pedlar` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Mags. Clips: idle, walk (it walks a route). HD size: 1.7 m, stout | `npc_mags_pedlar` |
-| `npc_master_still` | pack maple; quests "The Still Mind" | NpcView's greybox villager (a robed capsule and a head), 2 m | placeholder | Master Still. Clips: idle. HD size: 2.0 m, capsule r 0.4 | `npc_master_still` |
-| `npc_mira` | pack pacha | NpcView's greybox villager (a robed capsule and a head), 1.5 m | placeholder | Mira. Clips: idle, walk (it walks a route). HD size: 1.6 m | `npc_mira` |
 | `npc_miss_quill` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Miss Quill. Clips: idle, walk (it walks a route). HD size: 1.9 m, tall | `npc_miss_quill` |
 | `npc_nobu` | base game; Nobu, the mechanical hound (story.ts) | the Trader's Pepe (`models/npcs/pepe.glb`) at 1.15 m, tinted #d5dde6 | placeholder | Nobu, a talking mechanical hound. Clips: idle | — |
 | `npc_old_murmur` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.5 m | placeholder | Old Murmur. Clips: idle, walk (it walks a route). HD size: 1.5 m | `npc_old_murmur` |
 | `npc_old_rook` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.6 m | placeholder | Old Rook. Clips: idle, walk (it walks a route). HD size: 1.6 m, hunched | `npc_old_rook` |
 | `npc_pilgrim_sage` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Pilgrim Sage. Clips: idle, walk (it walks a route). HD size: 1.6 m, old | `npc_pilgrim_sage` |
-| `npc_postie_clover` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Postie Clover. Clips: idle, walk (it walks a route). HD size: 1.7 m | `npc_postie_clover` |
-| `npc_sergeant_brass` | pack bellmere; quests "The Keep's Watch" | NpcView's greybox villager (a robed capsule and a head), 1.9 m | placeholder | Sergeant Brass. Clips: idle. HD size: 1.9 m, capsule r 0.45 | `npc_sergeant_brass` |
-| `npc_shepherd_bo` | pack willowrun; quests "Bo's Flock" | NpcView's greybox villager (a robed capsule and a head), 1.6 m | placeholder | Shepherd Bo. Clips: idle. HD size: 1.6 m, capsule r 0.35 | `npc_shepherd_bo` |
-| `npc_splash` | pack life; quests "The Diver's Ring" | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Splash. Clips: idle, walk (it walks a route). HD size: 1.8 m, wiry | `npc_splash` |
-| `npc_spud` | pack pacha | NpcView's greybox villager (a robed capsule and a head), 1.4 m | placeholder | Spud. Clips: idle, walk (it walks a route). HD size: 1.5 m | `npc_spud` |
 | `npc_suds` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Suds. Clips: idle, walk (it walks a route). HD size: 1.8 m, strong | `npc_suds` |
-| `npc_sweeper_tib` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Sweeper Tib. Clips: idle, walk (it walks a route). HD size: 1.4 m, small | `npc_sweeper_tib` |
 | `npc_talking_mushrooms` | pack pacha | NpcView's greybox villager (a robed capsule and a head), 0.7 m | placeholder | The Talking Mushrooms. Clips: idle. HD size: a ring 2.4 m across: five mushrooms 0.4–1.1 m tall | `npc_talking_mushrooms` |
 | `npc_truffle` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.3 m | placeholder | Truffle. Clips: idle, walk (it walks a route). HD size: 1.3 m, round | `npc_truffle` |
 | `npc_tuck` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.4 m | placeholder | Tuck. Clips: idle, walk (it walks a route). HD size: 1.4 m, scrawny | `npc_tuck` |
-| `npc_wick` | pack life; quests "The Pagoda Flame" | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Wick. Clips: idle, walk (it walks a route). HD size: 1.85 m, gaunt | `npc_wick` |
 
 ## Buildings and structures
 
@@ -430,5 +407,5 @@ How to make one: [making-assets.md](making-assets.md#interface).
 These ids have a row in the HD brief's CSV but nothing in the game draws them yet, not even a placeholder: the content that uses them has not landed. They join the tables above once it does.
 
 - **Buildings** (13): `bld_bell_frame`, `bld_mill_rod`, `bld_ferry`, `bld_terrace_lanterns`, `bld_great_lantern`, `bld_scroll_altar`, `world_pacha`, `bld_pacha_shrine`, `bld_ley_stone`, `bld_dream_secrets`, `bld_rooks_hollow`, `bld_ice_holes`, `bld_mushroom_ring`
-- **Characters** (26): `npc_granny_nod`, `npc_voice_in_dream`, `npc_mayor_gilda`, `npc_pip`, `npc_wren`, `npc_old_tolly`, `npc_hazel`, `npc_granny_fern`, `npc_doctor_sprig`, `npc_keeper_juniper`, `npc_lamplighter_ember`, `npc_guide_hollis`, `npc_innkeeper_marrow`, `npc_climber_juno`, `npc_old_flint`, `npc_grand_wizard`, `crowd_villager`, `crowd_farmhand`, `crowd_shopper`, `crowd_child`, `crowd_guard`, `crowd_monk`, `crowd_pilgrim`, `crowd_porter`, `crowd_traveller`, `crowd_lantern_spirit`
+- **Characters** (49): `npc_granny_nod`, `npc_voice_in_dream`, `npc_mayor_gilda`, `npc_pip`, `npc_wren`, `npc_old_tolly`, `npc_sergeant_brass`, `npc_hazel`, `npc_granny_fern`, `npc_doctor_sprig`, `npc_shepherd_bo`, `npc_ferryman_lute`, `npc_keeper_juniper`, `npc_lamplighter_ember`, `npc_gardener_bonsai`, `npc_master_still`, `npc_guide_hollis`, `npc_innkeeper_marrow`, `npc_climber_juno`, `npc_old_flint`, `npc_cook_pottage`, `npc_grand_wizard`, `npc_fennel`, `npc_echo_of_pip`, `npc_dill`, `npc_bean`, `npc_baker_rye`, `npc_postie_clover`, `npc_lark_busker`, `npc_coral_fishmonger`, `npc_sweeper_tib`, `npc_easel`, `npc_splash`, `npc_wick`, `npc_fizz`, `npc_mira`, `npc_spud`, `npc_bard_tamberly`, `npc_mags_pedlar`, `crowd_villager`, `crowd_farmhand`, `crowd_shopper`, `crowd_child`, `crowd_guard`, `crowd_monk`, `crowd_pilgrim`, `crowd_porter`, `crowd_traveller`, `crowd_lantern_spirit`
 - **Creatures** (82): `mon_fadeling`, `mon_great_fadeling`, `mon_sleepwalker_grub`, `mon_pilfer_jay`, `mon_jay_matriarch`, `mon_canal_lurker`, `mon_cobblewalker`, `mon_old_mortar`, `mon_hush_moth`, `mon_hush_queen`, `mon_blight_beetle`, `mon_scarecrow_husk`, `mon_hollow_scarecrow`, `mon_mudback`, `mon_old_mudgut`, `mon_spark_hare`, `mon_hare_king`, `mon_lantern_moth`, `mon_wick_eater`, `mon_bamboo_stalker`, `mon_shadow_in_bamboo`, `mon_stone_koi`, `mon_shrine_lion`, `mon_snowburrow`, `mon_rime_hawk`, `mon_whisper_wraith`, `mon_choir_wraith`, `mon_old_hoarfrost`, `mon_mote`, `mon_sigil_construct`, `mon_puffcap`, `mon_cinderling`, `mon_ashbloom`, `mon_kiln_toad`, `mon_frostmoth`, `mon_bog_sleeper`, `mon_glacier_shell`, `mon_thistle_imp`, `mon_static_kite`, `mon_conductor_totem`, `mon_inkling`, `mon_glass_moth`, `mon_page_wraith`, `mon_nightmare_sprout`, `mon_thrice_burnt`, `mon_old_winterbloom`, `mon_stormherd`, `mon_unwritten`, `mon_unsung`, `mon_nightcap`, `mon_ink_tyrant`, `mon_spark_of_the_herd`, `amb_hen`, `amb_rabbit`, `amb_cow`, `amb_crow`, `amb_frog`, `amb_pigeon`, `amb_cat`, `amb_gull`, `amb_canal_fish`, `amb_sheep`, `amb_duck`, `amb_deer`, `amb_jump_fish`, `amb_bee`, `amb_koi`, `amb_egret`, `amb_squirrel`, `amb_goat`, `amb_marmot`, `amb_snow_hare`, `amb_eagle`, `amb_otter`, `amb_salmon`, `amb_bat`, `amb_glow_snail`, `amb_cave_fish`, `amb_dream_fish`, `amb_sky_whale`, `amb_mote_sprite`, `amb_mule`
