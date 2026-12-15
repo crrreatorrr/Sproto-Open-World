@@ -500,8 +500,23 @@ async function startTalk(npc: string): Promise<void> {
   expect(prog().dialogue, `talking to ${npc} opens the talk`);
 }
 
-/** Talk to `npc` by pad, steering through the menus towards `goal`, then out of the talk. Returns the nodes heard. */
+/**
+ * Talk to `npc` by pad, steering through the menus towards `goal`, then out of the talk. Returns the nodes heard.
+ * A one-time line (an offer that opens early, such as the Unsung's at Mastery rank 6) can take the first talk and
+ * end it before the goal: then talk once more, as a player would.
+ */
 async function converse(npc: string, goal: Goal = {}): Promise<string[]> {
+  const first = await talkOnce(npc, goal);
+  if (first.met) return first.heard;
+  dbg(`talk ${npc}: the goal was not reached (heard ${first.heard.join(' → ')}), talking again`);
+  const second = await talkOnce(npc, goal);
+  const heard = [...first.heard, ...second.heard];
+  if (!second.met) throw new Check(`talking to ${npc} never got to ${JSON.stringify(goal)} (heard ${heard.join(' → ')})`);
+  return heard;
+}
+
+/** One talk with `npc`, steered towards `goal`, then out of it. */
+async function talkOnce(npc: string, goal: Goal): Promise<{ met: boolean; heard: string[] }> {
   await startTalk(npc);
   const graph = graphOf(npc);
   let met = !goal.start && !goal.spawn && !goal.node;
@@ -540,8 +555,7 @@ async function converse(npc: string, goal: Goal = {}): Promise<string[]> {
     await until(() => !prog().shop, 30);
   }
   await backOut();
-  if (!met) throw new Check(`talking to ${npc} never got to ${JSON.stringify(goal)} (heard ${heard.join(' → ')})`);
-  return heard;
+  return { met, heard };
 }
 
 /** Open `npc`'s shop through their talk by pad, buy these rows, and leave. */
