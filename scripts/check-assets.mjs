@@ -73,7 +73,30 @@ const BATCH5 = {
 };
 Object.assign(REQUIRED_CLIPS, BATCH5);
 // Batch 6 side villagers (docs/ASSET-QA-BATCH-6.md): the batch 5 biped rig, idle and walk.
-const BATCH6_NPCS = ['cook_pottage', 'easel', 'fennel', 'ferryman_lute'];
+const BATCH6_NPCS = [
+  'cook_pottage',
+  'easel',
+  'fennel',
+  'ferryman_lute',
+  'gardener_bonsai',
+  'master_still',
+  'sergeant_brass',
+  'shepherd_bo',
+  'splash',
+  'wick',
+  'dill',
+  'bean',
+  'baker_rye',
+  'postie_clover',
+  'mags_pedlar',
+  'bard_tamberly',
+  'fizz',
+  'mira',
+  'spud',
+  'lark_busker',
+  'sweeper_tib',
+  'coral_fishmonger',
+];
 const BATCH6 = Object.fromEntries(BATCH6_NPCS.map((id) => [`models/npcs/npc_${id}.glb`, ['idle', 'walk']]));
 Object.assign(REQUIRED_CLIPS, BATCH6);
 const PLAYER_CLIPS = ['idle', 'run', 'run_back', 'strafe_l', 'strafe_r', 'jump', 'roll', 'hit', 'stun', 'defeat', 'victory', 'cast', 'cast_big', 'attack_light_1', 'attack_light_2', 'attack_light_3', 'attack_heavy', 'block', 'mount', 'ride', 'dismount'];
