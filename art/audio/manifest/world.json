@@ -1383,7 +1383,7 @@
   },
   {
     "id": "sfx_jetpack_ignite",
-    "status": "planned",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -1405,13 +1405,15 @@
         "duration_seconds": 0.8,
         "prompt_influence": 0.5,
         "loop": false
-      }
-    },
-    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "yBwvt4OG3DWanT01A0oH",
+      "credits": 1
+    }
   },
   {
     "id": "sfx_jetpack_thrust_loop",
-    "status": "planned",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -1434,13 +1436,15 @@
         "duration_seconds": 3,
         "prompt_influence": 0.4,
         "loop": true
-      }
-    },
-    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "OBtgulzk1BvFDVoKUICu",
+      "credits": 5
+    }
   },
   {
     "id": "sfx_jetpack_hover_loop",
-    "status": "planned",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -1463,13 +1467,15 @@
         "duration_seconds": 3,
         "prompt_influence": 0.4,
         "loop": true
-      }
-    },
-    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "61o3toaXzErMMXTIqZ3A",
+      "credits": 5
+    }
   },
   {
     "id": "sfx_jetpack_sputter",
-    "status": "planned",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -1491,13 +1497,15 @@
         "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
-      }
-    },
-    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "V4tF2VIaQjHQQuX8CbrF",
+      "credits": 2
+    }
   },
   {
     "id": "sfx_jetpack_off",
-    "status": "planned",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -1519,9 +1527,11 @@
         "duration_seconds": 0.6,
         "prompt_influence": 0.5,
         "loop": false
-      }
-    },
-    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "uP1XCNvwMlsFP1qGsrPl",
+      "credits": 1
+    }
   },
   {
     "id": "sfx_mount_hoof_walk",
@@ -1901,7 +1911,7 @@
   },
   {
     "id": "sfx_pickup_item",
-    "status": "planned",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -1927,13 +1937,14 @@
         "prompt_influence": 0.5,
         "loop": false
       },
-      "flow_id": "XstQWlvlXf16Mrs03CCx"
-    },
-    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "bwVHhUsMzbHgN4NJrxPy",
+      "credits": 1
+    }
   },
   {
     "id": "sfx_pickup_rare",
-    "status": "planned",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -1960,13 +1971,14 @@
         "prompt_influence": 0.5,
         "loop": false
       },
-      "flow_id": "XstQWlvlXf16Mrs03CCx"
-    },
-    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "SwQOC0YGi6kzsCWZdzhM",
+      "credits": 2
+    }
   },
   {
     "id": "sfx_pickup_jetpart",
-    "status": "planned",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -1992,9 +2004,10 @@
         "prompt_influence": 0.5,
         "loop": false
       },
-      "flow_id": "XstQWlvlXf16Mrs03CCx"
-    },
-    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "rT0cv3lcu1zwXNrNaW4b",
+      "credits": 1
+    }
   },
   {
     "id": "sfx_currency_gain",
@@ -2064,7 +2077,7 @@
   },
   {
     "id": "sfx_spell_learned",
-    "status": "planned",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -2090,13 +2103,14 @@
         "prompt_influence": 0.5,
         "loop": false
       },
-      "flow_id": "XstQWlvlXf16Mrs03CCx"
-    },
-    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "jYRK0FwkcnIMMngsNWxG",
+      "credits": 3
+    }
   },
   {
     "id": "sfx_skill_point",
-    "status": "planned",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -2124,13 +2138,14 @@
         "prompt_influence": 0.5,
         "loop": false
       },
-      "flow_id": "XstQWlvlXf16Mrs03CCx"
-    },
-    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "XAi6pYPLHhp9uuJayzT5",
+      "credits": 1
+    }
   },
   {
     "id": "sfx_perk_unlock",
-    "status": "planned",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -2156,13 +2171,14 @@
         "prompt_influence": 0.5,
         "loop": false
       },
-      "flow_id": "XstQWlvlXf16Mrs03CCx"
-    },
-    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "djvzCMI0LvWWX7kaB49x",
+      "credits": 2
+    }
   },
   {
     "id": "sfx_mastery_rank",
-    "status": "planned",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -2190,13 +2206,14 @@
         "prompt_influence": 0.5,
         "loop": false
       },
-      "flow_id": "XstQWlvlXf16Mrs03CCx"
-    },
-    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "PcVhrg6Lj5uMeAfH4h3w",
+      "credits": 3
+    }
   },
   {
     "id": "sfx_chest_open",
-    "status": "planned",
+    "status": "generated",
     "bus": "sfx",
     "group": "world",
     "dir": "sfx",
@@ -2227,13 +2244,14 @@
         "prompt_influence": 0.5,
         "loop": false
       },
-      "flow_id": "XstQWlvlXf16Mrs03CCx"
-    },
-    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "dsAtcUE6pUUGd9yVu8Lc",
+      "credits": 2
+    }
   },
   {
     "id": "sfx_lever_pull",
-    "status": "planned",
+    "status": "generated",
     "bus": "sfx",
     "group": "world",
     "dir": "sfx",
@@ -2266,13 +2284,14 @@
         "prompt_influence": 0.5,
         "loop": false
       },
-      "flow_id": "XstQWlvlXf16Mrs03CCx"
-    },
-    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "GsoVRmT7gooVVrQPBbMn",
+      "credits": 2
+    }
   },
   {
     "id": "sfx_bell_true",
-    "status": "planned",
+    "status": "generated",
     "bus": "sfx",
     "group": "world",
     "dir": "sfx",
@@ -2305,13 +2324,14 @@
         "prompt_influence": 0.5,
         "loop": false
       },
-      "flow_id": "XstQWlvlXf16Mrs03CCx"
-    },
-    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "xFPQjFyILzN5uza2IgGE",
+      "credits": 5
+    }
   },
   {
     "id": "sfx_tome_open",
-    "status": "planned",
+    "status": "generated",
     "bus": "sfx",
     "group": "world",
     "dir": "sfx",
@@ -2343,13 +2363,14 @@
         "prompt_influence": 0.5,
         "loop": false
       },
-      "flow_id": "XstQWlvlXf16Mrs03CCx"
-    },
-    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "Tm0qVLTcL2hZJ8djyhjV",
+      "credits": 1
+    }
   },
   {
     "id": "sfx_beacon_ignite",
-    "status": "planned",
+    "status": "generated",
     "bus": "sfx",
     "group": "world",
     "dir": "sfx",
@@ -2381,13 +2402,14 @@
         "prompt_influence": 0.5,
         "loop": false
       },
-      "flow_id": "XstQWlvlXf16Mrs03CCx"
-    },
-    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "bVWYJjmULD9Mx1orhA0d",
+      "credits": 2
+    }
   },
   {
     "id": "sfx_stone_activate",
-    "status": "planned",
+    "status": "generated",
     "bus": "sfx",
     "group": "world",
     "dir": "sfx",
@@ -2419,13 +2441,14 @@
         "prompt_influence": 0.5,
         "loop": false
       },
-      "flow_id": "XstQWlvlXf16Mrs03CCx"
-    },
-    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "PtWW226qQjVs5UbXR7BF",
+      "credits": 2
+    }
   },
   {
     "id": "sfx_shrine_activate",
-    "status": "planned",
+    "status": "generated",
     "bus": "sfx",
     "group": "world",
     "dir": "sfx",
@@ -2458,13 +2481,14 @@
         "prompt_influence": 0.5,
         "loop": false
       },
-      "flow_id": "XstQWlvlXf16Mrs03CCx"
-    },
-    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "mSDUJPHpipHT8IY51Naw",
+      "credits": 2
+    }
   },
   {
     "id": "sfx_shrine_rest",
-    "status": "planned",
+    "status": "generated",
     "bus": "sfx",
     "group": "world",
     "dir": "sfx",
@@ -2495,13 +2519,14 @@
         "prompt_influence": 0.5,
         "loop": false
       },
-      "flow_id": "XstQWlvlXf16Mrs03CCx"
-    },
-    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "cUeh0Lwj225K4NJW9XVE",
+      "credits": 4
+    }
   },
   {
     "id": "sfx_shrine_tone",
-    "status": "planned",
+    "status": "generated",
     "bus": "sfx",
     "group": "world",
     "dir": "sfx",
@@ -2528,13 +2553,23 @@
         "prompt_influence": 0.5,
         "loop": false
       },
-      "flow_id": "XstQWlvlXf16Mrs03CCx"
-    },
-    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "variant_prompts": [
+        "Pure sustained crystal singing bowl tone, soft glassy hum, low note",
+        "Pure sustained crystal singing bowl tone, soft glassy hum, middle note",
+        "Pure sustained crystal singing bowl tone, soft glassy hum, high note"
+      ],
+      "generation_ids": [
+        "BKMHUgGzCdVGgkNKbB4b",
+        "adKz9gUm3MOIWpNv6VVa",
+        "V1Q7H4I7TfYJ5XnhNFuv"
+      ],
+      "credits": 9
+    }
   },
   {
     "id": "sfx_shrine_chord",
-    "status": "planned",
+    "status": "generated",
     "bus": "sfx",
     "group": "world",
     "dir": "sfx",
@@ -2561,9 +2596,10 @@
         "prompt_influence": 0.5,
         "loop": false
       },
-      "flow_id": "XstQWlvlXf16Mrs03CCx"
-    },
-    "notes": "pending: not generated yet (ElevenLabs daily limit); plays its fallback, or nothing, until then"
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "CC5pJGqLr7T8fJvJEVIJ",
+      "credits": 5
+    }
   },
   {
     "id": "sfx_gate_open",
