@@ -216,10 +216,17 @@ readonly runtime: AudioRuntime | null;  readonly locked: boolean
   |---|---|---|
   | `boot` | when the runtime is built, at the title | never |
   | `play` | the first play frame | quit (30 s) |
+  | `late` | once `play` has loaded | quit (30 s) |
   | `region:<id>` | when the player's region changes to it | when it changes away (90 s: 30 s plus 60 s hysteresis) |
   | `boss:<family>` | a boss of the family in intro or fight, an idle one within 80 m, or an elite of it within 80 m (music director) | 60 s after the fight or after it leaves range |
   | `dream` | `dreamStart` | `dreamEnd` (30 s) |
   | `dungeon` | dungeon mode | leaving it (30 s) |
+
+  `late` holds what play needs only after its first minutes: every enemy voice and enemy layer
+  (`sfx_en_*`, `sfx_enemy_*`, camp calls), the boss-wide sounds and `stg_boss_intro`/`stg_victory`,
+  the jetpack, the mount, shrine and progression cues, rain, thunder and the emitters. It keeps
+  `play` under its 2 MiB budget with room for the pending takes. A late sound played before its
+  scope has loaded is fetched then, and plays its fallback meanwhile (or within the 250 ms queue).
 
   A def's `scopes` lists further scopes that load it (`mus_explore_willowrun` for the river and
   the waterfalls). A buffer is dropped only when no loaded scope lists its id and nothing plays or
@@ -768,7 +775,7 @@ targets. Every `aacLeadSec` measures 0, so no manifest entry sets `music.lead`.
 | Title shell (gzip, ≤ 150 KiB) | unchanged | unchanged | `main.ts` and the entry are untouched. |
 | Critical to playable (≤ 6 MiB) | 459,144 B of flat `.webm` audio counted | unchanged rule | Only flat `.webm` files count. Owned audio lives in subfolders and loads by scope. |
 | Deferred sound runtime (gzip) | — | **≤ 48 KiB** (was 40) | Measured 41 KiB at the overhaul's commit and 43.9 KiB after the architecture pass (spatial voices and occlusion, the director's fixes, voice stealing, the revive path). The generated table (486 entries then) is about 6 KiB of it; a denser format saves under 0.5 KiB. Loading the table as a fetched JSON would bring the chunk back under 40 KiB. 48 is the measurement plus about 10%. Nothing waits for the chunk. |
-| Audio per scope (ogg) | — | boot ≤ 512 KiB of effects (the title track reported beside it), play ≤ 2 MiB, each `region:*` and `boss:*` ≤ 3 MiB, dream ≤ 2 MiB, dungeon reported | `check-budgets` sums the `.ogg` of every `new` and `generated` entry by scope; a sound in several scopes counts in each. |
+| Audio per scope (ogg) | — | boot ≤ 512 KiB of effects (the title track reported beside it), play ≤ 2 MiB, late ≤ 3 MiB, each `region:*` and `boss:*` ≤ 3 MiB, dream ≤ 2 MiB, dungeon reported | `check-budgets` sums the `.ogg` of every `new` and `generated` entry by scope, from `dist/` (run `npm run build` first); a sound in several scopes counts in each. |
 | Region payloads (≤ 30 MiB under `world/`) | — | unchanged | Audio is not under `world/`. |
 | Repo size | 0.9 MB audio | about 44 MB after the fifth generation turn (music 33 MB, sfx 9.3 MB, ui 0.4 MB, stingers 0.3 MB); about +60 MB at the full set | Each player downloads one format, by scope, on demand. |
 | Memory | about 1 MB decoded | music ≤ 81 MB decoded (3 resident), sfx scopes about 15–25 MB, beds streamed | Low-memory devices stream music. |

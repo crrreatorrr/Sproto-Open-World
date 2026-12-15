@@ -168,7 +168,7 @@ if (fs.existsSync(SOUND_MANIFEST)) {
     }
   }
 }
-const scopeCap = (sc) => (sc === 'boot' ? 512 * KiB : sc === 'play' || sc === 'dream' ? 2 * MiB : /^(region|boss):/.test(sc) ? 3 * MiB : Infinity);
+const scopeCap = (sc) => (sc === 'boot' ? 512 * KiB : sc === 'play' || sc === 'dream' ? 2 * MiB : sc === 'late' ? 3 * MiB : /^(region|boss):/.test(sc) ? 3 * MiB : Infinity);
 const audioRows = [...new Set([...scopeBytes.keys(), ...scopeMusic.keys()])].sort().map((sc) => [
   `audio scope ${sc} (ogg${sc === 'boot' ? ', effects' : ''})`, scopeBytes.get(sc) ?? 0, scopeCap(sc),
 ]);

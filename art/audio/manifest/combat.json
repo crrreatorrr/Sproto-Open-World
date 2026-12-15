@@ -619,7 +619,7 @@
     "loop": false,
     "priority": 90,
     "maxInstances": 1,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "model": "hrtf",
       "ref": 8,
@@ -1033,7 +1033,7 @@
     "loop": false,
     "priority": 90,
     "maxInstances": 1,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "model": "hrtf",
       "ref": 8,
@@ -1071,7 +1071,7 @@
     "loop": false,
     "priority": 90,
     "maxInstances": 1,
-    "scope": "play",
+    "scope": "late",
     "triggers": [
       "hit[target=boss or elite boss, lethal] (once per boss; the music plays its death and stg_victory)"
     ],
@@ -1742,7 +1742,7 @@
     "maxInstances": 2,
     "pitchJitter": 0.06,
     "minGapMs": 25,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "model": "hrtf",
       "ref": 8,
@@ -1782,7 +1782,7 @@
     "priority": 90,
     "maxInstances": 3,
     "pitchJitter": 0.06,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "model": "hrtf",
       "ref": 8,
@@ -2192,7 +2192,7 @@
     "loop": false,
     "priority": 90,
     "maxInstances": 4,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "model": "hrtf",
       "ref": 8,
@@ -2986,7 +2986,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 1,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3019,7 +3019,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 1,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3086,7 +3086,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3221,7 +3221,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3260,7 +3260,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3300,7 +3300,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3337,7 +3337,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3378,7 +3378,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3411,7 +3411,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3444,7 +3444,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3481,7 +3481,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3515,7 +3515,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3548,7 +3548,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3581,7 +3581,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3618,7 +3618,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3652,7 +3652,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3685,7 +3685,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3718,7 +3718,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3755,7 +3755,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3789,7 +3789,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3828,7 +3828,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3868,7 +3868,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3911,7 +3911,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3952,7 +3952,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3991,7 +3991,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4031,7 +4031,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4074,7 +4074,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4115,7 +4115,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4148,7 +4148,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4181,7 +4181,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4218,7 +4218,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4252,7 +4252,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4285,7 +4285,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4318,7 +4318,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4355,7 +4355,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4526,7 +4526,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4565,7 +4565,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4605,7 +4605,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4648,7 +4648,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4689,7 +4689,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4722,7 +4722,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4755,7 +4755,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4792,7 +4792,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4826,7 +4826,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4865,7 +4865,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4905,7 +4905,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4948,7 +4948,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4989,7 +4989,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5022,7 +5022,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5055,7 +5055,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5092,7 +5092,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5126,7 +5126,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5165,7 +5165,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5205,7 +5205,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5247,7 +5247,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5276,7 +5276,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5318,7 +5318,7 @@
     "priority": 60,
     "maxInstances": 4,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5355,7 +5355,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5392,7 +5392,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5425,7 +5425,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5458,7 +5458,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5495,7 +5495,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5529,7 +5529,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5568,7 +5568,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5608,7 +5608,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5650,7 +5650,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5680,7 +5680,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5756,7 +5756,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5788,7 +5788,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5827,7 +5827,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5867,7 +5867,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5910,7 +5910,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5952,7 +5952,7 @@
     "priority": 60,
     "maxInstances": 4,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5990,7 +5990,7 @@
     "priority": 60,
     "maxInstances": 4,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -6027,7 +6027,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 4,
-    "scope": "play",
+    "scope": "late",
     "ducksMusic": -2,
     "spatial": {
       "max": 45
@@ -6059,7 +6059,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -6087,7 +6087,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -6121,7 +6121,7 @@
     "maxInstances": 3,
     "pitchJitter": 0.05,
     "minGapMs": 30,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -6159,7 +6159,7 @@
     "maxInstances": 4,
     "pitchJitter": 0.06,
     "minGapMs": 30,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -6196,7 +6196,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 4,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -6228,7 +6228,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -9750,7 +9750,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },

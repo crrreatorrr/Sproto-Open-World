@@ -175,7 +175,10 @@ class Runtime implements SoundRuntime {
     if (!this.playing) {
       this.playing = true;
       this.engine.allowLateLoads();
-      void this.engine.loadScope('play');
+      // `late` waits for `play`, so what the first minutes need is fetched first (budgets: play ≤ 2 MiB).
+      void this.engine.loadScope('play').then(() => {
+        if (this.playing) return this.engine.loadScope('late');
+      });
     }
     // The scope string is built only when the region changes (no string per frame).
     if ((f.region ?? null) !== this.regionId) {
@@ -230,7 +233,7 @@ class Runtime implements SoundRuntime {
     this.pending = null;
     this.frame = null;
     // Quit: the session's scopes go (after their grace), and come back with the next Play.
-    for (const s of ['play', 'dungeon', 'dream', this.region] as const) if (s) guard(() => this.engine.releaseScope(s, SCOPE_GRACE));
+    for (const s of ['play', 'late', 'dungeon', 'dream', this.region] as const) if (s) guard(() => this.engine.releaseScope(s, SCOPE_GRACE));
     this.playing = false;
     this.region = null;
     this.regionId = null;

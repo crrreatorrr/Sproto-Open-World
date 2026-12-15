@@ -400,6 +400,36 @@ describe('audio robustness', () => {
     expect(spies.warn.mock.calls.length).toBe(before);
   });
 
+  it('the first play frame loads play, then late once play has loaded; quit releases both', async () => {
+    const m = await boot();
+    const engine = m.runtime!.engine;
+    const loads: string[] = [];
+    const released: string[] = [];
+    // Play's own load settles when the stub says so; late must wait for it.
+    let playLoaded = (): void => {};
+    vi.spyOn(engine, 'loadScope').mockImplementation((s) => {
+      loads.push(s);
+      return s === 'play' ? new Promise<void>((r) => (playLoaded = r)) : Promise.resolve();
+    });
+    vi.spyOn(engine, 'releaseScope').mockImplementation((s) => void released.push(s));
+    const w = world();
+    m.ui('confirm');
+    for (let i = 0; i < 3; i++) {
+      w.now++;
+      m.frame(frameOf(w));
+      m.mix('playing');
+    }
+    expect(loads).toContain('play');
+    expect(loads).not.toContain('late');
+    await flush(20);
+    expect(loads).not.toContain('late');
+    playLoaded();
+    await flush(5);
+    expect(loads.filter((s) => s === 'late')).toEqual(['late']);
+    m.end();
+    expect(released).toEqual(expect.arrayContaining(['play', 'late']));
+  });
+
   it('a legacy file that fails to load is noted once and skipped after, never retried per play', async () => {
     H.missingLegacy = true;
     const m = new AudioManager();
