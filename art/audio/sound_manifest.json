@@ -2283,7 +2283,7 @@
   },
   {
     "id": "sfx_boss_glowie_intro",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -2306,11 +2306,23 @@
     "fallback": {
       "legacy": "bossRoar"
     },
-    "notes": "pending generation (2 s): Military radio chatter with static and a sharp squelch, no intelligible words, stylized cartoon game sound, clean, punchy"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Military radio chatter with static and a sharp squelch, no intelligible words, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 2,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "3IzLjFXMUbFXwakjr1R9",
+      "credits": 3
+    }
   },
   {
     "id": "sfx_boss_hex_intro",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -2333,11 +2345,23 @@
     "fallback": {
       "legacy": "bossRoar"
     },
-    "notes": "pending generation (3 s): Reversed dark chanting whispers swelling into a deep gong hit, no words, stylized cartoon game sound, clean, punchy"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Reversed dark chanting whispers swelling into a deep gong hit, no words, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 3,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "0KPjAjfJd9rtYdc2TWBf",
+      "credits": 5
+    }
   },
   {
     "id": "sfx_boss_warden_intro",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -2360,11 +2384,23 @@
     "fallback": {
       "legacy": "bossRoar"
     },
-    "notes": "pending generation (2.5 s): Ancient guardian awakening, resonant stone hum swelling with a deep gong and chimes, stylized cartoon game sound, clean, punchy"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Ancient guardian awakening, resonant stone hum swelling with a deep gong and chimes, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 2.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "5XcAaDYJY7BgAo2AYqQz",
+      "credits": 4
+    }
   },
   {
     "id": "sfx_boss_unsung_intro",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -2387,7 +2423,19 @@
     "fallback": {
       "legacy": "bossRoar"
     },
-    "notes": "pending generation (3.5 s): Huge ghostly choir swell rising from silence into a dissonant chord with a deep boom, stylized cartoon game sound, clean, punchy"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Huge ghostly choir swell rising from silence into a dissonant chord with a deep boom, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 3.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "sZmbZqQer9BHtflKdIHc",
+      "credits": 6
+    }
   },
   {
     "id": "sfx_boss_scrapjaw_death",
@@ -2571,7 +2619,7 @@
   },
   {
     "id": "sfx_boss_broccoli_death",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -2591,11 +2639,23 @@
     "triggers": [
       "sim.bossDefeated.broccoli"
     ],
-    "notes": "pending generation (2.5 s): Giant vegetable monster collapsing, crunching leaves and a squishy wet thud, stylized cartoon game sound, clean, punchy"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Giant vegetable monster collapsing, crunching leaves and a squishy wet thud, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 2.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "bnFRdLvfPVv1QwH0cDZO",
+      "credits": 4
+    }
   },
   {
     "id": "sfx_boss_glowie_death",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -2615,11 +2675,23 @@
     "triggers": [
       "sim.bossDefeated.glowie"
     ],
-    "notes": "pending generation (2 s): Agent boss defeated, groan with radio static cutting out and gear clattering, stylized cartoon game sound, clean, punchy"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Agent boss defeated, groan with radio static cutting out and gear clattering, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 2,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "QcuXDafMv2hHZ2NLumTQ",
+      "credits": 3
+    }
   },
   {
     "id": "sfx_boss_hex_death",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -2639,11 +2711,23 @@
     "triggers": [
       "sim.bossDefeated.hex"
     ],
-    "notes": "pending generation (2.5 s): Dark sorcerer defeated, wailing reversed whoosh imploding into a shimmering fade, stylized cartoon game sound, clean, punchy"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Dark sorcerer defeated, wailing reversed whoosh imploding into a shimmering fade, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 2.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "EnANJcLYxLpHFEDEzGTJ",
+      "credits": 4
+    }
   },
   {
     "id": "sfx_boss_warden_death",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -2663,11 +2747,23 @@
     "triggers": [
       "sim.bossDefeated.warden"
     ],
-    "notes": "pending generation (2.5 s): Guardian defeated, deep resonant hum fading out into scattering sparkles, stylized cartoon game sound, clean, punchy"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Guardian defeated, deep resonant hum fading out into scattering sparkles, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 2.5,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "KjKULLI4Y7bkVzcZtQEc",
+      "credits": 4
+    }
   },
   {
     "id": "sfx_boss_unsung_death",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -2687,7 +2783,19 @@
     "triggers": [
       "sim.bossDefeated.unsung"
     ],
-    "notes": "pending generation (4 s): Ethereal giant fading away, long choral sigh dissolving into a single shimmering note, stylized cartoon game sound, clean, punchy"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Ethereal giant fading away, long choral sigh dissolving into a single shimmering note, stylized cartoon game sound, clean, punchy",
+      "settings": {
+        "duration_seconds": 4,
+        "prompt_influence": 0.5,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "DqxunIcm5j0gRxik7C9P",
+      "credits": 7
+    }
   },
   {
     "id": "sfx_boss_beast_death",
@@ -2989,7 +3097,7 @@
   },
   {
     "id": "sfx_boss_broccoli_exhale",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -3022,7 +3130,10 @@
         "duration_seconds": 2.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "VhZr9QQmjaSt30dQ4CFi",
+      "credits": 4
     }
   },
   {
@@ -3945,7 +4056,7 @@
   },
   {
     "id": "sfx_boss_glowie_baton",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -3978,12 +4089,15 @@
         "duration_seconds": 0.7,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "Jhyx6BW6cOuJM2X8G1Zj",
+      "credits": 1
     }
   },
   {
     "id": "sfx_boss_glowie_drone_loop",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -4012,12 +4126,15 @@
         "duration_seconds": 2,
         "prompt_influence": 0.4,
         "loop": true
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "FeyaB2qHqW8tCJpVO8kl",
+      "credits": 3
     }
   },
   {
     "id": "sfx_boss_glowie_drone_strike",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -4050,12 +4167,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "kfHWw2e8OB2008LypQ0t",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_glowie_flashbang",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -4088,12 +4208,15 @@
         "duration_seconds": 2.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "40vrahe4mYaBoz6smyVQ",
+      "credits": 4
     }
   },
   {
     "id": "sfx_boss_glowie_minigun_loop",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -4122,12 +4245,15 @@
         "duration_seconds": 2,
         "prompt_influence": 0.4,
         "loop": true
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "0faEswGD8UsC1syPDJOY",
+      "credits": 3
     }
   },
   {
     "id": "sfx_boss_glowie_spinup",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -4156,12 +4282,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "s0XjmBqruKcItPJCBKxh",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_hex_nova",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -4194,12 +4323,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "oyP1AbcFyZL1WHmPlTXb",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_hex_nova_inhale",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -4228,12 +4360,15 @@
         "duration_seconds": 1.2,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "uYCYBMznsBdOn7u5RVv7",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_hex_pain",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -4263,12 +4398,15 @@
         "duration_seconds": 0.8,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "0Y5ranb6vVRpSYTeOn2f",
+      "credits": 1
     }
   },
   {
     "id": "sfx_boss_hex_sigil_burst",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -4301,12 +4439,15 @@
         "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "4b7pBjCROouTwscddvxY",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_hex_sigil_tell",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -4335,12 +4476,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "2dZJTN7opggtsbyisIQq",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_hex_volley",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -4374,7 +4518,10 @@
         "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "x7uEQxAN4udHGRtqIKwq",
+      "credits": 2
     }
   },
   {
@@ -5420,7 +5567,7 @@
   },
   {
     "id": "sfx_boss_unsung_hands",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -5453,12 +5600,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "W2K85qRfC7cY1nbpGLlR",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_unsung_pain",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -5491,15 +5641,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Ethereal titan pained wail, deep choral groan, stylized cartoon game sound, clean, punchy",
         "Ghostly giant hurt, echoing breathy moan, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "oKONwDRLad8RnHtZ1I7P",
+        "SMQwNOpnpt2sQDFH3kG3"
+      ],
+      "credits": 4
     }
   },
   {
     "id": "sfx_boss_unsung_tears",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -5532,12 +5688,15 @@
         "duration_seconds": 2,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "gTXvHgln5fGtO2YeQmrD",
+      "credits": 3
     }
   },
   {
     "id": "sfx_boss_unsung_wave_fire",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -5569,12 +5728,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "jfa1MdMsMo8rAHbG9u8y",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_unsung_wave_frost",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -5606,12 +5768,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "KNLQzi1WGXusUL8fbP4e",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_unsung_wave_storm",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -5643,12 +5808,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "K5GXQn1U0RUH6wiM5HCR",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_warden_burnt_roar",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -5678,12 +5846,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "1v8nVWtYFrciGNlHrkEk",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_warden_flame_wave",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -5715,12 +5886,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "Syh3zjsJ6mnJcBqsHvoZ",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_warden_ink",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -5753,12 +5927,15 @@
         "duration_seconds": 1.2,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "zAhpIaTrASJKCjMT4NWP",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_warden_petals",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -5792,12 +5969,15 @@
         "duration_seconds": 1.2,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "NdmrN9cQCsNF6RWqBdUx",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_warden_ring_freeze",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -5829,12 +6009,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "7tDdYITUr175WB7pK2yX",
+      "credits": 2
     }
   },
   {
     "id": "sfx_boss_warden_whinny",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -5864,7 +6047,10 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "ozZIasViifvQxGnfJqLt",
+      "credits": 2
     }
   },
   {
@@ -6202,7 +6388,7 @@
   },
   {
     "id": "sfx_elite_hush_wave",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -6234,7 +6420,10 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "BMwnOalUn7GARheraGLy",
+      "credits": 2
     }
   },
   {
@@ -9768,7 +9957,7 @@
   },
   {
     "id": "sfx_grapple_release",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "files": [
@@ -9792,7 +9981,10 @@
         "duration_seconds": 0.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "OF53WOewt6QneqJT7Gr6",
+      "credits": 1
     }
   },
   {
@@ -10938,7 +11130,7 @@
   },
   {
     "id": "sfx_player_roll",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "files": [
@@ -10973,11 +11165,18 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Quick forward roll on the ground, cloth tumble and a soft body thump, stylized cartoon game sound, clean, punchy",
         "Fast dodge roll, rustling cloth and two light padded bumps, stylized cartoon game sound, clean, punchy",
         "Short combat roll, swishing cloth with a dull grounded thud, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "gjdlYEgMz7bL2Jo7J9KA",
+        "34tpFIA2jKXMWayEvI0e",
+        "lH8pFHETy2VhrfmWxau0"
+      ],
+      "credits": 3
     }
   },
   {

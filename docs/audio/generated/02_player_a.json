@@ -1213,5 +1213,117 @@
       "truePeak": -2.4
     },
     "problems": []
+  },
+  {
+    "id": "sfx_grapple_release",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_grapple_release.ogg",
+      "public/assets/audio/sfx/sfx_grapple_release.m4a"
+    ],
+    "node_id": "ugfOJRF1f4bRpUowPWfZ",
+    "generation_id": "OF53WOewt6QneqJT7Gr6",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Rope released, quick slack rope flop and a soft metal click, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.293313,
+      "lufs": -70,
+      "truePeak": -2.8
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_player_roll_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_player_roll_01.ogg",
+      "public/assets/audio/sfx/sfx_player_roll_01.m4a"
+    ],
+    "node_id": "gvEtbaNJZh2QKjx8I08d",
+    "generation_id": "gjdlYEgMz7bL2Jo7J9KA",
+    "credits": 1,
+    "seconds": 0.6,
+    "prompt": "Quick forward roll on the ground, cloth tumble and a soft body thump, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.435375,
+      "lufs": -23.2,
+      "truePeak": -2.5
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_player_roll_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_player_roll_02.ogg",
+      "public/assets/audio/sfx/sfx_player_roll_02.m4a"
+    ],
+    "node_id": "bh1ZugFVwnQsMtBT4qfw",
+    "generation_id": "34tpFIA2jKXMWayEvI0e",
+    "credits": 1,
+    "seconds": 0.6,
+    "prompt": "Fast dodge roll, rustling cloth and two light padded bumps, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.345042,
+      "lufs": -70,
+      "truePeak": -2
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_player_roll_03",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_player_roll_03.ogg",
+      "public/assets/audio/sfx/sfx_player_roll_03.m4a"
+    ],
+    "node_id": "r82XGdCsQWEIF9rRftkZ",
+    "generation_id": "lH8pFHETy2VhrfmWxau0",
+    "credits": 1,
+    "seconds": 0.6,
+    "prompt": "Short combat roll, swishing cloth with a dull grounded thud, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.505563,
+      "lufs": -22.6,
+      "truePeak": -2.6
+    },
+    "problems": []
   }
 ]
