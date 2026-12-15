@@ -180,6 +180,29 @@ const NPC_ROBES = [0x8a5a3a, 0x3d6b3a, 0x5a4a8a, 0x8a3a4a, 0x3a5a7a];
 /** Model tints by key (an entity's `view.tint` wins): the Miller is the Trader's Pepe, flour-dusted. */
 export const NPC_TINTS: Record<string, number> = { npc_miller: 0xe0b070, npc_watch: 0xa8b8d8, npc_ranger: 0x9fc27a, npc_weaver: 0xd8a8c8, npc_miner: 0xb8a48c, npc_nobu: 0xd5dde6, npc_echo_of_pip: 0xd08a4a };
 
+/** How far a villager's bounds reach past its posed mesh: a scale, then metres (model units). */
+const VILLAGER_BOUNDS_SCALE = 1.3;
+const VILLAGER_BOUNDS_PAD = 0.25;
+
+/**
+ * Cull a posed villager model like the greybox it replaces. `prepareRig` turns frustum culling off
+ * for every skinned mesh, since a fighter's clips swing far outside its bind pose. A villager only
+ * idles and walks, so a padded sphere taken from its posed mesh covers it. Without this, each
+ * loaded villager costs a draw and a shadow draw every frame, even out of view (docs/ASSET-QA-BATCH-6.md).
+ */
+export function cullVillager(root: THREE.Object3D): void {
+  root.updateMatrixWorld(true);
+  root.traverse((o) => {
+    const m = o as THREE.SkinnedMesh;
+    if (!m.isSkinnedMesh) return;
+    m.skeleton.update();
+    m.computeBoundingSphere();
+    const s = m.boundingSphere!;
+    s.radius = s.radius * VILLAGER_BOUNDS_SCALE + VILLAGER_BOUNDS_PAD;
+    m.frustumCulled = true;
+  });
+}
+
 /**
  * A villager (plan §6): the NPC's model (manifest `npc_*`), standing on the ground, facing its yaw,
  * playing its idle (or breathing, if the model has none), with a name tag. An unknown key keeps the
@@ -262,6 +285,7 @@ export class NpcView implements EntityView {
         anim.loop('idle', this.idleRate, 0);
         // Out of step with the other villagers.
         anim.update(Math.random() * anim.duration('idle'));
+        cullVillager(m.root);
         this.animator = anim;
       } else {
         anim.dispose();
