@@ -199,6 +199,8 @@ describe('row 2: menu → explore', () => {
 describe('row 3: region → region', () => {
   it('changes only after the new region holds for 3 s, then crossfades on the bar over 4 s', () => {
     const h = playing();
+    // No discovery stinger here (its dip would hide the crossfade's gains): that has its own test.
+    h.engine.fileMissing('stg_region_discover');
     const sv = h.engine.last('mus_explore_sproutvale')!.h;
     h.frameOpts.region = 'town';
     h.run(2.5);
@@ -353,6 +355,7 @@ describe('row 15: quit to the title', () => {
 describe('row 16: the dream', () => {
   it('without mus_dream the region track slows and closes in; low lucidity darkens it', () => {
     const h = playing();
+    h.engine.fileMissing('mus_dream');
     const ex = h.engine.last('mus_explore_sproutvale')!.h;
     h.world.dreaming = true;
     h.world.lucidity = 80;
@@ -476,6 +479,7 @@ describe('stingers', () => {
 
   it('dips the track while one plays, and a skipped one (no file, no fallback) dips nothing', () => {
     const r = rig();
+    r.engine.fileMissing('stg_region_discover');
     expect(r.s.play('stg_region_discover')).toBe(false);
     expect(r.dipped()).toBe(0);
     r.s.play('stg_level_up');

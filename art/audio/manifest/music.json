@@ -689,7 +689,7 @@
   },
   {
     "id": "mus_pacha",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "dir": "music",
     "variants": 1,
@@ -700,14 +700,27 @@
     "gainJitterDb": 0,
     "scope": "region:pacha",
     "music": {
-      "bpm": 0,
+      "bpm": 76,
       "beatsPerBar": 4,
-      "bars": 0
+      "bars": 20
     },
     "triggers": [
       "music.explore.pacha"
     ],
-    "notes": "pending generation (66.32 s): Mystical dreamland exploration music in a whimsical storybook folk-orchestral style: twinkling music box and celesta, flowing harp arpeggios, soft wordless choir pads, gentle wind chimes and a warm flute melody, light hand percussion, 76 BPM in 4/4, G Lydian, magical, curious and wondrous, calm steady energy, seamless loop, no intro fade, no ending."
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Mystical dreamland exploration music in a whimsical storybook folk-orchestral style: twinkling music box and celesta, flowing harp arpeggios, soft wordless choir pads, gentle wind chimes and a warm flute melody, light hand percussion, 76 BPM in 4/4, G Lydian, magical, curious and wondrous, calm steady energy, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 66.32,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "v1d7Omzv3JvKp8JZF2H5",
+      "credits": 497,
+      "alt_takes": []
+    }
   },
   {
     "id": "mus_pacha_combat",
@@ -733,7 +746,7 @@
   },
   {
     "id": "mus_dream",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "dir": "music",
     "variants": 1,
@@ -744,14 +757,27 @@
     "gainJitterDb": 0,
     "scope": "dream",
     "music": {
-      "bpm": 0,
+      "bpm": 72,
       "beatsPerBar": 4,
-      "bars": 0
+      "bars": 20
     },
     "triggers": [
       "music.explore.dream"
     ],
-    "notes": "pending generation (70 s): Dreamy floating lullaby music in a whimsical storybook folk-orchestral style: slow music box melody, celesta, soft reversed string swells, airy pads, gentle harp, distant soft bells, 72 BPM in 4/4, E-flat major, hazy, surreal and tender, very calm steady energy, seamless loop, no intro fade, no ending."
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Dreamy floating lullaby music in a whimsical storybook folk-orchestral style: slow music box melody, celesta, soft reversed string swells, airy pads, gentle harp, distant soft bells, 72 BPM in 4/4, E-flat major, hazy, surreal and tender, very calm steady energy, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 70,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "XCfKs5KymXCF73nkZY25",
+      "credits": 525,
+      "alt_takes": []
+    }
   },
   {
     "id": "stg_boss_intro",
@@ -932,7 +958,7 @@
   },
   {
     "id": "stg_level_up",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "dir": "stinger",
     "variants": 1,
@@ -948,11 +974,23 @@
     "fallback": {
       "legacy": "roundWin"
     },
-    "notes": "pending generation (3 s): Bright cheerful storybook orchestral level-up flourish: quick rising harp and glockenspiel ending on a brass hit, 3 seconds, clear ending."
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Bright cheerful storybook orchestral level-up flourish: quick rising harp and glockenspiel ending on a brass hit, 3 seconds, clear ending.",
+      "settings": {
+        "duration_seconds": 3,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "ZfW70z3oCyQHUBW3XaFR",
+      "credits": 22
+    }
   },
   {
     "id": "stg_quest_complete",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "dir": "stinger",
     "variants": 1,
@@ -970,11 +1008,23 @@
     "fallback": {
       "legacy": "spellLearned"
     },
-    "notes": "pending generation (4 s): Warm satisfying storybook folk-orchestral quest complete fanfare: fiddle and horn melody resolving on a bright major chord, 4 seconds, clear ending."
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Warm satisfying storybook folk-orchestral quest complete fanfare: fiddle and horn melody resolving on a bright major chord, 4 seconds, clear ending.",
+      "settings": {
+        "duration_seconds": 4,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "97QA37imFC1rpLJEmiX6",
+      "credits": 30
+    }
   },
   {
     "id": "stg_region_discover",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "dir": "stinger",
     "variants": 1,
@@ -987,7 +1037,19 @@
     "triggers": [
       "music.discovery"
     ],
-    "notes": "pending generation (4 s): Wondrous storybook folk-orchestral discovery sting: rising strings and French horn with a harp shimmer, 4 seconds, clear ending."
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Wondrous storybook folk-orchestral discovery sting: rising strings and French horn with a harp shimmer, 4 seconds, clear ending.",
+      "settings": {
+        "duration_seconds": 4,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "lhGy9RCDHkSQ3l3FnLNy",
+      "credits": 30
+    }
   },
   {
     "id": "stg_edge_warning",

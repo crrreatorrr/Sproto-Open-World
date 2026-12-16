@@ -3,11 +3,14 @@
     "id": "amb_valley_meadow",
     "kind": "ambience",
     "out": "ambience",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/amb_valley_meadow.ogg",
+      "public/assets/audio/ambience/amb_valley_meadow.m4a"
+    ],
     "node_id": "sxLb1STiz3yWaTALyz7A",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "BV472RqxhxakZC0vp28X",
+    "credits": 40,
     "seconds": 24,
     "prompt": "Open summer meadow ambience, gentle breeze through tall grass, distant songbirds and soft crickets, peaceful and airy",
     "settings": {
@@ -17,22 +20,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--loop",
-    "est_credits": 40.8,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
-    ]
+    "measured": {
+      "duration": 22.513167,
+      "lufs": -23.9,
+      "truePeak": -8.3
+    },
+    "problems": []
   },
   {
     "id": "amb_valley_village",
     "kind": "ambience",
     "out": "ambience",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/amb_valley_village.ogg",
+      "public/assets/audio/ambience/amb_valley_village.m4a"
+    ],
     "node_id": "guCgCMXmLLSS84Mo4qUL",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "In8p5WZVlhYeu6tkAq5r",
+    "credits": 40,
     "seconds": 24,
     "prompt": "Quiet countryside village ambience, light breeze, hens clucking in the distance, faint wooden wind chimes, a far-off dog bark, birdsong",
     "settings": {
@@ -42,22 +48,28 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--loop",
-    "est_credits": 40.8,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
+    "measured": {
+      "duration": 22.513167,
+      "lufs": -23.9,
+      "truePeak": -4.6
+    },
+    "problems": [],
+    "notes": [
+      "true peak over −3 dBTP after the loudness gain: re-processed from the raw download with the gain (+17.2 dB) applied first and alimiter at −7 dBFS (attack 1 ms)"
     ]
   },
   {
     "id": "amb_valley_orchard",
     "kind": "ambience",
     "out": "ambience",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/amb_valley_orchard.ogg",
+      "public/assets/audio/ambience/amb_valley_orchard.m4a"
+    ],
     "node_id": "CCoFvMzfzM5vvxyosxOp",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "Q5cIHA8cX2zlhU2X944k",
+    "credits": 40,
     "seconds": 24,
     "prompt": "Sunny orchard ambience, buzzing bees, leaves rustling in a light breeze, cheerful birdsong",
     "settings": {
@@ -67,22 +79,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--loop",
-    "est_credits": 40.8,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
-    ]
+    "measured": {
+      "duration": 22.513167,
+      "lufs": -23.9,
+      "truePeak": -7.7
+    },
+    "problems": []
   },
   {
     "id": "amb_valley_thornwood",
     "kind": "ambience",
     "out": "ambience",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/amb_valley_thornwood.ogg",
+      "public/assets/audio/ambience/amb_valley_thornwood.m4a"
+    ],
     "node_id": "7yYel5urspcrL6WIa13h",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "qiyIbNYrVmVsAhQQlU0n",
+    "credits": 40,
     "seconds": 24,
     "prompt": "Dense dark forest ambience, creaking branches, rustling undergrowth, a distant owl, low wind through thick trees",
     "settings": {
@@ -92,22 +107,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--loop",
-    "est_credits": 40.8,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
-    ]
+    "measured": {
+      "duration": 22.513167,
+      "lufs": -24,
+      "truePeak": -8.4
+    },
+    "problems": []
   },
   {
     "id": "amb_valley_quarry",
     "kind": "ambience",
     "out": "ambience",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/amb_valley_quarry.ogg",
+      "public/assets/audio/ambience/amb_valley_quarry.m4a"
+    ],
     "node_id": "BJs8lz4HUczmerRP3qU8",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "lTRYQ9ucbTEh8ZGQD7Oo",
+    "credits": 37,
     "seconds": 22,
     "prompt": "Open stone quarry ambience, hollow wind over rock walls, pebbles occasionally trickling, a faint low rumble",
     "settings": {
@@ -117,22 +135,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--loop",
-    "est_credits": 37.4,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
-    ]
+    "measured": {
+      "duration": 20.507833,
+      "lufs": -24,
+      "truePeak": -3.5
+    },
+    "problems": []
   },
   {
     "id": "amb_valley_hill",
     "kind": "ambience",
     "out": "ambience",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/amb_valley_hill.ogg",
+      "public/assets/audio/ambience/amb_valley_hill.m4a"
+    ],
     "node_id": "BYVsCQUqEsScZwZ4mUm5",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "qt0SGQ312SnpVLROb7Qr",
+    "credits": 37,
     "seconds": 22,
     "prompt": "Windy grassy hilltop ambience, steady open wind with gusts, a distant hawk cry, grass rustling",
     "settings": {
@@ -142,22 +163,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--loop",
-    "est_credits": 37.4,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
-    ]
+    "measured": {
+      "duration": 20.507833,
+      "lufs": -24.3,
+      "truePeak": -9.7
+    },
+    "problems": []
   },
   {
     "id": "amb_valley_millrun",
     "kind": "ambience",
     "out": "ambience",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/amb_valley_millrun.ogg",
+      "public/assets/audio/ambience/amb_valley_millrun.m4a"
+    ],
     "node_id": "Pi8bKVXpvwwgPE2OpL3a",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "3kKTCds8o8OYwN48VgJM",
+    "credits": 40,
     "seconds": 24,
     "prompt": "Riverside ambience by a mill stream, water babbling over stones, birdsong, light breeze",
     "settings": {
@@ -167,22 +191,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--loop",
-    "est_credits": 40.8,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
-    ]
+    "measured": {
+      "duration": 22.513167,
+      "lufs": -23.9,
+      "truePeak": -11.1
+    },
+    "problems": []
   },
   {
     "id": "amb_town_bellmere",
     "kind": "ambience",
     "out": "ambience",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/amb_town_bellmere.ogg",
+      "public/assets/audio/ambience/amb_town_bellmere.m4a"
+    ],
     "node_id": "19cduCt90Yz61H4darcF",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "uIUbqb7JSgsRLH3Hibyz",
+    "credits": 47,
     "seconds": 28,
     "prompt": "Busy old canal town ambience, footsteps on cobblestones, distant crowd murmur with no clear speech, cart wheels rattling, a far blacksmith hammer, gulls and lapping canal water",
     "settings": {
@@ -192,22 +219,28 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--loop",
-    "est_credits": 47.6,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
+    "measured": {
+      "duration": 26.5025,
+      "lufs": -23.8,
+      "truePeak": -4.8
+    },
+    "problems": [],
+    "notes": [
+      "true peak over −3 dBTP after the loudness gain (transients): re-processed from the raw download through alimiter first (peaks held so the gain leaves them near -7.5 dBFS, attack 1 ms)"
     ]
   },
   {
     "id": "amb_maple_garden",
     "kind": "ambience",
     "out": "ambience",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/amb_maple_garden.ogg",
+      "public/assets/audio/ambience/amb_maple_garden.m4a"
+    ],
     "node_id": "jjVTmu4vVKE95fZYHRYQ",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "5vJhx3HPQcwnL1YcaJhu",
+    "credits": 43,
     "seconds": 26,
     "prompt": "Tranquil Japanese temple garden ambience, gentle wind chimes, bamboo creaking in a breeze, a trickling koi pond, distant cicadas, the occasional hollow knock of a bamboo water fountain",
     "settings": {
@@ -217,22 +250,28 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--loop",
-    "est_credits": 44.2,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
+    "measured": {
+      "duration": 24.497167,
+      "lufs": -23.9,
+      "truePeak": -3.6
+    },
+    "problems": [],
+    "notes": [
+      "true peak over −3 dBTP after the loudness gain (transients): re-processed from the raw download through alimiter first (peaks held so the gain leaves them near -5.5 dBFS, attack 1 ms)"
     ]
   },
   {
     "id": "amb_willowrun_river",
     "kind": "ambience",
     "out": "ambience",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/amb_willowrun_river.ogg",
+      "public/assets/audio/ambience/amb_willowrun_river.m4a"
+    ],
     "node_id": "Ye0N0wnXCu1mdJzZS4Qo",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "gijcgQ1BW47UxdeWdsW8",
+    "credits": 43,
     "seconds": 26,
     "prompt": "Broad slow river valley ambience, flowing water, frogs croaking among reeds, distant sheep bells, soft wind in willow trees",
     "settings": {
@@ -242,22 +281,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--loop",
-    "est_credits": 44.2,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
-    ]
+    "measured": {
+      "duration": 24.497167,
+      "lufs": -24.2,
+      "truePeak": -6.9
+    },
+    "problems": []
   },
   {
     "id": "amb_veilfalls_falls",
     "kind": "ambience",
     "out": "ambience",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/amb_veilfalls_falls.ogg",
+      "public/assets/audio/ambience/amb_veilfalls_falls.m4a"
+    ],
     "node_id": "bhK1ceb6BFUP5kGP2zn7",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "hKWR3crDBL0bv3uAI8wi",
+    "credits": 43,
     "seconds": 26,
     "prompt": "Distant thundering waterfalls ambience, constant roaring rush of falling water, misty spray hiss, swifts calling",
     "settings": {
@@ -267,22 +309,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--loop",
-    "est_credits": 44.2,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
-    ]
+    "measured": {
+      "duration": 24.497167,
+      "lufs": -24,
+      "truePeak": -13.4
+    },
+    "problems": []
   },
   {
     "id": "amb_frost_wind",
     "kind": "ambience",
     "out": "ambience",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/amb_frost_wind.ogg",
+      "public/assets/audio/ambience/amb_frost_wind.m4a"
+    ],
     "node_id": "b04iG5FruJhjsosHCTmY",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "MRMTn6wj1FWnCKgoW7YL",
+    "credits": 43,
     "seconds": 26,
     "prompt": "Cold high mountain ambience, howling icy wind with whistling gusts, blowing snow hiss, faint creaking ice",
     "settings": {
@@ -292,22 +337,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--loop",
-    "est_credits": 44.2,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
-    ]
+    "measured": {
+      "duration": 24.497167,
+      "lufs": -23.7,
+      "truePeak": -7.5
+    },
+    "problems": []
   },
   {
     "id": "amb_cave_rootdeep",
     "kind": "ambience",
     "out": "ambience",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/amb_cave_rootdeep.ogg",
+      "public/assets/audio/ambience/amb_cave_rootdeep.m4a"
+    ],
     "node_id": "yeFA6fRPpJRlKs1ORsBj",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "4sjVKar6HlOeaH7EBzAK",
+    "credits": 47,
     "seconds": 28,
     "prompt": "Deep underground cave ambience, slow water drips echoing, low hollow drone, distant rumbles, soft bubbling, long cavern reverb",
     "settings": {
@@ -317,22 +365,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--loop",
-    "est_credits": 47.6,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
-    ]
+    "measured": {
+      "duration": 26.5025,
+      "lufs": -24,
+      "truePeak": -8.2
+    },
+    "problems": []
   },
   {
     "id": "amb_pacha",
     "kind": "ambience",
     "out": "ambience",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/amb_pacha.ogg",
+      "public/assets/audio/ambience/amb_pacha.m4a"
+    ],
     "node_id": "BOi5oeCPAktGEAHVEYVE",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "RIOhtFeWuhrtWzWxadak",
+    "credits": 43,
     "seconds": 26,
     "prompt": "Magical dreamlike land ambience, soft wind chimes, gentle airy hum, distant bells, light breeze, mystical and calm",
     "settings": {
@@ -342,22 +393,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--loop",
-    "est_credits": 44.2,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
-    ]
+    "measured": {
+      "duration": 24.497167,
+      "lufs": -23.7,
+      "truePeak": -6.2
+    },
+    "problems": []
   },
   {
     "id": "amb_dream",
     "kind": "ambience",
     "out": "ambience",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/amb_dream.ogg",
+      "public/assets/audio/ambience/amb_dream.m4a"
+    ],
     "node_id": "IAONB41Fmb90bgEzLLA2",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "ErcgZGlXpHoUn8HPfL0z",
+    "credits": 40,
     "seconds": 24,
     "prompt": "Dreamy surreal ambience, slow reversed swells, soft airy whooshes, distant muffled chimes, a gentle low hum, floating and hazy",
     "settings": {
@@ -367,22 +421,28 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--loop",
-    "est_credits": 40.8,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
+    "measured": {
+      "duration": 21.5105,
+      "lufs": -24,
+      "truePeak": -9.8
+    },
+    "problems": [],
+    "notes": [
+      "loop seam click with the default 1.5 s crossfade: re-processed from the raw download with a 2.5 s seam crossfade"
     ]
   },
   {
     "id": "amb_dungeon",
     "kind": "ambience",
     "out": "ambience",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/amb_dungeon.ogg",
+      "public/assets/audio/ambience/amb_dungeon.m4a"
+    ],
     "node_id": "u0C072rWYT6ax06uCHV3",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "3LhxoVaCnP7T5RS2Tu0i",
+    "credits": 37,
     "seconds": 22,
     "prompt": "Underground dungeon ambience, low hum of distant machinery, water dripping, faint stone echoes",
     "settings": {
@@ -392,22 +452,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--loop",
-    "est_credits": 37.4,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
-    ]
+    "measured": {
+      "duration": 20.507833,
+      "lufs": -24,
+      "truePeak": -7.7
+    },
+    "problems": []
   },
   {
     "id": "amb_crowd_market",
     "kind": "ambience",
     "out": "ambience",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/amb_crowd_market.ogg",
+      "public/assets/audio/ambience/amb_crowd_market.m4a"
+    ],
     "node_id": "a1OL1t69vk0TJImIKr8g",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "wjQKofD6jgJhh23fMVp3",
+    "credits": 40,
     "seconds": 24,
     "prompt": "Busy outdoor market crowd ambience, lively murmuring chatter with no clear words, haggling voices, goods clinking, footsteps",
     "settings": {
@@ -417,22 +480,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--loop",
-    "est_credits": 40.8,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
-    ]
+    "measured": {
+      "duration": 22.513167,
+      "lufs": -23.8,
+      "truePeak": -7
+    },
+    "problems": []
   },
   {
     "id": "amb_crowd_temple",
     "kind": "ambience",
     "out": "ambience",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/amb_crowd_temple.ogg",
+      "public/assets/audio/ambience/amb_crowd_temple.m4a"
+    ],
     "node_id": "w2BLnFJjOYbCfd38hr4U",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "6s0XyYzb4L9kowsdyIIV",
+    "credits": 40,
     "seconds": 24,
     "prompt": "Quiet temple courtyard ambience, soft distant murmured chanting with no words, brooms sweeping stone, a far temple bell",
     "settings": {
@@ -442,22 +508,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--loop",
-    "est_credits": 40.8,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
-    ]
+    "measured": {
+      "duration": 22.513167,
+      "lufs": -24.2,
+      "truePeak": -10.6
+    },
+    "problems": []
   },
   {
     "id": "amb_crowd_camp",
     "kind": "ambience",
     "out": "ambience",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/amb_crowd_camp.ogg",
+      "public/assets/audio/ambience/amb_crowd_camp.m4a"
+    ],
     "node_id": "mEFpn3dccCyeDG4UKo5U",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "QQPk3DuHMvpPEzTd2bzm",
+    "credits": 40,
     "seconds": 24,
     "prompt": "Small night camp ambience, crackling campfire, low murmuring voices with no clear words, a pot clinking, wind flapping tents",
     "settings": {
@@ -467,22 +536,28 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--loop",
-    "est_credits": 40.8,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
+    "measured": {
+      "duration": 22.513167,
+      "lufs": -23.9,
+      "truePeak": -4.4
+    },
+    "problems": [],
+    "notes": [
+      "true peak over −3 dBTP after the loudness gain (transients): re-processed from the raw download through alimiter first (peaks held so the gain leaves them near -7.5 dBFS, attack 1 ms)"
     ]
   },
   {
     "id": "amb_em_waterfall",
     "kind": "ambience",
     "out": "ambience",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/amb_em_waterfall.ogg",
+      "public/assets/audio/ambience/amb_em_waterfall.m4a"
+    ],
     "node_id": "eP99qgDtjbTUlCRrcAAW",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "X5TaQHKvhgdOTug1cHJ5",
+    "credits": 33,
     "seconds": 20,
     "prompt": "Close powerful waterfall, roaring water crashing into a pool, heavy spray, constant",
     "settings": {
@@ -492,22 +567,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--loop",
-    "est_credits": 34.0,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
-    ]
+    "measured": {
+      "duration": 18.5025,
+      "lufs": -24,
+      "truePeak": -13.6
+    },
+    "problems": []
   },
   {
     "id": "amb_em_river",
     "kind": "ambience",
     "out": "ambience",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/amb_em_river.ogg",
+      "public/assets/audio/ambience/amb_em_river.m4a"
+    ],
     "node_id": "jwIwEgofWV1Ygda7qR8i",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "iL8oozQA98AXKCD3PMW0",
+    "credits": 33,
     "seconds": 20,
     "prompt": "Close babbling river rapids, water rushing and gurgling over rocks, constant",
     "settings": {
@@ -517,22 +595,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--loop",
-    "est_credits": 34.0,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
-    ]
+    "measured": {
+      "duration": 18.5025,
+      "lufs": -24,
+      "truePeak": -12.7
+    },
+    "problems": []
   },
   {
     "id": "amb_em_mill_wheel",
     "kind": "ambience",
     "out": "ambience",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/amb_em_mill_wheel.ogg",
+      "public/assets/audio/ambience/amb_em_mill_wheel.m4a"
+    ],
     "node_id": "xJOKA1liMnk3yF1MntXL",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "cT0aCeQ2zZAxRbRuxftB",
+    "credits": 33,
     "seconds": 20,
     "prompt": "Wooden water mill wheel turning, rhythmic creaking wood, splashing paddles, churning water",
     "settings": {
@@ -542,22 +623,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--loop",
-    "est_credits": 34.0,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
-    ]
+    "measured": {
+      "duration": 18.5025,
+      "lufs": -23.9,
+      "truePeak": -6.6
+    },
+    "problems": []
   },
   {
     "id": "amb_em_fountain",
     "kind": "ambience",
     "out": "ambience",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/amb_em_fountain.ogg",
+      "public/assets/audio/ambience/amb_em_fountain.m4a"
+    ],
     "node_id": "yiJBoI26JS8BkRC12nmG",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "r0kfDKic9DrRUl5Uhjhb",
+    "credits": 33,
     "seconds": 20,
     "prompt": "Stone town fountain, steady gentle splashing water into a basin",
     "settings": {
@@ -567,22 +651,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--loop",
-    "est_credits": 34.0,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
-    ]
+    "measured": {
+      "duration": 18.5025,
+      "lufs": -23.9,
+      "truePeak": -6.4
+    },
+    "problems": []
   },
   {
     "id": "amb_em_campfire",
     "kind": "ambience",
     "out": "ambience",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/amb_em_campfire.ogg",
+      "public/assets/audio/ambience/amb_em_campfire.m4a"
+    ],
     "node_id": "tEVdQuLnFdAON4HjJ5i3",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "eBrgJADceGsMdJk6w3vY",
+    "credits": 33,
     "seconds": 20,
     "prompt": "Close campfire, crackling and popping burning wood, soft flame roar",
     "settings": {
@@ -592,22 +679,28 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--loop",
-    "est_credits": 34.0,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
+    "measured": {
+      "duration": 18.5025,
+      "lufs": -23.8,
+      "truePeak": -5.2
+    },
+    "problems": [],
+    "notes": [
+      "true peak over −3 dBTP after the loudness gain (transients): re-processed from the raw download through alimiter first (peaks held so the gain leaves them near -10 dBFS, attack 1 ms)"
     ]
   },
   {
     "id": "amb_em_forge",
     "kind": "ambience",
     "out": "ambience",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/amb_em_forge.ogg",
+      "public/assets/audio/ambience/amb_em_forge.m4a"
+    ],
     "node_id": "9kUFGpWFCFY0BqXCLF6I",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "haqZD84hIHeoJP9HfJyL",
+    "credits": 33,
     "seconds": 20,
     "prompt": "Blacksmith forge, roaring fire fed by bellows with occasional hammer strikes on an anvil",
     "settings": {
@@ -617,22 +710,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--loop",
-    "est_credits": 34.0,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
-    ]
+    "measured": {
+      "duration": 18.5025,
+      "lufs": -23.6,
+      "truePeak": -5.2
+    },
+    "problems": []
   },
   {
     "id": "amb_em_shrine_hum",
     "kind": "ambience",
     "out": "ambience",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/amb_em_shrine_hum.ogg",
+      "public/assets/audio/ambience/amb_em_shrine_hum.m4a"
+    ],
     "node_id": "Jc0UA49C2yFUwc8qNwaA",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "zObivcn2k2nNIOfaIp37",
+    "credits": 33,
     "seconds": 20,
     "prompt": "Magical shrine hum, soft sustained ethereal tone with slow shimmering overtones",
     "settings": {
@@ -642,22 +738,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--loop",
-    "est_credits": 34.0,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
-    ]
+    "measured": {
+      "duration": 18.5025,
+      "lufs": -24.2,
+      "truePeak": -8.6
+    },
+    "problems": []
   },
   {
     "id": "amb_em_wind_chimes",
     "kind": "ambience",
     "out": "ambience",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/amb_em_wind_chimes.ogg",
+      "public/assets/audio/ambience/amb_em_wind_chimes.m4a"
+    ],
     "node_id": "5uMWH5xILCPfVfhgRtUf",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "SeFrY0f5V59PtuTxfUpg",
+    "credits": 33,
     "seconds": 20,
     "prompt": "Wooden and metal wind chimes gently ringing in a light breeze",
     "settings": {
@@ -667,22 +766,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--loop",
-    "est_credits": 34.0,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
-    ]
+    "measured": {
+      "duration": 18.5025,
+      "lufs": -24,
+      "truePeak": -5
+    },
+    "problems": []
   },
   {
     "id": "amb_em_ember_vent",
     "kind": "ambience",
     "out": "ambience",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/amb_em_ember_vent.ogg",
+      "public/assets/audio/ambience/amb_em_ember_vent.m4a"
+    ],
     "node_id": "SFK7QC1dkp09vjNmra0f",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "j9oVB8dqc1j6SIiQjHSH",
+    "credits": 33,
     "seconds": 20,
     "prompt": "Volcanic vent hissing steam with low bubbling and occasional pops",
     "settings": {
@@ -692,22 +794,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--loop",
-    "est_credits": 34.0,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
-    ]
+    "measured": {
+      "duration": 18.5025,
+      "lufs": -23.9,
+      "truePeak": -11.2
+    },
+    "problems": []
   },
   {
     "id": "sfx_singing_ice",
     "kind": "ambience",
     "out": "ambience",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/sfx_singing_ice.ogg",
+      "public/assets/audio/ambience/sfx_singing_ice.m4a"
+    ],
     "node_id": "1Zn0sHmN5FycvWXtYSkU",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "pwyIe4fYI9bwpii0Kmk3",
+    "credits": 33,
     "seconds": 20,
     "prompt": "Singing ice, eerie glassy resonant tones like wet fingers on crystal glasses, slowly shifting",
     "settings": {
@@ -717,22 +822,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--loop",
-    "est_credits": 34.0,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
-    ]
+    "measured": {
+      "duration": 18.5025,
+      "lufs": -23.4,
+      "truePeak": -13.3
+    },
+    "problems": []
   },
   {
     "id": "amb_rain",
     "kind": "ambience",
     "out": "ambience",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/amb_rain.ogg",
+      "public/assets/audio/ambience/amb_rain.m4a"
+    ],
     "node_id": "wrsR7WW9BxNbYE4G6FbH",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "uXd8zpe1Max0jW8m6HoU",
+    "credits": 43,
     "seconds": 26,
     "prompt": "Steady heavy rain shower ambience, rain pattering on grass and leaves, occasional gusts of wind",
     "settings": {
@@ -742,86 +850,105 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--loop",
-    "est_credits": 44.2,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
-    ]
+    "measured": {
+      "duration": 24.497167,
+      "lufs": -23.7,
+      "truePeak": -8.5
+    },
+    "problems": []
   },
   {
     "id": "sfx_thunder_01",
     "kind": "sfx",
-    "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "out": "ambience",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/sfx_thunder_01.ogg",
+      "public/assets/audio/ambience/sfx_thunder_01.m4a"
+    ],
     "node_id": "yUUfhCs4X6yRbjcGn9K3",
-    "generation_id": null,
-    "credits": 0,
-    "seconds": 4.0,
+    "generation_id": "3Edw00nsqF8ONQZGsQa1",
+    "credits": 7,
+    "seconds": 4,
     "prompt": "Distant rolling thunder, a long low rumble",
     "settings": {
-      "duration_seconds": 4.0,
+      "duration_seconds": 4,
       "prompt_influence": 0.4,
       "loop": false
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--stereo",
-    "est_credits": 6.8,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
+    "measured": {
+      "duration": 3.665167,
+      "lufs": -21,
+      "truePeak": -4.8
+    },
+    "problems": [],
+    "notes": [
+      "on the ambience bus (≤ −3 dBTP), so processed as a ui-kind one-shot (peak −4.5 dBFS before encoding) into audio/ambience"
     ]
   },
   {
     "id": "sfx_thunder_02",
     "kind": "sfx",
-    "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "out": "ambience",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/sfx_thunder_02.ogg",
+      "public/assets/audio/ambience/sfx_thunder_02.m4a"
+    ],
     "node_id": "bfdLdBHMyt4kkyexIzIK",
-    "generation_id": null,
-    "credits": 0,
-    "seconds": 4.0,
+    "generation_id": "dlpRhSXoFFcCIne7sVxM",
+    "credits": 7,
+    "seconds": 4,
     "prompt": "Close thunder crack, a sharp crack into a booming roll",
     "settings": {
-      "duration_seconds": 4.0,
+      "duration_seconds": 4,
       "prompt_influence": 0.4,
       "loop": false
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--stereo",
-    "est_credits": 6.8,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
+    "measured": {
+      "duration": 3.866854,
+      "lufs": -25.5,
+      "truePeak": -4.5
+    },
+    "problems": [],
+    "notes": [
+      "on the ambience bus (≤ −3 dBTP), so processed as a ui-kind one-shot (peak −4.5 dBFS before encoding) into audio/ambience",
+      "m4a peak over target after AAC encoding (onset overshoot): m4a re-encoded from the .ogg through alimiter (limit 0.5, attack 1 ms); now -6 dBFS"
     ]
   },
   {
     "id": "sfx_thunder_03",
     "kind": "sfx",
-    "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "out": "ambience",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/ambience/sfx_thunder_03.ogg",
+      "public/assets/audio/ambience/sfx_thunder_03.m4a"
+    ],
     "node_id": "4HFAUVkrQiJv0mGoUSpr",
-    "generation_id": null,
-    "credits": 0,
-    "seconds": 4.0,
+    "generation_id": "PWIsrcEUcYLGAR82K3Vk",
+    "credits": 7,
+    "seconds": 4,
     "prompt": "Thunder rumble, deep grumbling roll fading out",
     "settings": {
-      "duration_seconds": 4.0,
+      "duration_seconds": 4,
       "prompt_influence": 0.4,
       "loop": false
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "process_args": "--stereo",
-    "est_credits": 6.8,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit reached; node added, not run"
+    "measured": {
+      "duration": 3.682875,
+      "lufs": -20,
+      "truePeak": -4.3
+    },
+    "problems": [],
+    "notes": [
+      "on the ambience bus (≤ −3 dBTP), so processed as a ui-kind one-shot (peak −4.5 dBFS before encoding) into audio/ambience"
     ]
   }
 ]
