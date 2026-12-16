@@ -6622,7 +6622,7 @@
   },
   {
     "id": "sfx_en_beast_alert",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -6652,15 +6652,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Big stone lion roar, deep rumbling and resonant, stylized cartoon game sound, clean, punchy",
         "Thunder horse rearing, loud whinny with crackling static, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "m9Gz8wj28Llf83g4zRv6",
+        "PySnUzO6bn00YvomxVMF"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_en_beast_attack",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -6693,16 +6699,23 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Big beast pouncing, ferocious snarl with heavy paws landing, stylized cartoon game sound, clean, punchy",
         "Large beast charging, snorting roar and pounding hooves, stylized cartoon game sound, clean, punchy",
         "Big cat swipe, sharp growl and a claw whoosh, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "IaodSQoKQp8WFM5wtTfo",
+        "b4b04joO6zGzpjkEElAW",
+        "OOIBWZKEhmow4ycvmoRn"
+      ],
+      "credits": 3
     }
   },
   {
     "id": "sfx_en_beast_death",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -6736,15 +6749,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Big beast defeated, long dying roar fading to a heavy thud, stylized cartoon game sound, clean, punchy",
         "Great horse creature falling, strained whinny and a crashing collapse, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "FXwPncl3ZRikOI3VS8cs",
+        "f7PtmW693yBQ0ttkAVuR"
+      ],
+      "credits": 4
     }
   },
   {
     "id": "sfx_en_beast_pain",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -6778,11 +6797,18 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Big beast hurt, short pained roar, stylized cartoon game sound, clean, punchy",
         "Large animal hit, grunting snort, stylized cartoon game sound, clean, punchy",
         "Big cat struck, angry yowl, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "wcXpvDiEP31x5gPhCfxN",
+        "S2jqYe2DGMyhpbGSrls9",
+        "5y9RO0OHRUrHE3DhTd00"
+      ],
+      "credits": 3
     }
   },
   {
@@ -6835,11 +6861,15 @@
     "bus": "sfx",
     "group": "enemy",
     "files": [
-      "audio/sfx/sfx_en_bird_attack.ogg",
-      "audio/sfx/sfx_en_bird_attack.m4a"
+      "audio/sfx/sfx_en_bird_attack_01.ogg",
+      "audio/sfx/sfx_en_bird_attack_01.m4a",
+      "audio/sfx/sfx_en_bird_attack_02.ogg",
+      "audio/sfx/sfx_en_bird_attack_02.m4a",
+      "audio/sfx/sfx_en_bird_attack_03.ogg",
+      "audio/sfx/sfx_en_bird_attack_03.m4a"
     ],
     "dir": "sfx",
-    "variants": 1,
+    "variants": 3,
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
@@ -6861,14 +6891,22 @@
         "loop": false
       },
       "flow_id": "XstQWlvlXf16Mrs03CCx",
-      "generation_id": "qDHiHQIz5uPTeF70kt87",
-      "credits": 1
-    },
-    "notes": "1 of 3 takes generated, so it plays as 1 variant (file renamed from sfx_en_bird_attack_01)."
+      "variant_prompts": [
+        "Bird diving attack, sharp screech with fast wing flaps, stylized cartoon game sound, clean, punchy",
+        "Angry bird peck, quick harsh squawk, stylized cartoon game sound, clean, punchy",
+        "Hawk swooping, piercing cry with a wing whoosh, stylized cartoon game sound, clean, punchy"
+      ],
+      "generation_ids": [
+        "qDHiHQIz5uPTeF70kt87",
+        "fnx8jDWqaISq8jJN5JwQ",
+        "M4mAmpGKO2eNjy7EooUw"
+      ],
+      "credits": 3
+    }
   },
   {
     "id": "sfx_en_bird_death",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -6902,15 +6940,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Bird defeated, falling squawk with feathers fluttering down, stylized cartoon game sound, clean, punchy",
         "Bird knocked out, weak descending chirp and a soft thump, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "X5I9aldzhFZllgVsVE2m",
+        "SWLEOed5gnbHp7nsgHk6"
+      ],
+      "credits": 4
     }
   },
   {
     "id": "sfx_en_bird_pain",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -6944,16 +6988,23 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Bird hurt, short squawk with ruffling feathers, stylized cartoon game sound, clean, punchy",
         "Jay hit, sharp squeak and a flutter, stylized cartoon game sound, clean, punchy",
         "Bird struck, startled shriek, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "LaOpRoE5375GJYjNoBkE",
+        "Mftg3nVilt8tYhswE65h",
+        "QlS4cIqpDLXcomcmCEWM"
+      ],
+      "credits": 3
     }
   },
   {
     "id": "sfx_en_blob_alert",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -6983,15 +7034,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Blob creature noticing, wet bubbling gurgle rising, stylized cartoon game sound, clean, punchy",
         "Toad creature alert, loud deep croak, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "Kr9d3DdxzAbBVk5PGMuG",
+        "ERAOCFZaEMZV7rANIb4z"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_en_blob_attack",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -7024,11 +7081,18 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Slime creature spitting, wet splurt and a gloopy splat, stylized cartoon game sound, clean, punchy",
         "Blob creature lunging, squishy squelch and a wet slap, stylized cartoon game sound, clean, punchy",
         "Toad tongue lash, quick sticky thwip, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "Crry93S5OOBERGuCfv4X",
+        "BEHTfa0BT3qG87VncjKd",
+        "xPXMHJbgx85vsi31MCjW"
+      ],
+      "credits": 3
     }
   },
   {
@@ -7500,7 +7564,7 @@
   },
   {
     "id": "sfx_en_critter_alert",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -7530,15 +7594,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Small animal creature alert, quick squeaky chirp and a sniff, stylized cartoon game sound, clean, punchy",
         "Little critter startled, sharp squeal and scrabbling claws, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "ZO0odIE6FFgmiqZJwRQi",
+        "X3EMrtIPvfprL6eNlM6g"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_en_critter_attack",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -7571,16 +7641,23 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Small creature attack, quick angry squeak and a snap, stylized cartoon game sound, clean, punchy",
         "Critter lunging, hissing chitter with scrabbling claws, stylized cartoon game sound, clean, punchy",
         "Small beast bite, sharp snarling squeak, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "2xtPF3GyGMYxO2VY2WqG",
+        "mvRaFK8XDvbx9ZzlJCK6",
+        "pfezVuHj0LIZ6nSrTICk"
+      ],
+      "credits": 3
     }
   },
   {
     "id": "sfx_en_critter_death",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -7614,15 +7691,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Small critter defeated, falling squeak and a soft flop, stylized cartoon game sound, clean, punchy",
         "Little creature knocked out, wobbly descending squeal, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "A0ZknpmD1kyYIaj1FAUk",
+        "wxrhQ9LjcLsTy087Dq9F"
+      ],
+      "credits": 4
     }
   },
   {
     "id": "sfx_en_critter_pain",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -7656,11 +7739,18 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Small critter hurt, high squeal, stylized cartoon game sound, clean, punchy",
         "Little creature hit, startled squeak, stylized cartoon game sound, clean, punchy",
         "Small animal pained chirp, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "2KtNHhVpDUVCLXWr6gud",
+        "e7aMAR1q08y1KsEZ70BM",
+        "szZyhcltJ1F72bQl4Gc1"
+      ],
+      "credits": 3
     }
   },
   {
@@ -8542,7 +8632,7 @@
   },
   {
     "id": "sfx_en_moth_alert",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -8572,15 +8662,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Giant moth stirring, soft papery wing flutter with a high chittering trill, stylized cartoon game sound, clean, punchy",
         "Swarm of moths noticing, buzzing flutter rising, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "yj9A7dFrh8Hj1OQaXIHr",
+        "Eelm9UtcCRBMOYIrFdMN"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_en_moth_attack",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -8613,16 +8709,23 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Moth diving attack, fast fluttering whoosh with a dusty puff, stylized cartoon game sound, clean, punchy",
         "Giant moth wing beat attack, papery thrum and a chittering hiss, stylized cartoon game sound, clean, punchy",
         "Insect lunge, sharp buzzing zip, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "sbzPDknqJ8ZQDrkINyqe",
+        "o0pF8TSGF1vZQBRMFZec",
+        "hOAxNR3hAMW7aYF3iMZn"
+      ],
+      "credits": 3
     }
   },
   {
     "id": "sfx_en_moth_death",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -8656,15 +8759,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Giant moth defeated, fluttering wings slowing into a dusty papery collapse, stylized cartoon game sound, clean, punchy",
         "Insect creature popping into a puff of dust with a fading chitter, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "0uC9tHSMfODeWYeY5i65",
+        "aQOPXQbxJppMwtHcqZMs"
+      ],
+      "credits": 4
     }
   },
   {
     "id": "sfx_en_moth_pain",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -8698,11 +8807,18 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Moth hit, crinkly papery crunch and a tiny squeak, stylized cartoon game sound, clean, punchy",
         "Insect struck, short chittering screech, stylized cartoon game sound, clean, punchy",
         "Moth hurt, dusty puff with a fluttery squeal, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "L7J8h6sXJLlT4xhVCL1f",
+        "k3Do2OYBHdsavyFPSb7M",
+        "nwpJtceH4JGm9SZeTsJf"
+      ],
+      "credits": 3
     }
   },
   {
