@@ -956,7 +956,7 @@ e749069:
   The 2 loops are music (`mus_pacha_combat` and `mus_old_song`, covered by the director's chains).
   The 9 with a fallback are `sfx_boss_summon`, `sfx_enemy_slam`, `sfx_enemy_tell_charge` and six
   spell sounds. The 9 silent one-shots are music-bus cues: the five boss intros, `stg_edge_warning`,
-  the two dream stingers and `sfx_tinnitus`. None of the 20 has a flow node yet. Every bed, emitter,
+  the two dream stingers and `sfx_tinnitus`. Each of the 20 has a flow node now, not run yet. Every bed, emitter,
   crowd, the rain and the thunder has its file. The 19 `synth` guns play their synth.
 - **The resumed generations** in `docs/audio/generated/*.json` are not merged into the fragments
   yet.

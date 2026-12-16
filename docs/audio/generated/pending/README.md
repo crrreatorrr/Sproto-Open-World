@@ -51,6 +51,13 @@ mount set (18 takes), all 33 ambience rows (beds, emitters, crowds, rain, singin
 now run. Five beds needed a second processing pass (four over −3 dBTP, `amb_dream`'s seam), and `amb_valley_village`
 a sixth; see their records in `../06_ambience.json`.
 
+Set up for the twelfth turn (2026-12-16, nothing run): 20 new nodes, one per sound that still has no file,
+estimated at 1,260 credits. `mus_pacha_combat` is at 152 BPM in G Lydian, double `mus_pacha`'s 76: its 40 bars
+last as long as `mus_pacha`'s 20, so the two share a bar grid. The boss intro stingers are in their own theme's key,
+and the dream stingers are in `mus_dream`'s E-flat major. `mus_old_song` is sung, wordless, with custom `ooh`/`la`
+lyrics. Queue: `sfx_enemy_slam`, `sfx_enemy_tell_charge`, `sfx_boss_summon`, `sfx_tinnitus`, the five boss intros,
+`stg_edge_warning`, `mus_pacha_combat`, `mus_old_song`, the six spells, then the dream stingers.
+
 Generation stopped on a 429 `daily_generation_limit_reached` (the Creator plan's daily Flows
 allowance, account-wide). Every node below is already on flow `XstQWlvlXf16Mrs03CCx`, labelled with
 its sound id, with the prompt and settings from `docs/audio/prompts/<group>.json`. Every pending
@@ -63,8 +70,8 @@ To resume: run them with `creative_run_flow_nodes` (at most 5 node ids per call,
 |---|---|---|
 | 02_player_a.tsv | nothing left to run (3 nodes, all to skip) | `sfx_staff_sunder` is not in the manifest and `sfx_staff_hit_light_01`/`_02` are already generated |
 | 02_player_b.json entries with empty `files` | only `sfx_xp_gain`, which is not in the manifest (skip) | every other entry is generated |
-| 03_spells_guns.tsv | 43 nodes, none to run: 32 guns and bullets (`synth`: the code plays them) and 11 not in the manifest (arcane/fire travel, gun rocket loop, terrain hits, whiz, shells, swap) | the spells are done, see `../03_spells_guns.json` |
-| 04_enemies_{a,b,c}.tsv | 52 left, none to run: none is in the manifest (the animal calls, the extra robot, bird, ember and swarm sounds) | loops: imp propeller, robot laser, swarm, mount flight |
-| 05_bosses.tsv | nothing left to run (20 nodes, all to skip: the 3 shared-pack ids, 6 already generated, 11 not in the manifest); every boss sound is in `../05_bosses.json` | `sfx_boss_summon` has no node yet |
+| 03_spells_guns.tsv | 49 nodes: 6 spells to run (the last 6 rows) and 43 not to run: 32 guns and bullets (`synth`: the code plays them) and 11 not in the manifest (arcane/fire travel, gun rocket loop, terrain hits, whiz, shells, swap) | the spells are done, see `../03_spells_guns.json` |
+| 04_enemies_{a,b,c}.tsv | 54 left: `sfx_enemy_slam` and `sfx_enemy_tell_charge` to run (the last 2 rows); the other 52 are not in the manifest (the animal calls, the extra robot, bird, ember and swarm sounds) | loops: imp propeller, robot laser, swarm, mount flight |
+| 05_bosses.tsv | `sfx_boss_summon` and `sfx_tinnitus` to run (the last 2 rows); the other 20 nodes are to skip (the 3 shared-pack ids, 6 already generated, 11 not in the manifest); every boss sound is in `../05_bosses.json` | `sfx_tinnitus` is filed here with the boss tension cues |
 | 06_ambience.tsv | nothing left: every row is in `../06_ambience.json` | thunder is on the ambience bus, so it went to `audio/ambience` |
-| 07_music.tsv | 4 left, none to run (`mus_boss_warden`/`_p2`, `stg_quest_start`, `stg_secret_found`) | every boss theme the director uses is done (one take each); the warden pair is not used by the director (its elites play the arcane pair) and `stg_quest_start`/`stg_secret_found` are not in the manifest: skip those; loops `--loop --bpm` |
+| 07_music.tsv | 14 left: the last 10 rows to run (5 boss intros, edge warning, `mus_pacha_combat`, `mus_old_song`, 2 dream stingers); `mus_boss_warden`/`_p2`, `stg_quest_start` and `stg_secret_found` not to run | every boss theme the director uses is done (one take each); the warden pair is not used by the director (its elites play the arcane pair) and `stg_quest_start`/`stg_secret_found` are not in the manifest: skip those; loops `--loop --bpm` |
