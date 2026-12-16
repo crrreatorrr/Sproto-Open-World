@@ -612,5 +612,202 @@
       "truePeak": -1.9
     },
     "problems": []
+  },
+  {
+    "id": "stg_boss_intro_arcane",
+    "kind": "stinger",
+    "out": "stinger",
+    "files": [
+      "public/assets/audio/stinger/stg_boss_intro_arcane.ogg",
+      "public/assets/audio/stinger/stg_boss_intro_arcane.m4a"
+    ],
+    "node_id": "FtxfBPprQH2SvaPTZWyZ",
+    "generation_id": "L12fJXzMtzEeKjyM9gCE",
+    "credits": 30,
+    "seconds": 4,
+    "prompt": "Eerie storybook orchestral boss intro sting for an arcane sorcerer: shimmering celesta and glassy swell, a low choir, a reversed cymbal into a dark brass hit, F-sharp minor, 4 seconds, clear ending.",
+    "settings": {
+      "duration_seconds": 4,
+      "instrumental": true,
+      "lyrics_type": "instrumental"
+    },
+    "model": "eleven_music_v2_5",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 3.699583,
+      "lufs": -16.8,
+      "truePeak": -2.3
+    },
+    "problems": []
+  },
+  {
+    "id": "stg_boss_intro_unsung",
+    "kind": "stinger",
+    "out": "stinger",
+    "files": [
+      "public/assets/audio/stinger/stg_boss_intro_unsung.ogg",
+      "public/assets/audio/stinger/stg_boss_intro_unsung.m4a"
+    ],
+    "node_id": "pgKoV2nNo52F36p6gW0j",
+    "generation_id": "AdKoQk5Ae0UvwtWqyfnd",
+    "credits": 30,
+    "seconds": 4,
+    "prompt": "Haunting storybook orchestral boss intro sting for the final nightmare: a lone music-box lullaby over a deep choir and drowned low brass, swelling into a crushing orchestral hit, B minor, 4 seconds, clear ending.",
+    "settings": {
+      "duration_seconds": 4,
+      "instrumental": true,
+      "lyrics_type": "instrumental"
+    },
+    "model": "eleven_music_v2_5",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 2.961729,
+      "lufs": -17.9,
+      "truePeak": -2.3
+    },
+    "problems": []
+  },
+  {
+    "id": "stg_edge_warning",
+    "kind": "stinger",
+    "out": "stinger",
+    "files": [
+      "public/assets/audio/stinger/stg_edge_warning.ogg",
+      "public/assets/audio/stinger/stg_edge_warning.m4a"
+    ],
+    "node_id": "fqnENN4YNt1TkCTKhfzZ",
+    "generation_id": "Q8J2Z3mizXfBhPN00Zx0",
+    "credits": 22,
+    "seconds": 3,
+    "prompt": "Ominous storybook orchestral warning sting for a looming guardian at the edge of the world: a low tremolo string swell and a muted horn call rising into a tense unresolved dissonant chord, 3 seconds, clear ending.",
+    "settings": {
+      "duration_seconds": 3,
+      "instrumental": true,
+      "lyrics_type": "instrumental"
+    },
+    "model": "eleven_music_v2_5",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 2.096396,
+      "lufs": -17,
+      "truePeak": -2.2
+    },
+    "problems": []
+  },
+  {
+    "id": "mus_pacha_combat",
+    "kind": "music",
+    "out": "music",
+    "files": [
+      "public/assets/audio/music/mus_pacha_combat.ogg",
+      "public/assets/audio/music/mus_pacha_combat.m4a"
+    ],
+    "node_id": "rvDv5ymg0jHWZYfFIqYQ",
+    "generation_id": "8BFOMoptYyya9JzpstYM",
+    "credits": 497,
+    "seconds": 66.32,
+    "prompt": "Energetic battle version of a mystical dreamland exploration theme in a whimsical storybook folk-orchestral style: the same twinkling music box and celesta motif and warm flute melody, now over driving staccato strings, rapid harp arpeggios, punchy hand percussion, frame drums and taiko, soft wordless choir pads and wind chimes, 152 BPM in 4/4, G Lydian, magical, urgent and exciting but playful, steady high energy, seamless loop, no intro fade, no ending.",
+    "settings": {
+      "duration_seconds": 66.32,
+      "instrumental": true,
+      "lyrics_type": "instrumental"
+    },
+    "model": "eleven_music_v2_5",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "bpm": 152,
+    "bars": 40,
+    "measured": {
+      "duration": 63.131833,
+      "lufs": -16,
+      "truePeak": -4.3
+    },
+    "problems": [],
+    "notes": [
+      "loop seam crossfade of 2 bars (--xfade-bars 2), not the default 1: the take was 41.98 bars at 152 BPM, so the loop is 40 bars (63.13 s) and lasts as long as mus_pacha's 20 bars at 76 BPM (63.17 s)"
+    ]
+  },
+  {
+    "id": "mus_old_song",
+    "kind": "music",
+    "out": "music",
+    "files": [
+      "public/assets/audio/music/mus_old_song.ogg",
+      "public/assets/audio/music/mus_old_song.m4a"
+    ],
+    "node_id": "bhcGtVFhiANTUVqIeWvQ",
+    "generation_id": "yUfNORy6CiPRQCfFD9hs",
+    "credits": 525,
+    "seconds": 70,
+    "prompt": "Tender epilogue folk lullaby in a whimsical storybook folk-orchestral style, the old song sung at last: a warm, gentle solo female voice singing the lullaby melody wordlessly on soft 'ooh' and 'la' syllables, a mournful solo fiddle answering her, harp, music box and celesta glints, soft strings and a distant tolling bell, 72 BPM in 4/4, B minor, bittersweet, peaceful and healing, calm steady energy, seamless loop, no intro fade, no ending.",
+    "settings": {
+      "duration_seconds": 70,
+      "instrumental": false,
+      "lyrics_type": "custom",
+      "lyrics": "[Verse]\nOoh, ooh, ooh\nLa la, la la la\nOoh, ooh, ooh\nLa la la\n\n[Chorus]\nAh, ah, ah\nLa la, la la la\nOoh, ooh\nLa la la"
+    },
+    "model": "eleven_music_v2_5",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "bpm": 72,
+    "bars": 20,
+    "measured": {
+      "duration": 66.673167,
+      "lufs": -16,
+      "truePeak": -3
+    },
+    "problems": []
+  },
+  {
+    "id": "stg_dream_enter",
+    "kind": "stinger",
+    "out": "stinger",
+    "files": [
+      "public/assets/audio/stinger/stg_dream_enter.ogg",
+      "public/assets/audio/stinger/stg_dream_enter.m4a"
+    ],
+    "node_id": "HCP33CcSZTWG2bBzp49Z",
+    "generation_id": "UevH5CruvrxFyhDzPjel",
+    "credits": 22,
+    "seconds": 3,
+    "prompt": "Dreamy storybook orchestral sting for drifting off into a dream: a soft descending celesta and music box figure over an airy shimmering string swell and a gentle harp, E-flat major, hazy and tender, 3 seconds, clear ending.",
+    "settings": {
+      "duration_seconds": 3,
+      "instrumental": true,
+      "lyrics_type": "instrumental"
+    },
+    "model": "eleven_music_v2_5",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 2.69525,
+      "lufs": -17.6,
+      "truePeak": -2.3
+    },
+    "problems": []
+  },
+  {
+    "id": "stg_dream_wake",
+    "kind": "stinger",
+    "out": "stinger",
+    "files": [
+      "public/assets/audio/stinger/stg_dream_wake.ogg",
+      "public/assets/audio/stinger/stg_dream_wake.m4a"
+    ],
+    "node_id": "Ii9LRldxRnXiNfbclqNB",
+    "generation_id": "gH65y6p5BAzsYKAZmbwl",
+    "credits": 22,
+    "seconds": 3,
+    "prompt": "Gentle storybook orchestral sting for waking from a dream: a rising harp glissando and soft bells resolving on a warm bright chord, E-flat major, 3 seconds, clear ending.",
+    "settings": {
+      "duration_seconds": 3,
+      "instrumental": true,
+      "lyrics_type": "instrumental"
+    },
+    "model": "eleven_music_v2_5",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 2.666104,
+      "lufs": -13.8,
+      "truePeak": -2.4
+    },
+    "problems": []
   }
 ]

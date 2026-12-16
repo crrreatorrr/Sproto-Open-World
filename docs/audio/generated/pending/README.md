@@ -64,20 +64,23 @@ charged); the other four in that batch ran. Left to run, in this order: `sfx_bos
 intro stings, `stg_edge_warning`, `mus_pacha_combat`, `mus_old_song`, the six spells, the two dream stingers
 (14 nodes, about 1,162 credits).
 
-Generation stopped on a 429 `daily_generation_limit_reached` (the Creator plan's daily Flows
-allowance, account-wide). Every node below is already on flow `XstQWlvlXf16Mrs03CCx`, labelled with
-its sound id, with the prompt and settings from `docs/audio/prompts/<group>.json`. Every pending
-SFX entry (groups 02–06) now has a node; none has run, so none was charged. 07_music's nodes are in 07_music.tsv.
-To resume: run them with `creative_run_flow_nodes` (at most 5 node ids per call, 4 for music,
-`generations_count: 1`), log each cost with `ledger.mjs add`, then process as in
-`~/games/audio-overhaul/SESSION_BRIEF.md`.
+Thirteenth turn (2026-12-16): the 14 takes (1,158 credits), with no daily limit: `sfx_boss_summon`, the arcane
+and unsung intro stings, `stg_edge_warning`, `mus_pacha_combat`, `mus_old_song`, the six spells and the two dream
+stingers. Every sound in the manifest now has its file. `mus_pacha_combat`'s take was 41.98 bars, so it was
+processed with a two-bar seam crossfade (`--xfade-bars 2`): 40 bars, as long as `mus_pacha`'s 20.
+
+Every node with a manifest entry has run. The rows left in these TSVs are nodes on flow
+`XstQWlvlXf16Mrs03CCx` that are not to run (see the table). Generation is limited by the Creator plan's daily
+Flows allowance (a 429 `daily_generation_limit_reached`, account-wide, not charged). To run one: `creative_run_flow_nodes`
+(at most 5 node ids per call, 4 for music, `generations_count: 1`), log each cost with `ledger.mjs add`, then
+process as in `~/games/audio-overhaul/SESSION_BRIEF.md`.
 
 | File | Group | Notes |
 |---|---|---|
 | 02_player_a.tsv | nothing left to run (3 nodes, all to skip) | `sfx_staff_sunder` is not in the manifest and `sfx_staff_hit_light_01`/`_02` are already generated |
 | 02_player_b.json entries with empty `files` | only `sfx_xp_gain`, which is not in the manifest (skip) | every other entry is generated |
-| 03_spells_guns.tsv | 49 nodes: 6 spells to run (the last 6 rows) and 43 not to run: 32 guns and bullets (`synth`: the code plays them) and 11 not in the manifest (arcane/fire travel, gun rocket loop, terrain hits, whiz, shells, swap) | the spells are done, see `../03_spells_guns.json` |
+| 03_spells_guns.tsv | 43 left, none to run: 32 guns and bullets (`synth`: the code plays them) and 11 not in the manifest (arcane/fire travel, gun rocket loop, terrain hits, whiz, shells, swap) | the spells are done, see `../03_spells_guns.json` |
 | 04_enemies_{a,b,c}.tsv | 52 left, none to run: none is in the manifest (the animal calls, the extra robot, bird, ember and swarm sounds) | loops: imp propeller, robot laser, swarm, mount flight |
-| 05_bosses.tsv | `sfx_boss_summon` to run (the last row); the other 20 nodes are to skip (the 3 shared-pack ids, 6 already generated, 11 not in the manifest); every boss sound is in `../05_bosses.json` | `sfx_tinnitus` is filed here with the boss tension cues |
+| 05_bosses.tsv | 20 left, none to run (the 3 shared-pack ids, 6 already generated, 11 not in the manifest); every boss sound is in `../05_bosses.json` | `sfx_tinnitus` is filed here with the boss tension cues |
 | 06_ambience.tsv | nothing left: every row is in `../06_ambience.json` | thunder is on the ambience bus, so it went to `audio/ambience` |
-| 07_music.tsv | 11 left: the last 7 rows to run (the arcane and unsung intros, edge warning, `mus_pacha_combat`, `mus_old_song`, 2 dream stingers); `mus_boss_warden`/`_p2`, `stg_quest_start` and `stg_secret_found` not to run | every boss theme the director uses is done (one take each); the warden pair is not used by the director (its elites play the arcane pair) and `stg_quest_start`/`stg_secret_found` are not in the manifest: skip those; loops `--loop --bpm` |
+| 07_music.tsv | 4 left, none to run: `mus_boss_warden`/`_p2`, `stg_quest_start` and `stg_secret_found` | every boss theme the director uses is done (one take each); the warden pair is not used by the director (its elites play the arcane pair) and `stg_quest_start`/`stg_secret_found` are not in the manifest: skip those; loops `--loop --bpm` |

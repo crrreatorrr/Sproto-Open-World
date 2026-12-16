@@ -324,15 +324,15 @@ readonly runtime: AudioRuntime | null;  readonly locked: boolean
     where it equals `SOUND_DEFAULTS` (priority 50, maxInstances 4, pitchJitter 0.03, gainJitterDb
     1.5, …). `soundDef()` fills the defaults in; a missing `minGapMs` becomes 25.
   - `art/audio/sound_manifest.json`: every entry merged, with `files`, in the AUDIO_SPEC §7 shape.
-- **Statuses** (491 entries after the twelfth generation turn, 2026-12-16):
+- **Statuses** (491 entries after the thirteenth generation turn, 2026-12-16):
 
   | Status | Meaning | At run time | Count |
   |---|---|---|---|
   | `existing` | a legacy flat file (`dir: 'legacy'`, camelCase id) | plays | 33 |
-  | `new` | an owned file generated during the overhaul, or a shared-pack copy | plays | 89 |
-  | `generated` | an owned file from the resumed generation | plays | 336 |
-  | `pending` | no file yet | fallback or nothing | 12 |
-  | `planned` | no file yet | fallback or nothing | 2 |
+  | `new` | an owned file generated during the overhaul, or a shared-pack copy | plays | 96 |
+  | `generated` | an owned file from the resumed generation | plays | 343 |
+  | `pending` | no file yet | fallback or nothing | 0 |
+  | `planned` | no file yet | fallback or nothing | 0 |
   | `synth` | made in code (the guns) | the code's synth | 19 |
 
   `pending` and `planned` behave the same. A pending or planned id with a fallback plays its legacy
@@ -569,7 +569,7 @@ death plays where it was last seen. A dungeon boss has no position: its sounds a
 - **Beds:** one streamed loop per zone on the ambience bus, 2D. A new zone's bed takes over after
   2 s there, crossfading over 3 s. Ids are in `BEDS` and SOUND_MAP.md. Dungeons use
   `amb_dungeon`, else the Rootdeep's cave bed.
-- **Pending beds:** every bed file is `planned` today. A bed with no file plays the synth bed of its
+- **Pending beds:** every bed has its file today. A bed with no file plays the synth bed of its
   nearest Sproutvale zone (`SynthBed`), as before the overhaul. Once its file exists, the synth plays
   only the "life" one-shots over it at −6 dB, or none for a bed without life (the cave, dungeons).
 - **Dream:** `amb_dream` over the region bed when it exists; until then the region bed at −4 dB.
@@ -590,7 +590,7 @@ death plays where it was last seen. A dungeon boss has no position: its sounds a
     to 5 dB off (§3.5).
   - The town clock tower strikes `sfx_bell_true` every 60–120 s once the Bell quest is done, within
     220 m.
-  - An emitter whose file is pending is silent and never played. Every emitter loop is `planned`
+  - An emitter whose file is pending is silent and never played. Every emitter loop has its file
     today. Emitter loops stop when the player leaves the world.
 
 ### 3.12 Footsteps and locomotion (`world/footsteps.ts`, `world/locomotion.ts`)
@@ -777,7 +777,7 @@ targets. Every `aacLeadSec` measures 0, so no manifest entry sets `music.lead`.
 | Deferred sound runtime (gzip) | — | **≤ 48 KiB** (was 40) | Measured 41 KiB at the overhaul's commit and 43.9 KiB after the architecture pass (spatial voices and occlusion, the director's fixes, voice stealing, the revive path). The generated table (486 entries then) is about 6 KiB of it; a denser format saves under 0.5 KiB. Loading the table as a fetched JSON would bring the chunk back under 40 KiB. 48 is the measurement plus about 10%. Nothing waits for the chunk. |
 | Audio per scope (ogg) | — | boot ≤ 512 KiB of effects (the title track reported beside it), play ≤ 2 MiB, late ≤ 3 MiB, each `region:*` and `boss:*` ≤ 3 MiB, dream ≤ 2 MiB, dungeon reported | `check-budgets` sums the `.ogg` of every `new` and `generated` entry by scope, from `dist/` (run `npm run build` first); a sound in several scopes counts in each. |
 | Region payloads (≤ 30 MiB under `world/`) | — | unchanged | Audio is not under `world/`. |
-| Repo size | 0.9 MB audio | about 65 MB after the twelfth generation turn (music 37 MB, ambience 14 MB, sfx 12 MB, stingers 0.8 MB, ui 0.4 MB); 14 sounds are left | Each player downloads one format, by scope, on demand. |
+| Repo size | 0.9 MB audio | about 69 MB after the thirteenth generation turn (music 41 MB, ambience 14 MB, sfx 12 MB, stingers 1.1 MB, ui 0.4 MB); every sound in the manifest has its file | Each player downloads one format, by scope, on demand. |
 | Memory | about 1 MB decoded | music ≤ 81 MB decoded (3 resident), sfx scopes about 15–25 MB, beds streamed | Low-memory devices stream music. |
 
 Spec §2.3: the one raised budget is the sound runtime row, written up here and in
@@ -925,41 +925,17 @@ generator, the table, four fragments and every plugin and test for no change in 
 From AUDIO_SPEC (§1–§9), its review (`ARCHITECTURE_REVIEW.md`) and the pass's open items, at
 e749069:
 
-**Files** (the biggest gap; generation stopped on the provider's daily limit,
-`docs/audio/generated/pending/README.md`):
+**Files** (done; the generation log is `docs/audio/generated/pending/README.md`):
 
-- **Boss themes (§5):** every family's pair exists (beast, sky, tyrant, arcane, `mus_unsung`,
-  `mus_unsung_p2`; one take each). Missing: the epilogue `mus_old_song`. The warden family's
-  `mus_boss_warden`/`_p2` nodes are on the flow but not run: the warden elites use the arcane pair
-  (`bossTension.ts`).
-- **Boss SFX:** every boss and elite sound with a flow node exists (the intro impact and phase
-  riser/hit are shared-pack copies). `sfx_boss_summon` has a prompt in the manifest but no node: it
-  plays its `bossRoar` stand-in. `pending/05_bosses.tsv` keeps only nodes to skip.
-- **Other music:** `mus_pacha`, `mus_pacha_combat` and `mus_dream` (the chains fall back, §3.8).
-- **Stingers:** `stg_boss_intro`, `stg_victory` and `stg_defeat` exist; 11 `stg_*` do not. Level
-  up and quest complete play legacy stand-ins; the rest are skipped. The five per-family intro stings are in the manifest as
-  `planned`.
-- **Beds and emitters:** every bed, crowd and emitter loop is `planned`. Beds play the synth
-  stand-ins; emitters, rain and crowds are silent.
-- **Player and spells:** every player, pickup, shrine, spell and status sound with a flow node
-  exists, except `sfx_staff_sunder` and `sfx_xp_gain` (prompts with nodes, but not in the
-  manifest). The gun and bullet entries stay `synth`: their flow nodes are not run, because the
-  code plays them.
-- **Ungenerated sounds by status** (14 of 491):
-
-  | Status | One-shots with a fallback (play a legacy stand-in) | One-shots with none (silent) | Loops (silent) |
-  |---|---|---|---|
-  | `pending` (12) | 7 | 3 | 2 |
-  | `planned` (2) | 0 | 2 | 0 |
-  | **Total** | **7** | **5** | **2** |
-
-  The 2 loops are music (`mus_pacha_combat` and `mus_old_song`, covered by the director's chains).
-  The 7 with a fallback are `sfx_boss_summon` and six spell sounds. The 5 silent one-shots are
-  music-bus cues: the arcane and unsung intro stings (the shared `stg_boss_intro` plays meanwhile),
-  `stg_edge_warning` and the two dream stingers. Each of the 14 has a flow node, not run yet. Every
-  bed, emitter, crowd, the rain and the thunder has its file. The 19 `synth` guns play their synth.
-- **The resumed generations** in `docs/audio/generated/*.json` are not merged into the fragments
-  yet.
+- **Every manifest sound has its file** after the thirteenth generation turn (2026-12-16): all
+  six boss families' pairs and the epilogue `mus_old_song`, `mus_pacha`, `mus_pacha_combat` and
+  `mus_dream`, every `stg_*` (the five per-family intro stings included), `sfx_boss_summon`, every
+  spell, bed, crowd and emitter. No entry is `pending` or `planned`; the 19 `synth` guns play their
+  synth. The warden family's `mus_boss_warden`/`_p2` nodes are on the flow but not run: the warden
+  elites use the arcane pair (`bossTension.ts`). `sfx_staff_sunder` and `sfx_xp_gain` have prompts
+  and nodes but are not in the manifest.
+- **The resumed generations** in `docs/audio/generated/*.json` are merged into the fragments: each
+  generated entry's `source` names its generation.
 
 **Engine and mixer:**
 
