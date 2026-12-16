@@ -168,7 +168,7 @@ describe('§9 boss p1 → p2', () => {
   it('without a generated riser: the next bar, the place carried modulo the p2 loop, a 0.4 s equal-power crossfade', () => {
     const h = playing();
     // No riser, and no intro stinger (the fake stinger never ends, so its dip would stay on).
-    for (const id of ['sfx_boss_phase_riser', 'stg_boss_intro']) h.engine.fileMissing(id);
+    for (const id of ['sfx_boss_phase_riser', 'stg_boss_intro', 'stg_boss_intro_beast']) h.engine.fileMissing(id);
     fight(h, 29);
     const theme = h.engine.last('mus_boss_beast')!.h;
     h.event({ type: 'bossPhase', boss: BOSS, phase: 2 });
@@ -357,7 +357,7 @@ describe('cheap extras that were not built', () => {
     expect(h.state()).toBe('boss_p2');
   });
 
-  it('per-family intro stings are in the manifest (planned) and play once they exist; the shared one until then', () => {
+  it('per-family intro stings are in the manifest and play once they exist; the shared one until then', () => {
     const h = playing();
     for (const f of ['beast', 'sky', 'tyrant', 'arcane', 'unsung']) {
       const d = h.engine.def(`stg_boss_intro_${f}`);
@@ -365,6 +365,7 @@ describe('cheap extras that were not built', () => {
       expect(d!.fallback, f).toBeUndefined();
     }
     h.engine.fileArrives('stg_boss_intro');
+    h.engine.fileMissing('stg_boss_intro_sky');
     h.world.add(bossEntity(BOSS, 'skyfire_drake', 'intro'));
     h.event({ type: 'bossIntro', boss: BOSS });
     expect(h.engine.played('stg_boss_intro')).toHaveLength(1);

@@ -6321,7 +6321,7 @@
   },
   {
     "id": "sfx_enemy_slam",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -6343,12 +6343,15 @@
     "source": {
       "generator": "elevenlabs",
       "model": "eleven_text_to_sound_v3",
-      "prompt": "Heavy creature weapon slamming into the ground, deep thud with a dirt crunch and a short rumble, stylized cartoon game sound, clean, punchy",
+      "prompt": "Huge monster ground slam, a heavy crushing thud into the earth with a short rumbling shockwave and scattering debris, stylized cartoon game sound, clean, punchy",
       "settings": {
         "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "FpsKiQzCcS2de95IpWQt",
+      "credits": 2
     }
   },
   {
@@ -6509,7 +6512,7 @@
   },
   {
     "id": "sfx_enemy_tell_charge",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -6531,12 +6534,15 @@
     "source": {
       "generator": "elevenlabs",
       "model": "eleven_text_to_sound_v3",
-      "prompt": "Creature digging in to charge, low snorting growl with scraping claws building up, stylized cartoon game sound, clean, punchy",
+      "prompt": "Monster winding up to charge, a quick rising growling whoosh building tension with a scrape of claws on dirt, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1,
+        "duration_seconds": 0.9,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "sGYGG1VFj8PpuhH9paB7",
+      "credits": 1
     }
   },
   {
