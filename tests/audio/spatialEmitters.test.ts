@@ -183,9 +183,20 @@ describe('Emitters', () => {
     const shrine = { interactable: { kind: 'shrine' }, tf: { pos: at(5, 0, 5) } };
     for (let i = 0; i < 8; i++) h.em.frame(EVERY, at(5, 0, 6), cells, view([shrine], { 'mill.running': 1, 'beacon.lit': 1 }));
     const expected = [...new Set([...Object.values(EMITTERS).map((d) => d.sound), SHRINE_HUM.sound])].filter(hasFile);
-    expect(new Set(h.played.map((p) => p.id))).toEqual(new Set(expected.slice(0, MAX_EMITTERS)));
-    // Every emitter sound is still to be generated today: nothing plays at all.
+    // Only sounds with a file play, and never more voices than the cap (selection is by distance,
+    // so which ones win is the selection tests' business).
+    for (const id of new Set(h.played.map((p) => p.id))) expect(expected, id).toContain(id);
+    expect(h.live().length).toBeLessThanOrEqual(MAX_EMITTERS);
     if (expected.length === 0) expect(h.played).toHaveLength(0);
+  });
+
+  it('a sound whose file is pending stays silent while the others play', () => {
+    const pending = new Set(['amb_em_campfire', SHRINE_HUM.sound]);
+    const h = harness((id) => !pending.has(id));
+    const cells = cellsOf({ bld_signal_fire: flat([5, 5]), fountain: flat([6, 6]) });
+    const shrine = { interactable: { kind: 'shrine' }, tf: { pos: at(5, 0, 5) } };
+    for (let i = 0; i < 8; i++) h.em.frame(EVERY, at(5, 0, 6), cells, view([shrine]));
+    expect(h.played.map((p) => p.id)).toEqual(['amb_em_fountain']);
   });
 
   it('stop() fades everything and starts afresh', () => {

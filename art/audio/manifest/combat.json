@@ -2978,7 +2978,7 @@
   },
   {
     "id": "sfx_call_adds_bell",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -3006,12 +3006,15 @@
         "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "OZp1aMrJZvm1OSCuUHmQ",
+      "credits": 2
     }
   },
   {
     "id": "sfx_camp_horn",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -3040,7 +3043,10 @@
         "duration_seconds": 2,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "HMgn5b0k0NOS74FmMHy0",
+      "credits": 3
     }
   },
   {
@@ -3078,7 +3084,7 @@
   },
   {
     "id": "sfx_coin_ring",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -3106,12 +3112,15 @@
         "duration_seconds": 0.8,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "vkUrgwFKLnzPas5XL3d8",
+      "credits": 1
     }
   },
   {
     "id": "sfx_dummy_break",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -3136,12 +3145,15 @@
         "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "fyy1Yg1P0qbkIznpvFZy",
+      "credits": 2
     }
   },
   {
     "id": "sfx_dummy_hit",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -3168,11 +3180,18 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Wooden training dummy struck, hollow wooden thunk with a straw rustle, stylized cartoon game sound, clean, punchy",
         "Straw training dummy hit, dry stuffed thump, stylized cartoon game sound, clean, punchy",
         "Training dummy whacked, solid wooden knock with a wobbly creak, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "meKy0KwtDU2PZ8Shd7Mt",
+        "yba5T0tIvQ9JKnWDHdBN",
+        "a4aR9pChG9Vj6WGxqkdW"
+      ],
+      "credits": 3
     }
   },
   {
@@ -5526,7 +5545,7 @@
   },
   {
     "id": "sfx_en_robot_rivet",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -5556,15 +5575,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Rivet gun firing, sharp pneumatic thunk with a metal ping, stylized cartoon game sound, clean, punchy",
         "Rivet gun burst shot, punchy pneumatic pop and clank, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "BdmLjotYaQNVqI78pmta",
+        "NhkmzazoYGgXXQ5nTVlj"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_en_seed_pop",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -5593,10 +5618,16 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Seed pod popping, sharp woody pop with seeds spraying, stylized cartoon game sound, clean, punchy",
         "Plant pod bursting, crisp crack with a scatter of seeds, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "6vRYla8z9jIUD766i4TE",
+        "HxdL28KCWszPRvxT3ZVt"
+      ],
+      "credits": 2
     }
   },
   {
@@ -6005,7 +6036,7 @@
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
-    "variants": 1,
+    "variants": 2,
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
@@ -6026,10 +6057,16 @@
         "loop": false
       },
       "flow_id": "XstQWlvlXf16Mrs03CCx",
-      "generation_id": "cl3IepXEi7Vu61xtS2dj",
-      "credits": 1
-    },
-    "notes": "1 of 2 takes generated, so it plays as 1 variant (file renamed from sfx_en_spore_puff_01)."
+      "variant_prompts": [
+        "Mushroom spore puff, soft dusty pffft burst, stylized cartoon game sound, clean, punchy",
+        "Spore cloud released, airy powdery puff with a soft hiss, stylized cartoon game sound, clean, punchy"
+      ],
+      "generation_ids": [
+        "cl3IepXEi7Vu61xtS2dj",
+        "r5R5YJPGLP4PyfT6SBMU"
+      ],
+      "credits": 2
+    }
   },
   {
     "id": "sfx_en_sprout_alert",
@@ -6196,7 +6233,7 @@
   },
   {
     "id": "sfx_enemy_projectile",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -6226,15 +6263,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Creature spitting a projectile, quick wet launch whoosh, stylized cartoon game sound, clean, punchy",
         "Monster launching a missile, short puff and whoosh, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "OaYkwsEYCyfbG177YHLl",
+        "Fi10sZdWVMZUQhI1Rj4t"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_enemy_projectile_arcane",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -6264,10 +6307,16 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Dark magic projectile launched, eerie warbling whoosh, stylized cartoon game sound, clean, punchy",
         "Hex bolt fired, buzzing dark zap, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "nNihbM6IexnGDlQfSl3c",
+        "4sYQ2SA817EyMgbHBZ4i"
+      ],
+      "credits": 2
     }
   },
   {
@@ -6304,7 +6353,7 @@
   },
   {
     "id": "sfx_enemy_spawn",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -6327,12 +6376,15 @@
         "duration_seconds": 0.7,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "Qlr2DJ39kPtPsmbHY9eW",
+      "credits": 1
     }
   },
   {
     "id": "sfx_enemy_stagger",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -6359,12 +6411,15 @@
         "duration_seconds": 0.7,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "0i6omWbrfVGzhmfbbuFK",
+      "credits": 1
     }
   },
   {
     "id": "sfx_enemy_swing_heavy",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -6394,15 +6449,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Big monster heavy swing, deep slow whoosh, stylized cartoon game sound, clean, punchy",
         "Large creature smash swing, thick heavy rush of air, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "e1txuHHlsuYR5c6zqYMj",
+        "5m4dkqW4gZ4aYHVA7uRT"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_enemy_swing_light",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -6432,11 +6493,18 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Creature claw swipe, quick sharp air whoosh, stylized cartoon game sound, clean, punchy",
         "Monster arm swing, short rough whoosh, stylized cartoon game sound, clean, punchy",
         "Creature slash, fast swishing whoosh, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "CDGRB8bsUNY8azCGoQS5",
+        "OZhhNIxtgxaqURbsaTXK",
+        "tLZEZ8OXjlXa5MHhWtiy"
+      ],
+      "credits": 3
     }
   },
   {
@@ -6473,7 +6541,7 @@
   },
   {
     "id": "sfx_enemy_tell_unblockable",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -6499,7 +6567,10 @@
         "duration_seconds": 0.8,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "vmzzDKIHlYYfL50CaYlj",
+      "credits": 1
     }
   },
   {
@@ -9995,7 +10066,7 @@
   },
   {
     "id": "sfx_whine_charge",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -10021,7 +10092,10 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "c0zq0F0yCWAfQi9ZvJAw",
+      "credits": 2
     }
   }
 ]

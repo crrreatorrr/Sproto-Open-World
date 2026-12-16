@@ -324,15 +324,15 @@ readonly runtime: AudioRuntime | null;  readonly locked: boolean
     where it equals `SOUND_DEFAULTS` (priority 50, maxInstances 4, pitchJitter 0.03, gainJitterDb
     1.5, …). `soundDef()` fills the defaults in; a missing `minGapMs` becomes 25.
   - `art/audio/sound_manifest.json`: every entry merged, with `files`, in the AUDIO_SPEC §7 shape.
-- **Statuses** (491 entries after the tenth generation turn, 2026-12-16):
+- **Statuses** (491 entries after the eleventh generation turn, 2026-12-16):
 
   | Status | Meaning | At run time | Count |
   |---|---|---|---|
   | `existing` | a legacy flat file (`dir: 'legacy'`, camelCase id) | plays | 33 |
-  | `new` | an owned file generated during the overhaul, or a shared-pack copy | plays | 81 |
-  | `generated` | an owned file from the resumed generation | plays | 277 |
-  | `pending` | no file yet | fallback or nothing | 35 |
-  | `planned` | no file yet | fallback or nothing | 46 |
+  | `new` | an owned file generated during the overhaul, or a shared-pack copy | plays | 86 |
+  | `generated` | an owned file from the resumed generation | plays | 333 |
+  | `pending` | no file yet | fallback or nothing | 15 |
+  | `planned` | no file yet | fallback or nothing | 5 |
   | `synth` | made in code (the guns) | the code's synth | 19 |
 
   `pending` and `planned` behave the same. A pending or planned id with a fallback plays its legacy
@@ -777,7 +777,7 @@ targets. Every `aacLeadSec` measures 0, so no manifest entry sets `music.lead`.
 | Deferred sound runtime (gzip) | — | **≤ 48 KiB** (was 40) | Measured 41 KiB at the overhaul's commit and 43.9 KiB after the architecture pass (spatial voices and occlusion, the director's fixes, voice stealing, the revive path). The generated table (486 entries then) is about 6 KiB of it; a denser format saves under 0.5 KiB. Loading the table as a fetched JSON would bring the chunk back under 40 KiB. 48 is the measurement plus about 10%. Nothing waits for the chunk. |
 | Audio per scope (ogg) | — | boot ≤ 512 KiB of effects (the title track reported beside it), play ≤ 2 MiB, late ≤ 3 MiB, each `region:*` and `boss:*` ≤ 3 MiB, dream ≤ 2 MiB, dungeon reported | `check-budgets` sums the `.ogg` of every `new` and `generated` entry by scope, from `dist/` (run `npm run build` first); a sound in several scopes counts in each. |
 | Region payloads (≤ 30 MiB under `world/`) | — | unchanged | Audio is not under `world/`. |
-| Repo size | 0.9 MB audio | about 46 MB after the tenth generation turn (music 33 MB, sfx 11 MB, ui 0.4 MB, stingers 0.3 MB); about +60 MB at the full set | Each player downloads one format, by scope, on demand. |
+| Repo size | 0.9 MB audio | about 65 MB after the eleventh generation turn (music 37 MB, ambience 14 MB, sfx 12 MB, stingers 0.5 MB, ui 0.4 MB); 20 sounds are left | Each player downloads one format, by scope, on demand. |
 | Memory | about 1 MB decoded | music ≤ 81 MB decoded (3 resident), sfx scopes about 15–25 MB, beds streamed | Low-memory devices stream music. |
 
 Spec §2.3: the one raised budget is the sound runtime row, written up here and in
@@ -945,19 +945,19 @@ e749069:
   exists, except `sfx_staff_sunder` and `sfx_xp_gain` (prompts with nodes, but not in the
   manifest). The gun and bullet entries stay `synth`: their flow nodes are not run, because the
   code plays them.
-- **Ungenerated sounds by status** (81 of 491):
+- **Ungenerated sounds by status** (20 of 491):
 
   | Status | One-shots with a fallback (play a legacy stand-in) | One-shots with none (silent) | Loops (silent) |
   |---|---|---|---|
-  | `pending` (35) | 25 | 6 | 4 |
-  | `planned` (46) | 3 | 12 | 31 |
-  | **Total** | **28** | **18** | **35** |
+  | `pending` (15) | 9 | 4 | 2 |
+  | `planned` (5) | 0 | 5 | 0 |
+  | **Total** | **9** | **9** | **2** |
 
-  The 35 loops: 4 music (`mus_pacha`, `mus_pacha_combat`, `mus_dream`, `mus_old_song`, covered by
-  the director's chains), 30 world (29 `amb_*` and `sfx_singing_ice`: beds covered by the synth
-  stand-ins; emitters, rain and crowds silent) and the bull's flight. The 18 silent one-shots are
-  the bull and other world sounds (8), music-bus cues (9) and thunder. The 19
-  `synth` guns play their synth.
+  The 2 loops are music (`mus_pacha_combat` and `mus_old_song`, covered by the director's chains).
+  The 9 with a fallback are `sfx_boss_summon`, `sfx_enemy_slam`, `sfx_enemy_tell_charge` and six
+  spell sounds. The 9 silent one-shots are music-bus cues: the five boss intros, `stg_edge_warning`,
+  the two dream stingers and `sfx_tinnitus`. None of the 20 has a flow node yet. Every bed, emitter,
+  crowd, the rain and the thunder has its file. The 19 `synth` guns play their synth.
 - **The resumed generations** in `docs/audio/generated/*.json` are not merged into the fragments
   yet.
 
