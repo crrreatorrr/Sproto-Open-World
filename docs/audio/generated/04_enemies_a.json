@@ -2357,8 +2357,8 @@
     "out": "sfx",
     "status": "generated",
     "files": [
-      "public/assets/audio/sfx/sfx_en_agent_death.ogg",
-      "public/assets/audio/sfx/sfx_en_agent_death.m4a"
+      "public/assets/audio/sfx/sfx_en_agent_death_01.ogg",
+      "public/assets/audio/sfx/sfx_en_agent_death_01.m4a"
     ],
     "node_id": "M9xgls78ueMRrTA6Ru3S",
     "generation_id": "pEET8bJlK422jT3Xi6qu",
@@ -2377,20 +2377,20 @@
       "lufs": -13.4,
       "truePeak": -2
     },
-    "problems": [],
-    "notes": [
-      "1 of 2 takes generated (the daily limit stopped the run before sfx_en_agent_death_02), so the file is renamed sfx_en_agent_death and plays as 1 variant"
-    ]
+    "problems": []
   },
   {
     "id": "sfx_en_agent_death_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_agent_death_02.ogg",
+      "public/assets/audio/sfx/sfx_en_agent_death_02.m4a"
+    ],
     "node_id": "jmTLLP4k9rI1yN8aFsiH",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "yhB4N0cnHA9h6MvVwskA",
+    "credits": 2,
     "seconds": 1,
     "prompt": "Man collapsing, choked grunt and a dropped radio clattering, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -2400,11 +2400,12 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.7,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.922125,
+      "lufs": -20.4,
+      "truePeak": -2.9
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_agent_idle",
@@ -2434,11 +2435,14 @@
     "id": "sfx_en_bird_alert_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_bird_alert_01.ogg",
+      "public/assets/audio/sfx/sfx_en_bird_alert_01.m4a"
+    ],
     "node_id": "udcCwyMJvZNRvDucxYYi",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "PEKaQXdKf0jAxCD1l2Gr",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Angry jay bird screeching caw, harsh and loud, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -2448,21 +2452,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.4,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.722875,
+      "lufs": -12.6,
+      "truePeak": -2.2
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_bird_alert_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_bird_alert_02.ogg",
+      "public/assets/audio/sfx/sfx_en_bird_alert_02.m4a"
+    ],
     "node_id": "r0vFIxofG1asoQ6o3djM",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "Yvp6vUhC31h0QY3RC5Xg",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Bird of prey alarm call, sharp piercing screech, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -2472,10 +2480,11 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.4,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.749375,
+      "lufs": -10.8,
+      "truePeak": -2.5
+    },
+    "problems": []
   }
 ]

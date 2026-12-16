@@ -3,11 +3,14 @@
     "id": "sfx_en_bird_attack_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_bird_attack.ogg",
+      "public/assets/audio/sfx/sfx_en_bird_attack.m4a"
+    ],
     "node_id": "4cCoV4W7kxaqXGc2ktro",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "qDHiHQIz5uPTeF70kt87",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Bird diving attack, sharp screech with fast wing flaps, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -17,9 +20,14 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
+    "measured": {
+      "duration": 0.491833,
+      "lufs": -15.3,
+      "truePeak": -2.6
+    },
+    "problems": [],
+    "notes": [
+      "1 of 3 takes generated (the daily limit refused sfx_en_bird_attack_02), so the file is renamed sfx_en_bird_attack and plays as 1 variant"
     ]
   },
   {
