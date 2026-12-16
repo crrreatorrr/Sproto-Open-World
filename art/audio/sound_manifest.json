@@ -7097,7 +7097,7 @@
   },
   {
     "id": "sfx_en_blob_death",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -7131,15 +7131,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Blob creature defeated, wet deflating gurgle collapsing into a puddle, stylized cartoon game sound, clean, punchy",
         "Slime creature bursting, gooey splatter and dripping, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "ok7P02PS1LgP4NCQsVAq",
+        "TqQ9Q0SozLkwgwPdq5os"
+      ],
+      "credits": 4
     }
   },
   {
     "id": "sfx_en_blob_pain",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -7173,11 +7179,18 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Blob creature hit, squishy squelch with a gurgle, stylized cartoon game sound, clean, punchy",
         "Slime creature hurt, wet bloop and a pained gurgle, stylized cartoon game sound, clean, punchy",
         "Mud creature struck, sloppy splat, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "84CK1O66RSqkoG6lGmYY",
+        "Zqk8Z2ula9FNDNkDQE5e",
+        "F1tApQ4RlakcaWN1jfFc"
+      ],
+      "credits": 3
     }
   },
   {
@@ -7755,7 +7768,7 @@
   },
   {
     "id": "sfx_en_crystal_alert",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -7785,15 +7798,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Crystal construct activating, rising resonant crystal hum with chiming, stylized cartoon game sound, clean, punchy",
         "Ice creature stirring, cracking ice groan with glassy tinkles, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "2QFB6YbX6fC2yguynv8B",
+        "0keC1PlTYPvYThzjqJbi"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_en_crystal_attack",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -7826,16 +7845,23 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Crystal construct attack, sharp glassy whoosh with ringing chimes, stylized cartoon game sound, clean, punchy",
         "Ice creature lunging, crackling frost burst, stylized cartoon game sound, clean, punchy",
         "Crystal shards launched, tinkling glassy spray, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "7wKYKd3A9AuIfUuizqwR",
+        "Zp1pXIe7u319cfQ07n6a",
+        "CKDzN1it7IAPflpljX3z"
+      ],
+      "credits": 3
     }
   },
   {
     "id": "sfx_en_crystal_death",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -7869,15 +7895,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Crystal construct shattering, explosive glassy burst with shards raining down, stylized cartoon game sound, clean, punchy",
         "Ice creature breaking apart, cracking groan into a tinkling collapse, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "hT16R67XgPAKZb7Ri7da",
+        "4ZQZYolY3iLPpimBlLdb"
+      ],
+      "credits": 4
     }
   },
   {
     "id": "sfx_en_crystal_pain",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -7911,26 +7943,31 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Crystal hit, sharp glassy crack with a ringing ping, stylized cartoon game sound, clean, punchy",
         "Ice creature struck, crunchy ice chip and a tinkle, stylized cartoon game sound, clean, punchy",
         "Crystal construct damaged, discordant chime with a crack, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "OLiU3fcQ4aiSPYKry37i",
+        "XKi3JG3LdaLkHN2gwd2R",
+        "xivbg1AXed1fh8J3sJBt"
+      ],
+      "credits": 3
     }
   },
   {
     "id": "sfx_en_ember_alert",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
-      "audio/sfx/sfx_en_ember_alert_01.ogg",
-      "audio/sfx/sfx_en_ember_alert_01.m4a",
-      "audio/sfx/sfx_en_ember_alert_02.ogg",
-      "audio/sfx/sfx_en_ember_alert_02.m4a"
+      "audio/sfx/sfx_en_ember_alert.ogg",
+      "audio/sfx/sfx_en_ember_alert.m4a"
     ],
     "dir": "sfx",
-    "variants": 2,
+    "variants": 1,
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
@@ -7950,11 +7987,11 @@
         "prompt_influence": 0.5,
         "loop": false
       },
-      "variant_prompts": [
-        "Fire spirit flaring up, roaring whoosh of flame with crackle, stylized cartoon game sound, clean, punchy",
-        "Ember creature alert, hissing flare and popping embers, stylized cartoon game sound, clean, punchy"
-      ]
-    }
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "EETojrEyionf5udYA4xS",
+      "credits": 1
+    },
+    "notes": "1 of 2 takes generated, so it plays as 1 variant (file renamed from sfx_en_ember_alert_01)."
   },
   {
     "id": "sfx_en_ember_attack",
@@ -8276,7 +8313,7 @@
   },
   {
     "id": "sfx_en_husk_alert",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -8306,15 +8343,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Scarecrow creature stirring, dry straw rustle with a raspy hiss, stylized cartoon game sound, clean, punchy",
         "Bamboo creature alert, hollow bamboo clacks and a sharp hiss, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "KrSGJEnF1e9Qwcx3fvrX",
+        "KOfjVsIV2jwVxSZ37Ios"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_en_husk_attack",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -8347,26 +8390,31 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Straw creature swiping, dry rustling whoosh with a creak, stylized cartoon game sound, clean, punchy",
         "Bamboo blade slash, sharp hollow swish and clack, stylized cartoon game sound, clean, punchy",
         "Plant creature lashing out, whipping stems and a hiss, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "tAx3l9gbyCtxHcPAQj46",
+        "pK3Res3a73p8fkBPiXbE",
+        "RdYhBXo7os3YdlVh4vK8"
+      ],
+      "credits": 3
     }
   },
   {
     "id": "sfx_en_husk_death",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
-      "audio/sfx/sfx_en_husk_death_01.ogg",
-      "audio/sfx/sfx_en_husk_death_01.m4a",
-      "audio/sfx/sfx_en_husk_death_02.ogg",
-      "audio/sfx/sfx_en_husk_death_02.m4a"
+      "audio/sfx/sfx_en_husk_death.ogg",
+      "audio/sfx/sfx_en_husk_death.m4a"
     ],
     "dir": "sfx",
-    "variants": 2,
+    "variants": 1,
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
@@ -8390,15 +8438,15 @@
         "prompt_influence": 0.5,
         "loop": false
       },
-      "variant_prompts": [
-        "Scarecrow collapsing, straw scattering with a creaky wooden fall, stylized cartoon game sound, clean, punchy",
-        "Plant creature withering, dry crackling crumble and rustling leaves settling, stylized cartoon game sound, clean, punchy"
-      ]
-    }
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "8yPjxOAr37mG1pJ1CtjS",
+      "credits": 2
+    },
+    "notes": "1 of 2 takes generated, so it plays as 1 variant (file renamed from sfx_en_husk_death_01)."
   },
   {
     "id": "sfx_en_husk_pain",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -8432,11 +8480,18 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Straw creature hit, dry crunchy rustle and a raspy croak, stylized cartoon game sound, clean, punchy",
         "Bamboo creature struck, hollow wooden knock and a hiss, stylized cartoon game sound, clean, punchy",
         "Plant creature hurt, snapping twigs and a squeak, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "CaZ1C44662ipKs7IfQiA",
+        "sr1YlyOso0H0uepsJ0va",
+        "Bekbrj5PmyZ9D6d0eWK9"
+      ],
+      "credits": 3
     }
   },
   {
@@ -9133,7 +9188,7 @@
   },
   {
     "id": "sfx_en_serpent_alert",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -9163,15 +9218,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Water serpent rising, sloshing splash with a long hiss, stylized cartoon game sound, clean, punchy",
         "Eel creature surfacing, bubbling water and a sharp hiss, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "kFarGwflNSKsgglsvJIU",
+        "XrHYMniAGjV8i1BEff6P"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_en_serpent_attack",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -9204,16 +9265,23 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Serpent striking, quick lunging hiss with a water splash, stylized cartoon game sound, clean, punchy",
         "Water creature bite, snapping jaws and a wet slap, stylized cartoon game sound, clean, punchy",
         "Serpent tail sweep, heavy water swoosh, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "Nfd30uuvVxADxSR1faNy",
+        "4tJUALeAkSx6EWTg3JfL",
+        "aPepfMy36KWFjThqhvgN"
+      ],
+      "credits": 3
     }
   },
   {
     "id": "sfx_en_serpent_death",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -9247,15 +9315,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Water serpent defeated, long fading hiss sinking with bubbling splashes, stylized cartoon game sound, clean, punchy",
         "Eel creature collapsing, thrashing splash then gurgling bubbles, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "4Dg5mjvaLB8FuwS0YZxW",
+        "oubm6OvpAFoeQpVIeeQY"
+      ],
+      "credits": 4
     }
   },
   {
     "id": "sfx_en_serpent_pain",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -9289,11 +9363,18 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Serpent hurt, sharp hissing squeal, stylized cartoon game sound, clean, punchy",
         "Water creature hit, splashy thrash and a hiss, stylized cartoon game sound, clean, punchy",
         "Eel struck, wet slap and a gurgling screech, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "tj5BqN1Gf1lj7ganPvcR",
+        "vjG5d74V5GFDD1hTTO4w",
+        "SljkJqnRZUI0iiX9SGLL"
+      ],
+      "credits": 3
     }
   },
   {
