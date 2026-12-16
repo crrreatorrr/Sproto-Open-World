@@ -3,9 +3,9 @@
  "game": "Sproto-Open-World",
  "style_tag": "stylized cartoon game sound, clean, punchy",
  "cost_model": "sfx 1.7 credits/s (min 1), music 7.5 credits/s; est_credits includes takes",
- "sounds": 112,
- "entries_count": 127,
- "total_est_credits": 344.3,
+ "sounds": 114,
+ "entries_count": 129,
+ "total_est_credits": 351.7,
  "entries": [
   {
    "id": "sfx_boss_intro_impact",
@@ -2292,6 +2292,44 @@
    "variants": 1,
    "loop": false,
    "est_credits": 2.5
+  },
+  {
+   "id": "sfx_boss_summon",
+   "base_id": "sfx_boss_summon",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Boss calling its minions, a deep commanding war-horn bellow with a swirling magical whoosh of creatures arriving, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 3.1,
+   "node_id": "4aPnrEOdwmSm7cSzQJ8d"
+  },
+  {
+   "id": "sfx_tinnitus",
+   "base_id": "sfx_tinnitus",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ear ringing after a deafening flash, a thin high-pitched steady tone fading slowly to silence, muffled and disorienting, clean, no other sounds",
+   "model_parameters": {
+    "duration_seconds": 2.5,
+    "prompt_influence": 0.7,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 4.3,
+   "node_id": "XeSZIGOrrNHTZnK2ndse"
   }
  ]
 }

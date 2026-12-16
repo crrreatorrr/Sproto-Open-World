@@ -81,8 +81,8 @@ describe('a boss fight with the themes not generated yet (the fallbacks)', () =>
   it('explore → boss_intro → boss_p1 → p2 by rate → victory → explore', () => {
     const h = explore();
     // Whatever the manifest holds today: this fight has no generated theme, riser, phase hit or intro
-    // stinger (the fake stinger never ends, so its dip would stay on).
-    for (const id of ['mus_boss_beast', 'mus_boss_beast_p2', 'stg_boss_intro']) h.engine.fileMissing(id);
+    // stinger, shared or the family's (the fake stinger never ends, so its dip would stay on).
+    for (const id of ['mus_boss_beast', 'mus_boss_beast_p2', 'stg_boss_intro', 'stg_boss_intro_beast']) h.engine.fileMissing(id);
     h.engine.fileMissing('sfx_boss_phase_riser');
     h.engine.fileMissing('sfx_boss_phase_hit');
     const ex = h.engine.last('mus_explore_sproutvale')!.h;
@@ -189,7 +189,9 @@ describe('a boss fight with its themes generated (no code change)', () => {
     h.run(frame);
     b.boss!.state = 'intro';
     h.event({ type: 'bossIntro', boss: BOSS });
-    expect(h.engine.played('stg_boss_intro')).toHaveLength(1);
+    // The beast family's own sting plays in place of the shared one.
+    expect(h.engine.played('stg_boss_intro_beast')).toHaveLength(1);
+    expect(h.engine.played('stg_boss_intro')).toHaveLength(0);
     expect(h.engine.played('sfx_boss_scrapjaw_intro')).toHaveLength(1);
     expect(h.engine.played('bossRoar')).toHaveLength(0);
     h.run(0.5);
@@ -235,7 +237,7 @@ describe('a boss fight with its themes generated (no code change)', () => {
 describe('row 14: the boss gets away', () => {
   it('no boss in intro or fight for 1 s: explore comes back, the scope is released', () => {
     const h = explore();
-    for (const id of ['mus_boss_beast', 'stg_boss_intro']) h.engine.fileMissing(id);
+    for (const id of ['mus_boss_beast', 'stg_boss_intro', 'stg_boss_intro_beast']) h.engine.fileMissing(id);
     const b = scrapjawFight(h);
     const theme = h.engine.last('musicBattle')!.h;
     b.boss!.state = 'idle';

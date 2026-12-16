@@ -3,9 +3,9 @@
  "game": "Sproto-Open-World",
  "style_tag": "stylized cartoon game sound, clean, punchy",
  "cost_model": "sfx 1.7 credits/s (min 1), music 7.5 credits/s; est_credits includes takes",
- "sounds": 72,
- "entries_count": 104,
- "total_est_credits": 159.8,
+ "sounds": 78,
+ "entries_count": 110,
+ "total_est_credits": 169.1,
  "entries": [
   {
    "id": "sfx_spell_arcane_windup",
@@ -1878,6 +1878,120 @@
    "variants": 1,
    "loop": false,
    "est_credits": 1.0
+  },
+  {
+   "id": "sfx_spell_ice_lance",
+   "base_id": "sfx_spell_ice_lance",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Ice spear spell launch, a crisp crystalline crackle forming into a sharp icy whoosh, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.4,
+   "node_id": "GBJiW2nDuUiAxznWINBJ"
+  },
+  {
+   "id": "sfx_spell_arcane_orb",
+   "base_id": "sfx_spell_arcane_orb",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Arcane orb spell cast, a deep warm humming swell of violet magic blooming into a slow pulsing glow, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 2.6,
+   "node_id": "4DuLr0pBh89bp0EGVDQk"
+  },
+  {
+   "id": "sfx_spell_bramble_stun",
+   "base_id": "sfx_spell_bramble_stun",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Thorny bramble vines snapping tight around a charging creature, a woody crunch and creak with a stunned thud, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.9,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.5,
+   "node_id": "OT1bC1x2lWwtXx90xFwU"
+  },
+  {
+   "id": "sfx_spell_ember_pulse",
+   "base_id": "sfx_spell_ember_pulse",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Burst of fire breath, a short whooshing puff of flame with a crackle and hiss, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.2,
+   "node_id": "A2TqugL3gnHUBVlhu02w"
+  },
+  {
+   "id": "sfx_spell_surge_ready",
+   "base_id": "sfx_spell_surge_ready",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Nature power charged and ready, a quick rising leafy sparkle ending in a bright clear chime, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.4,
+   "node_id": "cZ80Urg8OxQORsnDrlWa"
+  },
+  {
+   "id": "sfx_spell_woven",
+   "base_id": "sfx_spell_woven",
+   "node_type": "sfx",
+   "model_id": "eleven_text_to_sound_v3",
+   "kind": "sfx",
+   "out": "sfx",
+   "prompt": "Woven spell cast right after a staff strike, quick threads of light zipping together into a bright sparkling twang, stylized cartoon game sound, clean, punchy",
+   "model_parameters": {
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5,
+    "loop": false
+   },
+   "takes": 1,
+   "variants": 1,
+   "loop": false,
+   "est_credits": 1.2,
+   "node_id": "tlyPFTlNLn9AAruWt3Nt"
   }
  ]
 }

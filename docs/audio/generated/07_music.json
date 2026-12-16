@@ -531,5 +531,86 @@
       "truePeak": -2.5
     },
     "problems": []
+  },
+  {
+    "id": "stg_boss_intro_beast",
+    "kind": "stinger",
+    "out": "stinger",
+    "files": [
+      "public/assets/audio/stinger/stg_boss_intro_beast.ogg",
+      "public/assets/audio/stinger/stg_boss_intro_beast.m4a"
+    ],
+    "node_id": "oqljseVKgvMk2oxJujG2",
+    "generation_id": "IHmHOQg69gmhwG5u6LXC",
+    "credits": 30,
+    "seconds": 4,
+    "prompt": "Ominous storybook orchestral boss intro sting for a hulking beast: a low brass growl over pounding timpani and taiko, a snarling string stab, D minor, 4 seconds, clear ending.",
+    "settings": {
+      "duration_seconds": 4,
+      "instrumental": true,
+      "lyrics_type": "instrumental"
+    },
+    "model": "eleven_music_v2_5",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 3.2265,
+      "lufs": -19.4,
+      "truePeak": -2.7
+    },
+    "problems": []
+  },
+  {
+    "id": "stg_boss_intro_sky",
+    "kind": "stinger",
+    "out": "stinger",
+    "files": [
+      "public/assets/audio/stinger/stg_boss_intro_sky.ogg",
+      "public/assets/audio/stinger/stg_boss_intro_sky.m4a"
+    ],
+    "node_id": "cHbfctWSqz6XRGzVJbXi",
+    "generation_id": "afIADoLYR6Lj7Dfcdf1y",
+    "credits": 30,
+    "seconds": 4,
+    "prompt": "Soaring storybook orchestral boss intro sting for a sky dragon: a wild horn call over rolling timpani, rushing strings and a high choir cry, E minor, 4 seconds, clear ending.",
+    "settings": {
+      "duration_seconds": 4,
+      "instrumental": true,
+      "lyrics_type": "instrumental"
+    },
+    "model": "eleven_music_v2_5",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 3.482854,
+      "lufs": -13.5,
+      "truePeak": -2
+    },
+    "problems": []
+  },
+  {
+    "id": "stg_boss_intro_tyrant",
+    "kind": "stinger",
+    "out": "stinger",
+    "files": [
+      "public/assets/audio/stinger/stg_boss_intro_tyrant.ogg",
+      "public/assets/audio/stinger/stg_boss_intro_tyrant.m4a"
+    ],
+    "node_id": "lIEULdQdZ4xlrgGJ6nYS",
+    "generation_id": "wcEidifWafKWMnTlY63h",
+    "credits": 30,
+    "seconds": 4,
+    "prompt": "Brash storybook orchestral boss intro sting for a pompous tyrant: a stadium horn brass fanfare, a snare roll and a heavy orchestral hit, C minor, 4 seconds, clear ending.",
+    "settings": {
+      "duration_seconds": 4,
+      "instrumental": true,
+      "lyrics_type": "instrumental"
+    },
+    "model": "eleven_music_v2_5",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 2.895354,
+      "lufs": -18.4,
+      "truePeak": -1.9
+    },
+    "problems": []
   }
 ]

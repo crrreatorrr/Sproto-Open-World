@@ -2416,5 +2416,61 @@
       "truePeak": -2.7
     },
     "problems": []
+  },
+  {
+    "id": "sfx_enemy_slam",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_enemy_slam.ogg",
+      "public/assets/audio/sfx/sfx_enemy_slam.m4a"
+    ],
+    "node_id": "RMzTtIbFGdg8o78czLFg",
+    "generation_id": "FpsKiQzCcS2de95IpWQt",
+    "credits": 2,
+    "seconds": 1,
+    "prompt": "Huge monster ground slam, a heavy crushing thud into the earth with a short rumbling shockwave and scattering debris, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.964313,
+      "lufs": -19.3,
+      "truePeak": -2.6
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_enemy_tell_charge",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_enemy_tell_charge.ogg",
+      "public/assets/audio/sfx/sfx_enemy_tell_charge.m4a"
+    ],
+    "node_id": "nqLA2QeyTUTpR8j2jaM4",
+    "generation_id": "sGYGG1VFj8PpuhH9paB7",
+    "credits": 1,
+    "seconds": 0.9,
+    "prompt": "Monster winding up to charge, a quick rising growling whoosh building tension with a scrape of claws on dirt, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.9,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.781396,
+      "lufs": -16.4,
+      "truePeak": -2.9
+    },
+    "problems": []
   }
 ]

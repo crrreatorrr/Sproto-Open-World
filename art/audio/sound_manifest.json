@@ -1613,7 +1613,7 @@
   },
   {
     "id": "stg_boss_intro_beast",
-    "status": "planned",
+    "status": "new",
     "bus": "music",
     "files": [
       "audio/stinger/stg_boss_intro_beast.ogg",
@@ -1630,11 +1630,23 @@
     "triggers": [
       "music.boss_intro.sting.beast"
     ],
-    "notes": "planned (4 s), the beast family's own intro sting; until it exists the director plays stg_boss_intro: Ominous storybook orchestral boss intro sting for a hulking beast: a low brass growl over pounding timpani and taiko, a snarling string stab, 4 seconds, clear ending."
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Ominous storybook orchestral boss intro sting for a hulking beast: a low brass growl over pounding timpani and taiko, a snarling string stab, D minor, 4 seconds, clear ending.",
+      "settings": {
+        "duration_seconds": 4,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "IHmHOQg69gmhwG5u6LXC",
+      "credits": 30
+    }
   },
   {
     "id": "stg_boss_intro_sky",
-    "status": "planned",
+    "status": "new",
     "bus": "music",
     "files": [
       "audio/stinger/stg_boss_intro_sky.ogg",
@@ -1651,11 +1663,23 @@
     "triggers": [
       "music.boss_intro.sting.sky"
     ],
-    "notes": "planned (4 s), the sky family's own intro sting; until it exists the director plays stg_boss_intro: Soaring storybook orchestral boss intro sting for a sky dragon: a wild horn call over rolling timpani, rushing strings and a high choir cry, 4 seconds, clear ending."
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Soaring storybook orchestral boss intro sting for a sky dragon: a wild horn call over rolling timpani, rushing strings and a high choir cry, E minor, 4 seconds, clear ending.",
+      "settings": {
+        "duration_seconds": 4,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "afIADoLYR6Lj7Dfcdf1y",
+      "credits": 30
+    }
   },
   {
     "id": "stg_boss_intro_tyrant",
-    "status": "planned",
+    "status": "new",
     "bus": "music",
     "files": [
       "audio/stinger/stg_boss_intro_tyrant.ogg",
@@ -1672,7 +1696,19 @@
     "triggers": [
       "music.boss_intro.sting.tyrant"
     ],
-    "notes": "planned (4 s), the tyrant family's own intro sting; until it exists the director plays stg_boss_intro: Brash storybook orchestral boss intro sting for a pompous tyrant: a stadium horn brass fanfare, a snare roll and a heavy orchestral hit, 4 seconds, clear ending."
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Brash storybook orchestral boss intro sting for a pompous tyrant: a stadium horn brass fanfare, a snare roll and a heavy orchestral hit, C minor, 4 seconds, clear ending.",
+      "settings": {
+        "duration_seconds": 4,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "wcEidifWafKWMnTlY63h",
+      "credits": 30
+    }
   },
   {
     "id": "stg_boss_intro_arcane",
@@ -2054,7 +2090,7 @@
   },
   {
     "id": "sfx_tinnitus",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "files": [
@@ -2070,7 +2106,19 @@
     "triggers": [
       "sim.hit.me.flashbang"
     ],
-    "notes": "pending generation; not in the draft manifest"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Ear ringing after a deafening flash, a thin high-pitched steady tone fading slowly to silence, muffled and disorienting, clean, no other sounds",
+      "settings": {
+        "duration_seconds": 2.5,
+        "prompt_influence": 0.7,
+        "loop": false
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "usEMu9IYn4wHl4SGEWUk",
+      "credits": 4
+    }
   },
   {
     "id": "sfx_boss_edge_burn_charge",
@@ -10123,7 +10171,7 @@
   },
   {
     "id": "sfx_enemy_slam",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -10149,12 +10197,15 @@
     "source": {
       "generator": "elevenlabs",
       "model": "eleven_text_to_sound_v3",
-      "prompt": "Heavy creature weapon slamming into the ground, deep thud with a dirt crunch and a short rumble, stylized cartoon game sound, clean, punchy",
+      "prompt": "Huge monster ground slam, a heavy crushing thud into the earth with a short rumbling shockwave and scattering debris, stylized cartoon game sound, clean, punchy",
       "settings": {
         "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "FpsKiQzCcS2de95IpWQt",
+      "credits": 2
     }
   },
   {
@@ -10337,7 +10388,7 @@
   },
   {
     "id": "sfx_enemy_tell_charge",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -10363,12 +10414,15 @@
     "source": {
       "generator": "elevenlabs",
       "model": "eleven_text_to_sound_v3",
-      "prompt": "Creature digging in to charge, low snorting growl with scraping claws building up, stylized cartoon game sound, clean, punchy",
+      "prompt": "Monster winding up to charge, a quick rising growling whoosh building tension with a scrape of claws on dirt, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1,
+        "duration_seconds": 0.9,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "sGYGG1VFj8PpuhH9paB7",
+      "credits": 1
     }
   },
   {

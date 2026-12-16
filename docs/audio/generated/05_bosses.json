@@ -3533,5 +3533,33 @@
       "truePeak": -1.7
     },
     "problems": []
+  },
+  {
+    "id": "sfx_tinnitus",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_tinnitus.ogg",
+      "public/assets/audio/sfx/sfx_tinnitus.m4a"
+    ],
+    "node_id": "XeSZIGOrrNHTZnK2ndse",
+    "generation_id": "usEMu9IYn4wHl4SGEWUk",
+    "credits": 4,
+    "seconds": 2.5,
+    "prompt": "Ear ringing after a deafening flash, a thin high-pitched steady tone fading slowly to silence, muffled and disorienting, clean, no other sounds",
+    "settings": {
+      "duration_seconds": 2.5,
+      "prompt_influence": 0.7,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 1.694229,
+      "lufs": -14.2,
+      "truePeak": -2.2
+    },
+    "problems": []
   }
 ]
