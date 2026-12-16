@@ -7963,11 +7963,13 @@
     "bus": "sfx",
     "group": "enemy",
     "files": [
-      "audio/sfx/sfx_en_ember_alert.ogg",
-      "audio/sfx/sfx_en_ember_alert.m4a"
+      "audio/sfx/sfx_en_ember_alert_01.ogg",
+      "audio/sfx/sfx_en_ember_alert_01.m4a",
+      "audio/sfx/sfx_en_ember_alert_02.ogg",
+      "audio/sfx/sfx_en_ember_alert_02.m4a"
     ],
     "dir": "sfx",
-    "variants": 1,
+    "variants": 2,
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
@@ -7988,14 +7990,20 @@
         "loop": false
       },
       "flow_id": "XstQWlvlXf16Mrs03CCx",
-      "generation_id": "EETojrEyionf5udYA4xS",
-      "credits": 1
-    },
-    "notes": "1 of 2 takes generated, so it plays as 1 variant (file renamed from sfx_en_ember_alert_01)."
+      "variant_prompts": [
+        "Fire spirit flaring up, roaring whoosh of flame with crackle, stylized cartoon game sound, clean, punchy",
+        "Ember creature alert, hissing flare and popping embers, stylized cartoon game sound, clean, punchy"
+      ],
+      "generation_ids": [
+        "EETojrEyionf5udYA4xS",
+        "yYGiYrLV8oKN6VA9cUbN"
+      ],
+      "credits": 2
+    }
   },
   {
     "id": "sfx_en_ember_attack",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -8028,16 +8036,23 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Fire creature attack, fiery whoosh with a crackling burst, stylized cartoon game sound, clean, punchy",
         "Ember spirit darting, quick flame hiss and sparks, stylized cartoon game sound, clean, punchy",
         "Flame creature lunge, roaring fire swoosh, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "DquphUSfTKAKrwh9zo7v",
+        "ylv0pRkpSHv6nLuTkQLo",
+        "Clt5u4XXE9j4L6WXdB5m"
+      ],
+      "credits": 3
     }
   },
   {
     "id": "sfx_en_ember_death",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -8071,15 +8086,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Fire spirit extinguished, long steam hiss and fading crackle, stylized cartoon game sound, clean, punchy",
         "Ember creature dying out, sputtering flame into a smoky hiss, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "XgrwNAQhJKLnpsdNXuTb",
+        "cP9ZV5DYaadDwCMCoRik"
+      ],
+      "credits": 4
     }
   },
   {
     "id": "sfx_en_ember_pain",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -8113,11 +8134,18 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Fire creature hit, sputtering flame hiss, stylized cartoon game sound, clean, punchy",
         "Ember spirit struck, crackling pop and a sizzle, stylized cartoon game sound, clean, punchy",
         "Flame creature hurt, flaring hiss with sparks, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "LkTv7gR0e70pyhmDGU3I",
+        "L238qm4u28sxI54CHOug",
+        "hUuHbp5xrvQrqhfXndNf"
+      ],
+      "credits": 3
     }
   },
   {
@@ -9027,7 +9055,7 @@
   },
   {
     "id": "sfx_en_robot_laser_charge",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -9054,7 +9082,10 @@
         "duration_seconds": 1.2,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "7wIqgAl5vl40Z67dhY0L",
+      "credits": 2
     }
   },
   {
@@ -9528,7 +9559,7 @@
   },
   {
     "id": "sfx_en_spirit_pages",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -9556,7 +9587,10 @@
         "duration_seconds": 1.2,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "aUouQO3pG79h7LuFeGrx",
+      "credits": 2
     }
   },
   {
@@ -9611,7 +9645,7 @@
   },
   {
     "id": "sfx_en_spirit_sing",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -9645,26 +9679,31 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Ghostly choir voice singing one long eerie note, low pitched, no words, stylized cartoon game sound, clean, punchy",
         "Ghostly choir voice singing one long eerie note, middle pitched, no words, stylized cartoon game sound, clean, punchy",
         "Ghostly choir voice singing one long eerie note, high pitched, no words, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "gxFKMrKqaVRQ4XeBGMZJ",
+        "EHoPjCs2VG5GryN4zb4i",
+        "juWCGhjZdQafoudiJN71"
+      ],
+      "credits": 6
     }
   },
   {
     "id": "sfx_en_spore_puff",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
-      "audio/sfx/sfx_en_spore_puff_01.ogg",
-      "audio/sfx/sfx_en_spore_puff_01.m4a",
-      "audio/sfx/sfx_en_spore_puff_02.ogg",
-      "audio/sfx/sfx_en_spore_puff_02.m4a"
+      "audio/sfx/sfx_en_spore_puff.ogg",
+      "audio/sfx/sfx_en_spore_puff.m4a"
     ],
     "dir": "sfx",
-    "variants": 2,
+    "variants": 1,
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
@@ -9684,11 +9723,11 @@
         "prompt_influence": 0.5,
         "loop": false
       },
-      "variant_prompts": [
-        "Mushroom spore puff, soft dusty pffft burst, stylized cartoon game sound, clean, punchy",
-        "Spore cloud released, airy powdery puff with a soft hiss, stylized cartoon game sound, clean, punchy"
-      ]
-    }
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "cl3IepXEi7Vu61xtS2dj",
+      "credits": 1
+    },
+    "notes": "1 of 2 takes generated, so it plays as 1 variant (file renamed from sfx_en_spore_puff_01)."
   },
   {
     "id": "sfx_en_sprout_alert",
