@@ -2297,8 +2297,8 @@
     "out": "sfx",
     "status": "generated",
     "files": [
-      "public/assets/audio/sfx/sfx_en_husk_death.ogg",
-      "public/assets/audio/sfx/sfx_en_husk_death.m4a"
+      "public/assets/audio/sfx/sfx_en_husk_death_01.ogg",
+      "public/assets/audio/sfx/sfx_en_husk_death_01.m4a"
     ],
     "node_id": "EcqKpjTL2sM7BfMzU42R",
     "generation_id": "8yPjxOAr37mG1pJ1CtjS",
@@ -2317,20 +2317,20 @@
       "lufs": -21.2,
       "truePeak": -2.8
     },
-    "problems": [],
-    "notes": [
-      "1 of 2 takes generated (the daily limit refused sfx_en_husk_death_02), so the file is renamed sfx_en_husk_death and plays as 1 variant"
-    ]
+    "problems": []
   },
   {
     "id": "sfx_en_husk_death_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_husk_death_02.ogg",
+      "public/assets/audio/sfx/sfx_en_husk_death_02.m4a"
+    ],
     "node_id": "obr5M9rYkjkeNTUbXJ3M",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "V435wdnZEeiFZfMZTJt3",
+    "credits": 2,
     "seconds": 1,
     "prompt": "Plant creature withering, dry crackling crumble and rustling leaves settling, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -2340,10 +2340,12 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.992542,
+      "lufs": -21.7,
+      "truePeak": -2.3
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_husk_idle",

@@ -4018,7 +4018,7 @@
    "samplePeak": -3.1,
    "leadSilenceMs": 0
   },
-  "sfx/sfx_en_husk_death.m4a": {
+  "sfx/sfx_en_husk_death_01.m4a": {
    "sha256": "7ecbe2656e8c3ad44e32b59750a48f2f2e836c09ff0599365e1a6e446e327b91",
    "lufs": -21.3,
    "truePeak": -2.5,
@@ -4026,11 +4026,26 @@
    "leadSilenceMs": 0,
    "aacLeadSec": 0
   },
-  "sfx/sfx_en_husk_death.ogg": {
+  "sfx/sfx_en_husk_death_01.ogg": {
    "sha256": "6dac38c852ab442937432cb2930383a464b80f8289239e3eb74a2cc29395c657",
    "lufs": -21.2,
    "truePeak": -2.8,
    "samplePeak": -2.8,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_en_husk_death_02.m4a": {
+   "sha256": "01bcdca00b7066ee06690fcb186756ae06d2742aab810c7f70278e180eddf105",
+   "lufs": -22.2,
+   "truePeak": -2.5,
+   "samplePeak": -2.5,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_en_husk_death_02.ogg": {
+   "sha256": "9cb030631e95927502df9f4673a869bb5a20b25eb6a935284ae7703126fc5339",
+   "lufs": -21.7,
+   "truePeak": -2.3,
+   "samplePeak": -2.5,
    "leadSilenceMs": 0
   },
   "sfx/sfx_en_husk_pain_01.m4a": {
