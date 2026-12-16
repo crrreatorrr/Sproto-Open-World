@@ -2376,8 +2376,8 @@
     "out": "sfx",
     "status": "generated",
     "files": [
-      "public/assets/audio/sfx/sfx_en_ember_alert.ogg",
-      "public/assets/audio/sfx/sfx_en_ember_alert.m4a"
+      "public/assets/audio/sfx/sfx_en_ember_alert_01.ogg",
+      "public/assets/audio/sfx/sfx_en_ember_alert_01.m4a"
     ],
     "node_id": "04FPRMdBo4ZqyE39Bw9z",
     "generation_id": "EETojrEyionf5udYA4xS",
@@ -2396,20 +2396,20 @@
       "lufs": -23.3,
       "truePeak": -2.4
     },
-    "problems": [],
-    "notes": [
-      "1 of 2 takes generated (the daily limit refused sfx_en_ember_alert_02), so the file is renamed sfx_en_ember_alert and plays as 1 variant"
-    ]
+    "problems": []
   },
   {
     "id": "sfx_en_ember_alert_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_ember_alert_02.ogg",
+      "public/assets/audio/sfx/sfx_en_ember_alert_02.m4a"
+    ],
     "node_id": "BBMlRseNB9lWaDPjhrRp",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "yYGiYrLV8oKN6VA9cUbN",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Ember creature alert, hissing flare and popping embers, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -2419,20 +2419,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.719729,
+      "lufs": -18.9,
+      "truePeak": -2.7
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_ember_attack_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_ember_attack_01.ogg",
+      "public/assets/audio/sfx/sfx_en_ember_attack_01.m4a"
+    ],
     "node_id": "OV84x0UL9q6PkQVWOWyA",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "DquphUSfTKAKrwh9zo7v",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Fire creature attack, fiery whoosh with a crackling burst, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -2442,20 +2447,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.597146,
+      "lufs": -15.8,
+      "truePeak": -3
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_ember_attack_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_ember_attack_02.ogg",
+      "public/assets/audio/sfx/sfx_en_ember_attack_02.m4a"
+    ],
     "node_id": "0bD8L48uXx37QVpD6FSD",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "ylv0pRkpSHv6nLuTkQLo",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Ember spirit darting, quick flame hiss and sparks, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -2465,9 +2475,11 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.561438,
+      "lufs": -18.8,
+      "truePeak": -2.4
+    },
+    "problems": []
   }
 ]

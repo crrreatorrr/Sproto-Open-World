@@ -3,10 +3,14 @@
     "id": "sfx_en_ember_attack_03",
     "kind": "sfx",
     "out": "sfx",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_ember_attack_03.ogg",
+      "public/assets/audio/sfx/sfx_en_ember_attack_03.m4a"
+    ],
     "node_id": "1Sm2j1ofLcW2JHXZW3Xf",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "Clt5u4XXE9j4L6WXdB5m",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Flame creature lunge, roaring fire swoosh, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -16,22 +20,28 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "status": "pending",
-    "loop": false,
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    "measured": {
+      "duration": 0.606563,
+      "lufs": -23.2,
+      "truePeak": -2.5
+    },
+    "problems": [],
+    "notes": [
+      "m4a sample peak over −1 dBFS after AAC encoding (onset overshoot): m4a re-encoded from the .ogg through alimiter (limit 0.6, attack 1 ms); now -2.2 dBFS"
     ]
   },
   {
     "id": "sfx_en_ember_pain_01",
     "kind": "sfx",
     "out": "sfx",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_ember_pain_01.ogg",
+      "public/assets/audio/sfx/sfx_en_ember_pain_01.m4a"
+    ],
     "node_id": "I3eNc5plHyRdWnVlu3vj",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "LkTv7gR0e70pyhmDGU3I",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Fire creature hit, sputtering flame hiss, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -41,22 +51,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "status": "pending",
-    "loop": false,
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
-    ]
+    "measured": {
+      "duration": 0.485292,
+      "lufs": -22.3,
+      "truePeak": -2.6
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_ember_pain_02",
     "kind": "sfx",
     "out": "sfx",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_ember_pain_02.ogg",
+      "public/assets/audio/sfx/sfx_en_ember_pain_02.m4a"
+    ],
     "node_id": "utHSk2vNHkpTaM19y6CH",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "L238qm4u28sxI54CHOug",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Ember spirit struck, crackling pop and a sizzle, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -66,22 +79,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "status": "pending",
-    "loop": false,
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
-    ]
+    "measured": {
+      "duration": 0.372313,
+      "lufs": -70,
+      "truePeak": -2.6
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_ember_pain_03",
     "kind": "sfx",
     "out": "sfx",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_ember_pain_03.ogg",
+      "public/assets/audio/sfx/sfx_en_ember_pain_03.m4a"
+    ],
     "node_id": "86Bw6I4mFtp4Oi93gdkP",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "hUuHbp5xrvQrqhfXndNf",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Flame creature hurt, flaring hiss with sparks, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -91,22 +107,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "status": "pending",
-    "loop": false,
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
-    ]
+    "measured": {
+      "duration": 0.486563,
+      "lufs": -17.6,
+      "truePeak": -1.9
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_ember_death_01",
     "kind": "sfx",
     "out": "sfx",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_ember_death_01.ogg",
+      "public/assets/audio/sfx/sfx_en_ember_death_01.m4a"
+    ],
     "node_id": "Xy8urCs9MFOWhSO4fCIp",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "XgrwNAQhJKLnpsdNXuTb",
+    "credits": 2,
     "seconds": 1,
     "prompt": "Fire spirit extinguished, long steam hiss and fading crackle, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -116,22 +135,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "status": "pending",
-    "loop": false,
-    "est_credits": 1.7,
-    "measured": null,
-    "problems": [
-      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
-    ]
+    "measured": {
+      "duration": 1.006563,
+      "lufs": -19.7,
+      "truePeak": -2.4
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_ember_death_02",
     "kind": "sfx",
     "out": "sfx",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_ember_death_02.ogg",
+      "public/assets/audio/sfx/sfx_en_ember_death_02.m4a"
+    ],
     "node_id": "qK6IgpqJ4cX65CQjPWLZ",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "cP9ZV5DYaadDwCMCoRik",
+    "credits": 2,
     "seconds": 1,
     "prompt": "Ember creature dying out, sputtering flame into a smoky hiss, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -141,13 +163,12 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "status": "pending",
-    "loop": false,
-    "est_credits": 1.7,
-    "measured": null,
-    "problems": [
-      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
-    ]
+    "measured": {
+      "duration": 1.006563,
+      "lufs": -20.7,
+      "truePeak": -2.2
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_ember_idle",
@@ -203,10 +224,14 @@
     "id": "sfx_en_spirit_sing_01",
     "kind": "sfx",
     "out": "sfx",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_spirit_sing_01.ogg",
+      "public/assets/audio/sfx/sfx_en_spirit_sing_01.m4a"
+    ],
     "node_id": "96xUrlDzFIMbjPpf3o77",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "gxFKMrKqaVRQ4XeBGMZJ",
+    "credits": 2,
     "seconds": 1.5,
     "prompt": "Ghostly choir voice singing one long eerie note, low pitched, no words, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -216,22 +241,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "status": "pending",
-    "loop": false,
-    "est_credits": 2.5,
-    "measured": null,
-    "problems": [
-      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
-    ]
+    "measured": {
+      "duration": 1.486563,
+      "lufs": -15.2,
+      "truePeak": -2.4
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_spirit_sing_02",
     "kind": "sfx",
     "out": "sfx",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_spirit_sing_02.ogg",
+      "public/assets/audio/sfx/sfx_en_spirit_sing_02.m4a"
+    ],
     "node_id": "3fwRvDgZQ9znq8B6svLj",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "EHoPjCs2VG5GryN4zb4i",
+    "credits": 2,
     "seconds": 1.5,
     "prompt": "Ghostly choir voice singing one long eerie note, middle pitched, no words, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -241,22 +269,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "status": "pending",
-    "loop": false,
-    "est_credits": 2.5,
-    "measured": null,
-    "problems": [
-      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
-    ]
+    "measured": {
+      "duration": 1.486563,
+      "lufs": -17.2,
+      "truePeak": -2.5
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_spirit_sing_03",
     "kind": "sfx",
     "out": "sfx",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_spirit_sing_03.ogg",
+      "public/assets/audio/sfx/sfx_en_spirit_sing_03.m4a"
+    ],
     "node_id": "bzRhfURVnbXx2X1IC3A2",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "juWCGhjZdQafoudiJN71",
+    "credits": 2,
     "seconds": 1.5,
     "prompt": "Ghostly choir voice singing one long eerie note, high pitched, no words, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -266,22 +297,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "status": "pending",
-    "loop": false,
-    "est_credits": 2.5,
-    "measured": null,
-    "problems": [
-      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
-    ]
+    "measured": {
+      "duration": 1.486563,
+      "lufs": -14.7,
+      "truePeak": -2.5
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_spirit_pages",
     "kind": "sfx",
     "out": "sfx",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_spirit_pages.ogg",
+      "public/assets/audio/sfx/sfx_en_spirit_pages.m4a"
+    ],
     "node_id": "u6S1WEZUzWtZLHKBObGH",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "aUouQO3pG79h7LuFeGrx",
+    "credits": 2,
     "seconds": 1.2,
     "prompt": "Swirling storm of paper pages, rapid fluttering and rustling whoosh, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -291,13 +325,12 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "status": "pending",
-    "loop": false,
-    "est_credits": 2,
-    "measured": null,
-    "problems": [
-      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
-    ]
+    "measured": {
+      "duration": 0.862771,
+      "lufs": -22.6,
+      "truePeak": -2.2
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_robot_step_01",
@@ -428,10 +461,14 @@
     "id": "sfx_en_robot_laser_charge",
     "kind": "sfx",
     "out": "sfx",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_robot_laser_charge.ogg",
+      "public/assets/audio/sfx/sfx_en_robot_laser_charge.m4a"
+    ],
     "node_id": "qUxJTIZAhHKNcc7OojL6",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "7wIqgAl5vl40Z67dhY0L",
+    "credits": 2,
     "seconds": 1.2,
     "prompt": "Laser lens charging, rising high whine with a focusing electronic hum, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -441,13 +478,12 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "status": "pending",
-    "loop": false,
-    "est_credits": 2,
-    "measured": null,
-    "problems": [
-      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
-    ]
+    "measured": {
+      "duration": 1.06525,
+      "lufs": -21.7,
+      "truePeak": -2.2
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_bird_wingflap_01",
@@ -528,10 +564,14 @@
     "id": "sfx_en_spore_puff_01",
     "kind": "sfx",
     "out": "sfx",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_spore_puff.ogg",
+      "public/assets/audio/sfx/sfx_en_spore_puff.m4a"
+    ],
     "node_id": "Njv7AiNUhtziVXcPnjcH",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "cl3IepXEi7Vu61xtS2dj",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Mushroom spore puff, soft dusty pffft burst, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -541,12 +581,14 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "status": "pending",
-    "loop": false,
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: stopped by audio lead (ElevenLabs account daily limit); node added to flow, not run"
+    "measured": {
+      "duration": 0.544167,
+      "lufs": -25.8,
+      "truePeak": -3
+    },
+    "problems": [],
+    "notes": [
+      "1 of 2 takes generated (the daily limit refused sfx_en_spore_puff_02), so the file is renamed sfx_en_spore_puff and plays as 1 variant"
     ]
   },
   {
