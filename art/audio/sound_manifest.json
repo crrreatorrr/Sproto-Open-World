@@ -8410,11 +8410,13 @@
     "bus": "sfx",
     "group": "enemy",
     "files": [
-      "audio/sfx/sfx_en_husk_death.ogg",
-      "audio/sfx/sfx_en_husk_death.m4a"
+      "audio/sfx/sfx_en_husk_death_01.ogg",
+      "audio/sfx/sfx_en_husk_death_01.m4a",
+      "audio/sfx/sfx_en_husk_death_02.ogg",
+      "audio/sfx/sfx_en_husk_death_02.m4a"
     ],
     "dir": "sfx",
-    "variants": 1,
+    "variants": 2,
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
@@ -8439,10 +8441,16 @@
         "loop": false
       },
       "flow_id": "XstQWlvlXf16Mrs03CCx",
-      "generation_id": "8yPjxOAr37mG1pJ1CtjS",
-      "credits": 2
-    },
-    "notes": "1 of 2 takes generated, so it plays as 1 variant (file renamed from sfx_en_husk_death_01)."
+      "variant_prompts": [
+        "Scarecrow collapsing, straw scattering with a creaky wooden fall, stylized cartoon game sound, clean, punchy",
+        "Plant creature withering, dry crackling crumble and rustling leaves settling, stylized cartoon game sound, clean, punchy"
+      ],
+      "generation_ids": [
+        "8yPjxOAr37mG1pJ1CtjS",
+        "V435wdnZEeiFZfMZTJt3"
+      ],
+      "credits": 4
+    }
   },
   {
     "id": "sfx_en_husk_pain",

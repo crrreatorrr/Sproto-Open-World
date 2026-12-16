@@ -234,7 +234,7 @@ export const SOUND_DEFS: readonly SoundTableEntry[] = [
   {"id":"sfx_en_golem_pain","status":"generated","bus":"sfx","group":"enemy","dir":"sfx","variants":3,"priority":60,"maxInstances":3,"pitchJitter":0.05,"scope":"late","spatial":{"max":45}},
   {"id":"sfx_en_husk_alert","status":"generated","bus":"sfx","group":"enemy","dir":"sfx","variants":2,"priority":60,"maxInstances":2,"scope":"late","spatial":{"max":45}},
   {"id":"sfx_en_husk_attack","status":"generated","bus":"sfx","group":"enemy","dir":"sfx","variants":3,"priority":60,"maxInstances":3,"pitchJitter":0.05,"scope":"late","spatial":{"max":45}},
-  {"id":"sfx_en_husk_death","status":"generated","bus":"sfx","group":"enemy","dir":"sfx","priority":60,"maxInstances":3,"scope":"late","spatial":{"max":45},"fallback":{"legacy":"pillarHit","rate":0.75}},
+  {"id":"sfx_en_husk_death","status":"generated","bus":"sfx","group":"enemy","dir":"sfx","variants":2,"priority":60,"maxInstances":3,"scope":"late","spatial":{"max":45},"fallback":{"legacy":"pillarHit","rate":0.75}},
   {"id":"sfx_en_husk_pain","status":"generated","bus":"sfx","group":"enemy","dir":"sfx","variants":3,"priority":60,"maxInstances":3,"pitchJitter":0.05,"scope":"late","spatial":{"max":45}},
   {"id":"sfx_en_imp_alert","status":"generated","bus":"sfx","group":"enemy","dir":"sfx","variants":2,"priority":60,"maxInstances":2,"scope":"late","spatial":{"max":45}},
   {"id":"sfx_en_imp_attack","status":"generated","bus":"sfx","group":"enemy","dir":"sfx","variants":3,"priority":60,"maxInstances":3,"pitchJitter":0.05,"scope":"late","spatial":{"max":45}},
