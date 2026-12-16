@@ -1325,5 +1325,596 @@
       "truePeak": -2.6
     },
     "problems": []
+  },
+  {
+    "id": "sfx_player_backstep",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_player_backstep.ogg",
+      "public/assets/audio/sfx/sfx_player_backstep.m4a"
+    ],
+    "node_id": "cPc5OY12AkeyBaxnXdDX",
+    "generation_id": "uMjzczjldZ9Np2sX6Abq",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Quick backward hop, light shuffle of feet and a short cloth swish, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.428854,
+      "lufs": -18,
+      "truePeak": -2.5
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_player_dodge_perfect",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_player_dodge_perfect.ogg",
+      "public/assets/audio/sfx/sfx_player_dodge_perfect.m4a"
+    ],
+    "node_id": "0Dh9koYMdtVYt6GxtHsC",
+    "generation_id": "ZPfsdbmbRRzFopeItBzl",
+    "credits": 2,
+    "seconds": 1,
+    "prompt": "Slow-motion air whoosh, a deep reversed swell into a bright shimmering ring, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 1.000479,
+      "lufs": -24.6,
+      "truePeak": -2.6
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_player_plunge_fall",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_player_plunge_fall.ogg",
+      "public/assets/audio/sfx/sfx_player_plunge_fall.m4a"
+    ],
+    "node_id": "VCWWDFz0tj9Zt6tXEEHU",
+    "generation_id": "mNN6YRacDCV3DPh1JMd7",
+    "credits": 3,
+    "seconds": 2,
+    "prompt": "Falling through the air, steady rushing wind with a rising whistle tone, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 2,
+      "prompt_influence": 0.4,
+      "loop": true
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 1.947833,
+      "lufs": -11.9,
+      "truePeak": -2.5
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_player_plunge_impact",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_player_plunge_impact.ogg",
+      "public/assets/audio/sfx/sfx_player_plunge_impact.m4a"
+    ],
+    "node_id": "pC8RRA8V4aiBhQcIGpEe",
+    "generation_id": "eimgdQIcKpKy564BrXV8",
+    "credits": 2,
+    "seconds": 1,
+    "prompt": "Downward wooden staff slam into the ground, heavy wooden crack and an earth-shaking thud with a dirt burst, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.928542,
+      "lufs": -24.2,
+      "truePeak": -2.2
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_jetpack_ignite",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_jetpack_ignite.ogg",
+      "public/assets/audio/sfx/sfx_jetpack_ignite.m4a"
+    ],
+    "node_id": "O28Cu1DgLxVI3dn3YYT0",
+    "generation_id": "yBwvt4OG3DWanT01A0oH",
+    "credits": 1,
+    "seconds": 0.8,
+    "prompt": "Small rocket jetpack igniting, quick whoosh of flame catching with a sputtering pop, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.733604,
+      "lufs": -21.6,
+      "truePeak": -2.8
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_jetpack_thrust_loop",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_jetpack_thrust_loop.ogg",
+      "public/assets/audio/sfx/sfx_jetpack_thrust_loop.m4a"
+    ],
+    "node_id": "IdITR9kbI6RPAtWkIMUl",
+    "generation_id": "OBtgulzk1BvFDVoKUICu",
+    "credits": 5,
+    "seconds": 3,
+    "prompt": "Small rocket jetpack thrusting, steady roaring flame jet with a soft rumble, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 3,
+      "prompt_influence": 0.4,
+      "loop": true
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 2.9505,
+      "lufs": -18.3,
+      "truePeak": -2.7
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_jetpack_hover_loop",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_jetpack_hover_loop.ogg",
+      "public/assets/audio/sfx/sfx_jetpack_hover_loop.m4a"
+    ],
+    "node_id": "ECXUP1O2wMhbCEfdGNQP",
+    "generation_id": "61o3toaXzErMMXTIqZ3A",
+    "credits": 5,
+    "seconds": 3,
+    "prompt": "Small rocket jetpack hovering, soft pulsing low flame burble, gentle and steady, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 3,
+      "prompt_influence": 0.4,
+      "loop": true
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 2.9505,
+      "lufs": -16,
+      "truePeak": -2.3
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_jetpack_sputter",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_jetpack_sputter.ogg",
+      "public/assets/audio/sfx/sfx_jetpack_sputter.m4a"
+    ],
+    "node_id": "anFDpRoGSTRqay6zljZH",
+    "generation_id": "V4tF2VIaQjHQQuX8CbrF",
+    "credits": 2,
+    "seconds": 1,
+    "prompt": "Small rocket jetpack running out of fuel, coughing sputters and weak popping flame, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 1.006563,
+      "lufs": -18.4,
+      "truePeak": -2.3
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_jetpack_off",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_jetpack_off.ogg",
+      "public/assets/audio/sfx/sfx_jetpack_off.m4a"
+    ],
+    "node_id": "4aOmmqx8arZQOUSIdDf9",
+    "generation_id": "uP1XCNvwMlsFP1qGsrPl",
+    "credits": 1,
+    "seconds": 0.6,
+    "prompt": "Small rocket jetpack shutting off, flame cutting out with a soft hiss and a metal tick, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.558271,
+      "lufs": -19.9,
+      "truePeak": -2.6
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_staff_swing_light_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_staff_swing_light_01.ogg",
+      "public/assets/audio/sfx/sfx_staff_swing_light_01.m4a"
+    ],
+    "node_id": "RXGHJEvvB73MD6I8bqhA",
+    "generation_id": "ljAFLxsQJWWNpdWyNh49",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Quick wooden staff swing, short sharp air whoosh, light and fast, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.372313,
+      "lufs": -70,
+      "truePeak": -3.1
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_staff_swing_light_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_staff_swing_light_02.ogg",
+      "public/assets/audio/sfx/sfx_staff_swing_light_02.m4a"
+    ],
+    "node_id": "o1004SKYpBaCFw9ze1V2",
+    "generation_id": "2Ap0WnNWUiulpxAPX2Ro",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Fast backhand wooden staff swing, tight swishing whoosh, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.486563,
+      "lufs": -26,
+      "truePeak": -2.6
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_staff_swing_light_03",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_staff_swing_light_03.ogg",
+      "public/assets/audio/sfx/sfx_staff_swing_light_03.m4a"
+    ],
+    "node_id": "igRbxfxXEIQ0Crj3xfJD",
+    "generation_id": "tpqTUGa4I27ooPBWGwXX",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Light wooden staff swipe, crisp airy swish with a slight wooden flutter, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.429375,
+      "lufs": -18.2,
+      "truePeak": -2.6
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_staff_swing_finisher_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_staff_swing_finisher_01.ogg",
+      "public/assets/audio/sfx/sfx_staff_swing_finisher_01.m4a"
+    ],
+    "node_id": "ow7eyHcGzdSwLJh3LOXz",
+    "generation_id": "d0UhHk7SFYYlyUWvnyDC",
+    "credits": 1,
+    "seconds": 0.6,
+    "prompt": "Wide spinning wooden staff swing, long rolling double whoosh, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.345625,
+      "lufs": -70,
+      "truePeak": -2.3
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_staff_swing_finisher_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_staff_swing_finisher_02.ogg",
+      "public/assets/audio/sfx/sfx_staff_swing_finisher_02.m4a"
+    ],
+    "node_id": "SwUoSsfQ1xmrviALfTJj",
+    "generation_id": "LkmTrXv5f7ht0Sn4s8eI",
+    "credits": 1,
+    "seconds": 0.6,
+    "prompt": "Overhead wooden staff combo finisher, long arcing whoosh with a deep tail, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.606563,
+      "lufs": -23.1,
+      "truePeak": -2.6
+    },
+    "problems": [],
+    "notes": [
+      "m4a sample peak over −1 dBFS after AAC encoding (onset overshoot): m4a re-encoded from the .ogg through alimiter (limit 0.6, attack 1 ms); now -2 dBFS"
+    ]
+  },
+  {
+    "id": "sfx_staff_swing_heavy_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_staff_swing_heavy_01.ogg",
+      "public/assets/audio/sfx/sfx_staff_swing_heavy_01.m4a"
+    ],
+    "node_id": "7Wwdik1YhJzt1Wql5WoZ",
+    "generation_id": "4pzX6l01QyLeUuaD67yX",
+    "credits": 1,
+    "seconds": 0.7,
+    "prompt": "Heavy wooden staff swing, deep powerful whoosh with a low rush of air, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.530708,
+      "lufs": -19.7,
+      "truePeak": -2.7
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_staff_swing_heavy_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_staff_swing_heavy_02.ogg",
+      "public/assets/audio/sfx/sfx_staff_swing_heavy_02.m4a"
+    ],
+    "node_id": "EiIH4T2NRKzMmyVZUbI5",
+    "generation_id": "W32FrQ7CvgQLjkQRPppM",
+    "credits": 1,
+    "seconds": 0.7,
+    "prompt": "Big two-handed staff swing, slow heavy whoom cutting through the air, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.671208,
+      "lufs": -21.7,
+      "truePeak": -2.8
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_staff_swing_heavy_03",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_staff_swing_heavy_03.ogg",
+      "public/assets/audio/sfx/sfx_staff_swing_heavy_03.m4a"
+    ],
+    "node_id": "3muBz1hni3BO4T8bAomI",
+    "generation_id": "SY6z0NNc9XDnhUsiBsDQ",
+    "credits": 1,
+    "seconds": 0.7,
+    "prompt": "Heavy overhead staff swing, thick rushing whoosh with a low wooden hum, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.589708,
+      "lufs": -18.3,
+      "truePeak": -3
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_staff_swing_charged_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_staff_swing_charged_01.ogg",
+      "public/assets/audio/sfx/sfx_staff_swing_charged_01.m4a"
+    ],
+    "node_id": "rniqIvZ3t1auGcR90CNW",
+    "generation_id": "aAFzz1MdWJHTZvifLBqX",
+    "credits": 1,
+    "seconds": 0.7,
+    "prompt": "Fully charged staff swing, huge deep whoosh with a crackling magical edge, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.579313,
+      "lufs": -18.4,
+      "truePeak": -2.6
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_staff_swing_charged_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_staff_swing_charged_02.ogg",
+      "public/assets/audio/sfx/sfx_staff_swing_charged_02.m4a"
+    ],
+    "node_id": "M2ktNd7XGfviJltjeAra",
+    "generation_id": "8haKiCLbaFKkd0P7EVmS",
+    "credits": 1,
+    "seconds": 0.7,
+    "prompt": "Released charged strike, massive airy whoom with a bright sparkling tail, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.686813,
+      "lufs": -19.9,
+      "truePeak": -2.5
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_staff_charge",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_staff_charge.ogg",
+      "public/assets/audio/sfx/sfx_staff_charge.m4a"
+    ],
+    "node_id": "IOEIXSwSUdWVgSZG457I",
+    "generation_id": "8YeDI01iRfiSU2GGcdNx",
+    "credits": 2,
+    "seconds": 1,
+    "prompt": "Rising charge-up, a wooden staff creaking under strain with a building airy whine, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 1.006563,
+      "lufs": -13.8,
+      "truePeak": -2.7
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_staff_charged_ping",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_staff_charged_ping.ogg",
+      "public/assets/audio/sfx/sfx_staff_charged_ping.m4a"
+    ],
+    "node_id": "ga0nhIPmQclYGBudQyCZ",
+    "generation_id": "yLyiH5tgzTNADgpf4tfZ",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Bright crisp magical ping with a quick sparkle, short, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.474583,
+      "lufs": -11.8,
+      "truePeak": -2.2
+    },
+    "problems": []
   }
 ]

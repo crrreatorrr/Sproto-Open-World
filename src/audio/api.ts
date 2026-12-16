@@ -52,7 +52,8 @@ export interface Mixer {
 export type SoundStatus = 'existing' | 'new' | 'synth' | 'planned' | 'generated' | 'pending';
 export type SoundDir = 'music' | 'ambience' | 'sfx' | 'ui' | 'stinger' | 'voice' | 'legacy';
 export type BossFamily = 'beast' | 'sky' | 'tyrant' | 'arcane' | 'unsung';
-export type Scope = 'boot' | 'play' | `region:${RegionId}` | `boss:${BossFamily}` | 'dream' | 'dungeon';
+/** `late`: what play needs only after its first minutes (enemy voices, mounts, emitters); loads once `play` has. */
+export type Scope = 'boot' | 'play' | 'late' | `region:${RegionId}` | `boss:${BossFamily}` | 'dream' | 'dungeon';
 export type LegacySoundId = string;   // AudioManager's SoundId; kept loose so api.ts has no value import
 
 export interface SpatialDef {

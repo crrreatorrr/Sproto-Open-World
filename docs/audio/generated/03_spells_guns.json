@@ -1,0 +1,1716 @@
+[
+  {
+    "id": "sfx_spell_arcane_windup",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_arcane_windup.ogg",
+      "public/assets/audio/sfx/sfx_spell_arcane_windup.m4a"
+    ],
+    "node_id": "BzrLnKsCIKuyTJufLHqI",
+    "generation_id": "WkOS5l5z8N4KgMrWqRY5",
+    "credits": 2,
+    "seconds": 1.2,
+    "prompt": "Magic energy gathering, soft rising hum with swirling airy shimmer and faint chimes, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.864104,
+      "lufs": -15,
+      "truePeak": -1.6
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_arcane_release_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_arcane_release_01.ogg",
+      "public/assets/audio/sfx/sfx_spell_arcane_release_01.m4a"
+    ],
+    "node_id": "xatPF396fQR0pjaXmTkE",
+    "generation_id": "HfMA6PJWQ6xJ6RsjoLEy",
+    "credits": 1,
+    "seconds": 0.8,
+    "prompt": "Arcane magic bolt fired, bright snappy zap-whoosh with a sparkling tail, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.545042,
+      "lufs": -21.4,
+      "truePeak": -2.1
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_arcane_release_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_arcane_release_02.ogg",
+      "public/assets/audio/sfx/sfx_spell_arcane_release_02.m4a"
+    ],
+    "node_id": "3C2ZdgAZVY9tqjnmkWVd",
+    "generation_id": "1RezSlzo3BIZQrR4otk2",
+    "credits": 1,
+    "seconds": 0.8,
+    "prompt": "Magic missile launched, quick resonant pew with a shimmering whoosh, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.715875,
+      "lufs": -25.3,
+      "truePeak": -2.5
+    },
+    "problems": [],
+    "notes": [
+      "m4a sample peak over −1 dBFS after AAC encoding (onset overshoot): m4a re-encoded from the .ogg through alimiter (limit 0.5, attack 1 ms); now -2 dBFS"
+    ]
+  },
+  {
+    "id": "sfx_spell_arcane_impact_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_arcane_impact_01.ogg",
+      "public/assets/audio/sfx/sfx_spell_arcane_impact_01.m4a"
+    ],
+    "node_id": "KtuXf2Xt8WuwDhjDdcEa",
+    "generation_id": "HzsyOJwY0W53mJXKSRMQ",
+    "credits": 1,
+    "seconds": 0.8,
+    "prompt": "Arcane bolt impact, bright crackling burst with a soft magical thump, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.728688,
+      "lufs": -20.2,
+      "truePeak": -1.8
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_arcane_impact_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_arcane_impact_02.ogg",
+      "public/assets/audio/sfx/sfx_spell_arcane_impact_02.m4a"
+    ],
+    "node_id": "qjGRcHDwiLyLwmVsnivf",
+    "generation_id": "mYDQdeE5yWCSsXCFGPw0",
+    "credits": 1,
+    "seconds": 0.8,
+    "prompt": "Magic bolt hitting a creature, sparkly pop with a punchy low thud, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.707,
+      "lufs": -19.1,
+      "truePeak": -2.3
+    },
+    "problems": [],
+    "notes": [
+      "m4a sample peak over −1 dBFS after AAC encoding (onset overshoot): m4a re-encoded from the .ogg through alimiter (limit 0.6, attack 1 ms); now -4.2 dBFS"
+    ]
+  },
+  {
+    "id": "sfx_spell_arcane_impact_03",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_arcane_impact_03.ogg",
+      "public/assets/audio/sfx/sfx_spell_arcane_impact_03.m4a"
+    ],
+    "node_id": "XFaLN95gj8IHzbFpwUl8",
+    "generation_id": "Y5tjJCj8Ff5figr6pJB0",
+    "credits": 1,
+    "seconds": 0.8,
+    "prompt": "Arcane orb burst on impact, shimmering crack with scattering chimes, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.806563,
+      "lufs": -23.5,
+      "truePeak": -2.7
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_fire_windup",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_fire_windup.ogg",
+      "public/assets/audio/sfx/sfx_spell_fire_windup.m4a"
+    ],
+    "node_id": "e15mO1hCjyHQ43QE9Iss",
+    "generation_id": "66LvIdI4FnWEa6ja2K4r",
+    "credits": 2,
+    "seconds": 1.2,
+    "prompt": "Fire spell building, rising roar of flame with crackling embers swelling, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 1.206563,
+      "lufs": -19.2,
+      "truePeak": -2.9
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_fire_release_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_fire_release_01.ogg",
+      "public/assets/audio/sfx/sfx_spell_fire_release_01.m4a"
+    ],
+    "node_id": "cnfzKBP2YKAHNwrGC4CH",
+    "generation_id": "Eu9zobbuOzWQq0wJztau",
+    "credits": 1,
+    "seconds": 0.8,
+    "prompt": "Fireball launched, deep whooshing flame burst with crackle, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.806563,
+      "lufs": -16.6,
+      "truePeak": -2.5
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_fire_release_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_fire_release_02.ogg",
+      "public/assets/audio/sfx/sfx_spell_fire_release_02.m4a"
+    ],
+    "node_id": "QWfiarW6YVyV7RoG5YQP",
+    "generation_id": "owGI4F1Jg5GWRqsS2UgL",
+    "credits": 1,
+    "seconds": 0.8,
+    "prompt": "Fire blast cast, quick roaring flame puff with a sharp hiss, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.747208,
+      "lufs": -18.2,
+      "truePeak": -2.8
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_fire_impact_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_fire_impact_01.ogg",
+      "public/assets/audio/sfx/sfx_spell_fire_impact_01.m4a"
+    ],
+    "node_id": "2n59pHsMow7vxg9U9oaB",
+    "generation_id": "Bl8inaGHZrHHngffVqrw",
+    "credits": 1,
+    "seconds": 0.8,
+    "prompt": "Fireball impact, punchy flame whump with crackling sizzle, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.806563,
+      "lufs": -20.1,
+      "truePeak": -2.3
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_fire_impact_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_fire_impact_02.ogg",
+      "public/assets/audio/sfx/sfx_spell_fire_impact_02.m4a"
+    ],
+    "node_id": "pA7g52GdFzEadaL2Sx86",
+    "generation_id": "AFuui0ov25a3EswqJzMj",
+    "credits": 1,
+    "seconds": 0.8,
+    "prompt": "Small fire explosion on a creature, hot burst with popping embers, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.701958,
+      "lufs": -21.9,
+      "truePeak": -2.5
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_ice_windup",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_ice_windup.ogg",
+      "public/assets/audio/sfx/sfx_spell_ice_windup.m4a"
+    ],
+    "node_id": "bUV2UPXXOIYXqnI6P28t",
+    "generation_id": "VD164lXdYS1vRedPyVTM",
+    "credits": 2,
+    "seconds": 1.2,
+    "prompt": "Ice spell forming, crystalline crackling and a cold airy shimmer rising, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 1.185833,
+      "lufs": -19.5,
+      "truePeak": -2.7
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_ice_release_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_ice_release_01.ogg",
+      "public/assets/audio/sfx/sfx_spell_ice_release_01.m4a"
+    ],
+    "node_id": "cuifF4zSFzNS9saGDBbt",
+    "generation_id": "L7sPBSmfOixMBuZZJFe0",
+    "credits": 1,
+    "seconds": 0.8,
+    "prompt": "Ice shard launched, sharp glassy whoosh with a frosty crackle, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.776646,
+      "lufs": -17.4,
+      "truePeak": -2.3
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_ice_release_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_ice_release_02.ogg",
+      "public/assets/audio/sfx/sfx_spell_ice_release_02.m4a"
+    ],
+    "node_id": "FANLZIh309tmmONSZrhG",
+    "generation_id": "BVFiPy1bppNhRsXyCIwc",
+    "credits": 1,
+    "seconds": 0.8,
+    "prompt": "Ice lance cast, piercing crystalline zing with a cold hiss, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.576729,
+      "lufs": -25.6,
+      "truePeak": -2.5
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_ice_impact_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_ice_impact_01.ogg",
+      "public/assets/audio/sfx/sfx_spell_ice_impact_01.m4a"
+    ],
+    "node_id": "3t9D21J7AUMicvqVCVFW",
+    "generation_id": "y08Wcuxf61zK925fAqW5",
+    "credits": 1,
+    "seconds": 0.8,
+    "prompt": "Ice shard impact, crisp glassy shatter with a frosty crunch, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.646375,
+      "lufs": -28.2,
+      "truePeak": -2.6
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_ice_impact_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_ice_impact_02.ogg",
+      "public/assets/audio/sfx/sfx_spell_ice_impact_02.m4a"
+    ],
+    "node_id": "1q349F6RCEvFdQp8p5A8",
+    "generation_id": "pX7u6oJQbRFqjHdlnRXc",
+    "credits": 1,
+    "seconds": 0.8,
+    "prompt": "Ice spell hit, sharp cracking freeze with tinkling ice fragments, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.605208,
+      "lufs": -26.9,
+      "truePeak": -2.6
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_lightning_windup",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_lightning_windup.ogg",
+      "public/assets/audio/sfx/sfx_spell_lightning_windup.m4a"
+    ],
+    "node_id": "XVj8DWuxUQQAF8E6gEAL",
+    "generation_id": "yRjTa3mUIftMdrHH5iTz",
+    "credits": 2,
+    "seconds": 1.2,
+    "prompt": "Electric charge building, rising crackling buzz with sparks snapping, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 1.123667,
+      "lufs": -18.4,
+      "truePeak": -2.5
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_lightning_release_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_lightning_release_01.ogg",
+      "public/assets/audio/sfx/sfx_spell_lightning_release_01.m4a"
+    ],
+    "node_id": "RFsJLQ4hGiZ2U7Hx0L8J",
+    "generation_id": "kFwN5UCvNwsmTwUsCFr9",
+    "credits": 1,
+    "seconds": 0.8,
+    "prompt": "Lightning bolt cast, sharp electric zap with a crackling snap, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.802875,
+      "lufs": -16.4,
+      "truePeak": -2.4
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_lightning_release_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_lightning_release_02.ogg",
+      "public/assets/audio/sfx/sfx_spell_lightning_release_02.m4a"
+    ],
+    "node_id": "TzJkt5Oy7rlG3OeIJ859",
+    "generation_id": "qkexVCBG5IBeyaArFlL0",
+    "credits": 1,
+    "seconds": 0.8,
+    "prompt": "Electric spell released, bright buzzing crack with a quick thunder pop, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.806563,
+      "lufs": -25.3,
+      "truePeak": -2.4
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_lightning_impact_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_lightning_impact_01.ogg",
+      "public/assets/audio/sfx/sfx_spell_lightning_impact_01.m4a"
+    ],
+    "node_id": "GUXY4QQEvJBTuFMnnDTR",
+    "generation_id": "8FkJoffLwWtK13EJrFBY",
+    "credits": 1,
+    "seconds": 0.8,
+    "prompt": "Lightning impact, sharp electric snap with a sizzling buzz, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.757854,
+      "lufs": -21.6,
+      "truePeak": -1.5
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_lightning_impact_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_lightning_impact_02.ogg",
+      "public/assets/audio/sfx/sfx_spell_lightning_impact_02.m4a"
+    ],
+    "node_id": "ZJE1jXS019zynpYNCTfx",
+    "generation_id": "05Zp4vpIIkevZeMa2HO8",
+    "credits": 1,
+    "seconds": 0.8,
+    "prompt": "Electric shock hitting a creature, crackling zap with a punchy jolt, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.709229,
+      "lufs": -17.6,
+      "truePeak": -2.3
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_nature_windup",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_nature_windup.ogg",
+      "public/assets/audio/sfx/sfx_spell_nature_windup.m4a"
+    ],
+    "node_id": "YbdfZnnszzEqGfQ48Die",
+    "generation_id": "LY0Hh528BJUUn9zde9pX",
+    "credits": 2,
+    "seconds": 1.2,
+    "prompt": "Nature magic gathering, rustling leaves and creaking wood with a soft earthy hum, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.925396,
+      "lufs": -23.5,
+      "truePeak": -2.6
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_nature_release_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_nature_release_01.ogg",
+      "public/assets/audio/sfx/sfx_spell_nature_release_01.m4a"
+    ],
+    "node_id": "8XvFI0miDn313Pgb233p",
+    "generation_id": "rWC0hN3rrYgmh9i8y1Mq",
+    "credits": 1,
+    "seconds": 0.8,
+    "prompt": "Nature spell cast, whipping vine swish with a burst of rustling leaves, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.696708,
+      "lufs": -20.2,
+      "truePeak": -1.5
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_nature_release_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_nature_release_02.ogg",
+      "public/assets/audio/sfx/sfx_spell_nature_release_02.m4a"
+    ],
+    "node_id": "qNJaH73fs7ILc2njjVSd",
+    "generation_id": "i8xrg7g2Ab9IlqSZ0NsV",
+    "credits": 1,
+    "seconds": 0.8,
+    "prompt": "Plant magic released, quick woody creak and a leafy whoosh, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.772458,
+      "lufs": -21.2,
+      "truePeak": -2.8
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_nature_impact_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_nature_impact_01.ogg",
+      "public/assets/audio/sfx/sfx_spell_nature_impact_01.m4a"
+    ],
+    "node_id": "TIeGGCB3Mt1r4ocCJpuc",
+    "generation_id": "jt8V9q6y5oLyCGE8uR3k",
+    "credits": 1,
+    "seconds": 0.8,
+    "prompt": "Thorny vines striking, sharp woody crack with a rustling lash, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.540646,
+      "lufs": -26.2,
+      "truePeak": -3.8
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_nature_impact_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_nature_impact_02.ogg",
+      "public/assets/audio/sfx/sfx_spell_nature_impact_02.m4a"
+    ],
+    "node_id": "xN3AhizbfT9OHOD4xgdC",
+    "generation_id": "udgIP9fAkQFS4fA4jSbw",
+    "credits": 1,
+    "seconds": 0.8,
+    "prompt": "Nature spell impact, thick wooden thump with snapping twigs and leaves, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.753021,
+      "lufs": -24,
+      "truePeak": -2.2
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_charge_loop",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_charge_loop.ogg",
+      "public/assets/audio/sfx/sfx_spell_charge_loop.m4a"
+    ],
+    "node_id": "flRFGwRFX4kRuLnCQYaB",
+    "generation_id": "419Tq8tKgb2ydAD47REz",
+    "credits": 3,
+    "seconds": 2,
+    "prompt": "Magic charge held, steady humming energy with a slowly rising shimmer, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 2,
+      "prompt_influence": 0.4,
+      "loop": true
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 1.947833,
+      "lufs": -18.3,
+      "truePeak": -2.1
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_fire_explode_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_fire_explode_01.ogg",
+      "public/assets/audio/sfx/sfx_spell_fire_explode_01.m4a"
+    ],
+    "node_id": "jgVPRFUkZhOjYkc6Yxxr",
+    "generation_id": "JrFpLvSZdiPElI1936WO",
+    "credits": 2,
+    "seconds": 1.2,
+    "prompt": "Fire spell explosion, big booming flame burst with a crackling roar, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 1.198479,
+      "lufs": -17.2,
+      "truePeak": -3.3
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_fire_explode_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_fire_explode_02.ogg",
+      "public/assets/audio/sfx/sfx_spell_fire_explode_02.m4a"
+    ],
+    "node_id": "gVjRa5EDENSF29jrAzkF",
+    "generation_id": "9XNPwXHXmN6FK1Co51mi",
+    "credits": 2,
+    "seconds": 1.2,
+    "prompt": "Fire blast explosion, deep whump of flame with sizzling embers scattering, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 1.135688,
+      "lufs": -18.2,
+      "truePeak": -2.2
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_fire_breath",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_fire_breath.ogg",
+      "public/assets/audio/sfx/sfx_spell_fire_breath.m4a"
+    ],
+    "node_id": "3u200kmC76TUzLUs0Oyx",
+    "generation_id": "kvq5XHOVtT7mQ31MWGFQ",
+    "credits": 5,
+    "seconds": 3,
+    "prompt": "Continuous fire breath, roaring flame jet with crackling and hissing, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 3,
+      "prompt_influence": 0.4,
+      "loop": true
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 2.9505,
+      "lufs": -19.6,
+      "truePeak": -2.3
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_emberfall",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_emberfall.ogg",
+      "public/assets/audio/sfx/sfx_spell_emberfall.m4a"
+    ],
+    "node_id": "cReUC7ALIWXjZ6tvshYj",
+    "generation_id": "0JqsIXcGkHDPC1ViuzD1",
+    "credits": 3,
+    "seconds": 2,
+    "prompt": "Fiery embers raining down, crackling sizzling impacts pattering across the ground, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 2,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 1.680729,
+      "lufs": -23.6,
+      "truePeak": -3.3
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_ice_nova",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_ice_nova.ogg",
+      "public/assets/audio/sfx/sfx_spell_ice_nova.m4a"
+    ],
+    "node_id": "UKbqo5iRDmqzqSA52I5f",
+    "generation_id": "ZB2jPoKelYzHwWPNJoTa",
+    "credits": 2,
+    "seconds": 1.5,
+    "prompt": "Frost nova burst, explosive icy whoosh spreading out with crackling freeze and chimes, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 1.473208,
+      "lufs": -21.2,
+      "truePeak": -3.1
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_ice_freeze",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_ice_freeze.ogg",
+      "public/assets/audio/sfx/sfx_spell_ice_freeze.m4a"
+    ],
+    "node_id": "6idp6aZGMFTw31z6FGWC",
+    "generation_id": "LpQB1jf40LanIJafRjMp",
+    "credits": 1,
+    "seconds": 0.8,
+    "prompt": "Creature frozen solid, quick crackling ice encasing with a crunchy lock, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.685646,
+      "lufs": -25.8,
+      "truePeak": -3.3
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_ice_shatter",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_ice_shatter.ogg",
+      "public/assets/audio/sfx/sfx_spell_ice_shatter.m4a"
+    ],
+    "node_id": "5iuTsPJe7pAdVOcIiM6b",
+    "generation_id": "GatIRgNr5KA33yRbUdag",
+    "credits": 1,
+    "seconds": 0.8,
+    "prompt": "Ice block shattering, bright glassy burst with tinkling shards falling, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.607188,
+      "lufs": -22.2,
+      "truePeak": -2.3
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_lightning_chain",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_lightning_chain.ogg",
+      "public/assets/audio/sfx/sfx_spell_lightning_chain.m4a"
+    ],
+    "node_id": "M52sGzMeEC601uo3eQxJ",
+    "generation_id": "L0msPA3mnWwBhgF1fxYx",
+    "credits": 2,
+    "seconds": 1.2,
+    "prompt": "Chain lightning arcing between targets, rapid crackling electric zaps jumping, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 1.148771,
+      "lufs": -18.1,
+      "truePeak": -3.4
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_snare_root",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_snare_root.ogg",
+      "public/assets/audio/sfx/sfx_spell_snare_root.m4a"
+    ],
+    "node_id": "Wi17PtyAjxnlnxeFQQU8",
+    "generation_id": "oIlw2lyXfa7YfUHGRjoU",
+    "credits": 1,
+    "seconds": 0.8,
+    "prompt": "Electric snare trap snapping shut, crackling buzz with a tight metallic snap, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.480188,
+      "lufs": -21.9,
+      "truePeak": -2.5
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_thunderclap",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_thunderclap.ogg",
+      "public/assets/audio/sfx/sfx_spell_thunderclap.m4a"
+    ],
+    "node_id": "PBuK0UyjICJpiz0u9VR9",
+    "generation_id": "9BHU1bYdpQDa6tQMBVxW",
+    "credits": 2,
+    "seconds": 1.5,
+    "prompt": "Thunderclap spell, sharp explosive crack of thunder with a short rumbling boom, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 1.365417,
+      "lufs": -21.7,
+      "truePeak": -3
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_bramble_wall",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_bramble_wall.ogg",
+      "public/assets/audio/sfx/sfx_spell_bramble_wall.m4a"
+    ],
+    "node_id": "Nm5BOvScWMR8IV2PSybY",
+    "generation_id": "82eKNj1xLyTe8Q1ZmCP7",
+    "credits": 2,
+    "seconds": 1.2,
+    "prompt": "Thorny bramble wall bursting from the ground, cracking wood and rustling thorns rising, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.795958,
+      "lufs": -20.6,
+      "truePeak": -2.5
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_bramble_end",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_bramble_end.ogg",
+      "public/assets/audio/sfx/sfx_spell_bramble_end.m4a"
+    ],
+    "node_id": "hvTMU0obpHKSCvG2taSy",
+    "generation_id": "ggElmsdOTP3xa6Jkx34y",
+    "credits": 2,
+    "seconds": 1,
+    "prompt": "Bramble wall withering, dry wood creaking and crumbling with leaves rustling down, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 1.006563,
+      "lufs": -29.9,
+      "truePeak": -2.5
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_vine_pull",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_vine_pull.ogg",
+      "public/assets/audio/sfx/sfx_spell_vine_pull.m4a"
+    ],
+    "node_id": "TmTq6HfotOKoXKSnkZXj",
+    "generation_id": "ECOlpxd8P0m5tl3u3eeH",
+    "credits": 2,
+    "seconds": 1,
+    "prompt": "Vine lashing out and yanking, whipping swish then a taut creaking pull, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.791104,
+      "lufs": -17.1,
+      "truePeak": -2.2
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_surge",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_surge.ogg",
+      "public/assets/audio/sfx/sfx_spell_surge.m4a"
+    ],
+    "node_id": "wXRKEVdnAtDdhA69eSF9",
+    "generation_id": "EyGVuoC1dTxxyGRVfGu2",
+    "credits": 2,
+    "seconds": 1.5,
+    "prompt": "Explosive burst of growth, deep earthy boom with roots cracking and leaves bursting, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 1.483479,
+      "lufs": -19.8,
+      "truePeak": -2.7
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_heal_bloom",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_heal_bloom.ogg",
+      "public/assets/audio/sfx/sfx_spell_heal_bloom.m4a"
+    ],
+    "node_id": "N4eVE0zsaErFHhp7cVly",
+    "generation_id": "0ycbfXgvtnpENnUPumhF",
+    "credits": 2,
+    "seconds": 1.5,
+    "prompt": "Healing flower blooming, soft rising shimmer with gentle chimes and a warm petal swell, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 1.234375,
+      "lufs": -14,
+      "truePeak": -2.3
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_ward_up",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_ward_up.ogg",
+      "public/assets/audio/sfx/sfx_spell_ward_up.m4a"
+    ],
+    "node_id": "ZFQd8xADkHIcFVEg7ifg",
+    "generation_id": "8YnEvNPpFh4Ng3Zn5rva",
+    "credits": 2,
+    "seconds": 1,
+    "prompt": "Magic shield forming, resonant glassy hum swelling with a shimmering ring, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.901313,
+      "lufs": -21.7,
+      "truePeak": -2.8
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_ward_reflect",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_ward_reflect.ogg",
+      "public/assets/audio/sfx/sfx_spell_ward_reflect.m4a"
+    ],
+    "node_id": "6t065aY1PNF46WgBJUAr",
+    "generation_id": "sn49EwGIAqWg0wQUWwn2",
+    "credits": 1,
+    "seconds": 0.7,
+    "prompt": "Magic shield reflecting a projectile, bright glassy ping with a ricochet whoosh, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.649188,
+      "lufs": -18.9,
+      "truePeak": -2.1
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_ward_block",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_ward_block.ogg",
+      "public/assets/audio/sfx/sfx_spell_ward_block.m4a"
+    ],
+    "node_id": "2GdLvnVcUpvw26UZ1rHW",
+    "generation_id": "C2V4hI2OinZ6vnvDsumk",
+    "credits": 1,
+    "seconds": 0.6,
+    "prompt": "Magic shield blocking a hit, dull resonant glassy thud with a short shimmer, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.593625,
+      "lufs": -22.5,
+      "truePeak": -2.8
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_petal_ward",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_petal_ward.ogg",
+      "public/assets/audio/sfx/sfx_spell_petal_ward.m4a"
+    ],
+    "node_id": "nDRfRguXWad1jbnp1hzK",
+    "generation_id": "GnOLrk3R43AAe3AsBfgu",
+    "credits": 2,
+    "seconds": 1.2,
+    "prompt": "Swirl of flower petals forming a shield, soft fluttering whoosh with gentle chimes, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 1.101583,
+      "lufs": -16.9,
+      "truePeak": -2.1
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_swarm_launch",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_swarm_launch.ogg",
+      "public/assets/audio/sfx/sfx_spell_swarm_launch.m4a"
+    ],
+    "node_id": "Y6PpKgemFSx7PnMlvJBV",
+    "generation_id": "0Y4NA26OcN8Ll8Q3PZnm",
+    "credits": 2,
+    "seconds": 1.2,
+    "prompt": "Swarm of tiny magic seekers released, fluttering buzzing whoosh scattering outward, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.854813,
+      "lufs": -21.9,
+      "truePeak": -2.2
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_moonstep",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_moonstep.ogg",
+      "public/assets/audio/sfx/sfx_spell_moonstep.m4a"
+    ],
+    "node_id": "HjW3mhAlVz0lBdQ7oDDI",
+    "generation_id": "40jCSZAq3qlnyQt9tTLg",
+    "credits": 1,
+    "seconds": 0.8,
+    "prompt": "Magical teleport blink, quick soft whoosh vanishing with a bright airy pop, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.420417,
+      "lufs": -19.1,
+      "truePeak": -2.5
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_starfall",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_starfall.ogg",
+      "public/assets/audio/sfx/sfx_spell_starfall.m4a"
+    ],
+    "node_id": "8WV4ZMmm2zIEgOEK9Tr2",
+    "generation_id": "KqN0KGujQhzqqlcyhKqI",
+    "credits": 3,
+    "seconds": 2,
+    "prompt": "Stars falling from the sky, descending sparkly whistles ending in bright twinkling impacts, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 2,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 1.768583,
+      "lufs": -16.6,
+      "truePeak": -2.4
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_mote_familiar",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_mote_familiar.ogg",
+      "public/assets/audio/sfx/sfx_spell_mote_familiar.m4a"
+    ],
+    "node_id": "4TnFAoBGsDK7tdZ5E7Xe",
+    "generation_id": "VXpH04qDRg8imHMNIO6q",
+    "credits": 2,
+    "seconds": 1,
+    "prompt": "Tiny magic sprite appearing, cute high chirpy twinkle with a soft fluttering buzz, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.765167,
+      "lufs": -14.7,
+      "truePeak": -2.4
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_fizzle",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_fizzle.ogg",
+      "public/assets/audio/sfx/sfx_spell_fizzle.m4a"
+    ],
+    "node_id": "132ypHEaq5EeA46Qs3xV",
+    "generation_id": "qrEJG90RJqUmen18SifG",
+    "credits": 1,
+    "seconds": 0.6,
+    "prompt": "Spell fizzling out, weak sputtering hiss with a dull deflating pop, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.419292,
+      "lufs": -20.6,
+      "truePeak": -2.2
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_interrupt",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_interrupt.ogg",
+      "public/assets/audio/sfx/sfx_spell_interrupt.m4a"
+    ],
+    "node_id": "u4YeiFMGZ3NavYtYBGzs",
+    "generation_id": "ETTB0AmKIaTRNzUfx5ko",
+    "credits": 1,
+    "seconds": 0.6,
+    "prompt": "Spell interrupted, sharp crackling snap with a short broken shimmer, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.6,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.516042,
+      "lufs": -17.8,
+      "truePeak": -1.8
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_status_burn_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_status_burn_01.ogg",
+      "public/assets/audio/sfx/sfx_status_burn_01.m4a"
+    ],
+    "node_id": "klcCidHRGmGfAClbybmd",
+    "generation_id": "AM6QmXF323jCgpTbJtAD",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Small burn tick, short fiery sizzle with a crackle, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.486563,
+      "lufs": -26.5,
+      "truePeak": -2.3
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_status_burn_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_status_burn_02.ogg",
+      "public/assets/audio/sfx/sfx_status_burn_02.m4a"
+    ],
+    "node_id": "iyZ4G6ErSqvQcnFb7dzv",
+    "generation_id": "plNZSuZvXYRQL3pNNBSg",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Flame flaring up, quick hot hiss and crackle, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.486563,
+      "lufs": -14.2,
+      "truePeak": -1.8
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_status_chill",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_status_chill.ogg",
+      "public/assets/audio/sfx/sfx_status_chill.m4a"
+    ],
+    "node_id": "O70XyizYTeybGj4ubWwv",
+    "generation_id": "OFDP9TimnBDEifixnI4q",
+    "credits": 1,
+    "seconds": 0.7,
+    "prompt": "Chill setting in, cold crackling frost with a shivering icy tinkle, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.578917,
+      "lufs": -26.4,
+      "truePeak": -2.6
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_status_shock_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_status_shock_01.ogg",
+      "public/assets/audio/sfx/sfx_status_shock_01.m4a"
+    ],
+    "node_id": "WuHgOnr7P1xIzkwNtbBS",
+    "generation_id": "RkDTX2PAjxkBE7sCvsQy",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Static shock tick, short crackling electric buzz, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.486563,
+      "lufs": -13.3,
+      "truePeak": -1.6
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_status_shock_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_status_shock_02.ogg",
+      "public/assets/audio/sfx/sfx_status_shock_02.m4a"
+    ],
+    "node_id": "2emNLoZuhTkZF64UYZS3",
+    "generation_id": "ziuIBqCxyUEcsvcq12Gq",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Quick electric jolt, sharp zap with a fizz, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.486563,
+      "lufs": -18.9,
+      "truePeak": -2.4
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_status_end",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_status_end.ogg",
+      "public/assets/audio/sfx/sfx_status_end.m4a"
+    ],
+    "node_id": "6scSg9V52JabyhPdOjjy",
+    "generation_id": "YL2LADtNVeBTmuWN9NtF",
+    "credits": 1,
+    "seconds": 0.5,
+    "prompt": "Soft fading whoosh with a tiny sparkle, status wearing off, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.375396,
+      "lufs": -70,
+      "truePeak": -2.1
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_cleanse",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_cleanse.ogg",
+      "public/assets/audio/sfx/sfx_cleanse.m4a"
+    ],
+    "node_id": "bxzgU9llDUtUzO5keRsc",
+    "generation_id": "35Mq0QdbwFQLspCas9I5",
+    "credits": 2,
+    "seconds": 1,
+    "prompt": "Cleansing magic, bright rinsing shimmer with a clean rising chime, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.844333,
+      "lufs": -14.9,
+      "truePeak": -2.6
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_explosion_rocket_01",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_explosion_rocket_01.ogg",
+      "public/assets/audio/sfx/sfx_explosion_rocket_01.m4a"
+    ],
+    "node_id": "96aNY7rkwaQHofJwZfCZ",
+    "generation_id": "xBC8nstmnuFUKKhK4M0k",
+    "credits": 2,
+    "seconds": 1.2,
+    "prompt": "Rocket explosion, big booming blast with crackling debris and a deep rumble, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 1.202333,
+      "lufs": -21.1,
+      "truePeak": -2.9
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_explosion_rocket_02",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_explosion_rocket_02.ogg",
+      "public/assets/audio/sfx/sfx_explosion_rocket_02.m4a"
+    ],
+    "node_id": "L35vCbZWQvmWTt7jUjtE",
+    "generation_id": "pki0ooY7MYdWROYiWjEi",
+    "credits": 2,
+    "seconds": 1.2,
+    "prompt": "Explosion, heavy punchy boom with scattering rubble and a short rolling tail, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1.2,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 1.108708,
+      "lufs": -25.8,
+      "truePeak": -2.6
+    },
+    "problems": []
+  }
+]

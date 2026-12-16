@@ -3,11 +3,14 @@
     "id": "sfx_en_sprout_alert_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_sprout_alert_01.ogg",
+      "public/assets/audio/sfx/sfx_en_sprout_alert_01.m4a"
+    ],
     "node_id": "Q2mTEUMl2Q7Dkmh9GNuv",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "V4nJEBAPWsLzKe52ONPr",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Small goblin-like creature spotting an enemy, squeaky surprised yelp into chattering gibberish, no words, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -17,21 +20,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.4,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.806563,
+      "lufs": -15.7,
+      "truePeak": -2.5
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_sprout_alert_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_sprout_alert_02.ogg",
+      "public/assets/audio/sfx/sfx_en_sprout_alert_02.m4a"
+    ],
     "node_id": "gXqMGcZNjUqxvI1ookBg",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "LWFzWM1ENlfWit7Kurb0",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Little leafy goblin alert call, high nasal hey-hey chatter, gibberish, no words, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -41,21 +48,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.4,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.766458,
+      "lufs": -15.4,
+      "truePeak": -2.6
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_sprout_attack_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_sprout_attack_01.ogg",
+      "public/assets/audio/sfx/sfx_en_sprout_attack_01.m4a"
+    ],
     "node_id": "pthxFQqFR1ibv8uUaV50",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "6uTyc6zs084NueF45PtG",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Small goblin creature attack shout, quick squeaky battle cry, no words, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -65,21 +76,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.5645,
+      "lufs": -16,
+      "truePeak": -2.5
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_sprout_attack_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_sprout_attack_02.ogg",
+      "public/assets/audio/sfx/sfx_en_sprout_attack_02.m4a"
+    ],
     "node_id": "UWipPU6ZwiGea7tyLBEM",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "PYzIl8E97J1ypezE2nyT",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Little goblin effort grunt, short nasal hyah, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -89,21 +104,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.514,
+      "lufs": -13.7,
+      "truePeak": -2.5
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_sprout_attack_03",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_sprout_attack_03.ogg",
+      "public/assets/audio/sfx/sfx_en_sprout_attack_03.m4a"
+    ],
     "node_id": "KdIoxzpMAi7FW2N7qQP8",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "AmorNXbALqELmmXFr6Uw",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Small creature lunging, sharp squeaky snarl, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -113,21 +132,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.574542,
+      "lufs": -18.1,
+      "truePeak": -3.1
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_sprout_pain_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_sprout_pain_01.ogg",
+      "public/assets/audio/sfx/sfx_en_sprout_pain_01.m4a"
+    ],
     "node_id": "CojhsuZnhq2gmSZR0Ar0",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "JF4GBKHaOKDpq8x4k4DT",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Small goblin creature hurt squeal, short and high, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -137,21 +160,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.486563,
+      "lufs": -13.1,
+      "truePeak": -2.7
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_sprout_pain_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_sprout_pain_02.ogg",
+      "public/assets/audio/sfx/sfx_en_sprout_pain_02.m4a"
+    ],
     "node_id": "aD4mMUGoB32jNRq6JtCC",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "CdgHRchwbL5Ig9SeNTSl",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Little goblin pained squeak, quick yelp, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -161,21 +188,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.428667,
+      "lufs": -15.3,
+      "truePeak": -2.4
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_sprout_pain_03",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_sprout_pain_03.ogg",
+      "public/assets/audio/sfx/sfx_en_sprout_pain_03.m4a"
+    ],
     "node_id": "y4zW7YD7Iq1QLDPY4xC0",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "EXGVF5WvDQOGEvF5NqWD",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Small creature hit grunt, nasal oof, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -185,21 +216,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.316625,
+      "lufs": -70,
+      "truePeak": -2
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_sprout_death_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_sprout_death_01.ogg",
+      "public/assets/audio/sfx/sfx_en_sprout_death_01.m4a"
+    ],
     "node_id": "xUaTjzoZMdluWsHXfvyV",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "Cnj9kuzZEFrdQ23BRJw5",
+    "credits": 2,
     "seconds": 1,
     "prompt": "Small goblin creature defeated, long squeaky deflating whine fading out, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -209,21 +244,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.7,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 1.006563,
+      "lufs": -14.9,
+      "truePeak": -1.9
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_sprout_death_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_sprout_death_02.ogg",
+      "public/assets/audio/sfx/sfx_en_sprout_death_02.m4a"
+    ],
     "node_id": "ViildS9dPo1JqSqWvaR2",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "OIniLS5sUlKwOus0v6E5",
+    "credits": 2,
     "seconds": 1,
     "prompt": "Little goblin collapsing, comic dying squeal with a soft leafy rustle, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -233,11 +272,12 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.7,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.896208,
+      "lufs": -17.3,
+      "truePeak": -2.3
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_sprout_idle",
@@ -267,11 +307,14 @@
     "id": "sfx_en_imp_alert_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_imp_alert_01.ogg",
+      "public/assets/audio/sfx/sfx_en_imp_alert_01.m4a"
+    ],
     "node_id": "XSda0L50RS1D7NFnMyq2",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "qJmGoNTtvLCKQCXTgT4E",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Tiny imp creature shrill shriek of alarm, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -281,21 +324,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.4,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.681583,
+      "lufs": -12.5,
+      "truePeak": -2.4
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_imp_alert_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_imp_alert_02.ogg",
+      "public/assets/audio/sfx/sfx_en_imp_alert_02.m4a"
+    ],
     "node_id": "T5T89H3YAgqiOBQYXEMY",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "8VHBFiwRrjSVzu1X7oSA",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Tiny imp giggling cackle, high and mischievous, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -305,21 +352,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.4,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.739979,
+      "lufs": -19.9,
+      "truePeak": -2.5
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_imp_attack_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_imp_attack_01.ogg",
+      "public/assets/audio/sfx/sfx_en_imp_attack_01.m4a"
+    ],
     "node_id": "5Ou1g8LsSZozpOzxCmf5",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "GHwOS94oJIyF6Vlpl9YR",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Tiny imp frenzied shriek, sharp and high, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -329,21 +380,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.403417,
+      "lufs": -70,
+      "truePeak": -2.5
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_imp_attack_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_imp_attack_02.ogg",
+      "public/assets/audio/sfx/sfx_en_imp_attack_02.m4a"
+    ],
     "node_id": "PTarX9G4KtFvh7cE5Wqi",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "K3aBvuyDmToak8VqSOCf",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Tiny creature quick hissing screech, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -353,21 +408,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.577063,
+      "lufs": -13.4,
+      "truePeak": -2.7
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_imp_attack_03",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_imp_attack_03.ogg",
+      "public/assets/audio/sfx/sfx_en_imp_attack_03.m4a"
+    ],
     "node_id": "HkiVBHg8F3JrqF2ojGSz",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "s3iIn1fWpXiSks8ypkoO",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Tiny imp battle squeal ending in a giggle, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -377,21 +436,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.565021,
+      "lufs": -18.2,
+      "truePeak": -2.1
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_imp_pain_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_imp_pain_01.ogg",
+      "public/assets/audio/sfx/sfx_en_imp_pain_01.m4a"
+    ],
     "node_id": "XdNLHx1JnfkVEMQ2q8Ly",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "DgCrPG4evreaCF3VvVp4",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Tiny imp hurt eep, very high and short, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -401,21 +464,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.212583,
+      "lufs": -70,
+      "truePeak": -2.2
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_imp_pain_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_imp_pain_02.ogg",
+      "public/assets/audio/sfx/sfx_en_imp_pain_02.m4a"
+    ],
     "node_id": "X3fj31vPenv1sUzNlQ7M",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "71Kz9JNbSXgZakqNz86v",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Tiny creature yelp, squeaky and quick, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -425,21 +492,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.461604,
+      "lufs": -18.8,
+      "truePeak": -2.1
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_imp_pain_03",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_imp_pain_03.ogg",
+      "public/assets/audio/sfx/sfx_en_imp_pain_03.m4a"
+    ],
     "node_id": "bW7Tilc9QVzQwFkNGgbH",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "jkk8xhAQ9Rr0pbEuNbaz",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Tiny imp pained chirp, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -449,21 +520,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.369708,
+      "lufs": -70,
+      "truePeak": -2.5
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_imp_death_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_imp_death_01.ogg",
+      "public/assets/audio/sfx/sfx_en_imp_death_01.m4a"
+    ],
     "node_id": "BlfKQ2CZ4K8CYLtN594x",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "onMmplQctNWegdnT677Y",
+    "credits": 2,
     "seconds": 1,
     "prompt": "Tiny imp defeated, high warbling squeal spiraling down, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -473,21 +548,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.7,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.819604,
+      "lufs": -14.1,
+      "truePeak": -2.3
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_imp_death_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_imp_death_02.ogg",
+      "public/assets/audio/sfx/sfx_en_imp_death_02.m4a"
+    ],
     "node_id": "q8YT9Rf2V5fqMJG6M5dS",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "r2QZ0A2KIltqz6vneFW8",
+    "credits": 2,
     "seconds": 1,
     "prompt": "Tiny creature popping with a fading squeak, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -497,11 +576,12 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.7,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.769792,
+      "lufs": -19.3,
+      "truePeak": -2.7
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_imp_idle",
@@ -531,11 +611,14 @@
     "id": "sfx_en_brute_alert_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_brute_alert_01.ogg",
+      "public/assets/audio/sfx/sfx_en_brute_alert_01.m4a"
+    ],
     "node_id": "CWDeiA6bBugVrn1XCnic",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "eme6taYFj1GF83U6BiMj",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Big troll-like brute bellowing a challenge, deep rumbling roar, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -545,21 +628,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.4,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.742792,
+      "lufs": -13.2,
+      "truePeak": -2.6
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_brute_alert_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_brute_alert_02.ogg",
+      "public/assets/audio/sfx/sfx_en_brute_alert_02.m4a"
+    ],
     "node_id": "SWbG30UQ5czEvQapPjIc",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "0lE3eJTdIsrTIgNIpGEV",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Large brute snorting then a low angry growl, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -569,21 +656,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.4,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.674583,
+      "lufs": -15.7,
+      "truePeak": -2.4
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_brute_attack_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_brute_attack_01.ogg",
+      "public/assets/audio/sfx/sfx_en_brute_attack_01.m4a"
+    ],
     "node_id": "fzhBmjYgxcWqjZJ6Y1Vd",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "ltimvSOSBJFd1kXSU0C6",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Large brute heavy effort grunt, deep huh, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -593,21 +684,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.579604,
+      "lufs": -18.3,
+      "truePeak": -2.7
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_brute_attack_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_brute_attack_02.ogg",
+      "public/assets/audio/sfx/sfx_en_brute_attack_02.m4a"
+    ],
     "node_id": "YTDQwlcmRCTZIuzZrYab",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "Yog9C8PIOCbGyD3QKf90",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Big troll war shout, booming hrraah, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -617,21 +712,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.606563,
+      "lufs": -13.3,
+      "truePeak": -2.5
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_brute_attack_03",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_brute_attack_03.ogg",
+      "public/assets/audio/sfx/sfx_en_brute_attack_03.m4a"
+    ],
     "node_id": "E1tTiVofZ5nabAyQegKq",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "E2wT4EJ1DuiXUhGupbvE",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Brute heaving a punch, deep strained grunt, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -641,21 +740,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.593917,
+      "lufs": -22.5,
+      "truePeak": -2.3
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_brute_pain_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_brute_pain_01.ogg",
+      "public/assets/audio/sfx/sfx_en_brute_pain_01.m4a"
+    ],
     "node_id": "ZyGyJv8V6nRsncWnnBn5",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "WmLrSbaPby04GSSnioUb",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Big brute pained grunt, deep and short, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -665,21 +768,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.486563,
+      "lufs": -16,
+      "truePeak": -2.4
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_brute_pain_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_brute_pain_02.ogg",
+      "public/assets/audio/sfx/sfx_en_brute_pain_02.m4a"
+    ],
     "node_id": "2PCuSOgTFEjY6oZo8AoB",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "X27B9lnhdkOcnaRS9mBr",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Large troll hurt growl, booming oof, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -689,21 +796,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.486563,
+      "lufs": -13.4,
+      "truePeak": -2.4
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_brute_pain_03",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_brute_pain_03.ogg",
+      "public/assets/audio/sfx/sfx_en_brute_pain_03.m4a"
+    ],
     "node_id": "P34hg4LRSiIelXlKZWTj",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "ixCZBpS5UASEcYDpYlOD",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Big creature hit, deep annoyed grumble, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -713,21 +824,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.486563,
+      "lufs": -17.6,
+      "truePeak": -2.1
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_brute_death_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_brute_death_01.ogg",
+      "public/assets/audio/sfx/sfx_en_brute_death_01.m4a"
+    ],
     "node_id": "vEkr10hs4jOYXY7KzZXt",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "Rbg2KTwUtWtBIEbxCVvJ",
+    "credits": 2,
     "seconds": 1,
     "prompt": "Big troll brute defeated, long deep groan collapsing with a heavy body thud, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -737,21 +852,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.7,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.884688,
+      "lufs": -17.3,
+      "truePeak": -2.7
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_brute_death_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_brute_death_02.ogg",
+      "public/assets/audio/sfx/sfx_en_brute_death_02.m4a"
+    ],
     "node_id": "YXpWqdxt8mFC4oqlP8Ft",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "FGzZPnY52RVuRNQs3XMt",
+    "credits": 2,
     "seconds": 1,
     "prompt": "Large brute dying bellow fading into a wheezy sigh, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -761,11 +880,12 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.7,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.984604,
+      "lufs": -20.4,
+      "truePeak": -2.3
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_brute_idle",
@@ -795,11 +915,14 @@
     "id": "sfx_en_golem_alert_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_golem_alert_01.ogg",
+      "public/assets/audio/sfx/sfx_en_golem_alert_01.m4a"
+    ],
     "node_id": "I0WKNwOl9rc9x1c9b7nA",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "jmx8IJmqdZdc8WxNQLcB",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Stone golem awakening, deep grinding rumble and a hollow resonant groan, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -809,21 +932,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.4,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.806563,
+      "lufs": -19.1,
+      "truePeak": -2.6
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_golem_alert_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_golem_alert_02.ogg",
+      "public/assets/audio/sfx/sfx_en_golem_alert_02.m4a"
+    ],
     "node_id": "9VwsDqlNOgzLF3JXTjYy",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "uwyzJ7fvmxQNCOsId1jF",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Rock giant alert, heavy gravel grind with a booming hum, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -833,21 +960,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.4,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.806563,
+      "lufs": -19.1,
+      "truePeak": -2.6
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_golem_attack_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_golem_attack_01.ogg",
+      "public/assets/audio/sfx/sfx_en_golem_attack_01.m4a"
+    ],
     "node_id": "VKKSZF8yNKO38chM8Hmm",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "omoVth2lYevZKpv76fwM",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Stone golem wind-up, grinding rock creak and a deep straining groan, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -857,21 +988,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.601417,
+      "lufs": -16.9,
+      "truePeak": -2.7
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_golem_attack_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_golem_attack_02.ogg",
+      "public/assets/audio/sfx/sfx_en_golem_attack_02.m4a"
+    ],
     "node_id": "zC5uSJGvfaKpG3gsH1oi",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "H4h5IbT1tII4NIESNRu1",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Rock giant swinging, heavy scraping stone rumble, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -881,21 +1016,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.606563,
+      "lufs": -18.8,
+      "truePeak": -2.6
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_golem_attack_03",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_golem_attack_03.ogg",
+      "public/assets/audio/sfx/sfx_en_golem_attack_03.m4a"
+    ],
     "node_id": "75L9cFvMc8ARIYzDAmsX",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "MaWCNGXmrnHrzwOqolMx",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Stone creature effort, low resonant booming grunt, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -905,21 +1044,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.592104,
+      "lufs": -16.6,
+      "truePeak": -2.7
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_golem_pain_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_golem_pain_01.ogg",
+      "public/assets/audio/sfx/sfx_en_golem_pain_01.m4a"
+    ],
     "node_id": "5dwQubizE9GUJFkG3dKU",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "pR6B1FhHTqJi9xA2idkS",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Stone golem hit, cracking rock chip with a low groan, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -929,21 +1072,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.486563,
+      "lufs": -20.7,
+      "truePeak": -2.9
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_golem_pain_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_golem_pain_02.ogg",
+      "public/assets/audio/sfx/sfx_en_golem_pain_02.m4a"
+    ],
     "node_id": "eIy3AGa65wFuv7JF4PvS",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "i5suKnidhiGbqGWKkchM",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Rock giant hurt, gravel crumble and a hollow moan, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -953,21 +1100,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.486563,
+      "lufs": -16.9,
+      "truePeak": -2.6
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_golem_pain_03",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_golem_pain_03.ogg",
+      "public/assets/audio/sfx/sfx_en_golem_pain_03.m4a"
+    ],
     "node_id": "IZIDVwMo7X0Zf6kj73kn",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "vELv9e2Nj5rTAIBctHr8",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Stone creature struck, sharp stone crack and grind, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -977,21 +1128,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.470167,
+      "lufs": -21.1,
+      "truePeak": -2.5
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_golem_death_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_golem_death_01.ogg",
+      "public/assets/audio/sfx/sfx_en_golem_death_01.m4a"
+    ],
     "node_id": "Le1Qm6T3NHeKQr6eUFOh",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "MfkbrcB8NseJKgi2ud7Q",
+    "credits": 2,
     "seconds": 1,
     "prompt": "Stone golem collapsing, rocks crumbling and tumbling into a heavy rubble pile, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1001,21 +1156,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.7,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 1.006563,
+      "lufs": -23.5,
+      "truePeak": -2.2
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_golem_death_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_golem_death_02.ogg",
+      "public/assets/audio/sfx/sfx_en_golem_death_02.m4a"
+    ],
     "node_id": "5tiqMzUtlJaBEyF8uDbc",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "rzHvllHKgV0U37xPH56H",
+    "credits": 2,
     "seconds": 1,
     "prompt": "Rock giant falling apart, deep groan then a cascade of crashing stone, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1025,11 +1184,12 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.7,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 1.003479,
+      "lufs": -25.8,
+      "truePeak": -1.8
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_golem_idle",
@@ -1059,11 +1219,14 @@
     "id": "sfx_en_coin_alert_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_coin_alert_01.ogg",
+      "public/assets/audio/sfx/sfx_en_coin_alert_01.m4a"
+    ],
     "node_id": "H0YYtggnwBxAS30jUQBT",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "c25srM6brrVf9P2EDaad",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Coin creature alert, rattling coin jingle and a bright cash register ding, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1073,21 +1236,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.4,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.688146,
+      "lufs": -17.2,
+      "truePeak": -3.2
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_coin_alert_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_coin_alert_02.ogg",
+      "public/assets/audio/sfx/sfx_en_coin_alert_02.m4a"
+    ],
     "node_id": "atauIVXGdTtW5XIWKPz1",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "kK35ikvqu9aOfbDsgy9p",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Coin monster spotting a target, jangling coins with a greedy rattling chuckle, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1097,21 +1264,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.4,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.697396,
+      "lufs": -18.7,
+      "truePeak": -2.3
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_coin_attack_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_coin_attack_01.ogg",
+      "public/assets/audio/sfx/sfx_en_coin_attack_01.m4a"
+    ],
     "node_id": "d45mW8NDvoi0CJnsVrif",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "uBrKWAGg82U7K9YxfrGF",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Coin creature attack, quick metallic coin flick and jingling toss, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1121,21 +1292,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.555417,
+      "lufs": -22,
+      "truePeak": -1.8
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_coin_attack_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_coin_attack_02.ogg",
+      "public/assets/audio/sfx/sfx_en_coin_attack_02.m4a"
+    ],
     "node_id": "rXwMYulOpsc7M7ya8IJB",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "zuzyI0xoKI2r4dv6PV8e",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Coin monster throw, clattering coin burst with a ring, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1145,21 +1320,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.471458,
+      "lufs": -19.1,
+      "truePeak": -2.4
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_coin_attack_03",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_coin_attack_03.ogg",
+      "public/assets/audio/sfx/sfx_en_coin_attack_03.m4a"
+    ],
     "node_id": "RYy57O1D3YCvYhYc2LzQ",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "UCX0acQHGRgg2QXhppBi",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Coins spun up for an attack, whirring metallic jingle, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1169,21 +1348,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.447583,
+      "lufs": -18.8,
+      "truePeak": -2.8
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_coin_pain_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_coin_pain_01.ogg",
+      "public/assets/audio/sfx/sfx_en_coin_pain_01.m4a"
+    ],
     "node_id": "8sDRXJrEZn44GJDECSG7",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "cNFG66GfNdQYNhLb9fYs",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Coin creature hit, coins clattering and a tinny squeak, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1193,21 +1376,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.370333,
+      "lufs": -70,
+      "truePeak": -2.3
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_coin_pain_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_coin_pain_02.ogg",
+      "public/assets/audio/sfx/sfx_en_coin_pain_02.m4a"
+    ],
     "node_id": "OKTfWCVxlqaviTZEfGcR",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "SbAALEOzIzObs96UTl71",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Coin monster hurt, jangling rattle with a dull clink, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1217,21 +1404,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.454188,
+      "lufs": -21.7,
+      "truePeak": -2.1
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_coin_pain_03",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_coin_pain_03.ogg",
+      "public/assets/audio/sfx/sfx_en_coin_pain_03.m4a"
+    ],
     "node_id": "PZXxlLS2s6brRkHEm8Fx",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "Fq0qlLuUavopGg9fm6g4",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Coin creature struck, metallic clank with coins spilling, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1241,21 +1432,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.452646,
+      "lufs": -19.9,
+      "truePeak": -2
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_coin_death_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_coin_death_01.ogg",
+      "public/assets/audio/sfx/sfx_en_coin_death_01.m4a"
+    ],
     "node_id": "xzTfBfRVPrcxoRhGUJIE",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "lPmUWYg0w7uMPZ1L2CB9",
+    "credits": 2,
     "seconds": 1,
     "prompt": "Coin creature defeated, a burst of coins spilling and scattering across the ground, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1265,21 +1460,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.7,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.910396,
+      "lufs": -22.3,
+      "truePeak": -1.6
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_coin_death_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_coin_death_02.ogg",
+      "public/assets/audio/sfx/sfx_en_coin_death_02.m4a"
+    ],
     "node_id": "uLLXFKKPvVvmeeIMW9PI",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "yBiPUCwuHTZyKPTIIsNP",
+    "credits": 2,
     "seconds": 1,
     "prompt": "Coin monster collapsing, cascading jackpot jingle fading out, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1289,11 +1488,12 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.7,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.9885,
+      "lufs": -19.4,
+      "truePeak": -2.9
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_coin_idle",
@@ -1323,11 +1523,14 @@
     "id": "sfx_en_spirit_alert_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_spirit_alert_01.ogg",
+      "public/assets/audio/sfx/sfx_en_spirit_alert_01.m4a"
+    ],
     "node_id": "f6dy4W98HDvnshKUB66u",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "uzL4mPTUODRrwQxMEU8g",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Ghostly wisp noticing someone, rising breathy whisper with an eerie shimmer, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1337,21 +1540,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.4,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.686271,
+      "lufs": -19,
+      "truePeak": -2.7
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_spirit_alert_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_spirit_alert_02.ogg",
+      "public/assets/audio/sfx/sfx_en_spirit_alert_02.m4a"
+    ],
     "node_id": "74DEemW76PBOhiyINgIc",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "DLnKiysW1CqpenKDi3Eg",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Spirit alert, airy hollow moan swelling up, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1361,21 +1568,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.4,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.806563,
+      "lufs": -19.9,
+      "truePeak": -2.5
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_spirit_attack_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_spirit_attack_01.ogg",
+      "public/assets/audio/sfx/sfx_en_spirit_attack_01.m4a"
+    ],
     "node_id": "j6r6TXECJ0EM7vh2blRy",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "YEA8OUdtJriwHEceOKwi",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Ghostly spirit attack, hissing airy whoosh with a spectral shriek, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1385,21 +1596,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.606563,
+      "lufs": -13,
+      "truePeak": -2.7
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_spirit_attack_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_spirit_attack_02.ogg",
+      "public/assets/audio/sfx/sfx_en_spirit_attack_02.m4a"
+    ],
     "node_id": "i2LurVmTQWRtkBtsatmp",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "IGaV5FQhklp8baQwTw7A",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Wisp casting a hex, eerie whispering rush, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1409,21 +1624,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.38,
+      "lufs": -70,
+      "truePeak": -2.5
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_spirit_attack_03",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_spirit_attack_03.ogg",
+      "public/assets/audio/sfx/sfx_en_spirit_attack_03.m4a"
+    ],
     "node_id": "qHdPGVkBsWoiuOKsxqTl",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "XEe0G35q3APmWD94Xj9J",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Spirit lunge, wailing breathy swoop, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1433,21 +1652,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.59875,
+      "lufs": -18.5,
+      "truePeak": -2.3
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_spirit_pain_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_spirit_pain_01.ogg",
+      "public/assets/audio/sfx/sfx_en_spirit_pain_01.m4a"
+    ],
     "node_id": "KoHE5wjFQTGO2BKDU4Gj",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "4p1SYH9fH8ItPl4M8Ktv",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Ghost hurt, warbling short wail, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1457,21 +1680,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.486563,
+      "lufs": -11.7,
+      "truePeak": -2.4
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_spirit_pain_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_spirit_pain_02.ogg",
+      "public/assets/audio/sfx/sfx_en_spirit_pain_02.m4a"
+    ],
     "node_id": "X2SEEyCNHekJ63vDJhSC",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "jYMCcIfpEIk4HXEeBtrK",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Spirit struck, distorted airy yelp with a crackle, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1481,21 +1708,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.234896,
+      "lufs": -70,
+      "truePeak": -1.9
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_spirit_pain_03",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_spirit_pain_03.ogg",
+      "public/assets/audio/sfx/sfx_en_spirit_pain_03.m4a"
+    ],
     "node_id": "6bhzIzS2mgIzdnque5sl",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "KLxueBbIFhJUA0pAy0vf",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Wisp hit, flickering hollow whimper, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1505,21 +1736,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.300979,
+      "lufs": -70,
+      "truePeak": -2.5
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_spirit_death_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_spirit_death_01.ogg",
+      "public/assets/audio/sfx/sfx_en_spirit_death_01.m4a"
+    ],
     "node_id": "fZRzJv2R0N9UgArpE8h2",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "xzxDTQPMlFZvov1wwOTC",
+    "credits": 2,
     "seconds": 1,
     "prompt": "Ghostly spirit fading away, long airy sigh dissolving into soft chimes, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1529,21 +1764,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.7,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 1.006563,
+      "lufs": -18.3,
+      "truePeak": -2.5
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_spirit_death_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_spirit_death_02.ogg",
+      "public/assets/audio/sfx/sfx_en_spirit_death_02.m4a"
+    ],
     "node_id": "WrY1KX9XT2ISCsVFfY5B",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "I95BarM5MQi0K2oOeCbQ",
+    "credits": 2,
     "seconds": 1,
     "prompt": "Wisp vanishing, reversed whoosh and a shimmering whisper fading, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1553,11 +1792,12 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.7,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.484271,
+      "lufs": -21.5,
+      "truePeak": -2.8
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_spirit_idle",
@@ -1587,11 +1827,14 @@
     "id": "sfx_en_robot_alert_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_robot_alert_01.ogg",
+      "public/assets/audio/sfx/sfx_en_robot_alert_01.m4a"
+    ],
     "node_id": "aMcY2FBiOyPG5YKxRngt",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "P7HPQ1XkEzXstr7yfzam",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Robot alert, quick rising beep-boop chirps and a servo whir, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1601,21 +1844,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.4,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.761625,
+      "lufs": -16.8,
+      "truePeak": -2.4
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_robot_alert_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_robot_alert_02.ogg",
+      "public/assets/audio/sfx/sfx_en_robot_alert_02.m4a"
+    ],
     "node_id": "zkiZ4WldbMQsPbbbyG3e",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "C6KawHOqN6FXsmXMdqk4",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Robot target acquired, sharp electronic double beep with a scanning sweep, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1625,21 +1872,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.4,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.411292,
+      "lufs": -12.6,
+      "truePeak": -2.5
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_robot_attack_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_robot_attack_01.ogg",
+      "public/assets/audio/sfx/sfx_en_robot_attack_01.m4a"
+    ],
     "node_id": "GWZdQNfyvCF6tipDUJDu",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "EjbPBWuysxg5bkTCLFug",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Robot attack wind-up, servo motor whine and a hydraulic clunk, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1649,21 +1900,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.606563,
+      "lufs": -12.3,
+      "truePeak": -2.1
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_robot_attack_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_robot_attack_02.ogg",
+      "public/assets/audio/sfx/sfx_en_robot_attack_02.m4a"
+    ],
     "node_id": "lKeyvbh2LvYQEqm0rf1J",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "7m20EqLVPcjT74grdvy8",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Robot arm swinging, mechanical whir and metal clank, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1673,21 +1928,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.538271,
+      "lufs": -23.3,
+      "truePeak": -2.3
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_robot_attack_03",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_robot_attack_03.ogg",
+      "public/assets/audio/sfx/sfx_en_robot_attack_03.m4a"
+    ],
     "node_id": "9p0FVL1xvYpWerYllyKZ",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "ffrZX6TpQNSj9hAAozLT",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Robot charging a weapon, short rising electronic hum and click, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1697,21 +1956,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.606563,
+      "lufs": -12.5,
+      "truePeak": -2.6
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_robot_pain_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_robot_pain_01.ogg",
+      "public/assets/audio/sfx/sfx_en_robot_pain_01.m4a"
+    ],
     "node_id": "hUSSltGf3MGKmNOmVMQf",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "410AMf2xCrJHzHP4UbTL",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Robot hit, sparking metal clank with a distorted glitchy bleep, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1721,21 +1984,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.486563,
+      "lufs": -18.8,
+      "truePeak": -2.5
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_robot_pain_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_robot_pain_02.ogg",
+      "public/assets/audio/sfx/sfx_en_robot_pain_02.m4a"
+    ],
     "node_id": "07dvILOgLQ5yoPZbj1T7",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "BWINJOYaXNNxReMUp89r",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Robot damaged, crunchy metal dent and an electric fizz, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1745,21 +2012,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.486563,
+      "lufs": -15.1,
+      "truePeak": -1.1
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_robot_pain_03",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_robot_pain_03.ogg",
+      "public/assets/audio/sfx/sfx_en_robot_pain_03.m4a"
+    ],
     "node_id": "GppNVMMcexfgfua26WTw",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "Rz2r9K5ffm9YVvhJZGBJ",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Robot struck, tinny clang with a short static burst, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1769,21 +2040,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.486563,
+      "lufs": -19.6,
+      "truePeak": -2.1
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_robot_death_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_robot_death_01.ogg",
+      "public/assets/audio/sfx/sfx_en_robot_death_01.m4a"
+    ],
     "node_id": "u0uY0g4rbWrlwwjNoCfR",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "uLBTzuQ7W1l7yyDqjDK6",
+    "credits": 2,
     "seconds": 1,
     "prompt": "Robot destroyed, power-down whine with sparking electrics and metal parts clattering, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1793,21 +2068,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.7,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.913563,
+      "lufs": -21.3,
+      "truePeak": -2.5
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_robot_death_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_robot_death_02.ogg",
+      "public/assets/audio/sfx/sfx_en_robot_death_02.m4a"
+    ],
     "node_id": "4fNLucOYk2nD6giodt0Y",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "ul5S8S2qxjF0UfQmFLPb",
+    "credits": 2,
     "seconds": 1,
     "prompt": "Robot breaking down, glitchy descending beeps then a heavy metal collapse, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1817,11 +2096,12 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.7,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.873813,
+      "lufs": -18.3,
+      "truePeak": -2.7
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_robot_idle",
@@ -1851,11 +2131,14 @@
     "id": "sfx_en_agent_alert_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_agent_alert_01.ogg",
+      "public/assets/audio/sfx/sfx_en_agent_alert_01.m4a"
+    ],
     "node_id": "xJEVtOg2mvDB55Vywgnp",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "bWeh3RGCTqohZWEzOqNs",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Radio squelch click then muffled garbled radio chatter, no intelligible words, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1865,21 +2148,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.4,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.609208,
+      "lufs": -16.2,
+      "truePeak": -2.2
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_agent_alert_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_agent_alert_02.ogg",
+      "public/assets/audio/sfx/sfx_en_agent_alert_02.m4a"
+    ],
     "node_id": "5mPlDqgmNAqObG3pApck",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "8jQgfcyWfD7sG8znnJJo",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Walkie-talkie beep and a short static burst with a muffled voice, no intelligible words, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1889,21 +2176,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.4,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.405417,
+      "lufs": -70,
+      "truePeak": -2.3
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_agent_attack_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_agent_attack_01.ogg",
+      "public/assets/audio/sfx/sfx_en_agent_attack_01.m4a"
+    ],
     "node_id": "p13V6XtjY10Ojjlcjwrl",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "4ouvKRsRtS4zEAdGbBO0",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Tough man effort grunt, short gruff hup, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1913,21 +2204,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.387833,
+      "lufs": -70,
+      "truePeak": -2.6
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_agent_attack_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_agent_attack_02.ogg",
+      "public/assets/audio/sfx/sfx_en_agent_attack_02.m4a"
+    ],
     "node_id": "XzLw7O7NIn9VOVxaGoO7",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "FonjDx99PQJAqAgjDXLT",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Gruff man barking a muffled order, no intelligible words, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1937,21 +2232,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.305417,
+      "lufs": -70,
+      "truePeak": -2.5
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_agent_attack_03",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_agent_attack_03.ogg",
+      "public/assets/audio/sfx/sfx_en_agent_attack_03.m4a"
+    ],
     "node_id": "uusyZDcGRsck2cgGYaTp",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "bYEGV5UNh4UJsA7lLMcB",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Man lunging, sharp strained grunt, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1961,21 +2260,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.455583,
+      "lufs": -14.3,
+      "truePeak": -2.4
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_agent_pain_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_agent_pain_01.ogg",
+      "public/assets/audio/sfx/sfx_en_agent_pain_01.m4a"
+    ],
     "node_id": "28SyHeQBsfGUEPpqf6PY",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "AYlwcEHTajR2YtSGBLna",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Man in a suit hurt, short sharp ugh, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1985,21 +2288,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.470979,
+      "lufs": -15.5,
+      "truePeak": -2.6
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_agent_pain_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_agent_pain_02.ogg",
+      "public/assets/audio/sfx/sfx_en_agent_pain_02.m4a"
+    ],
     "node_id": "NkiasRsqobtE1WYAs4bM",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "V5ZyOiz6ljLDwvnkW9KO",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Man pained groan, quick oof, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -2009,21 +2316,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.451667,
+      "lufs": -16.1,
+      "truePeak": -2.4
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_agent_pain_03",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_agent_pain_03.ogg",
+      "public/assets/audio/sfx/sfx_en_agent_pain_03.m4a"
+    ],
     "node_id": "g7NEmBEys5Pz6CddlWry",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "shmQAkOjBO0BzT1FyzFy",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Man hit, gruff grunt, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -2033,21 +2344,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
-    ]
+    "measured": {
+      "duration": 0.458729,
+      "lufs": -17.7,
+      "truePeak": -2.5
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_agent_death_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_agent_death.ogg",
+      "public/assets/audio/sfx/sfx_en_agent_death.m4a"
+    ],
     "node_id": "M9xgls78ueMRrTA6Ru3S",
-    "files": [],
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "pEET8bJlK422jT3Xi6qu",
+    "credits": 2,
     "seconds": 1,
     "prompt": "Man defeated, long groan then radio static cutting out, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -2057,10 +2372,14 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "est_credits": 1.7,
-    "measured": null,
-    "problems": [
-      "not generated: ElevenLabs daily limit hit; node added, not run"
+    "measured": {
+      "duration": 1.006563,
+      "lufs": -13.4,
+      "truePeak": -2
+    },
+    "problems": [],
+    "notes": [
+      "1 of 2 takes generated (the daily limit stopped the run before sfx_en_agent_death_02), so the file is renamed sfx_en_agent_death and plays as 1 variant"
     ]
   },
   {

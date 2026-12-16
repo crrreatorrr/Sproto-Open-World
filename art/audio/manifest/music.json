@@ -764,7 +764,7 @@
     "maxInstances": 1,
     "pitchJitter": 0,
     "gainJitterDb": 0,
-    "scope": "play",
+    "scope": "late",
     "triggers": [
       "sim.bossIntro",
       "music.boss_intro.elite"
@@ -879,7 +879,7 @@
     "maxInstances": 1,
     "pitchJitter": 0,
     "gainJitterDb": 0,
-    "scope": "play",
+    "scope": "late",
     "triggers": [
       "sim.bossDefeated",
       "music.victory.elite"
@@ -1051,7 +1051,7 @@
     "priority": 90,
     "maxInstances": 2,
     "gainDb": 0,
-    "scope": "play",
+    "scope": "late",
     "ducksMusic": -3,
     "triggers": [
       "music.boss_p1"
@@ -1080,7 +1080,7 @@
     "priority": 90,
     "maxInstances": 1,
     "gainDb": 0,
-    "scope": "play",
+    "scope": "late",
     "triggers": [
       "sim.bossPhase",
       "sim.telegraph.boss.riser"
@@ -1109,7 +1109,7 @@
     "priority": 90,
     "maxInstances": 1,
     "gainDb": 0,
-    "scope": "play",
+    "scope": "late",
     "ducksMusic": -3,
     "triggers": [
       "sim.bossPhase.hit"
@@ -1150,7 +1150,7 @@
     "loop": false,
     "priority": 90,
     "maxInstances": 1,
-    "scope": "play",
+    "scope": "late",
     "triggers": [
       "sim.edgeWarden.burn"
     ],

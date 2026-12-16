@@ -619,7 +619,7 @@
     "loop": false,
     "priority": 90,
     "maxInstances": 1,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "model": "hrtf",
       "ref": 8,
@@ -1033,7 +1033,7 @@
     "loop": false,
     "priority": 90,
     "maxInstances": 1,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "model": "hrtf",
       "ref": 8,
@@ -1071,7 +1071,7 @@
     "loop": false,
     "priority": 90,
     "maxInstances": 1,
-    "scope": "play",
+    "scope": "late",
     "triggers": [
       "hit[target=boss or elite boss, lethal] (once per boss; the music plays its death and stg_victory)"
     ],
@@ -1742,7 +1742,7 @@
     "maxInstances": 2,
     "pitchJitter": 0.06,
     "minGapMs": 25,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "model": "hrtf",
       "ref": 8,
@@ -1782,7 +1782,7 @@
     "priority": 90,
     "maxInstances": 3,
     "pitchJitter": 0.06,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "model": "hrtf",
       "ref": 8,
@@ -2192,7 +2192,7 @@
     "loop": false,
     "priority": 90,
     "maxInstances": 4,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "model": "hrtf",
       "ref": 8,
@@ -2986,7 +2986,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 1,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3019,7 +3019,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 1,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3045,7 +3045,7 @@
   },
   {
     "id": "sfx_cleanse",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -3070,7 +3070,10 @@
         "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "35Mq0QdbwFQLspCas9I5",
+      "credits": 2
     }
   },
   {
@@ -3083,7 +3086,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3210,7 +3213,7 @@
   },
   {
     "id": "sfx_en_agent_alert",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -3218,7 +3221,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3234,15 +3237,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Radio squelch click then muffled garbled radio chatter, no intelligible words, stylized cartoon game sound, clean, punchy",
         "Walkie-talkie beep and a short static burst with a muffled voice, no intelligible words, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "bWeh3RGCTqohZWEzOqNs",
+        "8jQgfcyWfD7sG8znnJJo"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_en_agent_attack",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -3251,7 +3260,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3267,24 +3276,31 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Tough man effort grunt, short gruff hup, stylized cartoon game sound, clean, punchy",
         "Gruff man barking a muffled order, no intelligible words, stylized cartoon game sound, clean, punchy",
         "Man lunging, sharp strained grunt, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "4ouvKRsRtS4zEAdGbBO0",
+        "FonjDx99PQJAqAgjDXLT",
+        "bYEGV5UNh4UJsA7lLMcB"
+      ],
+      "credits": 3
     }
   },
   {
     "id": "sfx_en_agent_death",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
-    "variants": 2,
+    "variants": 1,
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3304,15 +3320,15 @@
         "prompt_influence": 0.5,
         "loop": false
       },
-      "variant_prompts": [
-        "Man defeated, long groan then radio static cutting out, stylized cartoon game sound, clean, punchy",
-        "Man collapsing, choked grunt and a dropped radio clattering, stylized cartoon game sound, clean, punchy"
-      ]
-    }
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "pEET8bJlK422jT3Xi6qu",
+      "credits": 2
+    },
+    "notes": "1 of 2 takes generated, so it plays as 1 variant (file renamed from sfx_en_agent_death_01)."
   },
   {
     "id": "sfx_en_agent_pain",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -3321,7 +3337,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3338,11 +3354,18 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Man in a suit hurt, short sharp ugh, stylized cartoon game sound, clean, punchy",
         "Man pained groan, quick oof, stylized cartoon game sound, clean, punchy",
         "Man hit, gruff grunt, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "AYlwcEHTajR2YtSGBLna",
+        "V5ZyOiz6ljLDwvnkW9KO",
+        "shmQAkOjBO0BzT1FyzFy"
+      ],
+      "credits": 3
     }
   },
   {
@@ -3355,7 +3378,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3388,7 +3411,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3421,7 +3444,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3458,7 +3481,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3492,7 +3515,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3525,7 +3548,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3558,7 +3581,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3595,7 +3618,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3629,7 +3652,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3662,7 +3685,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3695,7 +3718,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3732,7 +3755,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3758,7 +3781,7 @@
   },
   {
     "id": "sfx_en_brute_alert",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -3766,7 +3789,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3782,15 +3805,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Big troll-like brute bellowing a challenge, deep rumbling roar, stylized cartoon game sound, clean, punchy",
         "Large brute snorting then a low angry growl, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "eme6taYFj1GF83U6BiMj",
+        "0lE3eJTdIsrTIgNIpGEV"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_en_brute_attack",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -3799,7 +3828,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3815,16 +3844,23 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Large brute heavy effort grunt, deep huh, stylized cartoon game sound, clean, punchy",
         "Big troll war shout, booming hrraah, stylized cartoon game sound, clean, punchy",
         "Brute heaving a punch, deep strained grunt, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "ltimvSOSBJFd1kXSU0C6",
+        "Yog9C8PIOCbGyD3QKf90",
+        "E2wT4EJ1DuiXUhGupbvE"
+      ],
+      "credits": 3
     }
   },
   {
     "id": "sfx_en_brute_death",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -3832,7 +3868,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3852,15 +3888,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Big troll brute defeated, long deep groan collapsing with a heavy body thud, stylized cartoon game sound, clean, punchy",
         "Large brute dying bellow fading into a wheezy sigh, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "Rbg2KTwUtWtBIEbxCVvJ",
+        "FGzZPnY52RVuRNQs3XMt"
+      ],
+      "credits": 4
     }
   },
   {
     "id": "sfx_en_brute_pain",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -3869,7 +3911,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3886,16 +3928,23 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Big brute pained grunt, deep and short, stylized cartoon game sound, clean, punchy",
         "Large troll hurt growl, booming oof, stylized cartoon game sound, clean, punchy",
         "Big creature hit, deep annoyed grumble, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "WmLrSbaPby04GSSnioUb",
+        "X27B9lnhdkOcnaRS9mBr",
+        "ixCZBpS5UASEcYDpYlOD"
+      ],
+      "credits": 3
     }
   },
   {
     "id": "sfx_en_coin_alert",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -3903,7 +3952,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3919,15 +3968,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Coin creature alert, rattling coin jingle and a bright cash register ding, stylized cartoon game sound, clean, punchy",
         "Coin monster spotting a target, jangling coins with a greedy rattling chuckle, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "c25srM6brrVf9P2EDaad",
+        "kK35ikvqu9aOfbDsgy9p"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_en_coin_attack",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -3936,7 +3991,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3952,16 +4007,23 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Coin creature attack, quick metallic coin flick and jingling toss, stylized cartoon game sound, clean, punchy",
         "Coin monster throw, clattering coin burst with a ring, stylized cartoon game sound, clean, punchy",
         "Coins spun up for an attack, whirring metallic jingle, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "uBrKWAGg82U7K9YxfrGF",
+        "zuzyI0xoKI2r4dv6PV8e",
+        "UCX0acQHGRgg2QXhppBi"
+      ],
+      "credits": 3
     }
   },
   {
     "id": "sfx_en_coin_death",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -3969,7 +4031,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -3989,15 +4051,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Coin creature defeated, a burst of coins spilling and scattering across the ground, stylized cartoon game sound, clean, punchy",
         "Coin monster collapsing, cascading jackpot jingle fading out, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "lPmUWYg0w7uMPZ1L2CB9",
+        "yBiPUCwuHTZyKPTIIsNP"
+      ],
+      "credits": 4
     }
   },
   {
     "id": "sfx_en_coin_pain",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -4006,7 +4074,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4023,11 +4091,18 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Coin creature hit, coins clattering and a tinny squeak, stylized cartoon game sound, clean, punchy",
         "Coin monster hurt, jangling rattle with a dull clink, stylized cartoon game sound, clean, punchy",
         "Coin creature struck, metallic clank with coins spilling, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "cNFG66GfNdQYNhLb9fYs",
+        "SbAALEOzIzObs96UTl71",
+        "Fq0qlLuUavopGg9fm6g4"
+      ],
+      "credits": 3
     }
   },
   {
@@ -4040,7 +4115,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4073,7 +4148,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4106,7 +4181,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4143,7 +4218,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4177,7 +4252,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4210,7 +4285,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4243,7 +4318,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4280,7 +4355,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4443,7 +4518,7 @@
   },
   {
     "id": "sfx_en_golem_alert",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -4451,7 +4526,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4467,15 +4542,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Stone golem awakening, deep grinding rumble and a hollow resonant groan, stylized cartoon game sound, clean, punchy",
         "Rock giant alert, heavy gravel grind with a booming hum, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "jmx8IJmqdZdc8WxNQLcB",
+        "uwyzJ7fvmxQNCOsId1jF"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_en_golem_attack",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -4484,7 +4565,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4500,16 +4581,23 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Stone golem wind-up, grinding rock creak and a deep straining groan, stylized cartoon game sound, clean, punchy",
         "Rock giant swinging, heavy scraping stone rumble, stylized cartoon game sound, clean, punchy",
         "Stone creature effort, low resonant booming grunt, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "omoVth2lYevZKpv76fwM",
+        "H4h5IbT1tII4NIESNRu1",
+        "MaWCNGXmrnHrzwOqolMx"
+      ],
+      "credits": 3
     }
   },
   {
     "id": "sfx_en_golem_death",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -4517,7 +4605,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4537,15 +4625,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Stone golem collapsing, rocks crumbling and tumbling into a heavy rubble pile, stylized cartoon game sound, clean, punchy",
         "Rock giant falling apart, deep groan then a cascade of crashing stone, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "MfkbrcB8NseJKgi2ud7Q",
+        "rzHvllHKgV0U37xPH56H"
+      ],
+      "credits": 4
     }
   },
   {
     "id": "sfx_en_golem_pain",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -4554,7 +4648,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4571,11 +4665,18 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Stone golem hit, cracking rock chip with a low groan, stylized cartoon game sound, clean, punchy",
         "Rock giant hurt, gravel crumble and a hollow moan, stylized cartoon game sound, clean, punchy",
         "Stone creature struck, sharp stone crack and grind, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "pR6B1FhHTqJi9xA2idkS",
+        "i5suKnidhiGbqGWKkchM",
+        "vELv9e2Nj5rTAIBctHr8"
+      ],
+      "credits": 3
     }
   },
   {
@@ -4588,7 +4689,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4621,7 +4722,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4654,7 +4755,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4691,7 +4792,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4717,7 +4818,7 @@
   },
   {
     "id": "sfx_en_imp_alert",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -4725,7 +4826,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4741,15 +4842,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Tiny imp creature shrill shriek of alarm, stylized cartoon game sound, clean, punchy",
         "Tiny imp giggling cackle, high and mischievous, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "qJmGoNTtvLCKQCXTgT4E",
+        "8VHBFiwRrjSVzu1X7oSA"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_en_imp_attack",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -4758,7 +4865,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4774,16 +4881,23 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Tiny imp frenzied shriek, sharp and high, stylized cartoon game sound, clean, punchy",
         "Tiny creature quick hissing screech, stylized cartoon game sound, clean, punchy",
         "Tiny imp battle squeal ending in a giggle, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "GHwOS94oJIyF6Vlpl9YR",
+        "K3aBvuyDmToak8VqSOCf",
+        "s3iIn1fWpXiSks8ypkoO"
+      ],
+      "credits": 3
     }
   },
   {
     "id": "sfx_en_imp_death",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -4791,7 +4905,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4811,15 +4925,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Tiny imp defeated, high warbling squeal spiraling down, stylized cartoon game sound, clean, punchy",
         "Tiny creature popping with a fading squeak, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "onMmplQctNWegdnT677Y",
+        "r2QZ0A2KIltqz6vneFW8"
+      ],
+      "credits": 4
     }
   },
   {
     "id": "sfx_en_imp_pain",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -4828,7 +4948,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4845,11 +4965,18 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Tiny imp hurt eep, very high and short, stylized cartoon game sound, clean, punchy",
         "Tiny creature yelp, squeaky and quick, stylized cartoon game sound, clean, punchy",
         "Tiny imp pained chirp, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "DgCrPG4evreaCF3VvVp4",
+        "71Kz9JNbSXgZakqNz86v",
+        "jkk8xhAQ9Rr0pbEuNbaz"
+      ],
+      "credits": 3
     }
   },
   {
@@ -4862,7 +4989,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4895,7 +5022,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4928,7 +5055,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4965,7 +5092,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -4991,7 +5118,7 @@
   },
   {
     "id": "sfx_en_robot_alert",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -4999,7 +5126,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5015,15 +5142,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Robot alert, quick rising beep-boop chirps and a servo whir, stylized cartoon game sound, clean, punchy",
         "Robot target acquired, sharp electronic double beep with a scanning sweep, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "P7HPQ1XkEzXstr7yfzam",
+        "C6KawHOqN6FXsmXMdqk4"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_en_robot_attack",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -5032,7 +5165,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5048,16 +5181,23 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Robot attack wind-up, servo motor whine and a hydraulic clunk, stylized cartoon game sound, clean, punchy",
         "Robot arm swinging, mechanical whir and metal clank, stylized cartoon game sound, clean, punchy",
         "Robot charging a weapon, short rising electronic hum and click, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "EjbPBWuysxg5bkTCLFug",
+        "7m20EqLVPcjT74grdvy8",
+        "ffrZX6TpQNSj9hAAozLT"
+      ],
+      "credits": 3
     }
   },
   {
     "id": "sfx_en_robot_death",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -5065,7 +5205,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5085,10 +5225,16 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Robot destroyed, power-down whine with sparking electrics and metal parts clattering, stylized cartoon game sound, clean, punchy",
         "Robot breaking down, glitchy descending beeps then a heavy metal collapse, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "uLBTzuQ7W1l7yyDqjDK6",
+        "ul5S8S2qxjF0UfQmFLPb"
+      ],
+      "credits": 4
     }
   },
   {
@@ -5101,7 +5247,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5121,7 +5267,7 @@
   },
   {
     "id": "sfx_en_robot_pain",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -5130,7 +5276,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5147,11 +5293,18 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Robot hit, sparking metal clank with a distorted glitchy bleep, stylized cartoon game sound, clean, punchy",
         "Robot damaged, crunchy metal dent and an electric fizz, stylized cartoon game sound, clean, punchy",
         "Robot struck, tinny clang with a short static burst, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "410AMf2xCrJHzHP4UbTL",
+        "BWINJOYaXNNxReMUp89r",
+        "Rz2r9K5ffm9YVvhJZGBJ"
+      ],
+      "credits": 3
     }
   },
   {
@@ -5165,7 +5318,7 @@
     "priority": 60,
     "maxInstances": 4,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5202,7 +5355,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5239,7 +5392,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5272,7 +5425,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5305,7 +5458,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5342,7 +5495,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5368,7 +5521,7 @@
   },
   {
     "id": "sfx_en_spirit_alert",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -5376,7 +5529,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5392,15 +5545,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Ghostly wisp noticing someone, rising breathy whisper with an eerie shimmer, stylized cartoon game sound, clean, punchy",
         "Spirit alert, airy hollow moan swelling up, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "uzL4mPTUODRrwQxMEU8g",
+        "DLnKiysW1CqpenKDi3Eg"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_en_spirit_attack",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -5409,7 +5568,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5425,16 +5584,23 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Ghostly spirit attack, hissing airy whoosh with a spectral shriek, stylized cartoon game sound, clean, punchy",
         "Wisp casting a hex, eerie whispering rush, stylized cartoon game sound, clean, punchy",
         "Spirit lunge, wailing breathy swoop, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "YEA8OUdtJriwHEceOKwi",
+        "IGaV5FQhklp8baQwTw7A",
+        "XEe0G35q3APmWD94Xj9J"
+      ],
+      "credits": 3
     }
   },
   {
     "id": "sfx_en_spirit_death",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -5442,7 +5608,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5462,10 +5628,16 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Ghostly spirit fading away, long airy sigh dissolving into soft chimes, stylized cartoon game sound, clean, punchy",
         "Wisp vanishing, reversed whoosh and a shimmering whisper fading, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "xzxDTQPMlFZvov1wwOTC",
+        "I95BarM5MQi0K2oOeCbQ"
+      ],
+      "credits": 4
     }
   },
   {
@@ -5478,7 +5650,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5499,7 +5671,7 @@
   },
   {
     "id": "sfx_en_spirit_pain",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -5508,7 +5680,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5525,11 +5697,18 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Ghost hurt, warbling short wail, stylized cartoon game sound, clean, punchy",
         "Spirit struck, distorted airy yelp with a crackle, stylized cartoon game sound, clean, punchy",
         "Wisp hit, flickering hollow whimper, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "4p1SYH9fH8ItPl4M8Ktv",
+        "jYMCcIfpEIk4HXEeBtrK",
+        "KLxueBbIFhJUA0pAy0vf"
+      ],
+      "credits": 3
     }
   },
   {
@@ -5577,7 +5756,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5601,7 +5780,7 @@
   },
   {
     "id": "sfx_en_sprout_alert",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -5609,7 +5788,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5625,15 +5804,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Small goblin-like creature spotting an enemy, squeaky surprised yelp into chattering gibberish, no words, stylized cartoon game sound, clean, punchy",
         "Little leafy goblin alert call, high nasal hey-hey chatter, gibberish, no words, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "V4nJEBAPWsLzKe52ONPr",
+        "LWFzWM1ENlfWit7Kurb0"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_en_sprout_attack",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -5642,7 +5827,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5658,16 +5843,23 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Small goblin creature attack shout, quick squeaky battle cry, no words, stylized cartoon game sound, clean, punchy",
         "Little goblin effort grunt, short nasal hyah, stylized cartoon game sound, clean, punchy",
         "Small creature lunging, sharp squeaky snarl, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "6uTyc6zs084NueF45PtG",
+        "PYzIl8E97J1ypezE2nyT",
+        "AmorNXbALqELmmXFr6Uw"
+      ],
+      "credits": 3
     }
   },
   {
     "id": "sfx_en_sprout_death",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -5675,7 +5867,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5695,15 +5887,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Small goblin creature defeated, long squeaky deflating whine fading out, stylized cartoon game sound, clean, punchy",
         "Little goblin collapsing, comic dying squeal with a soft leafy rustle, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "Cnj9kuzZEFrdQ23BRJw5",
+        "OIniLS5sUlKwOus0v6E5"
+      ],
+      "credits": 4
     }
   },
   {
     "id": "sfx_en_sprout_pain",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "dir": "sfx",
@@ -5712,7 +5910,7 @@
     "priority": 60,
     "maxInstances": 3,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5729,11 +5927,18 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Small goblin creature hurt squeal, short and high, stylized cartoon game sound, clean, punchy",
         "Little goblin pained squeak, quick yelp, stylized cartoon game sound, clean, punchy",
         "Small creature hit grunt, nasal oof, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "JF4GBKHaOKDpq8x4k4DT",
+        "CdgHRchwbL5Ig9SeNTSl",
+        "EXGVF5WvDQOGEvF5NqWD"
+      ],
+      "credits": 3
     }
   },
   {
@@ -5747,7 +5952,7 @@
     "priority": 60,
     "maxInstances": 4,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5785,7 +5990,7 @@
     "priority": 60,
     "maxInstances": 4,
     "pitchJitter": 0.05,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5822,7 +6027,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 4,
-    "scope": "play",
+    "scope": "late",
     "ducksMusic": -2,
     "spatial": {
       "max": 45
@@ -5854,7 +6059,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5882,7 +6087,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5916,7 +6121,7 @@
     "maxInstances": 3,
     "pitchJitter": 0.05,
     "minGapMs": 30,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5954,7 +6159,7 @@
     "maxInstances": 4,
     "pitchJitter": 0.06,
     "minGapMs": 30,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -5991,7 +6196,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 4,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -6023,7 +6228,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },
@@ -6046,7 +6251,7 @@
   },
   {
     "id": "sfx_explosion_rocket",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -6073,10 +6278,16 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Rocket explosion, big booming blast with crackling debris and a deep rumble, stylized cartoon game sound, clean, punchy",
         "Explosion, heavy punchy boom with scattering rubble and a short rolling tail, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "xBC8nstmnuFUKKhK4M0k",
+        "pki0ooY7MYdWROYiWjEi"
+      ],
+      "credits": 4
     }
   },
   {
@@ -6844,7 +7055,7 @@
   },
   {
     "id": "sfx_player_backstep",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -6868,7 +7079,10 @@
         "duration_seconds": 0.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "uMjzczjldZ9Np2sX6Abq",
+      "credits": 1
     }
   },
   {
@@ -6970,7 +7184,7 @@
   },
   {
     "id": "sfx_player_dodge_perfect",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -6996,7 +7210,10 @@
         "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "ZPfsdbmbRRzFopeItBzl",
+      "credits": 2
     }
   },
   {
@@ -7113,7 +7330,7 @@
   },
   {
     "id": "sfx_player_plunge_fall",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -7133,12 +7350,15 @@
         "duration_seconds": 2,
         "prompt_influence": 0.4,
         "loop": true
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "mNN6YRacDCV3DPh1JMd7",
+      "credits": 3
     }
   },
   {
     "id": "sfx_player_plunge_impact",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -7167,7 +7387,10 @@
         "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "eimgdQIcKpKy564BrXV8",
+      "credits": 2
     }
   },
   {
@@ -7275,7 +7498,7 @@
   },
   {
     "id": "sfx_spell_arcane_impact",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -7302,11 +7525,18 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Arcane bolt impact, bright crackling burst with a soft magical thump, stylized cartoon game sound, clean, punchy",
         "Magic bolt hitting a creature, sparkly pop with a punchy low thud, stylized cartoon game sound, clean, punchy",
         "Arcane orb burst on impact, shimmering crack with scattering chimes, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "HzsyOJwY0W53mJXKSRMQ",
+        "mYDQdeE5yWCSsXCFGPw0",
+        "Y5tjJCj8Ff5figr6pJB0"
+      ],
+      "credits": 3
     }
   },
   {
@@ -7341,7 +7571,7 @@
   },
   {
     "id": "sfx_spell_arcane_release",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -7363,15 +7593,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Arcane magic bolt fired, bright snappy zap-whoosh with a sparkling tail, stylized cartoon game sound, clean, punchy",
         "Magic missile launched, quick resonant pew with a shimmering whoosh, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "HfMA6PJWQ6xJ6RsjoLEy",
+        "1RezSlzo3BIZQrR4otk2"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_spell_arcane_windup",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -7397,12 +7633,15 @@
         "duration_seconds": 1.2,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "WkOS5l5z8N4KgMrWqRY5",
+      "credits": 2
     }
   },
   {
     "id": "sfx_spell_bramble_end",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -7428,7 +7667,10 @@
         "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "ggElmsdOTP3xa6Jkx34y",
+      "credits": 2
     }
   },
   {
@@ -7463,7 +7705,7 @@
   },
   {
     "id": "sfx_spell_bramble_wall",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -7488,12 +7730,15 @@
         "duration_seconds": 1.2,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "82eKNj1xLyTe8Q1ZmCP7",
+      "credits": 2
     }
   },
   {
     "id": "sfx_spell_charge_loop",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -7518,7 +7763,10 @@
         "duration_seconds": 2,
         "prompt_influence": 0.4,
         "loop": true
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "419Tq8tKgb2ydAD47REz",
+      "credits": 3
     }
   },
   {
@@ -7554,7 +7802,7 @@
   },
   {
     "id": "sfx_spell_emberfall",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -7579,12 +7827,15 @@
         "duration_seconds": 2,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "0JqsIXcGkHDPC1ViuzD1",
+      "credits": 3
     }
   },
   {
     "id": "sfx_spell_fire_breath",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -7610,12 +7861,15 @@
         "duration_seconds": 3,
         "prompt_influence": 0.4,
         "loop": true
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "kvq5XHOVtT7mQ31MWGFQ",
+      "credits": 5
     }
   },
   {
     "id": "sfx_spell_fire_explode",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -7642,15 +7896,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Fire spell explosion, big booming flame burst with a crackling roar, stylized cartoon game sound, clean, punchy",
         "Fire blast explosion, deep whump of flame with sizzling embers scattering, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "JrFpLvSZdiPElI1936WO",
+        "9XNPwXHXmN6FK1Co51mi"
+      ],
+      "credits": 4
     }
   },
   {
     "id": "sfx_spell_fire_impact",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -7677,15 +7937,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Fireball impact, punchy flame whump with crackling sizzle, stylized cartoon game sound, clean, punchy",
         "Small fire explosion on a creature, hot burst with popping embers, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "Bl8inaGHZrHHngffVqrw",
+        "AFuui0ov25a3EswqJzMj"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_spell_fire_release",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -7707,15 +7973,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Fireball launched, deep whooshing flame burst with crackle, stylized cartoon game sound, clean, punchy",
         "Fire blast cast, quick roaring flame puff with a sharp hiss, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "Eu9zobbuOzWQq0wJztau",
+        "owGI4F1Jg5GWRqsS2UgL"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_spell_fire_windup",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -7741,12 +8013,15 @@
         "duration_seconds": 1.2,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "66LvIdI4FnWEa6ja2K4r",
+      "credits": 2
     }
   },
   {
     "id": "sfx_spell_fizzle",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -7769,12 +8044,15 @@
         "duration_seconds": 0.6,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "qrEJG90RJqUmen18SifG",
+      "credits": 1
     }
   },
   {
     "id": "sfx_spell_heal_bloom",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -7800,12 +8078,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "0ycbfXgvtnpENnUPumhF",
+      "credits": 2
     }
   },
   {
     "id": "sfx_spell_ice_freeze",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -7830,12 +8111,15 @@
         "duration_seconds": 0.8,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "LpQB1jf40LanIJafRjMp",
+      "credits": 1
     }
   },
   {
     "id": "sfx_spell_ice_impact",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -7862,10 +8146,16 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Ice shard impact, crisp glassy shatter with a frosty crunch, stylized cartoon game sound, clean, punchy",
         "Ice spell hit, sharp cracking freeze with tinkling ice fragments, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "y08Wcuxf61zK925fAqW5",
+        "pX7u6oJQbRFqjHdlnRXc"
+      ],
+      "credits": 2
     }
   },
   {
@@ -7900,7 +8190,7 @@
   },
   {
     "id": "sfx_spell_ice_nova",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -7925,12 +8215,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "ZB2jPoKelYzHwWPNJoTa",
+      "credits": 2
     }
   },
   {
     "id": "sfx_spell_ice_release",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -7952,15 +8245,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Ice shard launched, sharp glassy whoosh with a frosty crackle, stylized cartoon game sound, clean, punchy",
         "Ice lance cast, piercing crystalline zing with a cold hiss, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "L7sPBSmfOixMBuZZJFe0",
+        "BVFiPy1bppNhRsXyCIwc"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_spell_ice_shatter",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -7981,12 +8280,15 @@
         "duration_seconds": 0.8,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "GatIRgNr5KA33yRbUdag",
+      "credits": 1
     }
   },
   {
     "id": "sfx_spell_ice_windup",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -8012,12 +8314,15 @@
         "duration_seconds": 1.2,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "VD164lXdYS1vRedPyVTM",
+      "credits": 2
     }
   },
   {
     "id": "sfx_spell_interrupt",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -8043,12 +8348,15 @@
         "duration_seconds": 0.6,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "ETTB0AmKIaTRNzUfx5ko",
+      "credits": 1
     }
   },
   {
     "id": "sfx_spell_lightning_chain",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -8073,12 +8381,15 @@
         "duration_seconds": 1.2,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "L0msPA3mnWwBhgF1fxYx",
+      "credits": 2
     }
   },
   {
     "id": "sfx_spell_lightning_impact",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -8105,15 +8416,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Lightning impact, sharp electric snap with a sizzling buzz, stylized cartoon game sound, clean, punchy",
         "Electric shock hitting a creature, crackling zap with a punchy jolt, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "8FkJoffLwWtK13EJrFBY",
+        "05Zp4vpIIkevZeMa2HO8"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_spell_lightning_release",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -8135,15 +8452,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Lightning bolt cast, sharp electric zap with a crackling snap, stylized cartoon game sound, clean, punchy",
         "Electric spell released, bright buzzing crack with a quick thunder pop, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "kFwN5UCvNwsmTwUsCFr9",
+        "qkexVCBG5IBeyaArFlL0"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_spell_lightning_windup",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -8169,12 +8492,15 @@
         "duration_seconds": 1.2,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "yRjTa3mUIftMdrHH5iTz",
+      "credits": 2
     }
   },
   {
     "id": "sfx_spell_moonstep",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -8200,12 +8526,15 @@
         "duration_seconds": 0.8,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "40jCSZAq3qlnyQt9tTLg",
+      "credits": 1
     }
   },
   {
     "id": "sfx_spell_mote_familiar",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -8230,12 +8559,15 @@
         "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "VXpH04qDRg8imHMNIO6q",
+      "credits": 2
     }
   },
   {
     "id": "sfx_spell_nature_impact",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -8262,15 +8594,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Thorny vines striking, sharp woody crack with a rustling lash, stylized cartoon game sound, clean, punchy",
         "Nature spell impact, thick wooden thump with snapping twigs and leaves, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "jt8V9q6y5oLyCGE8uR3k",
+        "udgIP9fAkQFS4fA4jSbw"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_spell_nature_release",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -8292,15 +8630,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Nature spell cast, whipping vine swish with a burst of rustling leaves, stylized cartoon game sound, clean, punchy",
         "Plant magic released, quick woody creak and a leafy whoosh, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "rWC0hN3rrYgmh9i8y1Mq",
+        "i8xrg7g2Ab9IlqSZ0NsV"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_spell_nature_windup",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -8326,12 +8670,15 @@
         "duration_seconds": 1.2,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "LY0Hh528BJUUn9zde9pX",
+      "credits": 2
     }
   },
   {
     "id": "sfx_spell_petal_ward",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -8356,12 +8703,15 @@
         "duration_seconds": 1.2,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "GnOLrk3R43AAe3AsBfgu",
+      "credits": 2
     }
   },
   {
     "id": "sfx_spell_snare_root",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -8386,12 +8736,15 @@
         "duration_seconds": 0.8,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "oIlw2lyXfa7YfUHGRjoU",
+      "credits": 1
     }
   },
   {
     "id": "sfx_spell_starfall",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -8416,12 +8769,15 @@
         "duration_seconds": 2,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "KqN0KGujQhzqqlcyhKqI",
+      "credits": 3
     }
   },
   {
     "id": "sfx_spell_surge",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -8447,7 +8803,10 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "EyGVuoC1dTxxyGRVfGu2",
+      "credits": 2
     }
   },
   {
@@ -8482,7 +8841,7 @@
   },
   {
     "id": "sfx_spell_swarm_launch",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -8508,12 +8867,15 @@
         "duration_seconds": 1.2,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "0Y4NA26OcN8Ll8Q3PZnm",
+      "credits": 2
     }
   },
   {
     "id": "sfx_spell_thunderclap",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -8538,12 +8900,15 @@
         "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "9BHU1bYdpQDa6tQMBVxW",
+      "credits": 2
     }
   },
   {
     "id": "sfx_spell_vine_pull",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -8568,12 +8933,15 @@
         "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "ECOlpxd8P0m5tl3u3eeH",
+      "credits": 2
     }
   },
   {
     "id": "sfx_spell_ward_block",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -8598,12 +8966,15 @@
         "duration_seconds": 0.6,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "C2V4hI2OinZ6vnvDsumk",
+      "credits": 1
     }
   },
   {
     "id": "sfx_spell_ward_reflect",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -8628,12 +8999,15 @@
         "duration_seconds": 0.7,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "sn49EwGIAqWg0wQUWwn2",
+      "credits": 1
     }
   },
   {
     "id": "sfx_spell_ward_up",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -8658,7 +9032,10 @@
         "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "8YnEvNPpFh4Ng3Zn5rva",
+      "credits": 2
     }
   },
   {
@@ -8694,7 +9071,7 @@
   },
   {
     "id": "sfx_staff_charge",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -8714,12 +9091,15 @@
         "duration_seconds": 1,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "8YeDI01iRfiSU2GGcdNx",
+      "credits": 2
     }
   },
   {
     "id": "sfx_staff_charged_ping",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -8739,7 +9119,10 @@
         "duration_seconds": 0.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "yLyiH5tgzTNADgpf4tfZ",
+      "credits": 1
     }
   },
   {
@@ -8980,7 +9363,7 @@
   },
   {
     "id": "sfx_staff_swing_charged",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -9005,15 +9388,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Fully charged staff swing, huge deep whoosh with a crackling magical edge, stylized cartoon game sound, clean, punchy",
         "Released charged strike, massive airy whoom with a bright sparkling tail, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "aAFzz1MdWJHTZvifLBqX",
+        "8haKiCLbaFKkd0P7EVmS"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_staff_swing_finisher",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -9039,15 +9428,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Wide spinning wooden staff swing, long rolling double whoosh, stylized cartoon game sound, clean, punchy",
         "Overhead wooden staff combo finisher, long arcing whoosh with a deep tail, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "d0UhHk7SFYYlyUWvnyDC",
+        "LkmTrXv5f7ht0Sn4s8eI"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_staff_swing_heavy",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -9073,16 +9468,23 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Heavy wooden staff swing, deep powerful whoosh with a low rush of air, stylized cartoon game sound, clean, punchy",
         "Big two-handed staff swing, slow heavy whoom cutting through the air, stylized cartoon game sound, clean, punchy",
         "Heavy overhead staff swing, thick rushing whoosh with a low wooden hum, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "4pzX6l01QyLeUuaD67yX",
+        "W32FrQ7CvgQLjkQRPppM",
+        "SY6z0NNc9XDnhUsiBsDQ"
+      ],
+      "credits": 3
     }
   },
   {
     "id": "sfx_staff_swing_light",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -9108,16 +9510,23 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Quick wooden staff swing, short sharp air whoosh, light and fast, stylized cartoon game sound, clean, punchy",
         "Fast backhand wooden staff swing, tight swishing whoosh, stylized cartoon game sound, clean, punchy",
         "Light wooden staff swipe, crisp airy swish with a slight wooden flutter, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "ljAFLxsQJWWNpdWyNh49",
+        "2Ap0WnNWUiulpxAPX2Ro",
+        "tpqTUGa4I27ooPBWGwXX"
+      ],
+      "credits": 3
     }
   },
   {
     "id": "sfx_status_burn",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -9145,15 +9554,21 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Small burn tick, short fiery sizzle with a crackle, stylized cartoon game sound, clean, punchy",
         "Flame flaring up, quick hot hiss and crackle, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "AM6QmXF323jCgpTbJtAD",
+        "plNZSuZvXYRQL3pNNBSg"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_status_chill",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -9180,12 +9595,15 @@
         "duration_seconds": 0.7,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "OFDP9TimnBDEifixnI4q",
+      "credits": 1
     }
   },
   {
     "id": "sfx_status_end",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -9206,12 +9624,15 @@
         "duration_seconds": 0.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "YL2LADtNVeBTmuWN9NtF",
+      "credits": 1
     }
   },
   {
     "id": "sfx_status_shock",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -9240,10 +9661,16 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Static shock tick, short crackling electric buzz, stylized cartoon game sound, clean, punchy",
         "Quick electric jolt, sharp zap with a fizz, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "RkDTX2PAjxkBE7sCvsQy",
+        "ziuIBqCxyUEcsvcq12Gq"
+      ],
+      "credits": 2
     }
   },
   {
@@ -9323,7 +9750,7 @@
     "loop": false,
     "priority": 60,
     "maxInstances": 2,
-    "scope": "play",
+    "scope": "late",
     "spatial": {
       "max": 45
     },

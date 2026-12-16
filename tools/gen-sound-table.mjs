@@ -31,7 +31,7 @@ const STATUS = ['existing', 'new', 'generated', 'synth', 'planned', 'pending'];
 const BUS = ['music', 'ambience', 'sfx', 'ui', 'voice'];
 const GROUP = ['player', 'enemy', 'boss', 'world'];
 const DIR = ['music', 'ambience', 'sfx', 'ui', 'stinger', 'voice', 'legacy'];
-const SCOPE = /^(boot|play|dream|dungeon|region:(sproutvale|town|zen|river|mountains|waterfalls|rootdeep|pacha)|boss:(beast|sky|tyrant|arcane|unsung))$/;
+const SCOPE = /^(boot|play|late|dream|dungeon|region:(sproutvale|town|zen|river|mountains|waterfalls|rootdeep|pacha)|boss:(beast|sky|tyrant|arcane|unsung))$/;
 const SPEC_ID = /^(mus|amb|sfx|ui|stg|vo)_[a-z0-9_]+$/;
 const LEGACY_ID = /^[a-z][A-Za-z0-9]*$/;
 
