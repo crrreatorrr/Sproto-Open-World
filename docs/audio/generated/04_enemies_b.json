@@ -1302,11 +1302,14 @@
     "id": "sfx_en_blob_pain_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_blob_pain_01.ogg",
+      "public/assets/audio/sfx/sfx_en_blob_pain_01.m4a"
+    ],
     "node_id": "2MrT9drsLWPs9nwrRon0",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "84CK1O66RSqkoG6lGmYY",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Blob creature hit, squishy squelch with a gurgle, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1316,20 +1319,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.467813,
+      "lufs": -19.6,
+      "truePeak": -2
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_blob_pain_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_blob_pain_02.ogg",
+      "public/assets/audio/sfx/sfx_en_blob_pain_02.m4a"
+    ],
     "node_id": "YV8vuVf0AiqPFkb2YWb1",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "Zqk8Z2ula9FNDNkDQE5e",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Slime creature hurt, wet bloop and a pained gurgle, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1339,20 +1347,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.486563,
+      "lufs": -17.2,
+      "truePeak": -2.6
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_blob_pain_03",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_blob_pain_03.ogg",
+      "public/assets/audio/sfx/sfx_en_blob_pain_03.m4a"
+    ],
     "node_id": "KS3x2FjOx2B9au2AUWK9",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "F1tApQ4RlakcaWN1jfFc",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Mud creature struck, sloppy splat, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1362,20 +1375,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.4755,
+      "lufs": -18.9,
+      "truePeak": -2.6
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_blob_death_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_blob_death_01.ogg",
+      "public/assets/audio/sfx/sfx_en_blob_death_01.m4a"
+    ],
     "node_id": "kP3bWjkI2k77ITRxCD7S",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "ok7P02PS1LgP4NCQsVAq",
+    "credits": 2,
     "seconds": 1,
     "prompt": "Blob creature defeated, wet deflating gurgle collapsing into a puddle, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1385,20 +1403,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.801938,
+      "lufs": -25,
+      "truePeak": -2.7
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_blob_death_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_blob_death_02.ogg",
+      "public/assets/audio/sfx/sfx_en_blob_death_02.m4a"
+    ],
     "node_id": "eQW8GzvlYHxdOMcJRJpc",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "TqQ9Q0SozLkwgwPdq5os",
+    "credits": 2,
     "seconds": 1,
     "prompt": "Slime creature bursting, gooey splatter and dripping, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1408,10 +1431,12 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.920646,
+      "lufs": -24.1,
+      "truePeak": -2.7
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_blob_idle",
@@ -1440,11 +1465,14 @@
     "id": "sfx_en_serpent_alert_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_serpent_alert_01.ogg",
+      "public/assets/audio/sfx/sfx_en_serpent_alert_01.m4a"
+    ],
     "node_id": "y1Tvl3Swhki6wp3HoQH4",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "kFarGwflNSKsgglsvJIU",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Water serpent rising, sloshing splash with a long hiss, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1454,20 +1482,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.764396,
+      "lufs": -20,
+      "truePeak": -2.2
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_serpent_alert_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_serpent_alert_02.ogg",
+      "public/assets/audio/sfx/sfx_en_serpent_alert_02.m4a"
+    ],
     "node_id": "jayCD2PmmTIUbte5bJ8g",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "XrHYMniAGjV8i1BEff6P",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Eel creature surfacing, bubbling water and a sharp hiss, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1477,20 +1510,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.779917,
+      "lufs": -19.9,
+      "truePeak": -2.6
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_serpent_attack_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_serpent_attack_01.ogg",
+      "public/assets/audio/sfx/sfx_en_serpent_attack_01.m4a"
+    ],
     "node_id": "X9dzbbFFwJtY0WrHvjDb",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "Nfd30uuvVxADxSR1faNy",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Serpent striking, quick lunging hiss with a water splash, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1500,20 +1538,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.361563,
+      "lufs": -70,
+      "truePeak": -2.3
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_serpent_attack_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_serpent_attack_02.ogg",
+      "public/assets/audio/sfx/sfx_en_serpent_attack_02.m4a"
+    ],
     "node_id": "h2gNLKXIEnPln58QaeEb",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "4tJUALeAkSx6EWTg3JfL",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Water creature bite, snapping jaws and a wet slap, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1523,20 +1566,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.294042,
+      "lufs": -70,
+      "truePeak": -2.5
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_serpent_attack_03",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_serpent_attack_03.ogg",
+      "public/assets/audio/sfx/sfx_en_serpent_attack_03.m4a"
+    ],
     "node_id": "v2ZZMBbJaKbz9jqwQcnH",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "aPepfMy36KWFjThqhvgN",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Serpent tail sweep, heavy water swoosh, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1546,20 +1594,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.606563,
+      "lufs": -23,
+      "truePeak": -2.8
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_serpent_pain_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_serpent_pain_01.ogg",
+      "public/assets/audio/sfx/sfx_en_serpent_pain_01.m4a"
+    ],
     "node_id": "yduVvu5lric7UxdcGJUV",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "tj5BqN1Gf1lj7ganPvcR",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Serpent hurt, sharp hissing squeal, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1569,20 +1622,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.486563,
+      "lufs": -15.5,
+      "truePeak": -2
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_serpent_pain_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_serpent_pain_02.ogg",
+      "public/assets/audio/sfx/sfx_en_serpent_pain_02.m4a"
+    ],
     "node_id": "8mocibkqh4yfTlQywFKg",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "vjG5d74V5GFDD1hTTO4w",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Water creature hit, splashy thrash and a hiss, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1592,20 +1650,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.486563,
+      "lufs": -19.5,
+      "truePeak": -2.3
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_serpent_pain_03",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_serpent_pain_03.ogg",
+      "public/assets/audio/sfx/sfx_en_serpent_pain_03.m4a"
+    ],
     "node_id": "MkdVC8gLXslDLE5DuKRF",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "SljkJqnRZUI0iiX9SGLL",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Eel struck, wet slap and a gurgling screech, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1615,20 +1678,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.486563,
+      "lufs": -15,
+      "truePeak": -2.2
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_serpent_death_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_serpent_death_01.ogg",
+      "public/assets/audio/sfx/sfx_en_serpent_death_01.m4a"
+    ],
     "node_id": "3Kq3mdw5AHE3sMU6skcx",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "4Dg5mjvaLB8FuwS0YZxW",
+    "credits": 2,
     "seconds": 1,
     "prompt": "Water serpent defeated, long fading hiss sinking with bubbling splashes, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1638,20 +1706,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 1.006563,
+      "lufs": -25.6,
+      "truePeak": -2.5
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_serpent_death_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_serpent_death_02.ogg",
+      "public/assets/audio/sfx/sfx_en_serpent_death_02.m4a"
+    ],
     "node_id": "mDntI7DWDxobyXmW3Jnx",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "oubm6OvpAFoeQpVIeeQY",
+    "credits": 2,
     "seconds": 1,
     "prompt": "Eel creature collapsing, thrashing splash then gurgling bubbles, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1661,10 +1734,12 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.881396,
+      "lufs": -22.1,
+      "truePeak": -2.6
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_serpent_idle",
@@ -1693,11 +1768,14 @@
     "id": "sfx_en_crystal_alert_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_crystal_alert_01.ogg",
+      "public/assets/audio/sfx/sfx_en_crystal_alert_01.m4a"
+    ],
     "node_id": "9TrgE6G1zIZJn5JcrjQ7",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "2QFB6YbX6fC2yguynv8B",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Crystal construct activating, rising resonant crystal hum with chiming, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1707,20 +1785,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.642083,
+      "lufs": -21.5,
+      "truePeak": -1.5
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_crystal_alert_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_crystal_alert_02.ogg",
+      "public/assets/audio/sfx/sfx_en_crystal_alert_02.m4a"
+    ],
     "node_id": "4CwEMfUECwjaBvJJPpYl",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "0keC1PlTYPvYThzjqJbi",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Ice creature stirring, cracking ice groan with glassy tinkles, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1730,20 +1813,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.636458,
+      "lufs": -24.9,
+      "truePeak": -2.6
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_crystal_attack_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_crystal_attack_01.ogg",
+      "public/assets/audio/sfx/sfx_en_crystal_attack_01.m4a"
+    ],
     "node_id": "5mpd4wZhUMjyJXSImc5l",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "7wKYKd3A9AuIfUuizqwR",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Crystal construct attack, sharp glassy whoosh with ringing chimes, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1753,20 +1841,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.602729,
+      "lufs": -19.6,
+      "truePeak": -2.4
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_crystal_attack_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_crystal_attack_02.ogg",
+      "public/assets/audio/sfx/sfx_en_crystal_attack_02.m4a"
+    ],
     "node_id": "wqYUfFm1HorA52I7KLCz",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "Zp1pXIe7u319cfQ07n6a",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Ice creature lunging, crackling frost burst, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1776,20 +1869,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.546208,
+      "lufs": -25,
+      "truePeak": -2.5
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_crystal_attack_03",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_crystal_attack_03.ogg",
+      "public/assets/audio/sfx/sfx_en_crystal_attack_03.m4a"
+    ],
     "node_id": "r9GCiJjz2fMuadrwF0YG",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "CKDzN1it7IAPflpljX3z",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Crystal shards launched, tinkling glassy spray, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1799,20 +1897,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.530417,
+      "lufs": -17.5,
+      "truePeak": -2.1
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_crystal_pain_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_crystal_pain_01.ogg",
+      "public/assets/audio/sfx/sfx_en_crystal_pain_01.m4a"
+    ],
     "node_id": "P8BQKUi7sIf4SaF1qnsd",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "OLiU3fcQ4aiSPYKry37i",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Crystal hit, sharp glassy crack with a ringing ping, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1822,20 +1925,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.314604,
+      "lufs": -70,
+      "truePeak": -2.4
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_crystal_pain_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_crystal_pain_02.ogg",
+      "public/assets/audio/sfx/sfx_en_crystal_pain_02.m4a"
+    ],
     "node_id": "8Nt07kA8cHPxtVO1udda",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "XKi3JG3LdaLkHN2gwd2R",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Ice creature struck, crunchy ice chip and a tinkle, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1845,20 +1953,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.377458,
+      "lufs": -70,
+      "truePeak": -1.8
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_crystal_pain_03",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_crystal_pain_03.ogg",
+      "public/assets/audio/sfx/sfx_en_crystal_pain_03.m4a"
+    ],
     "node_id": "MjB0RpqrxGfnP77O2hCb",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "xivbg1AXed1fh8J3sJBt",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Crystal construct damaged, discordant chime with a crack, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1868,20 +1981,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.486563,
+      "lufs": -18.2,
+      "truePeak": -2.1
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_crystal_death_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_crystal_death_01.ogg",
+      "public/assets/audio/sfx/sfx_en_crystal_death_01.m4a"
+    ],
     "node_id": "YNonpchwHRI90BuL1wUO",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "hT16R67XgPAKZb7Ri7da",
+    "credits": 2,
     "seconds": 1,
     "prompt": "Crystal construct shattering, explosive glassy burst with shards raining down, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1891,20 +2009,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 1.006563,
+      "lufs": -24.3,
+      "truePeak": -2.1
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_crystal_death_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_crystal_death_02.ogg",
+      "public/assets/audio/sfx/sfx_en_crystal_death_02.m4a"
+    ],
     "node_id": "6KEALVP2LMwdCC6dfHym",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "4ZQZYolY3iLPpimBlLdb",
+    "credits": 2,
     "seconds": 1,
     "prompt": "Ice creature breaking apart, cracking groan into a tinkling collapse, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1914,10 +2037,12 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.780938,
+      "lufs": -27.6,
+      "truePeak": -2.2
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_crystal_idle",
@@ -1946,11 +2071,14 @@
     "id": "sfx_en_husk_alert_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_husk_alert_01.ogg",
+      "public/assets/audio/sfx/sfx_en_husk_alert_01.m4a"
+    ],
     "node_id": "Ks0WFDKNfmBXiixZ3P8x",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "KrSGJEnF1e9Qwcx3fvrX",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Scarecrow creature stirring, dry straw rustle with a raspy hiss, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1960,20 +2088,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.800063,
+      "lufs": -13.4,
+      "truePeak": -2.7
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_husk_alert_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_husk_alert_02.ogg",
+      "public/assets/audio/sfx/sfx_en_husk_alert_02.m4a"
+    ],
     "node_id": "HsNlksKQxUfc3cta9sim",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "KOfjVsIV2jwVxSZ37Ios",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Bamboo creature alert, hollow bamboo clacks and a sharp hiss, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -1983,20 +2116,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.738146,
+      "lufs": -25.3,
+      "truePeak": -2.3
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_husk_attack_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_husk_attack_01.ogg",
+      "public/assets/audio/sfx/sfx_en_husk_attack_01.m4a"
+    ],
     "node_id": "C7tLfBupg9HBXTbXFJld",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "tAx3l9gbyCtxHcPAQj46",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Straw creature swiping, dry rustling whoosh with a creak, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -2006,20 +2144,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.540917,
+      "lufs": -17.4,
+      "truePeak": -2.9
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_husk_attack_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_husk_attack_02.ogg",
+      "public/assets/audio/sfx/sfx_en_husk_attack_02.m4a"
+    ],
     "node_id": "Iey2XH3VKxKiMv34l6Ok",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "pK3Res3a73p8fkBPiXbE",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Bamboo blade slash, sharp hollow swish and clack, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -2029,20 +2172,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.409438,
+      "lufs": -21.8,
+      "truePeak": -2.1
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_husk_attack_03",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_husk_attack_03.ogg",
+      "public/assets/audio/sfx/sfx_en_husk_attack_03.m4a"
+    ],
     "node_id": "1RjkJdB4VmtpvwJbqolG",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "RdYhBXo7os3YdlVh4vK8",
+    "credits": 1,
     "seconds": 0.6,
     "prompt": "Plant creature lashing out, whipping stems and a hiss, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -2052,20 +2200,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.482438,
+      "lufs": -17.1,
+      "truePeak": -3
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_husk_pain_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_husk_pain_01.ogg",
+      "public/assets/audio/sfx/sfx_en_husk_pain_01.m4a"
+    ],
     "node_id": "m5aGm0VpDnVR6I0BXAJL",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "CaZ1C44662ipKs7IfQiA",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Straw creature hit, dry crunchy rustle and a raspy croak, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -2075,20 +2228,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.486563,
+      "lufs": -17.4,
+      "truePeak": -2.5
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_husk_pain_02",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_husk_pain_02.ogg",
+      "public/assets/audio/sfx/sfx_en_husk_pain_02.m4a"
+    ],
     "node_id": "FYN3q5GyvMwxSWfHB63G",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "sr1YlyOso0H0uepsJ0va",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Bamboo creature struck, hollow wooden knock and a hiss, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -2098,20 +2256,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.346146,
+      "lufs": -70,
+      "truePeak": -2.3
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_husk_pain_03",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_husk_pain_03.ogg",
+      "public/assets/audio/sfx/sfx_en_husk_pain_03.m4a"
+    ],
     "node_id": "MgDQpr4VDlPj5TxoKDxX",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "Bekbrj5PmyZ9D6d0eWK9",
+    "credits": 1,
     "seconds": 0.5,
     "prompt": "Plant creature hurt, snapping twigs and a squeak, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -2121,20 +2284,25 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
-    ]
+    "measured": {
+      "duration": 0.459104,
+      "lufs": -22.8,
+      "truePeak": -2.2
+    },
+    "problems": []
   },
   {
     "id": "sfx_en_husk_death_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_husk_death.ogg",
+      "public/assets/audio/sfx/sfx_en_husk_death.m4a"
+    ],
     "node_id": "EcqKpjTL2sM7BfMzU42R",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "8yPjxOAr37mG1pJ1CtjS",
+    "credits": 2,
     "seconds": 1,
     "prompt": "Scarecrow collapsing, straw scattering with a creaky wooden fall, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -2144,9 +2312,14 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
+    "measured": {
+      "duration": 0.84375,
+      "lufs": -21.2,
+      "truePeak": -2.8
+    },
+    "problems": [],
+    "notes": [
+      "1 of 2 takes generated (the daily limit refused sfx_en_husk_death_02), so the file is renamed sfx_en_husk_death and plays as 1 variant"
     ]
   },
   {
@@ -2199,11 +2372,14 @@
     "id": "sfx_en_ember_alert_01",
     "kind": "sfx",
     "out": "sfx",
-    "status": "pending",
-    "files": [],
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_en_ember_alert.ogg",
+      "public/assets/audio/sfx/sfx_en_ember_alert.m4a"
+    ],
     "node_id": "04FPRMdBo4ZqyE39Bw9z",
-    "generation_id": null,
-    "credits": 0,
+    "generation_id": "EETojrEyionf5udYA4xS",
+    "credits": 1,
     "seconds": 0.8,
     "prompt": "Fire spirit flaring up, roaring whoosh of flame with crackle, stylized cartoon game sound, clean, punchy",
     "settings": {
@@ -2213,9 +2389,14 @@
     },
     "model": "eleven_text_to_sound_v3",
     "flow_id": "XstQWlvlXf16Mrs03CCx",
-    "measured": null,
-    "problems": [
-      "not generated: run halted by audio lead (ElevenLabs account daily limit); node added to the flow, not run"
+    "measured": {
+      "duration": 0.806563,
+      "lufs": -23.3,
+      "truePeak": -2.4
+    },
+    "problems": [],
+    "notes": [
+      "1 of 2 takes generated (the daily limit refused sfx_en_ember_alert_02), so the file is renamed sfx_en_ember_alert and plays as 1 variant"
     ]
   },
   {

@@ -29,6 +29,10 @@ Seventh turn (2026-12-16): 42 takes (50 credits): the rest of the bird voices (`
 takes), the moth, critter and beast voices, and the blob alerts and attacks. Then the daily limit: the next batch,
 `sfx_en_blob_pain_01`–`_03` and `sfx_en_blob_death_01`/`_02`, was refused whole (not charged).
 
+Eighth turn (2026-12-16): 35 takes (42 credits): the blob pain and death voices, the serpent, crystal and husk voices,
+and `sfx_en_ember_alert_01`. Then the daily limit, mid-batch: `sfx_en_husk_death_02` and `sfx_en_ember_alert_02` were
+refused (not charged). `sfx_en_husk_death` and `sfx_en_ember_alert` play their one take until `_02` exists.
+
 Generation stopped on a 429 `daily_generation_limit_reached` (the Creator plan's daily Flows
 allowance, account-wide). Every node below is already on flow `XstQWlvlXf16Mrs03CCx`, labelled with
 its sound id, with the prompt and settings from `docs/audio/prompts/<group>.json`. Every pending
@@ -42,7 +46,7 @@ To resume: run them with `creative_run_flow_nodes` (at most 5 node ids per call,
 | 02_player_a.tsv | nothing left to run (3 nodes, all to skip) | `sfx_staff_sunder` is not in the manifest and `sfx_staff_hit_light_01`/`_02` are already generated |
 | 02_player_b.json entries with empty `files` | only `sfx_xp_gain`, which is not in the manifest (skip) | every other entry is generated |
 | 03_spells_guns.tsv | 43 nodes, none to run: 32 guns and bullets (`synth`: the code plays them) and 11 not in the manifest (arcane/fire travel, gun rocket loop, terrain hits, whiz, shells, swap) | the spells are done, see `../03_spells_guns.json` |
-| 04_enemies_{a,b,c}.tsv | 145 left: 93 to run (39 in b, from `sfx_en_blob_pain_01`; 54 in c) and 52 not in the manifest (skip; all of a's 8) | loops: imp propeller, robot laser, swarm, mount flight |
+| 04_enemies_{a,b,c}.tsv | 110 left: 58 to run (4 in b, from `sfx_en_husk_death_02`; 54 in c) and 52 not in the manifest (skip; all of a's 8) | loops: imp propeller, robot laser, swarm, mount flight |
 | 05_bosses.tsv | nothing left to run (20 nodes, all to skip: the 3 shared-pack ids, 6 already generated, 11 not in the manifest); every boss sound is in `../05_bosses.json` | `sfx_boss_summon` has no node yet |
 | 06_ambience.tsv | 33 beds, emitters, rain, thunder | 30 loops (`--loop`), thunder `--stereo` |
 | 07_music.tsv | 07_music: 9 left (`mus_boss_warden`/`_p2`, `mus_pacha`, `mus_dream`, 5 stingers) | every boss theme the director uses is done (one take each); the warden pair is not used by the director (its elites play the arcane pair) and `stg_quest_start`/`stg_secret_found` are not in the manifest: skip those; loops `--loop --bpm` |
