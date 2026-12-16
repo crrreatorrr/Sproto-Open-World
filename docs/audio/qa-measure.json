@@ -2653,7 +2653,7 @@
    "samplePeak": -2.4,
    "leadSilenceMs": 0
   },
-  "sfx/sfx_en_agent_death.m4a": {
+  "sfx/sfx_en_agent_death_01.m4a": {
    "sha256": "e2056a4f4aefc799857587255acb5787c37a89f871f255519d7efd9e588cdd78",
    "lufs": -13.5,
    "truePeak": -2.5,
@@ -2661,11 +2661,26 @@
    "leadSilenceMs": 0,
    "aacLeadSec": 0
   },
-  "sfx/sfx_en_agent_death.ogg": {
+  "sfx/sfx_en_agent_death_01.ogg": {
    "sha256": "616285bc40edf6732de6b26cf7e18c88d9272bd9bf9f61e56131dae5b4965a30",
    "lufs": -13.4,
    "truePeak": -2,
    "samplePeak": -2,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_en_agent_death_02.m4a": {
+   "sha256": "2ee45c16d3142f9199716f78da4c2ca071a3f11726f955e30bc1826f70606447",
+   "lufs": -20.5,
+   "truePeak": -2.9,
+   "samplePeak": -3,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_en_agent_death_02.ogg": {
+   "sha256": "be6752fd92360e0952153af663149a5eb4a60138f336bb73741ca613f8e49085",
+   "lufs": -20.4,
+   "truePeak": -2.9,
+   "samplePeak": -2.9,
    "leadSilenceMs": 0
   },
   "sfx/sfx_en_agent_pain_01.m4a": {
@@ -2711,6 +2726,51 @@
    "lufs": -17.7,
    "truePeak": -2.5,
    "samplePeak": -2.5,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_en_bird_alert_01.m4a": {
+   "sha256": "c646a592695b94dec1be2bb4d38a6ec670d7dbc53e39e27c27f1c5913571a859",
+   "lufs": -12.7,
+   "truePeak": -2.5,
+   "samplePeak": -2.6,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_en_bird_alert_01.ogg": {
+   "sha256": "91454224969bc3968b27e222a966b13b1e0557f185f51a6fc8b41a01e31edf57",
+   "lufs": -12.6,
+   "truePeak": -2.2,
+   "samplePeak": -2.2,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_en_bird_alert_02.m4a": {
+   "sha256": "1e715621c45ebc9d589a54f965419c5df85afdc2ff0e9f5c3099596ba49ad5ec",
+   "lufs": -10.9,
+   "truePeak": -2.5,
+   "samplePeak": -2.5,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_en_bird_alert_02.ogg": {
+   "sha256": "a72cc905d2d00b2e8ee7cd121baeb87d68f4820db30da1fa8bddfe288c136e65",
+   "lufs": -10.8,
+   "truePeak": -2.5,
+   "samplePeak": -2.5,
+   "leadSilenceMs": 0
+  },
+  "sfx/sfx_en_bird_attack.m4a": {
+   "sha256": "881a892fdd677d66529b6c018bc8f53a6accbf90b415a54877683f7233de0f2c",
+   "lufs": -15.3,
+   "truePeak": -2.6,
+   "samplePeak": -2.6,
+   "leadSilenceMs": 0,
+   "aacLeadSec": 0
+  },
+  "sfx/sfx_en_bird_attack.ogg": {
+   "sha256": "f171ba91dcd3c5edcae6977458c523e93cb9c25a78b6d6614ca048aa8a40acfe",
+   "lufs": -15.3,
+   "truePeak": -2.6,
+   "samplePeak": -2.6,
    "leadSilenceMs": 0
   },
   "sfx/sfx_en_brute_alert_01.m4a": {

@@ -6528,11 +6528,13 @@
     "bus": "sfx",
     "group": "enemy",
     "files": [
-      "audio/sfx/sfx_en_agent_death.ogg",
-      "audio/sfx/sfx_en_agent_death.m4a"
+      "audio/sfx/sfx_en_agent_death_01.ogg",
+      "audio/sfx/sfx_en_agent_death_01.m4a",
+      "audio/sfx/sfx_en_agent_death_02.ogg",
+      "audio/sfx/sfx_en_agent_death_02.m4a"
     ],
     "dir": "sfx",
-    "variants": 1,
+    "variants": 2,
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
@@ -6557,10 +6559,16 @@
         "loop": false
       },
       "flow_id": "XstQWlvlXf16Mrs03CCx",
-      "generation_id": "pEET8bJlK422jT3Xi6qu",
-      "credits": 2
-    },
-    "notes": "1 of 2 takes generated, so it plays as 1 variant (file renamed from sfx_en_agent_death_01)."
+      "variant_prompts": [
+        "Man defeated, long groan then radio static cutting out, stylized cartoon game sound, clean, punchy",
+        "Man collapsing, choked grunt and a dropped radio clattering, stylized cartoon game sound, clean, punchy"
+      ],
+      "generation_ids": [
+        "pEET8bJlK422jT3Xi6qu",
+        "yhB4N0cnHA9h6MvVwskA"
+      ],
+      "credits": 4
+    }
   },
   {
     "id": "sfx_en_agent_pain",
@@ -6779,7 +6787,7 @@
   },
   {
     "id": "sfx_en_bird_alert",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
@@ -6809,27 +6817,29 @@
         "prompt_influence": 0.5,
         "loop": false
       },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
       "variant_prompts": [
         "Angry jay bird screeching caw, harsh and loud, stylized cartoon game sound, clean, punchy",
         "Bird of prey alarm call, sharp piercing screech, stylized cartoon game sound, clean, punchy"
-      ]
+      ],
+      "generation_ids": [
+        "PEKaQXdKf0jAxCD1l2Gr",
+        "Yvp6vUhC31h0QY3RC5Xg"
+      ],
+      "credits": 2
     }
   },
   {
     "id": "sfx_en_bird_attack",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "enemy",
     "files": [
-      "audio/sfx/sfx_en_bird_attack_01.ogg",
-      "audio/sfx/sfx_en_bird_attack_01.m4a",
-      "audio/sfx/sfx_en_bird_attack_02.ogg",
-      "audio/sfx/sfx_en_bird_attack_02.m4a",
-      "audio/sfx/sfx_en_bird_attack_03.ogg",
-      "audio/sfx/sfx_en_bird_attack_03.m4a"
+      "audio/sfx/sfx_en_bird_attack.ogg",
+      "audio/sfx/sfx_en_bird_attack.m4a"
     ],
     "dir": "sfx",
-    "variants": 3,
+    "variants": 1,
     "loop": false,
     "priority": 60,
     "maxInstances": 3,
@@ -6850,12 +6860,11 @@
         "prompt_influence": 0.5,
         "loop": false
       },
-      "variant_prompts": [
-        "Bird diving attack, sharp screech with fast wing flaps, stylized cartoon game sound, clean, punchy",
-        "Angry bird peck, quick harsh squawk, stylized cartoon game sound, clean, punchy",
-        "Hawk swooping, piercing cry with a wing whoosh, stylized cartoon game sound, clean, punchy"
-      ]
-    }
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "qDHiHQIz5uPTeF70kt87",
+      "credits": 1
+    },
+    "notes": "1 of 3 takes generated, so it plays as 1 variant (file renamed from sfx_en_bird_attack_01)."
   },
   {
     "id": "sfx_en_bird_death",
