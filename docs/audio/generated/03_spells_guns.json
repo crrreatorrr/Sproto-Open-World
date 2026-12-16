@@ -1712,5 +1712,173 @@
       "truePeak": -2.6
     },
     "problems": []
+  },
+  {
+    "id": "sfx_spell_ice_lance",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_ice_lance.ogg",
+      "public/assets/audio/sfx/sfx_spell_ice_lance.m4a"
+    ],
+    "node_id": "GBJiW2nDuUiAxznWINBJ",
+    "generation_id": "xVSaCbq8EejugU7FOmkW",
+    "credits": 1,
+    "seconds": 0.8,
+    "prompt": "Ice spear spell launch, a crisp crystalline crackle forming into a sharp icy whoosh, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.6815,
+      "lufs": -20,
+      "truePeak": -2
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_arcane_orb",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_arcane_orb.ogg",
+      "public/assets/audio/sfx/sfx_spell_arcane_orb.m4a"
+    ],
+    "node_id": "4DuLr0pBh89bp0EGVDQk",
+    "generation_id": "8BtkXzVECgUZZVBRxBa2",
+    "credits": 2,
+    "seconds": 1.5,
+    "prompt": "Arcane orb spell cast, a deep warm humming swell of violet magic blooming into a slow pulsing glow, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1.5,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 1.425896,
+      "lufs": -15.9,
+      "truePeak": -2.4
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_bramble_stun",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_bramble_stun.ogg",
+      "public/assets/audio/sfx/sfx_spell_bramble_stun.m4a"
+    ],
+    "node_id": "OT1bC1x2lWwtXx90xFwU",
+    "generation_id": "QPIfuSGxB8mAvrD1CunQ",
+    "credits": 1,
+    "seconds": 0.9,
+    "prompt": "Thorny bramble vines snapping tight around a charging creature, a woody crunch and creak with a stunned thud, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.9,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.771208,
+      "lufs": -23.1,
+      "truePeak": -2.7
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_ember_pulse",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_ember_pulse.ogg",
+      "public/assets/audio/sfx/sfx_spell_ember_pulse.m4a"
+    ],
+    "node_id": "A2TqugL3gnHUBVlhu02w",
+    "generation_id": "STaUfJkWBux6v5IFEPPJ",
+    "credits": 1,
+    "seconds": 0.7,
+    "prompt": "Burst of fire breath, a short whooshing puff of flame with a crackle and hiss, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.686813,
+      "lufs": -18,
+      "truePeak": -2.8
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_surge_ready",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_surge_ready.ogg",
+      "public/assets/audio/sfx/sfx_spell_surge_ready.m4a"
+    ],
+    "node_id": "cZ80Urg8OxQORsnDrlWa",
+    "generation_id": "qbdf5NXIDLWx7O15wMwF",
+    "credits": 1,
+    "seconds": 0.8,
+    "prompt": "Nature power charged and ready, a quick rising leafy sparkle ending in a bright clear chime, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.645833,
+      "lufs": -16.5,
+      "truePeak": -2.6
+    },
+    "problems": []
+  },
+  {
+    "id": "sfx_spell_woven",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_spell_woven.ogg",
+      "public/assets/audio/sfx/sfx_spell_woven.m4a"
+    ],
+    "node_id": "tlyPFTlNLn9AAruWt3Nt",
+    "generation_id": "gs89MfmriVXLipctZI0P",
+    "credits": 1,
+    "seconds": 0.7,
+    "prompt": "Woven spell cast right after a staff strike, quick threads of light zipping together into a bright sparkling twang, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 0.7,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 0.466146,
+      "lufs": -16.9,
+      "truePeak": -2.1
+    },
+    "problems": []
   }
 ]

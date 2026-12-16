@@ -1449,7 +1449,7 @@
   },
   {
     "id": "mus_old_song",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "files": [
       "audio/music/mus_old_song.ogg",
@@ -1464,14 +1464,28 @@
     "gainJitterDb": 0,
     "scope": "boss:unsung",
     "music": {
-      "bpm": 0,
+      "bpm": 72,
       "beatsPerBar": 4,
-      "bars": 0
+      "bars": 20
     },
     "triggers": [
       "music.epilogue"
     ],
-    "notes": "pending generation; not in the draft manifest"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Tender epilogue folk lullaby in a whimsical storybook folk-orchestral style, the old song sung at last: a warm, gentle solo female voice singing the lullaby melody wordlessly on soft 'ooh' and 'la' syllables, a mournful solo fiddle answering her, harp, music box and celesta glints, soft strings and a distant tolling bell, 72 BPM in 4/4, B minor, bittersweet, peaceful and healing, calm steady energy, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 70,
+        "instrumental": false,
+        "lyrics_type": "custom",
+        "lyrics": "[Verse]\nOoh, ooh, ooh\nLa la, la la la\nOoh, ooh, ooh\nLa la la\n\n[Chorus]\nAh, ah, ah\nLa la, la la la\nOoh, ooh\nLa la la"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "yUfNORy6CiPRQCfFD9hs",
+      "credits": 525,
+      "alt_takes": []
+    }
   },
   {
     "id": "mus_pacha",
@@ -1514,7 +1528,7 @@
   },
   {
     "id": "mus_pacha_combat",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "files": [
       "audio/music/mus_pacha_combat.ogg",
@@ -1529,14 +1543,27 @@
     "gainJitterDb": 0,
     "scope": "region:pacha",
     "music": {
-      "bpm": 0,
+      "bpm": 152,
       "beatsPerBar": 4,
-      "bars": 0
+      "bars": 40
     },
     "triggers": [
       "music.combat.pacha"
     ],
-    "notes": "pending generation; not in the draft manifest"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Energetic battle version of a mystical dreamland exploration theme in a whimsical storybook folk-orchestral style: the same twinkling music box and celesta motif and warm flute melody, now over driving staccato strings, rapid harp arpeggios, punchy hand percussion, frame drums and taiko, soft wordless choir pads and wind chimes, 152 BPM in 4/4, G Lydian, magical, urgent and exciting but playful, steady high energy, seamless loop, no intro fade, no ending.",
+      "settings": {
+        "duration_seconds": 66.32,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "8BFOMoptYyya9JzpstYM",
+      "credits": 497,
+      "alt_takes": []
+    }
   },
   {
     "id": "mus_dream",
@@ -1712,7 +1739,7 @@
   },
   {
     "id": "stg_boss_intro_arcane",
-    "status": "planned",
+    "status": "new",
     "bus": "music",
     "files": [
       "audio/stinger/stg_boss_intro_arcane.ogg",
@@ -1729,11 +1756,23 @@
     "triggers": [
       "music.boss_intro.sting.arcane"
     ],
-    "notes": "planned (4 s), the arcane family's own intro sting; until it exists the director plays stg_boss_intro: Eerie storybook orchestral boss intro sting for an arcane sorcerer: shimmering celesta and glassy swell, a low choir, a reversed cymbal into a dark brass hit, 4 seconds, clear ending."
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Eerie storybook orchestral boss intro sting for an arcane sorcerer: shimmering celesta and glassy swell, a low choir, a reversed cymbal into a dark brass hit, F-sharp minor, 4 seconds, clear ending.",
+      "settings": {
+        "duration_seconds": 4,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "L12fJXzMtzEeKjyM9gCE",
+      "credits": 30
+    }
   },
   {
     "id": "stg_boss_intro_unsung",
-    "status": "planned",
+    "status": "new",
     "bus": "music",
     "files": [
       "audio/stinger/stg_boss_intro_unsung.ogg",
@@ -1750,7 +1789,19 @@
     "triggers": [
       "music.boss_intro.sting.unsung"
     ],
-    "notes": "planned (4 s), the unsung family's own intro sting; until it exists the director plays stg_boss_intro: Haunting storybook orchestral boss intro sting for the final nightmare: a lone music-box lullaby over a deep choir and drowned low brass, swelling into a crushing orchestral hit, 4 seconds, clear ending."
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Haunting storybook orchestral boss intro sting for the final nightmare: a lone music-box lullaby over a deep choir and drowned low brass, swelling into a crushing orchestral hit, B minor, 4 seconds, clear ending.",
+      "settings": {
+        "duration_seconds": 4,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "AdKoQk5Ae0UvwtWqyfnd",
+      "credits": 30
+    }
   },
   {
     "id": "stg_victory",
@@ -1931,7 +1982,7 @@
   },
   {
     "id": "stg_edge_warning",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "files": [
       "audio/stinger/stg_edge_warning.ogg",
@@ -1948,11 +1999,23 @@
     "triggers": [
       "sim.edgeWarden.appear"
     ],
-    "notes": "pending generation; not in the draft manifest"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Ominous storybook orchestral warning sting for a looming guardian at the edge of the world: a low tremolo string swell and a muted horn call rising into a tense unresolved dissonant chord, 3 seconds, clear ending.",
+      "settings": {
+        "duration_seconds": 3,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "Q8J2Z3mizXfBhPN00Zx0",
+      "credits": 22
+    }
   },
   {
     "id": "stg_dream_enter",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "files": [
       "audio/stinger/stg_dream_enter.ogg",
@@ -1969,11 +2032,23 @@
     "triggers": [
       "sim.dreamStart"
     ],
-    "notes": "pending generation; not in the draft manifest"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Dreamy storybook orchestral sting for drifting off into a dream: a soft descending celesta and music box figure over an airy shimmering string swell and a gentle harp, E-flat major, hazy and tender, 3 seconds, clear ending.",
+      "settings": {
+        "duration_seconds": 3,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "UevH5CruvrxFyhDzPjel",
+      "credits": 22
+    }
   },
   {
     "id": "stg_dream_wake",
-    "status": "pending",
+    "status": "new",
     "bus": "music",
     "files": [
       "audio/stinger/stg_dream_wake.ogg",
@@ -1990,7 +2065,19 @@
     "triggers": [
       "sim.dreamEnd"
     ],
-    "notes": "pending generation; not in the draft manifest"
+    "source": {
+      "generator": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Gentle storybook orchestral sting for waking from a dream: a rising harp glissando and soft bells resolving on a warm bright chord, E-flat major, 3 seconds, clear ending.",
+      "settings": {
+        "duration_seconds": 3,
+        "instrumental": true,
+        "lyrics_type": "instrumental"
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "gH65y6p5BAzsYKAZmbwl",
+      "credits": 22
+    }
   },
   {
     "id": "sfx_boss_intro_impact",
@@ -5380,7 +5467,7 @@
   },
   {
     "id": "sfx_boss_summon",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "files": [
@@ -5409,12 +5496,15 @@
     "source": {
       "generator": "elevenlabs",
       "model": "eleven_text_to_sound_v3",
-      "prompt": "Huge monster bellowing a rallying call to its minions, deep guttural roar with a rising end, stylized cartoon game sound, clean, punchy",
+      "prompt": "Boss calling its minions, a deep commanding war-horn bellow with a swirling magical whoosh of creatures arriving, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1,
+        "duration_seconds": 1.8,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "ocN2EFGvHb1UNvGkP5Gp",
+      "credits": 3
     }
   },
   {
@@ -11963,7 +12053,7 @@
   },
   {
     "id": "sfx_spell_arcane_orb",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "files": [
@@ -11987,12 +12077,15 @@
     "source": {
       "generator": "elevenlabs",
       "model": "eleven_text_to_sound_v3",
-      "prompt": "Slow humming arcane orb launched, soft purple magical whoomp with a warbling hum, stylized cartoon game sound, clean, punchy",
+      "prompt": "Arcane orb spell cast, a deep warm humming swell of violet magic blooming into a slow pulsing glow, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1,
+        "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "8BtkXzVECgUZZVBRxBa2",
+      "credits": 2
     }
   },
   {
@@ -12115,7 +12208,7 @@
   },
   {
     "id": "sfx_spell_bramble_stun",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "files": [
@@ -12139,12 +12232,15 @@
     "source": {
       "generator": "elevenlabs",
       "model": "eleven_text_to_sound_v3",
-      "prompt": "Enemy slammed into a wall of thorny brambles, woody crunch with a springy branch thwack, stylized cartoon game sound, clean, punchy",
+      "prompt": "Thorny bramble vines snapping tight around a charging creature, a woody crunch and creak with a stunned thud, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1,
+        "duration_seconds": 0.9,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "QPIfuSGxB8mAvrD1CunQ",
+      "credits": 1
     }
   },
   {
@@ -12223,7 +12319,7 @@
   },
   {
     "id": "sfx_spell_ember_pulse",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "files": [
@@ -12248,12 +12344,15 @@
     "source": {
       "generator": "elevenlabs",
       "model": "eleven_text_to_sound_v3",
-      "prompt": "Short puff of dragon-like fire breath, soft whooshing flame burst, stylized cartoon game sound, clean, punchy",
+      "prompt": "Burst of fire breath, a short whooshing puff of flame with a crackle and hiss, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1,
+        "duration_seconds": 0.7,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "STaUfJkWBux6v5IFEPPJ",
+      "credits": 1
     }
   },
   {
@@ -12664,7 +12763,7 @@
   },
   {
     "id": "sfx_spell_ice_lance",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "files": [
@@ -12688,12 +12787,15 @@
     "source": {
       "generator": "elevenlabs",
       "model": "eleven_text_to_sound_v3",
-      "prompt": "Ice lance spell fired, crystalline crack and a sharp whistling shard flying off, stylized cartoon game sound, clean, punchy",
+      "prompt": "Ice spear spell launch, a crisp crystalline crackle forming into a sharp icy whoosh, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1,
+        "duration_seconds": 0.8,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "xVSaCbq8EejugU7FOmkW",
+      "credits": 1
     }
   },
   {
@@ -13401,7 +13503,7 @@
   },
   {
     "id": "sfx_spell_surge_ready",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "files": [
@@ -13425,12 +13527,15 @@
     "source": {
       "generator": "elevenlabs",
       "model": "eleven_text_to_sound_v3",
-      "prompt": "Magic power fully charged, bright rising sparkle chime with a warm glow, stylized cartoon game sound, clean, punchy",
+      "prompt": "Nature power charged and ready, a quick rising leafy sparkle ending in a bright clear chime, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1,
+        "duration_seconds": 0.8,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "qbdf5NXIDLWx7O15wMwF",
+      "credits": 1
     }
   },
   {
@@ -13658,7 +13763,7 @@
   },
   {
     "id": "sfx_spell_woven",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "files": [
@@ -13683,12 +13788,15 @@
     "source": {
       "generator": "elevenlabs",
       "model": "eleven_text_to_sound_v3",
-      "prompt": "Woven spell rune forming at the hands, bright shimmering glass chime with a soft swirl, stylized cartoon game sound, clean, punchy",
+      "prompt": "Woven spell cast right after a staff strike, quick threads of light zipping together into a bright sparkling twang, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1,
+        "duration_seconds": 0.7,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "gs89MfmriVXLipctZI0P",
+      "credits": 1
     }
   },
   {

@@ -3561,5 +3561,33 @@
       "truePeak": -2.2
     },
     "problems": []
+  },
+  {
+    "id": "sfx_boss_summon",
+    "kind": "sfx",
+    "out": "sfx",
+    "status": "generated",
+    "files": [
+      "public/assets/audio/sfx/sfx_boss_summon.ogg",
+      "public/assets/audio/sfx/sfx_boss_summon.m4a"
+    ],
+    "node_id": "4aPnrEOdwmSm7cSzQJ8d",
+    "generation_id": "ocN2EFGvHb1UNvGkP5Gp",
+    "credits": 3,
+    "seconds": 1.8,
+    "prompt": "Boss calling its minions, a deep commanding war-horn bellow with a swirling magical whoosh of creatures arriving, stylized cartoon game sound, clean, punchy",
+    "settings": {
+      "duration_seconds": 1.8,
+      "prompt_influence": 0.5,
+      "loop": false
+    },
+    "model": "eleven_text_to_sound_v3",
+    "flow_id": "XstQWlvlXf16Mrs03CCx",
+    "measured": {
+      "duration": 1.766563,
+      "lufs": -13,
+      "truePeak": -2.5
+    },
+    "problems": []
   }
 ]

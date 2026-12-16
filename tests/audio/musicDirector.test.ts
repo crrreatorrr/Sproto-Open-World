@@ -300,8 +300,15 @@ describe('rows 4 and 5: combat', () => {
     const h = playing('pacha');
     h.world.target();
     h.run(frame);
-    expect(h.engine.played('mus_combat')).toHaveLength(1);
-    expect(h.engine.played('mus_pacha_combat')).toHaveLength(0);
+    expect(h.engine.played('mus_pacha_combat')).toHaveLength(1);
+    expect(h.engine.played('mus_combat')).toHaveLength(0);
+    // Without its file the chain falls back to the plain combat track.
+    const g = playing('pacha');
+    g.engine.fileMissing('mus_pacha_combat');
+    g.world.target();
+    g.run(frame);
+    expect(g.engine.played('mus_combat')).toHaveLength(1);
+    expect(g.engine.played('mus_pacha_combat')).toHaveLength(0);
   });
 });
 
@@ -525,6 +532,8 @@ describe('modifiers', () => {
 
   it('the Edge Warden dips explore −8 dB while it is here', () => {
     const h = playing();
+    // No warning stinger here (its own dip would still hold at `leave`): that has its own test.
+    h.engine.fileMissing('stg_edge_warning');
     const ex = h.engine.last('mus_explore_sproutvale')!.h;
     h.event({ type: 'edgeWarden', entity: 1 as EntityId, warden: 9 as EntityId, phase: 'appear' });
     expect(ex.lastGain).toBeCloseTo(10 ** (-8 / 20), 6);
@@ -532,6 +541,14 @@ describe('modifiers', () => {
     expect(h.engine.played('sfx_boss_edge_burn_charge')).toHaveLength(1);
     h.event({ type: 'edgeWarden', entity: 1 as EntityId, warden: 9 as EntityId, phase: 'leave' });
     expect(ex.lastGain).toBeCloseTo(1, 6);
+  });
+
+  it('the Edge Warden appearing plays its warning stinger once', () => {
+    const h = playing();
+    h.event({ type: 'edgeWarden', entity: 1 as EntityId, warden: 9 as EntityId, phase: 'appear' });
+    expect(h.engine.played('stg_edge_warning')).toHaveLength(1);
+    h.event({ type: 'edgeWarden', entity: 1 as EntityId, warden: 9 as EntityId, phase: 'burn' });
+    expect(h.engine.played('stg_edge_warning')).toHaveLength(1);
   });
 
   it('logs every transition with { from, to, reason } and its ctx time (§9 ?audiolog=1)', () => {

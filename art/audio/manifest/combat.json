@@ -2184,7 +2184,7 @@
   },
   {
     "id": "sfx_boss_summon",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "boss",
     "dir": "sfx",
@@ -2209,12 +2209,15 @@
     "source": {
       "generator": "elevenlabs",
       "model": "eleven_text_to_sound_v3",
-      "prompt": "Huge monster bellowing a rallying call to its minions, deep guttural roar with a rising end, stylized cartoon game sound, clean, punchy",
+      "prompt": "Boss calling its minions, a deep commanding war-horn bellow with a swirling magical whoosh of creatures arriving, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1,
+        "duration_seconds": 1.8,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "ocN2EFGvHb1UNvGkP5Gp",
+      "credits": 3
     }
   },
   {
@@ -7871,7 +7874,7 @@
   },
   {
     "id": "sfx_spell_arcane_orb",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -7891,12 +7894,15 @@
     "source": {
       "generator": "elevenlabs",
       "model": "eleven_text_to_sound_v3",
-      "prompt": "Slow humming arcane orb launched, soft purple magical whoomp with a warbling hum, stylized cartoon game sound, clean, punchy",
+      "prompt": "Arcane orb spell cast, a deep warm humming swell of violet magic blooming into a slow pulsing glow, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1,
+        "duration_seconds": 1.5,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "8BtkXzVECgUZZVBRxBa2",
+      "credits": 2
     }
   },
   {
@@ -8005,7 +8011,7 @@
   },
   {
     "id": "sfx_spell_bramble_stun",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -8025,12 +8031,15 @@
     "source": {
       "generator": "elevenlabs",
       "model": "eleven_text_to_sound_v3",
-      "prompt": "Enemy slammed into a wall of thorny brambles, woody crunch with a springy branch thwack, stylized cartoon game sound, clean, punchy",
+      "prompt": "Thorny bramble vines snapping tight around a charging creature, a woody crunch and creak with a stunned thud, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1,
+        "duration_seconds": 0.9,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "QPIfuSGxB8mAvrD1CunQ",
+      "credits": 1
     }
   },
   {
@@ -8101,7 +8110,7 @@
   },
   {
     "id": "sfx_spell_ember_pulse",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -8122,12 +8131,15 @@
     "source": {
       "generator": "elevenlabs",
       "model": "eleven_text_to_sound_v3",
-      "prompt": "Short puff of dragon-like fire breath, soft whooshing flame burst, stylized cartoon game sound, clean, punchy",
+      "prompt": "Burst of fire breath, a short whooshing puff of flame with a crackle and hiss, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1,
+        "duration_seconds": 0.7,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "STaUfJkWBux6v5IFEPPJ",
+      "credits": 1
     }
   },
   {
@@ -8490,7 +8502,7 @@
   },
   {
     "id": "sfx_spell_ice_lance",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -8510,12 +8522,15 @@
     "source": {
       "generator": "elevenlabs",
       "model": "eleven_text_to_sound_v3",
-      "prompt": "Ice lance spell fired, crystalline crack and a sharp whistling shard flying off, stylized cartoon game sound, clean, punchy",
+      "prompt": "Ice spear spell launch, a crisp crystalline crackle forming into a sharp icy whoosh, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1,
+        "duration_seconds": 0.8,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "xVSaCbq8EejugU7FOmkW",
+      "credits": 1
     }
   },
   {
@@ -9141,7 +9156,7 @@
   },
   {
     "id": "sfx_spell_surge_ready",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -9161,12 +9176,15 @@
     "source": {
       "generator": "elevenlabs",
       "model": "eleven_text_to_sound_v3",
-      "prompt": "Magic power fully charged, bright rising sparkle chime with a warm glow, stylized cartoon game sound, clean, punchy",
+      "prompt": "Nature power charged and ready, a quick rising leafy sparkle ending in a bright clear chime, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1,
+        "duration_seconds": 0.8,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "qbdf5NXIDLWx7O15wMwF",
+      "credits": 1
     }
   },
   {
@@ -9370,7 +9388,7 @@
   },
   {
     "id": "sfx_spell_woven",
-    "status": "pending",
+    "status": "generated",
     "bus": "sfx",
     "group": "player",
     "dir": "sfx",
@@ -9391,12 +9409,15 @@
     "source": {
       "generator": "elevenlabs",
       "model": "eleven_text_to_sound_v3",
-      "prompt": "Woven spell rune forming at the hands, bright shimmering glass chime with a soft swirl, stylized cartoon game sound, clean, punchy",
+      "prompt": "Woven spell cast right after a staff strike, quick threads of light zipping together into a bright sparkling twang, stylized cartoon game sound, clean, punchy",
       "settings": {
-        "duration_seconds": 1,
+        "duration_seconds": 0.7,
         "prompt_influence": 0.5,
         "loop": false
-      }
+      },
+      "flow_id": "XstQWlvlXf16Mrs03CCx",
+      "generation_id": "gs89MfmriVXLipctZI0P",
+      "credits": 1
     }
   },
   {
