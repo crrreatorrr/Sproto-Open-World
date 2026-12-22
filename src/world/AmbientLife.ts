@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import type { AnimalPose } from './animalRig';
 import { dressBatch } from './populationMesh';
 import type { ViewQuality } from './rings';
 import { BIRD_HABITATS, BIRD_SPECIES, BIRD_STYLES, sampleBirdFlight, type BirdHabitat, type BirdPose } from './BirdFlight';
@@ -125,6 +126,7 @@ interface AnimalSlot {
   flight?: BirdHabitat;
 }
 interface AnimalBatch {
+  pose?: AnimalPose;
   mesh: THREE.InstancedMesh;
   count: number;
 }
@@ -329,7 +331,7 @@ export class AmbientLife {
       if (homeY === null) continue;
       const batch = this.animalBatch(h.species);
       if (batch.count >= ANIMAL_MAX) continue;
-      let y: number, pitch = 0, roll = 0, scale = sp.size * (0.9 + 0.2 * ((s.index * 0.37) % 1));
+      let y: number, pitch = 0, roll = 0, cruise = 0, scale = sp.size * (0.9 + 0.2 * ((s.index * 0.37) % 1));
       if (sp.shape === 'fish') {
         // Swim a slow ring under the surface, never above it.
         const a = now * (0.35 + 0.05 * s.index) + s.seed, r = h.radius * (0.55 + 0.4 * ((s.index * 0.31) % 1));
@@ -338,6 +340,7 @@ export class AmbientLife {
         s.x = nx; s.z = nz;
         y = (h.surface ?? homeY) - 0.3 - 0.12 * (1 + Math.sin(a * 2 + s.index));
         roll = 0.1 * Math.sin(a * 5);
+        cruise = .85 + .08 * s.index;
       } else if (sp.shape === 'flyer') {
         s.flight ??= { species: 'bellmere-swift', x: h.x, z: h.z, radius: h.radius, height: h.height ?? 3, turn: s.seed, count: h.count };
         const pose = sampleBirdFlight(s.flight, now, s.seed, s.index, this.birdPose);
@@ -346,15 +349,17 @@ export class AmbientLife {
         s.x = pose.x; s.z = pose.z; s.heading = pose.heading;
         y = gy + (h.height ?? 3) + pose.dy;
         pitch = pose.pitch; roll = pose.roll;
-        scale *= 0.75 + 0.5 * Math.abs(Math.sin(now * 14 * pose.flapSpeed + s.index));
+        cruise = pose.flapSpeed;
+        if (!batch.pose) scale *= 0.75 + 0.5 * Math.abs(Math.sin(now * 14 * pose.flapSpeed + s.index));
       } else {
         this.stepGround(s, sp.shape, x, z, running, dt, now);
         const gy = ground(s.x, s.z);
         if (gy === null) continue;
         y = gy;
         // Graze: dip the head and rise. A bolting animal holds itself level and stretches out.
-        pitch = s.state === 'graze' ? 0.35 * Math.max(0, Math.sin(now * 0.9 + s.seed * 3)) : -0.08;
+        if (!batch.pose) pitch = s.state === 'graze' ? 0.35 * Math.max(0, Math.sin(now * 0.9 + s.seed * 3)) : -0.08;
       }
+      batch.pose?.(batch.count, s, now, dt, scale, cruise);
       o.position.set(s.x, y, s.z);
       o.rotation.set(pitch, s.heading, roll, 'YXZ');
       o.scale.setScalar(scale);
@@ -388,7 +393,8 @@ export class AmbientLife {
       const a = now * 0.07 + s.seed * 2, r = h.radius * 0.6;
       const tx = h.x + r * Math.cos(a + s.index), tz = h.z + r * Math.sin(a + s.index);
       const gx = tx - s.x, gz = tz - s.z, gd = Math.hypot(gx, gz);
-      if (gd > 0.05) {
+      // Pause near home to graze, at a different time for each animal.
+      if (gd > .05 && (gd > 1 || Math.sin(now * .74 + s.seed) < .44)) {
         const step = Math.min(gd, 0.45 * dt);
         s.heading = Math.atan2(gx, gz);
         s.x += (gx / gd) * step;
@@ -413,7 +419,7 @@ export class AmbientLife {
   }
 
   private animalBatch(species: string): AnimalBatch {
-    let b = this.animalBatches.get(species);
+    const b = this.animalBatches.get(species);
     if (!b) {
       const sp = speciesOf(species)!;
       const mesh = new THREE.InstancedMesh(animalGeometry(sp.shape, sp.body, sp.accent), this.animalMaterial, ANIMAL_MAX);
@@ -422,11 +428,12 @@ export class AmbientLife {
       mesh.name = `animal:${species}`;
       mesh.count = 0;
       this.animalRoot.add(mesh);
-      void dressBatch(mesh, species, this.load);
+      const batch: AnimalBatch = { mesh, count: 0 };
+      void dressBatch(mesh, species, this.load).then(pose => { batch.pose = pose; });
       // Keep the animals last in the root, after the insect and bird batches.
       this.root.add(this.animalRoot);
-      b = { mesh, count: 0 };
-      this.animalBatches.set(species, b);
+      this.animalBatches.set(species, batch);
+      return batch;
     }
     return b;
   }

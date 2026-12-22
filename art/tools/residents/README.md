@@ -34,11 +34,27 @@ Talk to Rowan at X 136, Z 232 or Alder at X 130, Z 232 near the Sproutvale Orcha
 
 [Nobu](../../../docs/concepts/nobu.webp) is a white male Akita wearing a blue handkerchief. His existing encounter is at X 184, Z 368. The fur texture generator in `companions.mjs` samples the white coat in this painting. Update the flank and forehead sample positions if the composition changes. The hem and embroidered stitches use a separate part of the same atlas.
 
+### Wildlife animation
+
+The 25 habitat animals and the lost lamb each have a skin and two in-place loops. `fauna.py` assigns joint pivots and blends the vertices around bends. `animal_rig.py` builds the bone axes and converts local poses to Blender actions at 24 fps. `mammal_motion.py` solves foot placement and hop arcs. `wildlife_motion.py` handles bird steps, wing strokes, fish spines, frogs and snails.
+
+| Second track | Animals |
+| --- | --- |
+| walk | Cow, deer, sheep, goat, lost lamb, cat, otter, hen, pigeon, duck, crow, gull, egret |
+| hop | Rabbit, snow hare, squirrel, marmot, frog |
+| swim | Koi, canal fish, jump fish, salmon |
+| fly | Eagle, bat, bee |
+| crawl | Glow snail |
+
+Select the armature in Blender and enable one track at a time in the NLA Editor. The first track is `idle`. Locomotion stays in place so the world can steer each animal without accumulating root travel. The nine older bird and insect models keep their separate `Flutter` actions and wing pivots.
+
+The exporter reduces a temporary mesh in the bind pose so the game skin never includes a baked idle pose. The original topology stays editable. `npm run check:assets` checks the game models for motion, normalized joint weights, the right animation names, and the existing mesh and texture limits.
+
 ## Game integration
 
 - 18 resident models each carry an idle and a walk animation. Rowan, Alder, Nobu and the Talking Mushrooms each carry an idle. The game loads these from the model manifest. All 22 have one skin and one painted material per model.
-- 25 wildlife species and 10 crowd types share the existing per-type instance batches. The first visible batch requests its GLB on the low-priority queue. The original primitive stays visible while loading or if the request fails. The batch keeps its transforms, visibility range and population limits. A textured batch owns one Lambert material and one map, released together on disposal. The shared fallback material stays available for other batches. Movement for these rigid meshes remains driven by the world simulation and renderer.
-- The four Willowrun Gather objects reuse the same small lamb via `prop_lost_lamb`. The expansion registry provides the fallback.
-- The asset checks apply the triangle budgets from the [HD asset inventory](../../../docs/art/2026-12-08-pacha-hd-assets.csv). The cap is 6,000 triangles for each rigged model, 1,200 per crowd type, 800 for the quest lamb, 400 for the bat, bee and glow snail, and 650 for the other ambient animals. The 18 named villagers, both wardens, 10 crowd figures and 26 animals including the lamb each combine one 256 × 256 embedded WebP with painted vertex colours. Both animated companions use a 256 × 256 WebP colour map. The Talking Mushrooms also use a 128 × 128 PNG light mask. `companions.mjs` bakes both maps against the same UV layout in `wildlife.py`. The larger source paintings stay out of the game build.
+- 25 wildlife species and 10 crowd types share the existing per-type instance batches. The first visible batch requests its GLB on the low-priority queue. The original primitive stays visible while loading or if the request fails. The batch keeps its transforms, visibility range and population limits. A textured batch owns one Lambert material and one map, released together on disposal. The shared fallback material stays available for other batches. The renderer blends the wildlife idle and locomotion clips by speed. Each visible slot has its own phase. The `animalRig` module loads on demand and writes joint matrices into a texture shared by the batch, including its shadow passes. Distant poses update at 24 Hz beyond 16 m and 12 Hz beyond 30 m.
+- The four Willowrun Gather objects reuse the same small lamb via `prop_lost_lamb`. Each lamb plays its own idle until gathered. The expansion registry provides the fallback.
+- The asset checks apply the triangle budgets from the [HD asset inventory](../../../docs/art/2026-12-08-pacha-hd-assets.csv). The cap is 6,000 triangles for each named NPC, 1,200 per crowd type, 800 for the quest lamb, 400 for the bat, bee and glow snail, and 650 for the other ambient animals. The 18 named villagers, both wardens, 10 crowd figures and 26 animals including the lamb each combine one 256 × 256 embedded WebP with painted vertex colours. Both animated companions use a 256 × 256 WebP colour map. The Talking Mushrooms also use a 128 × 128 PNG light mask. `companions.mjs` bakes both maps against the same UV layout in `wildlife.py`. The larger source paintings stay out of the game build.
 
 Use `npm run test:world -- tests/world/ambientLife.test.ts` to check habitat changes and disposal. The standard tests cover content resolution, all 25 habitat models and all 10 crowd roles. The controller runs in `tests/e2e/life.mjs` and `tests/e2e/willowrun.mjs` exercise dialogue, patrols and gathering the lambs.

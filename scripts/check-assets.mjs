@@ -117,6 +117,12 @@ const RESIDENT_ART = new Set(JSON.parse(fs.readFileSync('art/tools/residents/fil
 for (const file of RESIDENT_ART) {
   if (file.startsWith('models/npcs/')) {
     REQUIRED_CLIPS[file] = /npc_(nobu|rowan|alder|talking_mushrooms)\.glb$/.test(file) ? ['idle'] : ['idle', 'walk'];
+  } else if (!file.startsWith('models/life/crowd_')) {
+    const movement = /\/(bee|bat|eagle)\.glb$/.test(file) ? 'fly'
+      : /\/(koi|salmon|canal_fish|jump_fish)\.glb$/.test(file) ? 'swim'
+      : /\/(frog|rabbit|snow_hare|squirrel|marmot)\.glb$/.test(file) ? 'hop'
+      : file.endsWith('/glow_snail.glb') ? 'crawl' : 'walk';
+    REQUIRED_CLIPS[file] = ['idle', movement];
   }
 }
 const OWN = new Set([
@@ -203,7 +209,36 @@ for (const rel of walk(ROOT)) {
     const root = doc.getRoot();
     const parts = root.listMeshes().flatMap(m => m.listPrimitives());
     if (!tris || parts.length !== 1 || !parts[0].getAttribute('COLOR_0')) fail(`${rel}: expected one painted mesh`);
-    const actor = rel.startsWith('models/npcs/');
+    const actor = !rel.startsWith('models/life/crowd_');
+    if (actor && rel.startsWith('models/life/')) {
+      const skin = root.listSkins()[0];
+      const joints = skin?.listJoints().length ?? 0;
+      const ids = parts[0]?.getAttribute('JOINTS_0');
+      const weights = parts[0]?.getAttribute('WEIGHTS_0');
+      if (!ids || !weights || joints < 3) fail(rel + ': incomplete wildlife skeleton');
+      else {
+        for (let i = 0; i < weights.getCount(); i++) {
+          const w = weights.getElement(i, []);
+          const total = w.reduce((sum, n) => sum+n, 0);
+          if (!(Math.abs(total-1) < .01) || ids.getElement(i, []).some(j => j >= joints)) {
+            fail(rel + ': invalid joint weights at vertex ' + i);
+            break;
+          }
+        }
+      }
+      for (const clip of root.listAnimations()) {
+        const moving = clip.listChannels().some(channel => {
+          const samples = channel.getSampler()?.getOutput();
+          if (!samples || samples.getCount() < 2) return false;
+          const first = samples.getElement(0, []);
+          for (let i = 1; i < samples.getCount(); i++) {
+            if (samples.getElement(i, []).some((n,j) => Math.abs(n-first[j]) > .0001)) return true;
+          }
+          return false;
+        });
+        if (!moving) fail(rel + ': static animation ' + clip.getName());
+      }
+    }
     if (root.listSkins().length !== Number(actor)) fail(`${rel}: incorrect skin count`);
     const mat = parts[0]?.getMaterial();
     const glows = rel.endsWith('/npc_talking_mushrooms.glb');

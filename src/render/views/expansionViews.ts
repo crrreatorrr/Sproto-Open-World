@@ -143,6 +143,7 @@ export class PlaceholderPropView implements EntityView {
   private owned: THREE.Object3D | null = null;
   private disposed = false;
   private t = 0;
+  private idle?: THREE.AnimationMixer;
 
   constructor(id: string, assets: AssetLoader | null = null, files: Files = EXPANSION_FILES) {
     const p = expansionProp(id)!.placeholder;
@@ -153,10 +154,19 @@ export class PlaceholderPropView implements EntityView {
     this.root.add(this.body, this.glint);
     const r = resolveExpansionAsset(id, files);
     if (!assets || (r?.source !== 'file' && !p.reuse)) return;
-    void placeholderPropScene(id, (path) => assets.gltf(assetUrl(path), 'later').then((g) => g.scene), files).then((scene) => {
+    void placeholderPropScene(id, (path) => assets.gltf(assetUrl(path), 'later').then((g) => {
+      g.scene.animations = g.animations;
+      return g.scene;
+    }), files).then((scene) => {
       if (this.disposed) return disposeTree(scene);
       this.body.removeFromParent();
       this.body = this.owned = scene;
+      const clip = scene.animations.find(a => a.name === 'idle');
+      if (clip) {
+        this.idle = new THREE.AnimationMixer(scene);
+        this.idle.clipAction(clip).play();
+        this.idle.setTime(((this.root.id * .618) % 1) * clip.duration);
+      }
       this.root.add(scene);
     });
   }
@@ -170,13 +180,18 @@ export class PlaceholderPropView implements EntityView {
     kit.placeEntity(this.root, e, alpha);
     this.t += dt;
     const used = e.interactable?.used ?? false;
+    if (!used) this.idle?.update(dt);
     this.glint.visible = !used;
     this.glint.material.opacity = 0.25 + 0.2 * Math.sin(this.t * 3);
   }
 
   dispose(): void {
     this.disposed = true;
-    if (this.owned) disposeTree(this.owned);
+    this.idle?.stopAllAction();
+    if (this.owned) {
+      this.idle?.uncacheRoot(this.owned);
+      disposeTree(this.owned);
+    }
     kit.disposeSprite(this.glint);
     this.root.removeFromParent();
   }

@@ -55,7 +55,7 @@ const shell = gz(path.join(DIST, 'index.html')) + entry.reduce((n, f) => n + gz(
 // and nothing waits for it (docs/audio/SOUND_ARCHITECTURE.md §3.2).
 // A chunk by its exact name stem: `<stem>-<8-char hash>.js`, so `feedback` isn't also `feedbackFoo`.
 const chunks = (...stems) => new RegExp(`^(?:${stems.join('|')})-[A-Za-z0-9_-]{8}\\.js$`);
-const optional = chunks('PvpArenaMode', 'DungeonView', 'AmbientLife', 'AmbientCrowd', 'gameMenu', 'lateViews', 'feedback', 'modern-screenshot', 'JetpackModel', 'ExpansionContent', 'ExpansionPlaceholders', 'SoundRuntime');
+const optional = chunks('PvpArenaMode', 'DungeonView', 'AmbientLife', 'animalRig', 'AmbientCrowd', 'gameMenu', 'lateViews', 'feedback', 'modern-screenshot', 'JetpackModel', 'ExpansionContent', 'ExpansionPlaceholders', 'SoundRuntime');
 const jsGz = (re) => files.filter((f) => f.endsWith('.js') && re.test(f)).reduce((n, f) => n + gz(path.join(build, f)), 0);
 const allJs = files.filter((f) => f.endsWith('.js') && !optional.test(f)).reduce((n, f) => n + gz(path.join(build, f)), 0);
 const lifeJs = jsGz(chunks('AmbientLife'));
@@ -178,6 +178,8 @@ const audioRows = [...new Set([...scopeBytes.keys(), ...scopeMusic.keys()])].sor
 const rows = [
   ['title shell (gzip)', shell, 150 * KiB],
   ['deferred wildlife code (gzip)', lifeJs, 8 * KiB],
+  // Requested on first skinned habitat load, after the ambient module.
+  ['deferred animal animation (gzip)', jsGz(chunks('animalRig')) || Infinity, 4 * KiB],
   ['deferred game menu code (gzip)', jsGz(chunks('gameMenu')), 14 * KiB],
   ['deferred world views including crowds (gzip)', crowdJs ? jsGz(chunks('lateViews')) + crowdJs : Infinity, 24 * KiB],
   ['deferred hub feedback code (gzip)', jsGz(chunks('feedback', 'modern-screenshot')), 24 * KiB],

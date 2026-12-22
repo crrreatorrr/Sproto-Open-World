@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import type { AnimalPose } from './animalRig';
 
 export type PopulationLoader = (path: string) => Promise<GLTF>;
 
@@ -21,9 +22,9 @@ function paintBatch(mesh: THREE.InstancedMesh, map: THREE.Texture): void {
 }
 
 /** Keep drawing the cheap fallback while the first visible batch requests its own art.
- * One painted rigid mesh per batch, with an optional coat or garment map.
+ * One painted mesh per batch, with optional skinning and coat or garment map.
  * Never modify the fallback Lambert material shared by other species or roles. */
-export async function dressBatch(mesh: THREE.InstancedMesh, name: string, load: PopulationLoader): Promise<void> {
+export async function dressBatch(mesh: THREE.InstancedMesh, name: string, load: PopulationLoader): Promise<AnimalPose | undefined> {
   let asset: GLTF;
   try {
     asset = await load(`assets/models/life/${name}.glb`);
@@ -34,7 +35,12 @@ export async function dressBatch(mesh: THREE.InstancedMesh, name: string, load: 
   asset.scene.updateMatrixWorld(true);
   asset.scene.traverse(o => { if (o instanceof THREE.Mesh) parts.push(o); });
   const part = parts[0];
-  const use = mesh.parent && parts.length === 1 && !Array.isArray(part.material) && part.geometry.hasAttribute('color');
+  const skin = part instanceof THREE.SkinnedMesh ? part : undefined;
+  // Defer the animal shader until a real rig arrives. A failed import or
+  // incomplete rig leaves the primitive fallback in place.
+  const rig = skin && mesh.parent ? await import('./animalRig').catch(() => undefined) : undefined;
+  const use = mesh.parent && parts.length === 1 && !Array.isArray(part.material) &&
+    part.geometry.hasAttribute('color') && (!skin || rig?.canAnimate(asset, skin));
   for (const p of parts) {
     for (const m of Array.isArray(p.material) ? p.material : [p.material]) {
       const map = (m as THREE.MeshStandardMaterial).map;
@@ -43,11 +49,15 @@ export async function dressBatch(mesh: THREE.InstancedMesh, name: string, load: 
       if (use && p.geometry.hasAttribute('uv')) paintBatch(mesh, map);
       else releaseMap(map);
     }
-    if (!use) p.geometry.dispose();
+    if (!use) {
+      p.geometry.dispose();
+      if (p instanceof THREE.SkinnedMesh) p.skeleton?.dispose();
+    }
   }
   if (use) {
     mesh.geometry.dispose();
-    mesh.geometry = part.geometry.applyMatrix4(part.matrixWorld);
+    mesh.geometry = part.geometry.applyMatrix4(skin?.bindMatrix ?? part.matrixWorld);
     mesh.boundingSphere = mesh.boundingBox = null;
+    if (rig && skin) return rig.animalRig(mesh, asset, skin, mesh.material as THREE.Material);
   }
 }

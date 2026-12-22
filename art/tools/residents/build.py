@@ -43,6 +43,10 @@ def export(model,collection,x,y,**options):
         tris = sum(len(f)-2 for f in model.faces)
         if tris>limit:
             obj = objects[0]
+            # Reduce in the bind pose. Decimation interpolates the joint
+            # groups along with the UVs. Never bake a frame of the idle.
+            skin = obj.modifiers['Skin']
+            skin.show_viewport = False
             reduction = obj.modifiers.new(name='Population budget',type='DECIMATE')
             reduction.ratio = (limit-4)/tris
             reduction.use_collapse_triangulate = True
@@ -62,6 +66,8 @@ def export(model,collection,x,y,**options):
             obj.modifiers.remove(reduction)
             source = obj.data
             obj.data = reduced
+            skin.show_viewport = True
+            bpy.context.view_layer.update()
     bpy.ops.export_scene.gltf(filepath=str(folder/(model.name+'.glb')),use_selection=True,
         export_apply=len(objects)==1,export_format='GLB',export_vertex_color='ACTIVE',export_yup=True,export_texcoords=True,
         export_animation_mode='NLA_TRACKS',export_animations=len(objects)>1,export_force_sampling=True,
@@ -115,6 +121,12 @@ idx = 0
 for family,names in KINDS.items():
     for name in names.split():
         m = Companion(name) if name.startswith('npc_') else Fauna(name)
+        if isinstance(m,Fauna):
+            if family in ('herd','runner'):
+                import mammal_motion as motion
+            else:
+                import wildlife_motion as motion
+            m.motion = motion
         getattr(m,family)()
         options = {'length':1,'centred':family=='fish' or name in ['eagle','bee','bat']}
         if name=='npc_nobu':

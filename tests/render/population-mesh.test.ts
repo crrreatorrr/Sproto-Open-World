@@ -100,3 +100,71 @@ describe('local population art', () => {
     expect(batch.geometry).toBe(old);
   });
 });
+
+function animated() {
+  const map = new THREE.Texture();
+  const { batch, geometry, material } = fixture(map);
+  const count = geometry.getAttribute('position').count;
+  geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Uint16Array(count * 4), 4));
+  geometry.setAttribute('skinWeight', new THREE.Float32BufferAttribute(Float32Array.from({ length: count * 4 }, (_, i) => +(i % 4 === 0)), 4));
+  const scene = new THREE.Group();
+  const animal = new THREE.SkinnedMesh(geometry, material);
+  const bone = new THREE.Bone();
+  bone.name = 'Hips';
+  animal.add(bone);
+  scene.add(animal);
+  const skeleton = new THREE.Skeleton([bone]);
+  animal.bind(skeleton);
+  const track = (axis: string) => new THREE.NumberKeyframeTrack('Hips.position[' + axis + ']', [0, .5, 1], [0, 1, 0]);
+  const animations = [new THREE.AnimationClip('idle', 1, [track('y')]), new THREE.AnimationClip('hop', 1, [track('z')])];
+  return { batch, map, skeleton, geometry, animations, load: async () => ({ scene, animations }) as GLTF };
+}
+
+function palette(material: THREE.Material) {
+  const shader = { uniforms: {} as Record<string, { value: THREE.DataTexture }>, vertexShader: '#include <skinning_pars_vertex>' };
+  material.onBeforeCompile(shader as unknown as THREE.WebGLProgramParametersWithUniforms, {} as THREE.WebGLRenderer);
+  expect(shader.vertexShader).toContain('gl_InstanceID');
+  return shader.uniforms.poses.value;
+}
+
+describe('instanced wildlife rigs', () => {
+  it('samples native clips independently, follows the animal across row swaps and throttles distant poses', async () => {
+    const { batch, skeleton, load } = animated();
+    const pose = (await dressBatch(batch, 'rabbit', load))!;
+    const tex = palette(batch.material);
+    expect(palette(batch.customDepthMaterial!)).toBe(tex);
+    expect(palette(batch.customDistanceMaterial!)).toBe(tex);
+    expect(tex.image.width).toBe(4);
+    expect(tex.image.height).toBe(2);
+    const a = { x: 0, z: 0, seed: 0, dist2: 1024, state: 'graze' as const };
+    const b = { ...a, seed: .3 };
+    pose(0, a, 0, 0, 1, 0);
+    pose(1, b, 0, 0, 1, 0);
+    const data = tex.image.data!;
+    expect(data[13]).toBe(0);
+    expect(data[29]).toBeCloseTo(.6);
+    const uploaded = tex.version;
+    pose(0, a, .04, .04, 1, 0);
+    expect(tex.version).toBe(uploaded);
+    pose(0, b, .04, .04, 1, 0);
+    expect(tex.version).toBeGreaterThan(uploaded);
+    expect(data[13]).toBeGreaterThan(.6);
+    b.z = .45;
+    pose(0, b, .29, .25, 1, 0);
+    expect(data[14]).toBeGreaterThan(.2);
+    expect(data[13]).toBeLessThan(.1);
+    const dispose = [tex, skeleton, batch.customDepthMaterial!, batch.customDistanceMaterial!].map(m => vi.spyOn(m, 'dispose'));
+    batch.dispose();
+    batch.dispose();
+    for (const spy of dispose) expect(spy).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the fallback and frees a skin missing its move clip', async () => {
+    const { batch, map, animations, geometry, load } = animated();
+    const dispose = vi.spyOn(map, 'dispose');
+    animations.pop();
+    expect(await dressBatch(batch, 'rabbit', load)).toBeUndefined();
+    expect(batch.geometry).not.toBe(geometry);
+    expect(dispose).toHaveBeenCalledOnce();
+  });
+});

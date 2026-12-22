@@ -29,7 +29,7 @@ try {
     '-P', path.join(import.meta.dirname,'build.py'), '--', temp, ...process.argv.slice(2)], {stdio:'inherit'});
   for (const file of fs.readdirSync(temp).filter(f => f.endsWith('.glb')).sort()) {
     const doc = await io.read(path.join(temp,file));
-    const actor = file.startsWith('npc_');
+    const actor = !file.startsWith('crowd_');
     const atlas = textures.get(file);
     if (file==='npc_talking_mushrooms.glb') {
       const light = doc.createTexture('Glow').setImage(textures.get(file.slice(0,-4)+'-glow')).setMimeType('image/png');
@@ -51,7 +51,7 @@ try {
     if (!parts[0].getAttribute('TEXCOORD_0')) throw new Error('Missing UVs in ' + file);
     if (parts.length !== 1 || !parts[0].getAttribute('COLOR_0') || !!scene.listSkins().length !== actor)
       throw new Error('Unexpected draw or skin layout in ' + file);
-    const dir = actor ? 'npcs' : 'life';
+    const dir = file.startsWith('npc_') ? 'npcs' : 'life';
     output.set('models/' + dir + '/' + file,bytes);
   }
   if (output.size !== 58) throw new Error('Incomplete character set');

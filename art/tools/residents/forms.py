@@ -204,10 +204,21 @@ class Model:
             b.tail = b.head+vec((0,.09,0))
             if parent:
                 b.parent = bones['mixamorig:'+parent]
+        motion = getattr(self,'motion',None)
+        if motion:
+            import animal_rig
+            animal_rig.align(self,bones,transform,scale)
         bpy.ops.object.mode_set(mode='OBJECT')
-        for name,idx in self.groups.items():
-            assert name in self.bones, name
-            obj.vertex_groups.new(name='mixamorig:'+name).add(idx,1,'REPLACE')
+        assert self.groups.keys() <= self.bones.keys()
+        for name in self.bones:
+            idx = self.groups.get(name,[])
+            group = obj.vertex_groups.new(name='mixamorig:'+name)
+            if motion and getattr(self,'weights',None):
+                idx = [i for i in idx if i not in self.weights]
+            if idx:
+                group.add(idx,1,'REPLACE')
+        if motion:
+            animal_rig.bind(self,obj)
         for i in getattr(self,'hem',[]):
             p = self.points[i]
             influence = min(.86,max(0,(1.44-p.y)/1.15))
@@ -219,6 +230,10 @@ class Model:
         obj.parent = rig
         obj.modifiers.new(name='Skin',type='ARMATURE').object = rig
         rig.animation_data_create()
+        if motion:
+            animal_rig.animate(self,rig,scale)
+            bpy.context.scene.frame_set(0)
+            return [obj,rig]
         for clip in (['idle','walk'] if 'LeftUpLeg' in self.bones else ['idle']):
             walk = clip=='walk'
             frames = 24 if walk else 72
