@@ -141,6 +141,9 @@ class Animal(Model):
                       [steel,brass,silver,IVORY] if hound else [IVORY,BROWN,BROWN,DARK],7)
         else:
             self.oval((0,h,-.443),(.066,.126,.071),IVORY,7,4,(-.68,0,0))
+        # The neck, bandana and leg fittings stay with the chassis during the tail wag.
+        if hound:
+            self.part = 'Hips'
         head = h+(.411 if deer or hound else .324 if goat else .246)
         self.path([(0,h,.211),(0,h+.121,.351),(0,head-.082,.416),(0,head,.477)],
                   [.191,.163,.121,.104],[body,body,face,face],9)
@@ -195,9 +198,10 @@ class Animal(Model):
                 self.path([(.152*s,head,.485),(.201*s,head,.485),(.219*s,head,.485)],
                           [.086,.09,.059],[steel,brass,silver],10)
                 self.path([(.146*s,head+.191,.521),(.161*s,head+.325,.44)],[.031,.004],'c9812a')
-                self.path([(.168*s,h+.124,.565),(.107*s,h+.044,.597),(0,h-.137,.575)],
-                          [.012,.011,.007],GOLD,5)
                 self.path([(.087*s,head-.096,.706),(.072*s,head-.108,.757),(0,head-.115,.78)],.009,'11192a')
+                self.part = 'Hips'
+                self.path([(.166*s,h+.124,.573),(.109*s,h+.044,.589),(.025*s,h-.096,.574),(0,h-.126,.572)],
+                          [.012,.011,.007,.006],GOLD,5)
                 for end in [-1,1]:
                     z = .295*end+s*.031
                     a = .155*s
@@ -205,6 +209,7 @@ class Animal(Model):
                         self.oval((a+k*.046,.034,z+.08),(.031,.041,.054),silver,7,4)
                     self.path([(a+s*.152,h,z),(a+s*.179,h,z),(a+s*.184,h,z)],
                               [.075,.061,.043],[brass,steel,silver],10)
+                self.part = 'Head'
             else:
                 self.eye((size*.739*s,head+.013,.623),.042 if wool else .032)
                 tilt = -.387 if wool else .397 if deer else .129
