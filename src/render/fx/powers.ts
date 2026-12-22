@@ -173,7 +173,7 @@ class BloomView implements AreaView {
   constructor(e: Readonly<Entity>, load: LoadPart) {
     const R = POWER.bloom.radius;
     this.root.position.set(e.tf.pos.x, e.tf.pos.y, e.tf.pos.z);
-    const flat = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide } as const;
+    const flat = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, forceSinglePass: true } as const;
     this.disc = new THREE.Mesh(new THREE.CircleGeometry(R, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ ...flat, color: HEAL, map: glowTexture(), opacity: 0.55 }));
     this.rim = new THREE.Mesh(new THREE.RingGeometry(R * 0.96, R, 56).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ ...flat, color: HEAL, opacity: 0.7 }));
     this.disc.position.y = this.rim.position.y = 0.12;
@@ -283,7 +283,7 @@ export class PowerFx {
     }
     this.wave = new THREE.Mesh(
       new THREE.RingGeometry(0.9, 1, 72).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: 0xc8ff8a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }),
+      new THREE.MeshBasicMaterial({ color: 0xc8ff8a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, forceSinglePass: true }),
     );
     this.wave.visible = false;
     this.root.add(this.wave);

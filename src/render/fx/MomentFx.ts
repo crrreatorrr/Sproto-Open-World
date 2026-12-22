@@ -78,7 +78,7 @@ export class MomentFx {
     const tube = new THREE.CylinderGeometry(1, 1, 1, 28, 1, true).translate(0, 0.5, 0);
     const light = pillarTexture();
     for (let i = 0; i < MAX_MOMENTS; i++) {
-      const m = new THREE.Mesh(tube, new THREE.MeshBasicMaterial({ map: light, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+      const m = new THREE.Mesh(tube, new THREE.MeshBasicMaterial({ map: light, transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, blending: THREE.AdditiveBlending }));
       m.visible = false;
       this.idle.push(m);
       this.root.add(m);

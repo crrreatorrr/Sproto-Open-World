@@ -6,7 +6,7 @@ import { WaterLayer, patchFlowingWater, patchVertexColorGlow, waterPieces } from
 /**
  * The world's water (src/world/Water.ts): rivers become ribbons cut into ~64 m pieces that follow
  * the surface height, a steep drop turns pale (a falling sheet), pools are discs at their level.
- * The layer merges the pieces into one mesh per 256 m tile and hides tiles past its range.
+ * The layer draws them all at once, in a part per 256 m tile, and hides tiles past its range.
  */
 const river: WaterBody = {
   id: 'r',
@@ -57,29 +57,30 @@ describe('WaterLayer', () => {
     expect(disc.geometry.boundingBox!.max.y - disc.geometry.boundingBox!.min.y).toBeLessThan(0.001);
   });
 
-  it('draws the pieces as one mesh per 256 m tile', () => {
+  it('draws the pieces in one call, a part per 256 m tile', () => {
     // The river crosses x 0..244 (one tile) with the pool; a second pool sits two tiles east.
     const far: WaterBody = { id: 'q', kind: 'pool', center: [600, 50], radius: 10, y: 3 };
     const layer = new WaterLayer([river, pool, far]);
-    const tiles = layer.root.children as THREE.Mesh[];
-    expect(tiles.map((m) => m.name).sort()).toEqual(['water_0_0', 'water_2_0']);
-    const merged = tiles.find((m) => m.name === 'water_0_0')!;
+    expect(layer.root.children).toEqual([layer.mesh]);
+    expect(layer.tiles.map((t) => t.name).sort()).toEqual(['water_0_0', 'water_2_0']);
+    const merged = layer.mesh.getGeometryRangeAt(layer.mesh.getGeometryIdAt(layer.tiles.find((t) => t.name === 'water_0_0')!.instance))!;
     const pieces = waterPieces([river, pool]);
-    expect(merged.geometry.getAttribute('position').count).toBe(pieces.reduce((n, p) => n + p.geometry.getAttribute('position').count, 0));
-    expect(merged.geometry.getAttribute('waterFlow')).toBeTruthy();
+    expect(merged.vertexCount).toBe(pieces.reduce((n, p) => n + p.geometry.getAttribute('position').count, 0));
+    expect(merged.indexCount).toBe(pieces.reduce((n, p) => n + p.geometry.index!.count, 0));
+    expect(layer.mesh.geometry.getAttribute('waterFlow')).toBeTruthy();
     layer.dispose();
   });
 
   it('hides tiles past its range and shows them again on the way back', () => {
     const far: WaterBody = { id: 'q', kind: 'pool', center: [1500, 50], radius: 10, y: 3 };
     const layer = new WaterLayer([pool, far], 400);
-    const tile = (name: string) => (layer.root.children as THREE.Mesh[]).find((m) => m.name === name)!;
+    const visible = (name: string) => layer.mesh.getVisibleAt(layer.tiles.find((t) => t.name === name)!.instance);
     layer.update(50, 50);
-    expect(tile('water_0_0').visible).toBe(true);
-    expect(tile('water_5_0').visible).toBe(false);
+    expect(visible('water_0_0')).toBe(true);
+    expect(visible('water_5_0')).toBe(false);
     layer.update(1200, 50);
-    expect(tile('water_0_0').visible).toBe(false);
-    expect(tile('water_5_0').visible).toBe(true);
+    expect(visible('water_0_0')).toBe(false);
+    expect(visible('water_5_0')).toBe(true);
     layer.dispose();
   });
 

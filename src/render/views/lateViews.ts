@@ -1,8 +1,9 @@
 /**
  * The views code the first second of play doesn't need (the budget's "deferred world views" row,
  * scripts/check-budgets.mjs): the bosses, the Edge Warden, the Drake's flyover, the Drake and
- * quarry quests' objects, the bull, the elite and humanoid enemies' bodies (EnemyBodies.ts), the
- * C3 powers' and the statuses' visuals, and the dialogue portraits. WorldViews loads this chunk once
+ * quarry quests' objects, the bull, the elite, humanoid and placeholder enemies' bodies (EnemyBodies.ts,
+ * PlaceholderMonsterView.ts), the C3 powers' and the statuses' visuals, the impacts and the moments of
+ * light (Polish), the quests' trails, the dream's steps, and the dialogue portraits. WorldViews loads this chunk once
  * play has started, or when one of these first appears (render/views/lateViewModels.ts says which
  * entities those are).
  */
@@ -15,9 +16,15 @@ import { makeBurrowmotherView } from './BurrowmotherView';
 import { drakeObjectView, makeDrakeView } from './DrakeViews';
 import { EdgeWardenView } from './EdgeWardenView';
 import type { EntityView } from './EnemyViews';
+import { BeaconView, LeverView } from './SwitchViews';
 
 export { DrakeFlyover } from './DrakeViews';
 export { BruteView, HumanoidEnemyView } from './EnemyBodies';
+export { placeholderViewFor } from './PlaceholderMonsterView';
+export { ImpactFx } from '../fx/ImpactFx';
+export { MomentFx } from '../fx/MomentFx';
+export { QuestClues } from '../fx/questClues';
+export { DreamStairsView } from './DreamViews';
 export { PowerFx } from '../fx/powers';
 export { StatusFx } from '../fx/StatusFx';
 export { PortraitStudio } from '../PortraitStudio';
@@ -33,8 +40,10 @@ export function makeMountView(assets: AssetLoader): EntityView {
   return new MountView(assets);
 }
 
-/** An `object` interactable these views draw (the quarry's gate lock, the Drake quests' objects); null for any other. */
+/** An `object` interactable these views draw (the quarry's gate lock, the beacons, the levers, the Drake quests' objects); null for any other. */
 export function lateObjectView(model: string): EntityView | null {
   if (model === 'gate_lock') return new GateLockView();
+  if (model === 'beacon') return new BeaconView();
+  if (model === 'lever') return new LeverView();
   return drakeObjectView(model);
 }

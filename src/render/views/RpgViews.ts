@@ -9,6 +9,7 @@ import { TICK_HZ } from '../../content/tuning';
 import type { Entity } from '../../sim/entity';
 import { Animator } from '../anim/Animator';
 import { glowTexture } from '../fx/textures';
+import { PaintedMaterial, paintedGeometry } from '../painted';
 import type { PortalDraw } from '../portalShown';
 import type { EntityView } from './EnemyViews';
 import { bindCondorTrails } from './condorTrails';
@@ -51,17 +52,21 @@ function shared(): Record<string, THREE.BufferGeometry> {
     gem: new THREE.OctahedronGeometry(0.16, 0),
     heart: heartGeo,
     item: new THREE.BoxGeometry(0.26, 0.26, 0.26),
-    // Objects: the lever's base, arm and knob; the tome's stand, cover and pages; the beacon's flame.
-    leverBase: new THREE.BoxGeometry(0.7, 0.3, 0.5),
-    leverArm: new THREE.CylinderGeometry(0.04, 0.05, 1.0, 8).translate(0, 0.5, 0),
-    knob: new THREE.SphereGeometry(0.1, 12, 8),
-    post: new THREE.CylinderGeometry(0.06, 0.09, 1.0, 8),
-    standTop: new THREE.BoxGeometry(0.55, 0.05, 0.4),
-    cover: new THREE.BoxGeometry(0.42, 0.06, 0.3),
-    pages: new THREE.BoxGeometry(0.38, 0.05, 0.27),
-    flame: new THREE.OctahedronGeometry(0.28, 1),
+    // The tome on its stand.
+    tome: paintedGeometry([
+      { geometry: new THREE.CylinderGeometry(0.06, 0.09, 1.0, 8), at: at(0.5), color: 0x6b4a2b, roughness: 0.9 },
+      { geometry: new THREE.BoxGeometry(0.55, 0.05, 0.4), at: at(1.02, 0.35), color: 0x6b4a2b, roughness: 0.9 },
+      // The book lies tilted on the stand: its cover (glow 0), and its pages (glow 1) just above it.
+      { geometry: new THREE.BoxGeometry(0.42, 0.06, 0.3), at: at(1.09, 0.35), color: 0x3a6aa8, roughness: 0.6, emissive: 0x4fb8ff, glow: 0 },
+      { geometry: new THREE.BoxGeometry(0.38, 0.05, 0.27).translate(0, 0.05, 0), at: at(1.09, 0.35), color: 0xf0e6cc, roughness: 0.9, emissive: 0x9fe0ff, glow: 1 },
+    ]),
   };
   return geo;
+}
+
+/** A place `y` up, leaning back by `tilt` (radians). */
+export function at(y: number, tilt = 0): THREE.Matrix4 {
+  return new THREE.Matrix4().makeRotationX(tilt).setPosition(0, y, 0);
 }
 
 /** A geometry with a `color` attribute of one colour (for a material with vertexColors). */
@@ -74,7 +79,7 @@ function tinted(g: THREE.BufferGeometry, hex: number): THREE.BufferGeometry {
   return g;
 }
 
-function mesh(g: THREE.BufferGeometry, m: THREE.Material, y = 0): THREE.Mesh {
+export function mesh(g: THREE.BufferGeometry, m: THREE.Material, y = 0): THREE.Mesh {
   const out = new THREE.Mesh(g, m);
   out.position.y = y;
   out.castShadow = true;
@@ -375,7 +380,7 @@ export class ShrineView implements EntityView {
     const g = shared();
     this.stoneMat = new THREE.MeshStandardMaterial({ color: 0x8c8a80, roughness: 0.95, emissive: 0x2a6a8a, emissiveIntensity: 0 });
     this.crystalMat = new THREE.MeshStandardMaterial({ color: 0xbff4ff, roughness: 0.2, emissive: 0x6fdcff, emissiveIntensity: 0.4 });
-    this.ringMat = new THREE.MeshBasicMaterial({ color: 0x8fe8ff, transparent: true, opacity: 0.15, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    this.ringMat = new THREE.MeshBasicMaterial({ color: 0x8fe8ff, transparent: true, opacity: 0.15, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, forceSinglePass: true });
     const plinth = mesh(g.plinth, this.stoneMat, 0.17);
     const stone = mesh(g.stone, this.stoneMat, 0.35 + 0.85);
     this.crystal = mesh(g.crystal, this.crystalMat, 2.25);
@@ -631,97 +636,8 @@ export class PickupView implements EntityView {
 }
 
 /** Ease a 0..1 state toward `used` (the sim flips it in one tick; views swing over a few frames). */
-function easeUsed(cur: number, used: boolean, rate: number, dt: number): number {
+export function easeUsed(cur: number, used: boolean, rate: number, dt: number): number {
   return cur + ((used ? 1 : 0) - cur) * (1 - Math.exp(-rate * dt));
-}
-
-/**
- * The Watchtower beacon (an `object` interactable, model `beacon`): it sits on the static
- * `frost_beacon` landmark prop (scale 2), so it draws nothing of its own until it is lit; then a
- * flame and a warm glow burn on the prop's lens. The entity settles onto the prop's collider, so its
- * origin is already the top of the prop, about 4 m up.
- */
-export class BeaconView implements EntityView {
-  readonly root = new THREE.Group();
-  readonly height = 0.8;
-  private readonly fire = new THREE.Group();
-  private readonly flame: THREE.Mesh;
-  private readonly flameMat = new THREE.MeshBasicMaterial({ color: 0xffb04a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
-  private readonly glow = glowSprite(0xffa040, 3.2, 0);
-  private readonly core = glowSprite(0xfff0c0, 1.2, 0);
-  private lit = 0;
-  private t = Math.random() * 10;
-
-  constructor() {
-    this.flame = new THREE.Mesh(shared().flame, this.flameMat);
-    this.flame.scale.set(1, 1.6, 1);
-    this.fire.position.y = 0.4;
-    this.fire.add(this.flame, this.glow, this.core);
-    this.fire.visible = false;
-    this.root.add(this.fire);
-  }
-
-  update(e: Readonly<Entity>, alpha: number, dt: number): void {
-    placeEntity(this.root, e, alpha);
-    this.t += dt;
-    this.lit = easeUsed(this.lit, e.interactable?.used ?? false, 2, dt);
-    this.fire.visible = this.lit > 0.01;
-    if (!this.fire.visible) return;
-    const flicker = 0.85 + 0.1 * Math.sin(this.t * 13) + 0.05 * Math.sin(this.t * 29);
-    this.flameMat.opacity = 0.75 * this.lit * flicker;
-    this.flame.scale.set(flicker, 1.6 * (0.9 + 0.2 * Math.sin(this.t * 9)), flicker);
-    this.flame.rotation.y += dt * 2;
-    this.glow.material.opacity = 0.55 * this.lit * flicker;
-    this.glow.scale.setScalar(3.2 * this.lit * flicker);
-    this.core.material.opacity = 0.8 * this.lit;
-  }
-
-  dispose(): void {
-    this.flameMat.dispose();
-    disposeSprite(this.glow);
-    disposeSprite(this.core);
-    this.root.removeFromParent();
-  }
-}
-
-/** A lever (an `object` interactable, model `lever`): greybox, thrown from back to front when used. */
-export class LeverView implements EntityView {
-  readonly root = new THREE.Group();
-  readonly height = 1.2;
-  private readonly arm = new THREE.Group();
-  private readonly mats: THREE.Material[];
-  private readonly glint = glowSprite(0xffe08a, 0.6, 0.4);
-  private thrown = 0;
-  private t = 0;
-
-  constructor() {
-    const g = shared();
-    const wood = new THREE.MeshStandardMaterial({ color: 0x6b4a2b, roughness: 0.9 });
-    const iron = new THREE.MeshStandardMaterial({ color: 0x5a5a60, roughness: 0.5, metalness: 0.6 });
-    const paint = new THREE.MeshStandardMaterial({ color: 0xc8402e, roughness: 0.6 });
-    this.mats = [wood, iron, paint];
-    this.arm.position.y = 0.3;
-    const knob = mesh(g.knob, paint, 1.0);
-    this.arm.add(mesh(g.leverArm, iron), knob);
-    this.root.add(mesh(g.leverBase, wood, 0.15), this.arm, this.glint);
-  }
-
-  update(e: Readonly<Entity>, alpha: number, dt: number): void {
-    placeEntity(this.root, e, alpha);
-    this.t += dt;
-    this.thrown = easeUsed(this.thrown, e.interactable?.used ?? false, 7, dt);
-    // Leans back (away from the player who walks up to its front) until pulled forward.
-    this.arm.rotation.x = -0.6 + 1.2 * this.thrown;
-    this.glint.visible = this.thrown < 0.95;
-    this.glint.position.set(0, 0.3 + Math.cos(this.arm.rotation.x), Math.sin(this.arm.rotation.x));
-    this.glint.material.opacity = (1 - this.thrown) * (0.25 + 0.2 * Math.sin(this.t * 3));
-  }
-
-  dispose(): void {
-    for (const m of this.mats) m.dispose();
-    disposeSprite(this.glint);
-    this.root.removeFromParent();
-  }
 }
 
 /**
@@ -731,25 +647,15 @@ export class LeverView implements EntityView {
 export class TomeView implements EntityView {
   readonly root = new THREE.Group();
   readonly height = 1.3;
-  private readonly book = new THREE.Group();
-  private readonly coverMat = new THREE.MeshStandardMaterial({ color: 0x3a6aa8, roughness: 0.6, emissive: 0x4fb8ff, emissiveIntensity: 0.8 });
-  private readonly mats: THREE.Material[];
+  private readonly mat = new PaintedMaterial();
   private readonly glow = glowSprite(0x9fe0ff, 1.2, 0.4);
   private read = 0;
   private t = Math.random() * 10;
 
   constructor() {
-    const g = shared();
-    const wood = new THREE.MeshStandardMaterial({ color: 0x6b4a2b, roughness: 0.9 });
-    const paper = new THREE.MeshStandardMaterial({ color: 0xf0e6cc, roughness: 0.9, emissive: 0x9fe0ff, emissiveIntensity: 0.3 });
-    this.mats = [wood, paper, this.coverMat];
-    const top = mesh(g.standTop, wood, 1.02);
-    top.rotation.x = 0.35;
-    this.book.position.set(0, 1.09, 0);
-    this.book.rotation.x = 0.35;
-    this.book.add(mesh(g.cover, this.coverMat), mesh(g.pages, paper, 0.05));
+    this.mat.glow.set(0.8, 0.3);
     this.glow.position.y = 1.35;
-    this.root.add(mesh(g.post, wood, 0.5), top, this.book, this.glow);
+    this.root.add(mesh(shared().tome, this.mat), this.glow);
   }
 
   update(e: Readonly<Entity>, alpha: number, dt: number): void {
@@ -758,15 +664,14 @@ export class TomeView implements EntityView {
     this.read = easeUsed(this.read, e.interactable?.used ?? false, 3, dt);
     const pulse = 0.75 + 0.25 * Math.sin(this.t * 2.2);
     const on = 1 - this.read;
-    this.coverMat.emissiveIntensity = 0.05 + 0.9 * on * pulse;
-    (this.mats[1] as THREE.MeshStandardMaterial).emissiveIntensity = 0.3 * on;
+    this.mat.glow.set(0.05 + 0.9 * on * pulse, 0.3 * on);
     this.glow.visible = on > 0.02;
     this.glow.material.opacity = 0.45 * on * pulse;
     this.glow.position.y = 1.35 + Math.sin(this.t * 1.5) * 0.05;
   }
 
   dispose(): void {
-    for (const m of this.mats) m.dispose();
+    this.mat.dispose();
     disposeSprite(this.glow);
     this.root.removeFromParent();
   }
@@ -857,12 +762,10 @@ export class PortalView implements EntityView {
 }
 
 /**
- * An `object` interactable's view by its model key (beacon, lever, tome; anything else reads as a
- * tome). The gate lock and the Drake quests' objects are the deferred views' (lateViews.ts); the
- * expansion's props are deferredViews.ts'.
+ * An `object` interactable's view: a tome, whatever its model key. The beacons, the levers, the gate
+ * lock and the Drake quests' objects are the deferred views' (lateViews.ts); the expansion's props are
+ * deferredViews.ts'.
  */
-export function objectView(model: string): EntityView {
-  if (model === 'beacon') return new BeaconView();
-  if (model === 'lever') return new LeverView();
+export function objectView(): EntityView {
   return new TomeView();
 }

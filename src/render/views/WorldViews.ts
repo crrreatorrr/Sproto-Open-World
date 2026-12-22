@@ -13,12 +13,10 @@ import type { PowerFx } from '../fx/powers';
 import { SpellFx } from '../fx/SpellFx';
 import type { StatusFx } from '../fx/StatusFx';
 import { BodyGlow } from './BodyGlow';
-import { DreamStairsView } from './DreamViews';
-import { LATE_RETRY_SEC, loadLateViews, needsLateView, needsStandIn } from './lateViewModels';
+import { DREAM_STAIRS_MODEL, LATE_RETRY_SEC, loadLateViews, needsLateView, needsStandIn } from './lateViewModels';
 import type { DrakeFlyover } from './DrakeViews';
 import { BlastOrbView, BoltView,
   BulletView, CoinView, DummyView, FallbackView, HexView, isHumanoidModel, type EntityView } from './EnemyViews';
-import { placeholderViewFor } from './PlaceholderMonsterView';
 import { portalShown } from '../portalShown';
 import { ChestView, NpcView, PickupView, PortalView, ShrineView } from './RpgViews';
 import { DeferredView, chestView, objectView } from './deferredViews';
@@ -26,7 +24,7 @@ import { RubberBulletView } from './EnemyViews';
 import { TelegraphDecal, type DecalShape } from './TelegraphDecal';
 import { TOTEM_FADE_TICKS } from '../../content/relics';
 import { decalLead, lanternShimmer, oracleEquipped } from '../relicCues';
-import { QuestClues } from '../fx/questClues';
+import type { QuestClues } from '../fx/questClues';
 import { CHEST_SHIMMER_M, LENS_PREVIEW_FLAG } from '../../content/packs/encounterTune';
 import { QUESTS } from '../../content/quests';
 import { castsShadow, wantsView } from './viewCull';
@@ -68,7 +66,7 @@ export function enemyDef(e: Readonly<Entity> | undefined): EnemyDef | undefined 
 
 /** Seconds between tries while the deferred views' code can't be fetched. */
 
-type LateViews = typeof import('./lateViews');
+export type LateViews = typeof import('./lateViews');
 
 /** The bull is drawn within this flat distance of the player (m). */
 const MOUNT_DRAW_RANGE = 150;
@@ -80,7 +78,8 @@ const MOUNT_DRAW_RANGE = 150;
  */
 export class WorldViews {
   readonly root = new THREE.Group();
-  private readonly clues = new QuestClues();
+  /** The quests' footprints and scorch trails; with the deferred views. */
+  private clues: QuestClues | null = null;
   readonly spells = new SpellFx();
   /** The C3 powers' visuals; with the deferred views. */
   powers: PowerFx | null = null;
@@ -90,6 +89,8 @@ export class WorldViews {
   private late: LateViews | null = null;
   private lateLoad: Promise<void> | null = null;
   private lateRetryAt = 0;
+  /** Who else draws with the deferred views' code (`whenLate`). */
+  private readonly lateWaiters: ((m: LateViews) => void)[] = [];
   /** Hostile entities drawn as FallbackViews until the deferred views arrive (then remade). */
   private readonly standIns = new Set<EntityId>();
   /** What statuses look like on a body (M6); with the deferred views. */
@@ -139,6 +140,12 @@ export class WorldViews {
     this.lateViews();
   }
 
+  /** Call `fn` with the deferred views' code once it has loaded (now, if it has). Asks for nothing itself. */
+  whenLate(fn: (m: LateViews) => void): void {
+    if (this.late) fn(this.late);
+    else this.lateWaiters.push(fn);
+  }
+
   /** The deferred views, or null while they load (asked for the first time, or again after a failure). */
   private lateViews(): LateViews | null {
     if (this.late) return this.late;
@@ -150,7 +157,8 @@ export class WorldViews {
           this.flyover = new m.DrakeFlyover(this.assets);
           this.status = new m.StatusFx(this.spells);
           this.status.onThaw = (p) => this.onThaw?.(p);
-          this.root.add(this.powers.root, this.flyover.root, this.status.root);
+          this.clues = new m.QuestClues();
+          this.root.add(this.powers.root, this.flyover.root, this.status.root, this.clues.root);
           // The stand-ins go: `sync` makes the real views next frame.
           for (const id of this.standIns) {
             this.views.get(id)?.dispose();
@@ -159,6 +167,7 @@ export class WorldViews {
             this.shadowCast.delete(id);
           }
           this.standIns.clear();
+          for (const fn of this.lateWaiters.splice(0)) fn(m);
         },
         (err: unknown) => {
           console.warn(`[views] the deferred views could not load; trying again in ${LATE_RETRY_SEC} s`, err);
@@ -281,8 +290,7 @@ export class WorldViews {
     }
     this.updateDecals(view, dt);
     this.syncTotems(view);
-    if (!this.clues.root.parent) this.root.add(this.clues.root);
-    this.clues.sync(view, me);
+    this.clues?.sync(view, me);
     this.spells.update(dt);
     if (this.powers) this.powers.sync(view, alpha, dt);
     else if (view.entities.some((e) => e.powerArea || e.powers)) this.lateViews();
@@ -568,9 +576,9 @@ export class WorldViews {
       return pv;
     }
     if (e.pickup) return new PickupView(e, this.assets);
-    if (e.view.model === 'dream_stairs') return new DreamStairsView(e);
+    if (late && e.view.model === DREAM_STAIRS_MODEL) return new late.DreamStairsView(e);
     const def = scaledDef(enemyDef(e), e.view.scale ?? 1);
-    const ph = placeholderViewFor(def);
+    const ph = late?.placeholderViewFor(def);
     if (ph) return ph;
     switch (e.view.model) {
       case 'brute':

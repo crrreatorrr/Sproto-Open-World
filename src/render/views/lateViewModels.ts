@@ -4,8 +4,8 @@ import { isHumanoidModel } from './EnemyViews';
 
 /**
  * Which entities are drawn by the deferred views (render/views/lateViews.ts): the bosses, their
- * hazards and shots, the Edge Warden, the Drake quests' objects, the bull, and the elite and
- * humanoid enemies (whose models load by distance anyway). None of them stands in the village at
+ * hazards and shots, the Edge Warden, the Drake quests' objects, the bull, and the elite, humanoid
+ * and placeholder enemies (the first two's models load by distance anyway). None of them stands in the village at
  * the start, so their code loads once play has started (App.startLateLoads); one that shows up
  * sooner waits a few frames undrawn, as a lazy model does.
  * tests/render/lateViews.test.ts keeps these lists in step with the views' own dispatch.
@@ -22,8 +22,13 @@ export const LATE_VIEW_MODELS: ReadonlySet<string> = new Set([
 /** The elites' models (EnemyBodies' BruteView); the humanoids are EnemyViews' HUMANOID_MODELS. */
 export const ELITE_MODELS: ReadonlySet<string> = new Set(['brute', 'gatekeeper']);
 
-/** `object` interactables drawn by the deferred views (BossViews' gate lock, DrakeViews' quest objects). */
-export const LATE_OBJECT_MODELS: ReadonlySet<string> = new Set(['gate_lock', 'haystack', 'sheep_decoy', 'bait_post']);
+/** The model of every enemy built from primitives (PlaceholderMonsterView). */
+export const PLACEHOLDER_MODEL = 'placeholder';
+/** The dream's own steps (DreamViews). */
+export const DREAM_STAIRS_MODEL = 'dream_stairs';
+
+/** `object` interactables drawn by the deferred views (BossViews' gate lock, SwitchViews' beacons and levers, DrakeViews' quest objects). */
+export const LATE_OBJECT_MODELS: ReadonlySet<string> = new Set(['gate_lock', 'beacon', 'lever', 'haystack', 'sheep_decoy', 'bait_post']);
 
 /** The deferred views' hazards and shots that hurt (BossViews, DrakeViews, BurrowmotherView). */
 export const LATE_HAZARD_MODELS: ReadonlySet<string> = new Set(['hazard_burn', 'hazard_rock', 'burn_glob', 'fireball', 'scrap']);
@@ -39,7 +44,7 @@ export function needsStandIn(e: Readonly<Entity>): boolean {
 /** Is this entity drawn by the deferred views? */
 export function needsLateView(e: Readonly<Entity>): boolean {
   const m = e.view.model;
-  if (e.warden || e.mount || LATE_VIEW_MODELS.has(m) || ELITE_MODELS.has(m) || isHumanoidModel(m)) return true;
+  if (e.warden || e.mount || LATE_VIEW_MODELS.has(m) || ELITE_MODELS.has(m) || m === PLACEHOLDER_MODEL || m === DREAM_STAIRS_MODEL || isHumanoidModel(m)) return true;
   return e.interactable?.kind === 'object' && LATE_OBJECT_MODELS.has(m);
 }
 

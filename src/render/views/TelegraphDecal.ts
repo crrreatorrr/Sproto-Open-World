@@ -55,7 +55,7 @@ export class TelegraphDecal {
   constructor(readonly shape: DecalShape, color: number) {
     this.baseColor = color;
     const mat = (opacity: number) =>
-      new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide });
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide, forceSinglePass: true });
     this.rimMat = mat(0.9);
     this.fillMat = mat(0.38);
     const rim = new THREE.Mesh(geometry(shape, 'rim'), this.rimMat);

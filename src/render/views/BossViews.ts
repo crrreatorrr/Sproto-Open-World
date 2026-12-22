@@ -48,7 +48,7 @@ function fogTexture(): THREE.CanvasTexture {
 }
 
 export function fogMaterial(color: number): THREE.MeshBasicMaterial {
-  return new THREE.MeshBasicMaterial({ map: fogTexture(), color, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+  return new THREE.MeshBasicMaterial({ map: fogTexture(), color, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, blending: THREE.AdditiveBlending });
 }
 
 /**
@@ -67,7 +67,7 @@ export class ScrapjawView implements EntityView {
   private lean = 0;
   private disposed = false;
   private readonly lane: THREE.Mesh;
-  private readonly laneMat = new THREE.MeshBasicMaterial({ color: 0xff5a2a, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  private readonly laneMat = new THREE.MeshBasicMaterial({ color: 0xff5a2a, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   private readonly wall: THREE.Mesh;
   private readonly wallMat = fogMaterial(0xffb070);
   private wallOn = 0;
