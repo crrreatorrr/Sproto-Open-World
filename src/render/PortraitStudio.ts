@@ -141,6 +141,7 @@ export class PortraitStudio {
       : undefined;
     const animator = new Animator(model.root, model.clips);
     if (animator.has('flight')) animator.loop('flight', 1, 0);
+    else if (key === 'npc_nobu' && animator.has('greet')) animator.loop('greet', 1, 0);
     else if (animator.has('idle')) animator.loop('idle', 1, 0);
     animator.update(0);
     this.scene.add(model.root);

@@ -1,13 +1,14 @@
-"""Nobu's listening idle. Times are in frames at 24 fps."""
+"""Nobu's listening idle and greeting. Times are in frames at 24 fps."""
 from math import sin, cos, tau
 
 IDLE_FRAMES = 288
+GREET_FRAMES = 144
 # Sample short blinks on every frame, including the 12 Hz portrait redraw.
 sample_limit = IDLE_FRAMES
 
 
 def clips(model):
-    return {'idle':IDLE_FRAMES}
+    return {'idle':IDLE_FRAMES,'greet':GREET_FRAMES}
 
 
 def pulse(f,start,peak,hold,end):
@@ -22,7 +23,45 @@ def pulse(f,start,peak,hold,end):
     return 1
 
 
+def greeting(model,name,t):
+    """A six-second loop for a nearby visitor, with a quick first wag."""
+    f = t*GREET_FRAMES/tau
+    grin = pulse(f,4,12,22,37) + .7*pulse(f,80,92,100,119)
+    listen = pulse(f,32,45,53,72)
+    pitch = yaw = roll = x = y = z = 0
+    if name=='Tail':
+        # The plume stands nearly upright. Roll sweeps its tip sideways,
+        # with a little twist and lift as it slows and changes direction.
+        beat = 12*t + .67*sin(2*t)
+        energy = .72+.28*cos(2*t-.64)
+        roll = .56*energy*sin(beat)
+        yaw = -.26*energy*sin(beat-.47)
+        pitch = .052*cos(beat*2)-.055
+    elif name=='Chest':
+        y = .007*sin(4*t)+.009*grin
+        pitch = -.032*grin+.012*sin(4*t)
+    elif name=='Head':
+        pitch = -.082-.051*grin+.036*sin(4*t+.52)
+        roll = .119*listen-.065*pulse(f,97,109,118,138)+.017*sin(2*t)
+        yaw = .049*sin(2*t)
+    elif name.endswith('Ear'):
+        side = 1 if name.startswith('Left') else -1
+        roll = -side*(.065+.082*grin)
+        pitch = -.083+.035*sin(4*t+side*.46)
+    elif name=='Smile':
+        y = .015+.009*grin
+        z = -.005-.003*grin
+    elif name.endswith('Lid'):
+        # A longer happy eye closure on greeting, then a normal blink.
+        blink = pulse(f,10,13,19,24) + pulse(f,92,94,95,98)
+        soften = (.29+.15*grin) if 'Lower' in name else .056
+        x,y,z = model.lid_axes[name]*(blink+(1-blink)*soften)
+    return pitch,yaw,roll,x,y,z
+
+
 def pose(model,clip,name,t):
+    if clip=='greet':
+        return greeting(model,name,t)
     f = t*IDLE_FRAMES/tau
     listen = pulse(f,43,59,73,101)
     pleased = pulse(f,57,79,95,122) + .84*pulse(f,139,156,177,205)

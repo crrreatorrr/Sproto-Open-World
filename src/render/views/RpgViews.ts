@@ -227,6 +227,8 @@ export class NpcView implements EntityView {
   private requested = false;
   private practiceYaw = 0;
   private practiceWeight = 0;
+  private greeting = false;
+  private greetingYaw?: number;
   private walks = false;
   /** The model's holder (scaled to the body), breathing when there is no idle clip. */
   private holder: THREE.Object3D | null = null;
@@ -332,6 +334,30 @@ export class NpcView implements EntityView {
     } else if (this.breathe && this.holder) this.holder.scale.y = this.holder.scale.x * (1 + 0.012 * Math.sin(this.bob * 1.9));
     // The greybox's slow idle sway, so it reads as alive.
     else this.greybox.rotation.x = Math.sin(this.bob * 1.3) * 0.02;
+  }
+
+  /** Nobu turns toward a visitor without moving his interaction point. The wider
+   * exit radius avoids retriggering the greeting as the player steps around. */
+  greet(e: Readonly<Entity>, me: Readonly<Entity>, dt: number): void {
+    const anim = this.animator;
+    if (!anim?.has('greet')) return;
+    const { x, y, z } = e.tf.pos;
+    const dx = me.tf.pos.x - x;
+    const dz = me.tf.pos.z - z;
+    const distance = Math.hypot(dx, me.tf.pos.y - y, dz);
+    const near = distance <= (this.greeting ? 6 : 4.5);
+    if (near !== this.greeting) {
+      this.greeting = near;
+      if (near) anim.loop('greet', 1, 0.28);
+      else anim.loop('idle', this.idleRate, 0.55);
+    }
+    if (!near && this.greetingYaw === undefined) return;
+    const rest = this.root.rotation.y;
+    const yaw = this.greetingYaw ?? rest;
+    const target = near ? (dx * dx + dz * dz < 0.04 ? yaw : Math.atan2(dx, dz)) : rest;
+    this.greetingYaw = lerpAngle(yaw, target, 1 - Math.exp((near ? -5 : -3) * dt));
+    this.root.rotation.y = this.greetingYaw;
+    if (!near && Math.cos(this.greetingYaw - rest) > 0.99999) this.greetingYaw = undefined;
   }
 
   /** A warden demonstrates once after the visitor closes the lesson. Face across the
