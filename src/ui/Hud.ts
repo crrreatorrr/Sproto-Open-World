@@ -293,7 +293,7 @@ export class Hud {
     this.root.classList.toggle('active', v);
   }
 
-  update(pad: GamepadInput, mouseLocked: boolean, gunLayout = false, dualWield = false, canRide = true): void {
+  update(pad: GamepadInput, mouseLocked: boolean, gunLayout = false, dualWield = false, canRide = true, mouseRefused = false): void {
     const d = pad.device, s = pad.style;
     const p = (keys: readonly string[], padB: readonly string[]) => promptLabel(d, s, keys, padB);
     const move = d === 'gamepad' ? 'Left stick' : `${p(KEYS.forward, [])}${p(KEYS.left, [])}${p(KEYS.back, [])}${p(KEYS.right, [])}`;
@@ -338,6 +338,8 @@ export class Hud {
       this.prompts.innerHTML = html;
     }
     this.clickHint.classList.toggle('active', d === 'kbm' && !mouseLocked);
+    const hint = mouseRefused ? "Your browser won't hold the mouse here: move it over the game to look around" : 'Click to look around';
+    if (this.clickHint.textContent !== hint) this.clickHint.textContent = hint;
     // Spell glyphs follow the device: keys 1–4, or the modifier plus a face button (LT + X…).
     const glyphs = this.slots.map((_, i) => spellSlotGlyph(i, d, s, gunLayout));
     const g = glyphs.join('|');

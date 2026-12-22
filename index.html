@@ -11,6 +11,13 @@
     <div id="app">
       <div id="splash"><div class="spinner"></div><p>Loading Sproutvale…</p></div>
     </div>
+    <!-- Here, not in main.ts: a script that never answers can't say so itself. A slow one still finishes. -->
+    <script>
+      setTimeout(function () {
+        var p = document.querySelector('#splash:not(.failed) p');
+        if (p) p.textContent = 'Still loading Sproutvale… If nothing happens soon, check your connection and reload the page.';
+      }, 20000);
+    </script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

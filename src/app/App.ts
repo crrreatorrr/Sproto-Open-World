@@ -1226,7 +1226,7 @@ export class App {
     // A full menu (not a talk's box) holds the banner and the toasts until it closes (QA QST-07).
     this.hud.holdNotices(this.nav.open && this.nav.top !== this.rpgMenus.dialogue);
     // Under a menu the cursor is free on purpose: no "click to look around".
-    this.hud.update(pad, this.input.locked || this.nav.open, this.state === 'playing' && this.commands.gunLayout, this.commands.dualWield, MODE !== 'dungeon');
+    this.hud.update(pad, this.input.locked || this.nav.open, this.state === 'playing' && this.commands.gunLayout, this.commands.dualWield, MODE !== 'dungeon', this.input.lockRefused);
     const p = this.sim?.playerEntity(LOCAL_PLAYER);
     const fs = this.renderer.frameStats();
     const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;

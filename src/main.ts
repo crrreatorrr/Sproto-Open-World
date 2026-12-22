@@ -1,5 +1,6 @@
 import './styles.css';
 import './ui/shrine.css';
+import { bootFailure } from './app/bootFailure';
 import { installEarlyErrors } from './app/earlyErrors';
 import { enterDataEpoch } from './save/dataEpoch';
 
@@ -47,7 +48,7 @@ async function boot(): Promise<void> {
   } catch (err) {
     if (splash) {
       splash.classList.add('failed');
-      splash.querySelector('p')!.textContent = `The game could not load: ${err instanceof Error ? err.message : String(err)}. Check your connection and reload.`;
+      splash.querySelector('p')!.textContent = bootFailure(err);
     }
     console.error(err);
   }

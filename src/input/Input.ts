@@ -14,6 +14,14 @@ export class Input {
   private dx = 0;
   private dy = 0;
   locked = false;
+  /**
+   * The browser won't capture the mouse here (an embed without the permission, a setting): two
+   * requests in a row refused and none ever granted. The mouse then plays uncaptured: it looks and
+   * attacks while it is over the game, as far as the cursor can go. A capture that works ends this.
+   */
+  lockRefused = false;
+  private lockGranted = false;
+  private refusals = 0;
   /** Set by the QA API to drive the game without a real keyboard. */
   enabled = true;
   /** Ignore mouse buttons while unlocked, so the click that captures the mouse doesn't attack. */
@@ -33,12 +41,16 @@ export class Input {
       this.pad.useKeyboardMouse();
       if (!e.repeat) for (const fn of this.keyListeners) fn(e.code, e);
     });
-    window.addEventListener('keyup', (e) => this.down.delete(e.code));
+    window.addEventListener('keyup', (e) => {
+      this.down.delete(e.code);
+      // macOS sends no key-up for a key let go while Cmd is down: forget them all, or one stays held.
+      if (e.key === 'Meta') for (const c of this.down) if (!c.startsWith('Mouse')) this.down.delete(c);
+    });
     window.addEventListener('blur', () => this.clearHeld());
     element.addEventListener('mousedown', (e) => {
       if (e.button > 2) return;
       const code = `Mouse${e.button}`;
-      if (this.mouseNeedsLock && !this.locked) return;
+      if (this.mouseNeedsLock && !this.locked && !this.lockRefused) return;
       this.down.add(code);
       this.pressed.add(code);
     });
@@ -54,12 +66,16 @@ export class Input {
     window.addEventListener('mousemove', (e) => {
       // Deliberate movement only: browsers send zero-delta moves when the layout shifts.
       if (Math.abs(e.movementX) + Math.abs(e.movementY) > 1) this.pad.useKeyboardMouse();
-      if (!this.locked) return;
+      if (!this.locked && !(this.lockRefused && e.target === this.element)) return;
       this.dx += e.movementX;
       this.dy += e.movementY;
     });
     document.addEventListener('pointerlockchange', () => {
       this.locked = document.pointerLockElement === this.element;
+      if (this.locked) {
+        this.lockGranted = true;
+        this.lockRefused = false;
+      }
       for (const fn of this.lockListeners) fn(this.locked);
     });
   }
@@ -88,10 +104,15 @@ export class Input {
     if (this.locked) return;
     try {
       const req = this.element.requestPointerLock() as unknown as Promise<void> | undefined;
-      req?.catch?.(() => {});
+      req?.catch?.(() => this.refused());
     } catch {
-      // Not allowed right now (no user gesture): the next click asks again.
+      this.refused();
     }
+  }
+
+  /** Not allowed right now (often no user gesture yet): the next click asks again. */
+  private refused(): void {
+    if (!this.lockGranted && ++this.refusals >= 2) this.lockRefused = true;
   }
 
   releaseLock(): void {
