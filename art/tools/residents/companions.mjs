@@ -29,53 +29,124 @@ function kerchief(x,y,grain) {
   return blue.map((c,i)=>mix(c*(1-.4*rib),[224,233,255][i],stitch));
 }
 
+// Overlapping curved bristles. Coarse strokes define clumps and the fine
+// strokes follow the same flow across the painted flank, crown and ruff.
+function locks(width,height,flow) {
+  let seed=1523;
+  const random=()=>((seed=Math.imul(seed,16807)>>>0)/4294967296);
+  const values=new Float32Array(width*height);
+  // Keep the underpainting visible through the fine topcoat. Each sweep
+  // has a cooler hollow on one edge, a lifted ridge and a taper at the tip.
+  for(const [length,girth,amount] of [[26,4.3,22],[16,1.8,18],[11,.84,15]]) {
+    const layer=new Float32Array(width*height);
+    for(let i=0;i<width*height*2.5/(length*girth);i++){
+      const x0=random()*width,y0=random()*height;
+      const a=flow(x0/width,y0/height)+.32*(random()-.5);
+      const dx=cos(a),dy=sin(a),len=length*(.6+.74*random());
+      const curve=(random()-.5)*.48;
+      const value=amount*(random()-.48);
+      const edge=random()<.5?-1:1;
+      for(let j=0;j<len;j+=.5){
+        const t=j/len;
+        const bend=curve*len*t*(1-t);
+        const w=girth*(.18+.82*sin(PI*t)**.72);
+        for(let k=-w;k<=w;k+=.5){
+          const x=Math.floor(x0+j*dx-(bend+k)*dy+width)%width;
+          const y=Math.floor(y0+j*dy+(bend+k)*dx+height)%height;
+          const m=y*width+x;
+          const across=edge*k/w;
+          const ridge=.45*bell(across+.24,.45)-.92*bell(across-.47,.38);
+          const weight=.49*(1-across**4)*sin(t*PI)**.45;
+          layer[m]=mix(layer[m],value+amount*(ridge+.54*t-.31),weight);
+        }
+      }
+    }
+    for(let i=0;i<values.length;i++) values[i]+=layer[i];
+  }
+  return (x,y)=>values[Math.floor(y)*width+Math.floor(x)];
+}
+
+// A single dark coffee-brown shape, a soft caramel lower crescent and
+// a small off-centre window reflection. The UV has the same handedness
+// on both eyes, even though the head is built in mirror symmetry.
+function amberEye(u,v) {
+  const x=(u-.5)*2,y=(v-.5)*2;
+  const crescent=bell(y-.42+.28*x*x,.225)*bell(x,.58);
+  const daylight=bell(y+.32,.22)*bell(x,.61);
+  const glint=bell(hypot(x+.21,y+.21),.159)**.97;
+  const bounce=bell(hypot(x-.25,y-.20),.092);
+  return [51,35,32].map((base,c)=>
+    base + [82,49,23][c]*crescent + [7,8,11][c]*daylight
+    + [258,252,239][c]*glint + [163,144,119][c]*bounce);
+}
+
 async function akita() {
-  // Sample the white guard hairs in the refined concept, avoiding the
-  // silhouette and scarf. Coordinates below are in the 1536 x 1024 painting.
   const art=await sharp(path.join(import.meta.dirname,'../../../docs/concepts/nobu.webp'))
     .resize(1536,1024,{fit:'fill'}).removeAlpha().raw().toBuffer();
-  const detail=await sharp(path.join(import.meta.dirname,'coats.webp'))
-    .extract({left:8,top:520,width:496,height:496}).greyscale()
-    .resize(168,162,{fit:'fill'}).raw().toBuffer();
   const sample=(x,y,c)=>art[(Math.round(y)*1536+Math.round(x))*3+c];
-  // Source x, upper boundary and lower boundary of the visible flank.
   const flank=[[162,450,519],[199,384,550],[259,354,524],[355,349,501],
     [449,456,534],[515,457,552],[574,431,563],[642,491,575],[708,544,572]];
+  const body=locks(256,100,(u,v)=>2.46-.56*v+.33*sin(8*u+5*v));
+  const plume=locks(128,64,(u,v)=>1.62+.32*sin(7*u-5*v));
+  const head=locks(128,64,(u,v)=>{
+    const lateral=abs(u-.5)*2;
+    const angle=.62+.4*v-1.23*bell(v-.24,.21)+.22*sin(6*lateral-3*v);
+    return u<.5 ? PI-angle : angle;
+  });
   return (x,y,grain)=>{
-    if((y>=100 && y<148) || y>=212) return kerchief(x,y,grain);
-    let sx,sy,warm,shadow,tuft;
+    if(y>=212) return kerchief(x,y,grain);
+    if(y>=100&&y<148){
+      if(x<96) return kerchief(x*2.66,y,grain);
+      if(x<164) return amberEye((x-99)/62,(y-103)/42);
+      if(x<208) {
+        // Painted, peach-coloured velvet from inside the near ear.
+        const u=(x-167)/38,v=(y-103)/42;
+        const sx=662+(u-.5)*(14+44*v)-16*v;
+        const sy=31+v*66;
+        return white.map((_,c)=>mix(sample(sx,sy,c),[255,227,210][c],.51));
+      }
+      // Whisker follicles on the two sides of the muzzle.
+      const u=(x-211)/42,v=(y-103)/42;
+      let dots=0;
+      for(const [a,b] of [[.54,.38],[.68,.43],[.8,.46],[.59,.55],[.72,.61],[.48,.51],[.52,.67],[.63,.72]]){
+        dots+=bell(u-a,.022)*bell(v-b,.028);
+      }
+      return [252,243,233].map(c=>c-62*dots-12*bell(v-1,.24)+grain*4);
+    }
+    let sx,sy,strokes,shadow=0,warm=0;
     if(y<100) {
       const t=x*(flank.length-1)/256;
       const index=Math.floor(t);
       const [left,top,bottom]=flank[index].map((a,i)=>mix(a,flank[index+1][i],t-index));
       sx=left;
       sy=mix(top,bottom,y/100);
-      warm=bell(y-31,24)*.55;
-      shadow=bell(y-99,23)*.085;
-      tuft=detail[Math.floor(y)*168+Math.floor(x*.58+10*sin(.024*y))];
+      strokes=body(x,y);
+      shadow=bell(y-99,18)*.061;
     } else if(x<128) {
-      // Brush the tail and breeches in the direction of the long tufts.
       sx=184+1.19*x;
       sy=398+1.45*(y-148);
-      tuft=detail[Math.floor((y-148)*2.48)*168+Math.floor(12+x*1.16)];
-      warm=.27;
-      shadow=.096*bell(y-210,14);
+      strokes=.69*plume(x,y-148);
     } else {
-      // The eyes, mouth and nose are geometry. Paint only the warm eye
-      // sockets, nose bridge and sweep of the cheek hairs on the UV mask.
-      const t=abs(x-192)/64,v=(y-148)/64;
-      sx=1101-t*59;
-      sy=501+39*v+9*t;
-      tuft=detail[Math.floor(12+127*v)*168+Math.floor(47+t*98-25*v)];
-      const socket=bell(t-.38,.177)*bell(v-.38+.062*(t-.38),.105);
-      const blaze=bell(t,.22)*bell(v-.42,.49);
-      shadow=.154*socket+.054*bell(v-.91,.133)-.036*blaze;
-      warm=.53*bell(v-.25,.215)+.96*socket;
+      const t=abs(x-192)/61,v=(y-151)/58;
+      // The blaze and eye sockets are symmetric. Individual tufts are not.
+      // Eye centres in the frontal unwrap are x = ±.09 and y = 1.079.
+      const dx=t-.09/.24,dy=v-(1.227-1.079)/.391;
+      sx=730-56*t;
+      sy=91+25*v+5*t;
+      strokes=head(x-128,y-148)*1.11;
+      const brow=bell(dy+.094-.12*dx,.06)*bell(dx,.18);
+      const socket=bell(dx,.154)*bell(dy+.15*dx,.084);
+      const blaze=bell(t,.195)*bell(dy,.48);
+      shadow=.178*socket+.04*brow+.065*bell(v-.95,.13)-.033*blaze;
+      warm=.8*socket+.24*bell(v-.32,.24);
     }
     return white.map((_,c)=>{
       const brush=sample(sx,sy,c);
-      const shade=mix(brush,[251,246,240][c],.46)+.37*(tuft-206)+3*grain;
-      return shade*(1-shadow)-warm*[0,7,16][c];
+      // Preserve the warm paper light on the topcoat. The deeper strokes
+      // pick up a cool violet reflected light underneath the white tips.
+      const shade=mix(brush,[250,246,241][c],.41)+grain*1.6;
+      const bristle=strokes<0 ? strokes*[1.18,1.1,.81][c] : strokes;
+      return (shade+bristle)*(1-shadow)-warm*[0,13,24][c];
     });
   };
 }
@@ -134,7 +205,7 @@ export async function companions(dir,textures) {
     }
     const base = sharp(color,{raw:{width:256,height:256,channels:3}});
     await base.clone().png().toFile(path.join(dir,name+'.png'));
-    textures.set(name+'.glb',await base.webp({quality:shade===hound?91:79,effort:6}).toBuffer());
+    textures.set(name+'.glb',await base.webp({quality:shade===hound?97:79,effort:6}).toBuffer());
     if (shade===mushrooms) {
       const lights = await sharp(glow,{raw:{width:256,height:256,channels:1}})
         .resize(128).toColourspace('b-w').png({compressionLevel:9}).toBuffer();
