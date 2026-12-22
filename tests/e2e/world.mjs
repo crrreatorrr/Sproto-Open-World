@@ -593,7 +593,8 @@ async function freshGame() {
   await page.evaluate(() => {
     window.__pad.axes(0, 0);
     window.__qa.app.quitToTitle();
-    localStorage.removeItem('sow.save');
+    // All of it: the RPG loop's edited save leaves a second copy, which the title would offer.
+    localStorage.clear();
   });
   await page.reload({ waitUntil: 'domcontentloaded', timeout: 180000 });
   await atTitle(180000);
