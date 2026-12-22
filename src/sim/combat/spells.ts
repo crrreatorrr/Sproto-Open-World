@@ -12,7 +12,7 @@ import type { PhysicsWorld } from '../physics/PhysicsWorld';
 import { resolveAim } from './aim';
 import { angleTo, flatDist, toWorld, yawTo } from './geometry';
 import { PERK, classCast, classMods, countCast, surging, warCast } from './classPerks';
-import { resolveHit, type HitInfo } from './hits';
+import { behindWall, resolveHit, type HitInfo } from './hits';
 import type { CombatCtx } from './playerCombat';
 import { wishDir } from './playerCombat';
 import { castChargeMult, holdChargedBolt } from './staffTraits';
@@ -176,7 +176,7 @@ export function advanceCast(ctx: CombatCtx, p: Entity, cmd: InputCommand, physic
       && fire(ctx, p, a.spell, a.woven, target, physics, spawn, point)) a.echoAt = echoAt(p, a, def.recovery);
     cleanse(ctx, p, a.spell);
     classCast(ctx, p, a.spell, a.woven);
-    if (c.perk?.war?.spell === a.spell) shove(ctx, p, WAR_CAST);
+    if (c.perk?.war?.spell === a.spell) shove(ctx, p, WAR_CAST, physics);
   }
   // Echo: the woven spell again, at a share of its damage, at whatever is in front now.
   if (a.echoAt !== undefined && a.t === a.echoAt) {
@@ -243,6 +243,7 @@ function fire(ctx: CombatCtx, p: Entity, id: SpellId, woven: boolean, target: En
       if (!enemyOf(p, e) || flatDist(at, e.tf.pos) > def.nova.radius + (e.body?.radius ?? 0)) continue;
       // The ring runs along the ground: it can't reach a flier overhead.
       if (Math.abs(e.tf.pos.y - at.y) > def.nova.radius + (e.body?.height ?? 1.8)) continue;
+      if (behindWall(physics, at, e)) continue;
       const out = resolveHit(ctx, p, e, spellInfo(id, power, at, woven));
       if (out !== 'hit') continue;
       if (def.status && e.combat?.action?.kind !== 'dead') applyStatus(ctx, e, def.status.id, def.status.stacks, p.id);
@@ -286,11 +287,12 @@ function fire(ctx: CombatCtx, p: Entity, id: SpellId, woven: boolean, target: En
 }
 
 /** War-Cast's shove, and Aegis Parry's shockwave: everyone near the caster takes it. */
-function shove(ctx: CombatCtx, p: Entity, hit: { move: string; base: number; radius: number; push: number; poise: number; chill?: number }): void {
+function shove(ctx: CombatCtx, p: Entity, hit: { move: string; base: number; radius: number; push: number; poise: number; chill?: number }, physics: PhysicsWorld): void {
   const at = { ...p.tf.pos };
   ctx.events.push({ type: 'nova', entity: p.id, pos: at, radius: hit.radius });
   for (const e of ctx.entities) {
     if (!enemyOf(p, e) || flatDist(at, e.tf.pos) > hit.radius + (e.body?.radius ?? 0) || Math.abs(e.tf.pos.y - at.y) > hit.radius + (e.body?.height ?? 1.8)) continue;
+    if (behindWall(physics, at, e)) continue;
     const parried = e.combat!.action?.kind === 'stagger' && e.combat!.action.reason === 'parried';
     const out = resolveHit(ctx, p, e, {
       move: hit.move, base: hit.base, kind: 'arcane', poise: hit.poise, hitstun: 20, knockdown: false, pushback: parried ? 0 : hit.push, hitstop: 0,
@@ -310,7 +312,7 @@ export function perkCasts(ctx: CombatCtx, p: Entity, physics: PhysicsWorld, spaw
     delete run.shockwave;
     const def = SPELLS.frostNova;
     // The enemy it parried is left where it stands, open to the riposte.
-    shove(ctx, p, { move: 'frostNova', base: spellPower('frostNova', false, p), radius: def.nova!.radius, push: def.nova!.push, poise: def.poise, chill: def.status?.stacks });
+    shove(ctx, p, { move: 'frostNova', base: spellPower('frostNova', false, p), radius: def.nova!.radius, push: def.nova!.push, poise: def.poise, chill: def.status?.stacks }, physics);
   }
   if (run.echo) {
     // One bolt a tick, however many pellets took hold.

@@ -1,8 +1,9 @@
 import { POWER } from '../../../content/packs/c3';
 import type { Entity } from '../../entity';
 import { flatDist } from '../geometry';
-import { resolveHit } from '../hits';
+import { behindWall, resolveHit } from '../hits';
 import type { CombatCtx } from '../playerCombat';
+import type { PhysicsWorld } from '../../physics/PhysicsWorld';
 import type { SpawnSpellProjectile } from '../spells';
 import { hostile, powerHit, powersOf } from './common';
 import type { WaveArea } from './state';
@@ -48,7 +49,7 @@ export function releaseSurge(ctx: CombatCtx, p: Entity, damage: number, spawn: S
 }
 
 /** The wave hits each enemy once as it passes. True when it has spent itself. */
-export function stepWave(ctx: CombatCtx, w: Entity): boolean {
+export function stepWave(ctx: CombatCtx, w: Entity, physics: PhysicsWorld): boolean {
   const a = w.powerArea as WaveArea;
   a.radius = Math.min(S.radius, a.radius + S.speed);
   const owner = ctx.get(a.owner);
@@ -56,6 +57,8 @@ export function stepWave(ctx: CombatCtx, w: Entity): boolean {
   for (const e of ctx.entities) {
     if (!hostile(owner, e) || a.hit.includes(e.id)) continue;
     if (flatDist(w.tf.pos, e.tf.pos) - e.body!.radius > a.radius || Math.abs(e.tf.pos.y - w.tf.pos.y) > 4) continue;
+    // It runs along the ground, and a wall stops it.
+    if (behindWall(physics, w.tf.pos, e)) continue;
     a.hit.push(e.id);
     resolveHit(ctx, owner, e, powerHit('sproutSurge', a.damage, { ...w.tf.pos }, { pushback: S.pushback, heavy: true }));
   }

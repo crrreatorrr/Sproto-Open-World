@@ -1110,9 +1110,9 @@ export class SimWorld {
     resolveAttacks(ctx, this.physics);
     this.gunRuntimeTick(ctx, rawCommands);
     for (const id of stepProjectiles(ctx, this.physics)) this.remove(id);
-    for (const id of stepPowers(ctx)) this.remove(id);
+    for (const id of stepPowers(ctx, this.physics)) this.remove(id);
     for (const id of stepPachaSpells(ctx, this.physics, (e) => this.spawnSpellProjectile(e))) this.remove(id);
-    for (const id of stepHazards(ctx)) this.remove(id);
+    for (const id of stepHazards(ctx, this.physics)) this.remove(id);
     for (const { entity, source } of tickStatuses(ctx)) {
       if (entity.combat?.action?.kind !== 'dead') kill(ctx, entity, this.byId.get(source) ?? null);
     }
