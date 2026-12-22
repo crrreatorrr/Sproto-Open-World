@@ -5,6 +5,11 @@ import { lerpAngle } from './interp';
 /** Add a small look toward a visitor on top of the animated neck pose.
  * In the exported Blender rig local -Y looks forward and local Z points up. */
 export class WardenGaze {
+  static fromModel(model: Object3D): WardenGaze | null {
+    const head = model.getObjectByName('mixamorigHead');
+    return head ? new WardenGaze(head, head.getObjectByName('mixamorigPony')) : null;
+  }
+
   private readonly rest = new Quaternion();
   private readonly hairRest = new Quaternion();
   private readonly direction = new Vector3();

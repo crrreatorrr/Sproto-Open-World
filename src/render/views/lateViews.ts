@@ -18,6 +18,7 @@ import type { EntityView } from './EnemyViews';
 
 export { DrakeFlyover } from './DrakeViews';
 export { BruteView, HumanoidEnemyView } from './EnemyBodies';
+export { WardenGaze } from './wardenGaze';
 export { PowerFx } from '../fx/powers';
 export { StatusFx } from '../fx/StatusFx';
 export { PortraitStudio } from '../PortraitStudio';

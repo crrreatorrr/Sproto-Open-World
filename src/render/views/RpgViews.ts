@@ -14,7 +14,7 @@ import type { PortalDraw } from '../portalShown';
 import type { EntityView } from './EnemyViews';
 import { bindCondorTrails } from './condorTrails';
 import { lerpAngle, placeEntity } from './interp';
-import { WardenGaze } from './wardenGaze';
+import type { WardenGaze } from './wardenGaze';
 
 /**
  * Views for the world objects (plan §5, M4): villagers, shrines, chests, pickups and one-use
@@ -226,7 +226,7 @@ export class NpcView implements EntityView {
   /** The gorilla greets new arrivals, then beats its chest occasionally on the green. */
   private nextDisplay = Infinity;
   private requested = false;
-  private gaze?: WardenGaze;
+  private gaze?: WardenGaze | null;
   private practiceYaw = 0;
   private practiceWeight = 0;
   private walks = false;
@@ -294,10 +294,6 @@ export class NpcView implements EntityView {
           this.tag.position.y = h * 1.2 + 0.32;
           this.nextDisplay = this.bob + 2.5;
         }
-        if (key === 'npc_rowan' || key === 'npc_alder') {
-          const head = m.root.getObjectByName('mixamorigHead');
-          if (head) this.gaze = new WardenGaze(head, head.getObjectByName('mixamorigPony'));
-        }
         this.walks = anim.has('walk');
         anim.loop('idle', this.idleRate, 0);
         // Out of step with the other villagers.
@@ -352,7 +348,7 @@ export class NpcView implements EntityView {
 
   /** A warden demonstrates once after the visitor closes the lesson. Face across the
    * visitor's line of sight so the arrow or spear passes clear. Only the model turns. */
-  demonstrate(e: Readonly<Entity>, me: Readonly<Entity>, dt: number): void {
+  demonstrate(e: Readonly<Entity>, me: Readonly<Entity>, dt: number, gaze?: typeof WardenGaze): void {
     const talk = me.progress?.dialogue;
     if (talk && talk.npc === e.npc?.id) this.requested = talk.node === 'drill';
     const anim = this.animator;
@@ -366,6 +362,7 @@ export class NpcView implements EntityView {
     if (!anim.overridden) anim.loop('idle', this.idleRate);
     this.practiceWeight = THREE.MathUtils.clamp(this.practiceWeight + (anim.overridden ? 3 : -3) * dt, 0, 1);
     this.root.rotation.y = lerpAngle(this.root.rotation.y, this.practiceYaw, this.practiceWeight);
+    if (this.gaze === undefined && gaze && this.holder) this.gaze = gaze.fromModel(this.holder);
     this.gaze?.look(this.root, me.tf.pos, me.body?.height ?? PLAYER_BODY.height, dt, anim.overridden || this.practiceWeight > 0);
   }
 

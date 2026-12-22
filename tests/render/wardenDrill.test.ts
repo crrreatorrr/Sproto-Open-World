@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import type { AssetLoader } from '../../src/assets/AssetLoader';
+import { WardenGaze } from '../../src/render/views/wardenGaze';
 import { NpcView } from '../../src/render/views/RpgViews';
 import type { Entity } from '../../src/sim/entity';
 
@@ -36,7 +37,7 @@ it.each(['rowan', 'alder'])('%s demonstrates once in profile after the lesson cl
   const frames = (n: number) => {
     for (let i = 0; i < n; i++) {
       view.update(e, 1, 1 / 60);
-      view.demonstrate(e, me, 1 / 60);
+      view.demonstrate(e, me, 1 / 60, WardenGaze);
     }
   };
   try {
