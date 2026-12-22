@@ -27,7 +27,7 @@ class Person(Model):
         end = len(self.points)
         pivot = self.bones['Head'][0]
         scale = .986 if self.child else .907 if self.elder else .885
-        turn = Euler((-.068,.093*sin(i*3.7),.048*cos(i*2.2))).to_matrix()
+        turn = Euler((-.132,.093*sin(i*3.7),.048*cos(i*2.2))).to_matrix()
         for j in range(start,len(self.points)):
             self.points[j] = pivot+turn@(self.points[j]-pivot)*scale
         self.equipment()
@@ -187,98 +187,195 @@ class Person(Model):
         self.part='Spine'
 
     def face(self):
-        i,skin,hair = self.index,self.skin,self.hair
-        beard = i in [1,9,10,12,13,14]
-        jaw = .382 if beard else .341 if self.child else .324
-        def sculpt(p,col,k,j,a):
-            if k<3:
-                p.z += [.141,.079,.034][k]
-            if k in [3,4] and abs(sin(a))>.33 and cos(a)>.36:
-                col = blend(col,'df684b',.31 if k==3 else .121)
-            if k==5 and cos(a)>.58:
-                p.z -= .014
-                col *= .88
-            return p,col
-        self.lathe((0,3.244,0),[(-.456,.129,.17,skin),(-.4,.248,.278,skin),
-                   (-.313,jaw,.374,skin),(-.211,.414,.432,skin),(-.153,.447,.453,skin),
-                   (-.055,.459,.452,skin),(.056,.464,.462,skin),(.241,.46,.419,skin),
-                   (.39,.357,.344,skin),(.479,.188,.192,skin)],20,style=sculpt)
-        self.oval((0,3.378,-.162),(.527,.537,.443),hair,11,5,paint='hair')
-        nose = .073 if self.elder or beard else .056
-        self.lathe((0,3.072,.436),[(-.043,.037,.035,blend(skin,'a22c25',.156)),
-                   (-.016,nose,.076,skin),(.019,nose*.8,.082,blend(skin,'ffbc89',.14)),
-                   (.081,.041,.036,skin),(.171,.042,.008,skin)],8,rot=(-.131,0,0))
-        if not beard:
-            smile = .041 if i in [0,2,5,6,7,15,17] else .023
-            self.path([(s*.068,2.964+smile*(s*.5)**2+.002*s,.422-.004*s*s) for s in range(-2,3)],
-                      [.004,.011,.013,.012,.005],'733834',5)
-            self.oval((0,2.941,.418),(.071,.016,.012),blend(skin,'b0453e',.43),6,3)
-        for s in [-1,1]:
-            x = s*.173
-            self.oval((s*.452,3.116,.021),(.083,.131,.089),skin,7,4)
-            self.oval((s*.477,3.123,.09),(.047,.073,.025),blend(skin,'b23926',.33),6,3)
-            # Almond eyelids follow the cheek and wrap around the iris at the temples.
-            eye = .065 if self.child else .045 if self.elder else .056
-            tilt = -.09 if self.elder else .081
-            self.oval((x,3.187,.405),(.084,eye,.024),'ffe8cc',8,4,(0,s*.416,s*tilt))
-            self.oval((x-.006*s,3.191,.421),(.046,eye,.019),'804124',8,4,(0,s*.371,0))
-            self.oval((x-.005*s,3.198,.437),(.031,.79*eye,.013),'251923',7,3,(0,s*.371,0))
-            self.oval((x-.017,3.216,.451),(.013,.013,.01),'fff9e5',5,3)
-            self.path([(.094*s,3.178,.436),(.129*s,3.181+eye*.88,.437),(.182*s,3.184+eye,.422),
-                       (.234*s,3.183+eye*.679,.392),(.269*s,3.19+.09*tilt,.362)],
-                       [.004,.011,.014,.014,.004],INK,4)
-            lift = .017*s if i in [2,4,6,8,15] else .005*s
-            self.path([(s*.084,3.324+lift,.452),(s*.146,3.358+lift,.445),
-                       (s*.229,3.339,.404),(s*.302,3.29,.351)],
-                       [.012,.02 if self.girl else .028,.021,.005],hair,5)
-            if self.elder:
-                self.path([(.134*s,3.115,.434),(.194*s,3.104,.408),(.265*s,3.132,.366)],
-                          [.002,.008,.002],blend(skin,'833b2c',.42),4)
-            if i!=9:
+        from visage import sculpt
+        sculpt(self)
+        self.locks()
+
+    def locks(self):
+        i = self.index
+        colour = linear(self.hair)*1.36 if i not in (0,8,10,12,14,16) else linear(self.hair)
+        # For every curved lock, the length follows the painted comb lines. A dark
+        # root and taper frame a lighter midtone on the arch of each wave.
+        def lock(rows,light=1,n=6):
+            tone = [colour*light*(.74+.58*sin(pi*j/(len(rows)-1))) for j in range(len(rows))]
+            self.path([r[:3] for r in rows],[r[3] for r in rows],tone,n,paint='hair')
+
+        def crown(p,c,k,j,a):
+            p.y += (.604,.405,.19,.063,0,0)[k]*max(0,cos(a-.03))**.68
+            p.z -= .075
+            if i==9:
+                p.z -= .256*max(0,cos(a))
+            return p,c*(.97+.117*cos(9*a+.78*k))
+        self.lathe((0,0,0),[(2.91,.315,.321,colour*.64),(3.111,.487,.482,colour*.72),
+                   (3.356,.518,.516,colour),(3.574,.471,.445,colour),(3.709,.326,.337,colour),
+                   (3.78,.149,.161,colour)],16,style=crown,paint='hair')
+        if i==9:
+            # Receding hair at the temples with a narrow band around the tonsure.
+            for p in self.points[-48:]:
+                p.y -= max(0,p.y-3.48)*.39
+            for s in [-1,1]:
                 for j in range(3):
-                    a = .23+j*.059
-                    self.path([(.243*s,3.757,-.054+j*.095),(.408*s,3.552,a-.065),
-                               ((.491-j*.03)*s,3.322,a-.123),(.409*s,3.08+j*.082,a-.104)],
-                               [.097,.138,.083,.007],hair,6,paint='hair')
-            if self.girl and i!=16:
-                self.oval((s*.41,3.035,-.21),(.182,.294,.239),hair,7,4,paint='hair')
-                self.oval((s*.49,2.964,.109),(.041,.07,.044),GOLD,6,3)
-            if i in [0,7,11]:
-                for j in range(6):
-                    self.oval((s*(.48+.052*(j%2)),3.087-.136*j,.118+.079*j),
-                              (.119-j*.006,.153,.116),hair,6,3,(0,0,s*(.59 if j%2 else -.59)),paint='hair')
-                self.oval((s*.514,2.356,.541),(.071,.068,.082),GOLD,5,3)
-            if beard or i==8:
-                self.path([(0,3.015,.474),(.103*s,3.004,.476),(.223*s,3.021,.439),(.299*s,3.102,.379)],
-                          [.037,.078,.051,.009],hair,7,paint='hair')
-            if i==3:
-                self.loop((x,3.17,.483),.14,.125,.011,GOLD,16,(0,s*.26,0),4)
-                self.path([(.312*s,3.2,.451),(.472*s,3.201,.105)],.011,GOLD,4)
-            if i==16:
-                self.oval((s*.31,3.652,-.242),(.25,.258,.24),hair,8,4,paint='hair')
+                    x = .365-.038*j
+                    lock([(x*s,3.524+.04*j,-.008,.064),(.435*s,3.429,.067-.053*j,.092),
+                          (.468*s,3.279,.096-.044*j,.082),(.451*s,3.165,.15,.01)],1.28,5)
+
+        # Loose curls behind the ears and layered over the nape.
+        for j in ([] if i in [11,12,13] else [-3,-2,0,2,3] if i in [0,7] else range(-3,4)):
+            a = j*.508
+            swing = (.09 if i in [2,4,6,8,15,17] else .04)*cos(4*j+i)
+            drop = .13 if i in [0,5,8,10,11,17] else 0
+            lock([(.365*sin(a),3.53,-.38*cos(a)-.061,.097),
+                  (.415*sin(a),3.278,-.429*cos(a)-.098,.154),
+                  (.455*sin(a+.135),3.062,-.454*cos(a+.135)-.081,.131),
+                  (.411*sin(a+.046),2.923-drop,-.385*cos(a+.046)-.11,.092),
+                  ((.469+swing)*sin(a-.139),2.873+swing-drop,-.479*cos(a-.139)-.11,.007)],
+                 .94+.15*sin(3*j),5)
+
+        # A side part, a tousled fringe, or a high forehead, depending on the sitter.
+        part = -.113 if i in [1,4,7,11] else .138
+        part = {3:.057,5:.173,6:.243,8:.206,10:-.062,12:.016,14:-.097,16:-.048,17:.022}.get(i,part)
+        loose = i in [2,4,6,15]
         if i!=9:
-            # Side-swept forelock follows the brow line.
-            self.path([(.163,3.631,.328),(.071,3.577,.408),(-.044,3.502,.446),
-                       (-.191,3.459,.42),(-.316,3.386,.377)],
-                      [.083,.104,.078,.052,.004],hair,6,paint='hair')
-            for j in range(5):
-                s = 1 if j<2 else -1
-                a = .12*(j%3)
-                self.path([(.063,3.699,.134),(.118*s,3.649,.377),
-                           ((.197+a*.56)*s,3.54,.421-a*.31),
-                           ((.254+a*.41)*s,3.438-a*.199,.354),
-                           ((.277+a*.485)*s,3.386-.26*a,.405-.25*a)],
-                           [.076,.117,.108,.063,.004],blend(hair,'ffa352',.018*(j%3)),6,paint='hair')
-        if beard:
-            long = i in [10,12]
-            for j in range(-4,5):
-                self.path([(j*.094,3.074,.375-abs(j)*.052),(j*.094,2.912,.421-abs(j)*.052),
-                           (j*.077,2.771,.432-abs(j)*.044),
-                           (j*.068,(2.254 if long else 2.591)+abs(j)*.072,.57-abs(j)*.049)],
-                          [.081,.11,.093,.009],hair,6,paint='hair')
+            for s in [-1,1]:
+                for j in range(2 if i==13 else 3):
+                    t = j*.047
+                    x = part*(.45 if loose else 1)
+                    wide = s*x<0
+                    last = .366-.078*j if loose else .403-.031*j
+                    y = 3.324 + (.077 if i in [8,10,12,14] else 0) - (.019*j-.033 if loose else .046*j)
+                    lock([(x,3.626+t,.169,.054),
+                          (.71*x+s*(.084-t),(3.621 if i in [3,16] else 3.569)-t*.7,.336+.73*t,.098),
+                          (s*(.255-t)+x*.61,3.563-1.53*t,.389+.97*t,.114-t*.27),
+                          (s*(.371-1.57*t)+x*.36,3.507-1.75*t,.333+1.4*t,.083),
+                          (s*last,y+.032,.327+(.076 if loose else .025)*j,.055-t*.19),
+                          (s*(last+(.084 if wide else .039)),y-.081,
+                           .252+(.087 if loose else .024)*j,.008)],1.08+.14*sin(4*j+i+s),6)
+                # Temple and flyaway with a return curl.
+                flip = .094 if i in [0,2,3,5,8,11,15,16] else .015
+                length = .115 if self.girl or i in [8,10,12] else .018
+                lock([(.336*s,3.515,.167,.128),(.437*s,3.381,.171,.114),
+                      (.436*s,3.207,.184,.078),((.467+flip)*s,3.143,.201,.046),
+                      ((.49+flip)*s,3.06-length,.199,.029),(.441*s,3.048-length,.215,.005)],1.16)
+                lock([(.26*s,3.566,.335,.041),(.397*s,3.414,.352,.041),
+                      ((.405+flip)*s,3.26,.303,.028),((.36+flip)*s,3.146,.332,.006)],1.29,5)
+                if self.girl:
+                    self.oval((s*.484,2.996,.106),(.04,.047,.042),GOLD,6,3)
+                    self.oval((s*.489,2.923,.11),(.045,.068,.042),CREAM if i in [3,16] else GOLD,6,3)
+
+        if i in [3,16]:
+            # Soft crown waves carry the forehead part back to the coiled bun.
+            for s in [-1,1]:
+                for k in range(3):
+                    x = part + s*.101*k
+                    lock([(x,3.622,.276,.066),(x+.104*s,3.724,.221,.089),
+                          (x+.137*s,3.759,.041,.116),(x+.095*s,3.711,-.228,.084),
+                          (x*.53,3.621,-.426,.022)],1.13-.112*k)
+
+        if loose:
+            # Smaller opposing wisps break the outline of a cropped fringe.
+            for j in range(-2,3):
+                x = .116*j + .024*sin(i*j)
+                z = .501-.023*j*j
+                t = .059*sin(j*4.1+i) + (.043 if i==4 else .0)
+                lock([(x-.044,3.592,z-.162,.07),(x+.053,3.556,z-.03,.084),
+                      (x+.079,3.457,z,.062),(x+.043,3.369+t,z+.037,.033),
+                      (x-.018,3.323+t,z+.024,.004)],1.22 if j%2 else .94)
+
+        if i in [2,4,6,8,16,17]:
+            # Rolled ear curls at the open edges of the caps and down behind the neck.
+            for s in [-1,1]:
+                for k in range(3):
+                    y = 3.198-.112*k
+                    z = .076-.106*k
+                    lock([(.404*s,y+.156,z-.032,.091),(.519*s,y+.096,z,.109),
+                          (.565*s,y,z+.053,.082),(.547*s,y-.092,z+.091,.066),
+                          (.478*s,y-.139,z+.119,.042),(.451*s,y-.081,z+.136,.005)],1.2-.1*k,6)
+        if i in [0,7,11]:
+            # Interlocking teardrops start behind the ears. The dock girl's plaits
+            # kick out sideways while the beekeeper's single braid lies on her shawl.
+            for s in ([-1] if i==0 else [-1,1]):
+                count = 7 if i in [0,7] else 5
+                step = .134 if i==0 else .107
+                def braid(t):
+                    reach = .062*t if i==7 else -.022*t if i==11 else .008*sin(t*.8)
+                    z = .085+t*.034 if i==7 else .122+.526*sin(min(t*.278,pi/2))
+                    return vec((s*(.497+reach),3.103-step*t,z))
+                for j in range(count):
+                    centre = braid(j)
+                    radius = (.167 if i==0 else .136)-j*.007
+                    turn = s*(1 if j%2 else -1)
+                    self.oval(centre+vec((turn*.038,0,0)),(radius*.83,radius*1.24,radius),
+                              colour*(1.21 if j%2 else .95),6,3,(-.382,0,.653*turn),paint='hair')
+                    lock([(*centre+vec((-.061*turn,.083,.052)),.046),
+                          (*centre+vec((.042*turn,.015,radius*.77)),.063),
+                          (*centre+vec((.072*turn,-.061,radius*.69)),.035),
+                          (*centre+vec((-.044*turn,-.137,.052)),.006)],1.26,5)
+                knot = braid(count-.29)
+                self.oval(knot,(.093,.056,.093),GOLD if i!=7 else self.coat,7,3)
+                for k in [-1,1]:
+                    lock([(*knot,.039),(*knot+vec((k*.034,-.081,.026)),.063),
+                          (*knot+vec((k*.067,-.182,.061)),.004)],1.14,5)
+            if i==0:
+                lock([(.393,3.283,.173,.09),(.51,3.118,.164,.116),(.5,2.927,.21,.068),
+                      (.574,2.8,.255,.051),(.613,2.738,.359,.023),(.528,2.685,.357,.005)],1.22)
+
+        if i in [3,5,15,16]:
+            # Coils pinned across a woven bun, plus a trailing ribbon.
+            x,y,z = {3:(-.186,3.544,-.472),5:(-.076,3.016,-.427),
+                     15:(-.413,3.521,-.382),16:(-.104,3.641,-.448)}[i]
+            r = .281 if i==15 else .331
+            self.oval((x,y,z),(r,r*.93,r*.92),colour,10,5,paint='hair')
+            for k in range(8):
+                a = k*tau/8
+                lock([(x+.22*sin(a),y+.226*cos(a),z+.146,.096),
+                      (x+r*sin(a+.19),y+r*cos(a+.19),z-.038,.108),
+                      (x+.238*sin(a+.541),y+.245*cos(a+.541),z-.222,.092),
+                      (x+.114*sin(a+1),y+.116*cos(a+1),z-.319,.074),
+                      (x,y,z-.337,.016)],1.05+.137*sin(k*3))
+            for s in [-1,1]:
+                self.path([(x-.138,y,z),(x-.286,y-.29,z),(x-.348+s*.156,y-.619,z-.16),
+                           (x-.24+s*.149,y-.793,z-.104)],[.056,.068,.057,.016],self.trim,5)
+            if i==15:
+                for k in range(4):
+                    lock([(x,y,z,.081),(x-.219,y+.068*k,z,.124),
+                          (x-.401,y-.178+.141*k,z,.078),
+                          (x-.537,y-.118+.131*k,z-.071,.036),
+                          (x-.511,y-.015+.126*k,z-.039,.004)],1.18)
+
+        if i in [1,8,9,10,12,13,14]:
+            # The painter wears a waxed handlebar. The sage and Rook have long,
+            # parted white beards. The two fishermen have shorter, fuller jaws.
+            for s in [-1,1]:
+                rise = .128 if i==8 else .057 if i in [1,9,14] else -.066
+                for k in range(2 if i==13 else 3):
+                    t = .033*k
+                    lock([(.017*s,3.014+t*.34,.474,.044),(.097*s,3.017+t*.36,.507-t*.52,.054),
+                          (.198*s,2.964+t,.462,.058),(.303*s,2.937+t+rise,.422,.045),
+                          (.34*s,2.995+t+rise,.365,.026),(.305*s,3.021+t+rise,.359,.004)],
+                         1+.17*k,5)
+            if i!=8:
+                long = i in [10,12]
+                depth = .624 if long else .208 if i!=14 else .261
+                self.lathe((0,0,.164),[(2.854-depth,.041,.057,colour*.7),
+                         (2.872-.56*depth,.282,.287,colour),(2.867,.394,.311,colour),
+                         (2.985,.383,.231,colour*.83)],12,paint='hair')
+                for k in range(-5,6):
+                    t = k*.2
+                    side = abs(t)
+                    swing = .073*sin(4*k+i) if long else .029*cos(4*k+i)
+                    drop = depth*(1-side*.448)+.023*sin(k*7)
+                    lock([(.366*t,2.936+.187*side,.436-.222*side*side,.083),
+                          (.371*t,2.865+.138*side,.471-.226*side*side,.086),
+                          (.344*t+swing*.33,2.828-.193*drop+.087*side,.509-.171*side,.077),
+                          (.317*t-swing*.44,2.818-.61*drop+.043*side,.558-.193*side,.069),
+                          ((.179 if long else .26)*t+swing,2.812-drop,.599-.185*side,.007)],
+                          1.06+.15*cos(k*3.7),6)
+
         if i==3:
+            for s in [-1,1]:
+                self.loop((s*.181,3.183,.483),.141,.124,.012,GOLD,16,(0,s*.26,0),4)
+                self.path([(.312*s,3.2,.451),(.472*s,3.201,.105)],.011,GOLD,4)
             self.path([(-.055,3.187,.49),(0,3.21,.506),(.055,3.187,.49)],.014,GOLD,5)
-            self.oval((0,3.714,-.396),(.384,.339,.339),hair,11,5,paint='hair')
 
     def hats(self):
         i,c,t = self.index,self.coat,self.trim
@@ -310,9 +407,13 @@ class Person(Model):
                     self.oval((d*sin(a),3.817+.13*cos(a)+(.184 if j%2==0 else 0),d*cos(a)),
                               (.11,.029,.099),CREAM,7,3,(-.736,a,0))
         elif i in [4,6,7,8,14,15]:
-            self.oval((-.039,3.697,-.088),(.62,.3,.587),'ffffff',14,4,(0,0,.16),paint='hat')
+            start = len(self.points)
+            self.oval((-.039,3.765,-.093),(.598,.249,.551),'ffffff',14,4,(0,0,.119),paint='hat')
+            for j in range(start,len(self.points)):
+                tile,u,v = self.uvs[j]
+                self.uvs[j] = (tile,u,.76+.24*v)
             band = 'ffffff'
-            self.lathe((0,3.535,0),[(0,.549,.534,band),(.051,.561,.547,band),(.167,.568,.546,band)],18,(-.113,0,.073),paint='hat')
+            self.lathe((0,3.517,0),[(0,.568,.566,band),(.063,.585,.579,band),(.197,.578,.574,band)],18,(-.113,0,.073),paint='hat')
             if i in [7,14]:
                 self.oval((-.117,4,-.148),(.18,.18,.18),t,8,4)
             if i==4:
@@ -321,8 +422,12 @@ class Person(Model):
                 self.path([(-.39,3.714,.071),(-.56,4.06,.06),(-.836,4.09,.024)],[.03,.101,.006],'c63230')
         elif i in [5,11,12,13]:
             self.oval((0,3.432,-.222),(.645,.622,.531),'ffffff',14,5,paint='hat')
+            edge = len(self.points)
             self.loop((0,3.31,.047),.578,.592,.083 if i!=13 else .147,t if i!=12 else c,
                       17,(-.58,0,0))
+            if i==13:
+                for p in self.points[edge:]:
+                    p.z -= .176*max(0,min(1,(3.25-p.y)*4))
             if i==13:
                 for j in range(19):
                     a = j*pi/18

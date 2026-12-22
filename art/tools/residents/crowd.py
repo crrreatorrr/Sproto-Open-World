@@ -28,7 +28,7 @@ class Crowd(Carving):
         start = len(self.points)
         self.portrait()
         pivot = vec((0,2.725,0))
-        turn = Euler((.13 if id in ['farmhand','monk','traveller'] else -.057,yaw,.052*sin(11*yaw))).to_matrix()
+        turn = Euler((.036 if id in ['farmhand','monk','traveller'] else -.135,yaw,.052*sin(11*yaw))).to_matrix()
         for j in range(start,len(self.points)):
             self.points[j] = pivot+turn@(self.points[j]-pivot)*(1.09 if id=='child' else .928)
         self.work()
@@ -89,7 +89,7 @@ class Crowd(Carving):
                        ((0,2.783 if id!='porter' else 2.979,0),.32,.321,scarf)],9,(.147,0,.098))
             self.wrap('plain',9,[0,.5,1])
         self.inset((0,2.507,.465),.079,.083,GOLD,0,7,.038)
-        self.sweep([(0,2.53,0),(0,2.928,0)],[.235,.224],self.skin,5)
+        self.sweep([(0,2.53,0),(0,2.926,0)],[.207,.186],self.skin,5)
 
     def hair_uv(self,n,rows):
         # The two pole vertices sit outside the regular rings of a round lock.
@@ -100,39 +100,101 @@ class Crowd(Carving):
             self.uvs[start+1+j] = ('hair',((j+n//2)%n)/n,(1+j//n)/(rows+1))
         self.uvs[end] = ('hair',.5,1)
 
+    def lock(self,path,n=5,tint=None):
+        """A curved lock or moustache with strands running from root to tip."""
+        start = len(self.points)
+        hair = linear(tint if tint is not None else self.hair)
+        colors = [hair*(.76 if j==0 else 1.32 if j==1 else .99) for j in range(len(path))]
+        self.sweep([p[:3] for p in path],[p[3] for p in path],colors,n)
+        last = len(path)-1
+        for row in range(last):
+            for j in range(n):
+                self.uvs[start+n*row+j] = ('hair',j/n,1-row/last)
+        self.uvs[len(self.points)-1] = ('hair',.5,0)
+
+    def hairline(self):
+        id = self.id
+        # Hairline curves below the ears at the back and clears both brows.
+        def fringe(v,col,k,j,a):
+            v.y += (.331,.124,.029)[k]*cos(a)+.029*sin(3*a+.7*k)
+            return v,col*(1+.13*cos(3*a))
+        self.loft([((0,3.115,-.038),.49,.488,self.hair),
+                   ((0,3.436,-.039),.523,.512,self.hair),
+                   ((0,3.733,-.055),.304,.313,self.hair)],10,shape=fringe,closed=False)
+        if id not in ('shopper','traveller'):
+            base = len(self.points)-30
+            self.faces.append(list(range(base+9,base-1,-1)))
+        self.wrap('hair',10,[0,.54,1])
+        for s in (-1,1):
+            self.lock([(.222*s,3.61,.309,.127),(.384*s,3.422,.308,.139),
+                       (.436*s,3.247,.181,.091),(.363*s,3.08,.263,0)],4 if id=='traveller' else 5)
+        # Part opposite the satchel and braid to keep the face readable.
+        d = -1 if id in ('shopper','porter','guard','child') else 1
+        self.lock([(.19*d,3.613,.34,.096),(.032*d,3.55,.441,.123),
+                   (-.176*d,3.442,.438,.092),(-.355*d,3.333,.329,0)],5)
+        self.lock([(.086*d,3.587,.39,.091),(.22*d,3.514,.401,.117),
+                   (.311*d,3.422,.403,.055),(.402*d,3.416,.363,0)],4)
+        if id in ('child','farmhand','porter'):
+            self.lock([(.061*d,3.581,.423,.073),(-.058*d,3.476,.491,.082),
+                       (-.041*d,3.348,.468,0)],5)
+            for s in (-1,1):
+                self.lock([(.37*s,3.307,-.158,.115),(.46*s,3.075,-.143,.128),
+                           (.556*s,3.009,-.035,.071),(.582*s,3.133,.03,0)],4)
+        if id=='farmhand':
+            for s in (-1,1):
+                self.lock([(.134*s,3.166,-.318,.152),(.228*s,2.961,-.414,.161),
+                           (.394*s,2.91,-.392,.078),(.483*s,3.027,-.355,0)])
+        if id=='villager':
+            # Alternating woven sections over the near shoulder.
+            for j in range(4):
+                s = (-1)**j
+                y,z = 3.237-.161*j,.081+.114*j
+                self.lock([(-.444+.067*s,y,z,.101),(-.425,y-.117,z+.097,.139-.009*j),
+                           (-.403-.072*s,y-.199,z+.15,.085),(-.412,y-.293,z+.187,0)],4)
+            self.bulb((-.411,2.507,.599),(.093,.084,.094),GOLD,5,1)
+            self.lock([(-.41,2.526,.58,.064),(-.413,2.391,.647,.091),(-.516,2.262,.654,0)])
+        if id=='shopper':
+            for s in (-1,1):
+                self.lock([(.419*s,3.274,.203,.113),(.445*s,3.01,.271,.135),
+                           (.359*s,2.762,.421,.109),(.431*s,2.608,.483,.078),(.312*s,2.483,.518,0)])
+                self.lock([(.384*s,3.279,.208,.064),(.322*s,3.114,.331,.061),
+                           (.393*s,2.983,.358,0)],4)
+
+    def beard(self):
+        sage = self.id=='pilgrim'
+        end = 2.347 if sage else 2.586 if self.id=='monk' else 2.671
+        self.loft([((0,end,.401),.062,.052,self.hair),
+                   ((0,2.796,.274),.303,.233,self.hair),
+                   ((0,3.019,.124),.395,.268,self.hair)],8,closed=False)
+        base = len(self.points)-24
+        self.faces.append(list(range(base+7,base-1,-1)))
+        self.wrap('hair',8,[0,.53,1])
+        for s in (-1,1):
+            self.lock([(.316*s,3.083,.243,.053),(.258*s,2.911,.354,.103),
+                       (.16*s,2.801,.419,.078),(.084*s,end+.015,.458,0)],4)
+            self.lock([(0,3.01,.465,.022),(.121*s,2.969,.48,.062),
+                       (.212*s,2.952,.45,.053),(.311*s,3.006,.386,0)],4)
+        if sage or self.id=='monk':
+            self.lock([(.057,2.864,.433,.083),(-.037,2.739,.509,.106),
+                       (.02,end+.046,.493,.066),(-.048,end-.033,.502,0)],5)
+
     def portrait(self):
-        id,hair,skin = self.id,self.hair,self.skin
-        def cheeks(v,col,k,j,a):
-            if k==2 and .29<cos(a)<.927:
-                col = blend(skin,'d25640',.33)
-            return v,col
-        self.loft([((0,y,z),w,d,skin) for y,z,w,d in [
-            (2.75,.158,.137,.169),(2.842,.077,.288,.324),(3.035,.022,.419,.427),
-            (3.234,0,.454,.463),(3.48,0,.457,.412),(3.674,0,.293,.249)]],12,shape=cheeks)
-        self.bulb((0,3.062,.45),(.062,.054,.076),skin,6)
-        self.sweep([(-.118,2.981,.411),(0,2.943,.442),(.122,2.987,.414)],[.009,.016,.007],'813937',3)
-        for s in [-1,1]:
-            self.gaze((s*.169,3.168,.423),.057,.385*s,'8a4827',1.19)
-            self.sweep([(.079*s,3.299,.456),(.177*s,3.331,.433),(.283*s,3.301,.371)],
-                       [.013,.026,0],hair,4)
-            self.bulb((s*.431,3.082,.048),(.084,.146,.099),skin,4)
+        from visage import sculpt
+        sculpt(self)
+        id = self.id
         if id=='monk':
-            self.bulb((0,3.384,-.059),(.474,.466,.442),skin,10,3)
-            self.bulb((0,3.813,-.205),(.174,.175,.198),hair,7)
+            self.bulb((0,3.384,-.059),(.435,.469,.403),self.skin,10,3)
+            self.bulb((0,3.815,-.205),(.198,.174,.212),self.hair,8,3)
+            self.hair_uv(8,3)
+            self.lathe((0,3.793,-.188),[(0,.192,.186,GOLD),(.046,.198,.187,self.trim)],8)
+            for s in (-1,1):
+                self.lock([(.256*s,3.649,-.228,.068),(.432*s,3.401,-.103,.09),
+                           (.448*s,3.199,.022,.071),(.408*s,3.062,.151,0)],4,
+                          blend(self.hair,'92806b',.28))
         else:
-            self.bulb((0,3.302,-.144),(.529,.502,.436),hair,7,2)
-            self.hair_uv(7,2)
-            for s in [-1,1]:
-                self.sweep([(.064*s,3.666,.258),(.272*s,3.534,.328),(.422*s,3.389,.177),(.438*s,3.104,.129)],
-                           [.147,.186,.093,0],hair,4)
-            self.sweep([(.174,3.669,.321),(0,3.542,.418),(-.154,3.47,.428),(-.314,3.362,.356)],
-                       [.096,.122,.076,0],hair,4)
+            self.hairline()
         if id in ['guard','pilgrim','monk','traveller']:
-            self.loft([((0,2.475 if id=='pilgrim' else 2.621,.341),.048,.064,hair),
-                       ((0,2.839,.24),.329,.26,hair),((0,3.051,.13),.41,.324,hair)],8)
-            self.wrap('hair',8,[0,.61,1])
-            for s in [-1,1]:
-                self.sweep([(0,3.013,.478),(.127*s,2.987,.484),(.272*s,3.047,.387)],[.029,.073,0],hair,4)
+            self.beard()
         if id in ['villager','farmhand','pilgrim','guard']:
             r = .61 if id=='guard' else .958
             self.loft([((0,y,0),w,w,WHITE) for y,w in [
@@ -143,13 +205,15 @@ class Crowd(Carving):
             if id=='guard':
                 self.sweep([(0,3.831,0),(0,4.067,-.037),(0,4.139,-.307),(0,3.948,-.506)],
                            [.058,.123,.127,0],self.coat,4)
-        if id=='villager':
-            for j in range(4):
-                self.bulb((-.455+.053*(j%2),3.08-j*.181,.114+j*.113),(.146,.167,.146),hair,4)
-                self.hair_uv(4,2)
         if id in ['child','porter']:
-            self.oval((-.06,3.673,-.046),(.608,.305,.601),WHITE,10,4,(0,0,.116),paint='hat')
-            self.lathe((0,3.519,0),[(0,.547,.537,WHITE),(.094,.57,.558,WHITE)],10,(-.089,0,.074),paint='hat')
+            start = len(self.points)
+            self.oval((-.04,3.728,-.073),(.572,.254,.546),WHITE,10,4,(0,0,.086),paint='hat')
+            for j in range(start,len(self.points)):
+                tile,u,v = self.uvs[j]
+                self.uvs[j] = (tile,u,.76+.24*v)
+            self.lathe((0,3.519,0),[(0,.571,.557,WHITE),(.174,.593,.577,WHITE)],10,(-.089,0,.074),paint='hat')
+        if id=='child':
+            self.bulb((-.217,3.964,-.081),(.134,.138,.139),self.trim,7,3)
         if id in ['shopper','traveller']:
             self.oval((0,3.349,-.248),(.656,.667,.612),WHITE,8,4,paint='hat')
             self.loop((0,3.32,.115),.556,.631,.114,self.trim,11,(-.474,0,0),3)
@@ -222,9 +286,6 @@ class Crowd(Carving):
             self.bulb((-.79,1.065,.368),(.337,.407,.277),CREAM,8,3)
             self.sweep([(-.951,1.261,.419),(-.79,1.359,.412),(-.629,1.261,.419)],
                        [.058,.043,.058],BOOT,4)
-            for s in [-1,1]:
-                self.sweep([(.29*s,3.148,.156),(.399*s,2.809,.33),(.346*s,2.522,.494)],
-                           [.134,.112,0],self.hair,5)
         if id=='traveller':
             self.lathe((0,1.656,.713),[(0,.165,.172,WOOD),(.283,.354,.342,'b36330'),(.331,.35,.35,GOLD)],10)
         if id=='villager':

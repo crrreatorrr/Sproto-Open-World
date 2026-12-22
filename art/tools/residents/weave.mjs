@@ -7,105 +7,166 @@ const strawHats = new Set(['honey_pepe','ferro_boatman','pilgrim_sage','villager
 const cream = '#ffe8bd', gold = '#ffc56c', ink = '#341a25';
 const rect = (x,y,w,h,color,opacity=1) =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${color}" opacity="${opacity}"/>`;
-const line = (d,color,width=1) =>
-  `<path d="${d}" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+const line = (d,color,width=1,opacity=1) =>
+  `<path d="${d}" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="${opacity}"/>`;
 const repeat = (n,fn) => Array.from({length:n},(_,i)=>fn(i)).join('');
 const motifs = {
-  leaf:'M-8 3Q-1 4 5 -4M-2 2Q-7 1 -6 -3Q-2 -2 -2 2M1 0Q3 -1 6 2Q3 4 1 0M1 -1Q-3 -3 0 -5Z',
   wave:'M-8 3C-3 3 -3 -4 2 -4C8 -4 7 2 3 2C0 2 1 -2 3 -1M2 2Q4 4 8 3',
   star:'M-5 0H5M0 -5V5M-3 -3L3 3M3 -3L-3 3',
   anchor:'M-5 0Q0 8 5 0M0 3V-3M-2 -1H2M0 -3A1 1 0 1 0 -.1 -3',
   diamond:'M-8 0L0 -5L8 0L0 5ZM-2 0L0 2L2 0L0 -2Z',
   hive:'M-4 0L-2 -4H2L4 0L2 4H-2ZM-1 0H1',
-  mushroom:'M-5 0Q0 -9 5 0ZM-1 0L-2 4H2L1 0M-2 -1h.2m3 -1h.2',
   fish:'M-6 -3L-6 3Q0 -4 6 0Q0 5 -6 -3ZM3 0h.2',
   shell:'M-1 4L-6 -1Q-1 -8 6 -1L1 4ZM0 3V-4M-1 3L-3 -3M1 3L3 -3',
   sun:'M-3 0A3 3 0 1 0 3 0A3 3 0 1 0 -3 0M-7 0h2M7 0H5M0 -5V-4M0 5V4M4 3l1 1M-4 -3l-1 -1M4 -3l1 -1M-4 3l-1 1',
-  wheat:'M0 5V-5M0 0Q-4 -1 -4 -4Q0 -3 0 0M0 4Q4 3 4 0Q0 1 0 4M0 0Q4 -1 4 -4Q0 -3 0 0M0 4Q-4 3 -4 0Q0 1 0 4',
   shield:'M-4 -4H4V-1Q4 3 0 5Q-4 3 -4 -1ZM-1 -2H1L0 2Z',
   knot:'M-7 -3C-2 -3 1 4 5 4C10 4 7 -4 3 -1L0 2C-5 6 -10 1 -5 -3M0 -3L2 -4M-3 0L0 -3',
 };
 const stamp = (style,color,x,y,scale=1,angle=0) =>
-  `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${scale})" opacity=".53">${line(motifs[style],ink,1.75)}</g><g transform="translate(${x} ${y-.66}) rotate(${angle}) scale(${scale})">${line(motifs[style],color,1.52)}</g>`;
-
-function strip(y,w,style,color) {
-  return rect(0,y-15,w,18,ink,.19)+rect(0,y-13,w,1.3,color)+rect(0,y,w,1.7,color)+
-    repeat(w/16,i=>stamp(style,color,8+16*i,y-6))+
-    repeat(w/4,i=>rect(i*4,y-16.5,2.5,.86,color,.86));
+  `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${scale})">
+  <g opacity=".36" transform="translate(0 1)">${line(motifs[style],ink,2)}</g>${line(motifs[style],color,1.7)}</g>`;
+const fill = (d,color,opacity=1)=>`<path d="${d}" fill="${color}" opacity="${opacity}"/>`;
+const dot = (x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+function sprig(x,y,c,angle,scale=1) {
+  const branch='M-14 4Q-3 3 12 -5';
+  const buds='M-7 3Q-14 1 -13 -6Q-6 -4 -7 3M-3 2Q2 1 5 7Q-2 8 -3 2M3 -1Q-2 -5 1 -10Q6 -6 3 -1M7 -2Q11 -9 16 -7Q14 -2 7 -2';
+  return `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${scale})">
+    ${line(branch,c,1.95)+fill(buds,c)+dot(-6,-5,1.45,c)}</g>`;
 }
 
-// Place broad folds beneath the border and leave contrasting needlework on top.
+// A single course of embroidery. Leave quiet areas of unadorned fabric above it.
+function hem(y,w,style,c) {
+  let s=rect(0,y-2,w,6,ink,.21)+rect(0,y,w,2.4,c);
+  if(style==='plain') return s+rect(0,y-5,w,1.6,c,.65);
+  const n=Math.round(w/32);
+  const size=w/n;
+  s+=repeat(n,j=>{
+    const x=(j+.5)*size;
+    if(style==='leaf') return sprig(x,y-8,c,0,.79);
+    if(style==='wave') return stamp('wave',c,x,y-10,size/16);
+    if(style==='hive') return stamp(style,c,x,y-9,1.43)+dot(x+11,y-8,1.8,c);
+    return stamp(style,c,x,y-10,style==='diamond'?1.68:1.49);
+  });
+  if(['fish','diamond','knot','shell'].includes(style)) s+=rect(0,y-20,w,1.7,c,.76);
+  return s;
+}
+
+function patch(x,y,w,h,angle,c) {
+  return `<g transform="translate(${x} ${y}) rotate(${angle})">
+    ${rect(0,0,w,h,c)}<rect x="1" y="1" width="${w-2}" height="${h-2}"
+    fill="none" stroke="#efd5a9" stroke-dasharray="3.3 2" stroke-width="1.5"/></g>`;
+}
 function pattern(i,[cloth,trim],crowd) {
-  const style = ({honey_pepe:'hive',suds:'wave',dock_kid_a:'anchor',dock_kid_b:'wave',ferro_boatman:'anchor',
-    ice_fisher_a:'star',ice_fisher_b:'fish',fisher_reed:'wave',pilgrim_sage:'shell',herder_brindle:'diamond',
-    truffle:'mushroom',tuck:'diamond',knotwell:'knot',guard:'shield',monk:'sun',pilgrim:'shell',
-    shopper:'diamond',traveller:'wave',porter:'knot',farmhand:'wheat',child:'star'})[i] ?? 'leaf';
+  const style = ({honey_pepe:'plain',suds:'plain',dock_kid_a:'wave',dock_kid_b:'plain',ferro_boatman:'wave',
+    ice_fisher_a:'wave',ice_fisher_b:'fish',fisher_reed:'plain',pilgrim_sage:'shell',herder_brindle:'diamond',
+    truffle:'plain',tuck:'plain',knotwell:'knot',guard:'plain',monk:'plain',pilgrim:'shell',old_rook:'plain',
+    shopper:'diamond',traveller:'wave',porter:'plain',farmhand:'plain',child:'plain'})[i] ?? 'leaf';
   const dye='#'+cloth;
-  const pale = ['pilgrim_sage','ferro_boatman','honey_pepe'].includes(i);
-  const border = crowd ? (i==='porter'?cream:'#'+trim) :
-    pale ? (i==='pilgrim_sage'?'#a6573d':dye) : ['miss_quill','brother_rake','brushwell'].includes(i)?gold:cream;
-  const base = pale ? cream : i==='dock_kid_a'?'#493d46':dye;
-  const cape = ({villager:'#326354',shopper:'#782d31',guard:'#2f4157'})[i] ?? dye;
-  let s = rect(0,0,256,256,'white') + rect(0,0,256,96,base);
-  if(i==='ferro_boatman') s+=repeat(16,j=>rect(j*16,0,8,49,dye));
-  if(i==='knotwell'||i==='tuck') s+=rect(107,0,42,39,cream);
-  if(i==='porter'||i==='farmhand'||i==='child') {
-    s+=repeat(16,j=>rect(j*16,0,6,94,border,.12))+repeat(6,j=>rect(0,2+j*13,256,5,border,.16));
+  // Each swatch is the garment's starting dye, before applying the warm lighting
+  // and fold shadows of the material painting. Keep skin and accessories neutral.
+  const coat=({honey_pepe:'#ebcca0',ferro_boatman:'#f4d5aa',miss_quill:'#702f47',old_murmur:'#906383',
+    dock_kid_a:'#54414a',dock_kid_b:'#306378',tuck:'#936142',suds:'#4e5d86',truffle:'#74703b',
+    brushwell:'#375461',brother_rake:'#66504a',ice_fisher_b:'#a83732',herder_brindle:'#a23f34'})[i]??dye;
+  const cape = ({villager:'#326354',shopper:'#782d31',guard:'#2f4157',honey_pepe:'#dd8d1a'})[i] ?? coat;
+  const thread=({honey_pepe:'#d78a26',miss_quill:'#f7bb6f',ferro_boatman:'#364e78',pilgrim_sage:'#a25439',
+    old_rook:'#967654',suds:'#b99460',truffle:'#ccaf78',brother_rake:'#dfba8d',tuck:'#522d23',
+    old_murmur:'#f6d2ab',brushwell:'#edbf83',porter:'#e2b379'})[i]??(crowd?'#'+trim:cream);
+  let s = rect(0,0,256,256,'white') + rect(0,0,256,96,coat);
+  if(i==='ferro_boatman') s+=repeat(14,j=>rect(j*18,0,9,53,dye));
+  if(['knotwell','tuck','dock_kid_a','dock_kid_b','child','farmhand'].includes(i)) {
+    s+=fill('M96 0L130 35L161 0Z',cream)+line('M94 0L130 36L163 0',ink,3.3)+
+      line('M98 0L130 32L159 0','#ae7743',1.7);
+    for(const y of [15,25]) s+=dot(128,y,2.3,'#764a37');
   }
-  const placket = ['miss_quill','pilgrim_sage','old_murmur','ice_fisher_b','brushwell','old_rook','guard','monk','pilgrim','shopper','child','farmhand','porter'].includes(i);
-  if (placket) {
-    s+=rect(123,0,10,91,ink,.45)+rect(122,0,1.6,91,border)+rect(132,0,1.6,91,border);
-    s+=repeat(4,j=>rect(126,7+j*7,4,3,gold));
-    s+=repeat(3,j=>stamp('leaf',border,115,47+j*11,.95,-65));
+  // Two tailored side seams follow the body's taper.
+  for(const x of [63,191]) s+=line(`M${x} 2q-6 28 -1 51t-4 36`,ink,2.8,.33);
+  if(['miss_quill','pilgrim_sage','old_murmur','ice_fisher_b','brushwell','old_rook','guard','monk','pilgrim','shopper','child','farmhand','porter'].includes(i)) {
+    s+=rect(124,0,8,90,ink,.33)+rect(123,0,2,90,thread,.83);
+    s+=repeat(3,j=>dot(128,11+j*8,2.4,gold));
+    if (i==='miss_quill'||i==='old_murmur') {
+      s+=sprig(114,61,thread,-63,1.18)+sprig(142,59,thread,-112,.84);
+    }
   }
   if (crowd) {
-    s+=rect(0,30,256,12,ink,.43)+rect(0,32,256,8,'#62332b');
-    for (const y of [33,38]) s+=repeat(43,j=>rect(j*6,y,3.6,1,gold,.83));
+    s+=rect(0,30,256,12,ink,.43)+rect(0,32,256,8,'#713e2a');
+    s+=repeat(32,j=>rect(j*8,33,5,1.5,gold,.7));
   }
-  // The painter wears splashes from his palette. The boatman's blue anchors sit above the waves.
   if(i==='brushwell') {
-    for (const [x,y,c] of [[97,62,'#ff9670'],[103,50,'#74c9d0'],[148,56,gold],[143,67,'#e15656']])
-      s+=`<path transform="translate(${x} ${y})" fill="${c}" d="M-3 3L-2 -2L0 -7L2 -3L5 -2L3 3L-1 1L-3 6ZM5 2h2v2h-2Z"/>`;
-  } else if (i==='honey_pepe') {
-    s+=repeat(16,j=>stamp('hive',dye,16*j,71,.9));
-  } else if(!['tuck','child','dock_kid_a','farmhand','porter','knotwell'].includes(i)) {
-    s+=repeat(8,j=>placket && j===3?'':stamp(style,border,16+32*j,64,1.53));
+    s+=rect(124,0,11,91,cream);
+    for (const [x,y,c] of [[99,64,'#ee7762'],[105,50,'#74c9d0'],[148,54,gold],[143,65,'#e15656']])
+      s+=`<g transform="translate(${x} ${y})">${fill('M-3 3L-2 -2L0 -7L2 -3L5 -2L3 3L-1 1L-3 6ZM5 2h2v2h-2Z',c)+dot(-5,4,1.6,c)}</g>`;
   }
-  s+=strip(91,256,['ferro_boatman','ice_fisher_a'].includes(i)?'wave':style,border);
+  if (i==='ferro_boatman'||i==='ice_fisher_a') {
+    for(const x of [104,152]) s+=stamp(i==='ice_fisher_a'?'star':'anchor',thread,x,63,1.93);
+  }
+  if(i==='old_rook') {
+    s+=patch(90,54,18,26,-15,'#795343')+patch(153,45,19,21,10,'#967253');
+  }
+  if(i==='guard') s+=fill('M116 42H140V70L128 81L116 70Z',cape)+stamp('shield',thread,128,60,1.95);
+  if(i==='monk') s+=stamp('sun',thread,128,73,1.9);
+  s+=hem(90,256,style,thread);
   s+=rect(0,96,256,48,cape);
-  s+=strip(139,256,style,i==='honey_pepe'?cream:border);
+  const capeStyle=({fisher_reed:'wave',ice_fisher_a:'plain',ice_fisher_b:'diamond',
+    guard:'plain',honey_pepe:'hive',miss_quill:'plain',truffle:'leaf'})[i]??style;
+  s+=hem(138,256,capeStyle,i==='honey_pepe'?cream:thread);
+  if (i==='old_rook') s+=patch(74,109,20,25,-16,'#a07253')+patch(157,104,19,26,13,'#786051');
+  if (i==='guard') s+=stamp('shield',gold,128,124,2);
+  if (i==='brother_rake') s+=line('M128 104V122M122 111H134',gold,3);
   if (!crowd) {
-    s+=rect(0,144,64,64,cream)+strip(203,64,style,dye);
-    for (const x of [5,58]) {
-      s+=rect(x,145,1.5,40,dye,.45)+repeat(10,j=>rect(x+(x===5?2:-2),147+j*4,1.3,2.3,dye,.68));
-    }
-    if (i==='truffle') s+=stamp('mushroom','#ab4529',32,178,1.5);
-    if (i==='honey_pepe') s+=stamp('hive',dye,32,172,1.1)+stamp('hive',dye,25,181)+stamp('hive',dye,39,181);
+    const flour=i==='tuck';
+    const apronThread=({truffle:'#a34121',honey_pepe:'#d5790d',tuck:'#704027'})[i]??dye;
+    s+=rect(0,144,64,64,flour?'#986142':cream);
+    for (const x of [5,58]) s+=rect(x,145,1.5,54,apronThread,.53);
+    if(flour) {
+      s+=repeat(40,j=>dot(27+17*Math.sin(j*3.6),170+14*Math.cos(j*.53),1+(j%4)*.5,'#e9cda6'));
+      s+=rect(0,186,64,20,cream)+repeat(4,j=>line(`M${5+j*15} 189l9 11m0 -11l-9 11`,apronThread,3));
+    } else if(i==='truffle') {
+      for(const [x,y,r] of [[12,191,6],[32,186,9],[51,190,6]]) {
+        s+=fill(`M${x-r} ${y}q${r} ${-r*2.2} ${2*r} 0Z`,apronThread)+rect(x-2,y,4,7,apronThread);
+        s+=dot(x-1,y-3,1.55,cream);
+      }
+      s+=rect(0,199,64,2,apronThread);
+    } else if(i==='honey_pepe') {
+      s+=repeat(5,j=>fill(`M${j*12+1} ${191-(j%2)*5}l3 -5h5l3 5l-3 5h-5Z`,apronThread));
+      s+=rect(0,199,64,3,apronThread);
+    } else s+=hem(201,64,i==='herder_brindle'?'diamond':i==='old_murmur'?'leaf':'wave',apronThread);
   }
-  // Neutral sleeves pick up the garment dye from vertex paint. Keep the upper
-  // part free of needlework so it also works on trousers and rolled scarves.
-  s+=rect(64,144,64,64,'#fffaf2');
-  s+='<g transform="translate(64 0)">'+strip(204,64,style,'#af7849')+'</g>';
+  s+=rect(64,144,64,64,'#fff8e9')+rect(64,188,64,3,'#966445',.5)+rect(64,201,64,3,'#8a5133',.82);
+  s+=repeat(10,j=>rect(66+j*6,194,4,2,'#a36845'));
+
   const straw = strawHats.has(i);
-  const hat = straw?'#efb65e':i==='guard'?'#9eb6cb':i==='truffle'?'#c84a2e':i==='knotwell'?'#9e5450':
-    ['suds','child','porter'].includes(i)?'#'+trim:dye;
+  const hat = straw?'#e3af68':i==='guard'?'#9eb6cb':i==='truffle'?'#bb4530':i==='knotwell'?'#9e5450':
+    ['suds','child','porter'].includes(i)?'#'+trim:i==='dock_kid_a'?'#a73d36':coat;
   s+=rect(0,208,208,48,hat);
   if(straw) {
-    const ribbon = i==='villager'?dye:'#86382a';
-    s+=rect(0,224,208,12,ink,.36)+rect(0,225,208,9,ribbon);
-    for (const y of [226,232]) s+=repeat(35,j=>rect(j*6,y,3.5,1,gold,.92));
-    s+=rect(0,248,208,2,'#724527',.7)+rect(0,250,208,2,cream);
+    if(!['pilgrim_sage','pilgrim'].includes(i)) {
+      const ribbon = i==='villager'?dye:i==='honey_pepe'?'#9c692a':'#a03624';
+      s+=rect(0,223,208,13,ink,.31)+rect(0,224,208,10,ribbon);
+      s+=repeat(32,j=>rect(j*6.5,225,4.4,1.4,gold,.86));
+      if(i==='honey_pepe') {
+        s+=sprig(80,226,'#52643b',-18);
+        for(const x of [74,85]) {
+          s+=repeat(5,j=>dot(x+4*Math.cos(1.257*j),226+4*Math.sin(1.257*j),3.1,gold))+dot(x,226,2,'#704221');
+        }
+      }
+    } else s+=repeat(16,j=>line(`M${j*13} 208v46`,'#966334',1.6));
+    s+=rect(0,248,208,3,'#84522d')+rect(0,251,208,2,cream);
   } else if(i==='guard') {
-    s+=rect(0,234,208,16,'#334362')+repeat(16,j=>rect(5+j*13,228,2.4,2.4,gold));
-    s+=strip(251,208,style,cream);
+    s+=rect(0,234,208,16,'#334362')+repeat(16,j=>dot(5+j*13,236,2.1,gold));
+    s+=rect(0,246,208,2,gold);
   } else if (['dock_kid_a','dock_kid_b','ice_fisher_b','porter','child'].includes(i)) {
-    // Centre one emblem over the brow instead of repeating a tiny motif.
-    s+=rect(0,234,208,19,ink,.25)+rect(0,250,208,1.5,cream);
-    s+=repeat(34,j=>rect(1+j*6,236,3.6,1.4,gold,.85));
-    s+=stamp(i.startsWith('dock')?'anchor':style,cream,104,242,1.55);
-  } else {
-    s+=strip(251,208,style,i==='suds'?dye:cream);
-  }
+    // Knit ribs with a single embroidered badge high on the fold.
+    s+=rect(0,226,208,27,ink,.17)+rect(0,225,208,2,ink,.47);
+    s+='<g opacity=".34">'+repeat(32,j=>line(`M${2+j*6.5} 227q-2 13 0 25`,ink,2.3))+'</g>';
+    if(i==='ice_fisher_b') s+=repeat(12,j=>stamp('diamond',cream,9+j*17,232,1.1));
+    else s+=stamp(i.startsWith('dock')?'anchor':i==='child'?'star':'knot',cream,104,228,2.65);
+  } else if(i==='truffle') {
+    s+=repeat(16,j=>dot(4+j*13,218+(j%3)*10,2+j%4,cream));
+    s+=rect(0,245,208,11,'#f5c289')+repeat(42,j=>rect(j*5,245,2,10,'#714125',.45));
+  } else if(i==='old_rook') s+=patch(70,223,18,24,-14,'#977457');
+  else if(i==='herder_brindle') s+=hem(251,208,'diamond',cream);
+  else s+=rect(0,247,208,3,ink,.27);
+
   // Dark grooves, light edge wear and a double row of flax saddle stitching.
   s+=rect(192,144,64,64,'#f3d3ae');
   for (const y of [149,186,195,203]) {
@@ -117,9 +178,14 @@ function pattern(i,[cloth,trim],crowd) {
   s+=rect(208,236,24,20,'#e6c199');
   for(const x of [212,219,226]) s+=repeat(4,j=>rect(x,237+j*5,1.6,3.4,cream));
   if(i==='lanternSpirit') {
-    s=rect(0,0,256,256,'white')+rect(0,0,256,96,'#fff6df')+strip(87,256,'wave','#c47039');
+    const lanternStamp=(style,color,x,y,scale=1)=>
+      `<g transform="translate(${x} ${y}) scale(${scale})" opacity=".53">${line(motifs[style],ink,1.75)}</g><g transform="translate(${x} ${y-.66}) scale(${scale})">${line(motifs[style],color,1.52)}</g>`;
+    const edge='#c47039';
+    s=rect(0,0,256,256,'white')+rect(0,0,256,96,'#fff6df')+
+      rect(0,72,256,18,ink,.19)+rect(0,74,256,1.3,edge)+rect(0,87,256,1.7,edge)+
+      repeat(16,j=>lanternStamp('wave',edge,8+16*j,81))+repeat(64,j=>rect(j*4,70.5,2.5,.86,edge,.86));
     s+=repeat(16,j=>rect(8+16*j,1,1.3,78,'#daa959',.64));
-    s+=repeat(8,j=>stamp('sun','#bd6536',32*j+16,32,1.6));
+    s+=repeat(8,j=>lanternStamp('sun','#bd6536',32*j+16,32,1.6));
     s+=rect(0,16,256,3,'#c47039');
   }
   return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 256 256">${s}</svg>`);
@@ -148,23 +214,28 @@ function shade(pixels,key,crowd,[linen,small,hide,straw,hair]) {
   const offset = [...key].reduce((s,c)=>s+c.charCodeAt(0),0);
   for (let y=0;y<256;y++) for (let x=0;x<256;x++) {
     const k=(256*y+x)*3;
+    // Slightly gather the warp at the waist and the shoulder seam. The two
+    // swatch scales break the repetition without painting a second map.
     const u=x+offset,v=y+offset;
+    const warp=u+Math.round(3*Math.sin(x*.093+y*.043)+1.8*Math.sin(x*.2-y*.06));
+    const weave=(Math.sin(x*2.82+y*.31)+Math.sin(y*1.7+x*.11))*.018;
     let d;
     if(key==='lanternSpirit') {
       if(y<96) d=hide(u,v)*.007;
     } else if(y<96) {
-      d=crowd && y>=31 && y<=40 ? hide(u,v)*.011 : linen(u,y+8)*.0055;
+      d=crowd && y>=31 && y<=40 ? hide(u,v)*.011 : linen(warp,y+8)*.0036
+        +small(u+34,y+26)*.0015+weave-.1*Math.exp(-((y-36)**2)/80);
     } else if(y<144) {
-      if(cape) d=linen(u+47,y-60)*.0059;
+      if(cape) d=linen(warp+47,y-60)*.0047+weave-.11*(144-y)/48;
     } else if(y<208) {
       if(x<64) {
-        if(apron) d=small(u,y-144)*.0047-.032;
-      } else if(x<128) d=small(u,y-144)*.005-.055;
+        if(apron) d=small(warp,y-144)*.0034+weave-.064;
+      } else if(x<128) d=small(warp,y-144)*.0038+weave-.063;
       else if(x<192) d=hair(u,y-144)*.0058-.115;
       else d=hide(x,y)*.011-.042;
     } else if(x<208) {
       if(hat) d=strawHats.has(key)?straw(x,y)*.0064:
-        key==='guard'?hide(x,y)*.01:small(u,y-208)*.005;
+        key==='guard'?hide(x,y)*.01:small(warp,y-208)*.0029+weave;
     } else if(y<236) {
       if(wicker) d=straw(u,v)*.0077-.09;
     } else if(x<232) d=hide(x,y)*.009;
@@ -193,7 +264,7 @@ export async function weave(dir) {
     shade(pixels,key,crowd,samples);
     const image = sharp(pixels,{raw:{width:256,height:256,channels:3}});
     await image.clone().png().toFile(path.join(dir,name+'.png'));
-    textures.set(name+'.glb',await image.webp({quality:crowd?78:86}).toBuffer());
+    if (key==='lanternSpirit') textures.set(name+'.glb',await image.webp({quality:78}).toBuffer());
   }
   return textures;
 }

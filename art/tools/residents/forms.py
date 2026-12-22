@@ -1,8 +1,12 @@
 """Mesh drawing tools. Design coordinates are game space, X right, Y up, +Z forward."""
+import json
+from pathlib import Path
 from math import cos, sin, tau, pi, sqrt
 from mathutils import Vector, Euler
 from mathutils.bvhtree import BVHTree
 import bpy
+
+HUMAN_UVS = json.loads(Path(__file__).with_name('islands.json').read_text())
 
 def vec(p):
     return Vector(p)
@@ -120,17 +124,26 @@ class Model:
             self.coat_uv(me)
         if self.uvs:
             # Island bounds in atlas pixels, with the seam hidden down the back.
-            tiles = {'coat':(0,0,256,96),'cape':(0,96,256,48),'apron':(0,144,64,64),
-                     'sleeve':(64,144,64,64),'plain':(64,144,64,42),'hair':(128,144,64,64),
-                     'leather':(192,144,64,48),'bag':(192,144,64,48),'belt':(192,192,64,16),
-                     'hat':(0,208,208,48),'wicker':(208,208,48,28),'strap':(208,236,24,20)}
+            human = self.name!='crowd_lanternSpirit'
+            if human:
+                tiles = dict(HUMAN_UVS,bag=HUMAN_UVS['leather'],plain=(116,209,64,31))
+            else:
+                tiles = {'coat':(0,0,256,96)}
             uv = me.uv_layers.new(name='Tailoring')
             for face in me.polygons:
                 coords = [self.uvs.get(i) for i in face.vertices]
                 seam = coords[0] and max(a[1] for a in coords)-min(a[1] for a in coords) > .5
                 for idx,item in zip(face.loop_indices,coords):
-                    x,y = 244,246
-                    if item and len(coords)>4:
+                    x,y = (103,245) if human else (244,246)
+                    if item and item[0]=='portrait':
+                        # Both side margins have the same skin tone. At the
+                        # back seam and the crown, sample only the margin.
+                        _,u,v = item
+                        if seam or len(coords)>4:
+                            u = 0
+                        l,t,w,h = tiles['portrait']
+                        x,y = l+2+u*(w-4),t+2+(1-v)*(h-4)
+                    elif item and len(coords)>4:
                         # Solid lining on the inside of hems and brims.
                         l,t,w,h = tiles[item[0]]
                         x,y = l+w*.21,t+h*.4

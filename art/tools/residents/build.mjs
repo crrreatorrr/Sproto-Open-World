@@ -1,6 +1,7 @@
 // npm run build:residents -- optional/gallery.blend
 import { companions } from './companions.mjs';
 import { coats } from './pelts.mjs';
+import { portraits } from './portraits.mjs';
 import { weave } from './weave.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,6 +22,7 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 const output = new Map();
 try {
   const textures = await weave(temp);
+  await portraits(temp,textures);
   await coats(temp,textures);
   await companions(temp,textures);
   execFileSync(blender, ['-b', '--factory-startup', '--python-exit-code', '1', '-t', '4',
