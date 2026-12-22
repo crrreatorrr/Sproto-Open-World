@@ -612,6 +612,7 @@ function placeProps(t: Terrain, terrainSrc: TerrainSrc, src: PlacementsSrc, grou
     return Math.sqrt(gx * gx + gz * gz);
   };
 
+  const firstScatter = out.length;
   src.scatter.forEach((rule, ri) => {
     const k = kind(rule.key);
     const rand = prng((src.seed * 1000003 + ri * 7919) >>> 0);
@@ -646,7 +647,26 @@ function placeProps(t: Terrain, terrainSrc: TerrainSrc, src: PlacementsSrc, grou
       }
     }
   });
-  return out;
+  // Thin only crowded, naturally seeded stands. Do this after placing everything so
+  // opened gaps don't move rocks, undergrowth or other species. Authored rows and
+  // individual placements always win. The cells feed rendering and physics together.
+  const spacing: Record<string, number> = {
+    grove_tree: 4.1, grove_pines: 8.3, river_pine: 3.94, river_birch: 3.95,
+    river_willow: 5.1, mtn_pine: 4.4, mtn_pine_small: 3.5, wf_pine: 4.28,
+    zen_maple_red: 4.8, zen_maple_orange: 4.8,
+  };
+  const kept = new Map<string, Instance[]>();
+  return out.filter((tree, index) => {
+    const radius = spacing[tree.key];
+    if (!radius) return true;
+    const stand = kept.get(tree.key) ?? [];
+    if (index >= firstScatter && stand.some((other) =>
+      (tree.x - other.x) ** 2 + (tree.z - other.z) ** 2 < (radius * (tree.scale + other.scale)) ** 2,
+    )) return false;
+    stand.push(tree);
+    kept.set(tree.key, stand);
+    return true;
+  });
 }
 
 // ------------------------------------------------------------------ horizon GLB

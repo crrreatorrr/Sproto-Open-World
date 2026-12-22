@@ -139,7 +139,7 @@ const RAD = Math.PI / 180;
 const LEFT = new Vector3(1, 0, 0), UP = new Vector3(0, 1, 0), FWD = new Vector3(0, 0, 1);
 
 /** A pose editor over a Map pose (node → { r, t }): world-space turns, written back as local rotations. */
-function editor(T, pose) {
+export function editor(T, pose) {
   let world = worldOfPose(T.rig, pose);
   const refresh = () => { world = worldOfPose(T.rig, pose); };
   const at = (n) => posOf(world.get(n));
@@ -581,6 +581,10 @@ export function addMoveClips(doc, shooter, T, al, rigKind, idle0, bodyNodes) {
   // slide: the constructed pose over the standing arms, set down on the floor.
   const slide = new Map([...idle0].map(([n, e]) => [n, { ...e }]));
   for (const [n, e] of slideJoints(T, J)) slide.set(n, { ...slide.get(n), ...e });
+  // Carry the staff diagonally along the slide, with the butt outside the right knee.
+  // The gun layers replace this wrist track when a firearm is equipped.
+  const sliding = editor(T, slide);
+  sliding.rotateWorld(T.rig.byName.get(J('RightHand')), new Quaternion().setFromAxisAngle(LEFT, 1.12));
   const drop = lowest(T.skin, worldOfPose(T.rig, slide)) - floor;
   const hipsParent = T.rig.parent.get(hipsT);
   const parentWorld = hipsParent ? worldOfPose(T.rig, slide).get(hipsParent) : new Matrix4();
