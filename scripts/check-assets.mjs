@@ -203,7 +203,17 @@ for (const rel of walk(ROOT)) {
     const root = doc.getRoot();
     const parts = root.listMeshes().flatMap(m => m.listPrimitives());
     if (!tris || parts.length !== 1 || !parts[0].getAttribute('COLOR_0')) fail(`${rel}: expected one painted mesh`);
-    if (root.listSkins().length !== Number(rel.startsWith('models/npcs/'))) fail(`${rel}: incorrect skin count`);
+    const actor = rel.startsWith('models/npcs/');
+    if (root.listSkins().length !== Number(actor)) fail(`${rel}: incorrect skin count`);
+    if (!actor && root.listTextures().length) fail(`${rel}: population batches only read vertex paint`);
+    if (actor) {
+      const mat = parts[0]?.getMaterial();
+      const companion = /npc_(nobu|talking_mushrooms)\.glb$/.test(rel);
+      const texture = companion ? mat?.getEmissiveTexture() : mat?.getBaseColorTexture();
+      const size = texture?.getSize();
+      if (!parts[0]?.getAttribute('TEXCOORD_0') || !size || size.some(d => d > 256))
+        fail(`${rel}: expected UVs and an embedded map up to 256 px`);
+    }
   }
   if (LIFE_MODELS.includes(rel)) {
     const root = doc.getRoot();

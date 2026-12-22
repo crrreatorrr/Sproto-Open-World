@@ -45,9 +45,16 @@ def export(model,collection,x,y,**options):
             reduction.use_collapse_triangulate = True
             if getattr(model,'eyes',None):
                 protect = obj.vertex_groups.new(name='Eyes')
+                protect.add(list(range(len(model.points))),.12,'REPLACE')
+                # Preserve enough of the broad painted surfaces for the markings to read.
+                if getattr(model,'coat_count',0):
+                    weight = .245 if model.name=='cow' else .19 if model.name in ('lost_lamb','sheep') else .132
+                    protect.add(list(range(model.coat_count)),weight,'REPLACE')
+                for indices,weight in getattr(model,'details',[]):
+                    protect.add(indices,.12+.56*weight,'REPLACE')
                 protect.add(model.eyes,1,'REPLACE')
                 reduction.vertex_group = protect.name
-                reduction.vertex_group_factor = 12
+                reduction.vertex_group_factor = 7
                 reduction.invert_vertex_group = True
             deps = bpy.context.evaluated_depsgraph_get()
             reduced = bpy.data.meshes.new_from_object(obj.evaluated_get(deps))
@@ -57,12 +64,44 @@ def export(model,collection,x,y,**options):
             source = obj.data
             obj.data = reduced
     bpy.ops.export_scene.gltf(filepath=str(folder/(model.name+'.glb')),use_selection=True,
-        export_apply=len(objects)==1,export_format='GLB',export_vertex_color='ACTIVE',export_yup=True,export_texcoords=False,
+        export_apply=len(objects)==1,export_format='GLB',export_vertex_color='ACTIVE',export_yup=True,export_texcoords=True,
         export_animation_mode='NLA_TRACKS',export_animations=len(objects)>1,export_force_sampling=True,
         export_frame_range=False,export_skins=True,export_anim_slide_to_zero=True)
     if source is not None:
         obj.data = source
         bpy.data.meshes.remove(reduced)
+    if hasattr(model,'lights') and len(args)>1:
+        glow = mat.copy()
+        glow.name = model.name+' lights'
+        tree = glow.node_tree
+        tex = tree.nodes.new('ShaderNodeTexImage')
+        tex.image = bpy.data.images.load(str(folder/'glow.png'),check_existing=True)
+        if not tex.image.packed_file:
+            tex.image.pack()
+        tex.location = (-360,-60)
+        bsdf = tree.nodes.get(shader.name)
+        bsdf.inputs['Emission Color'].default_value = (0,.94,.84,1) if model.name=='npc_nobu' else (.48,.112,.61,1)
+        tree.links.new(tex.outputs[0],bsdf.inputs['Emission Strength'])
+        objects[0].data.materials[0] = glow
+    if model.uvs and len(args)>1:
+        # Keep material preview and exported GLB in sync. Embed the atlas in the blend.
+        cloth = mat.copy()
+        cloth.name = model.name+' textiles'
+        tree = cloth.node_tree
+        tex = tree.nodes.new('ShaderNodeTexImage')
+        tex.image = bpy.data.images.load(str(folder/(model.name+'.png')))
+        tex.image.pack()
+        tex.location = (-670,-20)
+        vertex = tree.nodes.get(colour.name)
+        vertex.location = (-670,260)
+        mult = tree.nodes.new('ShaderNodeMixRGB')
+        mult.blend_type = 'MULTIPLY'
+        mult.inputs[0].default_value = 1
+        mult.location = (-310,260)
+        tree.links.new(vertex.outputs[0],mult.inputs[1])
+        tree.links.new(tex.outputs[0],mult.inputs[2])
+        tree.links.new(mult.outputs[0],tree.nodes.get(shader.name).inputs['Base Color'])
+        objects[0].data.materials[0] = cloth
     objects[-1].location = (x,y,0)
 
 residents = group('Villagers')

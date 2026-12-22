@@ -22,6 +22,7 @@ class Model:
         self.small = small
         self.points, self.colours, self.faces, self.groups = [], [], [], {}
         self.bones = {}
+        self.uvs = {}
         self.part = 'Hips'
 
     def bone(self,name,at,parent=None):
@@ -40,7 +41,7 @@ class Model:
             j = (i+1)%len(a)
             self.faces.append((a[i],a[j],b[j],b[i]))
 
-    def lathe(self, pos, rows, n=12, rot=(0,0,0), ripple=0, phase=0, style=None):
+    def lathe(self, pos, rows, n=12, rot=(0,0,0), ripple=0, phase=0, style=None, paint=None):
         origin = vec(pos)
         mat = Euler(rot).to_matrix()
         last = []
@@ -54,6 +55,9 @@ class Model:
                 if style:
                     p,pigment = style(p,pigment,k,i,t)
                 row.append(self.point(origin+mat@p,pigment))
+                if paint and not self.small:
+                    level = (y-rows[0][0])/(rows[-1][0]-rows[0][0])
+                    self.uvs[row[-1]] = (paint, (.5+i/n)%1, level)
             if last:
                 self.join(last,row)
             else:
@@ -61,15 +65,15 @@ class Model:
             last = row
         self.faces.append(last)
 
-    def oval(self,p,size,c,n=8,r=4,rot=(0,0,0),style=None):
+    def oval(self,p,size,c,n=8,r=4,rot=(0,0,0),style=None,paint=None):
         a,b,d = size
         rows = []
         for j in range(r):
             t = (1.05 if r==3 else 1.21)*(2*j/(r-1)-1)
             rows.append((b*sin(t),a*cos(t),d*cos(t),linear(c)*(.85+.26*sin(t))))
-        self.lathe(p,rows,n,rot,style=style)
+        self.lathe(p,rows,n,rot,style=style,paint=paint)
 
-    def path(self,points,radii,c,n=6):
+    def path(self,points,radii,c,n=6,paint=None):
         """Swept round profile with parallel transported radial axes."""
         path = [vec(p) for p in points]
         last = []
@@ -81,6 +85,9 @@ class Model:
             col = c[k] if isinstance(c,list) else c
             row = [self.point(p+radius*(cos(i*tau/n)*u+sin(i*tau/n)*w),
                               linear(col)*(.9+.11*cos(i*tau/n))) for i in range(n)]
+            if paint and not self.small:
+                for i,idx in enumerate(row):
+                    self.uvs[idx] = (paint,i/n,k/(len(path)-1))
             if last:
                 self.join(last,row)
             else:
@@ -110,6 +117,31 @@ class Model:
         me.from_pydata(pts,[],self.faces)
         for f in me.polygons:
             f.use_smooth = True
+        if hasattr(self,'lights'):
+            uv = me.uv_layers.new(name='Lights')
+            for loop in me.loops:
+                uv.data[loop.index].uv = (.75 if loop.vertex_index in self.lights else .25,.5)
+        if self.uvs:
+            # Island bounds in atlas pixels, with the seam hidden down the back.
+            tiles = {'coat':(0,0,256,96),'cape':(0,96,256,48),'apron':(0,144,128,64),
+                     'hair':(128,144,64,64),'leather':(192,144,64,64),'hat':(0,208,208,48)}
+            uv = me.uv_layers.new(name='Tailoring')
+            for face in me.polygons:
+                coords = [self.uvs.get(i) for i in face.vertices]
+                seam = coords[0] and max(a[1] for a in coords)-min(a[1] for a in coords) > .5
+                for idx,item in zip(face.loop_indices,coords):
+                    x,y = 232,232
+                    if item and len(coords)>4:
+                        # Solid lining on the inside of hems and brims.
+                        l,t,w,h = tiles[item[0]]
+                        x,y = l+w*.21,t+h*.4
+                    elif item:
+                        tile,u,v = item
+                        if seam and u < .5:
+                            u += 1
+                        l,t,w,h = tiles[tile]
+                        x,y = l+2+u*(w-4),t+2+(1-v)*(h-4)
+                    uv.data[idx].uv = (x/256,1-y/256)
         me.update()
         bvh = BVHTree.FromPolygons(pts,self.faces)
         paint = me.color_attributes.new(name='Paint',type='BYTE_COLOR',domain='POINT')
