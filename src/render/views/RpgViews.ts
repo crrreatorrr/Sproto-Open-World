@@ -7,6 +7,7 @@ import { ITEMS } from '../../content/items';
 import { NPCS } from '../../content/npcs';
 import { PLAYER_BODY, TICK_HZ } from '../../content/tuning';
 import type { Entity } from '../../sim/entity';
+import type { ReadonlySimView } from '../../sim/view';
 import { Animator } from '../anim/Animator';
 import { bindPortrait, isPortrait, portraitSeed, posePortrait } from '../fx/portrait';
 import { glowTexture } from '../fx/textures';
@@ -230,6 +231,7 @@ export class NpcView implements EntityView {
   private practiceYaw = 0;
   private practiceWeight = 0;
   private walks = false;
+  private footing?: { x: number; z: number; up: THREE.Vector3; local: THREE.Vector3 };
   /** The model's holder (scaled to the body), breathing when there is no idle clip. */
   private holder: THREE.Object3D | null = null;
   private breathe = false;
@@ -330,8 +332,12 @@ export class NpcView implements EntityView {
         } else if (!this.animator.overridden) this.animator.loop('idle', this.idleRate);
       }
       // A resident on its route walks while the sim moves it (Pacha L1), and idles at its points.
-      if (e.npc?.walk?.greeting && this.animator.has('greet')) {
-        this.animator.loop('greet', 1, 0.28);
+      const walk = e.npc?.walk;
+      if (walk?.greeting && this.animator.has('greet')) {
+        this.animator.loop('greet', 1, this.animator.currentClip === 'sniff' ? 0.5 : 0.28);
+      } else if (walk?.rest && this.animator.has(walk.rest)) {
+        // Follow the stop timer even if the model loaded halfway through it.
+        this.animator.scrub(walk.rest, this.animator.duration(walk.rest) - walk.wait / TICK_HZ, 0.16);
       } else if (this.walks) {
         const step = Math.hypot(e.tf.pos.x - e.tf.prevPos.x, e.tf.pos.z - e.tf.prevPos.z);
         const moving = step > 1e-4;
@@ -344,6 +350,28 @@ export class NpcView implements EntityView {
     } else if (this.breathe && this.holder) this.holder.scale.y = this.holder.scale.x * (1 + 0.012 * Math.sin(this.bob * 1.9));
     // The greybox's slow idle sway, so it reads as alive.
     else this.greybox.rotation.x = Math.sin(this.bob * 1.3) * 0.02;
+  }
+
+  /** Match the plane below Nobu's feet without tilting the name tag or
+   * changing collision. Cache the world normal while he stands and turns. */
+  alignPaws(view: ReadonlySimView, dt: number): void {
+    const model = this.holder;
+    if (!model) return;
+    const { x, y, z } = this.root.position;
+    const floor = this.footing ??= { x: Infinity, z: Infinity, up: new THREE.Vector3(0, 1, 0), local: new THREE.Vector3() };
+    if (Math.hypot(floor.x - x, floor.z - z) > 0.15) {
+      const hit = view.raycast({ x, y: y + 0.3, z }, { x: 0, y: -1, z: 0 }, 0.6);
+      if (!hit || hit.normal.y < 0.95) return;
+      floor.up.copy(hit.normal).normalize();
+      floor.x = x;
+      floor.z = z;
+    }
+    const up = floor.local.copy(floor.up).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -this.root.rotation.y);
+    const pitch = Math.atan2(up.z, up.y);
+    const roll = -Math.asin(up.x);
+    model.rotation.x = THREE.MathUtils.damp(model.rotation.x, pitch, 24, dt);
+    model.rotation.z = THREE.MathUtils.damp(model.rotation.z, roll, 24, dt);
+    model.position.y = -model.position.z * Math.tan(model.rotation.x);
   }
 
   /** A warden demonstrates once after the visitor closes the lesson. Face across the

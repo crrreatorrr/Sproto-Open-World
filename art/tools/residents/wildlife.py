@@ -207,6 +207,7 @@ class Companion(Model):
                           (.077*s,.344+.037*j,.033-.101*j),(.33*s,-1,.1),.047,.022)
         self.part = 'Chest'
 
+        self.bone('Bib',(0,.751,.641),'Chest')
         self.bone('Scarf',(-.241,.851,.285),'Chest')
         self.part = 'Chest'
         self.kerchief()
@@ -277,6 +278,9 @@ class Companion(Model):
                     row.append(idx)
                     if side==1:
                         self.uvs[idx] = ('bib',i/16,v)
+                        # Gather the lower cloth as the neck bends forward.
+                        fold = (1-v)*point**.72
+                        self.weights[idx] = {'Chest':1-fold,'Bib':fold}
                     else:
                         self.uvs[idx] = ('scarf',i/16,v)
                     if i and k:

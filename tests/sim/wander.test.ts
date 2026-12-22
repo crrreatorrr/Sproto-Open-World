@@ -72,18 +72,50 @@ const angleDiff = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b),
 /** Park the player far from everyone (no bark, no talk). */
 const park = (w: SimWorld) => stand(w, 300, 60);
 
+function placeNobu(w: SimWorld, id: string) {
+  const home = SPROUTVALE_CONTENT.npcs.find(n => n.id === id)!;
+  const [x, , z] = home.pos;
+  const [cx, cz] = cellOf(x, z);
+  w.loadCell({ cx, cz, heights: new Float32Array(CELL_RES * CELL_RES).fill(V), shapes: [] });
+  w.populateWorld({ ...region([]), npcs: [{ ...home, pos: [x, V, z] }] });
+  const dog = npc(w, id);
+  return { dog, x, z };
+}
+
 describe('wander routes', () => {
+  it.each([['nobu', 'sniff'], ['nobu_pass', 'look']])('%s leaves a %s to greet a visitor', async (id, rest) => {
+    const { w } = await village({ populate: false });
+    try {
+      const { dog } = placeNobu(w, id);
+      for (let i = 0; i < 10 * TICK_HZ && !dog.npc!.walk?.rest; i++) tick1(w);
+      const walk = dog.npc!.walk!;
+      expect(walk.rest).toBe(rest);
+      const leg = walk.leg;
+      const pos = { ...dog.tf.pos };
+      for (let i = 0; i < TICK_HZ; i++) tick1(w);
+      standBy(w, id, 1.5);
+      tick1(w);
+      expect(walk.greeting).toBe(true);
+      expect(walk.rest).toBeUndefined();
+      expect(walk.leg).toBe(leg);
+      expect(dog.tf.pos).toEqual(pos);
+      park(w);
+      for (let i = 0; i < TICK_HZ; i++) tick1(w);
+      expect(walk.leg).toBe(leg + 1);
+      expect(walk.rest).toBeUndefined();
+      expect(flatDist(dog.tf.pos, pos.x, pos.z)).toBeGreaterThan(0);
+    } finally {
+      w.dispose();
+    }
+  });
+
   it.each(['nobu', 'nobu_pass'])('%s walks every stop, stays close to home and repeats', async id => {
     const { w } = await village({ populate: false });
     try {
-      const home = SPROUTVALE_CONTENT.npcs.find(n => n.id === id)!;
-      const [x, , z] = home.pos;
-      const [cx, cz] = cellOf(x, z);
-      w.loadCell({ cx, cz, heights: new Float32Array(CELL_RES * CELL_RES).fill(V), shapes: [] });
-      w.populateWorld({ ...region([]), npcs: [{ ...home, pos: [x, V, z] }] });
-      const dog = npc(w, id);
+      const { dog, x, z } = placeNobu(w, id);
       const points = NPCS[id].route!.points;
       const stops: number[] = [];
+      const rests = new Set<string>();
       let radius = 0;
       let maxStep = 0;
       for (let i = 0; i < 55 * TICK_HZ && stops.length <= points.length; i++) {
@@ -94,11 +126,13 @@ describe('wander routes', () => {
         const walk = dog.npc!.walk!;
         if (walk.wait && stops.at(-1) !== walk.leg) {
           stops.push(walk.leg);
+          rests.add(walk.rest ?? 'idle');
           expect(flatDist(pos, ...points[walk.leg])).toBeLessThan(0.03);
           expect(w.locate(id)).toMatchObject({ x: pos.x, z: pos.z });
         }
       }
       expect(stops).toEqual([...points.keys(), 0]);
+      expect(rests).toEqual(new Set(['idle', 'sniff', 'look']));
       expect(radius).toBeGreaterThan(3);
       expect(radius).toBeLessThanOrEqual(4);
       expect(maxStep * TICK_HZ).toBeCloseTo(0.72, 3);

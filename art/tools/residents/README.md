@@ -38,11 +38,13 @@ Both models have a three-second `attack` clip authored by `warden_motion.py`. Ro
 
 [Nobu](../../../docs/concepts/nobu.webp) is a white male Akita wearing a blue handkerchief. He stays within four metres of X 184, Z 368 or X 256, Z 488. The fur texture generator in `companions.mjs` samples the white coat in this painting. Update the flank and forehead sample positions if the composition changes. The hem and embroidered stitches use a separate part of the same atlas.
 
-Nobu’s 12-second idle in `akita_motion.py` includes a listening tilt, ear movement, a soft smile and three unevenly spaced blinks. The upper and lower lids meet along a curved line, with more travel on the upper lid. The rig samples this clip at 24 fps so short blinks survive the dialogue portrait’s 12 Hz refresh. He rests briefly at each stop on his route. Preview frames 34, 69 and 146 for a quick blink, the tilt and the longer smiling blink.
+Nobu’s 12-second idle in `akita_motion.py` includes a listening tilt, ear movement, a soft smile and three unevenly spaced blinks. The upper and lower lids meet along a curved line, with more travel on the upper lid. The rig samples this clip at 24 fps so short blinks survive the dialogue portrait’s 12 Hz refresh. Preview frames 34, 69 and 146 for a quick blink, the tilt and the longer smiling blink.
 
 Both routes in `src/content/npcs.ts` use a 0.72 m/s walk. The four-beat gait in `akita_walk.py` covers 0.55744 metres per cycle at game scale. The renderer sets the playback rate from actual movement.
 
-Nobu stops and turns to greet a player within 4.5 metres. The six-second `greet` loop includes a wag, an ear lift and a smiling blink. His dialogue portrait also uses `greet`. When the conversation ends and visitors move beyond 6 metres, he turns back and resumes the interrupted leg or pause.
+At each arrival the simulation chooses an ordinary pause, a 2.75-second double sniff or a 3-second look around. An eleven-stop sequence shifts the gestures along both routes on successive laps. The bib has a separate joint so it can swing clear of the front legs. The renderer tilts the model to the terrain under the paws.
+
+Nobu stops and turns to greet a player within 4.5 metres. The six-second `greet` loop includes a wag, an ear lift and a smiling blink. His dialogue portrait also uses `greet`. When the conversation ends and visitors move beyond 6 metres, he turns back and resumes his route. A greeting cancels a sniff or glance for that stop.
 
 ### Wildlife animation
 
@@ -62,7 +64,7 @@ The exporter reduces a temporary mesh in the bind pose so the game skin never in
 
 ## Game integration
 
-- 18 resident models each carry an idle and a walk animation. Rowan and Alder have idle and attack clips. Nobu has idle, walk and greet clips. The Talking Mushrooms carry an idle. The game loads these from the model manifest. All 22 have one skin and one painted material per model.
+- 18 resident models each carry an idle and a walk animation. Rowan and Alder have idle and attack clips. Nobu has idle, walk, greet, sniff and look clips. The Talking Mushrooms carry an idle. The game loads these from the model manifest. All 22 have one skin and one painted material per model.
 - 25 wildlife species and 10 crowd types share the existing per-type instance batches. The first visible batch requests its GLB on the low-priority queue. The original primitive stays visible while loading or if the request fails. The batch keeps its transforms, visibility range and population limits. A textured batch owns one Lambert material and one map, released together on disposal. The shared fallback material stays available for other batches. The renderer blends the wildlife idle and locomotion clips by speed. Each visible slot has its own phase. The `animalRig` module loads on demand and writes joint matrices into a texture shared by the batch, including its shadow passes. Distant poses update at 24 Hz beyond 16 m and 12 Hz beyond 30 m.
 - The four Willowrun Gather objects reuse the same small lamb via `prop_lost_lamb`. Each lamb plays its own idle until gathered. The expansion registry provides the fallback.
 - The asset checks apply the triangle budgets from the [HD asset inventory](../../../docs/art/2026-12-08-pacha-hd-assets.csv). The cap is 6,000 triangles for each named NPC, 1,200 per crowd type, 800 for the quest lamb, 400 for the bat, bee and glow snail, and 650 for the other ambient animals. The 18 named villagers, both wardens, 10 crowd figures and 26 animals including the lamb each combine one 256 × 256 embedded WebP with painted vertex colours. Both animated companions use a 256 × 256 WebP colour map. The Talking Mushrooms also use a 128 × 128 PNG light mask. `companions.mjs` bakes both maps against the same UV layout in `wildlife.py`. The larger source paintings stay out of the game build.

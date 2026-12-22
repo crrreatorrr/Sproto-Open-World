@@ -466,6 +466,9 @@ export interface Npc {
 export interface NpcWalk {
   /** A nearby visitor has interrupted this route until they move away. */
   greeting?: boolean;
+  /** Optional stop animation and the next choice in Nobu's route sequence. */
+  rest?: 'sniff' | 'look';
+  nextRest?: number;
   /** The route point it is walking to, or standing at. */
   leg: number;
   /** Ticks left standing at that point; 0 while walking. */

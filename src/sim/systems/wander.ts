@@ -34,6 +34,10 @@ export interface WanderCtx {
 
 /** Near enough to a route point to stand at it (m). */
 const ARRIVE = 0.02;
+// Eleven stops shifts the pattern each lap on both the five- and six-stop
+// routes. Ordinary pauses give each new distraction room to read.
+const NOBU_RESTS = ['sniff', null, 'look', null, null, 'sniff', null, 'look', null, 'look', null] as const;
+const REST_SECONDS = { sniff: 2.75, look: 3 };
 /** Blocked this long (someone standing in the way), a walker gives up on the point and goes on (ticks). */
 const STUCK_TICKS = 3 * TICK_HZ;
 /** A player this far above or below doesn't count as passing by (m). */
@@ -83,6 +87,12 @@ export function wander(ctx: WanderCtx): void {
           }
         }
         walk.greeting = !!visitor;
+        if (visitor && walk.rest) {
+          // The visitor replaces the distraction. Never return to a
+          // half-finished nose dip when the player walks away.
+          delete walk.rest;
+          walk.wait = Math.min(walk.wait, Math.round(0.25 * TICK_HZ));
+        }
       }
       if (visitor) {
         const dx = visitor.tf.pos.x - x, dz = visitor.tf.pos.z - z;
@@ -122,7 +132,10 @@ function walkRoute(ctx: WanderCtx, e: Entity, def: NpcDef, walk: NpcWalk): void 
   const points = route.points;
   if (walk.wait > 0) {
     turn(e, walk.face);
-    if (--walk.wait === 0) walk.leg = (walk.leg + 1) % points.length;
+    if (--walk.wait === 0) {
+      delete walk.rest;
+      walk.leg = (walk.leg + 1) % points.length;
+    }
     return;
   }
   const leg = walk.leg % points.length;
@@ -133,7 +146,14 @@ function walkRoute(ctx: WanderCtx, e: Entity, def: NpcDef, walk: NpcWalk): void 
   if (dist <= ARRIVE || walk.stuck >= STUCK_TICKS) {
     // At the point: stand there facing the task, the way it walked in.
     walk.stuck = 0;
-    walk.wait = Math.max(1, Math.round((route.pause ?? DEFAULT_PAUSE_S) * TICK_HZ));
+    if (def.model === 'npc_nobu' && dist <= ARRIVE) {
+      const index = walk.nextRest ?? (def.id === 'nobu_pass' ? 2 : 0);
+      const rest = NOBU_RESTS[index];
+      walk.nextRest = (index + 1) % NOBU_RESTS.length;
+      if (rest) walk.rest = rest;
+    }
+    const seconds = walk.rest ? REST_SECONDS[walk.rest] : route.pause ?? DEFAULT_PAUSE_S;
+    walk.wait = Math.max(1, Math.round(seconds * TICK_HZ));
     return;
   }
   walk.face = Math.atan2(dx, dz);

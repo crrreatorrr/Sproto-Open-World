@@ -1,4 +1,4 @@
-"""Nobu's listening idle, greeting and walk. Times are in frames at 24 fps."""
+"""Nobu's listening idle, greeting, walk and pauses. Times are in frames at 24 fps."""
 from math import sin, cos, tau
 from akita_walk import stride_pose
 
@@ -9,7 +9,7 @@ sample_limit = IDLE_FRAMES
 
 
 def clips(model):
-    return {'idle':IDLE_FRAMES,'greet':GREET_FRAMES,'walk':24}
+    return {'idle':IDLE_FRAMES,'greet':GREET_FRAMES,'walk':24,'sniff':66,'look':72}
 
 
 def pulse(f,start,peak,hold,end):
@@ -69,7 +69,70 @@ def greeting(model,name,t):
     return pitch,yaw,roll,x,y,z
 
 
+def resting(model,name,t,sniff):
+    """A deliberate scent check or an ear-led glance in two directions."""
+    f = t/tau*(66 if sniff else 72)
+    pitch = yaw = roll = x = y = z = 0
+    side = 1 if name.startswith('Left') else -1
+    if sniff:
+        dip = pulse(f,3,22,46,64)
+        # Two short inhalations, then follow the scent sideways before rising.
+        breath = pulse(f,22,25,26,30)+.82*pulse(f,32,35,36,40)
+        trace = pulse(f,7,21,24,36)-.92*pulse(f,28,42,45,58)
+        if name=='Chest':
+            pitch = 1.498*dip+.018*breath
+            yaw = .105*trace
+            y,z = -.029*dip,.123*dip
+        elif name=='Head':
+            pitch = -.39*dip+.026*breath+.078*pulse(f,1,11,13,21)
+            roll = -.081*trace
+        elif name=='Bib':
+            gather = pulse(f,5,21,47,63)
+            pitch = -.48*gather
+            y,z = .224*gather,-.02*gather
+        elif name=='Scarf':
+            pitch = -1.18*pulse(f,5,24,48,65)
+            yaw = .106*trace
+        elif name.endswith('Ear'):
+            pitch = -.17*dip+.058*breath
+            roll = -side*(.105*dip+.092*pulse(f+side*2,42,45,46,50))
+        elif name.endswith('Lid'):
+            blink = pulse(f,7,9,10,13)+pulse(f,48,50,51,54)
+            x,y,z = model.lid_axes[name]*(blink+(1-blink)*.1*dip)
+        elif name=='Tail':
+            pitch = -.075*dip
+            roll = .135*sin(t*2)*dip
+        elif name=='TailCurl':
+            roll = .064*sin(t*2-.52)*dip
+    else:
+        # An ear catches the sound a fraction before the head turns.
+        first = pulse(f,6,19,27,41)
+        second = pulse(f,31,45,53,69)
+        shift = first-.72*second
+        if name=='Chest':
+            yaw = .117*shift
+            y = .011*first+.006*second
+        elif name=='Head':
+            yaw = .485*shift
+            pitch = -.107*first+.023*second
+            roll = .082*pulse(f,16,24,28,36)-.054*second
+        elif name.endswith('Ear'):
+            flick = pulse(f+2*side,1,6,11,20)+pulse(f-3*side,31,35,37,42)
+            pitch = -.18*flick+.038*second
+            roll = side*.061*flick-.079*shift
+        elif name.endswith('Lid'):
+            x,y,z = model.lid_axes[name]*pulse(f,31,33,34,37)
+        elif name=='Tail':
+            roll = -.063*shift+.071*sin(3*t)*first
+        elif name=='Scarf':
+            yaw = -.075*shift
+            roll = -.034*second
+    return pitch,yaw,roll,x,y,z
+
+
 def pose(model,clip,name,t):
+    if clip in ('sniff','look'):
+        return resting(model,name,t,clip=='sniff')
     if clip=='greet':
         return greeting(model,name,t)
     if clip=='walk':

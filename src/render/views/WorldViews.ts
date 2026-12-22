@@ -262,6 +262,7 @@ export class WorldViews {
       // Skinned meshes aren't frustum culled: a bull left far behind shouldn't cost a draw.
       if (e.mount && me) v.root.visible = Math.hypot(e.tf.pos.x - me.tf.pos.x, e.tf.pos.z - me.tf.pos.z) <= MOUNT_DRAW_RANGE;
       v.update(e, alpha, dt, view.now);
+      if (e.view.model === 'npc_nobu' && !e.settle && v instanceof NpcView) v.alignPaws(view, dt);
       if (me && (e.npc?.id === 'rowan' || e.npc?.id === 'alder') && v instanceof NpcView) v.demonstrate(e, me, dt, this.late?.WardenGaze);
       if (e.interactable?.kind === 'chest' && (v instanceof ChestView || v instanceof DeferredView) && view.entities.some((p) => p.kind === 'player' && lanternShimmer(p, view.now, e.tf.pos))) v.lanternTwinkle();
       if (e.brain) this.enemyShadow(e, v, me);

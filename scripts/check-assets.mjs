@@ -117,7 +117,7 @@ const RESIDENT_ART = new Set(JSON.parse(fs.readFileSync('art/tools/residents/fil
 for (const file of RESIDENT_ART) {
   if (file.startsWith('models/npcs/')) {
     REQUIRED_CLIPS[file] = /npc_(rowan|alder)\.glb$/.test(file) ? ['idle', 'attack']
-      : file.endsWith('/npc_nobu.glb') ? ['idle', 'greet', 'walk']
+      : file.endsWith('/npc_nobu.glb') ? ['idle', 'greet', 'walk', 'sniff', 'look']
       : file.endsWith('/npc_talking_mushrooms.glb') ? ['idle'] : ['idle', 'walk'];
   } else if (!file.startsWith('models/life/crowd_')) {
     const movement = /\/(bee|bat|eagle)\.glb$/.test(file) ? 'fly'
