@@ -3,6 +3,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
+import { embellish } from './plumage.mjs';
+import { fur } from './fur.mjs';
 import { eye } from './eyes.mjs';
 
 const surfaces = {
@@ -103,6 +105,7 @@ function fadeBelly(pixels) {
 }
 
 export async function coats(temp,textures) {
+  const swatches = await Promise.all([0,1,2,3].map(i=>swatch('furs',i,256)));
   const short = await swatch('coats',0,112,44);
   const materials = ['short','curls','tufts','down','cow','deer','cat','scales'];
   for (const [surface,ids] of Object.entries(surfaces)) {
@@ -118,10 +121,13 @@ export async function coats(temp,textures) {
     }
     for (let y=238;y<256;y++) pixels.fill(255,3*(256*y+238),3*(256*y+256));
     for (const id of ids.split(' ')) {
+      const paint = Buffer.from(pixels);
+      embellish(id,paint);
+      fur(id,paint,swatches);
       const layers = [{input:eye(id),left:0,top:192}];
       if (surface==='scales') layers.push({input:fishPattern(id),top:0,left:0,blend:'multiply'});
-      const webp = await sharp(pixels,{raw:{width:256,height:256,channels:3}})
-        .composite(layers).webp({quality:83,smartSubsample:true}).toBuffer();
+      const webp = await sharp(paint,{raw:{width:256,height:256,channels:3}})
+        .composite(layers).webp({quality:87,smartSubsample:true}).toBuffer();
       const png = await sharp(webp).png().toBuffer();
       await fs.writeFile(path.join(temp,id+'.png'),png);
       textures.set(id+'.glb',webp);

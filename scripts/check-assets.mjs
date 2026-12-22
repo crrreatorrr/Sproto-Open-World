@@ -205,17 +205,19 @@ for (const rel of walk(ROOT)) {
     if (!tris || parts.length !== 1 || !parts[0].getAttribute('COLOR_0')) fail(`${rel}: expected one painted mesh`);
     const actor = rel.startsWith('models/npcs/');
     if (root.listSkins().length !== Number(actor)) fail(`${rel}: incorrect skin count`);
-    const maps = root.listTextures();
-    if (actor || maps.length) {
-      const mat = parts[0]?.getMaterial();
-      const companion = /npc_(nobu|talking_mushrooms)\.glb$/.test(rel);
-      const texture = companion ? mat?.getEmissiveTexture() : mat?.getBaseColorTexture();
-      const size = texture?.getSize();
-      if (!actor && (maps.length !== 1 || texture?.getMimeType() !== 'image/webp' || texture.getURI()
-          || mat?.getBaseColorTextureInfo()?.getTexCoord() !== 0))
-        fail(`${rel}: textured batches require one embedded WebP base colour map on UV set 0`);
-      if (!parts[0]?.getAttribute('TEXCOORD_0') || !size || size.some(d => d > 256))
-        fail(`${rel}: expected UVs and an embedded map up to 256 px`);
+    const mat = parts[0]?.getMaterial();
+    const companion = /npc_(nobu|talking_mushrooms)\.glb$/.test(rel);
+    const texture = mat?.getBaseColorTexture();
+    const size = texture?.getSize();
+    if (!parts[0]?.getAttribute('TEXCOORD_0') || mat?.getBaseColorTextureInfo()?.getTexCoord() !== 0
+        || texture?.getMimeType() !== 'image/webp' || texture.getURI() || !size || size.some(d => d > 256))
+      fail(`${rel}: expected one embedded WebP albedo up to 256 px on UV set 0`);
+    if (root.listTextures().length !== (companion ? 2 : 1)) fail(`${rel}: unexpected texture count`);
+    if (companion) {
+      const glow = mat?.getEmissiveTexture();
+      const lightSize = glow?.getSize();
+      if (!lightSize || lightSize.some(d => d > 128) || glow.getURI() || mat.getEmissiveTextureInfo()?.getTexCoord() !== 0)
+        fail(`${rel}: expected an embedded glow map up to 128 px on UV set 0`);
     }
   }
   if (LIFE_MODELS.includes(rel)) {

@@ -82,14 +82,23 @@ class Crowd(Carving):
         if id in ['child','farmhand','porter','monk']:
             self.sweep([(-.391,2.556,.266),(-.227,2.317,.413),(.267,1.834,.422),(.477,1.548,.276)],
                        [.064]*4,BOOT if id!='monk' else t,4)
-            self.wrap('leather',4,[0,.25,.78,1])
+            self.wrap('strap',4,[0,.25,.78,1])
         if id in ['child','monk','traveller','porter','farmhand','pilgrim']:
             scarf = 'b53e32' if id in ['farmhand','child'] else t
             self.loft([((0,2.451,.024),.371,.38,scarf),((0,2.609,.027),.476,.411,scarf),
                        ((0,2.783 if id!='porter' else 2.979,0),.32,.321,scarf)],9,(.147,0,.098))
-            self.wrap('leather',9,[0,.5,1])
+            self.wrap('plain',9,[0,.5,1])
         self.inset((0,2.507,.465),.079,.083,GOLD,0,7,.038)
         self.sweep([(0,2.53,0),(0,2.928,0)],[.235,.224],self.skin,5)
+
+    def hair_uv(self,n,rows):
+        # The two pole vertices sit outside the regular rings of a round lock.
+        end = len(self.points)-1
+        start = end-rows*n-1
+        self.uvs[start] = ('hair',.5,0)
+        for j in range(rows*n):
+            self.uvs[start+1+j] = ('hair',((j+n//2)%n)/n,(1+j//n)/(rows+1))
+        self.uvs[end] = ('hair',.5,1)
 
     def portrait(self):
         id,hair,skin = self.id,self.hair,self.skin
@@ -112,6 +121,7 @@ class Crowd(Carving):
             self.bulb((0,3.813,-.205),(.174,.175,.198),hair,7)
         else:
             self.bulb((0,3.302,-.144),(.529,.502,.436),hair,7,2)
+            self.hair_uv(7,2)
             for s in [-1,1]:
                 self.sweep([(.064*s,3.666,.258),(.272*s,3.534,.328),(.422*s,3.389,.177),(.438*s,3.104,.129)],
                            [.147,.186,.093,0],hair,4)
@@ -120,6 +130,7 @@ class Crowd(Carving):
         if id in ['guard','pilgrim','monk','traveller']:
             self.loft([((0,2.475 if id=='pilgrim' else 2.621,.341),.048,.064,hair),
                        ((0,2.839,.24),.329,.26,hair),((0,3.051,.13),.41,.324,hair)],8)
+            self.wrap('hair',8,[0,.61,1])
             for s in [-1,1]:
                 self.sweep([(0,3.013,.478),(.127*s,2.987,.484),(.272*s,3.047,.387)],[.029,.073,0],hair,4)
         if id in ['villager','farmhand','pilgrim','guard']:
@@ -135,6 +146,7 @@ class Crowd(Carving):
         if id=='villager':
             for j in range(4):
                 self.bulb((-.455+.053*(j%2),3.08-j*.181,.114+j*.113),(.146,.167,.146),hair,4)
+                self.hair_uv(4,2)
         if id in ['child','porter']:
             self.oval((-.06,3.673,-.046),(.608,.305,.601),WHITE,10,4,(0,0,.116),paint='hat')
             self.lathe((0,3.519,0),[(0,.547,.537,WHITE),(.094,.57,.558,WHITE)],10,(-.089,0,.074),paint='hat')
@@ -162,7 +174,7 @@ class Crowd(Carving):
             cuff = vec(elbow).lerp(vec(hand),.802)
             self.sweep([(.42*s,2.426,0),(.582*s,2.284,.038),elbow,cuff,hand],[.166,.226,.161,.204,.121],
                        [cloth,cloth,cloth,t,self.skin],5)
-            self.wrap('apron',5,[1,.81,.44,.09,0])
+            self.wrap('sleeve',5,[0,.18,.53,.94,1])
             self.bulb(hand,(.142,.165,.146),self.skin,5)
         if id in ['guard','pilgrim']:
             self.sweep([(.784,.036,.438),(.784,3.633,.438)],[.049,.047],WOOD,5,True)
@@ -171,7 +183,7 @@ class Crowd(Carving):
                 self.lathe((.784,3.511,.438),[(0,.089,.072,GOLD),(.249,.153,.087,STEEL),(.667,.007,.006,'e6fafa')],4)
             else:
                 self.bulb((.784,3.591,.438),(.116,.138,.116),GOLD,6)
-                self.box((0,2.193,-.518),(.416,.411,.275),BOOT)
+                self.box((0,2.193,-.518),(.416,.411,.275),BOOT,paint='bag')
         if id in ['monk','farmhand']:
             z = .682
             self.sweep([(-.425,2.556,z),hands[0],hands[1],(.764,.472,z),(.973,.086,z)],
@@ -186,23 +198,24 @@ class Crowd(Carving):
                 self.bulb((.465*sin(a),2.183+.253*abs(sin(a)),.43*cos(a)),(.046,.051,.046),
                           BOOT if j%3 else GOLD,4,1)
         if id=='farmhand':
-            self.box((.435,1.652,.327),(.193,.18,.081),BOOT,(.05,.364,-.071))
-            self.box((.468,1.721,.404),(.191,.083,.051),'a15838',(0,.364,-.071))
+            self.box((.435,1.652,.327),(.193,.18,.081),BOOT,(.05,.364,-.071),paint='bag')
+            self.box((.468,1.721,.404),(.191,.083,.051),'a15838',(0,.364,-.071),paint='bag')
             self.inset((.516,1.657,.458),.033,.043,GOLD,.36)
         if id=='porter':
-            self.box((0,2.325,-.67),(.567,.829,.349),'b5854c')
+            self.box((0,2.325,-.67),(.567,.829,.349),'b5854c',paint='bag')
             for s in [-1,1]:
                 self.box((s*.31,2.334,-.674),(.058,.847,.37),BOOT)
                 self.sweep([(s*.33,2.881,-.557),(s*.36,2.647,.096),(s*.411,2.227,.412),
                             (s*.463,1.659,.097)],[.081]*4,BOOT,4)
+                self.wrap('strap',4,[0,.23,.57,1])
             self.sweep([(-.716,3.245,-.792),(.716,3.245,-.792)],[.216,.216],t,9,True)
         if id=='child':
             for s in [-1,1]:
                 self.sweep([(0,2.491,.387),(.12*s,2.329,.429),(.116*s,2.19,.412)],
                            [.051,.066,0],t,5)
             self.inset((0,3.717,.529),.063,.066,GOLD,n=5)
-            self.box((.471,1.487,.377),(.207,.218,.119),BOOT,(0,.45,.055))
-            self.box((.512,1.577,.472),(.21,.103,.061),'ad6638',(0,.45,.055))
+            self.box((.471,1.487,.377),(.207,.218,.119),BOOT,(0,.45,.055),paint='bag')
+            self.box((.512,1.577,.472),(.21,.103,.061),'ad6638',(0,.45,.055),paint='bag')
             self.inset((.564,1.518,.547),.047,.059,GOLD,.45,5)
         if id=='shopper':
             self.loop((-.786,1.334,.371),.191,.25,.036,BOOT,8,sides=3)
@@ -216,7 +229,7 @@ class Crowd(Carving):
             self.lathe((0,1.656,.713),[(0,.165,.172,WOOD),(.283,.354,.342,'b36330'),(.331,.35,.35,GOLD)],10)
         if id=='villager':
             self.lathe((0,1.59,.715),[(0,.347,.259,BOOT),(.299,.434,.298,'c77c41'),
-                      (.394,.472,.312,'f7b75a'),(.459,.454,.307,WOOD)],10,ripple=.053)
+                      (.394,.472,.312,'f7b75a'),(.459,.454,.307,WOOD)],10,ripple=.053,paint='wicker')
             for j,fruit in enumerate(['cd4221','9ebc33','ef8027']):
                 self.bulb(((j-1)*.224,2.083,.708),(.151,.146,.154),fruit,5)
 

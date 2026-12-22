@@ -89,6 +89,8 @@ class Fauna(PaintedAnimal):
                     (.107,.051,.063,.008,leg),(h*.49,.058,.071,-.089 if f<0 else .025,leg),
                     (h*.723,.096,.124 if f<0 else .097,.065 if f<0 else -.028,leg),
                     (h*1.015,.079,.092,-shift,coat)]],4,shape=legshape,phase=.52)
+                if cow:
+                    self.flank(start,-.498,.442,h,depth)
                 for idx in range(foot_start,foot_start+5):
                     self.patches[idx] = '463230' if self.name!='sheep' else 'a0938b'
                 self.keep(start,.111)
@@ -121,14 +123,19 @@ class Fauna(PaintedAnimal):
             self.keep(bell,.484)
             self.bulb((0,h-.127,.528),(.029,.031,.029),'bf7a21',5,1)
             self.bare(collar)
+            # Mirror the leather grain at the back and front of the collar.
+            for i in range(20):
+                self.samples[collar+i] = (234+17*(i//10),149+77*abs((i%10)/5-1))
+            for i in range(40):
+                self.samples[bell+i] = (234+17*(i//8)/4,149+77*abs((i%8)/4-1))
         if deer or goat:
             self.sweep([(0,y-.103,.538),(0,y-.191,.547),(0,y-(.374 if goat else .406),.612 if goat else .445)],
                        [.083,.071,0],[CREAM,'ffdeae',coat],6)
         r = .138 if deer else .159 if goat else .181
         muzzle = 'ef9d85' if cow else 'ebbf8d' if deer else mask
         def face(v,col,k,j,a):
-            if cow and abs(sin(a))>.59 and 1<=k<=3:
-                col = linear('864932')
+            if cow and k<5:
+                col = linear('fff7eb')
             if deer and cos(a)>.38:
                 col = linear('ffdea2')
             return v,col*(.947-.173*cos(a))
@@ -212,12 +219,7 @@ class Fauna(PaintedAnimal):
         height = .173 if cat else .156 if otter else .231
         length = 1.163 if otter else .807 if squirrel else 1
         def pelt(v,col,k,j,a):
-            if cat:
-                col = linear('fff9ef')
-            elif cos(a)>.397:
-                col = blend(col,bib,.89)
-            elif cos(a)<-.438:
-                col *= .757
+            col = linear('fff9ef')
             return v,col
         profile = [(-.439,0),(-.367,.756),(-.262,1),(-.137,1.009),(-.009,.968),
                    (.122,.846),(.233,.874),(.298,.719),(.358,0)]
@@ -230,8 +232,8 @@ class Fauna(PaintedAnimal):
         def face(v,col,k,j,a):
             if k==1:
                 col = blend(col,bib,.634)
-            if cat and k in (4,5) and j%2==0:
-                col = linear('994127')
+            if cat:
+                col = linear('ffeed5')
             return v,col
         start = len(self.points)
         self.loft([((0,neck+y,z),r*w,d,c) for y,z,w,d in [
@@ -262,6 +264,12 @@ class Fauna(PaintedAnimal):
                            [.092,.089,.058,.047],[c,c,c,foot],6)
             else:
                 self.bulb((.151*s,.233,-.147),(.137,.209,.213),c,8,3,(-.378,0,0))
+            if cat or otter:
+                self.flank(start,-.439*length,.358*length,h,height)
+            else:
+                self.panel(start,scale=.81)
+                for i in range(start,len(self.points)):
+                    self.colours[i] = linear('fff5ec')
             self.keep(start,.08)
             self.foot(.147*s,-.173 if cat or otter else -.061,foot,back=rabbit or squirrel)
             if squirrel:
@@ -275,6 +283,8 @@ class Fauna(PaintedAnimal):
                 z = .269+.046*s
                 self.sweep([(.091*s,h-.008,.174),(.153*s,.223,.162),(.148*s,.131,z-.032),(.151*s,.041,z)],
                            [.08,.066,.048,.041],[c,c,c,foot],6)
+                if cat or otter:
+                    self.flank(start,-.439*length,.358*length,h,height)
                 self.keep(start,.109)
                 self.foot(.151*s,z+.031,foot)
         start = len(self.points)
@@ -300,10 +310,16 @@ class Fauna(PaintedAnimal):
                        [CREAM if k>=9 else '963824' if cat and k%2 else c for k in range(len(z))],7)
             if squirrel:
                 self.panel(start)
+                for i in range(start,len(self.points)):
+                    self.colours[i] = linear('fffafa')
             self.keep(start,.104)
         else:
+            start = len(self.points)
             self.sweep([(0,h,-.34),(0,.172,-.509),(.026,.09,-.703),(.124,.057,-.881),
                         (.248,.043,-.944),(.355,.054,-.919)],[.132,.113,.083,.05,.029,0],c,7)
+            self.panel(start,scale=.62)
+            for i in range(start,len(self.points)):
+                self.colours[i] = linear('ffede5')
 
 
     def feather(self,a,b,w,c,axis):
@@ -331,10 +347,10 @@ class Fauna(PaintedAnimal):
         body,head,wing,tip = {
             'hen':('c9692b','ed994b','b34c24','88401f'),
             'egret':('fff5eb','fff9f0','f1eae7','ead8c9'),
-            'pigeon':('b6aeb4','455e70','9ea5ba','3a3a53'),
-            'crow':('2e253d','292332','474361','241c35'),
+            'pigeon':('b6aeb4','455e70','c5c3db','3a3a53'),
+            'crow':('2e253d','292332','796f9d','241c35'),
             'gull':('fff4de','fffbef','9da2b2','403843'),
-            'duck':('bb875c','165f4a','986a4d','514439'),
+            'duck':('bb875c','165f4a','fff0dc','514439'),
             'eagle':('5c3830','fff4df','644232','302433')}[name]
         h = .682 if tall else .343
         y = h+(.559 if tall else .161 if eagle else .341 if hen else .269)
@@ -348,7 +364,7 @@ class Fauna(PaintedAnimal):
             (-.441,.124,0),(-.31,.064,.569),(-.161,.026,.886),(.019,0,1),
             (.195,.028,.923),(.306,.085,.738),(.382,.128,.388),(.391,.176,0)]],
             9,(pi/2,0,0),breast)
-        self.panel()
+        self.panel(detail=True)
         if tall:
             self.sweep([(0,h,.214),(0,h+.113,.298),(0,h+.211,.364),(0,h+.357,.23),
                         (0,h+.452,.223),(0,y,.339)],[.126,.111,.075,.063,.069,.079],head,7)
@@ -399,10 +415,10 @@ class Fauna(PaintedAnimal):
                 wing_start = len(self.points)
                 self.bulb((s*.152,h+.049,.022),(.093,.127,.216),wing,8,3,(-.171,0,0))
                 for j in range(5):
-                    shade = '2c60a2' if duck and j==1 else blend(wing,tip,.069+j*.108)
+                    shade = blend(wing,tip,.069+j*.108)
                     self.feather((s*.152,h-.047+j*.031,.109),
                                  (s*(.161-j*.012),h-.044+j*.046,-.231-.054*j),.076,shade,(s,0,0))
-                self.panel(wing_start,scale=.75)
+                self.panel(wing_start)
         for j in range(-2,3):
             self.feather((.023*j,h+.036,-.207),(.062*j,h+(.39-.034*abs(j) if hen else .068),-.432 if hen else -.583+.019*abs(j)),
                          .079,CREAM if eagle else tip,(0,1,0))
@@ -435,18 +451,28 @@ class Fauna(PaintedAnimal):
         self.barrel(12)
         # Pleated, double-sided tail lobes, swept dorsal and pectoral fins.
         for s in [-1,1]:
+            fin_start = len(self.points)
             for j in range(4):
                 end = -.49+.026*abs(j-2)
                 self.feather((0,.014*s,-.274),(0,s*(.068+.031*j),end),.032,
                              blend(fin,CREAM,.131*j),(1,0,0))
+            self.panel(fin_start,detail=True)
+            fin_start = len(self.points)
             self.feather((.069*s,-.034,.199),(.156*s,-.127,.023),.039,fin,(s,0,0))
+            self.panel(fin_start,detail=True)
+            fin_start = len(self.points)
             self.feather((.041*s,-.071,-.024),(.087*s,-.162,-.194),.045,fin,(s,0,0))
+            self.panel(fin_start,detail=True)
             self.gaze((.071*s,.043,.318),.032,1.211*s)
+            lip = len(self.points)
             self.sweep([(.047*s,.098,.261),(.091*s,.032,.232),(.083*s,-.048,.244),(.052*s,-.09,.286)],
                        [.006,.009,.006,0],blend(fin,DARK,.51),4)
             self.sweep([(.046*s,-.014,.397),(.038*s,-.026,.435),(0,-.03,.472)],
                        [.003,.009,.006],DARK,4)
+            self.bare(lip)
+        fin_start = len(self.points)
         self.feather((0,.119,.11),(0,.223,-.156),.066,fin,(1,0,0))
+        self.panel(fin_start,detail=True)
 
     def odd(self):
         if self.name=='glow_snail':
@@ -455,7 +481,7 @@ class Fauna(PaintedAnimal):
                 (.103,.143,.449,-.019,'ffd57a'),(.173,.093,.168,.278,'ffcd89'),
                 (.291,.106,.114,.349,'efad57'),(.343,.064,.071,.368,'ffe4a2')]],10)
             shell = len(self.points)
-            self.bulb((0,.327,-.103),(.237,.296,.316),'50b7a6',10,4)
+            self.bulb((0,.327,-.103),(.237,.296,.316),'a9ffdf',10,4)
             self.panel(shell)
             for s in [-1,1]:
                 pts,colors,radii = [],[],[]
@@ -474,6 +500,7 @@ class Fauna(PaintedAnimal):
             self.bulb((0,.147,-.043),(.197,.141,.251),'73a432',10,4)
             self.bulb((0,.163,.107),(.194,.137,.195),'f5d67e',9,3)
             self.bulb((0,.236,.101),(.239,.107,.209),'a7c934',10,4)
+            self.panel()
             for s in [-1,1]:
                 self.bulb((.188*s,.12,-.117),(.137,.116,.177),'739c31',8,3,(.139,s*.268,0))
                 self.sweep([(.136*s,.169,.096),(.205*s,.071,.115),(.212*s,.029,.237)],
@@ -498,8 +525,10 @@ class Fauna(PaintedAnimal):
                 self.sweep([(.043*s,.131,.267),(.089*s,.254,.312),(.123*s,.267,.398)],
                            [.011,.009,0],DARK,4)
                 for j in [0,1]:
+                    wing_start = len(self.points)
                     self.feather((.061*s,.176,.123),((.542-.163*j)*s,.376-.099*j,.159-.329*j),.122,
                                  'e0f3ef' if j==0 else 'adcbd3',(0,1,0))
+                    self.panel(wing_start,top=True)
                 for j in range(3):
                     self.sweep([(.079*s,.041,.174-.104*j),(.173*s,-.059,.158-.126*j),
                                 (.189*s,-.156,.19-.177*j)],[.024,.018,0],GOLD if j==2 else DARK,4)
@@ -510,6 +539,7 @@ class Fauna(PaintedAnimal):
             for s in [-1,1]:
                 self.gaze((s*.077,.105,.284),.029,s*.437)
                 self.ear((.071*s,.111,.197),(.091*s,.212,-.051),.078,.073,'6c3831','c17668')
+                wing_start = len(self.points)
                 # Cambered membrane spans the fingers with a scalloped trailing edge.
                 last = None
                 for j in range(10):
@@ -528,5 +558,6 @@ class Fauna(PaintedAnimal):
                             self.faces.append(tuple(self.point(self.points[q]-vec((0,.009,0)),self.colours[q])
                                                     for q in (face[::-1] if s>0 else face)))
                     last = row
+                self.panel(wing_start,top=True)
                 self.sweep([(.076*s,0,.138),(.341*s,.173,.147),(.527*s,.217,.154),
                             (.707*s,.176,.141),(.884*s,.053,.141)],[.044,.033,.026,.018,0],'572c2b',4)

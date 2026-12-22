@@ -1,4 +1,5 @@
 """UV layout shared with pelts.mjs. UVs are recorded before reduction."""
+from math import acos, pi
 from carving import Carving, vec, Euler, tau, cos, sin
 
 
@@ -17,7 +18,7 @@ class PaintedAnimal(Carving):
         """
         coords = []
         for x,y,z in self.points[start:]:
-            u = x if front or top else z+.072*x
+            u = abs(x) if top else x if front else z+.072*x
             v = z if top else y+.122*abs(x)
             coords.append((u,v))
         left,low = map(min,zip(*coords))
@@ -36,6 +37,15 @@ class PaintedAnimal(Carving):
             a = abs((i%sides)*2/sides-1)
             self.samples[i] = (x,4+136*a)
 
+    def flank(self,start,z0,z1,h,d):
+        # Continue the pattern across the overlap at a shoulder or haunch.
+        for i in range(start,len(self.points)):
+            a,b,c = self.points[i]
+            u = (c+.072*a-z0)/(z1-z0)
+            v = acos(max(-1,min(1,(b-h)/d)))/pi
+            self.samples[i] = (5+246*min(1,max(0,u)),4+135*v)
+            self.colours[i] = vec((1,1,1))*(1-.19*v)
+
     def bare(self,start):
         for i in range(start,len(self.points)):
             self.samples[i] = (248,248)
@@ -46,6 +56,9 @@ class PaintedAnimal(Carving):
             i = loop.vertex_index
             if i in self.samples:
                 x,y = self.samples[i]
+            elif self.name in ('cow','deer','goat','sheep','lost_lamb','cat','rabbit','snow_hare','squirrel','otter','marmot'):
+                a,b,c = self.points[i]
+                x,y = 34+29*sin(7*c+3*a),167-18*sin(6*b-.6*a)
             else:
                 # Small parts have the same fur density on both sides.
                 a,b,c = self.points[i]

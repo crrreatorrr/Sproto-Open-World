@@ -68,19 +68,6 @@ def export(model,collection,x,y,**options):
     if source is not None:
         obj.data = source
         bpy.data.meshes.remove(reduced)
-    if hasattr(model,'lights') and len(args)>1:
-        glow = mat.copy()
-        glow.name = model.name+' lights'
-        tree = glow.node_tree
-        tex = tree.nodes.new('ShaderNodeTexImage')
-        tex.image = bpy.data.images.load(str(folder/'glow.png'),check_existing=True)
-        if not tex.image.packed_file:
-            tex.image.pack()
-        tex.location = (-360,-60)
-        bsdf = tree.nodes.get(shader.name)
-        bsdf.inputs['Emission Color'].default_value = (0,.94,.84,1) if model.name=='npc_nobu' else (.48,.112,.61,1)
-        tree.links.new(tex.outputs[0],bsdf.inputs['Emission Strength'])
-        objects[0].data.materials[0] = glow
     if (model.uvs or hasattr(model,'coat_uv')) and len(args)>1:
         # Keep material preview and exported GLB in sync. Embed the atlas in the blend.
         cloth = mat.copy()
@@ -99,6 +86,14 @@ def export(model,collection,x,y,**options):
         tree.links.new(vertex.outputs[0],mult.inputs[1])
         tree.links.new(tex.outputs[0],mult.inputs[2])
         tree.links.new(mult.outputs[0],tree.nodes.get(shader.name).inputs['Base Color'])
+        if isinstance(model,Companion):
+            glow = tree.nodes.new('ShaderNodeTexImage')
+            glow.image = bpy.data.images.load(str(folder/(model.name+'-glow.png')))
+            glow.image.pack()
+            glow.location = (-670,-350)
+            bsdf = tree.nodes.get(shader.name)
+            bsdf.inputs['Emission Color'].default_value = (0,.94,.84,1) if model.name=='npc_nobu' else (.48,.112,.61,1)
+            tree.links.new(glow.outputs[0],bsdf.inputs['Emission Strength'])
         objects[0].data.materials[0] = cloth
     objects[-1].location = (x,y,0)
 

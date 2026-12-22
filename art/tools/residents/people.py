@@ -53,7 +53,7 @@ class Person(Model):
                     (.943,.231,.255,trouser),(1.116,.269,.302,trouser),(1.59,.255,.262,trouser)]
             if self.long:
                 rows[-1] = (1.534,.179,.196,trouser)
-            self.lathe((x,0,0),rows,9,ripple=.039)
+            self.lathe((x,0,0),rows,9,ripple=.039,paint='plain')
             self.bone(side+'Leg',(x,.82,0),side+'UpLeg')
             self.lathe((x,0,0),[(.16,.159,.176,HIDE),(.52,.187,.178,HIDE),(.57,.206,.205,self.trim),
                               (.65,.215,.21,self.trim),(.83,.162,.174,trouser)],9,paint='leather')
@@ -97,7 +97,7 @@ class Person(Model):
                     fold = sin(23*a+v)*.023
                     pt = (w*sin(a)*1.26,y+.025*sin(a*4.1-.56)*(1-v),d*(.39+.61*cos(a))+fold)
                     row.append(self.point(pt,linear(white)*(.9+4*fold)))
-                    self.uvs[row[-1]] = ('apron',.25+.5*u,v)
+                    self.uvs[row[-1]] = ('apron',u,v)
                 if last:
                     self.faces.extend((last[j],last[j+1],row[j+1],row[j]) for j in range(len(row)-1))
                 last = row
@@ -105,7 +105,7 @@ class Person(Model):
             self.hem = range(first,len(self.points))
         belt = 'a03224' if i in [2,15] else 'c79563' if i==9 else '885035'
         self.lathe((0,0,0),[(1.682,waist+.099,.477,HIDE),(1.89,waist+.091,.454,belt)],
-                   16,rot=(0,0,.06),paint='leather')
+                   16,rot=(0,0,.06),paint='belt')
         self.box((.057,1.793,.469),(.132,.112,.03),GOLD,(0,0,.06))
         self.box((.057,1.793,.502),(.09,.068,.012),HIDE,(0,0,.06))
         self.box((.134,1.798,.523),(.046,.015,.011),GOLD)
@@ -123,7 +123,7 @@ class Person(Model):
                        28,style=drape,ripple=.037,paint='cape')
         scarf = 'ba4638' if i in [2,6,15] else t if self.winter else blend(c,INK,.17)
         self.lathe((0,2.62,0),[(-.119,.435,.386,scarf),(-.044,.51,.42,scarf),(.018,.462,.39,scarf),
-                    (.087,.454,.386,scarf),(.164,.31,.296,scarf)],16,rot=(.165,0,.104),ripple=.017,paint='leather')
+                    (.087,.454,.386,scarf),(.164,.31,.296,scarf)],16,rot=(.165,0,.104),ripple=.017,paint='plain')
         self.oval((0,2.512,.531),(.097,.104,.062),GOLD if i not in [2,6] else scarf)
         if i not in [2,6]:
             self.oval((0,2.514,.584),(.06,.065,.025),blend(c,GOLD,.26),6,3)
@@ -132,8 +132,8 @@ class Person(Model):
                 self.path([(0,2.5,.445),(.122*s,2.31,.451),(.136*s,2.123,.414)],[.063,.078,.021],scarf,5)
             if (not self.long or i in [0,3,11]) and s==(-1 if i in [0,3,11,15,8] else 1):
                 x = s*.443
-                self.box((x,1.532,.252),(.155,.184,.104),HIDE,(.08,s*.38,-s*.13))
-                self.box((x+s*.026,1.61,.342),(.152,.092,.038),'945535',(.08,s*.38,-s*.13))
+                self.box((x,1.532,.252),(.155,.184,.104),HIDE,(.08,s*.38,-s*.13),paint='bag')
+                self.box((x+s*.026,1.61,.342),(.152,.092,.038),'945535',(.08,s*.38,-s*.13),paint='bag')
                 self.oval((x+s*.068,1.58,.375),(.038,.037,.025),GOLD,5,3)
 
     def arms(self):
@@ -159,17 +159,17 @@ class Person(Model):
                 elbow = (-.449,1.883,.409)
             self.bone(side+'Arm',(.43*s,2.414,0),'Spine')
             cloth = CREAM if i in [0,2,4,5,6,7,15] else self.coat
-            self.path([(.411*s,2.397,0),(.582*s,2.279,0),elbow],[.19,.227,.186],cloth,9,paint='leather')
-            self.oval(elbow,(.196,.19,.19),cloth,7,4,paint='leather')
+            self.path([(.411*s,2.397,0),(.582*s,2.279,0),elbow],[.19,.227,.186],cloth,9,paint='plain')
+            self.oval(elbow,(.196,.19,.19),cloth,7,4,paint='plain')
             fore = vec(wrist)-vec(elbow)
             if i in [2,4,6,7,15]:
                 self.path([elbow,vec(elbow)+fore*.43,wrist],[.134,.127,.097],self.skin,8)
                 self.path([elbow,vec(elbow)+fore*.16,vec(elbow)+fore*.298],
-                          [.186,.209,.187],[cloth,CREAM,cloth],9,paint='leather')
+                          [.186,.209,.187],[cloth,CREAM,cloth],9,paint='plain')
             else:
                 self.path([vec(elbow)+fore*k for k in [0,.29,.426,.563,.672,.871]],
                           [.168,.209,.185,.205,.239,.212],
-                          [cloth,cloth,cloth,cloth,self.trim,self.trim],9,paint='leather')
+                          [cloth,cloth,cloth,cloth,self.trim,self.trim],9,paint='sleeve')
 
             if (i in [5,17] or (i==0 and s<0) or (i in [6,7] and s<0)):
                 for j in range(3):
@@ -333,12 +333,12 @@ class Person(Model):
         self.part = 'Spine'
         if i in [1,2,3,4,8,12,13,14,15]:
             self.path([(-.398,2.605,.196),(-.303,2.386,.554),(-.042,2.048,.52),(.257,1.776,.402)],
-                      [.058,.059,.06,.054],HIDE,5,paint='leather')
+                      [.058,.059,.06,.054],HIDE,5,paint='strap')
             self.box((-.138,2.166,.562),(.064,.046,.018),GOLD,(0,0,-.84))
         if i in [1,3,4,8,9,10,11,12,14,15,16]:
             x = -.428
-            self.box((x,1.511,.34),(.184,.197,.098),'754333',(.11,-.38,-.122))
-            self.box((x-.039,1.581,.435),(.179,.104,.048),'985e3c',(.14,-.38,-.122))
+            self.box((x,1.511,.34),(.184,.197,.098),'754333',(.11,-.38,-.122),paint='bag')
+            self.box((x-.039,1.581,.435),(.179,.104,.048),'985e3c',(.14,-.38,-.122),paint='bag')
             self.box((x-.076,1.528,.485),(.041,.049,.021),GOLD,(.09,-.38,-.127))
         if i in [10,12]:
             self.path([(-.312,2.577,.29),(-.09,1.981,.354),(.134,1.617,.404)],.031,HIDE)
@@ -353,8 +353,8 @@ class Person(Model):
                 self.loop(((.51 if i==15 else -.558)+.042*j,1.953,.254+j*.074),.24,.582,.045,
                           ['c78b44','f3c47d','d29048'][j],18,(0,-.43,-.226))
         if i==4:
-            self.oval((0,2.14,-.534),(.625,.649,.488),'e7bb82',12,6)
-            self.path([(0,2.523,-.61),(0,2.795,-.58),(.11,2.996,-.693)],[.34,.093,.204],CREAM,10)
+            self.oval((0,2.14,-.534),(.625,.649,.488),'e7bb82',12,6,paint='plain')
+            self.path([(0,2.523,-.61),(0,2.795,-.58),(.11,2.996,-.693)],[.34,.093,.204],CREAM,10,paint='plain')
         if i in [1,9,10,11,12,13,14]:
             side = -1 if i==9 else 1
             self.part = 'RightArm' if side<0 else 'LeftArm'
@@ -418,7 +418,7 @@ class Person(Model):
         if i in [5,17]:
             self.part='Spine'
             self.lathe((0,1.543,.713),[(j*.073,.337+j*.021,.244+j*.012,
-                         '995022' if j%2==0 else 'd39451') for j in range(7)],16,ripple=.044)
+                         '995022' if j%2==0 else 'd39451') for j in range(7)],16,ripple=.044,paint='wicker')
             if i==5:
                 self.oval((0,1.994,.708),(.431,.147,.264),CREAM)
                 self.box((.127,1.819,1),(.127,.24,.032),CREAM)

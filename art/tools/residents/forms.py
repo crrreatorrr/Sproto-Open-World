@@ -98,9 +98,9 @@ class Model:
         m = Euler(rot).to_matrix()
         self.path([vec(p)+m@vec((rx*cos(i*tau/n),ry*sin(i*tau/n),0)) for i in range(n+1)],r,c,sides)
 
-    def box(self,p,size,c,rot=(0,0,0)):
+    def box(self,p,size,c,rot=(0,0,0),paint=None):
         a,b,d = size
-        self.lathe(p,[(-b,a*1.414,d*1.414,linear(c)*.63),(b,a*1.414,d*1.414,c)],4,rot,phase=pi/4)
+        self.lathe(p,[(-b,a*1.414,d*1.414,linear(c)*.63),(b,a*1.414,d*1.414,c)],4,rot,phase=pi/4,paint=paint)
 
     def finish(self,collection,height=None,length=None,centred=False,wide=1):
         ps = self.points
@@ -118,27 +118,31 @@ class Model:
             f.use_smooth = True
         if hasattr(self,'coat_uv'):
             self.coat_uv(me)
-        if hasattr(self,'lights'):
-            uv = me.uv_layers.new(name='Lights')
-            for loop in me.loops:
-                uv.data[loop.index].uv = (.75 if loop.vertex_index in self.lights else .25,.5)
         if self.uvs:
             # Island bounds in atlas pixels, with the seam hidden down the back.
-            tiles = {'coat':(0,0,256,96),'cape':(0,96,256,48),'apron':(0,144,128,64),
-                     'hair':(128,144,64,64),'leather':(192,144,64,64),'hat':(0,208,208,48)}
+            tiles = {'coat':(0,0,256,96),'cape':(0,96,256,48),'apron':(0,144,64,64),
+                     'sleeve':(64,144,64,64),'plain':(64,144,64,42),'hair':(128,144,64,64),
+                     'leather':(192,144,64,48),'bag':(192,144,64,48),'belt':(192,192,64,16),
+                     'hat':(0,208,208,48),'wicker':(208,208,48,28),'strap':(208,236,24,20)}
             uv = me.uv_layers.new(name='Tailoring')
             for face in me.polygons:
                 coords = [self.uvs.get(i) for i in face.vertices]
                 seam = coords[0] and max(a[1] for a in coords)-min(a[1] for a in coords) > .5
                 for idx,item in zip(face.loop_indices,coords):
-                    x,y = 232,232
+                    x,y = 244,246
                     if item and len(coords)>4:
                         # Solid lining on the inside of hems and brims.
                         l,t,w,h = tiles[item[0]]
                         x,y = l+w*.21,t+h*.4
                     elif item:
                         tile,u,v = item
-                        if seam and u < .5:
+                        if tile=='sleeve':
+                            v = 1-v
+                        if tile=='bag':
+                            # Unfold each face of the satchel independently.
+                            corner = idx-face.loop_start
+                            u,v = (0,1,1,0)[corner],(0,0,1,1)[corner]
+                        elif seam and u < .5:
                             u += 1
                         l,t,w,h = tiles[tile]
                         x,y = l+2+u*(w-4),t+2+(1-v)*(h-4)
