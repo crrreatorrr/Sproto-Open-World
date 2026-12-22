@@ -1,5 +1,6 @@
 """UV layout shared with pelts.mjs. UVs are recorded before reduction."""
 from math import acos, pi
+from mathutils.bvhtree import BVHTree
 from carving import Carving, vec, Euler, tau, cos, sin
 
 
@@ -8,6 +9,53 @@ class PaintedAnimal(Carving):
         super().__init__(name)
         self.samples = {}
         self.eyes = []
+        self.lids = {}
+        self.refine = name not in ('hen','duck','pigeon','gull','egret','crow','eagle','bee')
+
+    def seat_eyes(self,mesh):
+        # A conforming cornea instead of a cylindrical eyeball. Seat its
+        # perimeter on the final cheek surface, including after reduction.
+        if not self.lids:
+            return
+        layer = mesh.uv_layers.active.data
+        coords = {loop.vertex_index:layer[loop.index].uv.copy() for loop in mesh.loops
+                if layer[loop.index].uv.x<.25 and layer[loop.index].uv.y<.25}
+        surface = BVHTree.FromPolygons([v.co for v in mesh.vertices],
+            [f.vertices[:] for f in mesh.polygons if not any(i in coords for i in f.vertices)])
+        for i in coords:
+            v = mesh.vertices[i]
+            direction,r = self.lids[v.co.x>0]
+            point,normal,_,_ = surface.ray_cast(v.co+direction*r*.7,-direction,r*1.9)
+            if point is not None and normal.dot(direction)>.12:
+                uv = coords[i]
+                lift = .33 if abs(uv.x-.125)+abs(uv.y-.125)<.03 else .115
+                v.co = point+direction*(r*lift)
+        mesh.update()
+
+    def preserve_surface(self,mesh,protect):
+        if self.lids:
+            scale = (max(v.co.y for v in mesh.vertices)-min(v.co.y for v in mesh.vertices))/(
+                max(p.z for p in self.points)-min(p.z for p in self.points))
+            self.lids = {side:(v,r*scale) for side,(v,r) in self.lids.items()}
+        # Interpolate the sculpt's normal field through the edge collapses.
+        # This keeps a round cheek round even on a five-sided ring.
+        field = mesh.attributes.new('Sculpt normals','FLOAT_VECTOR','POINT')
+        for src,dst in zip(mesh.vertices,field.data):
+            dst.vector = src.normal
+        if self.name in ('cow','goat','sheep','deer','lost_lamb'):
+            # Preserve the boundary between hoof and pastern during reduction.
+            protect.add([i for i,p in enumerate(self.points) if p.y < .08],.495,'REPLACE')
+
+    def restore_surface(self,mesh):
+        self.seat_eyes(mesh)
+        field = mesh.attributes['Sculpt normals']
+        normals = []
+        for src,v in zip(field.data,mesh.vertices):
+            target = src.vector.normalized()
+            alignment = target.dot(v.normal)
+            normals.append(v.normal.lerp(target,min(.87,max(0,alignment))).normalized())
+        mesh.attributes.remove(field)
+        mesh.normals_split_custom_set_from_vertices(normals)
 
     def panel(self,start=0,*,front=False,top=False,detail=False,scale=1):
         """Project one continuous swatch over a flank, wing or head.
@@ -67,23 +115,33 @@ class PaintedAnimal(Carving):
             uv.data[loop.index].uv = (x/256,1-y/256)
 
     def gaze(self,p,r,yaw,roundness=1):
-        # A buried rim closes the gap between the cornea and the skull.
+        # Snails and the original flying models keep a buried rim.
         start = len(self.points)
         m = Euler((0,yaw,0)).to_matrix()
-        n = 9
+        # A shallower cornea under an arched lid, with a small tilt at
+        # the outer canthus. Round aquatic eyes keep their circular rim.
+        soft = self.refine and self.name not in ('frog','koi','canal_fish','salmon','jump_fish','glow_snail')
+        n = 10 if soft else 9
         prev = None
-        for size,z in [(1.19,-.72),(1.056,.12)]:
+        if self.refine and self.name!='glow_snail':
+            self.lids[p[0]>0] = (vec((sin(yaw),-cos(yaw),0)),r)
+        rim = [(1,.035)] if self.lids else [(1.19,-.72),(1.056,.12)]
+        for size,z in rim:
             row = []
             for j in range(n):
                 a = tau*j/n
                 u,v = size*cos(a),size*sin(a)
-                i = self.point(vec(p)+m@vec((u*r,v*r*roundness,r*z)),'ffffff')
+                dx,dy = u,v*roundness
+                if soft:
+                    dx *= 1.064
+                    dy = v*(.89+.12*max(0,v))+.095*u*(1 if yaw>0 else -1)
+                i = self.point(vec(p)+m@vec((dx*r,dy*r,r*z)),'ffffff')
                 self.samples[i] = (32+25.6*u,224-25.6*v)
                 row.append(i)
             if prev:
                 self.join(prev,row)
             prev = row
-        centre = self.point(vec(p)+m@vec((0,0,r*.461)),'ffffff')
+        centre = self.point(vec(p)+m@vec((0,0,r*(.255 if soft else .461))),'ffffff')
         self.samples[centre] = (32,224)
         for j in range(n):
             self.faces.append((prev[j-1],prev[j],centre))

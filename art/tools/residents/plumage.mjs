@@ -61,10 +61,15 @@ function fish(id,src,x,y) {
     const t = (235-x)/164;
     const ray = (y-200)/(4+8*t)+.42*sin(3*t);
     const ridge = cos(2*PI*ray);
+    const filament = cos(6*PI*ray+.3*sin(.13*x));
+    const margin = glow((t-.964)/.073);
+    const taper = glow((t-.29)/.26);
     const pigment = id==='jump_fish' && sin(ray*3+3*t)>.72 && cos(30*t+ray*2)>.62;
-    return shade([255,241,222],pigment ? .42 : .85+.18*ridge+.08*t-.1*cos(13*ray));
+    const fin = id==='koi'?[255,235,213]:id==='salmon'?[255,219,186]:[248,237,233];
+    return shade(fin,pigment ? .42 : .8+.17*ridge+.065*filament+.11*t+.28*margin-.12*taper-.07*cos(13*ray));
   }
-  const scales = tile(src,2.31*x,1.91*y);
+  // Smaller overlapping scales on the caudal peduncle and jaw.
+  const scales = tile(src,2.76*x+12*sin(.029*x)+5*sin(.051*y),2.59*y+6*cos(.039*x));
   const face = fade(x,172,211);
   const hue = id==='jump_fish' ? [165,210,137] : id==='salmon' ? [212,164,209] :
     id==='koi' ? [255,241,205] : [125,166,222];
@@ -74,7 +79,14 @@ function fish(id,src,x,y) {
   const head = .94-.18*glow((y-44)/22)+.12*glow((y-66)/11)+.09*glow((x-193)/5);
   const wash = tint([255,255,255],hue,.66*dorsal);
   const painted = wash.map((c,i)=>c*(1.12+(scales[i]-255)*.0063+.19*glint-.24*lateral));
-  return tint(painted,shade(pearl,head),face);
+  const arc = x-185-.009*(y-61)**2;
+  const cheek = .16*glow((arc-7)/3)-.19*glow(arc/2);
+  const rows = (y-4*sin(x*.035))*.31;
+  const sparkle = glow(sin(rows)*4)*glow(sin(x*.45+.33*rows)*3);
+  const streak = glow((y-37+5*cos(x*.037))/12);
+  const reflected = tint(painted,[246,248,255],clamp(.19*streak+.38*sparkle));
+  const jaw = tint(pearl,[228,179,167],.41*glow((y-83)/16));
+  return shade(tint(reflected,shade(jaw,head),face),1+cheek);
 }
 
 function shell(id,src,x,y) {
@@ -88,9 +100,12 @@ function shell(id,src,x,y) {
   const rim = glow(sin(arc*.5)*3);
   const stars = glow(sin(arc*.5+.74)*5)*glow(sin(9*angle)*3);
   const highlight = glow((radius-45)/7)*glow((angle-1.09)/.53);
-  const base = tint([83,174,158],[208,255,181],.5+.46*cos(arc-2.8));
+  const base = tint([51,136,134],[194,254,178],.52+.44*cos(arc-2.8));
+  const bands = .08*sin(arc*2+.31*cos(line))+.042*sin(arc*6);
+  const luster = glow((radius-53)/10)*glow((angle+.77)/.59);
+  const motes = glow(sin(arc*.5+.93)*7)*glow(sin(16*angle)*2);
   const crest = .24*glow(sin((arc-1.5)*.5)*3.2);
-  return tint(shade(base,1+flutes-.41*rim+crest),pearl,clamp(2*stars+.9*highlight));
+  return tint(shade(base,1+flutes-.41*rim+crest+bands),pearl,clamp(2*stars+.9*highlight+.55*luster+.75*motes));
 }
 
 function membrane(id,src,x,y) {
@@ -107,7 +122,8 @@ function membrane(id,src,x,y) {
   const fold = PI*(3*t+.28*sin(y*.023)*sin(3*t));
   const thread = .035*sin(34*fold+.17*y)+.05*cos(7*fold+.06*y)-.12*glow(sin(3*fold+.007*y)*7);
   const web = shade([245,217,208],.68+.33*abs(sin(fold))+thread);
-  return tint(web,pearl,glow(sin(fold)*12));
+  const capillaries = glow(sin(7*fold+.4*sin(.12*y)+.06*y)*9);
+  return tint(shade(web,1-.11*capillaries),pearl,glow(sin(fold)*12));
 }
 
 function skin(id,src,x,y) {
@@ -117,7 +133,9 @@ function skin(id,src,x,y) {
   const dots = fade(spot,.59,.78)*fade(y,91,27);
   const stripe = glow((seam-8)/7);
   const fleck = glow((seam+2)/3);
-  return tint(shade(c,1.03-.48*dots-.35*stripe),pearl,fleck);
+  const spotRim = glow((spot-.595)/.075)*fade(y,91,27);
+  const glint = glow(sin(.17*x+.38*y)*4)*glow(sin(.27*y-.03*x)*3);
+  return tint(shade(c,1.02-.53*dots-.36*stripe+.22*spotRim),pearl,clamp(fleck+.4*glint));
 }
 
 const brushes = {

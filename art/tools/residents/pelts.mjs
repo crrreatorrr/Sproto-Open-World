@@ -127,7 +127,7 @@ export async function coats(temp,textures) {
       const layers = [{input:eye(id),left:0,top:192}];
       if (surface==='scales') layers.push({input:fishPattern(id),top:0,left:0,blend:'multiply'});
       const webp = await sharp(paint,{raw:{width:256,height:256,channels:3}})
-        .composite(layers).webp({quality:87,smartSubsample:true}).toBuffer();
+        .composite(layers).webp({quality:surface==='down'||id==='bee'?87:90,smartSubsample:true}).toBuffer();
       const png = await sharp(webp).png().toBuffer();
       await fs.writeFile(path.join(temp,id+'.png'),png);
       textures.set(id+'.glb',webp);

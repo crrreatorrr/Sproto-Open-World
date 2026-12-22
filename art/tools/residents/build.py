@@ -55,6 +55,8 @@ def export(model,collection,x,y,**options):
                 protect.add(list(range(len(model.points))),.12,'REPLACE')
                 for indices,weight in getattr(model,'details',[]):
                     protect.add(indices,.12+.56*weight,'REPLACE')
+                if model.refine:
+                    model.preserve_surface(obj.data,protect)
                 protect.add(model.eyes,1,'REPLACE')
                 reduction.vertex_group = protect.name
                 reduction.vertex_group_factor = 7
@@ -63,6 +65,10 @@ def export(model,collection,x,y,**options):
             reduced = bpy.data.meshes.new_from_object(obj.evaluated_get(deps))
             reduced.validate()
             reduced.update()
+            if model.refine and model.eyes:
+                model.restore_surface(reduced)
+                obj.data.attributes.remove(obj.data.attributes['Sculpt normals'])
+                model.seat_eyes(obj.data)
             obj.modifiers.remove(reduction)
             source = obj.data
             obj.data = reduced
