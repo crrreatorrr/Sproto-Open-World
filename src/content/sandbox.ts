@@ -42,6 +42,8 @@ export interface LevelDef {
    * from cell heightfields loaded through SimWorld.loadCell.
    */
   ground?: { size: number; color: number };
+  /** No ground here and none streamed: a campaign dungeon brings its own floor (SimWorld.startDungeon). */
+  indoor?: true;
   shapes: ShapeDef[];
   /** The outer edge of the walkable world (m). The Edge Warden guards it (`content/packs/edge.ts`). */
   edge?: { minX: number; minZ: number; maxX: number; maxZ: number };
@@ -49,6 +51,9 @@ export interface LevelDef {
 
 const STONE = 0x9a8f86;
 const MOSS = 0x7c9a5a;
+
+/** What a campaign dungeon is built into: nothing. The yard's floor and pillars used to stand in every one. */
+export const DUNGEON_SITE: LevelDef = { id: 'dungeon', spawn: { pos: [0, 0, 0], yaw: 0 }, indoor: true, shapes: [] };
 
 export const SANDBOX: LevelDef = {
   id: 'sandbox',

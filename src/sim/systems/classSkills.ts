@@ -42,6 +42,8 @@ export interface ClassCombatModifiers {
   spellCritBonus: number;
   gunCritBonus: number;
   elementProcBonus: number;
+  /** Burn's damage, and how long Chill and Shock hold. */
+  statusPotencyMult: number;
   protectionMult: number;
   manaRegenMult: number;
   staminaRegenMult: number;
@@ -160,6 +162,7 @@ export function computeClassModifiers(
     spellCritBonus: 0,
     gunCritBonus: SKILL_EFFECT.marksmanship * marksmanship,
     elementProcBonus: 0,
+    statusPotencyMult: 1,
     protectionMult: 1 + SKILL_EFFECT.protection * protection,
     manaRegenMult: 1 + SKILL_EFFECT.focusRegen * focus,
     staminaRegenMult: 1,
@@ -230,6 +233,7 @@ export function computeClassModifiers(
     // Signature Skill — Arcane Surge (replaces Protection in Magic)
     mods.spellCritBonus += 0.06 * protection;
     mods.elementProcBonus += 0.06 * protection;
+    mods.statusPotencyMult *= 1 + 0.06 * protection;
 
     // Magic 10 — Weaver
     if (hasMagic10) {

@@ -1,6 +1,7 @@
 import { MOUNT } from '../../content/mounts';
 import { DT, JETPACK, MOVE } from '../../content/tuning';
 import { BTN, idleInput, type CommandMap } from '../commands';
+import { classMods } from '../combat/classPerks';
 import type { Motion } from '../combat/playerCombat';
 import { wishDir } from '../combat/playerCombat';
 import type { Entity } from '../entity';
@@ -84,7 +85,7 @@ export function locomotion(
         steerBull(tf.vel, w, (loco.sprinting ? MOUNT.gallopSpeed : MOUNT.trotSpeed) * steer, ground);
       } else {
         // Fuel Purifiers make the Jetpack fly faster (content/jetpack.ts).
-        const top = (loco.sprinting ? MOVE.sprintSpeed : MOVE.runSpeed) * steer * (jetting ? jetStats!.speed : 1);
+        const top = (loco.sprinting ? MOVE.sprintSpeed : MOVE.runSpeed) * steer * (jetting ? jetStats!.speed : 1) * ((e.combat?.perk?.chain ?? 0) > 0 ? classMods(e)!.moveSpeedMult : 1);
         const turn = free && loco.grounded && w.mag > 0.1 ? carveRun(tf.vel, w, w.mag * top) : null;
         if (turn !== 'carved') {
           const tx = w.x * top, tz = w.z * top;

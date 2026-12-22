@@ -93,9 +93,9 @@ function isBossEnemy(e: HitboxEnemyInput): boolean {
  * Uses SOW's coordinate convention: +Y up, yaw 0 faces +Z (`forward = (sin(yaw), cos(yaw))`).
  */
 export function computeEnemyHitZones(e: HitboxEnemyInput): EnemyHitZone[] {
-  const sc = e.view?.scale ?? 1;
-  const radius = (e.body?.radius ?? 0.45) * sc;
-  const height = (e.body?.height ?? 1.8) * sc;
+  // The body is already its full size: an affix's `view.scale` grew it (affixes.ts).
+  const radius = e.body?.radius ?? 0.45;
+  const height = e.body?.height ?? 1.8;
   const { x, y, z } = e.tf.pos;
   const fx = Math.sin(e.tf.yaw);
   const fz = Math.cos(e.tf.yaw);
@@ -492,8 +492,7 @@ export function coneSpreadDir(rng: RngState, aim: Vec3, spreadDeg: number): Vec3
 }
 
 function enemyCenter(e: HitboxEnemyInput): Vec3 {
-  const sc = e.view?.scale ?? 1;
-  const h = (e.body?.height ?? 1.8) * sc;
+  const h = e.body?.height ?? 1.8;
   return { x: e.tf.pos.x, y: e.tf.pos.y + h * 0.55, z: e.tf.pos.z };
 }
 

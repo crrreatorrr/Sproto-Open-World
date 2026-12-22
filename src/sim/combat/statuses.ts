@@ -4,6 +4,7 @@ import type { Entity, EntityId } from '../entity';
 import { affixAffinity } from '../systems/affixes';
 import { burnBlocked } from '../systems/relics';
 import { burnTicksMult } from '../systems/staffTraits';
+import { classMods } from './classPerks';
 import type { CombatCtx } from './playerCombat';
 
 /** A target's affinity for a status (players have none: normal). */
@@ -14,7 +15,8 @@ export function statusAffinity(e: Entity, id: StatusId): Affinity {
 /**
  * Apply a status (plan §4.7): weak ×1.5 duration and potency, resist ×0.5, never immune. Chill
  * stacks; a chill-weak target takes one extra stack (Frost Nova's 3 instead of 2); three stacks
- * freeze it. Shock interrupts a wind-up that is less than half done.
+ * freeze it. A boss, once frozen, can't be frozen again until it has been free for as long as it was
+ * held: chill meanwhile holds at one stack. Shock interrupts a wind-up that is less than half done.
  */
 export function applyStatus(ctx: CombatCtx, target: Entity, id: StatusId, stacks: number, source: EntityId): void {
   const c = target.combat;
@@ -25,19 +27,24 @@ export function applyStatus(ctx: CombatCtx, target: Entity, id: StatusId, stacks
   if (affinity === 'immune') return;
   const k = AFFINITY_MULT[affinity];
   const st = (target.statuses ??= {});
+  // Arcane Surge: a Wizard's Burn bites harder, and their Chill and Shock hold longer.
+  const by = ctx.get(source);
+  const potency = by?.progress ? classMods(by)!.statusPotencyMult : 1;
   switch (id) {
     case 'burn':
       // Kindle (a Pacha staff trait): the wielder's Burns last longer.
-      st.burn = { ticks: Math.round(STATUS.burn.ticks * k * burnTicksMult(ctx.get(source))), perTick: (STATUS.burn.dps * v.hpMax * k) / 60, source };
+      st.burn = { ticks: Math.round(STATUS.burn.ticks * k * burnTicksMult(by)), perTick: (STATUS.burn.dps * v.hpMax * k * potency) / 60, source };
       break;
     case 'chill': {
       const add = stacks + (affinity === 'weak' ? 1 : 0);
-      const now = Math.min(STATUS.chill.maxStacks, (st.chill?.stacks ?? 0) + add);
-      st.chill = { ticks: Math.round(STATUS.chill.ticks * k), stacks: now };
+      const thawed = !!target.boss && ctx.now < (c.freezeAgainAt ?? 0);
+      const now = Math.min(thawed ? 1 : STATUS.chill.maxStacks, (st.chill?.stacks ?? 0) + add);
+      st.chill = { ticks: Math.round(STATUS.chill.ticks * k * potency), stacks: now };
       if (now >= STATUS.chill.maxStacks && target.kind !== 'player') {
         const ticks = Math.round(STATUS.chill.frozenTicks * k);
         c.action = { kind: 'frozen', t: 0, dur: ticks };
         c.buffer = null;
+        if (target.boss) c.freezeAgainAt = ctx.now + ticks * 2;
         delete st.chill;
         st.slowAcc = 0;
         ctx.events.push({ type: 'frozen', entity: target.id, ticks });
@@ -46,7 +53,7 @@ export function applyStatus(ctx: CombatCtx, target: Entity, id: StatusId, stacks
       break;
     }
     case 'shock': {
-      st.shock = { ticks: Math.round(STATUS.shock.ticks * k) };
+      st.shock = { ticks: Math.round(STATUS.shock.ticks * k * potency) };
       const a = c.action;
       const move = a?.kind === 'attack' && target.brain ? ENEMIES[target.brain.def].moves.find((m) => m.id === a.move) : undefined;
       if (a?.kind === 'attack' && move && a.t < move.windup * STATUS.shock.interruptBefore && !move.hyperArmor) {

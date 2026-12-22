@@ -7,12 +7,12 @@ import { PLAYER_HITBOXES, STAFF_CAPSULE_RADIUS } from '../../content/generated/p
 import { ELEMENT_MULT, elementAffinity, type ElementAffinity, enemyElement, moveElement } from '../../content/elements';
 import { AFFINITY_MULT, ENEMIES, type Affinity, type EnemyMoveDef } from '../../content/enemies';
 import { affixedMove } from '../../content/enemyScale';
-import { PERK_EFFECT, SKILL_EFFECT, hasPerk } from '../../content/progression';
 import { STATUS } from '../../content/statuses';
 import { affixAffinity, affixElite } from '../systems/affixes';
 import { blockStaminaMul, onRelicParry, rollFrames, tryBriar, tryGuardCounter } from '../systems/relics';
 import { charmOf, staffOf } from '../systems/rpg';
 import { sanctuaryBlocks } from '../systems/sanctuary';
+import { classArmor, classLanded, classMods, classParry, classPerfectDodge, classResist, classStrike, critStatus, perkRun, spellStatus, staggerMult, staggerTaken } from './classPerks';
 import { absorbWard } from './pachaSpells';
 import { rootedMult } from './powers/snare';
 import { advanceRune, sigilAffinity } from './sigils';
@@ -59,6 +59,8 @@ export interface HitInfo {
   reflected?: boolean;
   /** The enemy move that fired a projectile. */
   sourceMove?: string;
+  /** A round from a player's gun. */
+  gun?: boolean;
 }
 
 export type HitOutcome = 'dodged' | 'parried' | 'blocked' | 'hit';
@@ -192,7 +194,8 @@ function stunParried(ctx: CombatCtx, attacker: Entity): number {
  * One attack or projectile connecting with one target: dodge, parry, block, or damage with poise,
  * hitstun, pushback, hit-stop and death (plan §4.2–4.6).
  */
-export function resolveHit(ctx: CombatCtx, attacker: Entity, target: Entity, info: HitInfo): HitOutcome {
+export function resolveHit(ctx: CombatCtx, attacker: Entity, target: Entity, struck: HitInfo): HitOutcome {
+  let info = struck;
   const tc = target.combat!;
   const tv = target.vitals!;
   const ta = tc.action;
@@ -212,6 +215,9 @@ export function resolveHit(ctx: CombatCtx, attacker: Entity, target: Entity, inf
   // A shrine's ground is safe: nothing an enemy does lands on a player inside it.
   if (sanctuaryBlocks(ctx.entities, attacker, target)) return 'dodged';
 
+  // A dash's i-frames (sim/systems/movementTech.ts). They are no perfect dodge.
+  if (tc.dashUntil !== undefined && ctx.now <= tc.dashUntil) return 'dodged';
+
   // Roll and backstep i-frames; a hit early in them is a perfect dodge. Sproto's Stride lengthens a roll.
   const frames = ta?.kind === 'dodge' ? rollFrames(target, ta) : null;
   if (ta?.kind === 'dodge' && frames && ta.t >= frames.iframeStart && ta.t <= frames.iframeEnd) {
@@ -220,6 +226,7 @@ export function resolveHit(ctx: CombatCtx, attacker: Entity, target: Entity, inf
       tv.mana = Math.min(tv.manaMax, tv.mana + MANA.perfectDodge);
       tc.critNext = true;
       tc.counterUntil = ctx.now + COUNTER.window;
+      classPerfectDodge(target);
       ctx.events.push({ type: 'dodgePerfect', entity: target.id, attacker: attacker.id });
     }
     return 'dodged';
@@ -241,8 +248,7 @@ export function resolveHit(ctx: CombatCtx, attacker: Entity, target: Entity, inf
         tc.riposteTarget = attacker.id;
       }
       ctx.events.push({ type: 'parry', attacker: attacker.id, target: target.id, projectile: info.projectile, pos: chest, ...(stun > 0 ? { stun } : {}) });
-      // Combat 10: a parry restores 5% HP.
-      if (hasPerk(target.progress?.skills, 'combat10')) tv.hp = Math.min(tv.hpMax, tv.hp + tv.hpMax * PERK_EFFECT.parryHeal);
+      classParry(target);
       if (!info.projectile && target.progress && charmOf(target.progress)?.burnOnParry && attacker.combat) applyStatus(ctx, attacker, 'burn', 1, target.id);
       if (target.progress) onRelicParry(ctx, target);
       return 'parried';
@@ -255,8 +261,9 @@ export function resolveHit(ctx: CombatCtx, attacker: Entity, target: Entity, inf
     const guardBreak = tv.stamina <= 0;
     if (guardBreak) {
       tv.stamina = 0;
-      tc.action = { kind: 'stagger', t: 0, dur: BLOCK.guardBreakTicks };
+      tc.action = { kind: 'stagger', t: 0, dur: Math.round(BLOCK.guardBreakTicks * staggerTaken(target, ta)) };
     } else if (!info.projectile && !info.area) {
+      if (target.progress && classMods(target)!.warCastBonusPoise) perkRun(target).blockedAt = ctx.now;
       tc.guardCounterUntil = ctx.now + BLOCK_HITSTOP + BLOCK.guardCounterWindow;
       if (target.progress) tryGuardCounter(ctx, target, attacker, true);
     }
@@ -267,6 +274,7 @@ export function resolveHit(ctx: CombatCtx, attacker: Entity, target: Entity, inf
     return 'blocked';
   }
 
+  info = classStrike(ctx, attacker, target, info);
   const ac = attacker.combat;
   const strike = meleeStrike(attacker, target, info);
   // A break critical is its own reward: a perfect dodge's critical waits for the next hit.
@@ -299,6 +307,7 @@ export function resolveHit(ctx: CombatCtx, attacker: Entity, target: Entity, inf
     tv.stamina = Math.max(0, tv.stamina - dreamMove.drowsy);
     tv.staminaDelay = PLAYER_STATS.staminaDelay;
   }
+  if (damage > 0 && target.progress) damage = Math.max(1, Math.round(damage * (1 - classResist(target, ctx.now))));
   damage = absorbWard(target, damage);
   tv.hp -= damage;
   // Lucid (a Pacha staff trait) counts its quiet from here.
@@ -327,6 +336,7 @@ export function resolveHit(ctx: CombatCtx, attacker: Entity, target: Entity, inf
     ...(info.sourceMove ? { sourceMove: info.sourceMove } : {}),
   });
 
+  classLanded(ctx, attacker, target, info, tv.hp <= 0);
   if (tv.hp <= 0) {
     if (target.brain && (tc.poise <= 0 || wasBroken || ta?.kind === 'stagger')) target.brain.wasStaggered = true;
     kill(ctx, target, attacker);
@@ -334,24 +344,27 @@ export function resolveHit(ctx: CombatCtx, attacker: Entity, target: Entity, inf
   }
 
   staffOnHit(ctx, attacker, target, info);
+  const added = spellStatus(ctx, attacker, target, info) ?? critStatus(ctx, attacker, target, info);
+  if (added) applyStatus(ctx, target, added, 1, attacker.id);
+  reflectBlow(ctx, attacker, target, info, damage);
 
   // Reactions: a poise break staggers anyone; otherwise hitstun unless elite or armored. A frozen
   // target stays frozen (the hit lands, it doesn't flinch).
   const def = target.brain ? ENEMIES[target.brain.def] : undefined;
   if (tc.action?.kind === 'frozen') return 'hit';
   if (def?.blink && !info.projectile && info.kind === 'physical' && target.brain) target.brain.meleeHitsTaken++;
-  const armored = hasArmor(target);
+  const armored = hasArmor(target, ctx.now);
   const wasWindingUp = tc.action?.kind === 'attack' && !!enemyMove(target, tc.action.move) && tc.action.t < enemyMove(target, tc.action.move)!.windup;
   let pushed = false;
   // The player has no poise: every normal hit is the plan's fixed 18-tick hitstun.
   if (tc.poise <= 0 && target.kind !== 'player') {
     tc.poise = tc.poiseMax;
-    const ticks = (def?.staggerTicks ?? 40) + staffStaggerBonus(attacker, info);
+    const ticks = Math.round((def?.staggerTicks ?? 40) * staggerMult(attacker, info)) + staffStaggerBonus(attacker, info);
     tc.action = { kind: 'stagger', t: 0, dur: ticks, reason: 'broken' };
     ctx.events.push({ type: 'stagger', entity: target.id, ticks });
     pushed = true;
   } else if (target.kind === 'player' && !armored) {
-    tc.action = { kind: 'hitstun', t: 0, dur: PLAYER_STATS.hitstun, knockdown: false };
+    tc.action = { kind: 'hitstun', t: 0, dur: Math.round(PLAYER_STATS.hitstun * staggerTaken(target, ta)), knockdown: false };
     tc.buffer = null;
     pushed = true;
   } else if (wasBroken || wasParried) {
@@ -372,12 +385,22 @@ export function resolveHit(ctx: CombatCtx, attacker: Entity, target: Entity, inf
   return 'hit';
 }
 
-function hasArmor(e: Entity): boolean {
+/** Battle Ward: a share of a melee blow goes back to whoever struck it. */
+function reflectBlow(ctx: CombatCtx, attacker: Entity, target: Entity, info: HitInfo, damage: number): void {
+  if (info.projectile || info.area || damage <= 0 || !attacker.combat || !attacker.vitals || ctx.now >= (target.combat?.perk?.wardUntil ?? 0)) return;
+  const share = classMods(target)?.meleeReflectFrac ?? 0;
+  if (share <= 0) return;
+  resolveHit(ctx, target, attacker, {
+    move: 'battle_ward', base: 0, fixedDamage: damage * share, kind: 'physical', poise: 0, hitstun: 0, knockdown: false, pushback: 0, hitstop: 0,
+    unblockable: true, heavy: false, crit: false, mana: 0, from: { ...target.tf.pos }, projectile: true,
+  });
+}
+
+function hasArmor(e: Entity, now: number): boolean {
   const a = e.combat?.action;
+  if (e.kind === 'player' && classArmor(e, now)) return true;
   if (a?.kind !== 'attack') return false;
   if (e.kind === 'player') {
-    // Combat 20: you can't be knocked out of your attacks.
-    if (hasPerk(e.progress?.skills, 'combat20')) return true;
     const def = PLAYER_MOVES[a.move as PlayerMoveId];
     return def?.hyperArmorFrom !== undefined && a.clipT >= def.hyperArmorFrom;
   }
@@ -413,6 +436,7 @@ export function kill(ctx: CombatCtx, target: Entity, killer: Entity | null): voi
   target.combat!.action = { kind: 'dead', t: 0 };
   target.combat!.buffer = null;
   target.combat!.push = null;
+  delete target.combat!.perk;
   delete target.statuses;
   ctx.events.push({ type: 'death', entity: target.id, killer: killer?.id ?? null });
 }
@@ -493,8 +517,8 @@ function attackShape(e: Entity): AttackShape | null {
     const box = PLAYER_HITBOXES[def.clip]?.find((h) => h.tick === a.clipT);
     if (!box) return null;
     const staff = e.progress ? staffOf(e.progress) : STAFFS.staff_sproto;
-    // Melee power: the staff's damage × (1 + 0.04 · Attack) (expansion plan §7.2).
-    const power = staff.damage * (1 + SKILL_EFFECT.attack * (e.progress?.skills.attack ?? 0));
+    // Melee power: the staff's damage × (1 + 0.04 · Attack) (expansion plan §7.2), and the class's own share.
+    const power = staff.damage * (classMods(e)?.meleeDmgMult ?? 1);
     const charged = a.charged;
     const seated = e.riding?.state === 'riding';
     return {

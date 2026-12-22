@@ -16,20 +16,21 @@ import { ROOTDEEP_PORTALS, isRootdeep, portalUsable } from '../content/packs/roo
 import type { ObstaclePlacement, RegionContent } from '../content/world/sproutvaleContent';
 import { SAVE_SCHEMA, type SaveFile } from '../save/schema';
 import { getDungeon } from '../content/dungeons/catalog';
+import { dungeonFoe, encounterLevel } from '../content/dungeons/foes';
 import type { Condition } from '../content/quests';
 import { syncRunes } from './combat/sigils';
 import type { DungeonId } from '../content/dungeons/types';
-import { GUN_HEAT, computeGunStats, gunDef, nextZoom, zoomStepsOf, ZOOM_FEEL, type GunRef, type GunType } from '../content/guns';
-import { GUN_CRIT_DAMAGE, SIM_HZ, createGunRuntimeState, heatMults, stepGunFire, type GunRuntimeState } from './combat/ballistics';
+import { GUN_HEAT, computeGunStats, gunDef, hasInfiniteReserve, nextZoom, zoomStepsOf, ZOOM_FEEL, type GunRef, type GunSkillMods, type GunType } from '../content/guns';
+import { GUN_CRIT_DAMAGE, SIM_HZ, createGunRuntimeState, heatMults, stepGunFire, type GunFireResult, type GunRuntimeState } from './combat/ballistics';
 import { canDualWield, createDualWieldState, stepDualWieldFire } from './combat/dualWield';
 import { aimShot, type GunHand, type WorldRay } from './combat/gunAim';
 import { createDungeonSession, stepDungeon, type DungeonEvent, type DungeonSessionState } from './dungeon/DungeonDirector';
-import { computeClassModifiers } from './systems/classSkills';
+import { computeClassModifiers, type ClassCombatModifiers } from './systems/classSkills';
 import { createMovementTechState, stepMovementTech, type MovementTechState } from './systems/movementTech';
 import { BTN, idleInput, type InputCommand } from './commands';
 import {
   ALL_SPELLS, availableChoices, checkAll, giveItem, grantXp, interactTarget, newProgress, onKill, pickups, playerRpg, questOffers, questTick, recompute, triggers, type RpgCtx,
-  refillTonics,
+  fullAmmo, refillTonics,
 } from './systems/rpg';
 import { carryWanted, questPolish, strayAdds } from './systems/encounters';
 import { LENS_PREVIEW_FLAG } from '../content/packs/encounterTune';
@@ -37,10 +38,12 @@ import { DT, MOVE, PLAYER_BODY } from '../content/tuning';
 import { enemyBrains, muzzle } from './ai/brain';
 import type { CommandMap } from './commands';
 import { resolveAim } from './combat/aim';
+import { PERK, classMods, elementalProc, perkRun } from './combat/classPerks';
 import { hurtChest } from './combat/geometry';
+import { perkCasts } from './combat/spells';
 import { kill, resolveAttacks, resolveHit } from './combat/hits';
 import { lockOn } from './combat/lockon';
-import { playerCombat, type CombatCtx, type Motion } from './combat/playerCombat';
+import { inHitstopOrStun, iframes, playerCombat, wishDir, type CombatCtx, type Motion } from './combat/playerCombat';
 import { wallBarrier } from './combat/powers/bramble';
 import { stepPowers } from './combat/powers/index';
 import { stepPachaSpells } from './combat/pachaSpells';
@@ -186,6 +189,8 @@ export interface GunAimView {
   /** Where a shot would land instead: something is between the barrel and that point. */
   blocked: Vec3 | null;
 }
+
+const isDead = (e: Entity | undefined): boolean => e?.combat?.action?.kind === 'dead';
 
 export class SimWorld {
   now = 0;
@@ -564,7 +569,7 @@ export class SimWorld {
 
   /** What boss fights ask of the world: adds and hazards. */
   private readonly bossHost: BossHost = {
-    spawnAdd: (def, pos, yaw) => this.spawnEnemy(def, pos, yaw),
+    spawnAdd: (def, pos, yaw) => this.spawnEnemy(def, this.insideRoom(pos), yaw),
     spawnHazard: (pos, hazard) => this.spawnHazard(pos, hazard),
     flag: (id) => this.world.flags[id] ?? 0,
     groundY: (x, z, near) => {
@@ -573,6 +578,24 @@ export class SimWorld {
       return hit ? Math.min(hit.point.y + 0.02, near + 1.5) : near;
     },
   };
+
+  /**
+   * A boss's adds come in a ring round it, which in a dungeon can reach past the room's wall, where there
+   * is no floor: there they come in on this side of the wall.
+   */
+  private insideRoom(pos: Vec3): Vec3 {
+    const d = this.dungeon;
+    const enc = d?.activeEncounterId ? getDungeon(d.dungeonId).encounters.find((x) => x.id === d.activeEncounterId) : undefined;
+    if (!enc) return pos;
+    const [cx, cy, cz] = enc.triggerPos;
+    const dx = pos.x - cx, dz = pos.z - cz;
+    const len = Math.hypot(dx, dz);
+    if (len < 0.01) return pos;
+    const hit = this.physics.raycast({ x: cx, y: cy + 3, z: cz }, { x: dx / len, y: 0, z: dz / len }, len + 1);
+    if (!hit) return pos;
+    const k = Math.max(0, hit.distance - 1) / len;
+    return { x: cx + dx * k, y: pos.y, z: cz + dz * k };
+  }
 
   /** What the dream layer asks of the world (systems/dream.ts). */
   private readonly dreamHost: DreamHost = ((w: SimWorld): DreamHost => ({
@@ -778,7 +801,7 @@ export class SimWorld {
 
   /** A level without a ground plane takes its ground from streamed cells. */
   get streamed(): boolean {
-    return !this.level.ground;
+    return !this.level.ground && !this.level.indoor;
   }
 
   /**
@@ -1003,6 +1026,7 @@ export class SimWorld {
     const rpg: RpgCtx = {
       now: this.now, entities: this.entities, events: this.events, world: this.world, rng: this.rng.stream('loot'),
       spawnPickup: (pos, pk) => this.spawnPickup(pos, pk),
+      noRest: !!this.dungeon?.activeEncounterId,
     };
     const effective = new Map<PlayerId, InputCommand>(commands);
     for (const e of this.entities) {
@@ -1092,6 +1116,7 @@ export class SimWorld {
     for (const { entity, source } of tickStatuses(ctx)) {
       if (entity.combat?.action?.kind !== 'dead') kill(ctx, entity, this.byId.get(source) ?? null);
     }
+    for (const e of [...this.entities]) if (e.progress && e.combat?.action?.kind !== 'dead') perkCasts(ctx, e, this.physics, (b) => this.spawnSpellProjectile(b));
     vitals(this.entities, frozen, this.now);
     masteryTick({ entities: this.entities, events: this.events, world: this.world, get: (id) => this.byId.get(id), recompute });
     stepDream(this.entities, this.now, this.dreamHost);
@@ -1145,7 +1170,7 @@ export class SimWorld {
     for (const e of this.entities) if (e.progress) questTick(rpg, e);
     this.respawns();
     this.waveTick();
-    this.dungeonTick(rpg, commands);
+    this.dungeonTick(ctx, rpg, commands);
     this.movementTechTick(effective);
     this.fallGuard();
     this.now++;
@@ -1191,8 +1216,13 @@ export class SimWorld {
       const mounted = e.riding !== undefined && e.riding.state !== 'dismounting';
       const mods = computeClassModifiers(e.progress.class, e.progress.skills);
       const yaw = cmd?.camYaw ?? e.tf.yaw;
-      const wishX = cmd ? cmd.move.x * Math.cos(yaw) + cmd.move.y * Math.sin(yaw) : 0;
-      const wishZ = cmd ? -cmd.move.x * Math.sin(yaw) + cmd.move.y * Math.cos(yaw) : 0;
+      const wish = cmd ? wishDir(cmd) : { x: 0, z: 0 };
+      // A stagger holds you: no new dash, slide or jump, as for a roll or a swing.
+      const held = inHitstopOrStun(e.combat?.action ?? null);
+      const pressed = held ? 0 : cmd?.pressed ?? 0;
+      // Locomotion has already taken this tick's jump off the ground: that press is the jump (or the
+      // slide-hop), not a second one in the air.
+      const jumped = this.events.some((ev) => ev.type === 'jump' && ev.entity === e.id);
       const vel = { x: e.tf.vel.x, y: e.tf.vel.y, z: e.tf.vel.z };
       const res = stepMovementTech(
         st,
@@ -1201,14 +1231,14 @@ export class SimWorld {
           vel,
           yaw,
           aimDir: cmd?.aim?.dir,
-          wishX,
-          wishZ,
-          grounded: e.loco.grounded,
+          wishX: wish.x,
+          wishZ: wish.z,
+          grounded: e.loco.grounded || jumped,
           sprinting: e.loco.sprinting,
-          slidePressed: !!((cmd?.pressed ?? 0) & BTN.slide),
-          dashPressed: !!((cmd?.pressed ?? 0) & BTN.dash),
-          jumpPressed: !!((cmd?.pressed ?? 0) & BTN.jump),
-          grappleHeld: !!((cmd?.held ?? 0) & BTN.grapple),
+          slidePressed: !!(pressed & BTN.slide),
+          dashPressed: !!(pressed & BTN.dash),
+          jumpPressed: jumped || !!(pressed & BTN.jump),
+          grappleHeld: !held && !!((cmd?.held ?? 0) & BTN.grapple),
           grappleAnchors: dungDef?.grappleAnchors.map((a) => ({ id: a.id, at: a.pos, r: a.radius })),
           noGrapple: dungDef?.noGrapple,
           dt: DT,
@@ -1221,6 +1251,8 @@ export class SimWorld {
           return hit ? { point: hit.point, dist: hit.distance } : null;
         },
       );
+      // The dash moves from the next tick's blows on: its i-frames are counted from there.
+      if (res.invulnTicks > 0 && e.combat) e.combat.dashUntil = this.now + res.invulnTicks;
       if (res.active !== null || res.doubleJumped || res.slideHopped) {
         e.tf.vel.x = res.vel.x;
         e.tf.vel.y = res.vel.y;
@@ -1229,8 +1261,10 @@ export class SimWorld {
         e.tf.pos.x += m.moved.x;
         e.tf.pos.y += m.moved.y;
         e.tf.pos.z += m.moved.z;
-        e.loco.grounded = m.grounded;
+        e.loco.grounded = m.grounded && res.vel.y <= 0;
       }
+      // Unshaken takes a share off what lands while sliding or dashing.
+      if ((st.slidingTicks > 0 || st.dashTicks > 0) && classMods(e, { slidingOrDashing: true })!.damageResist > 0) perkRun(e).movingAt = this.now;
     }
   }
 
@@ -1261,12 +1295,18 @@ export class SimWorld {
     for (const e of this.entities) {
       if (e.owner === undefined || !e.progress) continue;
       const gun = gunDef(e.progress.equipment.staff);
+      const activeSlot = e.progress.activeWeaponSlot ?? 0;
+      this.stowedReload(e, gun ? activeSlot : null);
+      this.perkRefill(e, gun ? activeSlot : null);
       if (!gun) {
+        const away = this.gunState.get(e.owner);
+        if (away) this.stowGun(e, away.slot);
         this.gunState.delete(e.owner);
         continue;
       }
-      const activeSlot = e.progress.activeWeaponSlot ?? 0;
-      const offhand = e.progress.weapons?.find((w, i) => i !== activeSlot && canDualWield(gun.itemId, w)) ?? null;
+      // A pair of the same sidearm takes two of them, not one on two slots of the bar.
+      const pair = (e.progress.inventory[gun.itemId] ?? 0) > 1;
+      const offhand = e.progress.weapons?.find((w, i) => i !== activeSlot && canDualWield(gun.itemId, w) && (w !== gun.itemId || pair)) ?? null;
       const offhandDef = offhand ? gunDef(offhand) : undefined;
       const isDual = Boolean(offhandDef && canDualWield(gun.itemId, offhand));
       const mt = this.moveTech.get(e.owner);
@@ -1274,15 +1314,21 @@ export class SimWorld {
       const mods = computeClassModifiers(e.progress.class, e.progress.skills, {
         dualWielding: isDual,
         slidingOrDashing,
+        recentWeaponChain: (e.combat?.perk?.chain ?? 0) > 0,
       });
+      const perk = e.combat?.perk;
+      const boosted = (perk?.bayonet ?? 0) > 0;
+      const manaFed = (perk?.manaShots ?? 0) > 0;
+      const stacks = this.now < (perk?.stacksUntil ?? 0) ? (perk?.stacks ?? 0) : 0;
+      const quick = this.now < (perk?.quickUntil ?? 0) ? 1 + mods.quickdrawFireRateBonus : 1;
       const skillMods = {
-        dmgMult: mods.gunDmgMult,
+        dmgMult: mods.gunDmgMult * (boosted ? mods.bayonetBoostDmgMult : 1),
         // A faster reload is a shorter one: the skill's speed divides the time.
         reloadMult: 1 / Math.max(0.1, mods.reloadSpeedMult),
-        fireRateMult: mods.fireRateMult,
+        fireRateMult: mods.fireRateMult * quick,
         spreadMult: mods.recoilSpreadMult,
         recoilMult: mods.recoilSpreadMult,
-        critBonus: mods.gunCritBonus,
+        critBonus: mods.gunCritBonus + stacks * mods.deadeyeCritPerStack,
         weakspotMult: mods.weakspotMult,
         elementChanceBonus: mods.elementProcBonus,
         magMult: mods.ammoCapacityMult,
@@ -1290,28 +1336,31 @@ export class SimWorld {
       // Each bar slot keeps its own magazine (progress.mags): a swap is never a reload. Drawing a
       // gun drops any reload in progress and takes the gun's swap time before it can fire.
       const mags = (e.progress.mags ??= []);
-      const bar = e.progress.weapons ?? [];
       const kept = (slot: number, id: string, full: number) => {
         const m = mags[slot];
         if (m && m.id === id) return Math.min(full, Math.max(0, m.n));
-        // A gun moved to another slot (equipped from the bag over a slot of its own) is the same
-        // gun: it brings its magazine, and the old slot's is dropped so going back can't refill it.
-        // Only a copy the bag has more of than the bar shows starts full.
-        const onBar = bar.filter((w) => w === id).length;
-        if (onBar > (e.progress!.inventory[id] ?? 0)) {
-          let n = Infinity;
-          mags.forEach((o, j) => {
-            if (j === slot || !o || o.id !== id) return;
-            n = Math.min(n, o.n);
-            mags[j] = null;
-          });
-          if (Number.isFinite(n)) return Math.min(full, Math.max(0, n));
-        }
-        return full;
+        // A gun moved to another slot (equipped from the bag over a slot of its own, or still in hand
+        // over an empty one) is the same gun: it brings its magazine, and the old slot's is dropped so
+        // going back can't refill it. Only a copy that has no magazine on record yet starts full.
+        let from = -1;
+        let copies = 0;
+        mags.forEach((o, j) => {
+          if (j === slot || !o || o.id !== id) return;
+          copies++;
+          if (from < 0 || o.n < mags[from]!.n) from = j;
+        });
+        if (from < 0 || copies < (e.progress!.inventory[id] ?? 0)) return full;
+        const { n } = mags[from]!;
+        mags[from] = null;
+        return Math.min(full, Math.max(0, n));
       };
       let entry = this.gunState.get(e.owner);
       if (!entry || entry.gunId !== gun.itemId || entry.slot !== activeSlot) {
         const drawn = entry !== undefined;
+        if (entry && entry.slot !== activeSlot) {
+          this.stowGun(e, entry.slot);
+          if (mods.quickdrawFireRateBonus > 0) perkRun(e).quickUntil = this.now + PERK.quickTicks;
+        }
         const runtime = createGunRuntimeState(gun.id, e.progress.level, skillMods);
         runtime.mag = kept(activeSlot, gun.itemId, runtime.magSize);
         const left = Math.max(0, (this.gunReady.get(e.owner)?.[gun.itemId] ?? 0) - this.now);
@@ -1411,6 +1460,7 @@ export class SimWorld {
             moveSpreadMult,
           });
 
+      if (e.combat) this.gunPerks(e, entry.runtime, res, mods, { gun: gun.id, offhand: offhandDef?.id, skillMods });
       mags[activeSlot] = { id: gun.itemId, n: entry.runtime.mag };
       const ready = this.gunReady.get(e.owner) ?? {};
       if (entry.runtime.fireCooldownTicks > 0) {
@@ -1446,17 +1496,26 @@ export class SimWorld {
           poise: hit.isCrit ? 18 : 8,
           hitstun: hit.isCrit ? 8 : 4,
           knockdown: false,
-          pushback: 0.35,
+          pushback: boosted ? PERK.bayonetPush : 0.35,
           hitstop: hit.isCrit ? 2 : 0,
           unblockable: false,
           heavy: false,
           crit: hit.isCrit,
-          mana: Math.round(mods.gunHitManaFrac * 20),
+          mana: 0,
           from: hit.point,
           projectile: true,
+          gun: true,
         });
+        // Mana-Fed Mag: the round carries an arcane share as well.
+        if (manaFed && !isDead(target)) {
+          resolveHit(ctx, e, target, {
+            move: 'gun_mana', base: hit.damage * PERK.magDamage, kind: 'arcane', poise: 0, hitstun: 4, knockdown: false, pushback: 0, hitstop: 0,
+            unblockable: true, heavy: false, crit: false, mana: 0, from: hit.point, projectile: true,
+          });
+        }
         if (hit.statusProc && target.vitals && target.vitals.hp > 0) {
           applyStatus(ctx, target, hit.statusProc.status, hit.statusProc.stacks, e.id);
+          elementalProc(e, target);
         }
         for (const chain of hit.shockChains) {
           const ct = this.byId.get(chain.targetEntityId);
@@ -1478,7 +1537,7 @@ export class SimWorld {
             projectile: true,
           });
         }
-        if (e.combat && ((hit.critWeave && mods.gunCritTriggersWeave) || mods.gunHitTriggersWeave)) {
+        if (e.combat && (hit.critWeave || hit.isCrit) && mods.gunCritTriggersWeave) {
           e.combat.lastHitTick = this.now;
         }
       }
@@ -1494,8 +1553,9 @@ export class SimWorld {
             owner: e.id,
             team: 'player',
             kind: 'physical',
-            damage: proj.damage,
+            damage: proj.damage * (manaFed ? 1 + PERK.magDamage : 1),
             poise: 24,
+            gun: true,
             radius: proj.radius,
             life: proj.ttlTicks,
             reflected: false,
@@ -1531,6 +1591,76 @@ export class SimWorld {
     this.gunEvents = gunEvents;
   }
 
+  /** What firing and reloading do for a class: counted shots, a weak-spot refund, Deadeye's stacks. */
+  private gunPerks(e: Entity, rt: GunRuntimeState, res: GunFireResult, mods: ClassCombatModifiers, held: { gun: GunRef; offhand?: GunRef; skillMods: GunSkillMods }): void {
+    const run = e.combat!.perk;
+    if (res.fired && run?.bayonet) run.bayonet--;
+    if (res.fired && run?.manaShots) run.manaShots--;
+    if (res.reloadCompleted && mods.manaFedMagShots > 0 && e.vitals!.mana >= PERK.magMana) {
+      e.vitals!.mana -= PERK.magMana;
+      perkRun(e).manaShots = mods.manaFedMagShots;
+    }
+    // One shot, one refund and one stack, however many of its pellets found the spot.
+    if (mods.weakspotRefundsAmmo && res.hits.some((h) => h.isWeak && !isDead(this.byId.get(h.entityId)))) {
+      if (res.hand === 'left' && rt.dual && held.offhand) rt.dual.offhandMag = Math.min(computeGunStats(held.offhand, e.progress!.level, held.skillMods).magSize, rt.dual.offhandMag + 1);
+      else rt.mag = Math.min(rt.magSize, rt.mag + 1);
+      const r = perkRun(e);
+      r.stacks = Math.min(mods.deadeyeMaxStacks, (this.now < (r.stacksUntil ?? 0) ? (r.stacks ?? 0) : 0) + 1);
+      r.stacksUntil = this.now + PERK.deadeyeTicks;
+    }
+    // Unshaken: firing and reloading can't be interrupted either.
+    if (mods.uninterruptibleReload && (rt.reloadTicks > 0 || rt.fireCooldownTicks > 0 || (rt.dual?.reloadTicks ?? 0) > 0)) perkRun(e).gunBusyAt = this.now;
+  }
+
+  /** Quickdraw: the gun in this slot of the bar was just put away. */
+  private stowGun(e: Entity, slot: number): void {
+    if (e.combat && classMods(e)!.stowedAutoReloadTicks > 0) perkRun(e).stowed = { slot, at: this.now };
+  }
+
+  private stowedReload(e: Entity, held: number | null): void {
+    const run = e.combat?.perk;
+    if (!run?.stowed) return;
+    if (run.stowed.slot === held) delete run.stowed;
+    else if (this.now - run.stowed.at >= classMods(e)!.stowedAutoReloadTicks) {
+      this.loadMag(e, run.stowed.slot, 1);
+      delete run.stowed;
+    }
+  }
+
+  /** Suppressive Barrage and Bayonet Momentum: rounds back in the gun in hand, or the first on the bar. */
+  private perkRefill(e: Entity, held: number | null): void {
+    const run = e.combat?.perk;
+    if (!run?.refill) return;
+    const share = run.refill;
+    delete run.refill;
+    const slot = held ?? (e.progress!.weapons ?? []).findIndex((w) => !!gunDef(w));
+    if (slot >= 0) this.loadMag(e, slot, share);
+  }
+
+  /** Put up to `share` of a magazine into the gun on this slot, out of the reserve, as a reload would. */
+  private loadMag(e: Entity, slot: number, share: number): void {
+    const p = e.progress!;
+    const live = this.gunState.get(e.owner!);
+    const inHand = live && live.slot === slot ? live : undefined;
+    const mag = p.mags?.[slot];
+    const id = inHand?.gunId ?? mag?.id;
+    const gun = gunDef(id);
+    if (!gun || (!inHand && p.weapons?.[slot] !== id)) return;
+    const size = computeGunStats(gun.id, p.level, { magMult: classMods(e)!.ammoCapacityMult }).magSize;
+    const have = inHand ? inHand.runtime.mag : mag!.n;
+    const ammo = (p.ammo ??= defaultAmmo());
+    let n = Math.min(size - have, Math.ceil(size * share));
+    if (!hasInfiniteReserve(gun.id)) {
+      n = Math.min(n, ammo[gun.ammoType]);
+      if (n > 0) ammo[gun.ammoType] -= n;
+    }
+    if (n <= 0) return;
+    if (inHand) {
+      inHand.runtime.mag += n;
+      if (inHand.runtime.mag >= size) inHand.runtime.reloadTicks = 0;
+    } else mag!.n += n;
+  }
+
   /** Boot an instanced Campaign Dungeon (L01-L10): compiles Rapier colliders and places player at spawn. */
   startDungeon(id: DungeonId, atShrine?: string): void {
     const def = getDungeon(id);
@@ -1553,7 +1683,7 @@ export class SimWorld {
   }
 
   /** Step active instanced dungeon encounters, lockdown doors, checkpoint respawns (no Second Wind), and clear rewards. */
-  private dungeonTick(rpg: RpgCtx, commands: CommandMap): void {
+  private dungeonTick(ctx: CombatCtx, rpg: RpgCtx, commands: CommandMap): void {
     if (!this.dungeon) {
       this.dungeonEvents = [];
       return;
@@ -1589,6 +1719,20 @@ export class SimWorld {
     for (const ev of res.events) {
       if (ev.type === 'doorStateChanged') {
         this.physics.setDungeonDoorSealed(ev.doorId, ev.sealed);
+      } else if (ev.type === 'geyserBoost') {
+        // It throws you up at its power, whatever you were doing, and lets go once you are clear of it.
+        if (p.loco && p.tf.vel.y < ev.power) {
+          p.tf.vel.y = ev.power;
+          p.loco.grounded = false;
+          p.loco.coyote = 0;
+        }
+      } else if (ev.type === 'hazardDamage') {
+        // Burns by the tick, like a Burn. Rolls, blinks and dashes go through it, as through a boss's fire.
+        const c = p.combat!;
+        if (iframes(c.action) || (c.dashUntil !== undefined && this.now <= c.dashUntil)) continue;
+        p.vitals!.hp -= ev.dps * DT;
+        c.hurtAt = this.now;
+        if (p.vitals!.hp <= 0) kill(ctx, p, null);
       } else if (ev.type === 'encounterStarted') {
         const enc = def.encounters.find((x) => x.id === ev.encounterId);
         const cx = enc ? enc.triggerPos[0] : p.tf.pos.x;
@@ -1596,18 +1740,15 @@ export class SimWorld {
         const cz = enc ? enc.triggerPos[2] : p.tf.pos.z;
         let idx = 0;
         for (const group of ev.enemies) {
-          const enemyKey = Object.hasOwn(ENEMIES, group.kind)
-            ? group.kind
-            : /brute|obama|boss|tinubu|gate/i.test(group.kind) ? 'brute'
-              : /wisp|sahil|hex|fly/i.test(group.kind) ? 'wisp'
-                : /slinger|bot|sniper|gunner/i.test(group.kind) ? 'slinger'
-                  : 'grunt';
+          const enemyKey = dungeonFoe(group.kind);
+          if (!enemyKey) continue;
           for (let n = 0; n < group.count; n++) {
             const angle = (idx++ * 2.39996) % (Math.PI * 2);
             const r = 4 + (idx % 4) * 1.4;
             const foe = this.spawnEnemy(enemyKey, { x: cx + Math.cos(angle) * r, y: cy + 0.1, z: cz + Math.sin(angle) * r }, angle + Math.PI);
             // An encounter's squad stays down once killed (no field respawn), or the room never clears.
             foe.brain!.summoned = true;
+            foe.combat!.level = encounterLevel(def, ev.encounterId);
             // And it is met again on every visit: a dungeon boss is no unique, so it never writes its
             // bare def id into the world's killed uniques for the overworld to inherit (BOSS-12).
             delete foe.brain!.unique;
@@ -1620,7 +1761,7 @@ export class SimWorld {
         this.reset(p, { x: ev.pos[0], y: ev.pos[1] + 0.1, z: ev.pos[2] }, 0);
         if (p.progress) {
           refillTonics(p.progress.tonics);
-          p.progress.ammo = defaultAmmo();
+          p.progress.ammo = fullAmmo(p.progress);
         }
       } else if (ev.type === 'dungeonCleared' && p.progress) {
         grantXp(rpg, p, ev.rewardXp);
@@ -1839,7 +1980,8 @@ export class SimWorld {
         this.remove(e.id);
         continue;
       }
-      const p = e.brain ? { ...e.brain.home } : this.spawnPoint();
+      const cp = this.dungeon?.activeCheckpointPos;
+      const p = e.brain ? { ...e.brain.home } : cp ? { x: cp[0], y: cp[1] + 0.1, z: cp[2] } : this.spawnPoint();
       e.tf.pos = { ...p };
       e.tf.prevPos = { ...p };
       e.tf.vel = { x: 0, y: 0, z: 0 };

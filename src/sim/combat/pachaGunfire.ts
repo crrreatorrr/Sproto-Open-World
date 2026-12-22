@@ -1,9 +1,9 @@
 import { GUN_ITEMS } from '../../content/classes';
-import { SPELLS, WOVEN, type SpellId } from '../../content/spells';
+import { WOVEN, type SpellId } from '../../content/spells';
 import type { Entity } from '../entity';
 import type { GunRuntimeState } from './ballistics';
 import type { CombatCtx } from './playerCombat';
-import { spellCost } from './spells';
+import { beginCast, spellCost } from './spells';
 
 /**
  * Gunfire in Pacha (expansion plan §6.3, owner question 2). Pacha's creatures are warded, so a gun's
@@ -49,10 +49,6 @@ export function pachaGunTick(ctx: CombatCtx, p: Entity, itemId: string, rt: GunR
     if (pressed) ctx.events.push({ type: 'noMana', entity: p.id, spell: id });
     return false;
   }
-  v.mana -= cost;
-  const def = SPELLS[id];
-  const release = woven ? def.wovenRelease : def.release;
-  c.action = { kind: 'cast', spell: id, t: 0, release, woven, released: false };
-  ctx.events.push({ type: 'castStart', entity: p.id, spell: id, release, woven });
+  beginCast(ctx, p, id, woven, cost);
   return true;
 }

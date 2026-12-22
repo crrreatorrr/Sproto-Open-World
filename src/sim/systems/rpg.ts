@@ -25,6 +25,7 @@ import type { Vec3 } from '../math';
 import { affixXp } from './affixes';
 import { useWaystone } from './finding';
 import { grantMasteryRank, grantMasteryXp, masteryManaMult, spellKill } from './mastery';
+import { PERK } from '../combat/classPerks';
 import { computeClassModifiers } from './classSkills';
 import { holdAnchor, refuseDreamTravel } from './dream';
 import { setGod } from './god';
@@ -55,6 +56,8 @@ export interface RpgCtx {
   rng: RngState;
   /** Spawns a pickup entity (SimWorld owns ids). */
   spawnPickup(pos: Vec3, pickup: NonNullable<Entity['pickup']>): void;
+  /** A dungeon's room is sealed on a fight: its shrine gives no rest until it is won or lost. */
+  noRest?: boolean;
 }
 
 // ---------------------------------------------------------------- progress and derived stats
@@ -89,6 +92,14 @@ export function newProgress(spells: SpellId[], cls: ClassId = 'wizard'): Progres
 
 /** The class a progress was made for. */
 export const classOfProgress = (p: Progress | undefined): ClassId => p?.class ?? 'wizard';
+
+/** A full set of ammo reserves: Logistics makes them bigger. */
+export function fullAmmo(p: Progress): NonNullable<Progress['ammo']> {
+  const k = computeClassModifiers(p.class, p.skills).ammoCapacityMult;
+  const a = defaultAmmo();
+  for (const t of Object.keys(a) as (keyof typeof a)[]) a[t] = Math.round(a[t] * k);
+  return a;
+}
 
 export const charmOf = (p: Progress) => (p.equipment.charm ? ITEMS[p.equipment.charm]?.charm : undefined);
 export const staffOf = (p: Progress) => ITEMS[p.equipment.staff]?.staff ?? ITEMS[classOf(p.class).startWeapon]?.staff ?? ITEMS[STARTING_GEAR.staff].staff!;
@@ -573,15 +584,18 @@ export function playerRpg(ctx: RpgCtx, e: Entity, pressed: number, ui: readonly 
   for (const a of ui) {
     switch (a.kind) {
       case 'dialogueChoose':
-        choose(ctx, e, a.choice);
+        // The dead don't talk or trade: the menu closes with the respawn.
+        if (!dead) choose(ctx, e, a.choice);
         break;
       case 'buy':
-        buy(ctx, e, a.merchant, a.item);
+        if (dead) ctx.events.push({ type: 'refused', entity: e.id, action: 'buy', reason: "You can't buy that now." });
+        else buy(ctx, e, a.merchant, a.item);
         break;
       case 'equip':
         equip(ctx, e, a.item);
         break;
       case 'selectWeaponSlot': {
+        if (!Number.isFinite(a.slot)) break;
         const slot = Math.max(0, Math.min(3, Math.floor(a.slot)));
         const bar = p.weapons ?? [p.equipment.staff, null, null, null];
         p.weapons = bar;
@@ -598,6 +612,7 @@ export function playerRpg(ctx: RpgCtx, e: Entity, pressed: number, ui: readonly 
           ctx.events.push({ type: 'refused', entity: e.id, action: 'equip', reason: "You can't change gear in combat." });
           break;
         }
+        if (!Number.isFinite(a.slot)) break;
         const slot = Math.max(0, Math.min(3, Math.floor(a.slot)));
         const bar = p.weapons ? [...p.weapons] : [p.equipment.staff, null, null, null];
         if (a.weaponId === null) {
@@ -627,6 +642,7 @@ export function playerRpg(ctx: RpgCtx, e: Entity, pressed: number, ui: readonly 
       case 'rest':
         // A shrine's rest doesn't raise the dead: the respawn does.
         if (dead) ctx.events.push({ type: 'refused', entity: e.id, action: 'rest', reason: "You can't rest now." });
+        else if (ctx.noRest) ctx.events.push({ type: 'refused', entity: e.id, action: 'rest', reason: "You can't rest in the middle of a fight." });
         else if (p.atShrine) rest(ctx, e, p.atShrine);
         break;
       case 'godMode':
@@ -711,7 +727,7 @@ export function rest(ctx: RpgCtx, e: Entity, shrine: string): void {
   v.mana = v.manaMax;
   v.stamina = v.staminaMax;
   refillTonics(p.tonics);
-  p.ammo = defaultAmmo();
+  p.ammo = fullAmmo(p);
   p.lastShrine = shrine;
   if (!p.discoveredShrines.includes(shrine)) p.discoveredShrines.push(shrine);
   delete e.statuses;
@@ -803,10 +819,25 @@ function buy(ctx: RpgCtx, e: Entity, merchant: string, item: string): void {
 const PICKUP_LIFE = 60 * 60;
 const PICKUP_RADIUS = 1.3;
 
+/** Freestyle Finisher: a kill with a different weapon type than the hit before pays a little of everything. */
+function finisherBurst(ctx: RpgCtx, killer: Entity, dead: Entity): void {
+  const run = killer.combat?.perk;
+  if (!run?.finished?.includes(dead.id)) return;
+  run.finished = run.finished.filter((id) => id !== dead.id);
+  if (run.finished.length === 0) delete run.finished;
+  const p = killer.progress!, v = killer.vitals!, burst = PERK.finisher;
+  addSprouts(ctx, killer, burst.sprouts);
+  v.stamina = Math.min(v.staminaMax, v.stamina + burst.stamina);
+  const full = fullAmmo(p);
+  const ammo = (p.ammo ??= defaultAmmo());
+  for (const t of Object.keys(full) as (keyof typeof full)[]) ammo[t] = Math.max(ammo[t], Math.min(full[t], ammo[t] + Math.ceil(full[t] * burst.ammo)));
+}
+
 /** Drops for a kill (rng stream `loot`), XP to the killer. */
 export function onKill(ctx: RpgCtx, killer: Entity, dead: Entity): void {
   const def = dead.brain ? ENEMIES[dead.brain.def] : undefined;
   if (!def || !killer.progress) return;
+  finisherBurst(ctx, killer, dead);
   grantXp(ctx, killer, Math.round(def.xp * affixXp(dead)));
   const table = DROPS[def.id];
   if (!table) return;

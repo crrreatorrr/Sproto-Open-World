@@ -116,10 +116,6 @@ export const PERKS: Record<PerkId, { id: PerkId; branch: Branch; at: PerkTier; n
 
 export const PERK_IDS = Object.keys(PERKS) as PerkId[];
 
-export const PERK_EFFECT = {
-  wovenCost: 0.85,
-  parryHeal: 0.05,
-} as const;
 
 export interface ClassSkillDef extends SkillDef {
   /** True when this node is the class's signature skill replacement. */
