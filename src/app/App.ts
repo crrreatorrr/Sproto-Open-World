@@ -12,10 +12,10 @@ import { isRootdeep } from '../content/packs/rootdeep';
 import { SKYFIRE_END_CARD } from '../content/packs/c6';
 import { BOSS_BARKS } from '../content/story';
 import { POWER } from '../content/packs/c3';
-import { PERKS, SKILLS, type PerkId, type SkillId } from '../content/progression';
+import { PERKS, SKILLS, classPerkDef, classSpellCost, type PerkId, type SkillId } from '../content/progression';
 import { spellCostMult } from '../content/pachaTraits';
 import { QUESTS, type QuestOffer } from '../content/quests';
-import { SANDBOX } from '../content/sandbox';
+import { DUNGEON_SITE, SANDBOX } from '../content/sandbox';
 import { SPELLS, WOVEN, type SpellId } from '../content/spells';
 import { MOUNT } from '../content/mounts';
 import { DT, PLAYER_BODY } from '../content/tuning';
@@ -46,6 +46,8 @@ import { ResolutionGovernor } from '../render/resolutionGovernor';
 import { warmModel } from '../render/warm';
 import { UploadBudget } from '../world/UploadBudget';
 import { getDungeon, getDungeonById } from '../content/dungeons/catalog';
+import { dungeonFoe } from '../content/dungeons/foes';
+import { ENEMIES } from '../content/enemies';
 import type { DungeonId } from '../content/dungeons/types';
 import type { DungeonView } from '../render/dungeon/DungeonView';
 import { loadLateViews } from '../render/views/lateViewModels';
@@ -68,6 +70,7 @@ import { SimWorld } from '../sim/SimWorld';
 import type { ReadonlySimView } from '../sim/view';
 import { BossHud } from '../ui/BossHud';
 import { DamageNumbers, type NumberStyle, type Projector } from '../ui/DamageNumbers';
+import { MOMENT_SEC } from '../ui/notices';
 import { OutOfReach } from '../ui/outOfReach';
 import { GameMenuShell } from '../ui/gameMenuShell';
 import type { MenuTab } from '../ui/menuTabs';
@@ -439,6 +442,7 @@ export class App {
         this.input.pad.device === 'gamepad'
           ? `${padGlyph((this.commands.gunLayout ? GUN_PAD.spellModifier : PAD.spellModifier)[0] ?? 'lt', this.input.pad.style)}+${padGlyph(SPELL_WHEEL_PAD, this.input.pad.style)}`
           : keyLabel(KEYS.spellWheel[0] ?? ''),
+      inDungeon: () => this.mode === 'dungeon',
       godAllowed: () => GOD_ALLOWED && this.mode === 'world',
       setGod: (on) => this.setGodMode(on),
       resume: () => this.closeGameMenu(),
@@ -480,7 +484,7 @@ export class App {
     this.stream?.setQuality(this.settings.quality);
     if (!this.stream) {
       this.renderer.yardLook();
-      this.renderer.buildLevel(SANDBOX);
+      this.renderer.buildLevel(DUNGEON_ID ? DUNGEON_SITE : SANDBOX);
     } else {
       // Daylight from the first frame; the manifest's own fog band replaces this when it arrives.
       this.renderer.worldLook({ fog: { near: 80, far: 180, farPlane: 450 } });
@@ -902,7 +906,7 @@ export class App {
     let view: PlayerView | null = null;
     try {
       const region = this.stream?.region;
-      sim = new SimWorld(region ? worldLevel(region.manifest, overworldBounds()) : SANDBOX, 1);
+      sim = new SimWorld(region ? worldLevel(region.manifest, overworldBounds()) : DUNGEON_ID ? DUNGEON_SITE : SANDBOX, 1);
       const entity = sim.spawnPlayer(LOCAL_PLAYER, undefined, undefined, save?.player.class ?? cls);
       // The sandbox's dummies and Brute (bare test worlds stay empty), the wave runner, or
       // Sproutvale's villagers, shrines, chest and training yard (its camps arrive in M4). A save
@@ -1222,7 +1226,7 @@ export class App {
     // A full menu (not a talk's box) holds the banner and the toasts until it closes (QA QST-07).
     this.hud.holdNotices(this.nav.open && this.nav.top !== this.rpgMenus.dialogue);
     // Under a menu the cursor is free on purpose: no "click to look around".
-    this.hud.update(pad, this.input.locked || this.nav.open, this.state === 'playing' && this.commands.gunLayout, this.commands.dualWield);
+    this.hud.update(pad, this.input.locked || this.nav.open, this.state === 'playing' && this.commands.gunLayout, this.commands.dualWield, MODE !== 'dungeon');
     const p = this.sim?.playerEntity(LOCAL_PLAYER);
     const fs = this.renderer.frameStats();
     const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
@@ -1258,7 +1262,7 @@ export class App {
     }
     // Menus the sim opens (dialogue, shop, shrine) follow the player's progress.
     const menu = this.syncSimMenus(sim.playerEntity(LOCAL_PLAYER));
-    if (!menu && this.mode === 'world') {
+    if (!menu && (this.mode === 'world' || this.mode === 'dungeon')) {
       if (this.input.wasPressed(KEYS.questLog) || pad.wasPressed(PAD.questLog)) return this.openFromPlay('quests');
       if (this.input.wasPressed(KEYS.inventory)) return this.openFromPlay('gear');
       if ((this.input.wasPressed(KEYS.interact) || pad.wasPressed(PAD.interact)) && simView.interactTarget(LOCAL_PLAYER)) this.toastWhileJoining(sim);
@@ -1279,7 +1283,7 @@ export class App {
       const hint = gunBlockHint(sim.playerEntity(LOCAL_PLAYER)?.progress ?? { quests: {} });
       if (hint) {
         this.gunBlockSaid = true;
-        this.hud.toast(hint);
+        this.hud.toast(hint, { now: true });
       }
     }
     // Two guns in hand: a trigger and a bumper each.
@@ -1292,7 +1296,7 @@ export class App {
       gunLayout: this.commands.gunLayout,
       mouse: m,
       blocked: !!menu || !me || me.combat?.action?.kind === 'dead',
-      costMult: spellCostMult(me?.progress?.equipment.staff),
+      costMult: spellCostMult(me?.progress?.equipment.staff) * classSpellCost(me?.progress?.class),
       cooldowns: me?.combat?.cooldowns ?? {},
     });
     if (wheelOpen && !this.commands.wheelOpen) this.audio.cue('ui_spell_wheel_open');
@@ -1362,7 +1366,8 @@ export class App {
     const inHand = p.progress?.equipment.staff;
     const sidearm = isDualWieldGun(inHand);
     const bar = p.progress?.weapons;
-    const offhand = sidearm ? bar?.find((w, i) => i !== (p.progress?.activeWeaponSlot ?? 0) && isDualWieldGun(w)) : undefined;
+    // The same sidearm on two slots is a pair only with two in the bag.
+    const offhand = sidearm ? bar?.find((w, i) => i !== (p.progress?.activeWeaponSlot ?? 0) && isDualWieldGun(w) && (w !== inHand || (p.progress?.inventory[w ?? ''] ?? 0) >= 2)) : undefined;
     void view.setOffhand(offhand ? this.staffModel(offhand) : null);
     view.input = {
       ads: gunRuntime?.adsActive ?? false,
@@ -1498,7 +1503,8 @@ export class App {
     this.rig.arena = boss?.brain && def?.boss ? { x: boss.brain.home.x, z: boss.brain.home.z, radius: def.boss.arenaRadius } : null;
     const solid = (p.combat?.lock != null ? view.get(p.combat.lock) : undefined) ?? boss;
     this.rig.solid = solid?.body && !solid.boss?.under ? { ...solid.tf.pos, radius: solid.body.radius, height: solid.body.height } : null;
-    if (this.endCardPending && !inMenu) this.showEndCard();
+    // The press that finished the quest can open its giver's last talk on the same tick: that comes first.
+    if (this.endCardPending && !inMenu && !this.rpgMenus.wanted(p.progress)) this.showEndCard();
     // Far off over the valley, the Drake calls as it passes (high over the player).
     if (this.world.flyover?.takeCry()) {
       const at = this.player?.root.position;
@@ -1528,7 +1534,7 @@ export class App {
         const def = enemyDef(view.get(e.boss));
         if (def?.boss) this.bossHud.intro(def.name, def.boss.title);
         const bark = def ? BOSS_BARKS[def.id] : undefined;
-        if (bark) this.hud.toast(`${bark.speaker}: ${bark.text}`);
+        if (bark) this.hud.toast(`${bark.speaker}: ${bark.text}`, { fresh: MOMENT_SEC });
         if (def?.drake) this.hud.toast('Raise Mirror Ward as its fireball lands, and send it back.');
         this.shake(0.35);
         return;
@@ -1544,7 +1550,7 @@ export class App {
         pad.rumble(RUMBLE.heavyHit, 1.4);
         return;
       case 'bossSummon':
-        this.hud.toast(`${enemyDef(view.get(e.boss))?.name ?? 'The boss'} calls for help!`);
+        this.hud.toast(`${enemyDef(view.get(e.boss))?.name ?? 'The boss'} calls for help!`, { fresh: MOMENT_SEC });
         return;
       case 'bossDefeated':
         this.hud.waveBanner(`${enemyDef(view.get(e.boss))?.name ?? 'The boss'} falls`);
@@ -1822,8 +1828,8 @@ export class App {
       this.polish.event(view, e, this.playerId);
       // First-time hints teach the world's rules as they come up (not in the yard or the sandbox).
       if (this.mode === 'world') {
-        const tip = this.tutorial.tip(e, this.playerId, this.input.pad.device === 'gamepad' ? 'pad' : 'kbm', this.input.pad.style);
-        if (tip) this.hud.toast(tip);
+        const tip = this.tutorial.toast(e, this.playerId, this.input.pad.device === 'gamepad' ? 'pad' : 'kbm', this.input.pad.style, this.commands.gunLayout);
+        if (tip) this.hud.toast(tip.text, tip);
       }
     }
     if (this.dungeonView && this.sim?.dungeonEvents.length) {
@@ -1834,10 +1840,12 @@ export class App {
           this.dungeonView.setCheckpointActivated(ev.checkpointId, true);
           this.hud.toast('Checkpoint reached.');
         } else if (ev.type === 'encounterStarted') {
-          this.hud.toast(ev.boss ? `Boss encounter: ${ev.boss}` : 'Lockdown! Clear the room.');
+          const boss = ev.boss && ENEMIES[dungeonFoe(ev.boss) ?? ''];
+          this.hud.toast(boss ? `Boss encounter: ${boss.name}` : ev.boss ? 'Boss encounter!' : 'Lockdown! Clear the room.', { fresh: MOMENT_SEC });
         } else if (ev.type === 'encounterCleared') {
           if (ev.boss) this.dungeonView.setExitUnlocked(true);
-          this.hud.toast(ev.boss ? 'Boss defeated! Exit portal unlocked.' : 'Room cleared.');
+          if (ev.boss) this.hud.toast('Boss defeated! Exit portal unlocked.');
+          else this.hud.toast('Room cleared.', { fresh: MOMENT_SEC });
         } else if (ev.type === 'dungeonCleared') {
           const bonus = ev.unlockAbility ? ` Unlocked ${ev.unlockAbility}!` : '';
           this.hud.toast(`Dungeon cleared! +${ev.rewardXp} XP, +${ev.rewardSprouts} Sprouts.${bonus}`);
@@ -1939,7 +1947,7 @@ export class App {
         if (e.attacker !== me) return;
         const said = this.outOfReach.hit(e.target, performance.now() / 1000);
         if (said.tag) this.numbers.spawn(e.pos, 0, 'far');
-        if (said.toast) this.hud.toast(said.toast);
+        if (said.toast) this.hud.toast(said.toast, { now: true });
         return;
       }
       case 'noStamina':
@@ -1966,13 +1974,13 @@ export class App {
       case 'edgeWarden':
         if (e.entity !== me) return;
         if (e.phase === 'appear') {
-          this.hud.toast('The Edge Warden guards the edge of the world. Turn back.');
+          this.hud.toast('The Edge Warden guards the edge of the world. Turn back.', { now: true });
           this.shake(0.3);
-        } else if (e.phase === 'strike') this.hud.toast('The Edge Warden attacks! Head back inland.');
+        } else if (e.phase === 'strike') this.hud.toast('The Edge Warden attacks! Head back inland.', { now: true });
         else if (e.phase === 'burn') {
           pad.rumble(RUMBLE.hurt, 0.6);
           this.shake(0.25);
-        } else this.hud.toast('The Edge Warden lets you go.');
+        } else this.hud.toast('The Edge Warden lets you go.', { now: true });
         return;
       case 'godMode':
         if (e.entity !== me) return;
@@ -2163,14 +2171,15 @@ export class App {
         return;
       case 'refused':
         this.rpgMenus.event(e);
-        // The answer to what was just tried, in a menu or not: never held.
-        this.hud.toast(e.reason, { now: true });
+        // The answer to what was just tried, in a menu or not: never held. The tabbed menu hides the HUD, so it says it itself.
+        if (this.nav.top === this.gameMenu.screen) this.gameMenu.refuse(e.reason);
+        else this.hud.toast(e.reason, { now: true });
         return;
       case 'notice':
-        this.hud.toast(e.text);
+        this.hud.toast(e.text, { now: true });
         return;
       case 'bark':
-        this.hud.toast(`${e.speaker}: ${e.text}`);
+        this.hud.toast(`${e.speaker}: ${e.text}`, { fresh: MOMENT_SEC });
         return;
       case 'dreamStart':
         this.hud.toast('You fall asleep at the shrine, and dream.');
@@ -2233,10 +2242,14 @@ export class App {
         // Socket changes are saved like a spell slot, so a reload keeps them.
         this.saveWanted = true;
         return;
-      case 'perk':
-        this.hud.waveBanner('Perk unlocked', PERKS[e.perk as PerkId]?.name ?? e.perk);
-        hud.feed(PERKS[e.perk as PerkId]?.text ?? e.perk, 'level');
+      case 'perk': {
+        // The class's own perk, as the Skills tab names it.
+        const row = PERKS[e.perk as PerkId];
+        const perk = row && classPerkDef(view.get(e.entity)?.progress?.class, row.branch, row.at);
+        this.hud.waveBanner('Perk unlocked', perk?.name ?? e.perk);
+        hud.feed(perk?.text ?? e.perk, 'level');
         return;
+      }
       case 'skillPoints':
         hud.feed(`+${e.amount} skill ${e.amount === 1 ? 'point' : 'points'}`, 'level');
         this.saveWanted = true;
@@ -2307,7 +2320,7 @@ export class App {
     if (!def) return;
     this.reveals.reveal(def.id, e.kind, e.affinity);
     // Warded and immune have no toast yet (the HUD hook is the hit event's `warded` flag).
-    if ((e.affinity === 'weak' || e.affinity === 'resist') && this.reveals.firstToast(e.affinity)) this.hud.toast(affinityToast(def, e.kind, e.affinity));
+    if ((e.affinity === 'weak' || e.affinity === 'resist') && this.reveals.firstToast(e.affinity)) this.hud.toast(affinityToast(def, e.kind, e.affinity), { fresh: MOMENT_SEC });
   }
 
   private shake(amount: number): void {
@@ -2394,7 +2407,7 @@ export class App {
       reticle: lp ? this.project(lp) : null,
       crosshair: this.crosshairState(view, lock),
       spells: v && c
-        ? { mana: v.mana, cooldowns: c.cooldowns ?? {}, casting: a?.kind === 'cast' ? a.spell : null, woven: view.now - c.lastHitTick <= WOVEN.window, learned: this.mode === 'world' ? p.progress?.spells : undefined, loadout: p.progress?.loadout, costMult: spellCostMult(p.progress?.equipment.staff), surge: p.powers?.surge ?? 0 }
+        ? { mana: v.mana, cooldowns: c.cooldowns ?? {}, casting: a?.kind === 'cast' ? a.spell : null, woven: view.now - c.lastHitTick <= WOVEN.window, learned: this.mode === 'world' ? p.progress?.spells : undefined, loadout: p.progress?.loadout, costMult: spellCostMult(p.progress?.equipment.staff) * classSpellCost(p.progress?.class), surge: p.powers?.surge ?? 0 }
         : null,
       wave: view.wave ? { ...view.wave } : null,
       bark: this.barkPoint(view),

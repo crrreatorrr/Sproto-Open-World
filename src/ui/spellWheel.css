@@ -25,4 +25,17 @@
 @media (max-width: 640px) {
   .wheel-main { flex-direction: column; }
   .wheel-card { display: none; }
+  .wheel-slots { flex-wrap: wrap; justify-content: center; }
+  .wheel-hint { padding: 0 12px; text-align: center; }
+}
+@media (max-height: 440px), (max-width: 360px) {
+  .spell-wheel { gap: 10px; }
+  .wheel-ring { transform: scale(0.55); margin: -108px -108px; }
+}
+/*
+ * No room under the wheel for the bars it would cover: they wait until it closes (QA PLAY-12). The
+ * wheel shows the four buttons and what they hold itself.
+ */
+@media (max-height: 700px), (max-width: 900px) {
+  .hud:has(.spell-wheel.open) :is(.spell-bar, .surge-meter, .prompts, .interact-prompt, .click-hint, .wbh-cluster) { visibility: hidden; }
 }

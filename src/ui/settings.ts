@@ -45,6 +45,18 @@ export const DEFAULT_SETTINGS: Settings = {
   masterVolume: 1, musicVolume: 0.7, sfxVolume: 1, ambienceVolume: 0.7, uiVolume: 0.8, voiceVolume: 1, muted: false,
 };
 
+/** The system asks for less motion (macOS, iOS, Windows and Android each have the setting). */
+function reducedMotion(): boolean {
+  try {
+    return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  } catch {
+    return false;
+  }
+}
+
+/** What a setting never chosen starts at: the defaults, with softer shake and flashes where the system asks for less motion. */
+const startingSettings = (): Settings => ({ ...DEFAULT_SETTINGS, ...(reducedMotion() ? { shake: 'reduced', flash: 'reduced' } : {}) });
+
 /** The strength a motion level leaves of an effect. */
 export const motionScale = (level: MotionLevel): number => (level === 'full' ? 1 : level === 'reduced' ? 0.4 : 0);
 
@@ -55,7 +67,7 @@ const QUALITIES: readonly QualityLevel[] = ['low', 'medium', 'high'];
 
 export function sanitizeSettings(raw: unknown): Settings {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Partial<Record<keyof Settings, unknown>>;
-  const d = DEFAULT_SETTINGS;
+  const d = startingSettings();
   // Older saves held one on/off switch for both shake and flashes.
   const legacy = typeof r.shake === 'boolean' ? (r.shake ? 'full' : 'off') : undefined;
   return {
@@ -84,7 +96,7 @@ export function loadSettings(): Settings {
   } catch {
     // Blocked storage or a broken value: defaults.
   }
-  return { ...DEFAULT_SETTINGS };
+  return startingSettings();
 }
 
 export function saveSettings(s: Settings): void {

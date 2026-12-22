@@ -77,6 +77,46 @@ describe('the banner and the toasts', () => {
     expect(s.toast).toBe('Level up toast');
   });
 
+  // NEW-4 / PLAY-11: "That attack can't be blocked" showed once the boss was dead, and "Sound muted"
+  // stayed up with the sound back on.
+  it('an answer or a warning shows at once, and the reward it cut short plays again after', () => {
+    const { s, n } = screen();
+    n.toast({ text: '+2 skill points' });
+    n.toast({ text: 'New spell: Blast' });
+    n.tick(1);
+    n.toast({ text: "That attack can't be blocked.", now: true });
+    expect(s.toast).toBe("That attack can't be blocked.");
+    n.tick(TOAST_SEC + 0.01);
+    expect(s.toast).toBe('+2 skill points');
+    n.tick(TOAST_SEC + 0.01);
+    expect(s.toast).toBe('New spell: Blast');
+  });
+
+  it('a newer answer replaces the last one, which does not come back', () => {
+    const { s, n } = screen();
+    n.toast({ text: 'Sound muted (M to unmute)', now: true });
+    n.tick(0.5);
+    n.toast({ text: 'Sound on', now: true });
+    expect(s.toast).toBe('Sound on');
+    n.tick(TOAST_SEC + 0.01);
+    expect(s.toast).toBeNull();
+  });
+
+  it('a line about the moment is dropped once it is late; a reward waits as long as it takes', () => {
+    const { s, n } = screen();
+    n.toast({ text: 'Relic won' });
+    n.toast({ text: 'Scrapjaw: Mine!', fresh: 3 });
+    n.toast({ text: '+2 skill points' });
+    for (let i = 0; i < 51; i++) n.tick(0.1);
+    expect(s.toast).toBe('+2 skill points');
+    n.toast({ text: 'Scrapjaw: Again!', fresh: 3 });
+    n.tick(TOAST_SEC - 1);
+    n.tick(1);
+    expect(s.toast).toBeNull();
+    n.toast({ text: 'Scrapjaw: Now!', fresh: 3 });
+    expect(s.toast).toBe('Scrapjaw: Now!');
+  });
+
   it('clears everything for a new session', () => {
     const { s, n } = screen();
     n.banner('Wave 1');

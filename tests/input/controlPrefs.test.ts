@@ -27,6 +27,19 @@ describe('control prefs', () => {
     expect(clearKey(defaultControlPrefs(), 'pause', 0).ok).toBe(false);
   });
 
+  // QA PLAY-08: F5 was "Saved.", and in play it reloads the page.
+  it('refuses the function keys the browser acts on, and drops one saved before', () => {
+    for (const code of ['F1', 'F3', 'F5', 'F6', 'F7', 'F10', 'F11', 'F12']) {
+      const r = bindKey(defaultControlPrefs(), 'jump', 1, code);
+      expect(r.ok ? 'ok' : r.reason).toBe(`${code} can't be bound: the browser uses it.`);
+      expect(bindGunKey(defaultControlPrefs(), 'reload', 0, code).ok).toBe(false);
+    }
+    expect(bindKey(defaultControlPrefs(), 'jump', 1, 'F2').ok).toBe(true);
+    const saved = defaultControlPrefs();
+    saved.keys.jump = ['F5', ''];
+    expect(sanitizeControlPrefs({ v: 99, ...saved }).keys.jump).toEqual(defaultControlPrefs().keys.jump);
+  });
+
   it('pad rebinds swap too', () => {
     const r = bindPad(defaultControlPrefs(), 'jump', 'b');
     expect(r.ok && r.prefs.pad.jump[0] === 'b' && r.prefs.pad.dodge[0] === 'a').toBe(true);

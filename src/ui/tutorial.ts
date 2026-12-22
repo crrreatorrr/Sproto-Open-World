@@ -1,8 +1,9 @@
-import { KEYS, PAD } from '../input/bindings';
+import { GUN_KEYS, GUN_PAD, KEYS, PAD } from '../input/bindings';
 import type { PadStyle } from '../input/Gamepad';
 import { promptLabel } from '../input/glyphs';
 import type { Combat } from '../sim/entity';
 import type { SimEvent } from '../sim/events';
+import { MOMENT_SEC, type Toast } from './notices';
 
 /**
  * First-time hints (plan §6.4, M4): each shows once per session, the first time its moment happens
@@ -10,14 +11,19 @@ import type { SimEvent } from '../sim/events';
  */
 export type TipId = 'lockOn' | 'unblockable' | 'resisted' | 'weak' | 'noMana' | 'blocked' | 'parried' | 'newSpell';
 
-/** The buttons a tip names, read from the live bindings (a rebind shows in the next tip). */
-function buttons(device: 'pad' | 'kbm', style: PadStyle) {
+/**
+ * The buttons a tip names, read from the live bindings (a rebind shows in the next tip). `gun`: a gun
+ * is in hand, so the spells sit on the gun layout's keys and one button swings (QA PLAY-03).
+ */
+function buttons(device: 'pad' | 'kbm', style: PadStyle, gun: boolean) {
   const dev = device === 'pad' ? 'gamepad' : 'kbm';
   const label = (a: keyof typeof KEYS & keyof typeof PAD) => promptLabel(dev, style, KEYS[a], PAD[a]);
+  const keys = gun ? GUN_KEYS : KEYS;
   const cast = device === 'pad'
-    ? `${promptLabel(dev, style, [], PAD.spellModifier)} + a face button`
-    : [KEYS.spell1, KEYS.spell2, KEYS.spell3, KEYS.spell4].map((k) => promptLabel(dev, style, k, [])).join(' ');
-  return { lock: label('lock'), dodge: label('dodge'), heavy: label('heavy'), block: label('block'), cast };
+    ? `${promptLabel(dev, style, [], (gun ? GUN_PAD : PAD).spellModifier)} + a face button`
+    : [keys.spell1, keys.spell2, keys.spell3, keys.spell4].map((k) => promptLabel(dev, style, k, [])).join(' ');
+  const melee = promptLabel(dev, style, GUN_KEYS.melee, GUN_PAD.melee);
+  return { lock: label('lock'), dodge: label('dodge'), heavy: label('heavy'), block: label('block'), melee, cast };
 }
 
 /** Which tip this event earns, if any. `me` is the local player's entity id. */
@@ -42,8 +48,8 @@ export function tipFor(e: SimEvent, me: number | null): TipId | null {
   }
 }
 
-export function tipText(id: TipId, device: 'pad' | 'kbm', style: PadStyle = 'xbox'): string {
-  const b = buttons(device, style);
+export function tipText(id: TipId, device: 'pad' | 'kbm', style: PadStyle = 'xbox', gun = false): string {
+  const b = buttons(device, style, gun);
   switch (id) {
     case 'lockOn':
       return `Enemy! Press ${b.lock} to lock on.`;
@@ -54,7 +60,7 @@ export function tipText(id: TipId, device: 'pad' | 'kbm', style: PadStyle = 'xbo
     case 'weak':
       return 'Weak spot! That damage hits harder here.';
     case 'noMana':
-      return 'Out of mana. Staff hits refill it.';
+      return gun ? `Out of mana. Melee hits (${b.melee}) refill it.` : 'Out of mana. Staff hits refill it.';
     case 'blocked':
       return `Blocked! Tap ${b.block} just before a blow lands to parry it. ${b.heavy} right after a block counters.`;
     case 'parried':
@@ -80,11 +86,23 @@ export function counterPrompt(c: Readonly<Pick<Combat, 'action' | 'riposteUntil'
 export class Tutorial {
   private readonly seen = new Set<TipId>();
 
-  /** The text to show for this event, once per tip; null otherwise. */
-  tip(e: SimEvent, me: number | null, device: 'pad' | 'kbm', style: PadStyle = 'xbox'): string | null {
+  /** The text to show for this event, once per tip; null otherwise. `gun`: a gun is in hand. */
+  tip(e: SimEvent, me: number | null, device: 'pad' | 'kbm', style: PadStyle = 'xbox', gun = false): string | null {
+    return this.toast(e, me, device, style, gun)?.text ?? null;
+  }
+
+  /**
+   * The same as a toast (Notices): a warning about a blow on its way shows at once, a hint about the
+   * fight is dropped if it can't show while it still helps, and a new spell's keys wait their turn.
+   */
+  toast(e: SimEvent, me: number | null, device: 'pad' | 'kbm', style: PadStyle = 'xbox', gun = false): Toast | null {
     const id = tipFor(e, me);
     if (!id || this.seen.has(id)) return null;
+    // Nothing to teach about blocking with a gun in hand: it can't. The tip keeps for a staff.
+    if (gun && (id === 'blocked' || id === 'parried')) return null;
     this.seen.add(id);
-    return tipText(id, device, style);
+    const text = tipText(id, device, style, gun);
+    if (id === 'unblockable' || id === 'noMana' || id === 'parried') return { text, now: true };
+    return id === 'newSpell' ? { text } : { text, fresh: MOMENT_SEC };
   }
 }

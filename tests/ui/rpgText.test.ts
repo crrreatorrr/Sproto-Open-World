@@ -112,6 +112,17 @@ describe('prompts, level-up, shop, inventory', () => {
     expect(gearCompare(ITEMS.charm_quick_step, undefined)).toEqual([]);
   });
 
+  // QA PLAY-04: the Toy Sniper read "Damage −2" against the Toy MG, from their melee swings.
+  it('compares two guns by what they shoot, every pellet and the fire rate, and calls the swing Melee', () => {
+    const text = (a: string, b: string) => gearCompare(ITEMS[a], ITEMS[b]).map((d) => `${d.label} ${d.text}`);
+    expect(text('gun_sniper', 'gun_mg')).toEqual(['Shot damage +57', 'Shots/s −7.8', 'Melee −2', 'Spell power +0.05']);
+    // Nine pellets of 5.
+    expect(text('gun_shotgun', 'gun_mg').slice(0, 2)).toEqual(['Shot damage +39', 'Shots/s −7.2']);
+    // Against a staff there is no shot to compare: only the swing, by its name.
+    expect(text('gun_mg', 'staff_sproto')[0]).toMatch(/^Melee /);
+    expect(text('staff_sproto', 'gun_mg')[0]).toMatch(/^Melee /);
+  });
+
   it('takes bought items out of the stock', () => {
     const s = shopStock('merchant_village', { 'bought:merchant_village:staff_nobu': 1 });
     expect(s.find((l) => l.item.id === 'staff_nobu')).toMatchObject({ left: 0, price: 120 });

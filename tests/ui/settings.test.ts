@@ -84,4 +84,25 @@ describe('audio settings', () => {
     saveSettings({ ...DEFAULT_SETTINGS, flash: 'reduced' });
     expect(loadSettings().flash).toBe('reduced');
   });
+
+  // QA EDGE-11: the system's reduced-motion setting changed neither.
+  it("starts shake and flashes at Reduced where the system asks for less motion; a saved choice wins", () => {
+    const m = globalThis as { matchMedia?: unknown };
+    const hadMedia = m.matchMedia;
+    m.matchMedia = (q: string) => ({ matches: q === '(prefers-reduced-motion: reduce)' });
+    try {
+      expect(loadSettings()).toEqual({ ...DEFAULT_SETTINGS, shake: 'reduced', flash: 'reduced' });
+      store.set(SETTINGS_KEY, JSON.stringify({ masterVolume: 0.4 }));
+      expect(loadSettings()).toMatchObject({ masterVolume: 0.4, shake: 'reduced', flash: 'reduced' });
+      saveSettings({ ...DEFAULT_SETTINGS, shake: 'full', flash: 'off' });
+      expect(loadSettings()).toMatchObject({ shake: 'full', flash: 'off' });
+      // An older save's one switch still speaks for both.
+      store.set(SETTINGS_KEY, JSON.stringify({ shake: true }));
+      expect(loadSettings()).toMatchObject({ shake: 'full', flash: 'full' });
+    } finally {
+      m.matchMedia = hadMedia;
+    }
+    store.clear();
+    expect(loadSettings()).toEqual(DEFAULT_SETTINGS);
+  });
 });

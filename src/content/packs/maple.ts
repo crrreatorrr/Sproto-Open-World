@@ -166,7 +166,7 @@ export const MAPLE_ITEMS: Record<string, ItemDef> = {
   itm_lions_pearl: { id: 'itm_lions_pearl', name: "Lion's Pearl", kind: 'quest', rarity: 'rare', blurb: 'The pearl from the Shrine Lion. It still wants to be held.' },
   itm_verse_of_embers: { id: 'itm_verse_of_embers', name: 'Verse of Embers', kind: 'quest', rarity: 'epic', blurb: 'A temple scroll: the verse that opens the Trial of Embers.' },
   itm_lamplighters_hood: { id: 'itm_lamplighters_hood', name: "Lamplighter's Hood", kind: 'robe', rarity: 'rare', blurb: 'Warm from long nights beside the lanterns.', robe: { physical: 10, arcane: 8, tint: 0xc9531f } },
-  itm_still_mind_charm: { id: 'itm_still_mind_charm', name: 'Still Mind Charm', kind: 'charm', rarity: 'rare', blurb: 'A stone Master Still sat beside. Rolls cost less stamina.', charm: { dodgeStamina: 0.88 } },
+  itm_still_mind_charm: { id: 'itm_still_mind_charm', name: 'Still Mind Charm', kind: 'charm', rarity: 'rare', blurb: 'A stone Master Still sat beside. Rolls cost 12% less stamina.', charm: { dodgeStamina: 0.88 } },
   itm_bamboo_pie: { id: 'itm_bamboo_pie', name: 'Bamboo Pie', kind: 'consumable', rarity: 'common', blurb: 'It heals a little better than the plain kind.', stacks: true },
 };
 

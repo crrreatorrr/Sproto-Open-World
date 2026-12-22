@@ -17,7 +17,7 @@
 .phone-hint { margin: 2px 0 0; font-size: 11px; color: #3c5220; }
 .phone-group { margin: 6px 0 0; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #3c5220; }
 /* Dozens of shrines: the list scrolls inside the LCD (MenuNav keeps the focused row in view). */
-.phone-list { gap: 4px; width: 100%; max-height: 54vh; overflow-y: auto; flex-wrap: nowrap; }
+.phone-list { gap: 4px; width: 100%; max-height: 54vh; overflow: hidden auto; flex-wrap: nowrap; }
 .phone-list > * { flex-shrink: 0; }
 .phone-lcd .phone-row {
   display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; min-width: 0; padding: 7px 10px;
@@ -25,6 +25,8 @@
 }
 .phone-lcd .phone-row .tag { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; }
 .phone-lcd .phone-row.focused, .phone-lcd button.phone-row:hover:not(:disabled) { background: #1d2b0e; color: #a9c46c; }
+/* No sideways nudge: it would scroll the list and cut off the first letters (QA PLAY-05). */
+.phone-lcd .phone-row.focused { transform: none; }
 .phone-lcd .phone-row:disabled { opacity: 0.5; }
 .phone-lcd .phone-row.locked { border-style: dashed; opacity: 0.55; }
 .phone-end { align-self: center; min-width: 140px; background: #a8231a; border-color: #d0463a; color: #fff; }

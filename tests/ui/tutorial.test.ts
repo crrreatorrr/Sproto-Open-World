@@ -65,6 +65,38 @@ describe('first-time hints (plan §6.4)', () => {
   });
 });
 
+// QA PLAY-03: a Soldier was told "Cast with 1 2 3 4", which are the weapon slots with a gun in hand.
+describe('hints with a gun in hand', () => {
+  const learned: SimEvent = { type: 'spellLearned', entity: ME, spell: 'blast' };
+
+  it('a new spell names the gun layout keys', () => {
+    expect(tipText('newSpell', 'kbm', 'xbox', true)).toBe('New spell! Cast with E Y Z X.');
+    expect(tipText('newSpell', 'pad', 'xbox', true)).toBe('New spell! Cast with LB + a face button.');
+    expect(tipText('newSpell', 'kbm')).toBe('New spell! Cast with 1 2 3 4.');
+    expect(new Tutorial().tip(learned, ME, 'kbm', 'xbox', true)).toContain('E Y Z X');
+  });
+
+  it('out of mana says what refills it', () => {
+    expect(tipText('noMana', 'kbm', 'xbox', true)).toBe('Out of mana. Melee hits (Q) refill it.');
+    expect(tipText('noMana', 'pad', 'xbox', true)).toContain('(RB)');
+    expect(tipText('noMana', 'kbm')).toBe('Out of mana. Staff hits refill it.');
+  });
+
+  it('says nothing about blocking, and keeps that hint for a staff', () => {
+    const t = new Tutorial();
+    const block: SimEvent = { type: 'block', attacker: 9, target: ME, damage: 2, guardBreak: false, pos: { x: 0, y: 0, z: 0 } };
+    expect(t.tip(block, ME, 'kbm', 'xbox', true)).toBeNull();
+    expect(t.tip(block, ME, 'kbm')).toContain('Blocked!');
+  });
+
+  it('a warning shows at once, a hint only while it helps, a new spell waits its turn', () => {
+    const t = new Tutorial();
+    expect(t.toast(telegraph(true), ME, 'kbm')).toMatchObject({ now: true });
+    expect(t.toast(telegraph(false), ME, 'kbm')?.fresh).toBeGreaterThan(0);
+    expect(t.toast(learned, ME, 'kbm')).toEqual({ text: 'New spell! Cast with 1 2 3 4.' });
+  });
+});
+
 describe('the counter-attack prompt', () => {
   const block = { kind: 'block', t: 0, parryTicks: 0 } as const;
   const hitstun = { kind: 'hitstun', t: 0, dur: 18, knockdown: false } as const;

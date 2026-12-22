@@ -82,12 +82,6 @@ const CSS = `
   gap: 8px;
 }
 
-/* Narrow windows: above the spell bar, which sits above the prompts there (styles.css). */
-@media (max-width: 560px) {
-  .wbh-cluster { right: 10px; bottom: 166px; }
-  .wbh-slot { width: min(68px, calc((100vw - 70px) / 4)); }
-}
-
 .wbh-ammo {
   display: none;
   align-items: baseline;
@@ -313,6 +307,18 @@ const CSS = `
   font-weight: 700;
   letter-spacing: 0.1em;
   color: #befcdc;
+}
+
+/* Last, so they win over the rules above. Narrow windows: above the spell bar, which sits above the
+   prompts there (styles.css). */
+@media (max-width: 740px) {
+  .wbh-cluster { right: 10px; bottom: 166px; }
+  .wbh-slot { width: min(68px, calc((100vw - 82px) / 4)); }
+}
+/* Short as well: beside the spell bar, both narrower. */
+@media (min-width: 561px) and (max-width: 740px) and (max-height: 480px) {
+  .wbh-cluster { bottom: 66px; }
+  .wbh-slot { width: 52px; }
 }
 `;
 

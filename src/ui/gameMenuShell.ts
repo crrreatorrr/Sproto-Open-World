@@ -78,6 +78,11 @@ export class GameMenuShell {
     }
   }
 
+  /** The sim refused what was just tried in the menu: it says why. */
+  refuse(text: string): void {
+    this.menu?.refuse(text);
+  }
+
   /** Once per frame while menus are open. */
   frame(): void {
     if (this.menu) return this.menu.frame();
