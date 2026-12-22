@@ -104,6 +104,7 @@ interface Actor {
   model: THREE.Group;
   meshes: readonly THREE.Mesh[];
   mixer: THREE.AnimationMixer;
+  action: THREE.AnimationAction;
 }
 interface Population {
   batch: THREE.Group;
@@ -260,7 +261,11 @@ export class AmbientLife {
         o.model.position.set(pose.x, Math.max(y + style.clear, home + (h.altitude === undefined ? h.height : 0) + pose.dy), pose.z);
         o.model.rotation.set(pose.pitch, pose.heading, pose.roll, 'YXZ');
         o.model.scale.setScalar(0.87 + s.index * 0.08);
-        this.pose(p, o, n, dt * pose.flapSpeed);
+        // Glide on spread wings. Slow motion alone leaves the bird
+        // suspended halfway through a downstroke.
+        const effort = pose.flapSpeed / style.flap;
+        o.action.setEffectiveWeight(.12 + .88 * THREE.MathUtils.smoothstep(effort, .28, 1));
+        this.pose(p, o, n, dt * style.flap * (.79 + .21 * effort));
         continue;
       }
       const pace = FLIGHT_PACE[h.species] * (0.84 + s.index * 0.11);
@@ -274,7 +279,8 @@ export class AmbientLife {
       const n = p.count++;
       const o = p.actors[n];
       o.model.position.set(wx, y + h.height + Math.sin(a * 2.8 + s.index) * 0.25, wz);
-      o.model.rotation.set(0.14 * Math.sin(a * 2), Math.atan2(-Math.sin(a), 0.64 * Math.cos(a)), 0.2 * Math.sin(a * 1.44));
+      const dx = -Math.sin(a) * drift + .2592 * Math.cos(a) * Math.cos(2.16 * a + s.seed);
+      o.model.rotation.set(-.13 * Math.cos(a * 2.8 + s.index), Math.atan2(dx, .64 * Math.cos(a)), .17 * Math.sin(a * 1.44), 'YXZ');
       o.model.scale.setScalar(0.84 + s.index * 0.12);
       this.pose(p, o, n, dt * (0.88 + s.index * 0.12));
     }
@@ -334,13 +340,14 @@ export class AmbientLife {
       let y: number, pitch = 0, roll = 0, cruise = 0, scale = sp.size * (0.9 + 0.2 * ((s.index * 0.37) % 1));
       if (sp.shape === 'fish') {
         // Swim a slow ring under the surface, never above it.
-        const a = now * (0.35 + 0.05 * s.index) + s.seed, r = h.radius * (0.55 + 0.4 * ((s.index * 0.31) % 1));
+        const t = now * (.27 + .034 * s.index) + s.seed;
+        const a = t + .115 * Math.sin(2 * t + s.seed), r = h.radius * (.55 + .4 * ((s.index * .31) % 1));
         const nx = h.x + r * Math.cos(a), nz = h.z + r * Math.sin(a);
         s.heading = Math.atan2(-Math.sin(a), Math.cos(a));
         s.x = nx; s.z = nz;
         y = (h.surface ?? homeY) - 0.3 - 0.12 * (1 + Math.sin(a * 2 + s.index));
         roll = 0.1 * Math.sin(a * 5);
-        cruise = .85 + .08 * s.index;
+        cruise = 1.03 + .15 * Math.cos(2 * t + s.seed) + .035 * s.index;
       } else if (sp.shape === 'flyer') {
         s.flight ??= { species: 'bellmere-swift', x: h.x, z: h.z, radius: h.radius, height: h.height ?? 3, turn: s.seed, count: h.count };
         const pose = sampleBirdFlight(s.flight, now, s.seed, s.index, this.birdPose);
@@ -352,7 +359,7 @@ export class AmbientLife {
         cruise = pose.flapSpeed;
         if (!batch.pose) scale *= 0.75 + 0.5 * Math.abs(Math.sin(now * 14 * pose.flapSpeed + s.index));
       } else {
-        this.stepGround(s, sp.shape, x, z, running, dt, now);
+        this.stepGround(s, sp.shape, x, z, running, dt, now, scale, batch.pose);
         const gy = ground(s.x, s.z);
         if (gy === null) continue;
         y = gy;
@@ -378,28 +385,26 @@ export class AmbientLife {
   }
 
   /** One step of a ground animal: bolt from a running player within `FLEE_RADIUS`, else graze near home. */
-  private stepGround(s: AnimalSlot, shape: keyof typeof FLEE_SPEED, px: number, pz: number, running: boolean, dt: number, now: number): void {
+  private stepGround(s: AnimalSlot, shape: keyof typeof FLEE_SPEED, px: number, pz: number, running: boolean, dt: number, now: number, size: number, pose?: AnimalPose): void {
     const h = s.habitat;
     const dx = s.x - px, dz = s.z - pz, d = Math.hypot(dx, dz);
     if (s.state === 'graze' && running && d < FLEE_RADIUS) s.state = 'flee';
     else if (s.state === 'flee' && d > CALM_RADIUS) s.state = 'graze';
-    if (s.state === 'flee') {
-      const away = d > 1e-4 ? Math.atan2(dx, dz) : s.seed;
-      s.heading = away;
-      s.x += Math.sin(away) * FLEE_SPEED[shape] * dt;
-      s.z += Math.cos(away) * FLEE_SPEED[shape] * dt;
-    } else {
-      // Drift slowly about the home point; after a scare, walk back to it.
-      const a = now * 0.07 + s.seed * 2, r = h.radius * 0.6;
-      const tx = h.x + r * Math.cos(a + s.index), tz = h.z + r * Math.sin(a + s.index);
-      const gx = tx - s.x, gz = tz - s.z, gd = Math.hypot(gx, gz);
-      // Pause near home to graze, at a different time for each animal.
-      if (gd > .05 && (gd > 1 || Math.sin(now * .74 + s.seed) < .44)) {
-        const step = Math.min(gd, 0.45 * dt);
-        s.heading = Math.atan2(gx, gz);
-        s.x += (gx / gd) * step;
-        s.z += (gz / gd) * step;
-      }
+    const fleeing = s.state === 'flee';
+    const a = now * (size < .2 ? .014 : .07) + s.seed * 2 + s.index;
+    const r = h.radius * .6;
+    const gx = fleeing ? dx : h.x + r * Math.cos(a) - s.x;
+    const gz = fleeing ? dz : h.z + r * Math.sin(a) - s.z;
+    const gd = Math.hypot(gx, gz);
+    const heading = gd > .0001 ? Math.atan2(gx, gz) : s.seed;
+    const walk = fleeing || (gd > .05 && Math.sin(now * .74 + s.seed) < (gd > 1 ? .84 : .32));
+    if (pose) {
+      pose.step(s, heading, walk ? (fleeing ? 1 : gd) : 0, dt, size, now);
+    } else if (walk) {
+      const step = fleeing ? FLEE_SPEED[shape] * dt : Math.min(gd, .45 * dt);
+      s.heading = heading;
+      s.x += Math.sin(heading) * step;
+      s.z += Math.cos(heading) * step;
     }
     // Never range far from home, even bolting: slide back onto the circle.
     const hx = s.x - h.x, hz = s.z - h.z, hd = Math.hypot(hx, hz), max = h.radius * 3 + 4;
@@ -472,7 +477,7 @@ export class AmbientLife {
         const action = mixer.clipAction(clip);
         action.play();
         action.time = clip.duration * i / LIFE_MAX;
-        return { model, meshes: meshNodes(model), mixer };
+        return { model, meshes: meshNodes(model), mixer, action };
       });
       try { if (this.active) await this.warm(batch); } catch { /* first draw can compile */ }
       if (!this.active) {

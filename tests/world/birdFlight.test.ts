@@ -34,6 +34,9 @@ describe('habitat bird flight', () => {
       for (const time of [.1, .3, 1, 2.1, 7]) {
         const before = sample(i, time), after = sample(i, time + .001);
         const dx = after.x - before.x, dz = after.z - before.z;
+        const slope = Math.atan2(after.dy - before.dy, Math.hypot(dx, dz));
+        const limit = BIRD_STYLES[BIRD_HABITATS[i].species].pitch;
+        expect(before.pitch).toBeCloseTo(Math.max(-limit, Math.min(limit, -slope)), 2);
         const dir = [dx, dz].map((v) => v / Math.hypot(dx, dz));
         expect(dir[0] * Math.sin(before.heading) + dir[1] * Math.cos(before.heading)).toBeGreaterThan(.999);
       }

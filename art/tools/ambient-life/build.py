@@ -1,5 +1,6 @@
 import math, json, struct, sys
 from pathlib import Path
+from flight import flutter
 P=Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent
 P.mkdir(parents=True, exist_ok=True)
 TAU=math.tau
@@ -109,15 +110,7 @@ def write(name,i):
   node={'name':label,'mesh':len(doc['meshes'])-1}
   if j in [1,2]:node['translation']=[(-1 if j==1 else 1)*(.020 if i!=1 else .022),.006,.014]
   doc['nodes'][0]['children'].append(len(doc['nodes']));doc['nodes'].append(node)
- duration=[.52,.21,.30,.66][i];amp=[.83,.39,.66,.92][i]
- t=buffer([0,duration*.25,duration*.50,duration*.75,duration],'SCALAR')
- samples=[];channels=[]
- for s in [-1,1]:
-  angles=[-.08,amp,-amp*.63,amp*.71,-.08]
-  out=buffer([(0,0,math.sin(x*s*.5),math.cos(x*s*.5)) for x in angles],'VEC4')
-  channels.append({'sampler':len(samples),'target':{'node':2 if s==-1 else 3,'path':'rotation'}})
-  samples.append({'input':t,'output':out,'interpolation':'LINEAR'})
- doc['animations']=[{'name':'Flutter','samplers':samples,'channels':channels}]
+ duration=flutter(name,doc,buffer)
  doc['buffers']=[{'byteLength':len(data)}]
  js=json.dumps(doc,separators=(',',':')).encode();js+=b' '*((-len(js))%4)
  out=struct.pack('<4sII',b'glTF',2,28+len(js)+len(data))+struct.pack('<I4s',len(js),b'JSON')+js+struct.pack('<I4s',len(data),b'BIN\0')+data

@@ -58,6 +58,6 @@ export async function dressBatch(mesh: THREE.InstancedMesh, name: string, load: 
     mesh.geometry.dispose();
     mesh.geometry = part.geometry.applyMatrix4(skin?.bindMatrix ?? part.matrixWorld);
     mesh.boundingSphere = mesh.boundingBox = null;
-    if (rig && skin) return rig.animalRig(mesh, asset, skin, mesh.material as THREE.Material);
+    if (rig && skin) return rig.animalRig(mesh, name, asset, skin, mesh.material as THREE.Material);
   }
 }

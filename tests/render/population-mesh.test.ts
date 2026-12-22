@@ -128,6 +128,43 @@ function palette(material: THREE.Material) {
 }
 
 describe('instanced wildlife rigs', () => {
+  it.each([['rabbit', .4, .43], ['frog', .12, 1.9]] as const)(
+    'finishes one %s hop if the target disappears in midair', async (species, size, stride) => {
+      const { batch, load } = animated();
+      const pose = (await dressBatch(batch, species, load))!;
+      const slot = { x: 0, z: 0, heading: 0, seed: 0, dist2: 3, state: 'graze' as const };
+      for (let i = 0; i < 30; i++) {
+        pose.step(slot, 0, i < 7 ? 1 : 0, .05, size, i * .05);
+        pose(0, slot, i * .05, .05, size, 0);
+        if (species === 'frog' && i < 3) expect(slot.z).toBe(0);
+        if (i === 6) expect(slot.z).toBeGreaterThan(0);
+        if (i >= 21) expect(slot.z).toBeCloseTo(stride * size, 6);
+      }
+      expect(slot.x).toBe(0);
+      batch.dispose();
+    });
+
+  it('matches foot phase to distance even while accelerating and takes the short turn across π', async () => {
+    const { batch, load, animations } = animated();
+    animations[1].name = 'walk';
+    const pose = (await dressBatch(batch, 'deer', load))!;
+    const slot = { x: 0, z: 0, heading: 0, seed: 0, dist2: 3, state: 'graze' as const };
+    const data = palette(batch.material).image.data!;
+    for (let i = 1; i <= 10; i++) {
+      pose.step(slot, 0, 1, .05, 1.5, i * .05);
+      pose(0, slot, i * .05, .05, 1.5, 0);
+      // The synthetic walk rises at two units per cycle, blended with an idle with no z travel.
+      const phase = slot.z / (1.5 * .45);
+      expect(phase).toBeGreaterThan(0);
+      expect(data[14]).toBeCloseTo(2 * phase * (1 - Math.exp(-i * .5)), 5);
+    }
+    slot.heading = Math.PI - .1;
+    pose.step(slot, -Math.PI + .1, 1, .05, 1.5, .55);
+    expect(slot.heading).toBeGreaterThan(Math.PI - .1);
+    expect(slot.heading).toBeLessThan(Math.PI);
+    batch.dispose();
+  });
+
   it('samples native clips independently, follows the animal across row swaps and throttles distant poses', async () => {
     const { batch, skeleton, load } = animated();
     const pose = (await dressBatch(batch, 'rabbit', load))!;

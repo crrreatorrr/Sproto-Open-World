@@ -67,10 +67,13 @@ export function sampleBirdFlight(
   const dv = r * (p.width * Math.cos(a) + .12 * Math.cos(a * 2));
   out.x = habitat.x + cs * u - sn * v;
   out.z = habitat.z + sn * u + cs * v;
-  const dip = wave(a * 1.25 + phase * .38) ** 5;
-  out.dy = p.bob * Math.sin(a * 1.66 + phase) - p.dive * dip + index * .48;
+  // Face the slope of the flight path through the dip and recovery.
+  const dive = a * 1.25 + phase * .38, rise = a * 1.66 + phase;
+  const dip = wave(dive);
+  out.dy = p.bob * Math.sin(rise) - p.dive * dip ** 5 + index * .48;
   out.heading = Math.atan2(cs * du - sn * dv, sn * du + cs * dv);
-  out.pitch = p.pitch * Math.sin(a * 1.66 + phase + .4) + p.dive * .14 * Math.sin(a * 1.25);
+  const slope = p.bob * 1.66 * Math.cos(rise) - p.dive * 3.125 * dip ** 4 * Math.cos(dive);
+  out.pitch = Math.max(-p.pitch, Math.min(p.pitch, -Math.atan2(slope, Math.hypot(du, dv))));
   out.roll = p.bank * (.45 + .55 * Math.cos(a * 2 - .1));
   // Flap cycles are slower on the gliding leg; a brisk escape/flutter phase remains visible.
   const flapBlend = Math.min(1, Math.max(0, (wave(a * 1.7 + phase) - p.glide + .15) / .3));
