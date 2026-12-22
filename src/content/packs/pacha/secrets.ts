@@ -175,9 +175,9 @@ export const SECRET_ITEMS: Record<string, ItemDef> = {
     id: STARWEAVE_ROBE, name: 'Starweave Robe', kind: 'robe', rarity: 'epic', blurb: 'Stars drift across it. Woven from the light the Ley Stones hold.',
     robe: { physical: 14, arcane: 20, tint: 0x1a1a40 },
   },
-  [STARWEAVE_CHARMS[0]]: { id: STARWEAVE_CHARMS[0], name: 'Starweave Knot', kind: 'charm', rarity: 'epic', blurb: 'Woven spells hit 20% harder.', charm: { wovenBonus: 0.2 } },
-  [STARWEAVE_CHARMS[1]]: { id: STARWEAVE_CHARMS[1], name: 'Starweave Thread', kind: 'charm', rarity: 'epic', blurb: '+3 mana per melee hit.', charm: { manaPerHit: 3 } },
-  [STARWEAVE_CHARMS[2]]: { id: STARWEAVE_CHARMS[2], name: 'Starweave Star', kind: 'charm', rarity: 'epic', blurb: '+12% defense.', charm: { defense: 1.12 } },
+  [STARWEAVE_CHARMS[0]]: { id: STARWEAVE_CHARMS[0], name: 'Starweave Knot', kind: 'charm', rarity: 'epic', blurb: 'Woven spells hit 25% harder.', charm: { wovenBonus: 0.25 } },
+  [STARWEAVE_CHARMS[1]]: { id: STARWEAVE_CHARMS[1], name: 'Starweave Thread', kind: 'charm', rarity: 'epic', blurb: '+4 mana per melee hit.', charm: { manaPerHit: 4 } },
+  [STARWEAVE_CHARMS[2]]: { id: STARWEAVE_CHARMS[2], name: 'Starweave Star', kind: 'charm', rarity: 'epic', blurb: '+15% defense.', charm: { defense: 1.15 } },
   [ECHO_CHARM]: { id: ECHO_CHARM, name: 'Echo Charm', kind: 'charm', rarity: 'epic', blurb: '+6 mana for each woven spell. It hums a little, in bronze.', charm: { manaPerWoven: 6 } },
 };
 
