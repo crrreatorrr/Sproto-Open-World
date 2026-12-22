@@ -30,7 +30,14 @@ export function errorCode(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
-/** Nakama puts the username in the JWT `usn` claim. A blank name is a guest. */
+/**
+ * The hub's rule for an account name (`USERNAME` in the hub's `rpcs.ts`). A guest signs in by device
+ * and Nakama names it with ten random letters of both cases, which this rule refuses. About one
+ * guest in a thousand gets ten small letters and is still shown by that name.
+ */
+const ACCOUNT_NAME = /^[a-z0-9_-]{3,20}$/;
+
+/** Nakama puts the username in the JWT `usn` claim. A guest has one too: see `ACCOUNT_NAME`. */
 export function usernameFromToken(token: unknown): string {
   if (typeof token !== 'string') return '';
   const part = token.split('.')[1];
@@ -163,7 +170,8 @@ export class HubLink {
     this.emit();
   }
 
-  adopt(session: HubSessionInfo, username: string): void {
+  adopt(session: HubSessionInfo, usn: string): void {
+    const username = ACCOUNT_NAME.test(usn) ? usn : '';
     this.playerId = session.playerId;
     this.bankable = true;
     this.error = null;
