@@ -7,6 +7,7 @@ import type { QuestState } from '../content/quests';
 import type { SpellElement, SpellId } from '../content/spells';
 import type { StatusId } from '../content/statuses';
 import type { PachaArea, PetalWard } from './combat/pachaSpells';
+import type { PerkState } from './combat/classPerks';
 import type { PowerArea, PowerState } from './combat/powers/state';
 import type { Vec3 } from './math';
 
@@ -196,6 +197,10 @@ export interface Combat {
   targetedAt: number;
   /** The Momentum staff's blink is ready again from this tick. */
   blinkReadyAt?: number;
+  /** Nothing lands on this entity up to and including this tick (a dash's i-frames). */
+  dashUntil?: number;
+  /** A boss that was frozen can be frozen again from this tick (statuses.ts). */
+  freezeAgainAt?: number;
   /** The last tick a blow or a shot took health from this entity (the Lucid staff trait). */
   hurtAt?: number;
   /** The Verse staff trait: the element of the last spell cast, and how many changes of element in a row. */
@@ -205,6 +210,8 @@ export interface Combat {
   /** The swing that just finished: a press before `comboUntil` continues its string. */
   comboFrom?: PlayerMoveId;
   comboUntil?: number;
+  /** What a player's class passives and perks have running (combat/classPerks.ts). */
+  perk?: PerkState;
 }
 
 export const WEAPON_SLOTS = 4;
@@ -708,6 +715,8 @@ export interface Projectile {
    * your feet hurts).
    */
   splash?: { damage: number; minFalloff: number; selfMult?: number };
+  /** A round from a player's gun. */
+  gun?: true;
   /** Takes this share of the target's max health, whatever its defence (the Edge Warden's fire). */
   hpFrac?: number;
   /** Can't be blocked or parried, and no ward or relic turns it (the Edge Warden's burn). */

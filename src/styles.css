@@ -203,7 +203,8 @@ h2 { margin: 0 0 4px; font-size: 34px; }
 .wave-info { display: none; position: absolute; top: 14px; left: 50%; transform: translateX(-50%); font-size: 18px; font-weight: 800; text-align: center; text-shadow: 0 2px 3px #000; }
 .wave-info.active { display: block; }
 .wave-info span { display: block; font-size: 13px; font-weight: 600; color: var(--ink-dim); }
-.wave-banner { position: absolute; left: 50%; top: 26%; transform: translate(-50%, -50%); text-align: center; opacity: 0; pointer-events: none; }
+/* Never so high that a two-line toast covers it (short windows, QA PLAY-10). */
+.wave-banner { position: absolute; left: 50%; top: max(26%, 184px); transform: translate(-50%, -50%); text-align: center; opacity: 0; pointer-events: none; }
 .wave-banner .title { font-size: clamp(34px, 5vw, 60px); font-weight: 800; color: var(--accent); text-shadow: 0 4px 0 #6b4f10, 0 0 30px rgba(0, 0, 0, 0.6); }
 .wave-banner .sub { font-size: 16px; color: var(--ink); text-shadow: 0 1px 3px #000; }
 .wave-banner.go { animation: wave-banner 2.2s ease-out forwards; }
@@ -318,6 +319,7 @@ img.item-ico { object-fit: contain; }
 .item-row.epic .name { color: #d8a0ff; }
 .btn.item-row.focused .name { color: var(--accent-ink); }
 .btn.item-row.poor .price { color: var(--danger); }
+.btn.item-row.poor.focused .price { color: #8a1c10; }
 .item-row.static { padding: 9px 22px; border-radius: 12px; background: rgba(22, 30, 18, 0.5); border: 2px solid transparent; font-size: 17px; }
 .item-row.static.equipped { border-color: rgba(159, 232, 138, 0.4); }
 .columns { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; justify-content: center; width: min(980px, 96vw); }
@@ -341,6 +343,7 @@ img.item-ico { object-fit: contain; }
 .tab-body h3 { margin: 4px 0 0; font-size: 15px; color: var(--accent); align-self: flex-start; }
 .tab-body .note.rule, .tab-body .note.pick, .tab-body .hint { font-size: 14px; }
 .tab-body .note.pick { color: var(--ink); font-weight: 700; }
+.game-menu .refusal { margin: 0; min-height: 20px; font-size: 14px; font-weight: 700; color: var(--danger); }
 .tab-body .note.locked { color: var(--danger); font-weight: 700; }
 .tab-map .travel { display: flex; flex-direction: column; gap: 8px; width: 100%; }
 .tab-map .travel-group { font-size: 13px; font-weight: 700; color: var(--ink-dim); margin: 2px 0 0; }
@@ -371,19 +374,21 @@ img.item-ico { object-fit: contain; }
 .btn.skill.focused .pips i.on { background: #3f6a1e; }
 .btn.skill .blurb { grid-column: 1 / -1; font-size: 13px; opacity: 0.85; }
 .btn.skill.max .blurb { color: #9fe88a; }
+.btn.skill.max.focused .blurb { color: var(--accent-ink); }
 .perk { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; padding: 6px 14px; border-radius: 10px; background: rgba(22, 30, 18, 0.5); border: 1px solid transparent; font-size: 14px; opacity: 0.7; }
 .perk.got { opacity: 1; border-color: rgba(159, 232, 138, 0.5); }
 .perk .name { font-weight: 800; }
 .perk .at { font-size: 13px; color: var(--accent); }
 .perk .blurb { grid-column: 1 / -1; font-size: 13px; opacity: 0.85; }
 .btn.item-row.respec { width: min(480px, 94vw); }
-.item-row .deltas { grid-column: 1 / -1; display: flex; gap: 12px; font-size: 14px; }
+.item-row .deltas { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 12px; font-size: 14px; }
 .item-row .deltas .up { color: #9fe88a; }
 .item-row .deltas .down { color: #ff8a7a; }
 .item-row .deltas .same { opacity: 0.6; font-weight: 600; }
 .btn.item-row.focused .deltas .up { color: #245c10; }
 .btn.item-row.focused .deltas .down { color: #8a1c10; }
 .btn.item-row.locked .price { color: var(--danger); }
+.btn.item-row.locked.focused .price { color: #8a1c10; }
 @media (max-width: 720px) {
   .slot-row, .power-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .skill-tree { grid-template-columns: minmax(0, 1fr); }
@@ -417,21 +422,48 @@ img.item-ico { object-fit: contain; }
  * compass sits right of the vitals, the tracker and toasts under them, and the bottom stacks up:
  * prompts, then the spell bar, then the weapon bar (WeaponBarHud's own CSS), then the boss bar.
  */
+@media (max-width: 760px) {
+  /* Still as wide as compassWidth() in App.ts says; only moved off the health bar. */
+  .compass { left: auto; right: 10px; transform: none; }
+}
 @media (max-width: 560px) {
-  .vitals .bar { max-width: calc(100vw - 196px); }
+  /* What the compass leaves of the top row. */
+  .vitals .bar { max-width: calc(100vw - 36px - clamp(120px, calc(100vw - 200px), 200px)); }
   .rpg-level .xp { width: min(160px, calc(100vw - 260px)); }
   /* Its width matches compassWidth() in App.ts. */
-  .compass { left: auto; right: 10px; transform: none; width: clamp(120px, calc(100vw - 200px), 200px); }
+  .compass { width: clamp(120px, calc(100vw - 200px), 200px); }
   .saved { top: 46px; right: 10px; bottom: auto; }
   .tracker { top: 124px; right: 10px; width: min(300px, 58vw); }
-  .toast { top: 30%; }
+  .wave-banner { top: 26%; }
+  .toast { top: 36%; }
+}
+@media (max-width: 740px) {
   .prompts { font-size: 12px; gap: 3px 10px; bottom: 10px; }
   .prompt kbd { padding: 1px 5px; margin-right: 4px; }
   .spell-bar { bottom: 100px; gap: 4px; padding: 4px; }
   .spell { width: min(82px, calc((100vw - 32px) / 4)); height: 56px; }
-  .interact-prompt, .surge-meter { bottom: 236px; }
-  .boss-bar { bottom: 290px; width: 92vw; }
+  .interact-prompt { bottom: 236px; }
+  .hud .surge-meter { bottom: 274px; } /* .hud: powers.css loads later */
+  .boss-bar { bottom: 304px; width: 92vw; }
 }
+/* Narrow and not tall: off the weapon bar. */
+@media (max-width: 560px) and (max-height: 560px) { .click-hint { top: 40%; } }
+/* Narrow and short (a small phone on its side): the spell and weapon bars side by side, both narrower. */
+@media (min-width: 561px) and (max-width: 740px) and (max-height: 480px) {
+  .spell-bar { left: auto; right: 280px; bottom: 62px; transform: none; }
+  .spell { width: 60px; }
+  .interact-prompt { bottom: 134px; }
+  .hud .surge-meter { bottom: 172px; }
+  .boss-bar { bottom: 202px; }
+}
+/* Room for the spell and weapon bars side by side, but not with the spell bar in the middle (QA PLAY-06). */
+@media (min-width: 741px) and (max-width: 1087px) {
+  .spell-bar { left: auto; right: 362px; transform: none; }
+}
+/* A full menu is open: a refusal shows over it, above its title (QA PLAY-11). */
+.ui:has(.screen.rpg.active) .toast { top: 6px; z-index: 20; }
+/* Touch: the prompts leave the corner to the pause button (shrine.css). */
+@media (pointer: coarse) { .prompts { max-width: calc(100vw - 132px); } }
 
 /* Part of the game that loads after play started could not load (src/app/lazyImport.ts). */
 .lazy-reload {

@@ -4,8 +4,10 @@ import { Panels } from '../../src/ui/panels';
 /** Just enough DOM for the error panel. */
 function fakeEl(): Record<string, unknown> {
   const classes = new Set<string>();
+  const attrs: Record<string, string> = {};
   return {
-    className: '', textContent: '', dataset: {},
+    className: '', textContent: '', dataset: {}, attrs,
+    setAttribute: (k: string, v: string) => void (attrs[k] = v),
     classList: {
       add: (c: string) => classes.add(c),
       remove: (c: string) => classes.delete(c),
@@ -69,5 +71,33 @@ describe('the error panel on the keyboard', () => {
     p.showError('Physics failed', 'Retry', () => {});
     p.hideError(lost); // the context's panel is gone: the physics error stays
     expect(p.errorOpen).toBe(true);
+  });
+});
+
+// QA EDGE-11: neither panel told a screen reader anything.
+describe('the panels for a screen reader', () => {
+  beforeEach(() => {
+    vi.stubGlobal('document', { createElement: fakeEl });
+    vi.stubGlobal('window', { addEventListener() {} });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('the error is an alert dialog, named and described; the veil is a live status, spoken again each time', () => {
+    const added: ReturnType<typeof fakeEl>[] = [];
+    const host = { ...fakeEl(), append: (...c: ReturnType<typeof fakeEl>[]) => void added.push(...c) };
+    const made: ReturnType<typeof fakeEl>[] = [];
+    vi.stubGlobal('document', { createElement: () => { const e = fakeEl(); made.push(e); return e; } });
+    const p = new Panels(host as unknown as HTMLElement);
+    const [veil, error] = added;
+    expect(veil.attrs).toMatchObject({ role: 'status', 'aria-live': 'polite' });
+    const attrs = error.attrs as Record<string, string>;
+    expect(attrs.role).toBe('alertdialog');
+    p.showError('It broke', 'Retry', () => {});
+    expect(made.find((e) => e.id === attrs['aria-labelledby'])?.textContent).toBe('Something went wrong');
+    expect(made.find((e) => e.id === attrs['aria-describedby'])?.textContent).toBe('It broke');
+    p.showVeil('Loading…');
+    expect(made.some((e) => e.textContent === 'Loading…')).toBe(true);
+    p.hideVeil();
+    expect(made.some((e) => e.textContent === 'Loading…')).toBe(false);
   });
 });

@@ -293,7 +293,7 @@ export class Hud {
     this.root.classList.toggle('active', v);
   }
 
-  update(pad: GamepadInput, mouseLocked: boolean, gunLayout = false, dualWield = false): void {
+  update(pad: GamepadInput, mouseLocked: boolean, gunLayout = false, dualWield = false, canRide = true, mouseRefused = false): void {
     const d = pad.device, s = pad.style;
     const p = (keys: readonly string[], padB: readonly string[]) => promptLabel(d, s, keys, padB);
     const move = d === 'gamepad' ? 'Left stick' : `${p(KEYS.forward, [])}${p(KEYS.left, [])}${p(KEYS.back, [])}${p(KEYS.right, [])}`;
@@ -329,7 +329,7 @@ export class Hud {
       [p(KEYS.lock, PAD.lock), 'Lock on'],
       [p(KEYS.sprint, PAD.sprint), 'Sprint'],
       [p(KEYS.jump, PAD.jump), 'Jump'],
-      [p(KEYS.callMount, PAD.callMount), 'Call bull'],
+      ...(canRide ? [[p(KEYS.callMount, PAD.callMount), 'Call bull'] as [string, string]] : []),
       [p(KEYS.pause, PAD.pause), 'Pause'],
     ];
     const html = items.map(([k, v]) => `<span class="prompt"><kbd>${k}</kbd>${v}</span>`).join('');
@@ -338,6 +338,8 @@ export class Hud {
       this.prompts.innerHTML = html;
     }
     this.clickHint.classList.toggle('active', d === 'kbm' && !mouseLocked);
+    const hint = mouseRefused ? "Your browser won't hold the mouse here: move it over the game to look around" : 'Click to look around';
+    if (this.clickHint.textContent !== hint) this.clickHint.textContent = hint;
     // Spell glyphs follow the device: keys 1–4, or the modifier plus a face button (LT + X…).
     const glyphs = this.slots.map((_, i) => spellSlotGlyph(i, d, s, gunLayout));
     const g = glyphs.join('|');
@@ -428,7 +430,8 @@ export class Hud {
 
   /**
    * A one-line explanation under the top of the screen, shown for a few seconds; they queue. `now`:
-   * the answer to something just done in a menu, shown even while a full menu holds the others.
+   * the answer to something just done, or a warning: shown at once, even while a full menu holds the
+   * others. `fresh`: dropped if it would show later than this (s).
    */
   toast(text: string, extra?: Omit<Toast, 'text'>): void {
     this.notices.toast({ text, ...extra });

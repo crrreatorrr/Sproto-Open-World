@@ -34,7 +34,10 @@ export interface RpgSource {
 
 /** Typewriter speed (characters per second). */
 const TYPE_CPS = 60;
-/** A sent choice waits this long (s) for the sim to move the cursor before another may be sent. */
+/**
+ * A sent choice waits for the sim to move the cursor before another may be sent, at most this long (s).
+ * Once the new line is drawn its typing takes over: a second press only finishes it (QA PLAY-17).
+ */
 const PENDING_SEC = 0.6;
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -191,7 +194,10 @@ export class RpgMenus {
       const n = this.node();
       const panel = el('div', 'dialogue-panel');
       const text = n?.node?.text ?? '…';
-      if (n && n.key !== this.talk.key) this.talk = { key: n.key, text, shown: 0, typing: true };
+      if (n && n.key !== this.talk.key) {
+        this.talk = { key: n.key, text, shown: 0, typing: true };
+        this.pendingFor = 0;
+      }
       const portrait = n ? this.src.portrait?.(n.npc) : null;
       if (portrait) {
         panel.classList.add('with-portrait');

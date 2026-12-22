@@ -91,10 +91,12 @@ export const MUTE_KEY = 'KeyM';
 /**
  * Keys that keep a fixed job and cannot be bound: Esc (pause, back), Enter (menus), ` (debug
  * overlay), N (N twice opens the hub feedback window, which takes the key from the game), 9 (9 twice
- * toggles testing God Mode), M (mute) and the browser's own keys.
+ * toggles testing God Mode), M (mute) and the browser's own keys (F1 help, F3 find, F5 reload, F6 the
+ * address bar, F7 caret browsing, F10 the menu bar, F11 full screen, F12 the developer tools).
  */
 export const RESERVED_KEYS: ReadonlySet<string> = new Set([
-  'Escape', 'Enter', 'NumpadEnter', 'Backquote', 'KeyN', 'Digit9', 'Numpad9', MUTE_KEY, 'Tab', 'F11', 'F12', 'MetaLeft', 'MetaRight', 'ContextMenu', 'CapsLock',
+  'Escape', 'Enter', 'NumpadEnter', 'Backquote', 'KeyN', 'Digit9', 'Numpad9', MUTE_KEY, 'Tab',
+  'F1', 'F3', 'F5', 'F6', 'F7', 'F10', 'F11', 'F12', 'MetaLeft', 'MetaRight', 'ContextMenu', 'CapsLock',
 ]);
 
 /**

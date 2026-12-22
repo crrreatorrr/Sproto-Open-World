@@ -1,5 +1,5 @@
 import { STAFFS } from '../../content/combat';
-import { PERK_EFFECT, PROTECTION_SPELLS, SKILL_EFFECT, hasPerk, protectionMult } from '../../content/progression';
+import { PROTECTION_SPELLS, SKILL_EFFECT, protectionMult } from '../../content/progression';
 import { charmOf, knowsSpell, staffOf } from '../systems/rpg';
 import { ENEMIES } from '../../content/enemies';
 import { staffSpellMult } from '../../content/packs/c2';
@@ -11,6 +11,7 @@ import type { Vec3 } from '../math';
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
 import { resolveAim } from './aim';
 import { angleTo, flatDist, toWorld, yawTo } from './geometry';
+import { PERK, classCast, classMods, countCast, surging, warCast } from './classPerks';
 import { resolveHit, type HitInfo } from './hits';
 import type { CombatCtx } from './playerCombat';
 import { wishDir } from './playerCombat';
@@ -78,22 +79,33 @@ export function startCast(ctx: CombatCtx, p: Entity, id: SpellId): boolean {
     ctx.events.push({ type: 'noMana', entity: p.id, spell: id });
     return false;
   }
-  v.mana -= cost;
-  const release = woven ? def.wovenRelease : def.release;
-  c.action = { kind: 'cast', spell: id, t: 0, release, woven, released: false };
-  ctx.events.push({ type: 'castStart', entity: p.id, spell: id, release, woven });
+  beginCast(ctx, p, id, woven, cost);
   return true;
 }
 
-/** Mana for a cast: the spell's cost (less with Moonward or Finished Song), 15% less for a woven cast with the Magic 10 perk. */
-export function spellCost(p: Entity, id: SpellId, woven: boolean): number {
-  const cost = SPELLS[id].cost * spellCostMult(p.progress?.equipment.staff);
-  return woven && hasPerk(p.progress?.skills, 'magic10') ? cost * PERK_EFFECT.wovenCost : cost;
+/** Pay for a cast and start it (a staff's, or a gun's trigger in Pacha). */
+export function beginCast(ctx: CombatCtx, p: Entity, id: SpellId, woven: boolean, cost: number): void {
+  const def = SPELLS[id];
+  p.vitals!.mana -= cost;
+  // Weaver: a woven cast is a quarter faster.
+  const release = woven ? Math.max(1, Math.round(def.wovenRelease / (classMods(p)?.wovenCastSpeedMult ?? 1))) : def.release;
+  countCast(ctx, p, id);
+  warCast(ctx, p, id);
+  p.combat!.action = { kind: 'cast', spell: id, t: 0, release, woven, released: false };
+  ctx.events.push({ type: 'castStart', entity: p.id, spell: id, release, woven });
 }
 
-/** Magic 20: a protection spell also cleanses one status from its caster (Burn, then Chill, then Shock). */
+/** Mana for a cast: the spell's cost (less with Moonward or Finished Song), less the class's share (Arcane Conduit, a woven cast with Weaver, Wild Surge's free one). */
+export function spellCost(p: Entity, id: SpellId, woven: boolean): number {
+  const cost = SPELLS[id].cost * spellCostMult(p.progress?.equipment.staff);
+  const mods = classMods(p);
+  if (!mods) return cost;
+  return surging(p) ? 0 : cost * mods.spellCostMult * (woven ? mods.wovenSpellCostMult : 1);
+}
+
+/** The Wizard's Magic 20: a protection spell also cleanses one status from its caster (Burn, then Chill, then Shock). */
 function cleanse(ctx: CombatCtx, p: Entity, id: SpellId): void {
-  if (!PROTECTION_SPELLS.includes(id) || !hasPerk(p.progress?.skills, 'magic20') || !p.statuses) return;
+  if (!PROTECTION_SPELLS.includes(id) || !p.statuses || !classMods(p)?.protectionCleansesStatus) return;
   const s = p.statuses;
   const which = s.burn ? 'burn' : s.chill ? 'chill' : s.shock ? 'shock' : null;
   if (!which) return;
@@ -163,6 +175,8 @@ export function advanceCast(ctx: CombatCtx, p: Entity, cmd: InputCommand, physic
     if (!firePachaSpell(ctx, p, a.spell, a.woven, input, physics, spawn, target, point)
       && fire(ctx, p, a.spell, a.woven, target, physics, spawn, point)) a.echoAt = echoAt(p, a, def.recovery);
     cleanse(ctx, p, a.spell);
+    classCast(ctx, p, a.spell, a.woven);
+    if (c.perk?.war?.spell === a.spell) shove(ctx, p, WAR_CAST);
   }
   // Echo: the woven spell again, at a share of its damage, at whatever is in front now.
   if (a.echoAt !== undefined && a.t === a.echoAt) {
@@ -269,6 +283,46 @@ function fire(ctx: CombatCtx, p: Entity, id: SpellId, woven: boolean, target: En
     return true;
   }
   return false;
+}
+
+/** War-Cast's shove, and Aegis Parry's shockwave: everyone near the caster takes it. */
+function shove(ctx: CombatCtx, p: Entity, hit: { move: string; base: number; radius: number; push: number; poise: number; chill?: number }): void {
+  const at = { ...p.tf.pos };
+  ctx.events.push({ type: 'nova', entity: p.id, pos: at, radius: hit.radius });
+  for (const e of ctx.entities) {
+    if (!enemyOf(p, e) || flatDist(at, e.tf.pos) > hit.radius + (e.body?.radius ?? 0) || Math.abs(e.tf.pos.y - at.y) > hit.radius + (e.body?.height ?? 1.8)) continue;
+    const parried = e.combat!.action?.kind === 'stagger' && e.combat!.action.reason === 'parried';
+    const out = resolveHit(ctx, p, e, {
+      move: hit.move, base: hit.base, kind: 'arcane', poise: hit.poise, hitstun: 20, knockdown: false, pushback: parried ? 0 : hit.push, hitstop: 0,
+      unblockable: true, heavy: false, crit: false, mana: 0, from: at, projectile: true,
+    });
+    if (out === 'hit' && hit.chill && e.combat?.action?.kind !== 'dead') applyStatus(ctx, e, 'chill', hit.chill, p.id);
+  }
+}
+
+const WAR_CAST = { move: 'war_cast', base: 1, radius: PERK.warCastRadius, push: PERK.warCastShove, poise: 20 };
+
+/** The casts a class gives for nothing: Aegis Parry's Frost Nova, and the small bolt after an elemental round. */
+export function perkCasts(ctx: CombatCtx, p: Entity, physics: PhysicsWorld, spawn: SpawnSpellProjectile): void {
+  const run = p.combat?.perk;
+  if (!run) return;
+  if (run.shockwave) {
+    delete run.shockwave;
+    const def = SPELLS.frostNova;
+    // The enemy it parried is left where it stands, open to the riposte.
+    shove(ctx, p, { move: 'frostNova', base: spellPower('frostNova', false, p), radius: def.nova!.radius, push: def.nova!.push, poise: def.poise, chill: def.status?.stacks });
+  }
+  if (run.echo) {
+    // One bolt a tick, however many pellets took hold.
+    const target = run.echo.map((id) => ctx.get(id)).find((t) => t && enemyOf(p, t));
+    delete run.echo;
+    if (target) {
+      const yaw = p.tf.yaw;
+      p.tf.yaw = yawTo(p.tf.pos, target.tf.pos);
+      fire(ctx, p, 'bolt', false, target, physics, spawn, undefined, ECHO_POWER);
+      p.tf.yaw = yaw;
+    }
+  }
 }
 
 function visible(physics: PhysicsWorld, a: Vec3, b: Vec3): boolean {

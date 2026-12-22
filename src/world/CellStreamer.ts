@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import type { Priority, RequestQueue, Ticket } from '../assets/RequestQueue';
-import { cellColliders, sampleHeight } from '../content/world/codec';
+import { CELL_BIN_BYTES, cellColliders, sampleHeight } from '../content/world/codec';
 import { cellKey, cellOf, type CellColliders, type CellData, type CellEntry } from '../content/world/format';
 import { FarTerrain } from './FarTerrain';
 import { Horizon } from './Horizon';
 import { PropInstancer, type PropHost } from './PropInstancer';
 import { publicUrl, type Region } from './RegionManifest';
-import { RETRY_DELAYS_MS, groundCells, planRings, prefetchCells, prefetchSeconds, withRetry, type CellLevel, type CellXZ } from './rings';
+import { FAILED_AGAIN_MS, RETRY_DELAYS_MS, groundCells, planRings, prefetchCells, prefetchSeconds, withRetry, type CellLevel, type CellXZ } from './rings';
 import type { TerrainBuilder } from './TerrainBuilder';
 import { TerrainChunk, terrainMaterial } from './TerrainChunk';
 import type { UploadBudget } from './UploadBudget';
@@ -62,6 +62,8 @@ interface Cell {
   data: Payload | null;
   fetching: boolean;
   failed: boolean;
+  /** How often it has failed since it was asked for: the least tried goes first when failed cells are tried again. */
+  fails: number;
   heights: Float32Array | null;
   chunk: TerrainChunk | null;
   /** When this cell's ground first showed (host clock, ms): it dithers in from then. */
@@ -136,6 +138,17 @@ export class CellStreamer {
   private planKey = '';
   private planUnsettled = true;
   private readonly wanted: Cell[] = [];
+  /**
+   * Failed cells come back by themselves: one at a time is tried again (`probe`), further apart each
+   * time it fails too, and once one shows its ground the rest are asked for as well. So a network
+   * that is away is asked gently, and one missing file doesn't hold the others back.
+   */
+  private probe: Cell | null = null;
+  private probeAt = 0;
+  private probeFails = 0;
+  /** No looking ahead before this (host clock, ms): a prefetch just failed. */
+  private prefetchAt = 0;
+  private readonly onOnline = (): void => this.retryFailed();
   /** Rings of cells shown around the player (world/rings.ts `viewRings`). */
   private shownRings = 2;
   readonly counters: StreamerCounters = {
@@ -153,6 +166,7 @@ export class CellStreamer {
     this.far = new FarTerrain(this.terrain, this.farMaterial);
     this.props = new PropInstancer(m.props, host.props);
     this.root.add(this.terrain, this.props.root, this.horizon.root);
+    window.addEventListener('online', this.onOnline);
   }
 
   /** The terrain materials (a cell's own mesh, and merged far ground), for warming their programs before the first cell shows. */
@@ -223,15 +237,19 @@ export class CellStreamer {
       this.planUnsettled = changed;
     }
 
+    this.tryFailed();
     for (const c of this.wanted) this.pump(c);
 
     // Prefetch along the velocity, further at speed: raw data only, into the cache.
-    if (this.host.queue.queued < PREFETCH_QUEUE_LIMIT) {
+    if (this.host.queue.queued < PREFETCH_QUEUE_LIMIT && this.host.props.now() >= this.prefetchAt) {
       const skip = new Set<string>([...this.cells.keys(), ...this.cache.keys(), ...this.fetches.keys()]);
       const ahead = prefetchSeconds(Math.hypot(focus.vx, focus.vz));
       for (const [cx, cz] of prefetchCells({ x: focus.x, z: focus.z }, { x: focus.vx, z: focus.vz }, cs, this.region.has, skip, ahead)) {
         if (this.host.queue.queued >= PREFETCH_QUEUE_LIMIT) break;
-        this.request(cx, cz, 'later').then(() => this.counters.prefetched++, () => {});
+        this.request(cx, cz, 'later').then(
+          () => this.counters.prefetched++,
+          () => (this.prefetchAt = this.host.props.now() + FAILED_AGAIN_MS[0]),
+        );
       }
     }
 
@@ -258,7 +276,7 @@ export class CellStreamer {
   private makeCell(cx: number, cz: number, level: CellLevel): Cell {
     const key = cellKey(cx, cz);
     return {
-      cx, cz, key, entry: this.region.entry(cx, cz)!, level, priority: 'later', anchored: false, data: null, fetching: false, failed: false,
+      cx, cz, key, entry: this.region.entry(cx, cz)!, level, priority: 'later', anchored: false, data: null, fetching: false, failed: false, fails: 0,
       heights: null, chunk: null, shownAt: 0, res: level === 'active' ? 64 : 32, building: 0, colliders: false, props: false, gen: 0,
     };
   }
@@ -306,11 +324,32 @@ export class CellStreamer {
         if (c.gen !== gen) return;
         c.fetching = false;
         if (err instanceof Error && (err.name === 'CancelledError' || err.name === 'AbortError')) return;
-        c.failed = true;
-        this.counters.failed++;
+        this.fail(c);
         console.warn(`[world] cell ${c.key} failed to load after ${RETRY_DELAYS_MS.length} retries`, err);
       },
     );
+  }
+
+  private fail(c: Cell): void {
+    c.failed = true;
+    c.fails++;
+    this.counters.failed++;
+    const now = this.host.props.now();
+    if (c === this.probe) {
+      this.probe = null;
+      this.probeFails++;
+    } else if (this.probeAt > now) return;
+    this.probeAt = now + FAILED_AGAIN_MS[Math.min(this.probeFails, FAILED_AGAIN_MS.length - 1)];
+  }
+
+  /** Give the next failed cell another go, when it is time. */
+  private tryFailed(): void {
+    if (this.probe || this.host.props.now() < this.probeAt) return;
+    let next: Cell | null = null;
+    for (const c of this.wanted) if (c.failed && (!next || c.fails < next.fails)) next = c;
+    if (!next) return;
+    next.failed = false;
+    this.probe = next;
   }
 
   /** Fetch a cell's .bin and .json (two queued requests, each retried), shared by cells and prefetch. */
@@ -325,11 +364,14 @@ export class CellStreamer {
     }
     const entry = this.region.entry(cx, cz)!;
     const f: Fetch = { promise: null!, tickets: [], priority, cancelled: false };
-    const get = <T>(path: string, read: (r: Response) => Promise<T>): Promise<T> =>
-      withRetry(
+    const get = <T>(path: string, read: (r: Response) => Promise<T>): Promise<T> => {
+      let tries = 0;
+      return withRetry(
         () => {
+          // A wrong body stays in the browser's cache (cells are immutable there): go round it.
+          const cache = tries++ ? 'reload' : 'default';
           const t = this.host.queue.run(async (signal) => {
-            const r = await fetch(publicUrl(path, entry.v), { signal });
+            const r = await fetch(publicUrl(path, entry.v), { signal, cache });
             if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
             return read(r);
           }, f.priority);
@@ -341,7 +383,19 @@ export class CellStreamer {
         RETRY_DELAYS_MS,
         () => this.counters.retries++,
       );
-    f.promise = Promise.all([get(entry.bin, (r) => r.arrayBuffer()), get(entry.json, (r) => r.json() as Promise<CellData>)]).then(
+    };
+    // An answer can be 200 and still not be the file (a Wi-Fi sign-in page, a cut-off download).
+    const bin = get(entry.bin, async (r) => {
+      const b = await r.arrayBuffer();
+      if (b.byteLength !== CELL_BIN_BYTES) throw new Error(`${entry.bin}: ${b.byteLength} bytes, not ${CELL_BIN_BYTES}`);
+      return b;
+    });
+    const json = get(entry.json, async (r) => {
+      const d = (await r.json()) as CellData | null;
+      if (d?.cx !== cx || d.cz !== cz || !d.props) throw new Error(`${entry.json}: not cell ${key}`);
+      return d;
+    });
+    f.promise = Promise.all([bin, json]).then(
       ([bin, json]) => {
         this.fetches.delete(key);
         const p = { bin, json };
@@ -382,6 +436,8 @@ export class CellStreamer {
     this.host.builder.build(c.data!.bin, this.region.manifest.heightRange, c.cx, c.cz, res).then(
       (r) => {
         if (c.gen !== gen) return;
+        c.fails = 0;
+        if (c === this.probe) this.retryFailed();
         c.heights = r.heights;
         // The mesh goes up within the per-frame upload budget; colliders don't wait for it.
         this.host.uploads.geometry(() => {
@@ -404,8 +460,10 @@ export class CellStreamer {
       (err: unknown) => {
         if (c.gen !== gen) return;
         c.building = 0;
-        c.failed = true;
-        this.counters.failed++;
+        // Nothing to keep: the next try fetches the cell again.
+        c.data = null;
+        this.cache.delete(c.key);
+        this.fail(c);
         console.warn(`[world] cell ${c.key} could not be built`, err);
       },
     );
@@ -428,12 +486,17 @@ export class CellStreamer {
     }
     if (c.props) this.props.removeCell(c.cx, c.cz);
     if (c.colliders && this.sink && this.sink.unloadCell(c.cx, c.cz) !== false) this.counters.collidersUnloaded++;
+    if (c === this.probe) this.probe = null;
     this.cells.delete(c.key);
     this.counters.unloaded++;
   }
 
-  /** Cells that failed their retries get another go (the veil's Retry). */
+  /** Every cell that failed its retries gets another go now (the veil's Retry, or the network is back). */
   retryFailed(): void {
+    this.probe = null;
+    this.probeAt = 0;
+    this.probeFails = 0;
+    this.prefetchAt = 0;
     for (const c of this.cells.values()) c.failed = false;
   }
 
@@ -480,6 +543,7 @@ export class CellStreamer {
   }
 
   dispose(): void {
+    window.removeEventListener('online', this.onOnline);
     this.wanted.length = 0;
     for (const c of [...this.cells.values()]) this.unload(c);
     for (const f of this.fetches.values()) {

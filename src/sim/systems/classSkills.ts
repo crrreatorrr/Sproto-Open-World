@@ -9,7 +9,7 @@
  * 100% pure simulation logic: zero Three.js, DOM, Rapier, timers, or Math.random.
  */
 import type { ClassId } from '../../content/classes';
-import { branchTotal, SKILL_EFFECT, type SkillRanks } from '../../content/progression';
+import { branchTotal, classSpellCost, SKILL_EFFECT, type SkillRanks } from '../../content/progression';
 
 export interface ClassModifierContext {
   /** True while Chaos Freestyle's 3 s weapon-chain window is active (Melee -> Gun -> Spell). */
@@ -42,6 +42,8 @@ export interface ClassCombatModifiers {
   spellCritBonus: number;
   gunCritBonus: number;
   elementProcBonus: number;
+  /** Burn's damage, and how long Chill and Shock hold. */
+  statusPotencyMult: number;
   protectionMult: number;
   manaRegenMult: number;
   staminaRegenMult: number;
@@ -160,6 +162,7 @@ export function computeClassModifiers(
     spellCritBonus: 0,
     gunCritBonus: SKILL_EFFECT.marksmanship * marksmanship,
     elementProcBonus: 0,
+    statusPotencyMult: 1,
     protectionMult: 1 + SKILL_EFFECT.protection * protection,
     manaRegenMult: 1 + SKILL_EFFECT.focusRegen * focus,
     staminaRegenMult: 1,
@@ -224,12 +227,13 @@ export function computeClassModifiers(
 
   if (classId === 'wizard') {
     // Innate Lv 1 Passive — Arcane Conduit
-    mods.spellCostMult *= 0.9;
+    mods.spellCostMult *= classSpellCost(classId);
     mods.gunHitManaFrac = 0.02;
 
     // Signature Skill — Arcane Surge (replaces Protection in Magic)
     mods.spellCritBonus += 0.06 * protection;
     mods.elementProcBonus += 0.06 * protection;
+    mods.statusPotencyMult *= 1 + 0.06 * protection;
 
     // Magic 10 — Weaver
     if (hasMagic10) {

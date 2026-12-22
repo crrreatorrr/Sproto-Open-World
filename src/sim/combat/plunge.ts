@@ -1,12 +1,12 @@
 import { PLAYER_STATS, STAFFS } from '../../content/combat';
 import { PLUNGE } from '../../content/packs/m7';
-import { SKILL_EFFECT } from '../../content/progression';
 import { DT, MOVE } from '../../content/tuning';
 import { plungeRecoveryOf } from '../systems/relics';
 import { staffOf } from '../systems/rpg';
 import type { Action, Entity } from '../entity';
 import { turnToward } from '../math';
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
+import { classMods } from './classPerks';
 import { flatDist } from './geometry';
 import { resolveHit, type HitInfo } from './hits';
 import type { CombatCtx, Motion } from './playerCombat';
@@ -67,7 +67,7 @@ export function plungeMotion(p: Entity, a: PlungeAction, wish: { x: number; z: n
 function slam(ctx: CombatCtx, p: Entity, a: PlungeAction, physics: PhysicsWorld): void {
   const fell = Math.max(0, a.fromY - p.tf.pos.y);
   const staff = p.progress ? staffOf(p.progress) : STAFFS.staff_sproto;
-  const power = staff.damage * (1 + SKILL_EFFECT.attack * (p.progress?.skills.attack ?? 0));
+  const power = staff.damage * (classMods(p)?.meleeDmgMult ?? 1);
   const info: HitInfo = {
     move: 'plunge',
     base: power * Math.min(PLUNGE.mvMax, PLUNGE.mv + PLUNGE.mvPerMetre * fell),

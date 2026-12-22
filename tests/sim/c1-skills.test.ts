@@ -164,19 +164,20 @@ describe('milestone perks at branch totals 10 and 20', () => {
 
   it('Magic 10: woven casts cost 15% less mana (plain casts full price)', async () => {
     const { w, p } = await combatWorld();
-    expect(spellCost(p, 'blast', true)).toBe(30);
+    // Arcane Conduit: a Wizard's spells cost 10% less from the start (SIM-01).
+    expect(spellCost(p, 'blast', true)).toBeCloseTo(27, 9);
     withRanks(w, p, { spellPower: 10 });
-    expect(spellCost(p, 'blast', true)).toBeCloseTo(25.5, 9);
-    expect(spellCost(p, 'blast', false)).toBe(30);
+    expect(spellCost(p, 'blast', true)).toBeCloseTo(22.95, 9);
+    expect(spellCost(p, 'blast', false)).toBeCloseTo(27, 9);
     // In the sim: a woven Blast right after a hit.
     p.combat!.cooldowns = {};
     p.combat!.lastHitTick = w.now;
     const mana = p.vitals!.mana;
     const e = step(w, press(BTN.spell2));
     expect(evs(e, 'castStart')).toMatchObject([{ spell: 'blast', woven: true }]);
-    // 25.5 spent, less this tick's regen.
-    expect(p.vitals!.mana).toBeLessThan(mana - 25);
-    expect(p.vitals!.mana).toBeGreaterThan(mana - 26);
+    // 22.95 spent, less this tick's regen.
+    expect(p.vitals!.mana).toBeLessThan(mana - 22.5);
+    expect(p.vitals!.mana).toBeGreaterThan(mana - 23);
     w.dispose();
   });
 
@@ -203,9 +204,11 @@ describe('milestone perks at branch totals 10 and 20', () => {
   /** The swinging dummy 1.5 m ahead connects on world tick SWING_HIT (tests/sim/combat-block.test.ts). */
   const SWING_HIT = 54;
 
-  it('Combat 10: a parry restores 5% HP', async () => {
+  // The branch perks are the class's own (unification plan §4.1): the heal is Pepe's Evasive Counter.
+  it('Combat 10 (Pepe): a parry restores 5% HP', async () => {
     const parried = async (perk: boolean) => {
       const { w, p } = await combatWorld();
+      p.progress!.class = 'pepe';
       if (perk) withRanks(w, p, { attack: 10 });
       w.spawnEnemy('dummy_swing', { x: 0, y: 0, z: 1.5 }, Math.PI);
       const t0 = w.now;
@@ -224,10 +227,11 @@ describe('milestone perks at branch totals 10 and 20', () => {
     expect(on.hp - off.hp).toBeCloseTo(on.max * 0.05, 6);
   });
 
-  it("Combat 20: you can't be knocked out of an attack (a hit lands, the swing goes on)", async () => {
+  it("Combat 20 (Soldier): you can't be knocked out of an attack (a hit lands, the swing goes on)", async () => {
     const hitDuring = async (perk: boolean) => {
       // Facing away from the swinging dummy: a light that whiffs, started so it's mid-swing at the hit.
       const { w, p } = await combatWorld({ yaw: Math.PI });
+      p.progress!.class = 'soldier';
       if (perk) withRanks(w, p, { attack: 10, defense: 10 });
       w.spawnEnemy('dummy_swing', { x: 0, y: 0, z: 1.5 }, Math.PI);
       const t0 = w.now;

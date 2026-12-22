@@ -94,11 +94,19 @@ async function standAt(id) {
   return at;
 }
 
+/** Press A until the talk closes, however many presses its lines take (QA E2E-01); one that never does is an error. */
+async function talkToTheEnd() {
+  const giveUp = Date.now() + 120000;
+  while (await talking()) {
+    if (Date.now() > giveUp) throw new Error('the talk never closed');
+    await press('a');
+  }
+}
 /** Walk up to an NPC, press Y, and press A through the whole talk (A takes the first choice, the accept). */
 async function talk(id) {
   await standAt(id);
   await press('y');
-  for (let i = 0; i < 40 && (await talking()); i++) await press('a');
+  await talkToTheEnd();
   await frames(10);
   check(!(await talking()), `talked to ${id} to the end`);
 }

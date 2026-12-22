@@ -2,13 +2,13 @@ import { CHARGED_HEAVY } from '../../content/combat';
 import { ENEMIES } from '../../content/enemies';
 import { ITEMS } from '../../content/items';
 import { TRAIT, staffTrait, type StaffTraitId } from '../../content/packs/c2';
-import { SKILL_EFFECT } from '../../content/progression';
 import { DT } from '../../content/tuning';
 import { BTN, type InputCommand } from '../commands';
 import type { Action, Entity } from '../entity';
 import type { Vec3 } from '../math';
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
 import { affixElite } from '../systems/affixes';
+import { classMods } from './classPerks';
 import { flatDist } from './geometry';
 import type { HitInfo } from './hits';
 import type { CombatCtx } from './playerCombat';
@@ -79,7 +79,7 @@ export function sunderShockwave(p: Entity, spawn: (e: Omit<Entity, 'id'>) => Ent
   const staff = ITEMS[p.progress?.equipment.staff ?? '']?.staff;
   if (!staff) return;
   const { range, speed, radius, damage } = TRAIT.sunder;
-  const power = staff.damage * (1 + SKILL_EFFECT.attack * (p.progress?.skills.attack ?? 0));
+  const power = staff.damage * (classMods(p)?.meleeDmgMult ?? 1);
   const yaw = p.tf.yaw;
   const from = { x: p.tf.pos.x, y: p.tf.pos.y + SUNDER_HEIGHT, z: p.tf.pos.z };
   spawn({

@@ -21,15 +21,24 @@ export class Panels {
   constructor(host: HTMLElement) {
     this.veil = document.createElement('div');
     this.veil.className = 'veil';
+    // A screen reader is told what loads, and of an error at once (QA EDGE-11).
+    this.veil.setAttribute('role', 'status');
+    this.veil.setAttribute('aria-live', 'polite');
     this.veilText = document.createElement('p');
     this.veil.append(Object.assign(document.createElement('div'), { className: 'spinner' }), this.veilText);
     this.error = document.createElement('div');
     this.error.className = 'error-panel';
+    this.error.setAttribute('role', 'alertdialog');
+    this.error.setAttribute('aria-modal', 'true');
+    this.error.setAttribute('aria-labelledby', 'error-panel-title');
+    this.error.setAttribute('aria-describedby', 'error-panel-text');
     this.errorText = document.createElement('p');
+    this.errorText.id = 'error-panel-text';
     this.errorButton = this.makeButton();
     this.buttons = document.createElement('div');
     this.buttons.className = 'error-actions';
     const h = document.createElement('h2');
+    h.id = 'error-panel-title';
     h.textContent = 'Something went wrong';
     this.error.append(h, this.errorText, this.buttons);
     host.append(this.veil, this.error);
@@ -85,9 +94,10 @@ export class Panels {
 
   private drawVeil(): void {
     const text = this.graphicsVeil ? 'Restoring graphics…' : this.loadVeil;
-    if (text !== null) this.veilText.textContent = text;
     if (text !== null) this.veil.classList.add('active');
     else this.veil.classList.remove('active');
+    // After it shows (a live region speaks only what changes while it is up), and emptied when it goes.
+    if (this.veilText.textContent !== (text ?? '')) this.veilText.textContent = text ?? '';
   }
 
   get errorOpen(): boolean {

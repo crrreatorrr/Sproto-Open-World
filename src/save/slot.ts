@@ -2,10 +2,12 @@ import { createProgressStore, hubVisitStarting } from '@metaverse/hub-sdk/progre
 import type { KeyValue, ProgressStore, ProgressSync } from '@metaverse/hub-sdk/core';
 import { HUB_GAME_ID } from '../hub/config';
 import type { HubLink } from '../hub/link';
-import { ACCOUNT_SAVE_MODEL, accountSaveCloudBody, nextAccountSave, unreadBody, type AccountSave } from './accountSave';
+import { ACCOUNT_SAVE_MODEL, accountSaveCloudBody, copyId, mergeAccountSave, nextAccountSave, normalizeAccountSave, standing, unreadBody, type AccountSave } from './accountSave';
+import { dropSettled, putCopy, readCopies, removeCopy, stateText, type KeptCopy, type StorageLike } from './keptCopies';
+import { migrate } from './migrations';
 import { isFinalRefusal } from './syncNotice';
 import * as device from './SaveStore';
-import type { SaveFile } from './schema';
+import { SAVE_KEY, SAVE_OTHER_KEY, type SaveFile } from './schema';
 
 /**
  * Whose save the game loads and writes (plan §2.8), as Sproto Shooter keeps its progress
@@ -18,6 +20,11 @@ import type { SaveFile } from './schema';
  *
  * A save never crosses owners: one account's save never shows in another, and the browser's save
  * never moves into an account.
+ *
+ * Nor does a copy silently replace progress it has not seen (QA APP-01, APP-02, APP-04, APP-05). The
+ * browser's save is compared, before each write, with the text this page loaded or last wrote; an
+ * account's copy says which browsers wrote it (`by`, accountSave.ts). Where two were played apart the
+ * player picks (`conflict`), and what could not be asked about is kept aside (`kept`, keptCopies.ts).
  */
 export type SlotOwner = 'device' | 'pending' | 'account';
 export type SlotSync = ProgressSync;
@@ -26,7 +33,10 @@ export type LoadResult = device.LoadResult;
 /** Key of the account copies (`${ACCOUNT_KEY}@<playerId>`); the bare key itself is never written. */
 export const ACCOUNT_KEY = 'sow.account';
 
-type StorageLike = Pick<Storage, 'getItem' | 'setItem'> & Partial<Pick<Storage, 'removeItem'>>;
+/** This browser's own id on the account copies it writes (`AccountSave.by`). */
+const WRITER_KEY = 'sow.writer';
+
+const randomId = (): string => Math.random().toString(36).slice(2, 12);
 
 function browserStorage(): StorageLike | null {
   try {
@@ -64,25 +74,37 @@ export interface SaveSlot {
    */
   refusal(): string | null;
   /**
-   * The account's save moved on past the copy the game in play was loaded from or last wrote:
-   * another device or tab played it (hub-sdk 0.13.0 `onRemote`, QA OW-ON-001). Writes are refused
+   * The save moved on past the copy the game in play was loaded from or last wrote: another tab, or
+   * for an account another device, played it (hub-sdk 0.13.0 `onRemote`, QA OW-ON-001, APP-01). Writes are refused
    * until `resolveConflict`, so a stale session never overwrites the newer save unasked.
    */
   conflict(): boolean;
+  /** The conflict, looked for now: for a caller about to load the save again over a session. */
+  checkConflict(): boolean;
   /**
    * The player's answer. `load`: drop the session in play (the caller reloads from `loadSave`).
    * `keep`: the session in play goes on and its next write replaces the newer save, which is kept
-   * in this browser as `sow.account@<playerId>.bak` first.
+   * in this browser first (`sow.account@<playerId>.bak`, or a kept copy of the browser's own save).
    */
   resolveConflict(choice: 'load' | 'keep'): void;
+  /**
+   * The session in play can't be written (`conflict`): keep what it holds beside the save. `ask`: the
+   * page may be leaving with nobody to ask, so the next title does; false when the player dropped it.
+   * Nothing is kept of a session with no progress since it last loaded or saved.
+   */
+  keepAside(save: SaveFile, ask?: boolean): void;
+  /** Progress kept aside that the player has not been asked about yet. */
+  kept(): SaveFile | null;
+  /**
+   * The player's answer about `kept`, at the title: go on with it (stamped `savedAt`), or with the
+   * save as it is. The other one stays in this browser. False when it could not be written.
+   */
+  resolveKept(useKept: boolean, savedAt: string): boolean;
+  /** A `storage` event: another tab wrote `key` (null: storage was cleared). */
+  storedElsewhere(key: string | null): void;
+  /** Whether this browser keeps anything at all (QA APP-11). */
+  storable(): boolean;
   subscribe(fn: () => void): () => void;
-}
-
-/** Which copy of an account save this is: its place on the save's line and when it was written. */
-function copyId(v: AccountSave): string {
-  const kept = unreadBody(v);
-  const at = v.save ? v.save.savedAt : typeof kept?.savedAt === 'string' ? kept.savedAt : '';
-  return `${v.save ? 's' : v.future ? 'f' : v.damaged ? 'd' : '-'}:${v.seq}:${at}`;
 }
 
 export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs?: number; retryDelayMs?: number } = {}): SaveSlot {
@@ -107,6 +129,21 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
   let stale = false;
   /** The last refusal a retry cannot fix, until a sync succeeds. */
   let refused: string | null = null;
+  /** The browser save's text this page loaded or last wrote; null when there was none, undefined before any. */
+  let deviceBasis: string | null | undefined;
+  /** What the session in play last loaded or wrote (`stateText`): more than this is its own progress. */
+  let sessionState: string | null = null;
+  /** This session's id among the kept copies: it keeps one, however often it is told to. */
+  let session = randomId();
+  /** The session in play wrote the account's copy in this browser. */
+  let sessionWrote = false;
+  /** This account's cloud save was read, or found missing, at least once in this visit. */
+  let cloudRead = false;
+  /** A copy that found no room in the storage: asked about in this visit all the same. */
+  let unstored: KeptCopy | null = null;
+  let canStore: boolean | null = null;
+  /** Writes made while the storage refuses them must not pass for this browser's stored ones. */
+  const pageWriter = randomId();
 
   const kv: KeyValue | null = storage
     ? {
@@ -141,8 +178,88 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
     emit();
   });
 
-  /** The game in play is based on a copy the account's save has moved on from. */
+  const text = (key: string): string | null => {
+    try {
+      return storage?.getItem(key) ?? null;
+    } catch {
+      return null;
+    }
+  };
+  const otherKey = () => (owner === 'account' ? `${ACCOUNT_KEY}@${playerId}.other` : SAVE_OTHER_KEY);
+
+  /** This browser's id, made once. */
+  function writer(): string {
+    if (!store.persistent()) return pageWriter;
+    const id = text(WRITER_KEY);
+    if (id && id.length <= 32) return id;
+    try {
+      storage?.setItem(WRITER_KEY, pageWriter);
+    } catch {
+      /* the page's own id does */
+    }
+    return pageWriter;
+  }
+
+  function keepCopy(key: string, copy: KeptCopy): void {
+    if (putCopy(storage, key, copy)) return;
+    console.warn('[save] no room to keep a copy aside');
+    if (copy.ask) unstored = copy;
+  }
+
+  /** Another tab wrote the browser's save since this page loaded or wrote it. */
+  function deviceMoved(): boolean {
+    if (deviceBasis === undefined) return false;
+    const raw = text(SAVE_KEY);
+    // Nothing there (erased, or unreadable storage) is nothing to lose.
+    if (raw === null || raw === deviceBasis) return false;
+    try {
+      // Saved again with no more progress in it: a tab that only looked.
+      if (sessionState === null || stateText(device.parseSave(raw)) !== sessionState) return true;
+    } catch (e) {
+      // A newer build's save is progress; a damaged one is kept by the write itself.
+      return device.isNewerBuild(e);
+    }
+    deviceBasis = raw;
+    return false;
+  }
+
+  /**
+   * The cloud's copy as the store may merge it. The store's own rule (the higher `seq` wins) holds only
+   * between copies of one line, so what each was played on from is looked at first: the one that should
+   * win gets the higher `seq`, and when the two were played apart the cloud's wins and this browser's
+   * is kept for the player to choose.
+   */
+  function reconcile(id: string, data: Record<string, unknown> | null): Record<string, unknown> | null {
+    cloudRead = true;
+    const theirs = normalizeAccountSave(data);
+    let local: unknown = null;
+    try {
+      local = JSON.parse(text(`${ACCOUNT_KEY}@${id}`) ?? 'null');
+    } catch {
+      /* unreadable: the store's own copy is all there is */
+    }
+    const ours = mergeAccountSave(normalizeAccountSave(local), store.get());
+    if (copyId(ours) === '-' || copyId(theirs) === '-') return data;
+    // Any copy that can be read wins over a damaged one (accountSave.ts).
+    if (theirs.damaged && !ours.damaged) return data;
+    const unsynced = text(`${ACCOUNT_KEY}@${id}:unsynced`) === '1' || (!store.persistent() && sessionWrote);
+    const at = standing(ours, theirs, unsynced);
+    if (at === 'same') return { ...data, seq: Math.max(theirs.seq, ours.seq) };
+    if (at === 'ahead') return { ...data, seq: Math.min(theirs.seq, ours.seq - 1) };
+    const body = ours.save ?? unreadBody(ours);
+    if (at === 'split' && body) {
+      const mine = sessionWrote && copyId(ours) === basis;
+      keepCopy(`${ACCOUNT_KEY}@${id}.other`, { id: mine ? session : randomId(), ask: true, save: body as unknown as Record<string, unknown> });
+    }
+    return { ...data, seq: Math.max(theirs.seq, ours.seq + 1) };
+  }
+
+  /** The game in play is based on a copy the save has moved on from. */
   function overtaken(): boolean {
+    if (owner === 'device') {
+      if (deviceMoved()) stale = true;
+      return stale;
+    }
     if (owner !== 'account' || basis === null) return false;
     // Another tab of this browser may have written the account's copy since.
     store.refresh();
@@ -166,31 +283,75 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
         /* blocked storage: the cloud copy is all there is */
       }
     }
-    basis = copyId(store.update((current) => nextAccountSave(current, save)));
+    const state = stateText(save);
+    // The same progress saved again (a page exit) is no write of its own: the cloud may never hear of it.
+    const by = state === sessionState && sessionWrote ? undefined : writer();
+    basis = copyId(store.update((current) => nextAccountSave(current, save, by)));
+    sessionState = state;
+    sessionWrote = true;
     // Blocked storage still has the cloud copy, unless the cloud refused it for good.
     return store.persistent() || store.sync() !== 'error';
   }
 
-  return {
+  /** The kept copy to ask about, as this build reads it; one the save already holds needs no question. */
+  function pendingCopy(): { id: string; save: SaveFile } | null {
+    if (owner === 'pending') return null;
+    const all = [...(unstored ? [unstored] : []), ...readCopies(storage, otherKey())];
+    for (const c of all) {
+      if (!c.ask) continue;
+      try {
+        const save = migrate(c.save);
+        if (stateText(save) !== sessionState) return { id: c.id, save };
+        removeCopy(storage, otherKey(), c.id);
+        if (unstored?.id === c.id) unstored = null;
+      } catch {
+        /* a newer build's: left for it */
+      }
+    }
+    return null;
+  }
+
+  const slot: SaveSlot = {
     owner: () => owner,
     sync: () => (owner === 'account' ? store.sync() : 'local'),
 
     loadSave() {
-      if (owner === 'device') return device.loadSave(storage);
       if (owner === 'pending') return { save: held, fromBackup: false, error: null };
-      const v = store.get();
       // The game reads its save here (the title, Continue): what it plays on from now.
-      basis = copyId(v);
       stale = false;
+      sessionWrote = false;
+      session = randomId();
+      if (owner === 'device') {
+        deviceBasis = text(SAVE_KEY);
+        const r = device.loadSave(storage);
+        sessionState = r.save && stateText(r.save);
+        return r;
+      }
+      basis = null;
+      // Another tab of this browser may have written the account's copy since.
+      store.refresh();
+      const v = store.get();
+      basis = copyId(v);
+      sessionState = v.save && stateText(v.save);
       if (v.future) return { save: null, fromBackup: false, error: 'hub save made by a newer build' };
       if (v.damaged) return { save: null, fromBackup: false, error: 'hub save damaged' };
-      return { save: v.save, fromBackup: false, error: null };
+      return { save: v.save, fromBackup: false, error: v.save || cloudRead ? null : device.CLOUD_UNREAD };
     },
 
     writeSave(save) {
       if (owner === 'device') {
         deviceWritten = true;
-        return device.writeSave(save, storage);
+        // Never over a newer save from another tab unasked: the player picks first.
+        if (overtaken()) {
+          emit();
+          return false;
+        }
+        const ok = device.writeSave(save, storage) || (dropSettled(storage, SAVE_OTHER_KEY) && device.writeSave(save, storage));
+        if (ok) {
+          deviceBasis = text(SAVE_KEY);
+          sessionState = stateText(save);
+        }
+        return ok;
       }
       if (owner === 'pending') {
         held = save;
@@ -212,6 +373,8 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
       basis = null;
       stale = false;
       refused = null;
+      cloudRead = false;
+      unstored = null;
       const api = link?.api;
       // A session already playing on this browser's save keeps it: a hub session that turns up
       // later never takes the save over mid-session.
@@ -219,7 +382,24 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
       if (free && link && link.bankable && link.playerId && api?.loadSave && api.writeSave) {
         onSyncError = (err) => link.noteSessionError(err);
         try {
-          await store.attach({ loadSave: () => api.loadSave!(), writeSave: (d, o) => api.writeSave!(d, o) }, link.playerId);
+          const id = link.playerId;
+          await store.attach({
+            loadSave: async () => {
+              const r = await api.loadSave!();
+              return mine === turn ? { ...r, data: reconcile(id, r.data) } : r;
+            },
+            writeSave: async (d, o) => {
+              try {
+                return await api.writeSave!(d, o);
+              } catch (err) {
+                // Another device wrote since the read: the refusal brings its copy, which the store merges.
+                const refusal = err as { code?: unknown; details?: { data?: unknown } } | null;
+                const theirs = refusal?.code === 'save_conflict' && refusal.details?.data;
+                if (theirs && typeof theirs === 'object' && mine === turn) refusal.details = { ...refusal.details, data: reconcile(id, theirs as Record<string, unknown>) };
+                throw err;
+              }
+            },
+          }, id);
           if (mine !== turn) {
             // Given up on while it signed in (the save went to this browser meanwhile): too late.
             if (owner !== 'account') store.release();
@@ -227,7 +407,9 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
           }
           playerId = link.playerId;
           owner = 'account';
-          if (held) toAccount(held);
+          // Saved before the account's save was known: beside it, never over it.
+          if (held && copyId(store.get()) !== '-') keepCopy(otherKey(), { id: randomId(), ask: true, save: held as unknown as Record<string, unknown> });
+          else if (held) toAccount(held);
           held = null;
           emit();
           return;
@@ -240,7 +422,8 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
       const wasHeld = held;
       owner = 'device';
       held = null;
-      if (wasHeld) device.writeSave(wasHeld, storage);
+      if (wasHeld && text(SAVE_KEY) !== null) keepCopy(otherKey(), { id: randomId(), ask: true, save: wasHeld as unknown as Record<string, unknown> });
+      else if (wasHeld) device.writeSave(wasHeld, storage);
       emit();
     },
 
@@ -262,14 +445,29 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
 
     refusal: () => (owner === 'account' ? refused : null),
 
-    conflict: () => owner === 'account' && stale,
+    conflict: () => owner !== 'pending' && stale,
+
+    checkConflict: () => overtaken(),
 
     resolveConflict(choice) {
       if (!stale) return;
       stale = false;
+      // What it writes next goes over the newer save: a write of its own, whatever it holds.
+      sessionState = null;
+      sessionWrote = false;
       if (choice === 'load') {
         // The caller reloads from loadSave, which takes the newer copy as the new basis.
         basis = null;
+      } else if (owner === 'device') {
+        const raw = text(SAVE_KEY);
+        try {
+          keepCopy(SAVE_OTHER_KEY, { id: randomId(), ask: false, save: device.parseSave(raw) as unknown as Record<string, unknown> });
+        } catch {
+          /* gone, or one this build can't read: the write itself keeps that (SaveStore.ts) */
+        }
+        deviceBasis = raw;
+        removeCopy(storage, SAVE_OTHER_KEY, session);
+        if (unstored?.id === session) unstored = null;
       } else {
         const newer = store.get();
         if (storage && playerId) {
@@ -280,8 +478,64 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
           }
         }
         basis = copyId(newer);
+        removeCopy(storage, otherKey(), session);
+        if (unstored?.id === session) unstored = null;
       }
       emit();
+    },
+
+    keepAside(save, ask = true) {
+      if (owner === 'pending') return;
+      const again = unstored?.id === session || readCopies(storage, otherKey()).some((c) => c.id === session);
+      if (stateText(save) === sessionState && !again) return;
+      if (unstored?.id === session) unstored = null;
+      keepCopy(otherKey(), { id: session, ask, save: save as unknown as Record<string, unknown> });
+    },
+
+    kept: () => pendingCopy()?.save ?? null,
+
+    resolveKept(useKept, savedAt) {
+      const c = pendingCopy();
+      if (!c) return true;
+      const key = otherKey();
+      if (useKept) {
+        // The save it replaces stays in this browser (for an account as `.bak`).
+        if (owner === 'account') {
+          try {
+            storage?.setItem(`${ACCOUNT_KEY}@${playerId}.bak`, JSON.stringify(accountSaveCloudBody(store.get())));
+          } catch {
+            /* blocked storage: the player chose to replace it */
+          }
+        } else {
+          try {
+            keepCopy(key, { id: randomId(), ask: false, save: device.parseSave(text(SAVE_KEY)) as unknown as Record<string, unknown> });
+          } catch {
+            /* nothing this build can read there */
+          }
+        }
+        if (!slot.writeSave({ ...c.save, savedAt })) return false;
+        removeCopy(storage, key, c.id);
+      } else putCopy(storage, key, { id: c.id, ask: false, save: c.save as unknown as Record<string, unknown> });
+      if (unstored?.id === c.id) unstored = null;
+      return true;
+    },
+
+    storedElsewhere(key) {
+      const mine = owner === 'device' ? key === null || key === SAVE_KEY : owner === 'account' && store.watches(key);
+      // The account's store tells its listeners itself, before the check below is done.
+      if (mine && !stale && overtaken()) emit();
+    },
+
+    storable() {
+      if (canStore !== null) return canStore;
+      try {
+        storage!.setItem('sow.probe', '1');
+        storage!.removeItem?.('sow.probe');
+        canStore = true;
+      } catch {
+        canStore = false;
+      }
+      return canStore;
     },
 
     subscribe(fn) {
@@ -289,6 +543,7 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
       return () => listeners.delete(fn);
     },
   };
+  return slot;
 }
 
 /** This page's save slot. */

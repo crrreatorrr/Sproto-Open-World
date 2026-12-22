@@ -6,8 +6,9 @@ import type { Entity } from '../entity';
 /** Re-read after a hit (TypeScript narrowed the action before resolveHit changed it). */
 const isDead = (e: Entity) => e.combat?.action?.kind === 'dead';
 import type { Vec3 } from '../math';
-import type { PhysicsWorld } from '../physics/PhysicsWorld';
+import { GROUP, type PhysicsWorld } from '../physics/PhysicsWorld';
 import { flatDist, hurtChest, hurtSegment, segmentSegmentDistSq } from './geometry';
+import { elementalProc } from './classPerks';
 import { resolveHit, type HitInfo } from './hits';
 import { turnstoneReady, turnstoneSpent } from '../systems/relics';
 import type { CombatCtx } from './playerCombat';
@@ -54,6 +55,8 @@ export function stepProjectiles(ctx: CombatCtx, physics: PhysicsWorld): number[]
     const seg = { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z };
     const segLen = Math.hypot(seg.x, seg.y, seg.z);
     const wall = segLen > 1e-6 ? physics.raycast(from, seg, segLen + pr.radius) : null;
+    // It gets no further than the wall, so nothing behind that is struck.
+    const end = wall && wall.distance < segLen ? wall.point : to;
 
     let consumed = false;
     let reflected = false;
@@ -69,13 +72,13 @@ export function stepProjectiles(ctx: CombatCtx, physics: PhysicsWorld): number[]
       if (pr.struck?.includes(tgt.id)) continue;
       const [b0, b1] = hurtSegment(tgt);
       const r = pr.radius + tgt.body.radius;
-      if (segmentSegmentDistSq(from, to, b0, b1) > r * r) continue;
+      if (segmentSegmentDistSq(from, end, b0, b1) > r * r) continue;
       const owner = ctx.get(pr.owner) ?? e;
       if (pr.explode && pr.splash) {
         // A gun round: the body it strikes takes the round itself, the blast takes the rest.
         const out = resolveHit(ctx, owner, tgt, info(e, from));
-        if (out === 'hit' && pr.status && !isDead(tgt)) applyStatus(ctx, tgt, pr.status.id, pr.status.stacks, owner.id);
-        explode(ctx, e, owner, from, tgt.id);
+        if (out === 'hit' && pr.status && !isDead(tgt)) mark(ctx, e, owner, tgt);
+        explode(ctx, physics, e, owner, from, tgt.id);
         if ((pr.pierce ?? 0) > 0) {
           pr.pierce!--;
           (pr.struck ??= []).push(tgt.id);
@@ -85,7 +88,7 @@ export function stepProjectiles(ctx: CombatCtx, physics: PhysicsWorld): number[]
         break;
       }
       if (pr.explode) {
-        explode(ctx, e, owner, from);
+        explode(ctx, physics, e, owner, from);
         consumed = true;
         break;
       }
@@ -115,7 +118,7 @@ export function stepProjectiles(ctx: CombatCtx, physics: PhysicsWorld): number[]
         reflected = true;
         break;
       }
-      if (out === 'hit' && pr.status && !isDead(tgt)) applyStatus(ctx, tgt, pr.status.id, pr.status.stacks, owner.id);
+      if (out === 'hit' && pr.status && !isDead(tgt)) mark(ctx, e, owner, tgt);
       if (out === 'hit' && pr.spell === 'staticSnare') snareHit(ctx, tgt, owner.id);
       // A piercing spell (Ice Lance) flies on through, each body once.
       if (out === 'hit' && pr.spell && (pr.pierce ?? 0) > 0) {
@@ -137,12 +140,12 @@ export function stepProjectiles(ctx: CombatCtx, physics: PhysicsWorld): number[]
         e.tf.vel = { x: (v.x - 2 * into * n.x) * BOUNCE_KEEP, y: (v.y - 2 * into * n.y) * BOUNCE_KEEP, z: (v.z - 2 * into * n.z) * BOUNCE_KEEP };
         e.tf.pos = { x: wall.point.x + n.x * pr.radius, y: wall.point.y + n.y * pr.radius, z: wall.point.z + n.z * pr.radius };
         if (--pr.life <= 0) {
-          if (pr.explode) explode(ctx, e, ctx.get(pr.owner) ?? e, e.tf.pos);
+          if (pr.explode) explode(ctx, physics, e, ctx.get(pr.owner) ?? e, e.tf.pos);
           dead.push(e.id);
         }
         continue;
       }
-      if (pr.explode) explode(ctx, e, ctx.get(pr.owner) ?? e, from);
+      if (pr.explode) explode(ctx, physics, e, ctx.get(pr.owner) ?? e, from);
       consumed = true;
     }
     if (consumed) {
@@ -151,11 +154,18 @@ export function stepProjectiles(ctx: CombatCtx, physics: PhysicsWorld): number[]
     }
     e.tf.pos = to;
     if (--pr.life <= 0) {
-      if (pr.explode) explode(ctx, e, ctx.get(pr.owner) ?? e, to);
+      if (pr.explode) explode(ctx, physics, e, ctx.get(pr.owner) ?? e, to);
       dead.push(e.id);
     }
   }
   return dead;
+}
+
+/** The status a shot leaves on what it hit. */
+function mark(ctx: CombatCtx, e: Entity, owner: Entity, tgt: Entity): void {
+  const pr = e.projectile!;
+  applyStatus(ctx, tgt, pr.status!.id, pr.status!.stacks, owner.id);
+  if (pr.gun) elementalProc(owner, tgt);
 }
 
 function info(e: Entity, from: Vec3): HitInfo {
@@ -163,12 +173,21 @@ function info(e: Entity, from: Vec3): HitInfo {
   return {
     move: pr.spell ?? 'projectile', base: pr.damage, kind: pr.kind, poise: pr.poise, hitstun: pr.knockdown ? 45 : 18, knockdown: !!pr.knockdown,
     pushback: pr.knockdown ? 1.5 : 0.4, hitstop: pr.spell ? 0 : 3, unblockable: !!pr.spell, heavy: !!pr.explode, crit: false, mana: 0, from, projectile: true,
-    reflected: pr.reflected, sourceMove: pr.sourceMove, ...(pr.woven ? { woven: true } : {}),
+    reflected: pr.reflected, sourceMove: pr.sourceMove, ...(pr.woven ? { woven: true } : {}), ...(pr.gun ? { gun: true } : {}),
   };
 }
 
+/** A gun round's blast doesn't go through walls: `tgt` is out of it when neither its chest nor its head can be seen from `at`. */
+function walled(physics: PhysicsWorld, at: Vec3, tgt: Entity): boolean {
+  const chest = hurtChest(tgt);
+  return [chest, { ...chest, y: tgt.tf.pos.y + tgt.body!.height * 0.95 }].every((p) => {
+    const dir = { x: p.x - at.x, y: p.y - at.y, z: p.z - at.z };
+    return !!physics.raycast(at, dir, Math.hypot(dir.x, dir.y, dir.z), GROUP.WORLD);
+  });
+}
+
 /** Blast: everyone of the other team within the radius takes the hit and the status. */
-function explode(ctx: CombatCtx, e: Entity, owner: Entity, at: Vec3, struck?: number): void {
+function explode(ctx: CombatCtx, physics: PhysicsWorld, e: Entity, owner: Entity, at: Vec3, struck?: number): void {
   const pr = e.projectile!;
   const radius = pr.explode!;
   // A gun round's own shooter, caught in the blast, takes a share of it.
@@ -184,13 +203,14 @@ function explode(ctx: CombatCtx, e: Entity, owner: Entity, at: Vec3, struck?: nu
     if (!tgt.combat || !tgt.body || tgt.combat.team === pr.team || tgt.combat.action?.kind === 'dead') continue;
     if (flatDist(at, tgt.tf.pos) > radius + tgt.body.radius || Math.abs(tgt.tf.pos.y - at.y) > radius + tgt.body.height) continue;
     if (tgt.id === struck) continue;
+    if (pr.splash && walled(physics, at, tgt)) continue;
     const hit = { ...info(e, at), from: at };
     if (pr.splash) {
       const near = Math.max(0, flatDist(at, tgt.tf.pos) - tgt.body.radius) / radius;
       hit.base = pr.splash.damage * (1 - (1 - pr.splash.minFalloff) * Math.min(1, near));
     }
     const out = resolveHit(ctx, owner, tgt, hit);
-    if (out === 'hit' && pr.status && !isDead(tgt)) applyStatus(ctx, tgt, pr.status.id, pr.status.stacks, owner.id);
+    if (out === 'hit' && pr.status && !isDead(tgt)) mark(ctx, e, owner, tgt);
   }
 }
 

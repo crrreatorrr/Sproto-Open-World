@@ -461,6 +461,10 @@ export interface GunSkillMods {
   magMult?: number;
   /** Additive bonus to crit chance (default 0). */
   critBonus?: number;
+  /** Multiplier on a weak spot's damage (default 1). */
+  weakspotMult?: number;
+  /** Additive bonus to an elemental gun's proc chance (default 0). */
+  elementChanceBonus?: number;
   /** Multiplier on hip & ADS spread; < 1 is tighter (default 1). */
   spreadMult?: number;
   /** Multiplier on pitch & yaw recoil; < 1 is steadier (default 1). */
@@ -488,6 +492,8 @@ export function computeGunStats(
     if (skillMods.fireRateMult !== undefined) s.fireRate *= skillMods.fireRateMult;
     if (skillMods.magMult !== undefined) s.magSize *= skillMods.magMult;
     if (skillMods.critBonus !== undefined) s.critChance += skillMods.critBonus;
+    if (skillMods.weakspotMult !== undefined) s.critMult *= skillMods.weakspotMult;
+    if (skillMods.elementChanceBonus !== undefined && s.elementChance > 0) s.elementChance += skillMods.elementChanceBonus;
     if (skillMods.spreadMult !== undefined) {
       s.spread *= skillMods.spreadMult;
       s.adsSpread *= skillMods.spreadMult;

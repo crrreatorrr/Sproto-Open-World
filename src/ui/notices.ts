@@ -7,6 +7,10 @@
  * menu. The banner and every toast that came in wait, and show when the menu closes. A toast that
  * answers what the player just did in the menu (a refusal: "Not enough Sprouts") is `now`, and shows
  * at once all the same.
+ *
+ * Toasts play one at a time, so one that belongs to a moment must not wait behind the rest (QA NEW-4):
+ * a `now` toast takes the screen at once, and one with `fresh` is dropped once it has waited that
+ * long. A reward's toast (neither) always gets its full time: one cut short plays again after.
  */
 
 export interface Toast {
@@ -14,8 +18,10 @@ export interface Toast {
   rarity?: string;
   icon?: string;
   iconUrl?: string;
-  /** Shown even while held: the answer to something just done in the menu. */
+  /** Shown at once, over whatever is up and even while held: the answer to something just done, or a warning. */
   now?: boolean;
+  /** Only worth showing about the moment it came in: dropped after waiting this long (s). */
+  fresh?: number;
 }
 
 /** How Hud.ts shows and hides them. */
@@ -28,11 +34,16 @@ export interface NoticeView {
 
 /** How long a toast stays up (s). */
 export const TOAST_SEC = 5;
+/** `fresh` for a line about the fight or the place you are in: a bark, a hint, a call for help. */
+export const MOMENT_SEC = 3;
+/** A toast with no more than this left (s) has been read: a `now` toast cuts it short for good. */
+const READ_SEC = 1;
 /** How long the banner's animation runs (s): styles.css `.wave-banner.go`. */
 export const BANNER_SEC = 2.2;
 
 export class Notices {
-  private queue: Toast[] = [];
+  /** What waits, and how long each has (s). */
+  private queue: { t: Toast; waited: number }[] = [];
   private current: Toast | null = null;
   private left = 0;
   private shown: { title: string; sub: string; age: number } | null = null;
@@ -57,14 +68,16 @@ export class Notices {
   }
 
   toast(t: Toast): void {
-    if (this.queue.some((q) => q.text === t.text)) return;
-    if (t.now && this.held) {
-      // In front of whatever waits for the menu to close.
-      this.queue.unshift(t);
-      if (this.left <= 0) this.next();
+    if (t.now) {
+      this.queue = this.queue.filter((q) => q.t.text !== t.text);
+      // An answer or a hint cut off is out of date; anything else goes back to play in full.
+      const cut = this.left > READ_SEC ? this.current : null;
+      if (cut && !cut.now && cut.fresh === undefined && cut.text !== t.text) this.queue.unshift({ t: cut, waited: 0 });
+      this.show(t);
       return;
     }
-    this.queue.push(t);
+    if (this.queue.some((q) => q.t.text === t.text)) return;
+    this.queue.push({ t, waited: 0 });
     if (this.left <= 0 && !this.held) this.next();
   }
 
@@ -74,12 +87,14 @@ export class Notices {
       this.shown.age += dt;
       if (this.shown.age >= BANNER_SEC) this.shown = null;
     }
+    for (const q of this.queue) q.waited += dt;
+    this.queue = this.queue.filter((q) => q.t.fresh === undefined || q.waited <= q.t.fresh);
     if (this.left <= 0) return;
     this.left -= dt;
     if (this.left > 0) return;
     this.view.hideToast();
     this.current = null;
-    if (this.queue.length && (!this.held || this.queue[0].now)) this.next();
+    if (this.queue.length && !this.held) this.next();
   }
 
   /**
@@ -92,7 +107,7 @@ export class Notices {
     if (on) {
       if (this.shown) this.view.hideBanner();
       if (this.left > 0 && this.current && !this.current.now) {
-        this.queue.unshift(this.current);
+        this.queue.unshift({ t: this.current, waited: 0 });
         this.current = null;
         this.left = 0;
         this.view.hideToast();
@@ -117,8 +132,11 @@ export class Notices {
   }
 
   private next(): void {
-    const t = this.queue.shift();
-    if (!t) return;
+    const q = this.queue.shift();
+    if (q) this.show(q.t);
+  }
+
+  private show(t: Toast): void {
     this.current = t;
     this.left = TOAST_SEC;
     this.view.showToast(t);

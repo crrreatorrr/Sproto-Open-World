@@ -29,6 +29,8 @@ export interface MenuActions {
    * the title offers no Play then, even before the hub chip has heard of the visit (QA OW-ON-012).
    */
   saveOwner?(): 'device' | 'pending' | 'account';
+  /** What leaving from the pause menu costs, when it costs anything: a dungeon run (QA APP-18). */
+  leaveWarning?(): string | null;
   /** Enter the Free 1v1 PvP Arena (Sim v3, no Second Wind). */
   openPvp?(): void;
   /**
@@ -59,6 +61,8 @@ export interface HubChip {
   sync: 'local' | 'syncing' | 'synced' | 'offline' | 'error';
   /** Why the cloud refused the save, when `sync` is `error` (QA OW-025). */
   refusal?: string | null;
+  /** This browser keeps nothing: its storage is blocked (QA APP-11). */
+  blocked?: boolean;
 }
 
 const SYNC_TEXT: Record<HubChip['sync'], string> = {
@@ -69,11 +73,16 @@ const SYNC_TEXT: Record<HubChip['sync'], string> = {
   error: "cloud save failed (kept on this browser)",
 };
 
+/** A phone or tablet with nothing but its screen to play with. */
+function touchOnly(): boolean {
+  return typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
+}
+
 /** The chip's text: who is signed in and where the save lives. */
 export function hubChipText(h: HubChip): string {
   if (h.status === 'connecting' || h.owner === 'pending') return 'Signing in to the hub…';
   const account = h.status === 'error' ? `Hub: ${h.error === 'timeout' ? 'no answer' : h.error === 'session_closed' ? 'visit ended' : h.error || 'error'}` : h.status === 'offline' ? 'Not signed in' : h.label;
-  const where = h.owner === 'account' ? SYNC_TEXT[h.sync] : 'saves on this browser';
+  const where = h.owner === 'account' ? SYNC_TEXT[h.sync] : h.blocked ? "can't save: this browser's storage is blocked" : 'saves on this browser';
   return where ? `${account} · ${where}` : account;
 }
 
@@ -179,6 +188,8 @@ export class Menus {
       s.replaceChildren(logo);
       const { canContinue, notice, diskPath } = this.titleSave;
       if (notice) s.append(el('p', 'note save-notice', notice));
+      // No touch controls: a phone or tablet is told before a game is started on it (QA EDGE-04).
+      if (touchOnly() && this.input.pad.device !== 'gamepad') s.append(el('p', 'note save-notice', 'This game has no touch controls yet. Connect a gamepad, or a keyboard and mouse, to play.'));
       s.append(this.hubChip());
       const list = el('div', 'list');
       // While a hub visit signs in, whose save this is isn't known yet: no Play over it.
@@ -285,6 +296,8 @@ export class Menus {
         button('Quit to title', () => this.actions.quitToTitle()), button('Return to Hub', () => this.actions.returnToHub()));
       // The cloud refused the account's save for good: said here as long as it lasts (QA OW-025).
       if (this.hub.owner === 'account' && this.hub.sync === 'error') left.append(el('p', 'note save-warning', refusalText(this.hub.refusal ?? null)));
+      const warning = this.actions.leaveWarning?.();
+      if (warning) left.append(el('p', 'note save-warning', warning));
       const q = this.actions.tracked();
       const right = el('div', 'quest-inscription');
       right.append(el('strong', '', q?.title ?? 'No tracked quest'));

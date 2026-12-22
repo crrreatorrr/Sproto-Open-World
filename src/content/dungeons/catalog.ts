@@ -932,7 +932,7 @@ const L09: DungeonBase = {
         { kind: 'bigObama', count: 2, level: 19 },
         { kind: 'tinubu', count: 1, level: 19 },
       ],
-      boss: 'bigObama',
+      boss: 'tinubu',
     },
   ],
   mechanisms: [

@@ -75,6 +75,8 @@ export function terrainRes(level: CellLevel, dist: number): 64 | 32 | 16 {
 export const PREFETCH_SECONDS = 4;
 /** Cell fetch retries and their backoff (plan §2.9). */
 export const RETRY_DELAYS_MS = [500, 1000, 2000] as const;
+/** A cell that failed them all is tried again after a pause: 2 s, then longer each time that fails too (ms). */
+export const FAILED_AGAIN_MS = [2000, 4000, 8000] as const;
 /** How long the player's cell may stay unready behind the veil before we offer Retry / Return (plan §2.9). */
 export const VEIL_TIMEOUT_MS = 15_000;
 

@@ -129,7 +129,7 @@ export const BELL_ITEMS: Record<string, ItemDef> = {
   itm_mortars_keystone: { id: 'itm_mortars_keystone', name: "Mortar's Keystone", kind: 'quest', rarity: 'rare', blurb: 'A carved keystone from the keep gate arch.' },
   itm_verse_of_bells: { id: 'itm_verse_of_bells', name: 'Verse of Bells', kind: 'quest', rarity: 'epic', blurb: 'A bronze rubbing of the inscription in the old bell.' },
   // The spec says woven spells cost 10% less; no charm field does that yet, so it is +10% woven damage for now.
-  itm_tollys_tuning_fork: { id: 'itm_tollys_tuning_fork', name: "Tolly's Tuning Fork", kind: 'charm', rarity: 'epic', blurb: 'A good fork. Woven spells ring a little truer.', charm: { wovenBonus: 0.1 } },
+  itm_tollys_tuning_fork: { id: 'itm_tollys_tuning_fork', name: "Tolly's Tuning Fork", kind: 'charm', rarity: 'epic', blurb: 'A good fork. Woven spells hit 10% harder.', charm: { wovenBonus: 0.1 } },
   itm_keep_guard_robe: { id: 'itm_keep_guard_robe', name: 'Keep Guard Robe', kind: 'robe', rarity: 'rare', blurb: 'Keep Guard issue. It does not itch. Much.', robe: { physical: 10, arcane: 5, tint: 0x8a919a } },
   itm_pips_rooftop_map: { id: 'itm_pips_rooftop_map', name: "Pip's Rooftop Map", kind: 'quest', rarity: 'rare', blurb: "Bellmere's shrines, as seen from the roofs." },
 };

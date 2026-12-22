@@ -3,7 +3,7 @@ import { isJetpack, ITEMS, TRAVEL_DEVICE, type ItemDef } from '../content/items'
 import { installed, isJetPart, JET_PARTS } from '../content/jetpack';
 import { NPCS } from '../content/npcs';
 import { spellCostMult } from '../content/pachaTraits';
-import { BRANCHES, BRANCH_IDS, PERKS, PERK_IDS, SKILL_MAX_RANK, branchTotal, classPerkDef, classSkillDef, hasPerk, RESPEC_SPROUTS_PER_LEVEL, type Branch } from '../content/progression';
+import { BRANCHES, BRANCH_IDS, PERKS, PERK_IDS, SKILL_MAX_RANK, branchTotal, classPerkDef, classSkillDef, classSpellCost, hasPerk, RESPEC_SPROUTS_PER_LEVEL, type Branch } from '../content/progression';
 import { QUESTS, type QuestOffer } from '../content/quests';
 import { ATTUNE_SLOTS, SPELLS, type SpellId } from '../content/spells';
 import { CAVE_AREAS, PACHA_AREAS, SURFACE_AREAS, type AreaDef } from '../content/world/areas';
@@ -42,6 +42,8 @@ export interface GameMenuSource {
   slotGlyph(slot: number): string;
   /** How to open the quick spell wheel on the active device (L, or LT + D-pad Left). */
   wheelPrompt(): string;
+  /** Inside a campaign dungeon, which has no map (QA PLAY-09). */
+  inDungeon?(): boolean;
   /** God mode (testing) can be turned on here: dev and QA builds, or `?god=1`. */
   godAllowed(): boolean;
   /** Turn god mode on or off (also for the sessions after this one). */
@@ -75,6 +77,8 @@ function cell<T extends HTMLElement>(e: T, x: number, y: number): T {
   return e;
 }
 
+/** How long a refusal stays up in the menu (ms), as long as a toast in play. */
+const REFUSAL_MS = 5000;
 const POWER_COLS = 4;
 /** Fast-travel buttons per row (the CSS grid matches). */
 const TRAVEL_COLS = 3;
@@ -100,6 +104,8 @@ export class GameMenu {
   private relicMessage: string | null = null;
   private relicReplace = false;
   private relicCopy: Promise<void> | null = null;
+  /** Why the sim refused the last thing tried here: the HUD and its toasts are hidden under this menu (QA PLAY-02). */
+  private refusal: { text: string; until: number } | null = null;
 
   /**
    * `screen` is the shell's (ui/gameMenuShell.ts): the one MenuNav already holds. The menu takes it
@@ -121,6 +127,7 @@ export class GameMenu {
   open(tab: MenuTab = this.tab): void {
     this.tab = tab;
     this.pick = null;
+    this.refusal = null;
     this.sig = '';
   }
 
@@ -148,8 +155,14 @@ export class GameMenu {
     else this.src.resume();
   }
 
+  /** Say why the sim refused what was just tried. */
+  refuse(text: string): void {
+    this.refusal = { text, until: performance.now() + REFUSAL_MS };
+  }
+
   /** Once per frame while the menu is on top: re-render when what it shows changed. */
   frame(): void {
+    if (this.refusal && performance.now() >= this.refusal.until) this.refusal = null;
     if (this.nav.top !== this.screen) return;
     const sig = this.signature();
     if (sig === this.sig) return;
@@ -164,7 +177,7 @@ export class GameMenu {
 
   /** What the open tab shows, and the glyphs of the device in use (they follow it while the menu is up). */
   private signature(): string {
-    return `${this.src.prompt(['KeyQ'], ['lb'])}|${this.src.slotGlyph(0)}|${this.tabSignature()}`;
+    return `${this.src.prompt(['KeyQ'], ['lb'])}|${this.src.slotGlyph(0)}|${this.refusal?.text}|${this.tabSignature()}`;
   }
 
   private tabSignature(): string {
@@ -214,7 +227,9 @@ export class GameMenu {
     }
     bar.append(el('kbd', 'tab-key', this.src.prompt(['KeyE'], ['rb'])));
     const body = el('div', `tab-body tab-${this.tab}`);
-    this.el.replaceChildren(bar, body);
+    const refusal = el('p', 'refusal', this.refusal?.text);
+    refusal.setAttribute('role', 'status');
+    this.el.replaceChildren(bar, refusal, body);
     const p = this.progress();
     if (!p && this.tab !== 'settings') {
       body.append(el('p', 'note', 'Nothing to show here yet.'));
@@ -232,6 +247,10 @@ export class GameMenu {
       case 'quests':
         return this.quests(body, p!);
       case 'map': {
+        if (this.src.inDungeon?.()) {
+          body.append(el('p', 'note', 'There is no map of this dungeon. The world map works again outside.'));
+          return;
+        }
         renderMap(body, this.src.view(), this.src.player()!, p!, () => this.nav.retab(() => {
           this.tab = 'quests';
         }), this.src.questLead());
@@ -328,7 +347,7 @@ export class GameMenu {
   private powers(body: HTMLElement, p: Readonly<Progress>): void {
     const pick = this.pick;
     const casting = this.src.player()?.combat?.action?.kind === 'cast';
-    const costMult = spellCostMult(p.equipment.staff);
+    const costMult = spellCostMult(p.equipment.staff) * classSpellCost(p.class);
     const layout = el('div', 'powers-layout');
     const main = el('div', 'powers-main');
     const card = spellCard(this.cardSpell ?? p.loadout.find((x) => x) ?? p.attuned[0] ?? null, costMult);

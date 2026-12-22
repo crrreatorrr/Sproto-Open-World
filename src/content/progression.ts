@@ -116,10 +116,6 @@ export const PERKS: Record<PerkId, { id: PerkId; branch: Branch; at: PerkTier; n
 
 export const PERK_IDS = Object.keys(PERKS) as PerkId[];
 
-export const PERK_EFFECT = {
-  wovenCost: 0.85,
-  parryHeal: 0.05,
-} as const;
 
 export interface ClassSkillDef extends SkillDef {
   /** True when this node is the class's signature skill replacement. */
@@ -231,6 +227,9 @@ const CLASS_PERKS: Record<ClassId, Record<Branch, Record<PerkTier, { name: strin
 };
 
 const normClass = (cls: ClassId | undefined): ClassId => cls ?? 'wizard';
+
+/** What a class pays for a spell: Arcane Conduit takes a tenth off a Wizard's. */
+export const classSpellCost = (cls: ClassId | undefined): number => (normClass(cls) === 'wizard' ? 0.9 : 1);
 
 /** Resolve a skill's display name and description for a given class (applying its signature skill). */
 export function classSkillDef(cls: ClassId | undefined, skillId: SkillId): ClassSkillDef {

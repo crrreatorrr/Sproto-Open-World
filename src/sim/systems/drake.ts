@@ -20,7 +20,7 @@ type Stagger = Extract<Action, { kind: 'stagger' }>;
 type Held = Extract<Action, { kind: 'stagger' | 'hitstun' | 'frozen' }>;
 type Lane = NonNullable<DrakeFlight['lane']>;
 
-/** Before the bait is set it waits this far above the arena (m): no view, no collider in anyone's way. */
+/** Until it is woken it waits this far above the arena (m): no view, no collider in anyone's way. */
 const ASLEEP_ABOVE = 240;
 /** The intro starts this far above the arena's rim (m). */
 const INTRO_HEIGHT = 50;
@@ -232,7 +232,8 @@ function fall(e: Entity, s: DrakeFlight, a: Extract<Action, { kind: 'dead' }>, p
 }
 
 /**
- * The Skyfire Drake (expansion plan §3.5). Asleep until the bait post is set. Then it circles the
+ * The Skyfire Drake (expansion plan §3.5). Asleep until the bait post is set (at the Veilfalls roost,
+ * until someone comes near). Then it circles the
  * player at 12–20 m, spits volleys and dives along lanes it paints on the ground. Fireballs sent back
  * at it break its stance (the poise bar), and Broken it comes down and glides low for the melee
  * window. Everything here is plain state on `boss.flight`, so snapshots and the hash carry it.
@@ -254,7 +255,9 @@ export function drakeTick(ctx: CombatCtx, e: Entity, def: EnemyDef, physics: Phy
     b.state = 'idle';
     b.target = null;
     place(e, physics, home.x, home.y + ASLEEP_ABOVE, home.z);
-    const woken = host.flag(fly.wakeFlag) !== 0 ? hooks.target() : null;
+    // The bait calls the Orchard's own Drake. One placed under another name (the Veilfalls roost) wakes on approach.
+    const called = b.unique !== def.id || host.flag(fly.wakeFlag) !== 0;
+    const woken = called ? hooks.target() : null;
     if (!woken || flatDist(woken.tf.pos, home) > cfg.arenaRadius) return;
     boss.state = 'intro';
     boss.t = 0;

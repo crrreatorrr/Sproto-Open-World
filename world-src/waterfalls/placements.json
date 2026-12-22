@@ -3221,7 +3221,8 @@
     {"key": "wild_amber_mineral_fans", "at": [1421.35, 1585.7], "yaw": 15, "scale": 1.09, "ground": "min", "groundRadius": 0.88, "dy": -0.045},
     {"key": "wild_amber_mineral_fans", "at": [1419.17, 1581.35], "yaw": -14, "scale": 0.86, "ground": "min", "groundRadius": 0.69, "dy": -0.045},
     {"key": "wild_amber_mineral_fans", "at": [1434.32, 1592.46], "yaw": -152, "scale": 1.01, "ground": "min", "groundRadius": 0.81, "dy": -0.045},
-    {"key": "wild_mist_bromeliad", "at": [1438.11, 1592.96], "yaw": 19, "scale": 0.88, "ground": "min", "groundRadius": 0.6, "dy": -0.055}
+    {"key": "wild_mist_bromeliad", "at": [1438.11, 1592.96], "yaw": 19, "scale": 0.88, "ground": "min", "groundRadius": 0.6, "dy": -0.055},
+    {"_": "Closes the gap behind the Lowveil cliff, under the upper river, where the pool's bank keeps the ground low: out of sight, its top at the river bed.", "key": "wf_basalt_cliff", "at": [1420, 1621.5], "yaw": 180, "scale": 0.3, "ground": "center", "groundRadius": 0, "dy": -0.2}
   ],
   "lines": [],
   "zones": {

@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { PLAYER_STATS } from '../../src/content/combat';
+import { classSpellCost } from '../../src/content/progression';
 import { SPELLS, WOVEN, type SpellId } from '../../src/content/spells';
 import { flatDist } from '../../src/sim/combat/geometry';
 import type { Entity } from '../../src/sim/entity';
 import { BTN, combatWorld, hitsOn, hold, idle, ofType, press, step, stepN } from './combatHelpers';
 import { evOf } from './m1bHelpers';
+
+/** The Wizard's Arcane Conduit: every spell costs a tenth less. */
+const CONDUIT = classSpellCost('wizard');
 
 /** Plan §4.4 spells, §4.5 mana, §4.6 spell damage. Spell buttons: spell1..4 = bolt, blast, frostNova, chainZap. */
 
@@ -29,7 +33,7 @@ describe('casting (plan §4.4, §4.5)', () => {
       const def = SPELLS[id];
       const evs = stepN(w, 1, () => press(BUTTON[id]));
       expect(evOf(evs, 'castStart', p.id).map((x) => [x.tick, x.ev.spell, x.ev.release, x.ev.woven])).toEqual([[0, id, def.release, false]]);
-      expect(p.vitals!.mana).toBeCloseTo(100 - def.cost + REGEN, 9);
+      expect(p.vitals!.mana).toBeCloseTo(100 - def.cost * CONDUIT + REGEN, 9);
       // Not on cooldown while it winds up.
       evs.push(...stepN(w, def.release - 1));
       expect(p.combat!.cooldowns[id] ?? 0).toBe(0);
@@ -46,12 +50,12 @@ describe('casting (plan §4.4, §4.5)', () => {
 
     it(`${id}: with too little mana it emits noMana and spends nothing`, async () => {
       const { w, p } = await combatWorld();
-      p.vitals!.mana = SPELLS[id].cost - 1;
+      p.vitals!.mana = SPELLS[id].cost * CONDUIT - 1;
       const evs = stepN(w, 30, (i) => (i === 0 ? press(BUTTON[id]) : idle()));
       expect(evOf(evs, 'noMana', p.id).map((x) => [x.tick, x.ev.spell])).toEqual([[0, id]]);
       expect(evOf(evs, 'castStart').length).toBe(0);
       expect(p.combat!.action).toBeNull();
-      expect(p.vitals!.mana).toBeCloseTo(SPELLS[id].cost - 1 + 30 * REGEN, 9);
+      expect(p.vitals!.mana).toBeCloseTo(SPELLS[id].cost * CONDUIT - 1 + 30 * REGEN, 9);
       w.dispose();
     });
   }

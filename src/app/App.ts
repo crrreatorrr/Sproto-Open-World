@@ -12,10 +12,10 @@ import { isRootdeep } from '../content/packs/rootdeep';
 import { SKYFIRE_END_CARD } from '../content/packs/c6';
 import { BOSS_BARKS } from '../content/story';
 import { POWER } from '../content/packs/c3';
-import { PERKS, SKILLS, type PerkId, type SkillId } from '../content/progression';
+import { PERKS, SKILLS, classPerkDef, classSpellCost, type PerkId, type SkillId } from '../content/progression';
 import { spellCostMult } from '../content/pachaTraits';
 import { QUESTS, type QuestOffer } from '../content/quests';
-import { SANDBOX } from '../content/sandbox';
+import { DUNGEON_SITE, SANDBOX } from '../content/sandbox';
 import { SPELLS, WOVEN, type SpellId } from '../content/spells';
 import { MOUNT } from '../content/mounts';
 import { DT, PLAYER_BODY } from '../content/tuning';
@@ -46,6 +46,8 @@ import { ResolutionGovernor } from '../render/resolutionGovernor';
 import { warmModel } from '../render/warm';
 import { UploadBudget } from '../world/UploadBudget';
 import { getDungeon, getDungeonById } from '../content/dungeons/catalog';
+import { dungeonFoe } from '../content/dungeons/foes';
+import { ENEMIES } from '../content/enemies';
 import type { DungeonId } from '../content/dungeons/types';
 import type { DungeonView } from '../render/dungeon/DungeonView';
 import { loadLateViews } from '../render/views/lateViewModels';
@@ -55,6 +57,7 @@ import { WorldViews, enemyDef } from '../render/views/WorldViews';
 import { newerSave, readDiskSave, writeDiskSave } from '../save/DiskSave';
 import { dungeonReturnSave, overworldUrl } from '../save/dungeonReturn';
 import { bindExitSave } from '../save/exitSave';
+import { saveSummary } from '../save/keptCopies';
 import { holdForHubVisit, loadSave, saveSlot, writeSave } from '../save/slot';
 import { SyncNotices } from '../save/syncNotice';
 import { loadNotice } from '../save/SaveStore';
@@ -67,6 +70,7 @@ import { SimWorld } from '../sim/SimWorld';
 import type { ReadonlySimView } from '../sim/view';
 import { BossHud } from '../ui/BossHud';
 import { DamageNumbers, type NumberStyle, type Projector } from '../ui/DamageNumbers';
+import { MOMENT_SEC } from '../ui/notices';
 import { OutOfReach } from '../ui/outOfReach';
 import { GameMenuShell } from '../ui/gameMenuShell';
 import type { MenuTab } from '../ui/menuTabs';
@@ -157,6 +161,10 @@ const BLAST_SHAKE_RANGE = 16;
  * `?localsave=0` turns it off; automated browsers (the e2e runs) never touch the file.
  */
 const LOCAL_SAVE = import.meta.env.DEV && PARAMS.get('localsave') !== '0' && !navigator.webdriver;
+/** Said before a dungeon is left by a menu: only a clear is written, on purpose (`leaveDungeon`; QA APP-18). */
+const LEAVE_RUN = 'Leaving now ends this dungeon run: what you earned since the portal is not kept. Only a clear is saved.';
+/** How long Continue waits for the account's cloud save before it plays the copy it has. */
+const CONTINUE_CLOUD_MS = 2500;
 /** Autosave every 5 minutes of play when out of combat (plan §2.8), on top of the event saves. */
 const AUTOSAVE_SEC = 300;
 
@@ -252,6 +260,8 @@ export class App {
   private conflictPanel = 0;
   /** "Load the newer save" is tearing the stale session down: nothing of it is saved or asked again. */
   private droppingSession = false;
+  /** What the save question interrupted (Return to Hub, a portal, Quit): gone on with once it is answered. */
+  private afterConflict: { keep: () => void; load?: () => void } | null = null;
   /** Menu sounds read off the menus each frame (§3.12): the Map tab's opening, a dialogue line typing out. */
   private mapShown = false;
   private blipIn = 0;
@@ -368,7 +378,7 @@ export class App {
       continueGame: () => {
         this.audio.unlock();
         this.audio.cue('ui_title_start');
-        void this.diskReady.then(() => this.play(this.bootSave));
+        void this.continueGame();
       },
       resume: () => this.resume(),
       audioLocked: () => this.audio.locked,
@@ -382,8 +392,9 @@ export class App {
         return this.questLead ? leadLine(this.questLead) : progress ? trackedQuest(progress) : null;
       },
       quitToTitle: () => this.quitFromMenu(),
-      returnToHub: () => void this.returnToHub(),
+      returnToHub: () => this.returnToHub(),
       saveOwner: () => saveSlot.owner(),
+      leaveWarning: () => (MODE === 'dungeon' && this.sim ? LEAVE_RUN : null),
       openPvp: () => {
         const url = new URL(window.location.href);
         url.searchParams.set('pvp', '1');
@@ -431,10 +442,18 @@ export class App {
         this.input.pad.device === 'gamepad'
           ? `${padGlyph((this.commands.gunLayout ? GUN_PAD.spellModifier : PAD.spellModifier)[0] ?? 'lt', this.input.pad.style)}+${padGlyph(SPELL_WHEEL_PAD, this.input.pad.style)}`
           : keyLabel(KEYS.spellWheel[0] ?? ''),
+      inDungeon: () => this.mode === 'dungeon',
       godAllowed: () => GOD_ALLOWED && this.mode === 'world',
       setGod: (on) => this.setGodMode(on),
       resume: () => this.closeGameMenu(),
-      quitToTitle: () => this.quitFromMenu(),
+      quitToTitle: () => {
+        if (MODE !== 'dungeon') return this.quitFromMenu();
+        // This menu has no room for the pause menu's warning: it is asked instead.
+        this.panels.showChoice(LEAVE_RUN, [
+          { label: 'Stay', run: () => this.panels.hideError() },
+          { label: 'Leave the dungeon', run: () => this.quitFromMenu() },
+        ]);
+      },
       openSettings: () => this.menus.openSettings(),
     });
     this.panels = new Panels(ui);
@@ -465,7 +484,7 @@ export class App {
     this.stream?.setQuality(this.settings.quality);
     if (!this.stream) {
       this.renderer.yardLook();
-      this.renderer.buildLevel(SANDBOX);
+      this.renderer.buildLevel(DUNGEON_ID ? DUNGEON_SITE : SANDBOX);
     } else {
       // Daylight from the first frame; the manifest's own fog band replaces this when it arrives.
       this.renderer.worldLook({ fog: { near: 80, far: 180, farPlane: 450 } });
@@ -645,6 +664,49 @@ export class App {
     this.menus.setSave(!!r.save, notice);
     // The disk file mirrors this browser's own slot only: a hub account's save never goes to it.
     if (this.diskSave && saveSlot.owner() === 'device') this.diskReady = this.syncDiskSave(r.save, notice);
+    void this.diskReady.then(() => this.askKeptSave());
+  }
+
+  /**
+   * Continue: the save is read again, so a title left open plays what another tab, or for an account
+   * another device, saved since (QA APP-02), never the copy it was drawn with.
+   */
+  private async continueGame(): Promise<void> {
+    if (this.state !== 'title' || saveSlot.owner() === 'pending') return;
+    if (saveSlot.owner() === 'account') {
+      this.nav.reset(null);
+      this.panels.showVeil('Loading…');
+      await Promise.race([saveSlot.pushNow(), new Promise((done) => window.setTimeout(done, CONTINUE_CLOUD_MS))]);
+      this.panels.hideVeil();
+      this.nav.reset(this.menus.title);
+    }
+    this.readSave();
+    await this.diskReady;
+    // Gone, or a question about it is up: the title shows which.
+    if (this.state === 'title' && this.bootSave && !this.panels.errorOpen) await this.play(this.bootSave);
+  }
+
+  /**
+   * At the title: a tab closed, or this device came back online, with progress the save doesn't have
+   * (src/save/keptCopies.ts). Nobody could be asked then; the player picks now, and either stays kept.
+   */
+  private askKeptSave(): void {
+    if (this.state !== 'title' || this.droppingSession || this.panels.errorOpen) return;
+    const kept = saveSlot.kept();
+    if (!kept) return;
+    const answer = (useKept: boolean) => {
+      this.panels.hideError();
+      if (!saveSlot.resolveKept(useKept, new Date().toISOString()) && !saveSlot.conflict()) {
+        this.menus.setSave(!!this.bootSave, "Couldn't save: the browser's storage is full or blocked.");
+        return;
+      }
+      this.readSave();
+    };
+    const mine = this.bootSave ? `Your save: ${saveSummary(this.bootSave)}.` : 'There is no other save.';
+    this.panels.showChoice(`This adventure was played in two places at once, and one could not be saved. ${mine} The other one: ${saveSummary(kept)}. Which do you go on with? The one you leave is kept in this browser as a backup.`, [
+      { label: 'Keep my save', run: () => answer(false) },
+      { label: 'Use the other one', run: () => answer(true) },
+    ]);
   }
 
   /**
@@ -668,7 +730,8 @@ export class App {
     if (d.error) console.warn('[save] local save file:', d.error);
     const pick = newerSave(local, d.save);
     if (pick === 'disk' && d.save) {
-      writeSave(d.save);
+      // Another tab saved since the title read it: the title reads that one first.
+      if (!writeSave(d.save) && saveSlot.conflict()) return this.readSave();
       this.bootSave = d.save;
       notice = d.fromBackup ? 'Your local save file was damaged; loaded its backup.' : '';
     } else if (pick === 'local' && local) this.queueDiskWrite(local);
@@ -702,19 +765,14 @@ export class App {
 
   /**
    * Write the autosave (plan §2.8): the sim's state as a SaveFile, stamped with the app's clock.
-   * A full or blocked storage is said on screen, never fatal.
+   * A full or blocked storage is said on screen, never fatal. `none`: there was nothing to write.
    */
-  private writeSaveNow(): void {
+  private writeSaveNow(): 'saved' | 'none' | 'conflict' | 'failed' {
     const sim = this.sim;
     const region = this.stream?.region;
-    if (!sim || !region) return;
+    if (!sim || !region) return 'none';
     this.sinceSave = 0;
-    if (this.godUsed) return;
-    // The account's save was played on elsewhere: nothing is written until the player picks (QA OW-ON-001).
-    if (saveSlot.conflict()) {
-      if (!this.droppingSession) this.askSaveConflict();
-      return;
-    }
+    if (this.godUsed || this.droppingSession) return 'none';
     let ok = false;
     let save: SaveFile | null = null;
     try {
@@ -723,12 +781,53 @@ export class App {
     } catch (err) {
       console.warn('[save] could not write', err);
     }
+    // The save was played on elsewhere: nothing is written until the player picks (QA OW-ON-001, APP-01).
+    // This session is kept aside meanwhile, as the page may be on its way out.
+    if (!ok && saveSlot.conflict()) {
+      if (save) saveSlot.keepAside(save);
+      this.askSaveConflict();
+      return 'conflict';
+    }
     if (save && this.diskSave && saveSlot.owner() === 'device') this.queueDiskWrite(save);
     if (ok) {
       this.saves++;
       this.rpgHud.saved();
-    } else if (saveSlot.conflict()) this.askSaveConflict();
-    else this.hud.toast("Couldn't save: the browser's storage is full or blocked.");
+      return 'saved';
+    }
+    this.hud.toast("Couldn't save: the browser's storage is full or blocked.");
+    return 'failed';
+  }
+
+  /**
+   * Save the session (`save`), then leave it. While the save question is up the page stays, and `again`
+   * goes on with it once the player keeps this session, `loaded` once they load the newer save (QA
+   * APP-03, APP-06). A save the storage refused is asked about too.
+   */
+  private saveThen(save: boolean, again: () => void, leave: () => void, loaded?: () => void): void {
+    const r = save ? this.writeSaveNow() : 'none';
+    if (r === 'conflict') this.afterConflict = { keep: again, load: loaded };
+    else if (r === 'failed') {
+      this.holdForPanel();
+      this.panels.showChoice("Couldn't save: the browser's storage is full or blocked. If you leave now, what you earned since the last save is lost.", [
+        { label: 'Stay', run: () => this.panels.hideError() },
+        {
+          label: 'Leave without saving',
+          run: () => {
+            this.panels.hideError();
+            leave();
+          },
+        },
+      ]);
+    } else leave();
+  }
+
+  /** A panel's buttons need the game held and a cursor. */
+  private holdForPanel(): void {
+    if (this.state === 'playing') this.pause();
+    if (this.input.locked) {
+      this.releasingLock = true;
+      this.input.releaseLock();
+    }
   }
 
   /** Start a session: a new game of class `cls`, or `save` restored on top of it (Continue: the save keeps its class). */
@@ -807,7 +906,7 @@ export class App {
     let view: PlayerView | null = null;
     try {
       const region = this.stream?.region;
-      sim = new SimWorld(region ? worldLevel(region.manifest, overworldBounds()) : SANDBOX, 1);
+      sim = new SimWorld(region ? worldLevel(region.manifest, overworldBounds()) : DUNGEON_ID ? DUNGEON_SITE : SANDBOX, 1);
       const entity = sim.spawnPlayer(LOCAL_PLAYER, undefined, undefined, save?.player.class ?? cls);
       // The sandbox's dummies and Brute (bare test worlds stay empty), the wave runner, or
       // Sproutvale's villagers, shrines, chest and training yard (its camps arrive in M4). A save
@@ -925,16 +1024,23 @@ export class App {
     if (this.input.pad.device === 'kbm') this.input.requestLock();
   }
 
-  /** Leaving a session (quit, page exit, Return to Hub): save it, never while dead or held behind the loading veil. */
+  /**
+   * Leaving a session (quit, page exit): save it, never while held behind the loading veil. While dead
+   * too (QA PLAY-16): a save holds no health or place, and wakes at the last shrine as the respawn does.
+   */
   private saveOnExit(): void {
-    const me = this.sim?.playerEntity(LOCAL_PLAYER);
-    if ((this.state === 'playing' || this.state === 'paused') && me && me.combat?.action?.kind !== 'dead' && !this.groundWait) this.writeSaveNow();
+    if (this.exitSaves()) this.writeSaveNow();
+  }
+
+  private exitSaves(): boolean {
+    return (this.state === 'playing' || this.state === 'paused') && !!this.sim?.playerEntity(LOCAL_PLAYER) && !this.groundWait;
   }
 
   /** Quit to title from a menu: a dungeon's goes back to the overworld's title (QA OW-001). */
   private quitFromMenu(): void {
     if (MODE === 'dungeon') this.leaveDungeon(false);
-    else this.quitToTitle();
+    // Loading the newer save instead already ends at the title.
+    else this.saveThen(this.exitSaves(), () => this.quitFromMenu(), () => this.quitToTitle(true), () => {});
   }
 
   /**
@@ -947,16 +1053,21 @@ export class App {
     const sim = this.sim;
     if (withSave && sim && !this.godUsed) {
       let ok = false;
+      let save: SaveFile | null = null;
       try {
         const meta = { savedAt: new Date().toISOString(), build: __BUILD_ID__, region: this.bootSave?.region ?? 'sproutvale' };
-        ok = writeSave(dungeonReturnSave(sim.toSave(meta), this.bootSave));
+        save = dungeonReturnSave(sim.toSave(meta), this.bootSave);
+        ok = writeSave(save);
       } catch (err) {
         console.warn('[save] could not write', err);
       }
       if (!ok) {
         // Stay: leaving now would lose the clear. Quit still leaves.
-        if (saveSlot.conflict()) this.askSaveConflict();
-        else this.hud.toast("Couldn't save: the browser's storage is full or blocked.");
+        if (saveSlot.conflict()) {
+          if (save) saveSlot.keepAside(save);
+          this.askSaveConflict();
+          this.afterConflict = { keep: () => this.leaveDungeon(true) };
+        } else this.hud.toast("Couldn't save: the browser's storage is full or blocked.");
         return;
       }
     }
@@ -964,10 +1075,10 @@ export class App {
     window.location.assign(overworldUrl(window.location.href));
   }
 
-  quitToTitle(): void {
+  /** `saved`: the caller saved the session already. */
+  quitToTitle(saved = false): void {
     // Quit keeps what was earned since the last autosave (kills, loot, buys), as Return to Hub does.
-    // Never while dead or held behind the loading veil, as the autosave.
-    this.saveOnExit();
+    if (!saved) this.saveOnExit();
     this.renderer.setCave(false);
     this.questLead = null;
     this.commands.clearUi();
@@ -1007,6 +1118,12 @@ export class App {
    */
   private returnToStart(): void {
     this.panels.hideError();
+    // The title reads the save again on the way: a newer one from elsewhere is asked about first.
+    if (!this.godUsed && saveSlot.checkConflict()) {
+      this.askSaveConflict();
+      this.afterConflict = { keep: () => this.returnToStart() };
+      return;
+    }
     const sim = this.sim;
     const region = this.stream?.region;
     const save = sim && region ? sim.toSave({ savedAt: new Date().toISOString(), build: __BUILD_ID__, region: region.manifest.id }) : null;
@@ -1109,7 +1226,7 @@ export class App {
     // A full menu (not a talk's box) holds the banner and the toasts until it closes (QA QST-07).
     this.hud.holdNotices(this.nav.open && this.nav.top !== this.rpgMenus.dialogue);
     // Under a menu the cursor is free on purpose: no "click to look around".
-    this.hud.update(pad, this.input.locked || this.nav.open, this.state === 'playing' && this.commands.gunLayout, this.commands.dualWield);
+    this.hud.update(pad, this.input.locked || this.nav.open, this.state === 'playing' && this.commands.gunLayout, this.commands.dualWield, MODE !== 'dungeon', this.input.lockRefused);
     const p = this.sim?.playerEntity(LOCAL_PLAYER);
     const fs = this.renderer.frameStats();
     const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
@@ -1145,7 +1262,7 @@ export class App {
     }
     // Menus the sim opens (dialogue, shop, shrine) follow the player's progress.
     const menu = this.syncSimMenus(sim.playerEntity(LOCAL_PLAYER));
-    if (!menu && this.mode === 'world') {
+    if (!menu && (this.mode === 'world' || this.mode === 'dungeon')) {
       if (this.input.wasPressed(KEYS.questLog) || pad.wasPressed(PAD.questLog)) return this.openFromPlay('quests');
       if (this.input.wasPressed(KEYS.inventory)) return this.openFromPlay('gear');
       if ((this.input.wasPressed(KEYS.interact) || pad.wasPressed(PAD.interact)) && simView.interactTarget(LOCAL_PLAYER)) this.toastWhileJoining(sim);
@@ -1166,7 +1283,7 @@ export class App {
       const hint = gunBlockHint(sim.playerEntity(LOCAL_PLAYER)?.progress ?? { quests: {} });
       if (hint) {
         this.gunBlockSaid = true;
-        this.hud.toast(hint);
+        this.hud.toast(hint, { now: true });
       }
     }
     // Two guns in hand: a trigger and a bumper each.
@@ -1179,7 +1296,7 @@ export class App {
       gunLayout: this.commands.gunLayout,
       mouse: m,
       blocked: !!menu || !me || me.combat?.action?.kind === 'dead',
-      costMult: spellCostMult(me?.progress?.equipment.staff),
+      costMult: spellCostMult(me?.progress?.equipment.staff) * classSpellCost(me?.progress?.class),
       cooldowns: me?.combat?.cooldowns ?? {},
     });
     if (wheelOpen && !this.commands.wheelOpen) this.audio.cue('ui_spell_wheel_open');
@@ -1249,7 +1366,8 @@ export class App {
     const inHand = p.progress?.equipment.staff;
     const sidearm = isDualWieldGun(inHand);
     const bar = p.progress?.weapons;
-    const offhand = sidearm ? bar?.find((w, i) => i !== (p.progress?.activeWeaponSlot ?? 0) && isDualWieldGun(w)) : undefined;
+    // The same sidearm on two slots is a pair only with two in the bag.
+    const offhand = sidearm ? bar?.find((w, i) => i !== (p.progress?.activeWeaponSlot ?? 0) && isDualWieldGun(w) && (w !== inHand || (p.progress?.inventory[w ?? ''] ?? 0) >= 2)) : undefined;
     void view.setOffhand(offhand ? this.staffModel(offhand) : null);
     view.input = {
       ads: gunRuntime?.adsActive ?? false,
@@ -1385,7 +1503,8 @@ export class App {
     this.rig.arena = boss?.brain && def?.boss ? { x: boss.brain.home.x, z: boss.brain.home.z, radius: def.boss.arenaRadius } : null;
     const solid = (p.combat?.lock != null ? view.get(p.combat.lock) : undefined) ?? boss;
     this.rig.solid = solid?.body && !solid.boss?.under ? { ...solid.tf.pos, radius: solid.body.radius, height: solid.body.height } : null;
-    if (this.endCardPending && !inMenu) this.showEndCard();
+    // The press that finished the quest can open its giver's last talk on the same tick: that comes first.
+    if (this.endCardPending && !inMenu && !this.rpgMenus.wanted(p.progress)) this.showEndCard();
     // Far off over the valley, the Drake calls as it passes (high over the player).
     if (this.world.flyover?.takeCry()) {
       const at = this.player?.root.position;
@@ -1415,7 +1534,7 @@ export class App {
         const def = enemyDef(view.get(e.boss));
         if (def?.boss) this.bossHud.intro(def.name, def.boss.title);
         const bark = def ? BOSS_BARKS[def.id] : undefined;
-        if (bark) this.hud.toast(`${bark.speaker}: ${bark.text}`);
+        if (bark) this.hud.toast(`${bark.speaker}: ${bark.text}`, { fresh: MOMENT_SEC });
         if (def?.drake) this.hud.toast('Raise Mirror Ward as its fireball lands, and send it back.');
         this.shake(0.35);
         return;
@@ -1431,7 +1550,7 @@ export class App {
         pad.rumble(RUMBLE.heavyHit, 1.4);
         return;
       case 'bossSummon':
-        this.hud.toast(`${enemyDef(view.get(e.boss))?.name ?? 'The boss'} calls for help!`);
+        this.hud.toast(`${enemyDef(view.get(e.boss))?.name ?? 'The boss'} calls for help!`, { fresh: MOMENT_SEC });
         return;
       case 'bossDefeated':
         this.hud.waveBanner(`${enemyDef(view.get(e.boss))?.name ?? 'The boss'} falls`);
@@ -1709,8 +1828,8 @@ export class App {
       this.polish.event(view, e, this.playerId);
       // First-time hints teach the world's rules as they come up (not in the yard or the sandbox).
       if (this.mode === 'world') {
-        const tip = this.tutorial.tip(e, this.playerId, this.input.pad.device === 'gamepad' ? 'pad' : 'kbm', this.input.pad.style);
-        if (tip) this.hud.toast(tip);
+        const tip = this.tutorial.toast(e, this.playerId, this.input.pad.device === 'gamepad' ? 'pad' : 'kbm', this.input.pad.style, this.commands.gunLayout);
+        if (tip) this.hud.toast(tip.text, tip);
       }
     }
     if (this.dungeonView && this.sim?.dungeonEvents.length) {
@@ -1721,10 +1840,12 @@ export class App {
           this.dungeonView.setCheckpointActivated(ev.checkpointId, true);
           this.hud.toast('Checkpoint reached.');
         } else if (ev.type === 'encounterStarted') {
-          this.hud.toast(ev.boss ? `Boss encounter: ${ev.boss}` : 'Lockdown! Clear the room.');
+          const boss = ev.boss && ENEMIES[dungeonFoe(ev.boss) ?? ''];
+          this.hud.toast(boss ? `Boss encounter: ${boss.name}` : ev.boss ? 'Boss encounter!' : 'Lockdown! Clear the room.', { fresh: MOMENT_SEC });
         } else if (ev.type === 'encounterCleared') {
           if (ev.boss) this.dungeonView.setExitUnlocked(true);
-          this.hud.toast(ev.boss ? 'Boss defeated! Exit portal unlocked.' : 'Room cleared.');
+          if (ev.boss) this.hud.toast('Boss defeated! Exit portal unlocked.');
+          else this.hud.toast('Room cleared.', { fresh: MOMENT_SEC });
         } else if (ev.type === 'dungeonCleared') {
           const bonus = ev.unlockAbility ? ` Unlocked ${ev.unlockAbility}!` : '';
           this.hud.toast(`Dungeon cleared! +${ev.rewardXp} XP, +${ev.rewardSprouts} Sprouts.${bonus}`);
@@ -1826,7 +1947,7 @@ export class App {
         if (e.attacker !== me) return;
         const said = this.outOfReach.hit(e.target, performance.now() / 1000);
         if (said.tag) this.numbers.spawn(e.pos, 0, 'far');
-        if (said.toast) this.hud.toast(said.toast);
+        if (said.toast) this.hud.toast(said.toast, { now: true });
         return;
       }
       case 'noStamina':
@@ -1853,13 +1974,13 @@ export class App {
       case 'edgeWarden':
         if (e.entity !== me) return;
         if (e.phase === 'appear') {
-          this.hud.toast('The Edge Warden guards the edge of the world. Turn back.');
+          this.hud.toast('The Edge Warden guards the edge of the world. Turn back.', { now: true });
           this.shake(0.3);
-        } else if (e.phase === 'strike') this.hud.toast('The Edge Warden attacks! Head back inland.');
+        } else if (e.phase === 'strike') this.hud.toast('The Edge Warden attacks! Head back inland.', { now: true });
         else if (e.phase === 'burn') {
           pad.rumble(RUMBLE.hurt, 0.6);
           this.shake(0.25);
-        } else this.hud.toast('The Edge Warden lets you go.');
+        } else this.hud.toast('The Edge Warden lets you go.', { now: true });
         return;
       case 'godMode':
         if (e.entity !== me) return;
@@ -1872,12 +1993,13 @@ export class App {
         // eases across the whole valley, and cover the jump with the veil until the new ground is up.
         if (e.entity !== me) return;
         if (e.type === 'portalTravel' && e.to.startsWith('dungeon:')) {
-          this.writeSaveNow();
           const url = new URL(window.location.href);
           url.searchParams.set('dungeon', e.to.slice('dungeon:'.length));
           if (e.shrine) url.searchParams.set('shrine', e.shrine);
           else url.searchParams.delete('shrine');
-          window.location.assign(url.toString());
+          // The dungeon page plays the save written here.
+          const enter = () => this.saveThen(true, enter, () => window.location.assign(url.toString()));
+          enter();
           return;
         }
         const who = view.get(e.entity);
@@ -2049,14 +2171,15 @@ export class App {
         return;
       case 'refused':
         this.rpgMenus.event(e);
-        // The answer to what was just tried, in a menu or not: never held.
-        this.hud.toast(e.reason, { now: true });
+        // The answer to what was just tried, in a menu or not: never held. The tabbed menu hides the HUD, so it says it itself.
+        if (this.nav.top === this.gameMenu.screen) this.gameMenu.refuse(e.reason);
+        else this.hud.toast(e.reason, { now: true });
         return;
       case 'notice':
-        this.hud.toast(e.text);
+        this.hud.toast(e.text, { now: true });
         return;
       case 'bark':
-        this.hud.toast(`${e.speaker}: ${e.text}`);
+        this.hud.toast(`${e.speaker}: ${e.text}`, { fresh: MOMENT_SEC });
         return;
       case 'dreamStart':
         this.hud.toast('You fall asleep at the shrine, and dream.');
@@ -2119,10 +2242,14 @@ export class App {
         // Socket changes are saved like a spell slot, so a reload keeps them.
         this.saveWanted = true;
         return;
-      case 'perk':
-        this.hud.waveBanner('Perk unlocked', PERKS[e.perk as PerkId]?.name ?? e.perk);
-        hud.feed(PERKS[e.perk as PerkId]?.text ?? e.perk, 'level');
+      case 'perk': {
+        // The class's own perk, as the Skills tab names it.
+        const row = PERKS[e.perk as PerkId];
+        const perk = row && classPerkDef(view.get(e.entity)?.progress?.class, row.branch, row.at);
+        this.hud.waveBanner('Perk unlocked', perk?.name ?? e.perk);
+        hud.feed(perk?.text ?? e.perk, 'level');
         return;
+      }
       case 'skillPoints':
         hud.feed(`+${e.amount} skill ${e.amount === 1 ? 'point' : 'points'}`, 'level');
         this.saveWanted = true;
@@ -2193,7 +2320,7 @@ export class App {
     if (!def) return;
     this.reveals.reveal(def.id, e.kind, e.affinity);
     // Warded and immune have no toast yet (the HUD hook is the hit event's `warded` flag).
-    if ((e.affinity === 'weak' || e.affinity === 'resist') && this.reveals.firstToast(e.affinity)) this.hud.toast(affinityToast(def, e.kind, e.affinity));
+    if ((e.affinity === 'weak' || e.affinity === 'resist') && this.reveals.firstToast(e.affinity)) this.hud.toast(affinityToast(def, e.kind, e.affinity), { fresh: MOMENT_SEC });
   }
 
   private shake(amount: number): void {
@@ -2280,7 +2407,7 @@ export class App {
       reticle: lp ? this.project(lp) : null,
       crosshair: this.crosshairState(view, lock),
       spells: v && c
-        ? { mana: v.mana, cooldowns: c.cooldowns ?? {}, casting: a?.kind === 'cast' ? a.spell : null, woven: view.now - c.lastHitTick <= WOVEN.window, learned: this.mode === 'world' ? p.progress?.spells : undefined, loadout: p.progress?.loadout, costMult: spellCostMult(p.progress?.equipment.staff), surge: p.powers?.surge ?? 0 }
+        ? { mana: v.mana, cooldowns: c.cooldowns ?? {}, casting: a?.kind === 'cast' ? a.spell : null, woven: view.now - c.lastHitTick <= WOVEN.window, learned: this.mode === 'world' ? p.progress?.spells : undefined, loadout: p.progress?.loadout, costMult: spellCostMult(p.progress?.equipment.staff) * classSpellCost(p.progress?.class), surge: p.powers?.surge ?? 0 }
         : null,
       wave: view.wave ? { ...view.wave } : null,
       bark: this.barkPoint(view),
@@ -2392,6 +2519,11 @@ export class App {
     // as Quit to title does (QA OW-014): the browser's save is written at once; an account's is
     // pushed at once on hide, and sent with keepalive on page exit (src/save/exitSave.ts).
     bindExitSave(() => this.saveOnExit(), saveSlot);
+    // Another tab saved: the title shows it, a session in play asks (`onSaveSlot`). Without this event
+    // the next Continue or save finds out.
+    window.addEventListener('storage', (e) => {
+      if (SAVED_MODE) saveSlot.storedElsewhere(e.key);
+    });
     this.hubLoad = import('../hub/link')
       .then(async (m) => {
         const visit = m.pageHubVisit();
@@ -2428,6 +2560,7 @@ export class App {
       owner,
       sync: saveSlot.sync(),
       refusal: saveSlot.refusal(),
+      blocked: !saveSlot.storable(),
     });
   }
 
@@ -2469,18 +2602,22 @@ export class App {
 
   private askSaveConflict(): void {
     if (this.conflictPanel && this.panels.errorOpen) return;
-    if (this.state === 'playing') this.pause();
-    if (this.input.locked) {
-      this.releasingLock = true;
-      this.input.releaseLock();
-    }
+    this.holdForPanel();
+    this.afterConflict = null;
     this.conflictPanel = this.panels.showChoice('This adventure was played on another device or tab since you loaded it. Load that newer save, or keep playing this one (it replaces the newer save).', [
       {
         label: 'Load the newer save',
         run: () => {
           this.panels.hideError(this.conflictPanel);
           this.conflictPanel = 0;
-          // Nothing of this session is written: the slot refuses until the title reads the newer save.
+          const next = this.afterConflict;
+          this.afterConflict = null;
+          // Nothing of this session is written over the newer save; it is kept beside it as a backup.
+          if (this.sim && !this.godUsed) {
+            const meta = { savedAt: new Date().toISOString(), build: __BUILD_ID__, region: this.stream?.region?.manifest.id ?? this.bootSave?.region ?? 'sproutvale' };
+            const dropped = this.sim.toSave(meta);
+            saveSlot.keepAside(MODE === 'dungeon' ? dungeonReturnSave(dropped, this.bootSave) : dropped, false);
+          }
           this.droppingSession = true;
           // A dungeon goes back to the overworld's title, which loads the newer save; the page is leaving.
           if (MODE === 'dungeon') return this.leaveDungeon(false);
@@ -2490,7 +2627,8 @@ export class App {
             this.droppingSession = false;
           }
           saveSlot.resolveConflict('load');
-          if (this.bootSave) void this.play(this.bootSave);
+          if (next?.load) next.load();
+          else if (this.bootSave) void this.play(this.bootSave);
         },
       },
       {
@@ -2499,7 +2637,10 @@ export class App {
           this.panels.hideError(this.conflictPanel);
           this.conflictPanel = 0;
           saveSlot.resolveConflict('keep');
-          if (this.state === 'playing' || this.state === 'paused') this.writeSaveNow();
+          const next = this.afterConflict;
+          this.afterConflict = null;
+          if (next) next.keep();
+          else if (this.state === 'playing' || this.state === 'paused') this.writeSaveNow();
         },
       },
     ]);
@@ -2509,8 +2650,12 @@ export class App {
    * Return to Hub (title and pause): save the game in play first, send an unsynced account save with
    * `keepalive`, then leave for the plaza at this game's ring.
    */
-  private async returnToHub(): Promise<void> {
-    if (this.sim && (this.state === 'playing' || this.state === 'paused')) this.writeSaveNow();
+  private returnToHub(): void {
+    const playing = !!this.sim && (this.state === 'playing' || this.state === 'paused');
+    this.saveThen(playing, () => this.returnToHub(), () => void this.leaveForHub(), () => void this.leaveForHub());
+  }
+
+  private async leaveForHub(): Promise<void> {
     const link = await this.connectHub();
     saveSlot.flushOnExit();
     if (link) link.exitToHub();

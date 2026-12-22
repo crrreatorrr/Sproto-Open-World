@@ -92,6 +92,14 @@ const npcAt = (id) => page.evaluate((k) => {
   const e = window.__qa.app.sim.entities.find((x) => x.npc?.id === k);
   return e && { x: e.tf.pos.x, z: e.tf.pos.z, yaw: e.tf.yaw, wait: e.npc.walk?.wait ?? -1 };
 }, id);
+/** Press A until the talk closes, however many presses its lines take (QA E2E-01); one that never does is an error. */
+async function talkToTheEnd() {
+  const giveUp = Date.now() + 120000;
+  while (await page.evaluate(() => !!window.__qa.app.sim.playerEntity(0).progress.dialogue)) {
+    if (Date.now() > giveUp) throw new Error('the talk never closed');
+    await press('a');
+  }
+}
 /** Talk to a resident where it is now (it may be walking), taking the first choice with A. */
 async function talkTo(npc) {
   for (let i = 0; i < 6; i++) {
@@ -100,7 +108,7 @@ async function talkTo(npc) {
     if ((await page.evaluate(() => window.__qa.state().interact?.id)) === npc) break;
   }
   await press('y');
-  for (let i = 0; i < 14 && (await page.evaluate(() => !!window.__qa.app.sim.playerEntity(0).progress.dialogue)); i++) await press('a');
+  await talkToTheEnd();
   await frames(10);
 }
 const angle = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
@@ -145,7 +153,7 @@ try {
   const off = angle(later.yaw, Math.atan2(me.x - later.x, me.z - later.z));
   check(off < 0.35, 'and turns to face you', `${off.toFixed(2)} rad off`);
   await shot('quill-talk');
-  for (let i = 0; i < 14 && (await page.evaluate(() => !!window.__qa.app.sim.playerEntity(0).progress.dialogue)); i++) await press('a');
+  await talkToTheEnd();
   await go(786, 280); // out of her way
   await frames(240);
   const after = await npcAt('miss_quill');

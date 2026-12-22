@@ -26,6 +26,8 @@ export class ScreenFades {
     band.append(el('h2', 'death-title', 'You wilted'), this.deathSub);
     this.death.append(el('div', 'death-vignette'), band, el('div', 'death-black'));
     this.rest.append(el('p', 'rest-title', 'Rested'), el('p', 'rest-sub', 'Your wounds close. The wilds stir again.'));
+    // Played out: the HUD's interact prompt, hidden under the words, comes back (polish.css).
+    this.rest.addEventListener('animationend', () => this.rest.classList.remove('go'));
     host.append(this.death, this.rest);
   }
 

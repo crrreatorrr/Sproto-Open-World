@@ -479,15 +479,34 @@ export interface GearDelta {
   text: string;
 }
 
-/** A side-by-side compare of a staff or robe against the one worn: each stat's change (green up, red down). */
+/** What one pull of a gun's trigger does (every pellet landing), and its pulls per second, as `itemStats` prints them. */
+function gunShot(item: ItemDef): { bullet: number; pellets: number; damage: number; rate: number } | null {
+  if (!item.gun || !item.staff) return null;
+  const g = item.gun.shot;
+  const bullet = Math.round(SPELL_BASE * item.staff.spellPower * g.mv);
+  return { bullet, pellets: g.pellets, damage: bullet * g.pellets, rate: 60 / g.cooldown };
+}
+
+/**
+ * A side-by-side compare of a weapon or robe against the one worn: each stat's change (green up, red
+ * down). Two guns compare by what they shoot, damage and rate apart: a sniper's shot is not an MG's
+ * (QA PLAY-04). A gun's `staff.damage` is only its swing, so it is called Melee.
+ */
 export function gearCompare(item: ItemDef, worn: ItemDef | undefined): GearDelta[] {
   const sign = (d: number, digits = 0) => `${d > 0 ? '+' : d < 0 ? '−' : '±'}${Math.abs(d).toFixed(digits)}`;
   if (item.staff) {
     const w = worn?.staff ?? { damage: 0, spellPower: 0 };
     const dd = item.staff.damage - w.damage;
     const ds = Math.round((item.staff.spellPower - w.spellPower) * 100) / 100;
+    const shot = gunShot(item), was = worn ? gunShot(worn) : null;
+    const guns: GearDelta[] = [];
+    if (shot && was) {
+      const dr = Math.round((shot.rate - was.rate) * 10) / 10;
+      guns.push({ label: 'Shot damage', delta: shot.damage - was.damage, text: sign(shot.damage - was.damage) }, { label: 'Shots/s', delta: dr, text: sign(dr, 1) });
+    }
     return [
-      { label: 'Damage', delta: dd, text: sign(dd) },
+      ...guns,
+      { label: item.gun || worn?.gun ? 'Melee' : 'Damage', delta: dd, text: sign(dd) },
       { label: 'Spell power', delta: ds, text: sign(ds, 2) },
     ];
   }
@@ -572,7 +591,7 @@ export function staffTraitText(item: ItemDef): string | null {
 export function itemStats(item: ItemDef): string {
   if (item.gun) {
     const g = item.gun.shot;
-    const shot = Math.round(SPELL_BASE * item.staff!.spellPower * g.mv);
+    const shot = gunShot(item)!.bullet;
     const rate = (60 / g.cooldown).toFixed(g.cooldown < 30 ? 0 : 1);
     return `Shot ${g.pellets > 1 ? `${g.pellets}×` : ''}${shot}${g.explodeRadius ? ' (splash)' : ''} · ${rate}/s · Melee ${item.staff!.damage}`;
   }

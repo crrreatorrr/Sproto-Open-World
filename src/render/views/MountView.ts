@@ -123,7 +123,8 @@ export class MountView implements EntityView {
       this.measureSaddle(this.animator);
       this.animator.loop('idle', 1, 0);
       this.animator.update(0);
-      this.spineRest = this.spineHeight();
+      // A stand-in shape (the model failed to load) has no spine to follow.
+      if (this.spine) this.spineRest = this.spineHeight();
     });
   }
 

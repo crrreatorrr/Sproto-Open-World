@@ -109,8 +109,10 @@ export const MOUNT = {
     /** Take-off: the nose holds at least this high (radians) for this long (ticks), climbing clear; the ground can't land it meanwhile. */
     takeoffPitch: 0.45,
     takeoffTicks: 45,
-    /** It can't fly higher than this (m, world height). */
+    /** It can't fly higher than this (m, world height)… */
     ceiling: 110,
+    /** …but over ground near or above that (the Frostspine), it may always be this far off the ground (m). */
+    clearance: 40,
     /** Swinging from the air, the staff also reaches this far (m) below where it would on the ground: low passes hit what is under them. */
     reachDown: 2,
   },
