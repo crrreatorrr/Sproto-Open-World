@@ -16,7 +16,7 @@ const motifs = {
   anchor:'M-5 0Q0 8 5 0M0 3V-3M-2 -1H2M0 -3A1 1 0 1 0 -.1 -3',
   diamond:'M-8 0L0 -5L8 0L0 5ZM-2 0L0 2L2 0L0 -2Z',
   hive:'M-4 0L-2 -4H2L4 0L2 4H-2ZM-1 0H1',
-  fish:'M-6 -3L-6 3Q0 -4 6 0Q0 5 -6 -3ZM3 0h.2',
+  fish:'M-4 0L-7 3V-3ZM-4 0Q0 -6 6 0Q0 6 -4 0ZM2.6 0h.2',
   shell:'M-1 4L-6 -1Q-1 -8 6 -1L1 4ZM0 3V-4M-1 3L-3 -3M1 3L3 -3',
   sun:'M-3 0A3 3 0 1 0 3 0A3 3 0 1 0 -3 0M-7 0h2M7 0H5M0 -5V-4M0 5V4M4 3l1 1M-4 -3l-1 -1M4 -3l1 -1M-4 3l-1 1',
   shield:'M-4 -4H4V-1Q4 3 0 5Q-4 3 -4 -1ZM-1 -2H1L0 2Z',
@@ -24,7 +24,7 @@ const motifs = {
 };
 const stamp = (style,color,x,y,scale=1,angle=0) =>
   `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${scale})">
-  <g opacity=".36" transform="translate(0 1)">${line(motifs[style],ink,2)}</g>${line(motifs[style],color,1.7)}</g>`;
+  <g opacity=".25" transform="translate(0 .68)">${line(motifs[style],ink,2)}</g>${line(motifs[style],color,1.48)}</g>`;
 const fill = (d,color,opacity=1)=>`<path d="${d}" fill="${color}" opacity="${opacity}"/>`;
 const dot = (x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
 function sprig(x,y,c,angle,scale=1) {
@@ -43,7 +43,7 @@ function hem(y,w,style,c) {
   s+=repeat(n,j=>{
     const x=(j+.5)*size;
     if(style==='leaf') return sprig(x,y-8,c,0,.79);
-    if(style==='wave') return stamp('wave',c,x,y-10,size/16);
+    if(style==='wave') return stamp('wave',c,x,y-11,size/16)+dot(x-10,y-14,1.7,c);
     if(style==='hive') return stamp(style,c,x,y-9,1.43)+dot(x+11,y-8,1.8,c);
     return stamp(style,c,x,y-10,style==='diamond'?1.68:1.49);
   });
@@ -97,7 +97,7 @@ function pattern(i,[cloth,trim],crowd) {
       s+=`<g transform="translate(${x} ${y})">${fill('M-3 3L-2 -2L0 -7L2 -3L5 -2L3 3L-1 1L-3 6ZM5 2h2v2h-2Z',c)+dot(-5,4,1.6,c)}</g>`;
   }
   if (i==='ferro_boatman'||i==='ice_fisher_a') {
-    for(const x of [104,152]) s+=stamp(i==='ice_fisher_a'?'star':'anchor',thread,x,63,1.93);
+    for(const x of [104,152]) s+=stamp(i==='ice_fisher_a'?'star':'anchor',thread,x,59,1.84);
   }
   if(i==='old_rook') {
     s+=patch(90,54,18,26,-15,'#795343')+patch(153,45,19,21,10,'#967253');
@@ -116,9 +116,11 @@ function pattern(i,[cloth,trim],crowd) {
     const flour=i==='tuck';
     const apronThread=({truffle:'#a34121',honey_pepe:'#d5790d',tuck:'#704027'})[i]??dye;
     s+=rect(0,144,64,64,flour?'#986142':cream);
-    for (const x of [5,58]) s+=rect(x,145,1.5,54,apronThread,.53);
+    for (const x of [5,58]) s+=rect(x,145,1.5,54,apronThread,.53)+
+      repeat(7,j=>rect(x<10?8:55,147+j*5,1.4,3,apronThread,.6));
     if(flour) {
-      s+=repeat(40,j=>dot(27+17*Math.sin(j*3.6),170+14*Math.cos(j*.53),1+(j%4)*.5,'#e9cda6'));
+      s+=line('M20 166L44 182M44 166L20 182M26 184L32 169L38 184Z','#f0bf89',2.8);
+      s+=dot(32,174,3,cream);
       s+=rect(0,186,64,20,cream)+repeat(4,j=>line(`M${5+j*15} 189l9 11m0 -11l-9 11`,apronThread,3));
     } else if(i==='truffle') {
       for(const [x,y,r] of [[12,191,6],[32,186,9],[51,190,6]]) {
@@ -127,7 +129,7 @@ function pattern(i,[cloth,trim],crowd) {
       }
       s+=rect(0,199,64,2,apronThread);
     } else if(i==='honey_pepe') {
-      s+=repeat(5,j=>fill(`M${j*12+1} ${191-(j%2)*5}l3 -5h5l3 5l-3 5h-5Z`,apronThread));
+      s+=repeat(5,j=>line(`M${j*12+2} ${191-(j%2)*6}l3 -5h5l3 5l-3 5h-5Z`,apronThread,2.7));
       s+=rect(0,199,64,3,apronThread);
     } else s+=hem(201,64,i==='herder_brindle'?'diamond':i==='old_murmur'?'leaf':'wave',apronThread);
   }
@@ -155,11 +157,14 @@ function pattern(i,[cloth,trim],crowd) {
     s+=rect(0,234,208,16,'#334362')+repeat(16,j=>dot(5+j*13,236,2.1,gold));
     s+=rect(0,246,208,2,gold);
   } else if (['dock_kid_a','dock_kid_b','ice_fisher_b','porter','child'].includes(i)) {
-    // Knit ribs with a single embroidered badge high on the fold.
-    s+=rect(0,226,208,27,ink,.17)+rect(0,225,208,2,ink,.47);
-    s+='<g opacity=".34">'+repeat(32,j=>line(`M${2+j*6.5} 227q-2 13 0 25`,ink,2.3))+'</g>';
-    if(i==='ice_fisher_b') s+=repeat(12,j=>stamp('diamond',cream,9+j*17,232,1.1));
-    else s+=stamp(i.startsWith('dock')?'anchor':i==='child'?'star':'knot',cream,104,228,2.65);
+    // The cap crown samples the first quarter of the tile. Pre-stretch the
+    // embroidery vertically to fit the narrow band below it.
+    s+=rect(0,222,208,34,ink,.16)+rect(0,221,208,2,ink,.38);
+    s+='<g opacity=".3">'+repeat(32,j=>line(`M${2+j*6.5} 209q-2 18 0 45`,ink,2.4))+'</g>';
+    if(i==='ice_fisher_b') s+=repeat(12,j=>stamp('diamond',cream,9+j*17,237,1.05));
+    else if(i.startsWith('dock')) {
+      s+=line('M104 230V249M99 234H109M97 240Q104 258 111 240M102 227a2 3 0 1 0 4 0a2 3 0 1 0 -4 0',cream,3.2);
+    } else s+=`<g transform="translate(104 237) scale(1 1.7)">${stamp(i==='child'?'star':'knot',cream,0,0,1.45)}</g>`;
   } else if(i==='truffle') {
     s+=repeat(16,j=>dot(4+j*13,218+(j%3)*10,2+j%4,cream));
     s+=rect(0,245,208,11,'#f5c289')+repeat(42,j=>rect(j*5,245,2,10,'#714125',.45));
@@ -168,7 +173,7 @@ function pattern(i,[cloth,trim],crowd) {
   else s+=rect(0,247,208,3,ink,.27);
 
   // Dark grooves, light edge wear and a double row of flax saddle stitching.
-  s+=rect(192,144,64,64,'#f3d3ae');
+  s+=rect(192,144,64,64,'#f9dbb8');
   for (const y of [149,186,195,203]) {
     s+=rect(192,y-1,64,3,'#7d4634',.8)+repeat(11,j=>rect(192+j*6,y,3.9,1.5,'#fff8c9'));
   }
@@ -200,7 +205,11 @@ async function swatches() {
       left:(index%2)*512+4,top:Math.floor(index/2)*512+4,width:504,height:504,
     }).resize(size,size).greyscale().raw().toBuffer();
     const mean=pixels.reduce((sum,x)=>sum+x,0)/pixels.length;
-    return (u,v)=>pixels[(v%size)*size+u%size]-mean;
+    // Subpixel sampling keeps the gathered folds continuous across the seams.
+    return (u,v)=>{
+      const x=Math.floor(u),t=u-x,row=(v%size)*size;
+      return pixels[row+x%size]*(1-t)+pixels[row+(x+1)%size]*t-mean;
+    };
   }
   return Promise.all([crop(0,128),crop(0,64),crop(1,64),crop(2,40),crop(3,64)]);
 }
@@ -217,25 +226,28 @@ function shade(pixels,key,crowd,[linen,small,hide,straw,hair]) {
     // Slightly gather the warp at the waist and the shoulder seam. The two
     // swatch scales break the repetition without painting a second map.
     const u=x+offset,v=y+offset;
-    const warp=u+Math.round(3*Math.sin(x*.093+y*.043)+1.8*Math.sin(x*.2-y*.06));
-    const weave=(Math.sin(x*2.82+y*.31)+Math.sin(y*1.7+x*.11))*.018;
+    const warp=u+1.7*Math.sin(x*.076+y*.043)+1.15*Math.sin(x*.13-y*.056);
+    // Bias-cut thread highlights and a fine weft survive the final UV resize.
+    const weave=.024*Math.sin(1.68*x+.61*y)+.018*Math.sin(1.73*y-.41*x)
+      +.009*Math.cos(2.7*x-1.36*y);
+    const hemLight=.035*Math.cos(.65*y);
     let d;
     if(key==='lanternSpirit') {
       if(y<96) d=hide(u,v)*.007;
     } else if(y<96) {
-      d=crowd && y>=31 && y<=40 ? hide(u,v)*.011 : linen(warp,y+8)*.0036
-        +small(u+34,y+26)*.0015+weave-.1*Math.exp(-((y-36)**2)/80);
+      d=crowd && y>=31 && y<=40 ? hide(u,v)*.008 : linen(warp,y+8)*.0032
+        +weave-.086*Math.exp(-((y-36)**2)/98)+(y>70?hemLight:0);
     } else if(y<144) {
-      if(cape) d=linen(warp+47,y-60)*.0047+weave-.11*(144-y)/48;
+      if(cape) d=linen(warp+47,y-60)*.0034+weave-.096*(144-y)/48+(y>119?hemLight:0);
     } else if(y<208) {
       if(x<64) {
-        if(apron) d=small(warp,y-144)*.0034+weave-.064;
-      } else if(x<128) d=small(warp,y-144)*.0038+weave-.063;
+        if(apron) d=linen(warp,y-125)*.0028+weave-.037;
+      } else if(x<128) d=small(warp,y-144)*.0029+weave-.044;
       else if(x<192) d=hair(u,y-144)*.0058-.115;
-      else d=hide(x,y)*.011-.042;
+      else d=hide(x,y)*.009-.02;
     } else if(x<208) {
       if(hat) d=strawHats.has(key)?straw(x,y)*.0064:
-        key==='guard'?hide(x,y)*.01:small(warp,y-208)*.0029+weave;
+        key==='guard'?hide(x,y)*.01:small(warp,y-208)*.0018+weave;
     } else if(y<236) {
       if(wicker) d=straw(u,v)*.0077-.09;
     } else if(x<232) d=hide(x,y)*.009;

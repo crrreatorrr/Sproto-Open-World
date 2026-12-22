@@ -35,16 +35,20 @@ def sculpt(m):
                     'brother_rake','guard','monk','porter','farmhand','knotwell')
     width = 1.04 if broad else 1.016 if child else .993
     jaw = 1.105 if broad else 1.04 if child else .975
-    nose = .68 if child else 1.23 if elder or broad else .92
+    nose = .48 if child else .86 if elder or broad else .65
     arcs = CROWD_ARCS if crowd else ARCS
     around = arcs+[(-a,-u) for a,u in reversed(arcs[1:-1])]
     last = []
     for k,(y,w,d,z,n,cheek,v) in enumerate(PROFILES):
         if crowd and k==1:
             y -= .04
-            w *= .76
+            w *= .88
         if k==12 and key in ('brother_rake','monk'):
-            w,d,y = .149,.173,3.746
+            w,d,y = .22,.238,3.711
+        if crowd and k==3:
+            y-=.024
+        if crowd and k==10 and key=='monk':
+            y+=.109
         if crowd and k not in (1,3,5,6,8,10,12):
             continue
         ring = []
@@ -55,7 +59,7 @@ def sculpt(m):
             # Raise the nose from the same surface as the cheeks. Recess
             # the eye and round the cheek below it without intersecting caps.
             x = radius*sin(a)
-            depth = z+d*cos(a)+n*ridge*nose+(.43 if k==8 else .78)*cheek*fullness
+            depth = z+d*cos(a)+n*ridge*nose+(.16 if k==8 else .66)*cheek*fullness
             height = y + (.012 if child else .006)*fullness*exp(-((k-6)/1.7)**2)
             index = m.point((x,height,depth),'ffffff')
             m.uvs[index] = ('portrait',.5+u,1-v)

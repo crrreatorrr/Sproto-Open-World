@@ -165,7 +165,7 @@ class Crowd(Carving):
         end = 2.347 if sage else 2.586 if self.id=='monk' else 2.671
         self.loft([((0,end,.401),.062,.052,self.hair),
                    ((0,2.796,.274),.303,.233,self.hair),
-                   ((0,3.019,.124),.395,.268,self.hair)],8,closed=False)
+                   ((0,3.012,.167),.395,.302,self.hair)],8,closed=False)
         base = len(self.points)-24
         self.faces.append(list(range(base+7,base-1,-1)))
         self.wrap('hair',8,[0,.53,1])
@@ -183,7 +183,7 @@ class Crowd(Carving):
         sculpt(self)
         id = self.id
         if id=='monk':
-            self.bulb((0,3.384,-.059),(.435,.469,.403),self.skin,10,3)
+            # The scalp is part of the continuous head surface in visage.py.
             self.bulb((0,3.815,-.205),(.198,.174,.212),self.hair,8,3)
             self.hair_uv(8,3)
             self.lathe((0,3.793,-.188),[(0,.192,.186,GOLD),(.046,.198,.187,self.trim)],8)
@@ -216,7 +216,11 @@ class Crowd(Carving):
             self.bulb((-.217,3.964,-.081),(.134,.138,.139),self.trim,7,3)
         if id in ['shopper','traveller']:
             self.oval((0,3.349,-.248),(.656,.667,.612),WHITE,8,4,paint='hat')
+            edge = len(self.points)
             self.loop((0,3.32,.115),.556,.631,.114,self.trim,11,(-.474,0,0),3)
+            if id=='traveller':
+                for p in self.points[edge:]:
+                    p.z -= .242*max(0,min(1,(3.28-p.y)*3))
 
 
     def work(self):

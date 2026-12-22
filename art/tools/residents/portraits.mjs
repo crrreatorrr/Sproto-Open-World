@@ -1,6 +1,7 @@
 // Register each portrait to the sculpt in visage.py. Landmarks are measured
 // on 418-pixel tiles, in the original paintings' reading order.
 import sharp from 'sharp';
+import {expression} from './expressions.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
@@ -32,11 +33,11 @@ function smooth(a) {
   return t*t*(3-2*t);
 }
 
-async function register(sheet,index,landmarks,skin) {
+async function register(sheet,index,landmarks,skin,hair) {
   const [role,cx,eyes,nose,mouth] = landmarks;
   const tint=Buffer.from(skin,'hex');
   const tile=await sharp(sheet).extract({width:418,height:418,left:418*(index%3),top:418*Math.floor(index/3)})
-    .removeAlpha().raw().toBuffer();
+    .removeAlpha().blur(22).raw().toBuffer();
   const buf = Buffer.alloc(420*312*3);
   // Extend the complexion around the sides and onto the scalp. The ears,
   // hair, neck and facial hair are modelled separately in Blender.
@@ -50,11 +51,8 @@ async function register(sheet,index,landmarks,skin) {
     const line=l+(h-l)*(v-a)/(b-a||1);
     for(let x=0;x<420;x++){
       const u=x/419;
-      // Open up the painted eyelids, preserving the location of the
-      // pupils, cheekbones and the bridge on each individual head.
-      const opening = Math.exp(-(((line-eyes)/53)**2)) * smooth((Math.abs(u-.5)-.066)/.075);
-      const sourceY = Math.round(line+(eyes-line)*opening*.54);
-      const sourceX = Math.round(cx+(439-26*opening)*(u-.5));
+      const sourceY=Math.round(line);
+      const sourceX=Math.round(cx+439*(u-.5));
       // Blend the painted jaw into the actual jaw, and the painted
       // forehead into the scalp. Suppress outlines from the source crop.
       const jaw = smooth((v-.68)/.28);
@@ -65,11 +63,11 @@ async function register(sheet,index,landmarks,skin) {
       const p=(Math.max(0,Math.min(417,sourceY))*418+Math.max(0,Math.min(417,sourceX)))*3;
       for(let c=0;c<3;c++){
         const pigment=tile[p+c]*gain*(c===0?1:c===1?1.025:1.104) + 3;
-        buf[offset+c]=Math.min(255,Math.round(tint[c]*(1-fade)+fade*(.085*tint[c]+.915*pigment)));
+        buf[offset+c]=Math.min(255,Math.round(tint[c]*(1-fade)+fade*(.67*tint[c]+.33*pigment)));
       }
     }
   }
-  return sharp(buf,{raw:{width:420,height:312,channels:3}}).resize(140,104).sharpen({sigma:.64}).png().toBuffer();
+  return sharp(buf,{raw:{width:420,height:312,channels:3}}).composite([{input:expression(role,hair)}]).png().toBuffer();
 }
 
 async function locks() {
@@ -105,7 +103,7 @@ export async function portraits(folder,textures) {
       const id=entry[0],ambient=i===2;
       const name=(ambient?'crowd_':'npc_')+id;
       const skin=ambient?crowd[id][4]:cast[id][3];
-      const face=await register(sheet,index,entry,skin);
+      const face=await register(sheet,index,entry,skin,ambient?crowd[id][3]:cast[id][2]);
       const file=path.join(folder,name+'.png');
       const cloth=await fs.readFile(file);
       const layers=await Promise.all(Object.entries(islands).map(async ([key,[left,top,width,height]])=>{

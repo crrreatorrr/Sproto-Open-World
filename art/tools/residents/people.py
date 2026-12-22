@@ -250,6 +250,9 @@ class Person(Model):
                           (s*last,y+.032,.327+(.076 if loose else .025)*j,.055-t*.19),
                           (s*(last+(.084 if wide else .039)),y-.081,
                            .252+(.087 if loose else .024)*j,.008)],1.08+.14*sin(4*j+i+s),6)
+                # Tuck the temple curl inside the ice fisher's fleece.
+                if i==13:
+                    continue
                 # Temple and flyaway with a return curl.
                 flip = .094 if i in [0,2,3,5,8,11,15,16] else .015
                 length = .115 if self.girl or i in [8,10,12] else .018
@@ -346,12 +349,12 @@ class Person(Model):
             # The painter wears a waxed handlebar. The sage and Rook have long,
             # parted white beards. The two fishermen have shorter, fuller jaws.
             for s in [-1,1]:
-                rise = .128 if i==8 else .057 if i in [1,9,14] else -.066
+                rise = .078 if i==8 else .057 if i in [1,9,14] else -.066
                 for k in range(2 if i==13 else 3):
                     t = .033*k
                     lock([(.017*s,3.014+t*.34,.474,.044),(.097*s,3.017+t*.36,.507-t*.52,.054),
-                          (.198*s,2.964+t,.462,.058),(.303*s,2.937+t+rise,.422,.045),
-                          (.34*s,2.995+t+rise,.365,.026),(.305*s,3.021+t+rise,.359,.004)],
+                          (.198*s,2.964+t,.462,.058),(.294*s,2.96+t+rise,.422,.044),
+                          (.324*s,2.996+t+rise,.366,.026),(.305*s,3.021+t+rise,.359,.004)],
                          1+.17*k,5)
             if i!=8:
                 long = i in [10,12]
