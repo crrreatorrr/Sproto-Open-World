@@ -31,9 +31,9 @@ export const BIRD_HABITATS: readonly BirdHabitat[] = [
   { species: 'thornwood-owl', x: 202, z: 391, radius: 11, height: 5.7, turn: -0.22, count: 1 },
   { species: 'thornwood-owl', x: 235, z: 341, radius: 10, height: 5.5, turn: 0.55, count: 1 },
   { species: 'thornwood-owl', x: 158, z: 390, radius: 9, height: 5.5, turn: 0.1, count: 1 },
-  { species: 'bellmere-swift', x: 761, z: 224, radius: 12, height: 9.2, turn: 0.35, count: 3 },
-  { species: 'bellmere-swift', x: 815, z: 320, radius: 11, height: 11.2, turn: 0.9, count: 3 },
-  { species: 'bellmere-swift', x: 930, z: 107, radius: 13, height: 14.8, turn: 0.18, count: 3 },
+  { species: 'bellmere-swift', x: 761, z: 224, radius: 12, height: 9.2, turn: 0.35, count: 2 },
+  { species: 'bellmere-swift', x: 815, z: 320, radius: 11, height: 11.2, turn: 0.9, count: 2 },
+  { species: 'bellmere-swift', x: 930, z: 107, radius: 13, height: 14.8, turn: 0.18, count: 2 },
 ];
 
 interface FlightStyle {

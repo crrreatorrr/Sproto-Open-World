@@ -269,9 +269,9 @@ export const LIFE_ANIMALS: AmbientAnimals = {
     { species: 'frog', x: 410, z: 132, radius: 2, count: 3 },
     // Bellmere: the Old Town, the harbour and the Bell Canal.
     { species: 'cat', x: 782, z: 296, radius: 4, count: 2 },
-    { species: 'gull', x: 1132, z: 146, radius: 5, count: 4 },
-    { species: 'canal_fish', x: 808, z: 247, radius: 2.5, count: 3, surface: 12.2 },
-    { species: 'canal_fish', x: 950, z: 152, radius: 2.5, count: 3, surface: 7 },
+    { species: 'gull', x: 1132, z: 146, radius: 5, count: 2 },
+    { species: 'canal_fish', x: 808, z: 247, radius: 2.5, count: 1, surface: 12.2 },
+    { species: 'canal_fish', x: 950, z: 152, radius: 2.5, count: 1, surface: 7 },
     // The Willowrun: Bo's knolls, the pasture, the river and the birch knolls.
     { species: 'sheep', x: 1236, z: 1140, radius: 8, count: 5 },
     { species: 'cow', x: 1170, z: 1110, radius: 6, count: 3 },
@@ -295,6 +295,12 @@ export const LIFE_ANIMALS: AmbientAnimals = {
     // The Rootdeep: on the Lantern Hall walls, and in the passage north of Fungus Crossing.
     { species: 'glow_snail', x: 4262, z: 182, radius: 3, count: 4, cave: true },
     { species: 'glow_snail', x: 4344, z: 412, radius: 2, count: 3, cave: true },
+    // Bellmere greens, canal banks and roadside meadows.
+    { species: 'sheep', x: 843, z: 222, radius: 4, count: 2 },
+    { species: 'duck', x: 890, z: 174, radius: 3, count: 2 },
+    { species: 'rabbit', x: 672, z: 352, radius: 3, count: 2 },
+    { species: 'deer', x: 1050, z: 399, radius: 5, count: 2 },
+    { species: 'squirrel', x: 904, z: 267, radius: 2.5, count: 2 },
   ],
 };
 
