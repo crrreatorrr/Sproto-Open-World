@@ -73,6 +73,11 @@ try {
       const filename = name + suffix + '.glb';
       const doc = await io.read(path.join(temp, filename));
       await packPaint(doc, name);
+      if (name === 'pacha_glow_mushrooms') {
+        // The game multiplies this by the baked stem-to-gill gradient at both distances.
+        const glow = doc.getRoot().listMaterials().find(mat => mat.getName() === 'fx_glow');
+        glow.setEmissiveFactor([.92, .92, .92]);
+      }
       // Occlusion is integrated into the sculpt's Pigment layer in Blender.
       doc.getRoot().setExtras({contactBake: 1});
       await doc.transform(weld(), prune({keepAttributes:true}), meshopt({encoder: MeshoptEncoder, level:'high'}));

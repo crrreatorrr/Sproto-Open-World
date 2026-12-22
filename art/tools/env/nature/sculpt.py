@@ -222,8 +222,6 @@ class Mesh:
                 x,y,z = [(self.points[k][i]-lo[i])/(hi[i]-lo[i]) for i in range(3)]
                 if pair is not None:
                     u,w = pair
-                elif tile == 'rind':
-                    u,w = (.7*x+.3*y, z)
                 elif tile in ('moss','ice','lava'):
                     u,w = (x,y)
                 else:
@@ -646,33 +644,141 @@ class Garden(Stone):
                 self.blade(p,d,.124,Z*.04,'327546','a8c945',side=v(1,0,.18),steps=3)
 
     def pumpkin(self):
-        # Eight sculpted ribs on a flattened fruit. The groove pigment warms near the shoulder.
-        def ribs(q,c,i,j,a):
-            k = .5+.5*cos(8*a)
-            scale = .864+.136*k
-            return v(q.x*scale,q.y*scale,q.z+.047*k),c*(.4+.68*k)
-        profile = [(-.1,.29,'9e3d18'),(.018,.69,'dc5114'),(.3,.89,'ff7512'),
-                   (.68,.85,'ff8c15'),(.92,.64,'ffab22'),(1,.41,'ffb534'),(.91,.1,'d26c15')]
+        # Use the same rib centres and shoulder in both meshes so the fruit
+        # doesn't change shape when the distance mesh takes over.
+        profile = [(-.15,.525,'ae4611'), (.021,.79,'ed7116'),
+                   (.322,.926,'ff881d'), (.598,.895,'ff9420'),
+                   (.812,.761,'ff9f2c'), (.922,.59,'ffad36'), (.957,.387,'ffb03a'),
+                   (.882,.187,'e06b1a'), (.813,.068,'9b4519')]
+        if self.far:
+            profile = [profile[i] for i in (0,1,2,4,6,8)]
+        ribs = 10
+        samples = 2 if self.far else 4
+        sides = ribs*samples
+
+        def lobe(q, c, i, j, a):
+            # Narrow seams with a rounded belly and a puckered crown.
+            swell = sin(pi*(i % samples)/samples)**.61
+            seam = 1-swell
+            size = 1 + .021*cos(3*a+.4) + .013*sin(5*a)
+            radius = size * (1 - (.094 if self.far else .115)*seam)
+            crown = max(0, q.z-.56)
+            q.z += crown*(.03*sin(3*a)-.113*seam)
+            if self.far:
+                c = v(c.x, .46*c.y, .33*c.z)
+            return v(q.x*radius, q.y*radius, q.z), c*(.27+.75*swell)
+
         self.tile = 'rind'
-        self.lathe(v(),profile[::2] if self.far else profile,16 if self.far else 40,warp=ribs)
-        if not self.far:
-            # Small fruit stay close to the main body so the patch still fits its field.
-            for x,y,r in [(.61,-.55,.41),(-.63,.37,.53)]:
-                self.tile = 'rind'
-                self.lathe(v(x,y),[(z*r,w*r,c) for z,w,c in profile],16,warp=ribs)
-                self.tile = None
-                self.tube([v(x,y,.85*r),v(x-.05,y,1.22*r)],[.067,.033],['536137','b3bf62'],4)
-            self.rosette(v(-.5,-.48,.12),.57,5,['43562c','8bae34','a9b74c'],.27,.24)
+        self.lathe(v(),profile,sides,warp=lobe)
+        # Vary the sampled strip on each rib while sharing UVs at the seams.
+        edges = [.08,.67,.23,.94,.14,.81,.33,.87,.21,.73]
+        for i in range(len(self.points)):
+            row, column = divmod(i, sides)
+            rib, offset = divmod(column, samples)
+            u = edges[rib] + (edges[(rib+1) % ribs]-edges[rib])*offset/samples
+            self.uv[i] = ('rind',(u,row/(len(profile)-1)))
         self.tile = None
-        self.tube([Z*.87,Z*1.08,v(-.09,.02,1.32),v(-.22,.09,1.39)],
-                  [.14,.104,.092,.061],['553916','728732','99ad47','ced06c'],6)
+        rind = BVHTree.FromPolygons(self.points, self.faces)
+
+        # A flared stalk seated in the dimple, curving away from the larger leaf.
+        stalk = [(v(0,0,.8),.146,'65401b'), (v(0,0,.92),.092,'88612d'),
+                 (v(-.034,.008,1.06),.071,'6e7535'), (v(-.096,.026,1.168),.058,'78853c'),
+                 (v(-.184,.037,1.225),.053,'889642'), (v(-.266,.033,1.234),.059,'aaae51'),
+                 (v(-.282,.031,1.232),.046,'ebc276')]
+        if self.far:
+            stalk = [stalk[i] for i in (0,2,3,5)]
+        start = len(self.points)
+        self.tube(*zip(*stalk), n=5 if self.far else 10)
         if not self.far:
-            for i in range(4):
-                p = v(-.08,.02,1.19)
-                d = radial(.5+i*PHI)
-                self.blade(p,d*.71-Z*.255,.254,Z*.086,'688834','a6bf51',fold=.6,steps=5)
-            curl = [v(.05,0,1.06)]+[v(.37+.14*cos(j*.6),-.08,1.17+.103*sin(j*.6)) for j in range(10)]
-            self.tube(curl,[.018]*len(curl),['88a53d']*len(curl),3)
+            # Carry five woody ridges up the bend to the cut end.
+            for i in range(start, len(self.points), 2):
+                center = stalk[(i-start)//10][0]
+                self.points[i] = center.lerp(self.points[i], .81)
+                self.colors[i] *= .61
+        foliage_start = len(self.faces)
+
+        # The two runners arch over opposite shoulders, then follow the ground.
+        runners = [
+            [v(0,0,1.02),v(.25,.102,1.061),v(.476,.138,1.033),v(.694,.149,.954),
+             v(.878,.04,.79),v(.935,-.176,.657),v(.862,-.51,.572),v(.732,-.675,.47),
+             v(.519,-.853,.404),v(.326,-.912,.215),v(.143,-.893,.08),v(-.058,-.967,.014)],
+            [v(-.041,0,1.03),v(-.226,.125,1.1),v(-.479,.19,1.074),v(-.733,.073,.944),
+             v(-.849,-.192,.826),v(-.892,-.318,.642),v(-.876,-.425,.445),v(-.81,-.492,.214),
+             v(-.761,-.436,.066),v(-.625,-.596,.041),v(-.477,-.79,.015),v(-.338,-.896,.037)]]
+        for path in runners:
+            if self.far:
+                path = [path[i] for i in (0,2,3,4,5,7,9,10,11)]
+            self.tube(path,[.036-.0015*i for i in range(len(path))],
+                      ['56702a','9daa43','758432']*4,3)
+
+        outline = [(0,.02),(.214,.423),(.28,.328),(.552,.473),
+                   (.62,.239),(.726,.286),(1,.004)]
+        if self.far:
+            outline = [outline[i] for i in (0,3,6)]
+        leaves = []
+
+        def leaf(root, angle, length, slope, tilt=0):
+            start = len(self.faces)
+            d = radial(angle)
+            side = Z.cross(d)
+            self.tile = 'leaf'
+            last = None
+            for t, width in outline:
+                row = []
+                for f in ((-1,1) if self.far else (-1,0,1)):
+                    y = f*width*1.04
+                    height = .14*sin(pi*t) - slope*t**1.84 - abs(y)*.21 + tilt*y
+                    p = root + length*(d*t + side*y + Z*height)
+                    tint = mix('385225','8ca33d',t) if self.far else mix('aebe89','f4eeb6',t)
+                    row.append(self.point(p,tint*(1-.46*abs(y)),(.5+y*.94,t)))
+                if last:
+                    self.join(row,last,closed=False)
+                last = row
+            self.tile = None
+            leaves.append((start,len(self.faces)))
+
+        for angle, length, lift, slope in [(-.59,.544,.10,.49), (.85,.465,.15,.28),
+                                           (1.98,.58,.34,.35), (3.51,.566,.148,.48)]:
+            root = v(-.031,.008,1.041) + radial(angle)*.237 + Z*lift
+            self.tube([v(-.034,.008,1.04),root],[.02,.012],['667335','afbc51'],3)
+            leaf(root,angle,length,slope,.11)
+
+        # Turn the lower leaves sideways to frame the fruit instead of covering its face.
+        for runner, i, angle, length, slope, tilt in [
+                (0,4,.71,.415,.73,.33), (0,5,-.32,.401,.83,-.51),
+                (0,7,-.21,.512,.69,.46), (0,9,-.49,.494,.48,-.36),
+                (0,10,-1.39,.313,.28,.25), (1,3,2.4,.421,.82,.22),
+                (1,4,3.22,.486,.765,-.54), (1,6,3.97,.503,.669,.29),
+                (1,8,2.84,.377,.269,-.27), (1,9,4.02,.421,.24,.24),
+                (1,10,4.79,.335,.184,-.23)]:
+            if not self.far or i in (3,4,5,7,9,10):
+                leaf(runners[runner][i],angle,length,slope,tilt)
+
+        if not self.far:
+            # Coil the free tips in different planes.
+            def spiral(origin, angle, radius, rise):
+                direction = radial(angle)
+                center = origin + direction*(1.27*radius) + Z*rise
+                curl = [origin]
+                for j in range(13):
+                    a = 2.24 - .66*j
+                    curl.append(center + (direction*cos(a)+Z*sin(a))*radius*(1-.068*j))
+                self.tube(curl,[.019-.00089*i for i in range(len(curl))],
+                          ['98b339']*len(curl),3)
+            spiral(v(-.067,-.053,1.102), -2.085,.114,.047)
+            spiral(runners[0][-1], -2.88,.121,.106)
+            spiral(runners[0][5], .33,.114,.197)
+            spiral(runners[1][4], 3.31,.118,.141)
+
+        foliage = BVHTree.FromPolygons(self.points, self.faces[foliage_start:])
+        if rind.overlap(foliage):
+            raise ValueError('Pumpkin foliage intersects the rind')
+
+        # Check leaf surfaces independently. Their petioles deliberately
+        # meet the runners, but the blades must not cut through each other.
+        blades = [BVHTree.FromPolygons(self.points,self.faces[a:b]) for a,b in leaves]
+        if any(blade.overlap(other) for i,blade in enumerate(blades) for other in blades[:i]):
+            raise ValueError('Pumpkin leaves intersect')
 
     def crops(self):
         for i in range(7):
@@ -780,39 +886,110 @@ class Garden(Stone):
                                .071,Z*.067,leaves[0],leaves[2])
 
     def mushrooms(self):
-        for j,(x,y,h,r) in enumerate([(-.09,.1,.97,.49),(.56,.065,.61,.34),
-                                      (-.43,-.23,.28,.23),(.22,-.39,.16,.17)]):
-            p = v(x,y)
-            direction = radial(j*PHI+2.71)
-            q = p + Z*h + direction*r*.18
-            self.tube([p, p.lerp(q,.27)-direction*r*.18, p.lerp(q,.53)-direction*r*.12,
-                       q-Z*r*.62, q-Z*r*.33],
-                      [r*.31,r*.215,r*.17,r*.18,r*.25],['76576b','b48c99','cdaac1','b8dad6','61eacc'],
-                      5 if self.far else 9,glow=True)
-            n = 8 if self.far else (32 if j<2 else 16)
-            def flutes(point, c, i, k, a):
-                point.z += sqrt(point.x**2+point.y**2)*(.067*cos(3*a)+.18*cos(a+j)-.47*sin(a))
-                return point,c*(.64 if i%2 else 1.1)
-            self.lathe(q,[(-r*.68,r*.17,'64dcc6'),(-r*.4,r*.35,'98ffed'),(-r*.19,r*1.01,'457785')],n,
-                       warp=flutes,glow=True,caps=False)
-            cap = [(-.19*r,1.01*r,'703aa7'),(-.05*r,r,'c98afa'),(.24*r,r*.83,'8440cc'),
-                   (.47*r,r*.46,'aa65e3'),(.55*r,r*.21,'c294fa')]
-            self.tile = 'cap'
-            start = len(self.points)
-            self.lathe(q,cap[::2] if self.far else cap,n,warp=flutes,caps=False)
-            self.face(list(range(len(self.points)-n,len(self.points))))
-            self.tile = None
-            for k in range(start,len(self.points)):
-                delta = self.points[k]-q
-                self.uv[k] = ('cap',(.5+.48*delta.x/r,.5+.48*delta.y/r))
-            if not self.far:
+        # Fan the caps out from a shared mossy mound. The youngest caps are
+        # rounder and closer to the ground than the broad open parasols.
+        colony = [(-.097,.105,1.34,.579, .223,-.457,48),
+                  (.619,.169,.821,.336,-.16,-.412,32),
+                  (-.557,-.142,.59,.25,.32,-.31,20),
+                  (.212,-.419,.391,.183,-.12,-.08,16),
+                  (-.061,-.518,.279,.108,.11,.08,12)]
+        for j,(x,y,h,r,lean,pitch,segments) in enumerate(colony):
+            if self.far and j>=4:
+                break
+            n = (10 if j<2 else 6) if self.far else segments
+            center = v(x,y,h)
+            foot = v(.725*x-.052,.76*y)
+            bend = v(.138 if j==0 else -.107*x,-.063)
+            # Share the neck ring between the stem and the gills. A lower
+            # segment count along the curved stem leaves room for fine pleats.
+            neck = center-Z*r*.684
+            stem = [(foot,.335,'241728'), (foot.lerp(neck,.2)-bend*.19,.238,'533e4d'),
+                    (foot.lerp(neck,.48)+bend*.32,.19,'775960'),
+                    (foot.lerp(neck,.78)+bend*.41,.172,'857b8d'), (neck,.154,'55bde8')]
+            if self.far:
+                stem = stem[::2]
+            step = 2 if self.far or j>=2 else 4
+            last = None
+            for origin,width,tint in stem:
+                row = []
+                for i in range(0,n,step):
+                    a = i*tau/n
+                    ridge = .85+.147*cos(5*a+j)
+                    p = origin + radial(a)*(width*r*(.89+.12*ridge))
+                    row.append(self.point(p,color(tint)*ridge))
+                if last:
+                    self.join(last,row,glow=True)
+                last = row
+
+            def ring(width, z, shade, fluted=False):
+                row = []
                 for i in range(n):
                     a = tau*i/n
-                    d = radial(a)
-                    rim = -.19+.067*cos(3*a)+.18*cos(a+j)-.47*sin(a)
-                    self.blade(q+Z*((-.68+.16*(rim+.19))*r)+d*r*.16, d*.82*r+Z*(.663+rim-.16*(rim+.19))*r,
-                               .034*r, Z*.096*r,'50cba9','acffef',fold=0,steps=3,glow=True)
-            self.rosette(p,1.07*r,5 if self.far else 9,['202742','48689d','5d9b79'],.17,.33)
+                    wave = .081*sin(3*a+j)+.058*cos(5*a-j)+.018*cos(7*a+j)
+                    span = width*(1+wave*.63)
+                    p = radial(a)*span
+                    bulge = .21*(1-width) if j>=3 and z>0 else 0
+                    p.z = z + bulge + width*(lean*cos(a)+pitch*sin(a)) + width**2*wave
+                    c = color(shade)
+                    if fluted and i%2:
+                        p.z -= .043
+                        # Keep the blue light on the raised ribs, fading into teal between them.
+                        c = v(.27*c.x, .41*c.y, .22*c.z)
+                    if z>0:
+                        p.x += .075*z*sin(j+1)
+                    uv = (.5+.449*p.x,.5+.449*p.y)
+                    row.append(self.point(center+r*p,c,uv))
+                return row
+
+            # One pleated gill surface, bright at the throat and dark at the rim.
+            inner = ring(.239,-.407,'88efff',not self.far)
+            for i in range(n):
+                old = i//step
+                new = (i+1) % n
+                self.face([last[old],inner[new],inner[i]],glow=True)
+                if new % step == 0:
+                    self.face([last[old],last[new//step],inner[new]],glow=True)
+            outer = ring(.557,-.247,'49aeff',not self.far)
+            lip = ring(.912,-.153,'2f4065')
+            self.join(inner,outer,glow=True)
+            self.join(outer,lip,glow=True)
+
+            # Duplicate the lip for a continuous rolled edge with separate cap UVs.
+            self.tile = 'cap'
+            cap = [(.912,-.153,'4b1c75'),(1,-.072,'8338ab'),(.966,.124,'a856dc'),
+                   (.69,.292,'945ae0'),(.423,.548,'a26ef6'),(.195,.594,'ceb1ff')]
+            if self.far:
+                cap = [cap[i] for i in (0,2,5)]
+            last = None
+            for width,z,tint in cap:
+                row = ring(width,z,tint)
+                if last:
+                    self.join(last,row)
+                last = row
+            self.face(last)
+            self.tile = None
+
+        # Clumps of curled indigo leaves and patches of gold-green undergrowth.
+        self.tile = 'leaf'
+        self.lathe(v(),[(0,.532,'40334a'),(.11,.56,'716654'),(.166,.34,'979673')],
+                   8 if self.far else 13,.76)
+        self.tile = None
+        for j in range(5 if self.far else 14):
+            a = j*PHI
+            p = v(.49*cos(a),.33*sin(a),.09)
+            for k in range(4 if self.far else 7):
+                d = radial(a+k*PHI)
+                height = self.r(.064,.231) * (1.31 if p.y>0 else .73)
+                size = self.r(.135,.31)
+                self.blade(p,d*size+Z*height,size*.224,Z*(height*.49+.044),
+                           '37234b', ['61739a','8a5571','abbb51','417d72'][j%4],
+                           steps=3,fold=.36)
+        if not self.far:
+            for j in range(7):
+                a = PHI*j
+                p = v(.574*cos(a),.488*sin(a))
+                s = self.r(.071,.165)
+                self.block(p,s,s*.74,s*.795,['695351','746173','6e6e73'][j%3],.19,5)
 
     def maze(self):
         # Keep the passage clue at the original five world-space offsets.
