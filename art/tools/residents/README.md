@@ -36,6 +36,8 @@ Both models have a three-second `attack` clip authored by `warden_motion.py`. Ro
 
 [Nobu](../../../docs/concepts/nobu.webp) is a white male Akita wearing a blue handkerchief. His existing encounter is at X 184, Z 368. The fur texture generator in `companions.mjs` samples the white coat in this painting. Update the flank and forehead sample positions if the composition changes. The hem and embroidered stitches use a separate part of the same atlas.
 
+Nobu’s 12-second idle in `akita_motion.py` includes a listening tilt, ear movement, a soft smile and three unevenly spaced blinks. The upper and lower lids meet along a curved line, with more travel on the upper lid. The rig samples this clip at 24 fps so short blinks survive the dialogue portrait’s 12 Hz refresh. The same animation plays in the world and in dialogue. Preview frames 34, 69 and 146 for a quick blink, the tilt and the longer smiling blink.
+
 ### Wildlife animation
 
 The 25 habitat animals and the lost lamb each have a skin and two in-place loops. `fauna.py` assigns joint pivots and blends the vertices around bends. `animal_rig.py` builds the bone axes and converts local poses to Blender actions at 24 fps. `mammal_motion.py` solves foot placement and hop arcs. `wildlife_motion.py` handles bird steps, wing strokes, fish spines, frogs and snails.

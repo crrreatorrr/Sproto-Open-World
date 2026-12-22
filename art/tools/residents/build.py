@@ -127,6 +127,9 @@ for family,names in KINDS.items():
             else:
                 import wildlife_motion as motion
             m.motion = motion
+        elif name=='npc_nobu':
+            import akita_motion
+            m.motion = akita_motion
         getattr(m,family)()
         options = {'length':1,'centred':family=='fish' or name in ['eagle','bee','bat']}
         if name=='npc_nobu':

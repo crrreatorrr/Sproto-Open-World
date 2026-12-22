@@ -42,7 +42,7 @@ def animate(model, rig, scale):
         basis = b.bone.matrix_local.to_quaternion().inverted() @ axes
         joints.append((name,b,basis))
     for index,(clip,frames) in enumerate(motion.clips(model).items()):
-        samples = min(frames,32)
+        samples = min(frames,getattr(motion,'sample_limit',32))
         for i in range(samples+1):
             t = tau*(i%samples)/samples
             frame = frames*i/samples

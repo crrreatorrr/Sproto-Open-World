@@ -88,6 +88,7 @@ class Companion(Model):
         # silhouette athletic beneath the longer white guard hairs.
         white,cream,shade = 'ffffff','fff7ec','e7daca'
         self.bone('Hips',(0,.617,0))
+        self.weights = {}
         def trunk(p,col,k,j,t):
             p.z -= .053*cos(tau*k/14) + .018*sin(3*t+.83*k)*.28
             return p,col*(.968-.096*cos(t))
@@ -138,12 +139,13 @@ class Companion(Model):
             outer = vec((.35,axis.z,-axis.y))
             self.lock(a+.098*outer-.045*axis,a+.145*outer+.087*axis,outer,.071,.034)
 
-        self.part = 'Hips'
+        self.bone('Chest',(0,.615,.251),'Hips')
         self.path([(0,.593,.269),(0,.703,.357),(0,.808,.415),
                    (0,.896,.469),(0,.988,.504),(0,1.079,.519)],
                   [.211,.215,.226,.229,.216,.136],white,16,paint='fur')
         # Long cheek and neck hairs fan out, then settle over the kerchief.
         for s in (-1,1):
+            self.part = 'Chest'
             for j,(z,h) in enumerate([(.336,.873),(.427,.842),(.506,.818),(.57,.832)]):
                 self.lock((s*(.151+.024*sin(j)),1.002,z+.042),
                           (s*(.234-.014*j),h,z-.087+.017*j), (s,-.3,.24),.068,.032)
@@ -151,15 +153,17 @@ class Companion(Model):
                 self.lock((s*(.048+j*.063),.938,.66-.02*j),
                           (s*(.059+j*.088),.766+j*.034,.672-.047*j),
                           (.33*s,-.34,1),.073,.029)
+            self.part = 'Hips'
             for j in range(3):
                 self.lock((.133*s,.728-.049*j,-.377),((.159-.021*j)*s,.596-.067*j,-.549),
                           (.77*s,.1,-.63),.051,.035)
             for j in range(2):
                 self.lock((.105*s,.418+.012*j,.205-.102*j),
                           (.077*s,.344+.037*j,.033-.101*j),(.33*s,-1,.1),.047,.022)
+        self.part = 'Chest'
         self.lock((.005,.917,.658),(-.013,.757,.683),(0,-.25,1),.069,.039)
         self.kerchief()
-        self.bone('Head',(0,.981,.498),'Hips')
+        self.bone('Head',(0,.981,.498),'Chest')
         self.akita_head()
 
     def kerchief(self):
@@ -231,6 +235,9 @@ class Companion(Model):
         self.lathe((0,0,.517),[(.767,.058,.139,'fff6ea'),(.81,.148,.169,'fffbf6'),
                    (.866,.193,.189,fur),(.918,.211,.185,fur),(.98,.21,.16,fur)],
                    18,paint='fur')
+        self.bone('Smile',(0,.932,.775),'Head')
+        self.part = 'Head'
+        self.lid_axes = {}
         self.muzzle()
         for s in [-1,1]:
             self.akita_eye(s)
@@ -244,7 +251,9 @@ class Companion(Model):
                 self.lock((s*.164,1.117-.056*j,.605),
                           (s*(.234+.01*j),1.008-.079*j,.414-.013*j),
                           (s,.06,.24),.049,.025)
+            self.bone(('Left' if s>0 else 'Right')+'Ear',(.145*s,1.141,.542),'Head')
             self.akita_ear(s)
+            self.part = 'Head'
 
     def muzzle(self):
         # Rows from the lower jaw up to the bridge. Twin pads overhang the
@@ -267,6 +276,10 @@ class Companion(Model):
                 col = tint if k not in (3,4) else blend(tint,'f7e0c7',max(0,(u-.75)*4))
                 z = .662+d*cos(t)+lobe
                 idx = self.point((w*sin(t),y+lift,z),col)
+                # Lift only the corners, tapering into the two whisker pads.
+                influence = crease * max(0, 1-((u-.63)/.42)**2)
+                if influence:
+                    self.weights[idx] = {'Head':1-influence,'Smile':influence}
                 self.uvs[idx] = ('whiskers',1-u,max(0,min(1,(k-4)/5))) if k>=5 else ('fur',.3+u*.23,.25+k/13)
                 row.append(idx)
                 if last and len(row)>1:
@@ -289,6 +302,13 @@ class Companion(Model):
         # Match the corneal highlight orientation on both sides of the head.
         q = vec((s*.09,1.079,.7175))
         mat = Euler((-.15,s*.428,-s*.091)).to_matrix()
+        side = 'Left' if s>0 else 'Right'
+        for lid,offset in [('Upper',.023),('Lower',-.017)]:
+            name = side+lid+'Lid'
+            self.bone(name,q+mat@vec((0,offset,0)),'Head')
+            self.lid_axes[name] = mat@vec((0,-.034 if offset>0 else .034,0))
+        self.part = 'Head'
+        start = len(self.points)
         last = []
         n = 20
         for r,depth,tint in [(1.2,-.008,'edcfb9'),(1.035,.001,'c8997d'),
@@ -309,6 +329,16 @@ class Companion(Model):
         self.uvs[center] = ('iris',.5,.5)
         for j in range(n):
             self.faces.append((last[j-1],last[j],center))
+
+        # Meet on a shallow arch. Keep a fine curved lash at full closure.
+        # Corners stay anchored and the cornea follows the local lid plane.
+        for i in range(start,len(self.points)):
+            x,y,_ = mat.transposed()@(self.points[i]-q)
+            seam = .0015-.006*(x/.031)**2
+            displacement = y-seam
+            lid = side+('Upper' if displacement>0 else 'Lower')+'Lid'
+            weight = min(1,.901*abs(displacement)/.034)
+            self.weights[i] = {'Head':1-weight,lid:weight}
 
     def akita_ear(self,s):
         # Broad shell with a rounded tip, soft pale rim and painted velvet.
