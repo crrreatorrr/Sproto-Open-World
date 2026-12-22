@@ -3408,6 +3408,21 @@
       "strength": 1
     },
     {
+      "_": "Fills the slot lowveil_floor cuts through the prow, under the upper river and behind the cliff prop: whoever fell in could not get out.",
+      "id": "lowveil_prow_fill",
+      "shape": {
+        "rect": [
+          1417,
+          1620,
+          1423,
+          1640
+        ]
+      },
+      "falloff": 0,
+      "height": 57.2,
+      "strength": 1
+    },
+    {
       "id": "lowveil_out_vale_0",
       "shape": {
         "circle": [
