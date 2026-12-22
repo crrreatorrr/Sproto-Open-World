@@ -14,6 +14,7 @@
  */
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import { bakeLocomotion } from './classes/locomotion.mjs';
 import { meshopt, resample, textureCompress } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import sharp from 'sharp';
@@ -41,6 +42,7 @@ if (parent?.getName() !== 'RightHand') throw new Error(`socket_staff is under ${
 socket.setTranslation(want.getTranslation()).setRotation(want.getRotation()).setScale(want.getScale()).setExtras(want.getExtras());
 
 console.log(JSON.stringify(await addWizardGunClips(doc)));
+bakeLocomotion(doc, 'player');
 
 // Channels that only ever hold their joint's default are dropped (three.js blends an undriven joint
 // to its default, so the clip looks the same), as on the class bodies. Blender exports translation,

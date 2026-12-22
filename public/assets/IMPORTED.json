@@ -866,20 +866,6 @@
       "sourceSha256": "8f608591cb179c3ffaa36f4a65ad89890ef6a5a96927e423ea515bad9cad68f3",
       "derived": "meshopt"
     },
-    "models/props/grove_pines-lod1.glb": {
-      "repo": "sproto-shooter",
-      "path": "public/assets/models/props/grove_pines.glb.gz",
-      "commit": "44d12b632e6922a8bea343048a1ff11fcd5fcf6e",
-      "sourceSha256": "b2744cbe5a83faf127602765a49972d014c7299bfab151656fdfd0c45384e115",
-      "derived": "LOD1: position weld + simplify(0.3, error 0.05) + flat normals + meshopt"
-    },
-    "models/props/grove_pines.glb": {
-      "repo": "sproto-shooter",
-      "path": "public/assets/models/props/grove_pines.glb.gz",
-      "commit": "44d12b632e6922a8bea343048a1ff11fcd5fcf6e",
-      "sourceSha256": "b2744cbe5a83faf127602765a49972d014c7299bfab151656fdfd0c45384e115",
-      "derived": "meshopt"
-    },
     "models/props/grove_pumpkin-lod1.glb": {
       "repo": "sproto-shooter",
       "path": "public/assets/models/props/grove_pumpkin.glb.gz",
@@ -990,20 +976,6 @@
       "path": "public/assets/models/props/grove_tower.glb.gz",
       "commit": "44d12b632e6922a8bea343048a1ff11fcd5fcf6e",
       "sourceSha256": "63016c594a077d7968487896aa04e0dca0f8d64249553d5fbbd599451a0dce2b",
-      "derived": "meshopt"
-    },
-    "models/props/grove_tree-lod1.glb": {
-      "repo": "sproto-shooter",
-      "path": "public/assets/models/props/grove_tree.glb.gz",
-      "commit": "44d12b632e6922a8bea343048a1ff11fcd5fcf6e",
-      "sourceSha256": "b0ea18089894b18e109f98da5eac7b00b3ea6994468cb5ffaa57907ea7f94c3e",
-      "derived": "LOD1: position weld + simplify(0.3, error 0.05) + flat normals + meshopt"
-    },
-    "models/props/grove_tree.glb": {
-      "repo": "sproto-shooter",
-      "path": "public/assets/models/props/grove_tree.glb.gz",
-      "commit": "44d12b632e6922a8bea343048a1ff11fcd5fcf6e",
-      "sourceSha256": "b0ea18089894b18e109f98da5eac7b00b3ea6994468cb5ffaa57907ea7f94c3e",
       "derived": "meshopt"
     },
     "models/props/grove_water_tower-lod1.glb": {

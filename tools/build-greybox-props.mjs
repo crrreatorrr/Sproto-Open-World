@@ -232,19 +232,6 @@ const KIT = {
       ...around(4, (i) => box(C.violetStone, [6.4, 1, 0.8], [0, -1, -11 + i * 7.3])),
     ],
   },
-  // The heart-tree (bld_heartwood_tree): 60 m, its inside the final arena (later).
-  pacha_heartwood_tree: {
-    landmark: true,
-    parts: [
-      prism(C.bark, 12, 40, [0, 0, 0], 9, 14),
-      prism(C.bark, 9, 20, [0, 40, 0], 5, 14),
-      prism(C.leaf, 30, 12, [0, 40, 0], 14, 14),
-      prism(C.leaf, 22, 10, [0, 50, 0], 0, 14),
-      box(C.rootDark, [5, 8, 1], [0, 0, 11.5]),
-      ...around(8, (i, a) => box(C.root, [3, 3, 14], [Math.sin(a) * 15, 0, Math.cos(a) * 15], a)),
-      ...around(10, (i, a) => prism(C.spore, 0.5, 0.5, [Math.sin(a) * 26, 44 + (i % 3) * 3, Math.cos(a) * 26], 0.25, 6)),
-    ],
-  },
   // The four walls of roots (bld_root_walls) are sim obstacles (they open), drawn by the obstacle
   // view; this is only their look on the horizon and the map, so it stays out of the kit.
 

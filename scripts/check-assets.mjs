@@ -99,7 +99,7 @@ const BATCH6_NPCS = [
 ];
 const BATCH6 = Object.fromEntries(BATCH6_NPCS.map((id) => [`models/npcs/npc_${id}.glb`, ['idle', 'walk']]));
 Object.assign(REQUIRED_CLIPS, BATCH6);
-const PLAYER_CLIPS = ['idle', 'run', 'run_back', 'strafe_l', 'strafe_r', 'jump', 'roll', 'hit', 'stun', 'defeat', 'victory', 'cast', 'cast_big', 'attack_light_1', 'attack_light_2', 'attack_light_3', 'attack_heavy', 'block', 'mount', 'ride', 'dismount'];
+const PLAYER_CLIPS = ['idle', 'walk', 'run', 'run_back', 'strafe_l', 'strafe_r', 'jump', 'roll', 'hit', 'stun', 'defeat', 'victory', 'cast', 'cast_big', 'attack_light_1', 'attack_light_2', 'attack_light_3', 'attack_heavy', 'block', 'mount', 'ride', 'dismount'];
 /** Class bodies (art/tools/classes): the wizard's clips plus the upper-body gun layers. */
 const CLASS_BODIES = ['models/characters/soldier.glb', 'models/characters/pepe_player.glb', 'models/characters/pepe_warrior.glb'];
 /** Sproto Shooter's gun layers and movement, on every playable body (art/tools/classes/shooter-clips.mjs). */
