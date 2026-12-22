@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { describe, expect, it } from 'vitest';
+import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { describe, expect, it, vi } from 'vitest';
 import { CROWD_SPOTS, CROWD_TYPES, type CrowdSpot } from '../../src/content/world/crowds';
 import { AmbientCrowd, CROWD_CAP } from '../../src/world/AmbientCrowd';
 
@@ -27,6 +28,53 @@ const meshes = (scene: THREE.Scene) => {
 };
 
 describe('ambient crowd', () => {
+  it('keeps expressions on the same walkers when the nearest instance changes', async () => {
+    const scene = new THREE.Scene();
+    const c = new AmbientCrowd(scene, {
+      spots: [spot('green', 'villager', [50, 50], 2)],
+      load: async () => paintedFigure(),
+    });
+    const west = { x: 34, z: 34 }, east = { x: 66, z: 66 };
+    c.update(0, west, 'high');
+    const [batch] = meshes(scene);
+    expect(batch.geometry.hasAttribute('portraitPose')).toBe(false);
+    await vi.waitFor(() => expect(batch.geometry.hasAttribute('portraitPose')).toBe(true));
+    const poses = batch.geometry.getAttribute('portraitPose') as THREE.InstancedBufferAttribute;
+    expect(poses.isInstancedBufferAttribute).toBe(true);
+    expect(poses.itemSize).toBe(3);
+    expect(poses.count).toBe(CROWD_CAP.high);
+    const pose = (i: number) => new THREE.Vector3().fromBufferAttribute(poses, i);
+    // A neutral expression can match briefly. Sample until a smile or blink differs.
+    for (let i = 0; i < 100 && pose(0).equals(pose(1)); i++) c.update(0.05, west, 'high');
+    const [a, b] = drawn(scene), first = pose(0), second = pose(1);
+    expect(first).not.toEqual(second);
+    c.update(0, east, 'high');
+    expect(drawn(scene)).toEqual([b, a]);
+    expect([pose(0), pose(1)]).toEqual([second, first]);
+    expect(c.stats()).toEqual({ figures: 2, draws: 1 });
+    const version = poses.version;
+    c.update(0.1, west, 'high', true);
+    expect(poses.version).toBe(version);
+    c.dispose();
+  });
+
+  it('leaves lantern spirits and failed loads without face attributes', async () => {
+    const scene = new THREE.Scene();
+    const c = new AmbientCrowd(scene, {
+      spots: [spot('lights', 'lanternSpirit', [50, 50], 1), spot('guard', 'guard', [53, 50], 1)],
+      load: async path => {
+        if (path.includes('guard')) throw new Error('offline');
+        return paintedFigure();
+      },
+    });
+    c.update(0, { x: 50, z: 50 }, 'high');
+    const fallback = meshes(scene)[0].material;
+    await vi.waitFor(() => expect(meshes(scene).some(m => m.material !== fallback)).toBe(true));
+    c.update(1, { x: 50, z: 50 }, 'high');
+    for (const batch of meshes(scene)) expect(batch.geometry.hasAttribute('portraitPose')).toBe(false);
+    c.dispose();
+  });
+
   it('the figure count never passes the cap for each quality', () => {
     expect(CROWD_CAP).toEqual({ low: 6, medium: 12, high: 20 });
     const many = CROWD_TYPES.map((t, i) => spot(`s${i}`, t, [100 + i * 3, 100], 8));
@@ -124,3 +172,11 @@ describe('ambient crowd', () => {
     expect(scene.children).toHaveLength(0);
   });
 });
+
+function paintedFigure(): GLTF {
+  const scene = new THREE.Group();
+  const geometry = new THREE.BoxGeometry();
+  geometry.setAttribute('color', geometry.getAttribute('normal').clone());
+  scene.add(new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ map: new THREE.Texture() })));
+  return { scene } as GLTF;
+}

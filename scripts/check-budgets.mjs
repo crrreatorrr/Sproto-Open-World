@@ -42,8 +42,9 @@ const files = fs.readdirSync(build);
 const html = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
 const entry = [...html.matchAll(/(?:src|href)="\.\/build\/([^"]+)"/g)].map((m) => m[1]);
 const shell = gz(path.join(DIST, 'index.html')) + entry.reduce((n, f) => n + gz(path.join(build, f)), 0);
-// These chunks load only in another mode or after Play. Wildlife is delayed by WorldSession;
-// neither its chunk nor the local creature GLBs are needed to reach playable ground. The tabbed
+// These chunks load only in another mode or after Play. WorldSession.frame imports both AmbientLife
+// and AmbientCrowd together after Play. Crowd rendering shares the deferred world views budget.
+// The local creature GLBs also load once the player is in the world. The tabbed
 // menu (ui/gameMenuShell.ts), the deferred world views (render/views/lateViews.ts: bosses, the Edge
 // Warden, the bull, the elite and humanoid enemies' bodies, the powers' and statuses' visuals,
 // quest objects, the dialogue portraits) and the hub feedback window (with its screenshot library) load
@@ -54,10 +55,11 @@ const shell = gz(path.join(DIST, 'index.html')) + entry.reduce((n, f) => n + gz(
 // and nothing waits for it (docs/audio/SOUND_ARCHITECTURE.md §3.2).
 // A chunk by its exact name stem: `<stem>-<8-char hash>.js`, so `feedback` isn't also `feedbackFoo`.
 const chunks = (...stems) => new RegExp(`^(?:${stems.join('|')})-[A-Za-z0-9_-]{8}\\.js$`);
-const optional = chunks('PvpArenaMode', 'DungeonView', 'AmbientLife', 'gameMenu', 'lateViews', 'feedback', 'modern-screenshot', 'JetpackModel', 'ExpansionContent', 'ExpansionPlaceholders', 'SoundRuntime');
+const optional = chunks('PvpArenaMode', 'DungeonView', 'AmbientLife', 'AmbientCrowd', 'gameMenu', 'lateViews', 'feedback', 'modern-screenshot', 'JetpackModel', 'ExpansionContent', 'ExpansionPlaceholders', 'SoundRuntime');
 const jsGz = (re) => files.filter((f) => f.endsWith('.js') && re.test(f)).reduce((n, f) => n + gz(path.join(build, f)), 0);
 const allJs = files.filter((f) => f.endsWith('.js') && !optional.test(f)).reduce((n, f) => n + gz(path.join(build, f)), 0);
 const lifeJs = jsGz(chunks('AmbientLife'));
+const crowdJs = jsGz(chunks('AmbientCrowd'));
 const soundChunks = files.filter((f) => chunks('SoundRuntime').test(f));
 // A deferred chunk that a boot chunk imports statically would load with it: then it isn't deferred.
 let staticFailures = 0;
@@ -177,7 +179,7 @@ const rows = [
   ['title shell (gzip)', shell, 150 * KiB],
   ['deferred wildlife code (gzip)', lifeJs, 8 * KiB],
   ['deferred game menu code (gzip)', jsGz(chunks('gameMenu')), 14 * KiB],
-  ['deferred world views code (gzip)', jsGz(chunks('lateViews')), 24 * KiB],
+  ['deferred world views including crowds (gzip)', crowdJs ? jsGz(chunks('lateViews')) + crowdJs : Infinity, 24 * KiB],
   ['deferred hub feedback code (gzip)', jsGz(chunks('feedback', 'modern-screenshot')), 24 * KiB],
   // A build without the chunk would mean the sound runtime went back on the critical path: that fails.
   // Raised from 40 KiB to 48 KiB (2026-12-14, audio architecture pass): the chunk measured 41 KiB at

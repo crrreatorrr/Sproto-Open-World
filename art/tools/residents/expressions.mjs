@@ -1,34 +1,7 @@
 // Each pair of eyes is drawn in portrait space. The last three measures
 // control the smile width, rise at the corners, and asymmetry.
-const expressions = {
-  honey_pepe:     [92, 1.03,  2, 45, 15,  2],
-  miss_quill:     [91,  .91,  0, 39, 12,  4],
-  suds:           [86,  .84, -1, 52, 17, -2],
-  dock_kid_a:     [94, 1.08,  5, 47, 17,  6],
-  dock_kid_b:     [96, 1.12,  5, 36, 13, -2],
-  herder_brindle: [89, 1.01,  0, 40, 12, -1],
-  old_murmur:     [90,  .73,  2, 48, 15,  0],
-  truffle:        [95, 1.08,  6, 40, 12,  3],
-  tuck:           [86,  .97, -1, 42, 10,  5],
-  fisher_reed:    [89,  .86, -3, 40,  9,  2],
-  ferro_boatman:  [88,  .93, -2, 52, 14,  6],
-  brushwell:      [87,  .79,  0, 40, 12,  0],
-  brother_rake:   [89,  .79, -3, 48, 15,  0],
-  pilgrim_sage:   [88,  .74, -5, 40,  8,  0],
-  old_rook:       [84,  .83, -5, 38,  8,  2],
-  ice_fisher_a:   [86,  .92, -1, 40,  6, -1],
-  ice_fisher_b:   [90,  .72,  0, 49, 16,  2],
-  knotwell:       [88,  .95, -1, 45,  9, -6],
-  villager:       [91, 1.03,  0, 43, 12,  2],
-  farmhand:       [93,  .97,  3, 48, 13, -4],
-  shopper:        [90,  .95, -1, 39, 10,  2],
-  child:          [96, 1.11,  6, 44, 16,  0],
-  guard:          [87,  .9,  -2, 40,  5,  0],
-  monk:           [89,  .81,  0, 42, 10,  1],
-  pilgrim:        [87,  .78,  1, 39, 10,  0],
-  porter:         [90,  .95,  1, 44, 15,  4],
-  traveller:      [89,  .92, -1, 41, 10,  0],
-};
+import { readFileSync } from 'node:fs';
+const expressions = JSON.parse(readFileSync(new URL('../../../src/render/fx/portraitLayout.json',import.meta.url),'utf8'));
 
 export function expression(role, hair) {
   const [spacing,open,vertical,w,rise,tilt]=expressions[role];
@@ -38,7 +11,6 @@ export function expression(role, hair) {
   const brow=elder?'d9c1a4':light?'99532b':hair;
   const freckles=['honey_pepe','herder_brindle','dock_kid_a','child','villager','tuck'].includes(role);
   const ink=dark?'#431f21':'#853d31';
-  const joyful=['ice_fisher_b','monk'].includes(role);
   const tiltLid=({guard:9,ice_fisher_a:7,old_rook:6,miss_quill:-6,shopper:-5,suds:4})[role]??0;
   const eyeColor=['miss_quill','dock_kid_b','villager'].includes(role)?'#4a7570':light?'#a6662a':elder?'#59615b':'#834029';
   const lid='M-33 10 Q-23 -32 2 -30 Q26 -31 33 5 Q27 24 -1 25 Q-26 23 -33 10Z';
@@ -46,7 +18,6 @@ export function expression(role, hair) {
     <g transform="translate(${210+s*spacing} ${119+vertical}) scale(${s} 1)">
       <ellipse cx="16" cy="56" rx="78" ry="45" fill="url(#blush)"/>
       ${freckles?`<g fill="${ink}" opacity=".52"><circle cx="16" cy="54" r="3.6"/><circle cx="35" cy="48" r="3"/><circle cx="47" cy="61" r="2.6"/><circle cx="-4" cy="47" r="2.5"/></g>`:''}
-      ${joyful?'<path d="M-32 5 Q0 -38 32 5 Q1 -17 -32 5" stroke="#532620" stroke-width="5" stroke-linejoin="round" fill="#532620"/>':`
       <g transform="rotate(${-tiltLid}) scale(1 ${open})">
         <path d="${lid}" fill="#fff1d9"/>
         <g clip-path="url(#eye)">
@@ -56,7 +27,7 @@ export function expression(role, hair) {
           <circle cx="${-3+s*9}" cy="12" r="2.9" fill="#ffd990" opacity=".85"/>
         </g>
         <path d="M-34 11 C-26 -38 21 -52 34 -4 L40 -9 Q40 -1 32 5 C19 -39 -17 -31 -34 11Z" fill="#462226"/>
-      </g>`}
+      </g>
       <path transform="translate(0 ${-42-15*open-s*tilt*.6})" d="M-34 2 Q-6 -18 35 4 Q8 -1 -28 12 Q-39 15 -34 2" fill="#6d3524" opacity=".55"/>
       <path transform="translate(0 ${-45-15*open-s*tilt*.6})" d="M-34 2 Q-4 -19 35 4 Q8 -1 -28 12 Q-39 15 -34 2" fill="#${brow}"/>
       ${elder?'<path d="M25 25 q12 -1 17 -9 M33 30 l10 -4" stroke="#954629" opacity=".55" stroke-width="3" fill="none"/>':''}

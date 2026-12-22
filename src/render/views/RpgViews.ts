@@ -8,6 +8,7 @@ import { NPCS } from '../../content/npcs';
 import { TICK_HZ } from '../../content/tuning';
 import type { Entity } from '../../sim/entity';
 import { Animator } from '../anim/Animator';
+import { bindPortrait, isPortrait, portraitSeed, posePortrait } from '../fx/portrait';
 import { glowTexture } from '../fx/textures';
 import type { PortalDraw } from '../portalShown';
 import type { EntityView } from './EnemyViews';
@@ -227,6 +228,7 @@ export class NpcView implements EntityView {
   /** The model's holder (scaled to the body), breathing when there is no idle clip. */
   private holder: THREE.Object3D | null = null;
   private breathe = false;
+  private portrait?: { pose: THREE.Vector3; seed: number; time: number };
   private updateTrails?: (e: Readonly<Entity>) => void;
 
   constructor(e: Readonly<Entity>, assets: AssetLoader | null = null) {
@@ -258,10 +260,13 @@ export class NpcView implements EntityView {
     this.slot = new ModelSlot(assets, key, (m) => {
       const fit = (MODELS[key as ModelKey] as ModelEntry).fitHeight;
       if (fit) m.root.scale.multiplyScalar(h / fit);
-      if (tint !== undefined) {
-        const t = new THREE.Color(tint);
+      const portrait = isPortrait(key);
+      if (tint !== undefined || portrait) {
+        const t = tint === undefined ? null : new THREE.Color(tint);
         for (const mat of ownMaterials(m.root)) {
-          mat.color.multiply(t);
+          if (t) mat.color.multiply(t);
+          // Each portrait GLB has one painted material. The template still owns its map.
+          if (portrait && mat.map) this.portrait = { pose: bindPortrait(mat, key), seed: portraitSeed(id || key), time: 0 };
           this.mats.push(mat);
         }
       }
@@ -297,6 +302,11 @@ export class NpcView implements EntityView {
   update(e: Readonly<Entity>, alpha: number, dt: number): void {
     placeEntity(this.root, e, alpha);
     this.bob += dt;
+    const face = this.portrait;
+    if (face) {
+      face.time += dt;
+      posePortrait(face.pose, face.time, face.seed);
+    }
     if (this.animator) {
       if (e.npc?.flight && this.holder) {
         this.updateTrails?.(e);

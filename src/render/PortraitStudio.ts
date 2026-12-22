@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { AssetLoader, ModelInstance } from '../assets/AssetLoader';
 import { MODELS, type ModelEntry, type ModelKey } from '../assets/manifest';
 import { NPCS } from '../content/npcs';
+import { bindPortrait, isPortrait, portraitSeed, posePortrait } from './fx/portrait';
 import { Animator } from './anim/Animator';
 import { bindCondorTrails } from './views/condorTrails';
 import { NPC_TINTS } from './views/RpgViews';
@@ -40,6 +41,7 @@ interface Sitter {
   model: ModelInstance;
   animator: Animator;
   materials: THREE.Material[];
+  face?: { pose: THREE.Vector3; seed: number; time: number };
 }
 
 /**
@@ -117,6 +119,10 @@ export class PortraitStudio {
     if (this.wait > 0) return;
     this.wait = 1 / REDRAW_HZ;
     s.animator.update(this.pending);
+    if (s.face) {
+      s.face.time += this.pending;
+      posePortrait(s.face.pose, s.face.time, s.face.seed);
+    }
     this.pending = 0;
     this.draw();
   }
@@ -127,7 +133,12 @@ export class PortraitStudio {
       model.dispose();
       return;
     }
-    const materials = tintModel(model.root, NPC_TINTS[key]);
+    const portrait = isPortrait(key);
+    const materials = tintModel(model.root, NPC_TINTS[key] ?? (portrait ? 0xffffff : undefined));
+    const paint = materials.find(m => m.map);
+    const face = portrait && paint
+      ? { pose: bindPortrait(paint, key), seed: portraitSeed(this.speaker), time: 0 }
+      : undefined;
     const animator = new Animator(model.root, model.clips);
     if (animator.has('flight')) animator.loop('flight', 1, 0);
     else if (animator.has('idle')) animator.loop('idle', 1, 0);
@@ -155,7 +166,7 @@ export class PortraitStudio {
       for (const m of materials) m.dispose();
       return;
     }
-    this.sitter = { model, animator, materials };
+    this.sitter = { model, animator, materials, face };
     this.wait = 0;
   }
 
@@ -230,7 +241,7 @@ export class PortraitStudio {
 }
 
 /** Give a model its own tinted copies of its materials (the template's are shared). */
-function tintModel(root: THREE.Object3D, tint: number | undefined): THREE.Material[] {
+function tintModel(root: THREE.Object3D, tint: number | undefined): THREE.MeshStandardMaterial[] {
   if (tint === undefined) return [];
   const color = new THREE.Color(tint);
   const copies = new Map<THREE.Material, THREE.MeshStandardMaterial>();

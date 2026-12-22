@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { CROWD_SPOTS, type CrowdSpot, type CrowdType } from '../content/world/crowds';
 import { dressBatch, type PopulationLoader } from './populationMesh';
+import { bindPortrait, isPortrait, portraitSeed, posePortrait } from '../render/fx/portrait';
 import type { QualityLevel } from '../render/quality';
 
 /** Most figures drawn at once, per graphics quality (spec §5.6). */
@@ -99,6 +100,8 @@ interface Extent {
 interface Figure {
   spot: CrowdSpot;
   extent: Extent;
+  /** Expression timing follows the figure when distance sorting changes its instance slot. */
+  seed: number;
   /** This figure's share of the way round or along the path, 0 to 1. */
   phase: number;
   /** Where the figure is drawn now, and the offset it took to step aside. */
@@ -108,7 +111,7 @@ interface Figure {
   ox: number; oz: number;
   d2: number;
 }
-interface Batch { mesh: THREE.InstancedMesh; count: number }
+interface Batch { mesh: THREE.InstancedMesh; count: number; poses?: THREE.InstancedBufferAttribute }
 
 const lengthOf = (path: readonly [number, number][], closed: boolean): number => {
   let l = 0;
@@ -148,6 +151,7 @@ export class AmbientCrowd {
   private readonly batches = new Map<CrowdType, Batch>();
   private readonly root = new THREE.Group();
   private readonly scratch = new THREE.Object3D();
+  private readonly pose = new THREE.Vector3();
   private readonly pos = { x: 0, z: 0, heading: 0 };
   private readonly material = new THREE.MeshLambertMaterial({ vertexColors: true });
   private readonly isLoaded: (x: number, z: number) => boolean;
@@ -173,7 +177,8 @@ export class AmbientCrowd {
       for (const [px, pz] of spot.path) radius = Math.max(radius, Math.hypot(px - cx, pz - cz));
       const extent: Extent = { length: lengthOf(spot.path, closed), closed, cx, cz, radius: radius + STEP_ASIDE_M + 1 };
       for (let k = 0; k < spot.count; k++) {
-        this.figures.push({ spot, extent, phase: k / spot.count, x: 0, y: 0, z: 0, heading: 0, bx: 0, bz: 0, ox: 0, oz: 0, d2: 0 });
+        const seed = portraitSeed(`${spot.id}:${k}`);
+        this.figures.push({ spot, extent, seed, phase: k / spot.count, x: 0, y: 0, z: 0, heading: 0, bx: 0, bz: 0, ox: 0, oz: 0, d2: 0 });
       }
     }
     scene.add(this.root);
@@ -218,6 +223,10 @@ export class AmbientCrowd {
       o.position.set(f.x, f.y + bob + float, f.z);
       o.rotation.set(lean, f.heading, 0, 'YXZ');
       o.updateMatrix();
+      if (batch.poses) {
+        posePortrait(this.pose, this.clock, f.seed);
+        batch.poses.setXYZ(batch.count, this.pose.x, this.pose.y, this.pose.z);
+      }
       batch.mesh.setMatrixAt(batch.count++, o.matrix);
     }
     this.shown = near.length;
@@ -225,7 +234,11 @@ export class AmbientCrowd {
     for (const b of this.batches.values()) {
       b.mesh.count = b.count;
       b.mesh.visible = b.count > 0;
-      if (b.count > 0) { b.mesh.instanceMatrix.needsUpdate = true; this.drawCalls++; }
+      if (b.count > 0) {
+        b.mesh.instanceMatrix.needsUpdate = true;
+        if (b.poses) b.poses.needsUpdate = true;
+        this.drawCalls++;
+      }
     }
   }
 
@@ -288,19 +301,27 @@ export class AmbientCrowd {
   }
 
   private batch(type: CrowdType): Batch {
-    let b = this.batches.get(type);
-    if (!b) {
-      const mesh = new THREE.InstancedMesh(crowdGeometry(type), this.material, CROWD_CAP.high);
-      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      mesh.frustumCulled = false;
-      mesh.castShadow = false;
-      mesh.name = `crowd:${type}`;
-      mesh.count = 0;
-      this.root.add(mesh);
-      if (this.load) void dressBatch(mesh, `crowd_${type}`, this.load);
-      b = { mesh, count: 0 };
-      this.batches.set(type, b);
+    const existing = this.batches.get(type);
+    if (existing) return existing;
+    const mesh = new THREE.InstancedMesh(crowdGeometry(type), this.material, CROWD_CAP.high);
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    mesh.frustumCulled = false;
+    mesh.castShadow = false;
+    mesh.name = `crowd:${type}`;
+    mesh.count = 0;
+    this.root.add(mesh);
+    const batch: Batch = { mesh, count: 0 };
+    if (this.load) {
+      const key = `crowd_${type}`;
+      void dressBatch(mesh, key, this.load).then(() => {
+        if (!mesh.parent || !mesh.material.map || !isPortrait(key)) return;
+        batch.poses = new THREE.InstancedBufferAttribute(new Float32Array(CROWD_CAP.high * 3), 3);
+        batch.poses.setUsage(THREE.DynamicDrawUsage);
+        mesh.geometry.setAttribute('portraitPose', batch.poses);
+        bindPortrait(mesh.material, key);
+      });
     }
-    return b;
+    this.batches.set(type, batch);
+    return batch;
   }
 }

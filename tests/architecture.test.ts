@@ -83,8 +83,8 @@ function staticGraph(roots: string[]): Set<string> {
 const DEFERRED = [
   // Other modes and dev tools (main.ts, App's dungeon mode).
   'app/PvpArenaMode.ts', 'render/dungeon/DungeonView.ts', 'debug/qa.ts', 'debug/placementEditor.ts', 'debug/Overlay.ts', 'debug/frameData.ts',
-  // Wildlife (WorldSession).
-  'world/AmbientLife.ts',
+  // Wildlife and crowds (WorldSession).
+  'world/AmbientLife.ts', 'world/AmbientCrowd.ts',
   // The tabbed menu and what only it draws (ui/gameMenuShell.ts).
   'ui/gameMenu.ts', 'ui/mapTab.ts', 'ui/relicsTab.ts',
   // The deferred world views (WorldViews, App's dialogue portraits).
