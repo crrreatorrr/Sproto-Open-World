@@ -1,4 +1,4 @@
-"""Orchard warden demonstrations, in Y-up design coordinates at 24 fps."""
+"""Maple Terraces warden animations, in Y-up design coordinates at 24 fps."""
 from math import sin, cos, sqrt, tau
 from mathutils import Quaternion, Matrix
 from forms import vec, blender, bpy
@@ -116,6 +116,7 @@ class Pose:
         if not model.alder:
             # Keep the trailing hair on the free side of the shoulder strap.
             self.set('Pony',self.on('Head',self.bind['Pony']),turn(.053*weight,-.96*weight))
+        self.ears()
         self.tail(turn(-.17*weight,.34*sin(t*2)))
         for leg,joint,_,_ in model.leg_blends:
             self.plant(leg,joint,f,STEPS)
@@ -154,6 +155,7 @@ class Pose:
                  turn(-.033*sin(t*3+.6)+.19*lean,gaze,.23*sway))
         if not alder:
             self.set('Pony',self.on('Head',self.bind['Pony']),turn(.026*breath,.59*gaze))
+        self.ears(f)
         self.tail(rock,f,swishes)
         for leg,joint,_,_ in self.model.leg_blends:
             self.plant(leg,joint,f,IDLE_STEPS)
@@ -161,6 +163,19 @@ class Pose:
             self.thrust(0,planted=True)
         else:
             self.shoot(0)
+
+    def ears(self,f=0):
+        # Flick one ear back, overshoot slightly and settle. On a paired
+        # flick the second ear responds a few frames after the first.
+        if self.model.alder:
+            beats = ([(27,.83),(225,1)],[(150,1),(228,.55)])
+        else:
+            beats = ([(105,.91),(246,.75)],[(12,.77),(108,.56),(195,1)])
+        for side,events in zip((1,-1),beats):
+            name = 'LeftEar' if side>0 else 'RightEar'
+            flick = sum(a*path(f-k,(-3,0),(0,1),(3,-.14),(9,0)) for k,a in events)
+            q = turn(-.39*flick,.32*side*flick,-.31*side*flick)
+            self.set(name,self.on('Head',self.bind[name]),self.world['Head'][1]@q)
 
     def tail(self,base,f=0,swishes=()):
         # The wave travels from the dock to the tip, which swings past

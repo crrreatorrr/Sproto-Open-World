@@ -14,6 +14,14 @@ it.each(['rowan', 'alder'])('%s demonstrates once in profile after the lesson cl
   };
   vi.stubGlobal('document', { createElement: () => ({ getContext: () => ctx }) });
   const model = new THREE.Group();
+  // As exported by Blender, local -Y looks forward and Z points up.
+  const neck = new THREE.Bone();
+  neck.name = 'mixamorigHead';
+  neck.rotation.x = -Math.PI / 2;
+  neck.position.y = 1.7;
+  const rest = neck.quaternion.clone();
+  model.add(neck);
+  const looking = () => new THREE.Vector3(0, -1, 0).applyQuaternion(neck.quaternion).x;
   const clip = (name: string, height: number) => new THREE.AnimationClip(name, 1, [
     new THREE.NumberKeyframeTrack('.position[y]', [0, 1], [height, height]),
   ]);
@@ -33,6 +41,23 @@ it.each(['rowan', 'alder'])('%s demonstrates once in profile after the lesson cl
   };
   try {
     await Promise.resolve();
+    e.tf.yaw = 0;
+    me.tf.pos.x = 2;
+    frames(60);
+    expect(looking()).toBeGreaterThan(.55);
+    expect(view.root.rotation.y).toBe(0);
+    me.tf.pos.x = -2;
+    frames(60);
+    expect(looking()).toBeLessThan(-.55);
+    me.tf.pos.z = 7;
+    frames(130);
+    expect(neck.quaternion.angleTo(rest)).toBeLessThan(.002);
+    me.tf.pos.x = 0;
+    me.tf.pos.z = -2;
+    frames(60);
+    expect(neck.quaternion.angleTo(rest)).toBeLessThan(.002);
+    me.tf.pos.z = 2;
+    e.tf.yaw = 1;
     me.progress!.dialogue = { npc: id, node: 'drill' };
     frames(30);
     expect(model.position.y).toBe(0);
@@ -42,6 +67,7 @@ it.each(['rowan', 'alder'])('%s demonstrates once in profile after the lesson cl
     e.tf.yaw = 0;
     frames(30);
     expect(model.position.y).toBeCloseTo(1);
+    expect(neck.quaternion.angleTo(rest)).toBeLessThan(.002);
     expect(Math.abs(view.root.rotation.y)).toBeCloseTo(Math.PI / 2);
     expect(e.tf.yaw).toBe(0);
     frames(60);

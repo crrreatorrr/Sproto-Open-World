@@ -51,9 +51,6 @@ export const LIFE_NPCS: Record<string, NpcDef> = {
   bean: resident('bean', 'Bean', 1.1, 0.3, [[260, 75], [260, 78], [257, 78], [257, 75]], 'play', 1),
   // By the honey logs in the Orchard.
   honey_pepe: resident('honey_pepe', 'Honey Pepe', 1.8, 0.4, [[132.2, 224], [129.2, 224]], 'carry', 4),
-  // Two fixed lookouts north of the logs. Each warden can turn to a visitor without leaving the post.
-  rowan: resident('rowan', 'Rowan', 2.25, 0.75, [[136, 232]], undefined, 6),
-  alder: resident('alder', 'Alder', 2.4, 0.8, [[130, 232]], undefined, 6),
   // On the green; the bread oven (prop_bread_oven) waits for world-src/sproutvale.
   baker_rye: resident('baker_rye', 'Baker Rye', 1.8, 0.4, [[232.3, 85.3], [235.3, 85.3]], 'carry', 4),
   // On the Millrun bridge.
@@ -84,6 +81,9 @@ export const LIFE_NPCS: Record<string, NpcDef> = {
   brother_rake: resident('brother_rake', 'Brother Rake', 1.8, 0.4, [[253, 966], [247, 966]], 'sweep', 4),
   // On a landing of the temple stair.
   pilgrim_sage: resident('pilgrim_sage', 'Pilgrim Sage', 1.8, 0.4, [[261, 912], [258, 912]], 'sit', 6),
+  // The clearing northeast of the Shrine Lion’s court. Leave room for the bow and spear drills.
+  rowan: resident('rowan', 'Rowan', 2.25, 0.75, [[467, 1266]], undefined, 6),
+  alder: resident('alder', 'Alder', 2.4, 0.8, [[460, 1266]], undefined, 6),
   // The Frostspine.
   // The Lowpine Meadow.
   herder_brindle: resident('herder_brindle', 'Herder Brindle', 1.8, 0.4, [[346, 1712], [346, 1718], [340, 1718], [340, 1712]], undefined, 3),
@@ -177,8 +177,6 @@ export const LIFE_REGION: Partial<RegionContent> = {
     at('dill', [251, 13.6, 75.5]),
     at('bean', [257, 13.6, 75]),
     at('honey_pepe', [129.2, 9.6, 224]),
-    at('rowan', [136, 9.56, 232], -Math.PI * 0.9),
-    at('alder', [130, 9.54, 232], Math.PI * 0.9),
     at('baker_rye', [235.3, 13.6, 85.3]),
     at('fisher_reed', [405.7, 7.1, 152.2]),
     at('lark_busker', [766, 14.6, 244]),
@@ -193,6 +191,8 @@ export const LIFE_REGION: Partial<RegionContent> = {
     at('brushwell', [189.5, 28.1, 959]),
     at('brother_rake', [247, 31.1, 966]),
     at('pilgrim_sage', [258, 28.1, 912]),
+    at('rowan', [467, 31, 1266], -Math.PI * 0.9),
+    at('alder', [460, 31, 1266], Math.PI * 0.9),
     at('herder_brindle', [340, 44.8, 1712]),
     at('old_rook', [322, 112.1, 2220]),
     at('ice_fisher_a', [440, 54.5, 1942]),
@@ -366,7 +366,7 @@ export const LIFE_DIALOGUE: Record<string, DialogueGraph> = {
       bark: { speaker: 'Rowan', text: 'Step lightly, friend. There are fresh tracks here.' },
       hello: {
         speaker: 'Rowan',
-        text: 'I’m Rowan, trail warden. See those prints by the honey logs? A rabbit crossed here before dawn.',
+        text: 'I’m Rowan, trail warden. See those prints at the edge of the clearing? A rabbit crossed here before dawn.',
         choices: [
           { text: 'How can you tell?', next: 'tracks' },
           { text: 'Can I see you shoot?', next: 'drill' },
@@ -378,7 +378,7 @@ export const LIFE_DIALOGUE: Record<string, DialogueGraph> = {
       },
       tracks: {
         speaker: 'Rowan',
-        text: 'The long prints land ahead of the little ones. She came running out of Thornwood. I’d like to know what frightened her.',
+        text: 'The long prints land ahead of the little ones. She came up from the lower terraces in a hurry. Something startled her.',
       },
     },
   },
@@ -389,9 +389,9 @@ export const LIFE_DIALOGUE: Record<string, DialogueGraph> = {
       bark: { speaker: 'Alder', text: 'Hold a moment. Listen for the crows.' },
       hello: {
         speaker: 'Alder',
-        text: 'Alder. I keep the trail back to the green open. If the crows take flight all at once, watch the scarecrow field.',
+        text: 'I’m Alder. We rarely get visitors this far from the paths. The crows told me you were coming.',
         choices: [
-          { text: 'What’s hiding in the fields?', next: 'watch' },
+          { text: 'How did they tell you?', next: 'watch' },
           { text: 'Show me your spear drill.', next: 'drill' },
         ],
       },
@@ -401,7 +401,7 @@ export const LIFE_DIALOGUE: Record<string, DialogueGraph> = {
       },
       watch: {
         speaker: 'Alder',
-        text: 'Grunts use those rows for cover. Even at my height, I can lose sight of them. The crows never do.',
+        text: 'One took flight, then another, all the way up the slope. When the Shrine Lion stirs, they all go at once.',
       },
     },
   },

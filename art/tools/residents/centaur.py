@@ -40,7 +40,9 @@ class Warden(Person):
         sculpt(self)
         self.hairdo()
         turn = Euler((-.018,.074 if self.alder else -.052,.008)).to_matrix()
-        for p in self.points[first:]:
+        # Apply the portrait fitting to the ear pivots as well as the mesh.
+        ears = [self.bones[name][0] for name in ('LeftEar','RightEar')]
+        for p in self.points[first:]+ears:
             q = p-vec((0,2.76,0))
             q.x *= .954 if self.alder else .905
             q.z *= .965
@@ -323,10 +325,12 @@ class Warden(Person):
                            (.497*s,3.13-d,.079+d),(.394*s,2.956-d+tuck*.55,.22+d-tuck),
                            (.507*s,2.867-d+tuck,.219+d-tuck)],[.101,.13,.117,.108,.075,.063,.007],
                            linear(hair)*(1.42-.15*j),5,paint='hair')
+            self.bone('LeftEar' if s>0 else 'RightEar',(.296*s,3.706,0),'Head')
             self.path([(.296*s,3.706,0),(.381*s,3.913,.047),(.431*s,4.181,.092)],
                       [.114,.139,.013],hair,7)
             self.path([(.313*s,3.755,.102),(.387*s,3.917,.146),(.427*s,4.12,.114)],
                       [.053,.071,.01],'ffbd83',6)
+            self.part = 'Head'
         if self.alder:
             return
         self.lathe((0,3.556,-.04),[(-.047,.539,.52,HIDE),(.008,.547,.535,GOLD),

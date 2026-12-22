@@ -5,7 +5,7 @@ import { MODELS, type ModelEntry, type ModelKey } from '../../assets/manifest';
 import { CHEST_OPEN_ANGLE, chestLidAngle } from '../../content/chest';
 import { ITEMS } from '../../content/items';
 import { NPCS } from '../../content/npcs';
-import { TICK_HZ } from '../../content/tuning';
+import { PLAYER_BODY, TICK_HZ } from '../../content/tuning';
 import type { Entity } from '../../sim/entity';
 import { Animator } from '../anim/Animator';
 import { bindPortrait, isPortrait, portraitSeed, posePortrait } from '../fx/portrait';
@@ -14,6 +14,7 @@ import type { PortalDraw } from '../portalShown';
 import type { EntityView } from './EnemyViews';
 import { bindCondorTrails } from './condorTrails';
 import { lerpAngle, placeEntity } from './interp';
+import { WardenGaze } from './wardenGaze';
 
 /**
  * Views for the world objects (plan §5, M4): villagers, shrines, chests, pickups and one-use
@@ -225,6 +226,7 @@ export class NpcView implements EntityView {
   /** The gorilla greets new arrivals, then beats its chest occasionally on the green. */
   private nextDisplay = Infinity;
   private requested = false;
+  private gaze?: WardenGaze;
   private practiceYaw = 0;
   private practiceWeight = 0;
   private walks = false;
@@ -292,6 +294,10 @@ export class NpcView implements EntityView {
           this.tag.position.y = h * 1.2 + 0.32;
           this.nextDisplay = this.bob + 2.5;
         }
+        if (key === 'npc_rowan' || key === 'npc_alder') {
+          const head = m.root.getObjectByName('mixamorigHead');
+          if (head) this.gaze = new WardenGaze(head, head.getObjectByName('mixamorigPony'));
+        }
         this.walks = anim.has('walk');
         anim.loop('idle', this.idleRate, 0);
         // Out of step with the other villagers.
@@ -308,6 +314,7 @@ export class NpcView implements EntityView {
   update(e: Readonly<Entity>, alpha: number, dt: number): void {
     placeEntity(this.root, e, alpha);
     this.bob += dt;
+    this.gaze?.restore();
     const face = this.portrait;
     if (face) {
       face.time += dt;
@@ -359,6 +366,7 @@ export class NpcView implements EntityView {
     if (!anim.overridden) anim.loop('idle', this.idleRate);
     this.practiceWeight = THREE.MathUtils.clamp(this.practiceWeight + (anim.overridden ? 3 : -3) * dt, 0, 1);
     this.root.rotation.y = lerpAngle(this.root.rotation.y, this.practiceYaw, this.practiceWeight);
+    this.gaze?.look(this.root, me.tf.pos, me.body?.height ?? PLAYER_BODY.height, dt, anim.overridden || this.practiceWeight > 0);
   }
 
   dispose(): void {

@@ -86,59 +86,6 @@ honey_pepe: {
 },
 ```
 
-### Rowan and Alder, the Trail Wardens (`npc_rowan`, `npc_alder`)
-
-Two centaurs keep watch just north of the Orchard honey logs. Rowan reads the tracks at her feet. Alder keeps an eye on the distant fields.
-
-```ts
-rowan: {
-  id: 'rowan',
-  entry: [{ node: 'hello' }],
-  nodes: {
-    bark: { speaker: 'Rowan', text: 'Step lightly, friend. There are fresh tracks here.' },
-    hello: {
-      speaker: 'Rowan',
-      text: 'I’m Rowan, trail warden. See those prints by the honey logs? A rabbit crossed here before dawn.',
-      choices: [
-        { text: 'How can you tell?', next: 'tracks' },
-        { text: 'Can I see you shoot?', next: 'drill' },
-      ],
-    },
-    drill: {
-      speaker: 'Rowan',
-      text: 'Stand clear of the bow. Watch my fingers as I let the string go.',
-    },
-    tracks: {
-      speaker: 'Rowan',
-      text: 'The long prints land ahead of the little ones. She came running out of Thornwood. I’d like to know what frightened her.',
-    },
-  },
-},
-alder: {
-  id: 'alder',
-  entry: [{ node: 'hello' }],
-  nodes: {
-    bark: { speaker: 'Alder', text: 'Hold a moment. Listen for the crows.' },
-    hello: {
-      speaker: 'Alder',
-      text: 'Alder. I keep the trail back to the green open. If the crows take flight all at once, watch the scarecrow field.',
-      choices: [
-        { text: 'What’s hiding in the fields?', next: 'watch' },
-        { text: 'Show me your spear drill.', next: 'drill' },
-      ],
-    },
-    drill: {
-      speaker: 'Alder',
-      text: 'Give me room. Watch how quickly the tip comes back to guard.',
-    },
-    watch: {
-      speaker: 'Alder',
-      text: 'Grunts use those rows for cover. Even at my height, I can lose sight of them. The crows never do.',
-    },
-  },
-},
-```
-
 ### Baker Rye (`npc_baker_rye`)
 
 At the new bread oven on the green.
@@ -617,6 +564,59 @@ pilgrim_sage: {
 ```
 
 ---
+
+### Rowan and Alder, the Trail Wardens (`npc_rowan`, `npc_alder`)
+
+Rowan and Alder keep watch in a clearing northeast of the Shrine Lion’s court. Rowan reads the tracks at her feet. Alder listens for the crows.
+
+```ts
+rowan: {
+  id: 'rowan',
+  entry: [{ node: 'hello' }],
+  nodes: {
+    bark: { speaker: 'Rowan', text: 'Step lightly, friend. There are fresh tracks here.' },
+    hello: {
+      speaker: 'Rowan',
+      text: 'I’m Rowan, trail warden. See those prints at the edge of the clearing? A rabbit crossed here before dawn.',
+      choices: [
+        { text: 'How can you tell?', next: 'tracks' },
+        { text: 'Can I see you shoot?', next: 'drill' },
+      ],
+    },
+    drill: {
+      speaker: 'Rowan',
+      text: 'Stand clear of the bow. Watch my fingers as I let the string go.',
+    },
+    tracks: {
+      speaker: 'Rowan',
+      text: 'The long prints land ahead of the little ones. She came up from the lower terraces in a hurry. Something startled her.',
+    },
+  },
+},
+alder: {
+  id: 'alder',
+  entry: [{ node: 'hello' }],
+  nodes: {
+    bark: { speaker: 'Alder', text: 'Hold a moment. Listen for the crows.' },
+    hello: {
+      speaker: 'Alder',
+      text: 'I’m Alder. We rarely get visitors this far from the paths. The crows told me you were coming.',
+      choices: [
+        { text: 'How did they tell you?', next: 'watch' },
+        { text: 'Show me your spear drill.', next: 'drill' },
+      ],
+    },
+    drill: {
+      speaker: 'Alder',
+      text: 'Give me room. Watch how quickly the tip comes back to guard.',
+    },
+    watch: {
+      speaker: 'Alder',
+      text: 'One took flight, then another, all the way up the slope. When the Shrine Lion stirs, they all go at once.',
+    },
+  },
+},
+```
 
 ## The Frostspine
 

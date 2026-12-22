@@ -11,10 +11,12 @@ import { OBJECTS } from '../../src/content/objects';
 import { LIFE_ANIMALS, LIFE_DIALOGUE, LIFE_NPCS, LIFE_QUESTS, LIFE_REGION } from '../../src/content/packs/life';
 import { QUESTS, type Condition, type Effect } from '../../src/content/quests';
 import { CROWD_SPOTS } from '../../src/content/world/crowds';
-import { CELL_RES, cellOf, type CellData, type RegionManifest } from '../../src/content/world/format';
+import { decodeCellBin } from '../../src/content/world/codec';
+import { cellOf, type CellData, type RegionManifest } from '../../src/content/world/format';
 import { REGIONS, regionAt, type RegionId } from '../../src/content/world/regions';
 import type { RegionContent } from '../../src/content/world/sproutvaleContent';
-import { choose, evs, interact, stand, standBy, tick1, village, VILLAGE_Y } from '../sim/m3Helpers';
+import { WORLD_CONTENT } from '../../src/content/world/worldContent';
+import { choose, evs, interact, stand, tick1, village } from '../sim/m3Helpers';
 import { bakedGround } from './bakedGround';
 
 /**
@@ -47,22 +49,37 @@ describe('life: residents and travellers', () => {
     }
   });
 
-  it('the two Orchard wardens can be approached separately and stay at their posts', async () => {
+  it('the wardens share a secluded, level clearing in the Maple Terraces and keep their posts', async () => {
     const wardens = [placed('rowan')!, placed('alder')!];
     const [a, b] = wardens.map(n => n.pos);
-    expect(Math.hypot(a[0] - b[0], a[2] - b[2])).toBeGreaterThan(5);
+    const separation = Math.hypot(a[0] - b[0], a[2] - b[2]);
+    expect(separation).toBeGreaterThanOrEqual(6);
+    expect(separation).toBeLessThanOrEqual(8);
     const [cx, cz] = cellOf(a[0], a[2]);
-    const { w, prog } = await village({ populate: false });
+    const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/world/zen/region.json'), 'utf8')) as RegionManifest;
+    const cell = manifest.cells.find(c => c.cx === cx && c.cz === cz)!;
+    const { heights } = decodeCellBin(fs.readFileSync(path.join(ROOT, 'public', cell.bin)), manifest.heightRange);
+    const neighbours = [...WORLD_CONTENT.npcs, ...WORLD_CONTENT.enemies, ...WORLD_CONTENT.camps]
+      .filter(other => !wardens.some(n => n.id === other.id));
+    const { w, prog, p } = await village({ populate: false });
     try {
-      w.loadCell({ cx, cz, heights: new Float32Array(CELL_RES * CELL_RES).fill(VILLAGE_Y), shapes: [] });
+      w.loadCell({ cx, cz, heights, shapes: [] });
       w.populateWorld({
-        npcs: wardens.map(n => ({ ...n, pos: [n.pos[0], VILLAGE_Y, n.pos[2]] })),
+        npcs: wardens,
         shrines: [], chests: [], enemies: [], triggers: [],
       });
-      for (const { id, pos: [x, , z] } of wardens) {
+      for (const { id, pos: [x, y, z] } of wardens) {
         expect(LIFE_NPCS[id].route?.points).toEqual([[x, z]]);
-        expect(regionAt(x, z).id).toBe('sproutvale');
-        standBy(w, id, 2);
+        expect(regionAt(x, z).id).toBe('zen');
+        expect(cellOf(x, z)).toEqual([cx, cz]);
+        expect(Math.min(...neighbours.map(n => Math.hypot(x - n.pos[0], z - n.pos[2])))).toBeGreaterThan(90);
+        expect(ground.waterEdge(x, z)).toBeGreaterThan(50);
+        expect(ground.propEdge(x, z)).toBeGreaterThan(10);
+        for (const dx of [-5, 0, 5]) for (const dz of [-5, 0, 5]) {
+          expect(ground.heightAt(x + dx, z + dz)).toBeCloseTo(y, 1);
+        }
+        w.teleportPlayer(0, { x, y: y + 0.05, z: z - 2 });
+        p.tf.yaw = p.tf.prevYaw = 0;
         for (let i = 0; i < 12; i++) tick1(w);
         tick1(w, interact());
         expect(prog().dialogue).toMatchObject({ npc: id, node: 'hello' });
