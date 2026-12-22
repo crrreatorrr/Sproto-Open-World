@@ -52,7 +52,7 @@ const SHOOTER_BOSSES = 'sproto-shooter-bosses';
  * landmarks. Each becomes models/props/<name>.glb and a generated models/props/<name>-lod1.glb.
  */
 const WORLD_PROPS = [
-  'grove_tree', 'grove_pines', 'grove_boulder', 'grove_stones', 'grove_hedge', 'grove_reeds', 'grove_root_wall',
+  'grove_boulder', 'grove_stones', 'grove_hedge', 'grove_reeds', 'grove_root_wall',
   'grove_shed', 'grove_barn_roof', 'grove_silo', 'grove_water_tower', 'grove_tower', 'grove_beanstalk', 'grove_bridge',
   'grove_crops', 'grove_hay', 'grove_scarecrow', 'grove_pumpkin', 'well', 'frost_beacon', 'frost_gate', 'skyline_crane',
   'underworks_hoist',
@@ -495,7 +495,13 @@ const commits = {};
 const ffmpeg = hasFfmpeg();
 let copied = 0, skipped = 0;
 
-for (const [repo, rel, destRel, recipe] of FILES) {
+// The Blender tree kit now owns both tiers. Retire the sibling attribution even on
+// a checkout without the sibling repositories (node tools/import-sibling-assets.mjs --manifest-only).
+for (const tree of ['grove_tree', 'grove_pines']) {
+  delete manifest.files[`models/props/${tree}.glb`];
+  delete manifest.files[`models/props/${tree}-lod1.glb`];
+}
+for (const [repo, rel, destRel, recipe] of process.argv.includes('--manifest-only') ? [] : FILES) {
   const src = path.join(GAMES, repo, rel);
   if (!fs.existsSync(src)) {
     console.error(`missing: ${repo}/${rel}`);

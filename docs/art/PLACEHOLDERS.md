@@ -21,14 +21,14 @@ Where each row comes from:
 | [Creatures](#creatures) | 0 | 0 | [making-assets.md](making-assets.md#creatures-and-bosses) |
 | [Bosses](#bosses) | 0 | 0 | [making-assets.md](making-assets.md#creatures-and-bosses) |
 | [Characters](#characters) | 20 | 0 | [making-assets.md](making-assets.md#characters) |
-| [Buildings and structures](#buildings-and-structures) | 30 | 0 | [making-assets.md](making-assets.md#buildings-and-world-props) |
+| [Buildings and structures](#buildings-and-structures) | 29 | 1 | [making-assets.md](making-assets.md#buildings-and-world-props) |
 | [Props and interactables](#props-and-interactables) | 62 | 0 | [making-assets.md](making-assets.md#buildings-and-world-props) |
 | [Held and worn items](#held-and-worn-items) | 23 | 0 | [making-assets.md](making-assets.md#held-and-worn-items) |
 | [Item icons](#item-icons) | 94 | 0 | [making-assets.md](making-assets.md#item-icons) |
 | [Visual effects](#visual-effects) | 28 | 0 | [making-assets.md](making-assets.md#visual-effects) |
 | [Sounds and music](#sounds-and-music) | 44 | 0 | [making-assets.md](making-assets.md#sounds-and-music) |
 | [Interface](#interface) | 1 | 0 | [making-assets.md](making-assets.md#interface) |
-| **Total** | **302** | **0** | |
+| **Total** | **301** | **1** | |
 
 Built by another workstream, so not placeholders here: `ui_lucidity_meter` (pacha-dream), `ui_bark_bubble` (pacha-npc-routes), `ui_mastery_ranks` (pacha-growth), `ui_ley_compass` (pacha-growth).
 
@@ -84,7 +84,7 @@ How to make one: [making-assets.md](making-assets.md#buildings-and-world-props).
 | `bld_eyrie_camp` | HD brief: Frostspine, the Eyrie shelf | the `market_stall` prop stands in (world-src/mountains) | placeholder | Eyrie camp: a 6 × 5 m shelf: one tent, rope gear | `bld_eyrie_camp` |
 | `bld_fennel_workshop` | world pacha; HD brief: Pacha, the Waking Glade | greybox GLB `models/props/pacha_fennel_workshop.glb` | placeholder | Fennel's workshop: a hollow tree 7 m across, 9 m tall | `bld_fennel_workshop` |
 | `bld_foundry` | HD brief: Bellmere Old Town | the `town_house_blue` mesh stands in (kind `bellmere_foundry`, world-src/town) | placeholder | Tolly's foundry: 8 × 10 m footprint, 7 m walls, chimney to 12 m | `bld_foundry` |
-| `bld_heartwood_tree` | world pacha; HD brief: Pacha, the centre | greybox GLB `models/props/pacha_heartwood_tree.glb` | placeholder | The Heartwood: a hollow tree 60 m tall, trunk 26 m across; the arena inside 22 m across | `bld_heartwood_tree` |
+| `bld_heartwood_tree` | world pacha; HD brief: Pacha, the centre | Retired greybox | real: `models/props/pacha_heartwood_tree.glb` | The Heartwood: a hollow tree 60 m tall, trunk 26 m across; the arena inside 22 m across | `bld_heartwood_tree` |
 | `bld_hidden_groves` | world pacha; HD brief: Pacha (the Glade and each land) | greybox GLB `models/props/pacha_hedge_wall.glb`; greybox GLB `models/props/pacha_illusion_hedge.glb` | placeholder | Hidden groves (×5): each a 15–20 m glade | `bld_hidden_groves` |
 | `bld_illusion_wall` | world pacha; pack pacha; HD brief: Pacha (the Glade, the lands, the Library) | greybox GLB `models/props/pacha_hedge_wall.glb`; greybox GLB `models/props/pacha_illusion_hedge.glb` | placeholder | Illusion wall: cliff or hedge stretches 6–12 m long, 4–8 m tall | `bld_illusion_wall` |
 | `bld_jay_nest` | HD brief: Bellmere clock tower roof | the `grove_hay` mesh stands in (kind `bellmere_jay_nest`, world-src/town) | placeholder | The Jays' nest: 5 m across, 1.8 m tall, on the roof's slope | `bld_jay_nest` |

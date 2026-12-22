@@ -34,9 +34,6 @@
     "pacha_glow_mushrooms": {
       "landmark": false
     },
-    "pacha_heartwood_tree": {
-      "landmark": true
-    },
     "pacha_hedge_wall": {
       "landmark": false
     },

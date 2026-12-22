@@ -413,6 +413,19 @@ function buildingRows(existing: Map<string, Row>): Row[] {
       addSource(id, GREYBOX_LIST);
     }
   }
+  // Finished environment-kit buildings replace the corresponding greybox in the same world slot.
+  const kit = JSON.parse(read('art/source/env/ENV_PROPS.json')).props as Record<string, { landmark: boolean }>;
+  for (const { region, model } of worldKinds()) {
+    if (!kit[model]?.landmark || !model.startsWith(region + '_')) continue;
+    const id = 'bld_' + model.slice(region.length + 1);
+    if (!HD_BY_ID.has(id)) continue;
+    const r = row(id);
+    r.status = 'real';
+    r.file = `models/props/${model}.glb`;
+    r.usedIn = regionsOf(model).join('; ');
+    r.looks.push('Retired greybox');
+    addSource(id, 'art/source/env/ENV_PROPS.json');
+  }
   // world-src kinds named for a building that re-use another mesh (`willow_sprig_hut` → grove_shed).
   for (const k of worldKinds()) {
     if (k.kind === k.model) continue;

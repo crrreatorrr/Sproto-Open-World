@@ -25,7 +25,7 @@ import path from 'node:path';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SOURCE = path.join(ROOT, 'art/source/env');
 const OUT = path.join(ROOT, 'public/assets/models/props');
-const KITS = ['town', 'mountains', 'river', 'waterfalls', 'zen', 'sproutvale-details', 'giant-groves'];
+const KITS = ['town', 'mountains', 'river', 'waterfalls', 'zen', 'sproutvale-details', 'giant-groves', 'trees'];
 const LOD1_RATIO = 0.3;
 const LOD1_ERROR = 0.05;
 
@@ -75,11 +75,11 @@ const weldByPosition = () => (doc) => {
   }
 };
 
-/** Opaque kit parts never sample a texture: drop their UVs (water sheets keep theirs, the game scrolls them). */
+/** Drop UVs only from untextured parts (water sheets keep theirs, the game scrolls them). */
 const dropUnusedUvs = () => (doc) => {
   for (const mesh of doc.getRoot().listMeshes()) {
     for (const prim of mesh.listPrimitives()) {
-      if (prim.getMaterial()?.getName() !== 'fx_water') prim.setAttribute('TEXCOORD_0', null);
+      if (!prim.getMaterial()?.getBaseColorTexture() && prim.getMaterial()?.getName() !== 'fx_water') prim.setAttribute('TEXCOORD_0', null);
     }
   }
 };
@@ -121,6 +121,8 @@ for (const kit of KITS) {
   for (const [name, p] of Object.entries(manifest.props)) if (p.kit === kit) delete manifest.props[name];
   for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.glb')).sort()) {
     const name = file.replace(/\.glb$/, '');
+    // The arboretum supersedes the original regional silhouettes even on a single-kit rebuild.
+    if (kit !== 'trees' && fs.existsSync(path.join(SOURCE, 'trees', file))) continue;
     const raw = new Uint8Array(fs.readFileSync(path.join(dir, file)));
     fs.writeFileSync(path.join(OUT, `${name}.glb`), await lod0(raw));
     const authoredLod1 = path.join(dir, 'lod1', file);
