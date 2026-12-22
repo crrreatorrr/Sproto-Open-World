@@ -88,7 +88,7 @@ export const RELIC_COPY: Record<string, RelicCopy> = {
     'Clears Burn within 6 m and grants Burn immunity for 3 s.', 'Once per placement.', 0.5),
   totem_skylure_post: totem('totem_skylure_post', "Flyers come down to look. That's enough.",
     'An ugly little post still brings flyers down to look.',
-    'A flying enemy within 30 m glides low for 2 s, once per placement. Bosses: once per phase.', null, 2),
+    'A Drake within 30 m glides low for 2 s, once per placement and once per phase of its fight.', null, 2),
 };
 
 export const relicCopy = (id: string): RelicCopy | undefined => RELIC_COPY[id];

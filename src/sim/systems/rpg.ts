@@ -345,7 +345,9 @@ export function countFor(o: Objective, events: readonly SimEvent[], e: Entity, e
         if (ev.type === 'death' && ev.killer === e.id) {
           const dead = entities.find((x) => x.id === ev.entity);
           const def = dead?.brain ? ENEMIES[dead.brain.def] : undefined;
-          if (def && (def.id === o.tag || def.tags?.includes(o.tag))) n++;
+          // A boss placed again elsewhere under its own name is not the one its quest is about (docs' D-3).
+          const another = !!def?.boss && dead!.brain!.unique !== undefined && dead!.brain!.unique !== def.id;
+          if (def && ((def.id === o.tag && !another) || def.tags?.includes(o.tag))) n++;
         }
         break;
       case 'feat':

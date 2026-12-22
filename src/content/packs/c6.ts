@@ -24,7 +24,7 @@ export interface DrakeDef {
   spellReach: number;
   /** Broken: ticks to come down, then ticks gliding `height` m above the field at `speed` m/s (the melee window). */
   glide: { descendTicks: number; ticks: number; height: number; speed: number };
-  /** The world flag that brings it down to fight. */
+  /** The world flag that brings the Orchard's Drake down to fight (sim/systems/drake.ts). */
   wakeFlag: string;
 }
 

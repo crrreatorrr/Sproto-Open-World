@@ -167,7 +167,8 @@ function lureFlyer(ctx: Ctx, _owner: Entity, placed: PlacedTotem): void {
   for (const o of ctx.entities) {
     const def = o.brain ? ENEMIES[o.brain.def] : undefined;
     if (!def?.drake && def?.model !== 'drake') continue;
-    if (o.combat?.action?.kind === 'dead') continue;
+    // One still asleep high over its arena doesn't see the post, and its pull isn't spent on it.
+    if (o.combat?.action?.kind === 'dead' || o.boss?.state === 'idle') continue;
     const d = flatDist(o.tf.pos, placed);
     if (d < bestD) {
       best = o;
