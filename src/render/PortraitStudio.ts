@@ -153,7 +153,7 @@ export class PortraitStudio {
       // The muzzle projects forward of the chest in the four-point stance.
       this.camera.position.set(0.48, 1.44, 2.79);
       this.camera.lookAt(0, 1.31, 0.84);
-    } else this.frameFace(model.root, (MODELS[key] as ModelEntry).fitHeight ?? 1.8);
+    } else this.frameFace(model.root, (MODELS[key] as ModelEntry).fitHeight ?? NPCS[this.speaker]?.body.height ?? 1.8);
     try {
       // The studio's lights make their own shader variants: build them without stalling a frame.
       await this.renderer.compileAsync(this.scene, this.camera);
@@ -176,13 +176,15 @@ export class PortraitStudio {
     root.traverse((o) => {
       if (!head && (o as THREE.Bone).isBone && /head$/i.test(o.name)) head = o;
     });
-    const headY = head ? (head as THREE.Object3D).getWorldPosition(new THREE.Vector3()).y : top * 0.8;
+    // A quadruped's head can be well forward of its root between the hooves.
+    const pivot = head ? (head as THREE.Object3D).getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(0, top * .8, 0);
+    const headY = pivot.y;
     const span = Math.max(0.2, top - headY);
     const aimY = headY + span * 0.42;
     const view = Math.max(0.5, span * 1.75);
     const dist = view / 2 / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-    this.camera.position.set(Math.sin(0.22) * dist, aimY + 0.04, Math.cos(0.22) * dist);
-    this.camera.lookAt(0, aimY, 0);
+    this.camera.position.set(pivot.x + Math.sin(0.22) * dist, aimY + 0.04, pivot.z + Math.cos(0.22) * dist);
+    this.camera.lookAt(pivot.x, aimY, pivot.z);
   }
 
   private draw(): void {

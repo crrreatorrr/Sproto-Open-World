@@ -116,7 +116,7 @@ function populationCap(rel) {
 const RESIDENT_ART = new Set(JSON.parse(fs.readFileSync('art/tools/residents/files.json','utf8')));
 for (const file of RESIDENT_ART) {
   if (file.startsWith('models/npcs/')) {
-    REQUIRED_CLIPS[file] = /npc_(nobu|talking_mushrooms)\.glb$/.test(file) ? ['idle'] : ['idle', 'walk'];
+    REQUIRED_CLIPS[file] = /npc_(nobu|rowan|talking_mushrooms)\.glb$/.test(file) ? ['idle'] : ['idle', 'walk'];
   }
 }
 const OWN = new Set([

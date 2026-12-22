@@ -54,7 +54,7 @@ try {
     const dir = actor ? 'npcs' : 'life';
     output.set('models/' + dir + '/' + file,bytes);
   }
-  if (output.size !== 56) throw new Error('Incomplete character set');
+  if (output.size !== 57) throw new Error('Incomplete character set');
   for (const [rel,bytes] of output) fs.writeFileSync(path.join(root,'public/assets',rel),bytes);
   fs.writeFileSync(path.join(import.meta.dirname,'files.json'), JSON.stringify([...output.keys()],null,2)+'\n');
 } finally {

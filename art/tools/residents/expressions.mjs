@@ -9,7 +9,7 @@ export function expression(role, hair) {
   const light=['honey_pepe','herder_brindle','villager'].includes(role);
   const dark=['ferro_boatman','porter','knotwell','guard','ice_fisher_a'].includes(role);
   const brow=elder?'d9c1a4':light?'99532b':hair;
-  const freckles=['honey_pepe','herder_brindle','dock_kid_a','child','villager','tuck'].includes(role);
+  const freckles=['rowan','honey_pepe','herder_brindle','dock_kid_a','child','villager','tuck'].includes(role);
   const ink=dark?'#431f21':'#853d31';
   const tiltLid=({guard:9,ice_fisher_a:7,old_rook:6,miss_quill:-6,shopper:-5,suds:4})[role]??0;
   const eyeColor=['miss_quill','dock_kid_b','villager'].includes(role)?'#4a7570':light?'#a6662a':elder?'#59615b':'#834029';

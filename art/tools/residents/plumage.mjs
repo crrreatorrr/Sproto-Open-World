@@ -47,8 +47,8 @@ function bird(id,src,x,y) {
       break;
     }
     case 'gull': color = tint([79,71,89],pearl,fade(p,40,51)); break;
-    case 'crow': color = tint([127,145,201],[213,203,243],glow((p-157)/61)); break;
-    case 'hen': color = tint([197,134,125],pearl,fade(p,22,195)); break;
+    case 'crow': color = tint([111,131,167],[182,185,207],glow((p-157)/61)); break;
+    case 'hen': color = tint([204,161,137],pearl,fade(p,15,160)); break;
     case 'egret': color = tint([216,216,240],pearl,fade(y,134,34)); break;
     case 'eagle': color = tint([255,244,221],[159,122,127],fade(y,64,118)); break;
   }
@@ -64,7 +64,7 @@ function fish(id,src,x,y) {
     const pigment = id==='jump_fish' && sin(ray*3+3*t)>.72 && cos(30*t+ray*2)>.62;
     return shade([255,241,222],pigment ? .42 : .85+.18*ridge+.08*t-.1*cos(13*ray));
   }
-  const scales = tile(src,1.81*x,1.46*y);
+  const scales = tile(src,2.31*x,1.91*y);
   const face = fade(x,172,211);
   const hue = id==='jump_fish' ? [165,210,137] : id==='salmon' ? [212,164,209] :
     id==='koi' ? [255,241,205] : [125,166,222];
@@ -84,12 +84,13 @@ function shell(id,src,x,y) {
   const line = angle*17-radius*.25;
   const flutes = .054*cos(line)+.035*cos(3*line);
   // Luminous pinpoints follow the shell spiral on both sides.
-  const arc = radius*2*PI/19-angle;
+  const arc = radius*2*PI/26-angle;
   const rim = glow(sin(arc*.5)*3);
   const stars = glow(sin(arc*.5+.74)*5)*glow(sin(9*angle)*3);
   const highlight = glow((radius-45)/7)*glow((angle-1.09)/.53);
-  const base = tint([85,152,191],[167,231,184],.5+.4*cos(arc));
-  return tint(shade(base,1+flutes-.27*rim),pearl,clamp(2*stars+.9*highlight));
+  const base = tint([83,174,158],[208,255,181],.5+.46*cos(arc-2.8));
+  const crest = .24*glow(sin((arc-1.5)*.5)*3.2);
+  return tint(shade(base,1+flutes-.41*rim+crest),pearl,clamp(2*stars+.9*highlight));
 }
 
 function membrane(id,src,x,y) {

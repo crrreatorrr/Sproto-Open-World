@@ -97,19 +97,22 @@ export async function portraits(folder,textures) {
     sleeve:[64,144,64,64], leather:[192,144,64,48], belt:[192,192,64,16],
     hat:[0,208,208,48], wicker:[208,208,48,28], strap:[208,236,24,20],
   };
-  for(const [i,group] of studies.entries()){
+  // The warden shares Brindle's freckled underpainting, with her own expression and colours.
+  for(const [i,source] of studies.entries()){
+    const group = i===0 ? [...source,['rowan',...source[5].slice(1)]] : source;
     const sheet=await fs.readFile(path.join(import.meta.dirname,'portraits-'+(i+1)+'.webp'));
     for(const [index,entry] of group.entries()){
       const id=entry[0],ambient=i===2;
       const name=(ambient?'crowd_':'npc_')+id;
       const skin=ambient?crowd[id][4]:cast[id][3];
-      const face=await register(sheet,index,entry,skin,ambient?crowd[id][3]:cast[id][2]);
+      const face=await register(sheet,id==='rowan'?5:index,entry,skin,ambient?crowd[id][3]:cast[id][2]);
       const file=path.join(folder,name+'.png');
       const cloth=await fs.readFile(file);
       const layers=await Promise.all(Object.entries(islands).map(async ([key,[left,top,width,height]])=>{
         let img;
         if (key==='portrait') img=sharp(face);
         else if (key==='hair') img=sharp(hair);
+        else if (id==='rowan' && key==='apron') img=sharp(dapples());
         else {
           const [x,y,w,h]=clothPanels[key];
           img=sharp(cloth).extract({left:x,top:y,width:w,height:h});
@@ -124,4 +127,20 @@ export async function portraits(folder,textures) {
       await sharp(atlas).png().toFile(file);
     }
   }
+}
+
+// Warm dapples on the haunch, with a dark countershaded belly. Reuse the
+// apron panel as Rowan wears a short sash instead of a skirt.
+function dapples() {
+  const spots = Array.from({length:36},(_,i)=>{
+    const x = 8+(i*31%54);
+    const y = 8+(i*19%47);
+    return `<ellipse cx="${x}" cy="${y}" rx="${2+i%3}" ry="${3+i%4}" fill="#ffc17a" opacity="${.32+.1*(i%4)}" transform="rotate(28 ${x} ${y})"/>`;
+  });
+  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="128">
+    <defs><linearGradient id="bay" x2="0%" y2="100%">
+      <stop stop-color="#ad5634"/><stop offset=".39" stop-color="#c46a3f"/>
+      <stop offset=".83" stop-color="#964027"/><stop offset="1" stop-color="#693025"/>
+    </linearGradient></defs><path d="M0 0H240V128H0Z" fill="url(#bay)"/>${spots.join('')}
+  </svg>`);
 }

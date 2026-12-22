@@ -3,7 +3,7 @@
 Status: **draft for owner approval.** Spec: expansion plan rev. 5, §2, §5.6, §10.8 (`docs/plans/2026-12-08-pacha-expansion-plan.md`).
 Writer: the "life" pack. Not in this file (another writer): Fizz, Mira, Spud and the Talking Mushrooms.
 
-- 30 people (32 graphs, counting the two bark graphs for Postie Clover and Lark), each with one **bark** and a 2-4 node **talk**.
+- 31 people (33 graphs, counting the two bark graphs for Postie Clover and Lark), each with one **bark** and a 2-4 node **talk**.
 - Every node text is 150 characters or fewer (`DIALOGUE_LINE_LIMIT`); every bark is 80 or fewer.
 - No existing character gets new lines. Existing characters are only *named* by residents (Granny Nod, Elder Pepe, Farmer Broccoli, Pip, Mayor Gilda and so on), never given a reply.
 - Tips point at real things in the spec: creature weaknesses from §5.1-§5.4 and §6.8, Ley Stones and dream secrets from §4.1 and §6.6, and hub locations from §5.1-§5.4.
@@ -81,6 +81,29 @@ honey_pepe: {
     tip: {
       speaker: 'Honey Pepe',
       text: 'And if a stone ever hums at you louder than my hives do, put your hand on it. Humming means it wants company.',
+    },
+  },
+},
+```
+
+### Rowan the Trail Warden (`npc_rowan`)
+
+A centaur keeps watch just north of the Orchard honey logs.
+
+```ts
+rowan: {
+  id: 'rowan',
+  entry: [{ node: 'hello' }],
+  nodes: {
+    bark: { speaker: 'Rowan', text: 'Mind the windfalls! Slippery underhoof.' },
+    hello: {
+      speaker: 'Rowan',
+      text: 'Rowan, trail warden. I can tell who passed this way by the tracks. Want to try?',
+      next: 'tracks',
+    },
+    tracks: {
+      speaker: 'Rowan',
+      text: 'Four hoofprints, then a long skid and a squashed apple. That was me this morning. Mind your step, friend.',
     },
   },
 },
@@ -1065,7 +1088,7 @@ Rewards: Sprouts (suggest 100, XP 70) and a charm (`itm_splash_charm`, a placeho
 
 NPC graphs (the `npc_` prefix is dropped in the graph id; the spec's §10.8 ids stay as they are):
 
-`dill`, `bean`, `honey_pepe`, `baker_rye`, `fisher_reed`, `postie_clover`, `lark_busker`, `coral_fishmonger`, `ferro_boatman`, `miss_quill`, `sweeper_tib`, `tuck`, `suds`, `dock_kid_a`, `dock_kid_b`, `brushwell`, `brother_rake`, `pilgrim_sage`, `herder_brindle`, `old_rook`, `ice_fisher_a`, `ice_fisher_b`, `easel`, `splash`, `knotwell`, `old_murmur`, `truffle`, `wick`, `bard_tamberly`, `mags_pedlar`
+`dill`, `bean`, `honey_pepe`, `rowan`, `baker_rye`, `fisher_reed`, `postie_clover`, `lark_busker`, `coral_fishmonger`, `ferro_boatman`, `miss_quill`, `sweeper_tib`, `tuck`, `suds`, `dock_kid_a`, `dock_kid_b`, `brushwell`, `brother_rake`, `pilgrim_sage`, `herder_brindle`, `old_rook`, `ice_fisher_a`, `ice_fisher_b`, `easel`, `splash`, `knotwell`, `old_murmur`, `truffle`, `wick`, `bard_tamberly`, `mags_pedlar`
 
 Extra graphs: `postie_clover_barks`, `lark_busker_barks` (conditional barks).
 

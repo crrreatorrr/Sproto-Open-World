@@ -51,6 +51,8 @@ export const LIFE_NPCS: Record<string, NpcDef> = {
   bean: resident('bean', 'Bean', 1.1, 0.3, [[260, 75], [260, 78], [257, 78], [257, 75]], 'play', 1),
   // By the honey logs in the Orchard.
   honey_pepe: resident('honey_pepe', 'Honey Pepe', 1.8, 0.4, [[132.2, 224], [129.2, 224]], 'carry', 4),
+  // One fixed lookout north of the logs. Rowan turns to a visitor without leaving the post.
+  rowan: resident('rowan', 'Rowan', 2.25, 0.75, [[136, 232]], undefined, 6),
   // On the green; the bread oven (prop_bread_oven) waits for world-src/sproutvale.
   baker_rye: resident('baker_rye', 'Baker Rye', 1.8, 0.4, [[232.3, 85.3], [235.3, 85.3]], 'carry', 4),
   // On the Millrun bridge.
@@ -174,6 +176,7 @@ export const LIFE_REGION: Partial<RegionContent> = {
     at('dill', [251, 13.6, 75.5]),
     at('bean', [257, 13.6, 75]),
     at('honey_pepe', [129.2, 9.6, 224]),
+    at('rowan', [136, 9.56, 232], Math.PI),
     at('baker_rye', [235.3, 13.6, 85.3]),
     at('fisher_reed', [405.7, 7.1, 152.2]),
     at('lark_busker', [766, 14.6, 244]),
@@ -351,6 +354,22 @@ export const LIFE_DIALOGUE: Record<string, DialogueGraph> = {
       tip: {
         speaker: 'Honey Pepe',
         text: 'And if a stone ever hums at you louder than my hives do, put your hand on it. Humming means it wants company.',
+      },
+    },
+  },
+  rowan: {
+    id: 'rowan',
+    entry: [{ node: 'hello' }],
+    nodes: {
+      bark: { speaker: 'Rowan', text: 'Mind the windfalls! Slippery underhoof.' },
+      hello: {
+        speaker: 'Rowan',
+        text: 'Rowan, trail warden. I can tell who passed this way by the tracks. Want to try?',
+        next: 'tracks',
+      },
+      tracks: {
+        speaker: 'Rowan',
+        text: 'Four hoofprints, then a long skid and a squashed apple. That was me this morning. Mind your step, friend.',
       },
     },
   },

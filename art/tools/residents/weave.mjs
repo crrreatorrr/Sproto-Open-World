@@ -68,7 +68,7 @@ function pattern(i,[cloth,trim],crowd) {
     dock_kid_a:'#54414a',dock_kid_b:'#306378',tuck:'#936142',suds:'#4e5d86',truffle:'#74703b',
     brushwell:'#375461',brother_rake:'#66504a',ice_fisher_b:'#a83732',herder_brindle:'#a23f34'})[i]??dye;
   const cape = ({villager:'#326354',shopper:'#782d31',guard:'#2f4157',honey_pepe:'#dd8d1a'})[i] ?? coat;
-  const thread=({honey_pepe:'#d78a26',miss_quill:'#f7bb6f',ferro_boatman:'#364e78',pilgrim_sage:'#a25439',
+  const thread=({rowan:'#ffbd52',honey_pepe:'#d78a26',miss_quill:'#f7bb6f',ferro_boatman:'#364e78',pilgrim_sage:'#a25439',
     old_rook:'#967654',suds:'#b99460',truffle:'#ccaf78',brother_rake:'#dfba8d',tuck:'#522d23',
     old_murmur:'#f6d2ab',brushwell:'#edbf83',porter:'#e2b379'})[i]??(crowd?'#'+trim:cream);
   let s = rect(0,0,256,256,'white') + rect(0,0,256,96,coat);

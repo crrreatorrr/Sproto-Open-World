@@ -6,6 +6,7 @@ sys.dont_write_bytecode = True
 from people import *
 from crowd import Crowd,ROLES
 from fauna import Fauna
+from centaur import Warden
 from wildlife import Companion,KINDS
 args = sys.argv[sys.argv.index('--')+1:]
 folder = Path(args[0])
@@ -99,6 +100,11 @@ def export(model,collection,x,y,**options):
 
 residents = group('Villagers')
 for i,(key,(*_,h,w)) in enumerate(CAST.items()):
+    if key=='rowan':
+        model = Warden('npc_rowan')
+        model.make()
+        export(model,residents,6.9,2.5,height=h)
+        continue
     model = Person('npc_'+key)
     model.make(key)
     export(model,residents,(i%6-2.5)*2.08,5-i//6*2.5,height=h,wide=w)

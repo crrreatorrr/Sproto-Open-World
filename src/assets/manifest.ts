@@ -212,6 +212,7 @@ export const MODELS = {
   npc_miner: { path: 'models/npcs/pepe.glb', rigged: true, clips: NPC_CLIPS, fitHeight: 1.8 },
   /** Authored in metres with in-place animation. */
   npc_nobu: { path: 'models/npcs/npc_nobu.glb', rigged: true, clips: NPC_CLIPS, inPlace: true },
+  npc_rowan: { path: 'models/npcs/npc_rowan.glb', rigged: true, clips: NPC_CLIPS, inPlace: true },
   npc_talking_mushrooms: { path: 'models/npcs/npc_talking_mushrooms.glb', rigged: true, clips: NPC_CLIPS, inPlace: true },
   /** Batch 5's story villagers (docs/ASSET-QA-BATCH-5.md): Higgsfield meshes, rigged and walked in Blender. */
   npc_granny_nod: { path: 'models/npcs/npc_granny_nod.glb', rigged: true, clips: STORY_NPC_CLIPS, fitHeight: 1.5 },
