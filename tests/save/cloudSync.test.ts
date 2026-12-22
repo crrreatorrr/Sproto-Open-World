@@ -229,3 +229,51 @@ describe('a save played on from another device (QA OW-024 / OW-ON-001)', () => {
     await vi.waitFor(() => expect(sproutsIn(cloud)).toBe(41));
   });
 });
+
+describe('leaving for the hub (hub-sdk 0.16.0 onBeforeExit)', () => {
+  /** The SDK's `exit`: it runs the callbacks while the session is open, then closes it. */
+  function leavingCloud() {
+    const { cloud, api } = versionedCloud();
+    const before = new Set<() => void>();
+    let open = true;
+    const write = api.writeSave!;
+    return {
+      cloud,
+      before,
+      api: {
+        ...api,
+        writeSave: (d, o) => (open ? write(d, o) : Promise.reject(new HubSdkError('session_closed', 'closed', 401))),
+        onBeforeExit: (fn) => {
+          before.add(fn);
+          return () => before.delete(fn);
+        },
+        exit: () => {
+          for (const fn of before) fn();
+          open = false;
+        },
+      } as HubApi,
+    };
+  }
+
+  it('sends the last save before the session closes, with no flush asked for by the game', async () => {
+    const { cloud, api } = leavingCloud();
+    const slot = createSaveSlot({ storage: new FakeStorage(), pushDelayMs: 60_000 });
+    await slot.followHub(account(api));
+    expect(slot.writeSave(saveWith(81))).toBe(true);
+    expect(sproutsIn(cloud)).not.toBe(81);
+    api.exit('return');
+    await vi.waitFor(() => expect(sproutsIn(cloud)).toBe(81));
+  });
+
+  it('sends it once when the game flushes too', async () => {
+    const { cloud, api } = leavingCloud();
+    const slot = createSaveSlot({ storage: new FakeStorage(), pushDelayMs: 60_000 });
+    await slot.followHub(account(api));
+    slot.writeSave(saveWith(82));
+    const puts = cloud.puts;
+    slot.flushOnExit();
+    api.exit('return');
+    await vi.waitFor(() => expect(sproutsIn(cloud)).toBe(82));
+    expect(cloud.puts).toBe(puts + 1);
+  });
+});
