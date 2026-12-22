@@ -81,6 +81,14 @@ async function go(x, z) {
   }, null, { timeout: 120000, polling: 'raf' });
   await frames(12);
 }
+/** Press A until the talk closes, however many presses its lines take (QA E2E-01); one that never does is an error. */
+async function talkToTheEnd() {
+  const giveUp = Date.now() + 120000;
+  while (await page.evaluate(() => !!window.__qa.app.sim.playerEntity(0).progress.dialogue)) {
+    if (Date.now() > giveUp) throw new Error('the talk never closed');
+    await press('a');
+  }
+}
 /** Walk up to an NPC (1.5 m west of it), talk with Y, and take the first choice on every line with A. */
 async function talk(x, z, npc) {
   for (let i = 0; i < 4; i++) {
@@ -88,7 +96,7 @@ async function talk(x, z, npc) {
     if ((await page.evaluate(() => window.__qa.state().interact?.id)) === npc) break;
   }
   await press('y');
-  for (let i = 0; i < 14 && (await page.evaluate(() => !!window.__qa.app.sim.playerEntity(0).progress.dialogue)); i++) await press('a');
+  await talkToTheEnd();
   await frames(10);
 }
 /** Stand 1.2 m west of an object or chest and press Y until it is used. */

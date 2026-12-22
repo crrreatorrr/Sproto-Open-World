@@ -107,6 +107,14 @@ async function interact(id) {
   await frames(10);
 }
 
+/** Press A until the talk closes, however many presses its lines take (QA E2E-01); one that never does is an error. */
+async function talkToTheEnd() {
+  const giveUp = Date.now() + 120000;
+  while (await inDialogue()) {
+    if (Date.now() > giveUp) throw new Error('the talk never closed');
+    await press('a');
+  }
+}
 /** Talk to an NPC with Y, then A through the lines. The first choice is always the one that moves on. */
 async function talk(npc) {
   const at = await place(npc);
@@ -117,7 +125,7 @@ async function talk(npc) {
     await frames(6);
   }
   check(await inDialogue(), `${npc} talks`);
-  for (let i = 0; i < 25 && (await inDialogue()); i++) await press('a');
+  await talkToTheEnd();
   await frames(10);
 }
 

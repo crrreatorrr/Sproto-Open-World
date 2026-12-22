@@ -19,6 +19,10 @@
  *   SMOKE_STRICT_LONGTASKS=1 npm run test:e2e     # the machine's GPU, long tasks asserted
  *   node tests/e2e/world.mjs --laps 1 --shots DIR # quicker, with screenshots
  *   node tests/e2e/world.mjs --rpg-only           # just the M3 RPG loop
+ *   node tests/e2e/world.mjs --laps-only          # just the streaming: cell failure, budgets and laps
+ *
+ * The streaming and the RPG loop are separate (QA E2E-02): the budgets and laps start from a new game
+ * on a fresh page, so a failed quest walk doesn't stop them or change what they measure.
  *
  * M3 (RPG systems), pad only: talk to Elder Pepe (Y), read the dialogue and accept the quest (A);
  * the tracker and compass marker show it; the menu's Quests tab lists it; the training yard
@@ -40,6 +44,9 @@ const shotsDir = arg('--shots', null);
 const LAPS = Number(arg('--laps', 3));
 /** `--rpg-only`: just Play and the M3 loop (skips the cell-failure, budget and lap sections). */
 const RPG_ONLY = args.includes('--rpg-only');
+/** `--laps-only`: everything but the M3 loop. */
+const LAPS_ONLY = args.includes('--laps-only');
+if (RPG_ONLY && LAPS_ONLY) throw new Error('--rpg-only and --laps-only leave nothing to run');
 const strict = process.env.SMOKE_STRICT_LONGTASKS === '1';
 
 const BUDGET = { calls: 200, triangles: 900_000 };
@@ -164,6 +171,11 @@ async function streamIdle(timeout = 30000) {
 }
 
 async function heap() {
+  // Garbage held by a finaliser or a frame in flight goes only on a later pass.
+  for (let i = 0; i < 3; i++) {
+    await page.evaluate(() => window.gc?.());
+    await frames(10);
+  }
   return page.evaluate(() => {
     window.gc?.();
     return performance.memory ? performance.memory.usedJSHeapSize : null;
@@ -219,9 +231,11 @@ async function until(pred, maxFrames = 240) {
 }
 
 /** Press A through a dialogue until `done(state)` or it closes. */
-async function talkThrough(done, presses = 16) {
+async function talkThrough(done) {
+  const giveUp = Date.now() + 120000;
   let s = await state();
-  for (let i = 0; i < presses && !done(s) && s.screen === 'screen-dialogue'; i++) {
+  while (!done(s) && s.screen === 'screen-dialogue') {
+    if (Date.now() > giveUp) throw new Error(`the talk never closed: ${JSON.stringify(s.rpg?.dialogue)}`);
     await press('a');
     await frames(6);
     s = await state();
@@ -255,7 +269,7 @@ async function rpgLoop() {
   check(s.screen === 'screen-dialogue' && s.rpg.dialogue?.node === 'intro', 'Y opens the dialogue on the Elder\'s first line', `${s.screen} ${JSON.stringify(s.rpg.dialogue)}`);
   await shot('w10-dialogue');
   s = await talkThrough((q) => q.rpg.dialogue?.node === 'intro2' && !q.typing);
-  check(s.rpg.dialogue?.node === 'intro2' && s.choices.length === 2, 'A advances to the choice', `${JSON.stringify(s.rpg.dialogue)} ${JSON.stringify(s.choices)}`);
+  check(s.rpg.dialogue?.node === 'intro2' && s.choices.length === 3, 'A advances to the choice', `${JSON.stringify(s.rpg.dialogue)} ${JSON.stringify(s.choices)}`);
   check(s.focused === "I'm on it.", 'the first choice has the focus', JSON.stringify(s.focused));
   await press('a');
   s = await until((q) => quest(q)?.status === 'active' && q.screen === null);
@@ -304,7 +318,7 @@ async function rpgLoop() {
   s = await until((q) => q.screen === 'screen-shop');
   check(s.screen === 'screen-shop' && s.rpg.shop === 'merchant_village', '"Show me your wares." opens the shop', `${s.screen} ${s.rpg.shop}`);
   const stock = await page.evaluate(() => [...document.querySelectorAll('#screen-shop [data-item]')].map((e) => e.dataset.item));
-  check(stock.includes('staff_nobu') && stock.includes('staff_brick_phone') && stock.length === 5, 'the shop lists the merchant\'s stock', stock.join(','));
+  check(stock.join() === 'staff_nobu,charm_quick_step,charm_second_wind,tonic_upgrade,staff_brick_phone,charm_jetpack,jet_fuel_cell,jet_fuel_purifier', 'the shop lists the merchant\'s stock', stock.join(','));
   await shot('w12-shop');
   await press('a');
   s = await until((q) => !!q.toast);
@@ -472,7 +486,7 @@ async function rpgLoop() {
   const rows = await page.evaluate(() => [...document.querySelectorAll('#screen-phone .phone-row')].map((r) => `${r.dataset.shrine}:${r.tagName === 'BUTTON' ? 'call' : 'locked'}`));
   check(s.screen === 'screen-phone' && s.rpg.phone === true && /^Shrine of First Light/.test(s.focused ?? ''), 'RB with the phone opens it on the shrine you have used', `${s.screen} ${JSON.stringify(s.focused)}`);
   const lockedRows = rows.filter((r) => r.endsWith(':locked'));
-  check(rows.includes('shrine_first_light:call') && !rows.some((r) => r.startsWith('shrine_watchtower')) && lockedRows.length === 7 && rows.length === 8, 'the phone lists used shrines to call, and one locked line per region for the rest', rows.join(','));
+  check(rows.includes('shrine_first_light:call') && !rows.some((r) => r.startsWith('shrine_watchtower')) && lockedRows.length === 8 && rows.length === 9, 'the phone lists used shrines to call, and one locked line per region for the rest', rows.join(','));
   await shot('w14e-phone');
   await press('down');
   s = await state();
@@ -500,12 +514,13 @@ async function rpgLoop() {
   const want = await state();
   const stored = await page.evaluate(() => localStorage.getItem('sow.save'));
   check(!!stored && JSON.parse(stored).player.level === want.rpg.level, 'the save is in localStorage', stored ? `${stored.length} bytes` : 'missing');
-  // A QA edit of the save: Blast is known but not equipped, so the selector has a real swap to make.
+  // A QA edit of the save: Blast is known and attuned but not on a button, so the selector has a real swap to make.
   // At the title first: leaving the page mid-session saves it (pagehide), over the edit.
   await page.evaluate(() => {
     window.__qa.app.quitToTitle();
     const save = JSON.parse(localStorage.getItem('sow.save'));
     save.player.spells.push('blast');
+    save.player.attuned.push('blast');
     localStorage.setItem('sow.save', JSON.stringify(save));
   });
   // A CI runner's software GPU can spend more than 30 s tearing down and rebooting the game.
@@ -556,11 +571,10 @@ async function rpgLoop() {
   await shot('w17-hud-swap');
 }
 
-try {
-  await page.goto(url);
-  await page.waitForFunction(() => window.__qa?.ready && window.__qa.state().screen === 'screen-title', null, { timeout: 30000 });
-  let s = await state();
-  check(s.mode === 'world', 'boots into world mode by default', s.mode);
+const atTitle = (timeout) => page.waitForFunction(() => window.__qa?.ready && window.__qa.state().screen === 'screen-title', null, { timeout });
+
+/** From the title with no save: a new Wizard, standing in Sproutvale. */
+async function play() {
   // Wake the pad (that press is swallowed by design), then A on Play.
   await press('down');
   await press('a');
@@ -571,6 +585,27 @@ try {
   await page.waitForFunction(() => window.__qa.state().state === 'playing', null, { timeout: 30000 });
   await page.waitForFunction(() => !window.__qa.state().groundWait, null, { timeout: 30000 });
   await frames(20);
+}
+
+/** A new game on a fresh page, whatever the last part left behind. */
+async function freshGame() {
+  // At the title first: leaving the page mid-session saves it (pagehide).
+  await page.evaluate(() => {
+    window.__pad.axes(0, 0);
+    window.__qa.app.quitToTitle();
+    localStorage.removeItem('sow.save');
+  });
+  await page.reload({ waitUntil: 'domcontentloaded', timeout: 180000 });
+  await atTitle(180000);
+  await play();
+}
+
+try {
+  await page.goto(url);
+  await atTitle(30000);
+  let s = await state();
+  check(s.mode === 'world', 'boots into world mode by default', s.mode);
+  await play();
   s = await state();
   check(s.world?.region === 'sproutvale', 'Play loads Sproutvale', JSON.stringify(s.world?.region));
   const start = s.player.pos;
@@ -647,9 +682,18 @@ try {
   }
 
   // M3: the dialogue → quest → tracker → interact loop, by pad, then save → reload → Continue.
-  await rpgLoop();
+  if (!LAPS_ONLY) {
+    try {
+      await rpgLoop();
+    } catch (err) {
+      failures++;
+      console.log(`  FAIL the RPG loop stopped: ${err instanceof Error ? err.message : err}`);
+      await shot('w98-rpg-failure');
+    }
+  }
 
   if (!RPG_ONLY) {
+    await freshGame();
     // Budgets at 4 spots, looking 4 ways (terrain culls by frustum; props draw as whole meshes).
     console.log('  -- budgets at 4 spots');
     for (const spot of SPOTS) {

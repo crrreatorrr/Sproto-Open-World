@@ -79,6 +79,15 @@ async function findQuest() {
   await frames(20);
 }
 
+/** Press A until the talk closes, however many presses its lines take (QA E2E-01); one that never does is an error. */
+async function talkToTheEnd() {
+  const giveUp = Date.now() + 120000;
+  while (await page.evaluate(() => !!window.__qa.app.sim.playerEntity(0).progress.dialogue)) {
+    if (Date.now() > giveUp) throw new Error('the talk never closed');
+    await press('a');
+  }
+}
+
 try {
   await page.goto(server.resolvedUrls.local[0]);
   await page.waitForFunction(() => window.__qa?.ready && window.__qa.state().screen === 'screen-title', null, { timeout: 180000 });
@@ -115,7 +124,7 @@ try {
   await frames(15);
   await press('y');
   for (let i = 0; i < 10 && await page.evaluate(() => !window.__qa.app.sim.playerEntity(0).progress.quests.q_relics); i++) await press('a');
-  for (let i = 0; i < 8 && await page.evaluate(() => !!window.__qa.app.sim.playerEntity(0).progress.dialogue); i++) await press('a');
+  await talkToTheEnd();
   await frames(15);
   h = await hud();
   check(h.tracked === 'q_relics', 'the quest taken is the one tracked', h.tracked);
@@ -138,7 +147,7 @@ try {
   await frames(15);
   await press('y');
   for (let i = 0; i < 12 && await page.evaluate(() => !window.__qa.app.sim.playerEntity(0).progress.quests.q_wake_up); i++) await press('a');
-  for (let i = 0; i < 8 && await page.evaluate(() => !!window.__qa.app.sim.playerEntity(0).progress.dialogue); i++) await press('a');
+  await talkToTheEnd();
   await frames(15);
   h = await hud();
   check(h.title === 'Wake Up, Sproto', 'a different quest taken replaces the lead on the tracker', `led to ${ledTo}, tracker shows ${h.title}`);

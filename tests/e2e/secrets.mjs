@@ -99,10 +99,18 @@ async function teleport(x, z) {
   });
 }
 
+/** Press A until the talk closes, however many presses its lines take (QA E2E-01); one that never does is an error. */
+async function talkToTheEnd() {
+  const giveUp = Date.now() + 120000;
+  while ((await progress()).dialogue) {
+    if (Date.now() > giveUp) throw new Error('the talk never closed');
+    await press('a');
+  }
+}
 /** Press A until the talk is over (the first choice is always the one that goes on). Returns the first node heard. */
 async function finishTalk() {
   const first = (await progress()).dialogue;
-  for (let i = 0; i < 24 && (await progress()).dialogue; i++) await press('a');
+  await talkToTheEnd();
   await frames(6);
   return first;
 }
