@@ -14,7 +14,6 @@ class Warden(Person):
         self.alder = self.name == 'npc_alder'
         self.coat,self.trim,self.hair,self.skin,_,_ = CAST[self.name[4:]]
         self.metal = 'd4d3c9' if self.alder else 'eeb64e'
-        self.sash = '45679c' if self.alder else 'efaa31'
         self.bone('Hips',(0,2.36,0))
         self.horse()
         self.tack()
@@ -45,7 +44,8 @@ class Warden(Person):
                     p.x *= 1+.13*sin((p.y-3.15)*pi/1.16)
             self.standard()
         else:
-            self.lantern()
+            self.part = 'Spine'
+            self.archery()
 
     def horse(self):
         # Cross sections from rump to breast. A high croup, dipped back,
@@ -104,6 +104,20 @@ class Warden(Person):
                         p.y += .061*sin(3*t+.8*side)+.038*cos(t)
                     return p,c*(.915+.105*sin(t))
                 self.lathe((side*.37,0,z),[(y,w,d,c) for y,w,d,_,c in rows],8,style=bend)
+                if self.alder and not rear:
+                    # Silver-rimmed guards follow the offset of the forelegs.
+                    def guard(p,c,k,j,t):
+                        p.x += side*(.03*cos(p.y*2.5)-.025)
+                        p.z += offset*(1-p.y/2)+.043*k/5
+                        p.y += .062*cos(t)*k/5
+                        return p,c
+                    self.lathe((side*.37,0,z),[
+                        (.737,.133,.156,'a6bac6'),(.798,.147,.174,'445571'),
+                        (.951,.168,.19,'2f3d62'),(1.161,.196,.229,'44567b'),
+                        (1.215,.187,.24,'dce1e9'),(1.263,.175,.22,'586d89')],8,style=guard)
+                    at = vec((side*.332,1.025,z+.247+offset*.485))
+                    self.box(at,(.075,.075,.026),self.metal,(.07,0,.785))
+                    self.box(at+vec((0,0,.028)),(.041,.041,.013),'386a96',(.07,0,.785))
 
     def tack(self):
         # Two open blanket halves meet over the spine. The free bottom
@@ -114,7 +128,10 @@ class Warden(Person):
                 u = i/9
                 z = -.94+1.62*u
                 rise = .119*cos(u*tau+.08)+.108*u
-                bottom = 1.847+rise
+                if self.alder:
+                    bottom = 1.646+.132*abs(2*u-1)**5
+                else:
+                    bottom = 1.802+.519*abs(u-.306)+.036*cos(2*tau*u)
                 row = []
                 for k,(x,y) in enumerate([(.699,bottom),(.698,bottom+.137),(.712,2.46),
                                     (.623,2.81+rise*.59),(.431,3.011+rise*.73),(0,3.12+rise*.8)]):
@@ -125,17 +142,23 @@ class Warden(Person):
                     for a,b,c,d in zip(last,last[1:],row[1:],row):
                         self.faces.append((a,b,c,d) if side==1 else (d,c,b,a))
                 last = row
-            # Buckled leather panniers, with straps that rise over the back.
-            for z in [-.35,.207]:
+            if self.alder:
+                # A heraldic caparison with silver-shod leather straps at its edges.
+                for z in (-.725,.339):
+                    self.path([(side*.73,2.11,z),(side*.737,2.581,z),(side*.689,2.9,z),
+                               (0,3.221,z)],[.018,.052,.056,.063],INK,5)
+                    self.box((side*.743,2.212,z),(.024,.079,.079),self.metal,(.785,0,0))
+                continue
+            # A light saddle bag on either side leaves the pointed hem visible.
+            for z in [-.298,.177]:
                 self.path([(side*.733,2.598,z),(side*.676,2.87,z),(side*.426,3.073,z),
-                           (0,3.15,z)],.054,HIDE,5,paint='leather')
-            for z,size in [(-.126,1),(.46,.618)]:
-                at = vec((.748*side,2.388,z))
-                for delta,w,h,d,c in [(0,.119,.267,.32,'ba7949'),(.138,.146,.132,.322,'dc925c')]:
-                    self.box(at+vec((0,delta,0)),vec((w,h,d))*size,c,paint='bag')
-                self.box(at+vec((.15,0,0))*side*size,vec((.024,.194,.058))*size,HIDE)
-                self.box(at+vec((.172,0,0))*side*size,vec((.017,.073,.083))*size,self.metal)
-                self.box(at+vec((.189,0,0))*side*size,vec((.012,.043,.046))*size,HIDE)
+                           (0,3.15,z)],.054,HIDE,4,paint='leather')
+            at = vec((.748*side,2.388,-.059))
+            for delta,w,h,d,c in [(0,.119,.267,.32,'ba7949'),(.138,.146,.132,.322,'dc925c')]:
+                self.box(at+vec((0,delta,0)),(w,h,d),c,paint='bag')
+            self.box(at+vec((.15,0,0))*side,(.024,.194,.058),HIDE)
+            self.box(at+vec((.172,0,0))*side,(.017,.073,.083),self.metal)
+            self.box(at+vec((.189,0,0))*side,(.012,.043,.046),HIDE)
 
     def plume(self,base,size):
         # A full central lock and tapered outer waves, each with its own twist.
@@ -165,34 +188,31 @@ class Warden(Person):
                 pts.append(vec(base)+vec((x,y,z))*size)
                 rs.append(r*size)
             col = linear(self.hair)*[1.32,1.83,1.15,1.55][i]
-            self.path(pts,rs,col,7 if not i else 4,paint='hair')
+            self.path(pts,rs,col,6 if not i else 4,paint='hair')
 
     def outfit(self):
-        cloth = '925434' if self.alder else CREAM
-        self.lathe((0,0,1.04),[(3.12,.454,.375,cloth),(3.34,.412,.353,'e2aa67'),
-                   (3.74,.545,.414,cloth),(3.965,.594,.341,cloth),(4.16,.228,.226,cloth)],12,paint='leather' if self.alder else 'plain')
+        if self.alder:
+            self.armour()
+        else:
+            self.lathe((0,0,1.04),[(3.12,.454,.375,CREAM),(3.34,.412,.353,'e2aa67'),
+                       (3.74,.545,.414,CREAM),(3.965,.594,.341,CREAM),(4.16,.228,.226,CREAM)],10,paint='plain')
         self.path([(0,4,1.04),(0,4.57,1.063)],.218,self.skin,9)
         self.lathe((0,0,1.04),[(2.978,.612,.558,HIDE),(3.222,.542,.475,'995538')],
                    16,(0,0,.045),paint='belt')
         self.box((.032,3.142,1.524),(.139,.103,.04),self.metal)
         self.box((.032,3.142,1.571),(.097,.064,.018),HIDE)
-        self.lathe((0,0,1.04),[(y,w,d,linear(self.sash)*lit) for y,w,d,lit in
-                   [(3.194,.484,.439,.62),(3.248,.509,.45,1.22),(3.335,.493,.436,.8),
-                    (3.417,.481,.427,1.18),(3.463,.456,.396,.66)]],12,ripple=.025)
-        for j in range(2):
-            self.path([(-.314,3.192,1.481),(-.52,3.072,1.457),(-.636+.052*j,2.796,1.377+.15*j),
-                       (-.677+.09*j,2.366+.162*j,1.426+.204*j)],[.098,.119,.108,.076],self.sash,5)
-        def cut(p,c,k,j,a):
-            p.y += (1-k/4)*(.387*cos(a)+.045*cos(2*a)+.05*sin(a))
-            return p,c
-        self.lathe((0,0,1.024),[(3.534,.982,.661,WHITE),(3.665,.958,.644,WHITE),
-            (3.891,.844,.575,WHITE),(4.088,.614,.423,WHITE),(4.191,.31,.314,WHITE)],
-            22,ripple=.024,style=cut,paint='cape')
+        if not self.alder:
+            self.mantle()
         self.lathe((0,4.128,1),[(-.115,.437,.44,linear(self.coat)*.56),(.023,.546,.503,self.coat),
                    (.119,.506,.413,linear(self.coat)*1.61),(.166,.327,.311,self.coat)],15,rot=(.116,.024,-.081))
-        self.oval((0,4.034,1.571),(.126,.134,.081),self.metal,7,3)
-        self.oval((0,4.036,1.649),(.079,.09,.048),'517a9a' if self.alder else TEAL,6,3)
-        self.path([(-.307,3.36,1.361),(-.096,3.567,1.483),(.32,4.008,1.335)],.066,HIDE,5)
+        if self.alder:
+            for x in (-.348,.348):
+                self.box((x,4.047,1.372),(.092,.094,.037),self.metal,(.12,.923*x,.785))
+                self.box((x*1.046,4.054,1.409),(.062,.062,.019),'357694',(.12,.923*x,.785))
+        else:
+            self.oval((0,4.034,1.571),(.126,.134,.081),self.metal,7,3)
+            self.oval((0,4.036,1.649),(.079,.09,.048),TEAL,6,3)
+            self.path([(-.307,3.36,1.361),(-.096,3.567,1.483),(.32,4.008,1.335)],.066,HIDE,5)
         for s in [-1,1]:
             if s<0:
                 self.bone('RightArm',(-.462,3.904,1.063),'Spine')
@@ -201,16 +221,65 @@ class Warden(Person):
             elbow = vec((s*.718,3.45,1.173))
             wrist = vec((.934,3.877,1.721) if s>0 else (-.35,3.131,1.552))
             self.path([(.467*s,3.91,1.023),(.602*s,3.611,1.089),elbow,elbow+(wrist-elbow)*.215],
-                      [.158,.214,.201,.153],CREAM,8,paint='sleeve')
+                      [.158,.214,.201,.153],WHITE if self.alder else CREAM,7,paint='sleeve')
             # Rolled shirt cuff, wrist guards and inset metallic piping.
             fore = wrist-elbow
             self.path([elbow+fore*k for k in (.18,.30,.46,.51,.81,.85,1)],
                       [.169,.149,.15,.149,.116,.115,.088],
-                      [CREAM,self.skin,self.metal,HIDE,HIDE,self.metal,self.skin],7)
+                      ['364b74',INK,self.metal,'546583','657999',self.metal,INK] if self.alder else
+                      [CREAM,self.skin,self.metal,HIDE,HIDE,self.metal,self.skin],6)
             self.oval(wrist,(.136,.157,.122),self.skin,6,3)
             for j in range(3):
                 self.oval(wrist+vec((.013,.077-j*.072,.099)),(.114,.047,.066),self.skin,4,3)
             self.oval(wrist+vec((-.102*s,.055,.039)),(.066,.093,.078),self.skin,5,3)
+
+    def mantle(self):
+        sash = 'efaa31'
+        self.lathe((0,0,1.04),[(y,w,d,linear(sash)*lit) for y,w,d,lit in
+                   [(3.194,.484,.439,.62),(3.248,.509,.45,1.22),(3.335,.493,.436,.8),
+                    (3.417,.481,.427,1.18),(3.463,.456,.396,.66)]],10,ripple=.025)
+        for j in range(2):
+            self.path([(-.314,3.192,1.481),(-.52,3.072,1.457),(-.636+.052*j,2.796,1.377+.15*j),
+                       (-.677+.09*j,2.366+.162*j,1.426+.204*j)],[.098,.119,.108,.076],sash,5)
+        def cut(p,c,k,j,a):
+            p.y += (1-k/4)*(.387*cos(a)+.045*cos(2*a)+.05*sin(a))
+            return p,c
+        self.lathe((0,0,1.024),[(3.534,.982,.661,WHITE),(3.665,.958,.644,WHITE),
+            (3.891,.844,.575,WHITE),(4.088,.614,.423,WHITE),(4.191,.31,.314,WHITE)],
+            18,ripple=.024,style=cut,paint='cape')
+
+    def armour(self):
+        # Silver-bordered cuirass and layered pauldrons over the indigo gambeson.
+        self.lathe((0,0,1.04),[(3.149,.527,.464,WHITE),(3.352,.473,.424,WHITE),
+                   (3.788,.573,.488,WHITE),(3.969,.614,.405,WHITE),
+                   (4.146,.297,.298,WHITE)],14,paint='hat')
+        for s in [-1,1]:
+            self.lathe((.61*s,3.816,1.048),[
+                (-.243,.294,.365,'b4c6d5'),(-.205,.301,.369,'566489'),
+                (-.103,.259,.319,'23365a'),(-.083,.349,.398,'e4eced'),
+                (-.044,.351,.399,'53668b'),(.147,.292,.323,'8fa8c1'),
+                (.248,.116,.155,'d5ddde')],9,rot=(.03,0,s*.364))
+            self.box((s*.679,3.809,1.446),(.079,.085,.018),self.metal,(0,0,.785))
+        # Two layers share the same draped outline and close at the neck.
+        for side in (-1,1):
+            last = []
+            for i in range(17):
+                u = i/16
+                a = u*2-1
+                wave = .068*cos(5*pi*a)
+                row = []
+                for v,x,y,z in [(0,.933,3.227-.464*a*a,-.605+.868*a*a),
+                                (.15,.943,3.286-.328*a*a,-.462+.814*a*a),
+                                (.41,.872,3.37-.114*a*a,.052+.361*a*a),
+                                (.76,.756,3.789,.446+.206*a*a),
+                                (1,.461,4.148,.862)]:
+                    idx = self.point((a*x,y+wave*(1-v),z+wave+side*.014),WHITE)
+                    self.uvs[idx] = ('cape',.177+.646*u,v)
+                    row.append(idx)
+                if last:
+                    for a0,b,c,d in zip(last,last[1:],row[1:],row):
+                        self.faces.append((a0,b,c,d) if side<0 else (d,c,b,a0))
+                last = row
 
     def hairdo(self):
         hair = self.hair
@@ -242,18 +311,60 @@ class Warden(Person):
         for j in range(3):
             self.oval((-.518-.066*j,3.441+.094*j,.166),(.055,.146,.061),'a4b74f',5,3,(0,0,.946-.44*j))
 
-    def lantern(self):
-        self.path([(.897,0,1.725),(.943,2.063,1.717),(.951,3.881,1.714),
-                   (.916,4.406,1.701),(1.05,4.766,1.686),(1.316,4.893,1.681),
-                   (1.534,4.782,1.69),(1.601,4.554,1.694),(1.522,4.46,1.695),
-                   (1.416,4.549,1.687)],[.048,.064,.056,.079,.095,.087,.078,.069,.062,.026],WOOD,7,paint='leather')
-        self.loop((1.508,4.365,1.695),.067,.126,.024,GOLD,7,sides=4)
-        self.lathe((1.508,0,1.695),[(3.77,.06,.06,HIDE),(3.83,.208,.208,GOLD),
-                   (3.881,.169,.169,'ff9b16'),(4.12,.169,.169,'ffeda0'),(4.15,.207,.207,GOLD),
-                   (4.237,.13,.13,'935026'),(4.271,.059,.059,GOLD)],8)
-        for a in range(4):
-            x,z = 1.508+.167*sin(a*pi/2),1.695+.167*cos(a*pi/2)
-            self.path([(x,3.84,z),(x,4.14,z)],.019,HIDE,4)
+    def archery(self):
+        # Tilt the bow out from her hand so the string clears the forearm.
+        grip = vec((.934,3.877,1.721))
+        up = vec((.091,.992,.084)).normalized()
+        draw = vec((.938,-.127,.325)).normalized()
+        limb = [
+            (.136,0,.061,HIDE),(.162,0,.082,GOLD),(.212,-.022,.081,GOLD),
+            (.248,-.053,.074,TEAL),(.363,-.111,.067,TEAL),
+            (.459,-.112,.069,GOLD),(.661,-.071,.057,WOOD),
+            (.936,.063,.051,'b7733e'),(1.212,.319,.045,WOOD),
+            (1.392,.428,.039,TEAL),(1.486,.415,.042,GOLD),(1.597,.311,.013,GOLD)]
+        bow = [(grip+up*(h*s)+draw*d,r,c) for s in (-1,1)
+               for h,d,r,c in (limb[::-1] if s<0 else limb)]
+        points,radii,colours = zip(*bow)
+        self.path(points,list(radii),list(colours),5)
+        self.path([points[1],points[-2]],.013,'e7be7e',4)
+        for s in (-1,1):
+            at = grip+up*(.323*s)-draw*.093
+            self.oval(at,(.081,.11,.081),GOLD,5,3)
+            self.oval(at+vec((0,0,.061)),(.047,.085,.044),'36a498',5,3)
+
+        # Back quiver worn over her free shoulder. The crest faces outwards.
+        base = vec((-.356,3.258,.432))
+        rot = (-.118,-1.044,.502)
+        mat = Euler(rot).to_matrix()
+        self.lathe(base,[(0,.138,.142,WHITE),(.064,.149,.155,WHITE),
+                   (.881,.183,.186,WHITE),(.998,.221,.213,WHITE),
+                   (1.033,.22,.214,WHITE)],8,rot,paint='hat')
+        self.path([base+mat@vec((0,h,0)) for h in (1.031,1.049)],[.201,.183],INK,8)
+        self.path([base+mat@vec((0,.793,0)),(-.458,4.022,.639),
+                   (-.185,4.063,.819)],.064,HIDE,5,paint='leather')
+        self.path([base,(-.175,3.258,.598),(.271,3.278,.724)],.043,HIDE,4)
+        for i in range(3):
+            h = 1.927-.108*i
+            def arrow(y):
+                shaft = vec((.052*(1-abs(i-1))*y,y,.119*(1-i)*y))
+                return base+mat@shaft
+            self.path([arrow(1.006),arrow(h-.069),arrow(h)],[.025,.028,.021],
+                      ['dfb878','f3ce91',GOLD],4)
+            for j in range(3):
+                # Three little tapered fins keep the fletching visible when
+                # one edge is viewed head-on. Give each a shallow central rib.
+                a = j*tau/3+.284
+                vane = mat@vec((.09*cos(a),0,.09*sin(a)))
+                ridge = mat@vec((-.017*sin(a),0,.017*cos(a)))
+                tip = arrow(h-.384)
+                end = arrow(h-.051)+vane*.894
+                mid = arrow(h-.168)+vane*.542
+                rim = [tip,arrow(h-.205)+vane,end,arrow(h-.128)]
+                face = [self.point(p,c) for p,c in zip(rim,[TEAL,'33a590',GOLD,'fff4ce'])]
+                for flip in (-1,1):
+                    k = self.point(mid+flip*ridge,'e68037' if j==2 else '58dabc')
+                    for t in range(4):
+                        self.faces.append((face[t],face[(t+flip)%4],k))
 
     def topknot(self):
         c = self.hair

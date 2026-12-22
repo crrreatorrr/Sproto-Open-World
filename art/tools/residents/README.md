@@ -28,9 +28,9 @@ The motion is a Three.js material effect. Standalone GLB and Blender previews sh
 
 ### Orchard wardens and Nobu
 
-The [wardens’ design sheet](../../../docs/concepts/wardens.webp) pairs Rowan, the 2.25 m chestnut mare with a lantern staff, with Alder, the 2.4 m dapple grey stallion carrying a pennant. Both centaurs use the resident portrait layout with more restrained expressions. In `centaur.py`, each has four grounded hooves, a moving upper body and tail, and a head pivot above the withers for the dialogue camera. The apron region of the atlas holds the dapples.
+The [initial concept sheet](../../../docs/concepts/wardens.webp) established the two wardens’ faces and builds. Rowan, the 2.25 m chestnut archer, now wears a teal mantle and carries a recurve bow with three fletched arrows in a leather quiver. Her bow and quiver move with the spine during her idle. Alder, the 2.4 m dapple grey sentinel, wears silver plate, a heraldic cloak and leg guards. His spear and pennant stay planted. The weapons are costume geometry. Both centaurs use the resident portrait layout with more restrained expressions. In `centaur.py`, each has four grounded hooves, a moving upper body and tail, and a head pivot above the withers for the dialogue camera. The apron region of the atlas holds the dapples.
 
-Talk to Rowan at X 136, Z 232 or Alder at X 130, Z 232 near the Sproutvale Orchard honey logs. Each has a one-point route so the staff or spear stays planted.
+Talk to Rowan at X 136, Z 232 or Alder at X 130, Z 232 near the Sproutvale Orchard honey logs. Each has a one-point route and a separate conversation.
 
 [Nobu](../../../docs/concepts/nobu.webp) is a white male Akita wearing a blue handkerchief. His existing encounter is at X 184, Z 368. The fur texture generator in `companions.mjs` samples the white coat in this painting. Update the flank and forehead sample positions if the composition changes. The hem and embroidered stitches use a separate part of the same atlas.
 

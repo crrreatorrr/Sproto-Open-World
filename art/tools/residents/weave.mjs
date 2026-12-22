@@ -56,39 +56,87 @@ function patch(x,y,w,h,angle,c) {
     ${rect(0,0,w,h,c)}<rect x="1" y="1" width="${w-2}" height="${h-2}"
     fill="none" stroke="#efd5a9" stroke-dasharray="3.3 2" stroke-width="1.5"/></g>`;
 }
-// The long coat island wraps over each side of the horse as a saddle blanket.
-// Keep the upper field quiet behind the panniers and turn the braid at the corners.
-function wardenCloth(alder) {
-  const base=alder?'#27325b':'#175e5b', edge=alder?'#131e40':'#0b4142';
-  const brass=alder?'#ffdfa2':'#e9ab48', pale=alder?'#fff6d7':'#ffe18a';
-  const silk=alder?'#8093c7':'#4aaca0';
-  const star=(x,y,size)=>`<g transform="translate(${x} ${y}) scale(${size})">
-    ${fill('M0 -6L1.6 -1.4L5 0L1.6 1.4L0 6L-1.6 1.4L-5 0L-1.6 -1.4Z',pale)}</g>`;
-  const braid=(x,y,n)=>`<g transform="translate(${x} ${y})">${repeat(n,j=>
-    line(`M${8*j} 0l4 -1.5l4 1.5`,pale,1.65)+line(`M${8*j} 0l4 1.5l4 -1.5`,brass,1.65))}</g>`;
-  const mountains=(x,y)=>`<g transform="translate(${x} ${y})">
-    ${fill('M-20 5L-9 -3L-4 1L3 -7L16 5Z',silk,.72)}
-    ${line('M-20 5L-9 -3L-4 1M-8 5L3 -7L16 5',brass,1.85)}
-    ${fill('M-1 -2L3 -7L8 -2L4 -3L2 -1Z',pale)}${star(-8,-9,.88)}</g>`;
+// Alder's guiding star repeats on the barding, the blue half-cloak and the
+// field of the breastplate. Use a contrasting facet for the raised points.
+function compass(x,y,w,h) {
+  return `<g transform="translate(${x} ${y}) scale(${w} ${h})">
+    ${fill('M-7 -7L0 -3L7 -7L3 0L7 7L0 3L-7 7L-3 0Z','#76a8cf')}
+    ${fill('M0 -12L3 -3L11 0L3 3L0 12L-3 3L-11 0L-3 -3Z','#fff7de')}
+    ${fill('M0 -12L3 -3L0 0L11 0L3 3L0 0L0 12L-3 3L0 0L-11 0L-3 -3L0 0Z','#adbed3')}
+    ${dot(0,0,2.25,'#415485')+dot(-.32,-.3,1.2,'#a4edff')}</g>`;
+}
+
+function sentinelCloth() {
+  const silver='#dfe9f3', ice='#839ecc', night='#111d3f';
+  let s=rect(0,0,256,144,'#27345f');
+  // The star falls between the girth straps. In the lower corners the
+  // silver border climbs into a continuous silhouette of snowy peaks.
+  s+=rect(0,52,256,44,night);
+  const peaks='M18 70L39 53L52 65L77 44L95 60L114 73L138 58L152 64L179 42L208 64L221 54L238 70';
+  s+=fill(peaks+'V90H18Z','#435883')+line(peaks,silver,2.6);
+  s+=fill('M39 53L52 65L77 44L66 67L81 62L105 83H23L45 70ZM138 58L152 64L179 42L172 67L183 58L208 76L221 54L236 86H116Z','#17294f');
+  s+=fill('M60 59L77 44L95 60L79 54L73 59L74 52ZM163 56L179 42L196 55L183 54L178 50L172 57L171 52Z',silver);
+  for(const x of [18,236]) s+=rect(x-3,0,7,91,night)+rect(x-1,0,2.6,90,silver);
+  s+=rect(16,84,224,6,night)+rect(16,87,224,2.8,silver);
+  s+=repeat(17,j=>fill(`M${24+j*13} 79l3 -2l3 2l-3 2Z`,ice));
+  s+=fill('M84 0H147V55L115 73L84 55Z',night);
+  s+=line('M89 0V53L115 67L142 53V0',ice,2.1)+compass(115,49,2.3,1.39);
+  // The spear pennant samples the upper-left section of this same cape.
+  s+=rect(0,96,256,48,'#1d315c')+rect(0,118,256,26,night);
+  s+=repeat(4,i=>compass(32+64*i,116,1.48,1.29));
+  s+=repeat(8,i=>line(`M${32*i} 119v10m-5 -7l5 7l5 -7`,ice,2.1));
+  return s+rect(0,134,256,2.7,silver)+rect(0,139,256,1.6,ice);
+}
+
+function rangerCloth() {
+  const brass='#e9ab48', pale='#ffe18a', silk='#56bfa3';
   const vine=(x,y)=>`<g transform="translate(${x} ${y})">
     ${line('M-19 3Q-9 7 0 -1T19 -4',brass,1.85)}
     ${fill('M-12 4Q-19 2 -18 -5Q-11 -4 -12 4M-6 3Q-11 -3 -5 -9Q-1 -4 -6 3M0 0Q9 -3 12 4Q4 7 0 0M7 -5Q8 -12 16 -12Q14 -6 7 -5',brass)}
     ${dot(0,-7,1.8,pale)+dot(16,1,1.9,pale)}</g>`;
-  const emblem=alder?mountains:vine;
-  let s=rect(0,0,256,144,base);
-  s+=rect(0,66,256,30,edge)+rect(0,118,256,26,edge);
+  let s=rect(0,0,256,144,'#175e5b');
+  const scallops='M0 46Q19 80 42 50Q64 80 85 50Q106 80 128 50Q149 80 171 50Q192 80 214 50Q237 80 256 46';
+  s+=fill(scallops+'V96H0Z','#0d4241')+line(scallops,silk,2.2);
   for(const x of [17,235]) {
-    s+=rect(x,0,4,94,brass)+rect(x+1,0,1.5,93,pale);
+    s+=rect(x,0,4,91,brass)+rect(x+1,0,1.5,91,pale);
     s+=repeat(8,j=>rect(x+(x<100?7:-5),j*8,1.8,4,silk));
   }
-  s+=rect(19,65,218,1.6,brass)+braid(20,90,27)+rect(0,117,256,1.6,silk)+braid(0,138,32);
-  s+=repeat(5,j=>emblem(42+j*43,81))+repeat(6,j=>emblem(21+j*42.5,131));
-  // An inlaid shoulder badge and small woven diamonds over the flanks.
-  s+=repeat(16,j=>fill(`M${8+j*16} 60l3 2l-3 2l-3 -2Z`,silk,.83));
-  s+=rect(0,96,256,3,edge);
-  if(alder) s+=repeat(8,j=>star(16+j*32,109,j%2?.73:.5));
-  else s+=repeat(8,j=>line(`M${j*32} 104q16 10 32 0`,silk,1.5,.78));
-  return s;
+  s+=repeat(5,j=>vine(42+j*43,78))+rect(19,88,218,2.6,pale);
+  s+=rect(0,96,256,3,'#0d4241')+rect(0,118,256,26,'#0d4241');
+  s+=repeat(8,j=>line(`M${j*32} 104q16 10 32 0`,silk,1.8,.78));
+  return s+rect(0,117,256,1.6,silk)+repeat(6,j=>vine(21+j*42.5,131))+rect(0,138,256,2.5,pale);
+}
+
+// Neither warden wears a hat. Use that island for the fitted steel cuirass
+// or the stamped leather quiver. The front of each piece sits at x = 104.
+function wardenGear(alder) {
+  if (alder) {
+    let s=rect(0,208,208,48,'#899bb9');
+    s+=fill('M0 251V208H208V251L148 239L104 251L60 239Z','#b9c9da');
+    s+=fill('M44 209H164L151 230L104 243L57 230Z','#687da0');
+    s+=fill('M57 209H151L145 226L104 237L63 226Z','#cedfee');
+    for (const y of [227,235]) {
+      s+=line(`M51 ${y-2}L104 ${y+13}L157 ${y-2}`,'#3e4d68',3);
+      s+=line(`M51 ${y}L104 ${y+15}L157 ${y}`,'#eef7ff',2.3);
+    }
+    s+=fill('M78 208H130V231L104 246L78 231Z','#243562');
+    s+=line('M78 209V231L104 246L130 231V209','#e3edff',2.7);
+    s+=compass(104,226,1.91,1.25);
+    // Dark quilted gambeson beneath the bright metal.
+    s+=rect(64,144,64,64,'#394978');
+    s+=repeat(8,j=>line(`M${69+j*8} 145v60`,'#1a2549',2.5));
+    return s+rect(64,194,64,6,'#d0e5ff');
+  }
+  let s=rect(0,208,208,48,'#99492b')+rect(0,211,208,7,'#582c26');
+  s+=rect(0,216,208,2.4,gold)+rect(0,246,208,2.4,gold)+rect(0,249,208,7,'#582c26');
+  for(const x of [24,64,104,144,184]) {
+    s+=dot(x,213,1.9,cream)+dot(x,251,1.8,cream);
+    s+=fill(`M${x} 218l18 13l-18 14l-18 -14Z`,'#642d25');
+    s+=sprig(x,232,gold,-11,1.08);
+  }
+  // Cuff woven with the same green and gold as the mantle.
+  s+=rect(64,187,64,17,'#156054')+rect(64,186,64,2,gold)+rect(64,202,64,2,gold);
+  return s+sprig(81,196,gold,0,.83)+sprig(111,196,gold,0,.83);
 }
 
 function pattern(i,[cloth,trim],crowd) {
@@ -147,7 +195,7 @@ function pattern(i,[cloth,trim],crowd) {
   if (i==='old_rook') s+=patch(74,109,20,25,-16,'#a07253')+patch(157,104,19,26,13,'#786051');
   if (i==='guard') s+=stamp('shield',gold,128,124,2);
   if (i==='brother_rake') s+=line('M128 104V122M122 111H134',gold,3);
-  if (i==='rowan'||i==='alder') s=rect(0,0,256,256,'white')+wardenCloth(i==='alder');
+  if (i==='rowan'||i==='alder') s=rect(0,0,256,256,'white')+(i==='alder'?sentinelCloth():rangerCloth());
   if (!crowd) {
     const flour=i==='tuck';
     const apronThread=({truffle:'#a34121',honey_pepe:'#d5790d',tuck:'#704027'})[i]??dye;
@@ -207,6 +255,8 @@ function pattern(i,[cloth,trim],crowd) {
   } else if(i==='old_rook') s+=patch(70,223,18,24,-14,'#977457');
   else if(i==='herder_brindle') s+=hem(251,208,'diamond',cream);
   else s+=rect(0,247,208,3,ink,.27);
+
+  if (i==='rowan'||i==='alder') s+=wardenGear(i==='alder');
 
   // Dark grooves, light edge wear and a double row of flax saddle stitching.
   s+=rect(192,144,64,64,'#f9dbb8');
@@ -282,7 +332,11 @@ function shade(pixels,key,crowd,[linen,small,hide,straw,hair]) {
       else if(x<192) d=hair(u,y-144)*.0058-.115;
       else d=hide(x,y)*.009-.02;
     } else if(x<208) {
-      if(hat) d=strawHats.has(key)?straw(x,y)*.0064:
+      if(key==='alder') {
+        // Two broad reflected highlights on the curved metal.
+        d=.124*Math.cos((x-2*y)*.116)+.06*Math.sin(.57*y)+.0025*hide(x,y);
+      } else if(key==='rowan') d=hide(x,y)*.008;
+      else if(hat) d=strawHats.has(key)?straw(x,y)*.0064:
         key==='guard'?hide(x,y)*.01:small(warp,y-208)*.0018+weave;
     } else if(y<236) {
       if(wicker) d=straw(u,v)*.0077-.09;
