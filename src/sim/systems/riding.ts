@@ -276,6 +276,17 @@ export function flightJumps(rider: Entity, cmd: InputCommand, events: SimEvent[]
 }
 
 /**
+ * How high the bull may climb from here: the world's ceiling, or `clearance` over high ground, so it
+ * can take off on a mountain above the ceiling. Off its edge it holds its height, but climbs no more.
+ */
+function flightCeiling(physics: PhysicsWorld, feet: Readonly<Vec3>): number {
+  const F = MOUNT.fly;
+  // From just above the feet, so ground they stand on is still below the ray's start.
+  const down = physics.raycast({ x: feet.x, y: feet.y + 1, z: feet.z }, { x: 0, y: -1, z: 0 }, F.clearance + 1);
+  return down ? Math.max(F.ceiling, down.point.y + F.clearance) : F.ceiling;
+}
+
+/**
  * One tick of flight, flown like a plane: the stick's forward pushes the nose down and its back
  * lifts it, its sides bank, and a bank turns it; let go and it levels out. The gallop button is the
  * throttle (drag bleeds off speed above it), and a dive trades height for speed. Take-off climbs
@@ -301,7 +312,7 @@ export function flyBull(
   f.speed = clamp(f.speed, F.slowest, F.boost * 1.25);
   const flat = Math.cos(f.pitch) * f.speed;
   const want = { x: Math.sin(tf.yaw) * flat * DT, y: Math.sin(f.pitch) * f.speed * DT, z: Math.cos(tf.yaw) * flat * DT };
-  if (tf.pos.y + want.y > F.ceiling) want.y = Math.min(want.y, Math.max(0, F.ceiling - tf.pos.y));
+  if (tf.pos.y + want.y > F.ceiling) want.y = Math.min(want.y, Math.max(0, flightCeiling(physics, tf.pos) - tf.pos.y));
   noseStop(physics, tf, want);
   const lead = MOUNT.rideRadius;
   const out = (d: number) => d + Math.sign(d) * lead;

@@ -17,24 +17,25 @@ import { standAt } from './m4Helpers';
 const BULL = { x: 256, z: 120 };
 
 /** Flat ground, the bull standing on it facing +Z, its rider in the saddle. */
-async function saddled(seed = 1): Promise<{ w: SimWorld; p: Entity; bull: Entity }> {
+async function saddled(seed = 1, ground = VILLAGE_Y): Promise<{ w: SimWorld; p: Entity; bull: Entity }> {
   await initPhysics();
-  const w = new SimWorld(worldLevel({ id: 'sproutvale', playerStart: { pos: [BULL.x, VILLAGE_Y + 1, 100], yaw: 0 } }), seed);
+  const w = new SimWorld(worldLevel({ id: 'sproutvale', playerStart: { pos: [BULL.x, ground + 1, 100], yaw: 0 } }), seed);
   w.spawnPlayer(0);
   for (let cx = 0; cx < 8; cx++) {
     for (let cz = 0; cz < 8; cz++) {
-      w.loadCell({ cx, cz, heights: new Float32Array(CELL_RES * CELL_RES).fill(VILLAGE_Y), shapes: [] } as CellColliders);
+      w.loadCell({ cx, cz, heights: new Float32Array(CELL_RES * CELL_RES).fill(ground), shapes: [] } as CellColliders);
     }
   }
   step(w);
   w.populateWorld({
     ...SPROUTVALE_CONTENT, npcs: [], shrines: [], chests: [], enemies: [], camps: [], objects: [], obstacles: [], triggers: [],
-    mounts: [{ id: 'pepe_bull', pos: [BULL.x, VILLAGE_Y, BULL.z], yaw: 0 }],
+    mounts: [{ id: 'pepe_bull', pos: [BULL.x, ground, BULL.z], yaw: 0 }],
   });
   stepN(w, 5);
   const p = w.playerEntity(0)!;
   const bull = w.entities.find((e) => e.mount)!;
   standAt(w, bull.tf.pos.x - 2.5, bull.tf.pos.z, bull.tf.pos);
+  if (ground !== VILLAGE_Y) w.teleportPlayer(0, { ...p.tf.pos, y: ground + 0.05 });
   step(w, interact());
   stepN(w, MOUNT.mountTicks + 2);
   expect(p.riding?.state).toBe('riding');
@@ -173,6 +174,30 @@ describe('it flies like a plane', () => {
     takeOff(w, p);
     fly(w, 60 * 20, 0, -1);
     expect(p.tf.pos.y).toBeLessThanOrEqual(MOUNT.fly.ceiling + 0.01);
+    w.dispose();
+  });
+
+  it('takes off and flies on ground above the ceiling, and climbs only so far over it', async () => {
+    for (const ground of [MOUNT.fly.ceiling - 1, MOUNT.fly.ceiling + 2, MOUNT.fly.ceiling + 100]) {
+      const { w, p } = await saddled(1, ground);
+      takeOff(w, p);
+      expect(p.tf.pos.y).toBeGreaterThan(ground + 8);
+      expect(p.riding!.flight).toBeDefined();
+      fly(w, 60 * 12, 0, -1);
+      expect(p.tf.pos.y).toBeGreaterThan(ground + MOUNT.fly.clearance - 1);
+      expect(p.tf.pos.y).toBeLessThanOrEqual(ground + MOUNT.fly.clearance + 0.01);
+      w.dispose();
+    }
+  });
+
+  it('off the edge of high ground it keeps its height, but climbs no higher', async () => {
+    const { w, p } = await saddled();
+    takeOff(w, p);
+    p.tf.pos.y = p.tf.prevPos.y = MOUNT.fly.ceiling + 30;
+    w.physics.teleport(p.id, p.tf.pos);
+    fly(w, 120, 0, -1);
+    expect(p.tf.pos.y).toBeCloseTo(MOUNT.fly.ceiling + 30, 1);
+    expect(p.riding!.flight).toBeDefined();
     w.dispose();
   });
 
