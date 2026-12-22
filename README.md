@@ -17,6 +17,8 @@ its bridge, the orchard, Thornwood and the quarry ravine. The village has the fi
 - **Soldier Sproto:** Sproto Shooter's soldier with one of its guns. Gunfire takes the Arcane Bolt's
   place: it costs no mana and never runs out, and holding the button keeps firing. The other powers
   stay, and Blast and Static Snare come out of the gun as a rocket and a slug.
+- **Pepe Warrior:** a melee brawler with the staff and every spell: more health, harder and heavier swings,
+  and harder to stagger while swinging or blocking.
 - **Pepe:** a gun and every spell as magic, Gunfire and the Arcane Bolt both.
 
 The gun classes start with the Toy MG, Shotgun, Sniper and Bazooka and pick one on the Gear tab, like
@@ -132,8 +134,8 @@ closes the session and puts you back at the ring (`/hub/#from=sproto-open-world`
 **Saves follow the account** (`src/save/slot.ts`, `src/save/accountSave.ts`, hub-sdk
 `createProgressStore`): from a hub visit the game loads and writes that account's save, kept in this
 browser as `sow.account@<playerId>` and in the account's cloud save (`save.get` / `save.put`), so it
-carries over to any device you sign in on. The copy written last on the save's line wins (a write
-counter, then the time). Play outside the hub keeps the browser's own `sow.save` (with its `.bak`),
+carries over to any device you sign in on. A copy played on from another replaces it; where two were
+played apart, the game asks which to go on with and keeps the other in this browser. Play outside the hub keeps the browser's own `sow.save` (with its `.bak`),
 and, as in the other games, that save never moves into an account. While a portal visit signs in the
 title says so and offers no Play until it knows whose save to show. The game earns no Tickets and
 grants no Relic.
