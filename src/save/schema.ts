@@ -8,6 +8,12 @@ import type { Progress, WorldState } from '../sim/entity';
 
 export const SAVE_KEY = 'sow.save';
 export const SAVE_BAK_KEY = 'sow.save.bak';
+/** The backup's stand-in while `.bak` holds a newer build's save. */
+export const SAVE_BAK2_KEY = 'sow.save.bak2';
+/** The text of a save that could not be read, kept as it was when a new game replaced it. */
+export const SAVE_DAMAGED_KEY = 'sow.save.damaged';
+/** Copies kept aside when two histories split (src/save/keptCopies.ts). */
+export const SAVE_OTHER_KEY = 'sow.save.other';
 export const SAVE_SCHEMA = 7;
 
 export interface SaveFile {

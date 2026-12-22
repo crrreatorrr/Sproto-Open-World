@@ -126,3 +126,26 @@ describe('the pause menu and a refused cloud save (QA OW-025)', () => {
     expect(texts(menus.pause)).not.toMatch(/refused/);
   });
 });
+
+describe('what leaving costs, and where the save lives', () => {
+  beforeEach(() => vi.stubGlobal('document', { createElement: fakeEl }));
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('the pause menu warns before a dungeon run is left, and only then (QA APP-18)', () => {
+    const { menus, nav, actions } = makeMenus(() => 'device');
+    nav.reset(menus.pause);
+    expect(texts(menus.pause)).not.toMatch(/dungeon run/);
+    (actions as MenuActions).leaveWarning = () => 'Leaving now ends this dungeon run.';
+    nav.reset(menus.pause);
+    expect(texts(menus.pause)).toMatch(/ends this dungeon run/);
+    expect(labels(menus.pause)).toContain('Quit to title');
+  });
+
+  it('blocked storage is said instead of "saves on this browser" (QA APP-11)', () => {
+    const chip: HubChip = { status: 'offline', label: '', error: '', owner: 'device', sync: 'local' };
+    expect(hubChipText(chip)).toMatch(/saves on this browser/);
+    expect(hubChipText({ ...chip, blocked: true })).toMatch(/can't save/);
+    // An account's save has the cloud.
+    expect(hubChipText({ ...chip, status: 'connected', label: 'ken', owner: 'account', sync: 'synced', blocked: true })).toMatch(/save in the cloud/);
+  });
+});
