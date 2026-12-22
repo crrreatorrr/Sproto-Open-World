@@ -4,11 +4,20 @@ import type { AssetLoader } from '../../src/assets/AssetLoader';
 import { NpcView } from '../../src/render/views/RpgViews';
 import { NPCS } from '../../src/content/npcs';
 import { KCC, PLAYER_BODY } from '../../src/content/tuning';
-import type { Entity } from '../../src/sim/entity';
+import { CELL_RES, cellOf } from '../../src/content/world/format';
+import { SPROUTVALE_CONTENT } from '../../src/content/world/sproutvaleContent';
+import { stand, tick1, village, VILLAGE_Y } from '../sim/m3Helpers';
 
 afterEach(() => { vi.unstubAllGlobals(); });
 
 it.each(['nobu', 'nobu_pass'])('%s greets a nearby visitor, tracks them, then settles and can greet again', async id => {
+  const { w } = await village({ populate: false });
+  const placed = SPROUTVALE_CONTENT.npcs.find(n => n.id === id)!;
+  const [x, , z] = placed.pos;
+  const [cx, cz] = cellOf(x, z);
+  w.loadCell({ cx, cz, heights: new Float32Array(CELL_RES * CELL_RES).fill(VILLAGE_Y), shapes: [] });
+  w.populateWorld({ npcs: [{ ...placed, pos: [x, VILLAGE_Y, z] }], shrines: [], chests: [], enemies: [], triggers: [] });
+  const e = w.entities.find(n => n.npc?.id === id)!;
   const ctx = {
     measureText: () => ({ width: 80 }), beginPath() {}, roundRect() {}, fill() {}, fillText() {},
     createRadialGradient: () => ({ addColorStop() {} }), fillRect() {},
@@ -20,18 +29,14 @@ it.each(['nobu', 'nobu_pass'])('%s greets a nearby visitor, tracks them, then se
     new THREE.NumberKeyframeTrack('.position[y]', [0, 6], values),
   ]);
   const assets = { instance: async () => ({
-    real: true, root, clips: [clip('idle', [0, 0]), clip('greet', [1, 7])], dispose() {},
+    real: true, root, clips: [clip('idle', [0, 0]), clip('greet', [1, 7]), clip('walk', [-1, -7])], dispose() {},
   }) };
-  const pos = { x: 10, y: 2, z: 20 };
-  const e = { view: { model: 'npc_nobu' }, npc: { id }, tf: { pos, prevPos: pos, yaw: 0, prevYaw: 0 } } as unknown as Entity;
-  const me = { tf: { pos: { ...pos } } } as Entity;
   const view = new NpcView(e, assets as unknown as AssetLoader);
-  const step = (x: number, n: number, height = 0) => {
-    me.tf.pos.x = pos.x + x;
-    me.tf.pos.y = pos.y + height;
-    for (let i = 0; i < n; i++) {
+  const step = (offset: number, ticks: number) => {
+    stand(w, e.tf.pos.x + offset, e.tf.pos.z);
+    for (let i = 0; i < ticks; i++) {
+      tick1(w);
       view.update(e, 1, 1/60);
-      view.greet(e, me, 1/60);
     }
   };
   try {
@@ -45,28 +50,26 @@ it.each(['nobu', 'nobu_pass'])('%s greets a nearby visitor, tracks them, then se
     const clearance = separation - robeDepth - noseReach;
     expect(clearance).toBeGreaterThan(0.02);
     expect(body.height / 2 - body.radius).toBeGreaterThanOrEqual(0.01);
-    step(5, 60);
-    step(1, 30, 6);
-    expect(root.position.y).toBe(0);
-    step(4, 7);
-    expect(root.position.y).toBeGreaterThan(0);
-    expect(root.position.y).toBeLessThan(1);
-    step(5, 66);
-    expect(root.position.y).toBeCloseTo(2.2);
-    expect(view.root.rotation.y).toBeCloseTo(Math.PI / 2, 2);
-    step(0, 5);
+    step(9, 60);
+    expect(root.position.y).toBeLessThan(-1);
+    const stopped = { ...e.tf.pos };
+    step(4, 12);
+    expect(root.position.y).toBeGreaterThan(-1);
+    expect(root.position.y).toBeLessThan(1.2);
+    step(5, 61);
+    expect(root.position.y).toBeCloseTo(1 + 73 / 60);
     expect(view.root.rotation.y).toBeCloseTo(Math.PI / 2, 2);
     step(-3, 75);
     expect(Math.sin(view.root.rotation.y)).toBeCloseTo(-1);
     expect(root.position.y).toBeGreaterThan(3);
-    step(7, 160);
-    expect(root.position.y).toBeCloseTo(0);
-    expect(view.root.rotation.y).toBeCloseTo(0);
+    expect(e.tf.pos).toEqual(stopped);
+    step(9, 90);
+    expect(root.position.y).toBeLessThan(-1);
+    expect(Math.hypot(e.tf.pos.x - stopped.x, e.tf.pos.z - stopped.z)).toBeGreaterThan(0.5);
     step(3, 31);
-    expect(root.position.y).toBeCloseTo(1.5);
-    expect(e.tf.yaw).toBe(0);
-    expect(e.tf.pos).toEqual({ x: 10, y: 2, z: 20 });
+    expect(root.position.y).toBeCloseTo(1 + 31 / 60);
   } finally {
     view.dispose();
+    w.dispose();
   }
 });

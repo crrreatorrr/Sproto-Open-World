@@ -140,6 +140,10 @@ class Companion(Model):
                     leg += [(.206,.049,.052,-.016),(.295,.056,.071,-.018),(.375,.068,.089,-.018),
                             (.46,.085,.111,-.015),(.551,.098,.134,-.019),(.65,.091,.117,-.017),
                             (.751,.032,.067,-.024)]
+                key = ('Left' if s>0 else 'Right')+('Hind' if hind else 'Fore')
+                self.bone(key+'Upper',(x,.627,z+(.142 if hind else .001)),'Hips')
+                self.bone(key+'Lower',(x,.381,z+(.148 if hind else -.103)),key+'Upper')
+                self.bone(key+'Paw',(x,.097,z-.014),key+'Lower')
                 start = len(self.points)
                 def muscle(p,col,k,j,t):
                     # Three rounded toes are part of the paw. Draw the
@@ -164,6 +168,11 @@ class Companion(Model):
                 for i in range(start,len(self.points)):
                     h = self.points[i].y
                     self.overcoat[i] = min(1,max(0,(h-.338)/.16))
+                    upper = max(0,min(1,(h-.299)/.164))
+                    paw = max(0,min(1,(.156-h)/.091))
+                    body = max(0,min(1,(h-.525)/.185))
+                    self.weights[i] = {key+'Upper':upper-body,key+'Lower':1-upper-paw,
+                                       key+'Paw':paw,'Hips':body}
 
         self.bone('Tail',(0,.741,-.391),'Hips')
         self.bone('TailCurl',(-.006,.914,-.467),'Tail')

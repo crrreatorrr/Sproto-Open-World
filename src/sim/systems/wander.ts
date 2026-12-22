@@ -34,8 +34,6 @@ export interface WanderCtx {
 
 /** Near enough to a route point to stand at it (m). */
 const ARRIVE = 0.02;
-/** Each step leans this far down, so the walk follows the ground down a slope (m per tick). */
-const DOWN = WALK_SPEED * DT * 2;
 /** Blocked this long (someone standing in the way), a walker gives up on the point and goes on (ticks). */
 const STUCK_TICKS = 3 * TICK_HZ;
 /** A player this far above or below doesn't count as passing by (m). */
@@ -67,8 +65,29 @@ export function wander(ctx: WanderCtx): void {
       // Talking to it, or at its stall: it stops and faces you.
       const talker = players.find((p) => p.progress!.dialogue?.npc === e.npc!.id || (!!def.merchant && p.progress!.shop === def.merchant));
       const { x, y, z } = e.tf.pos;
-      if (talker) turn(e, Math.atan2(talker.tf.pos.x - e.tf.pos.x, talker.tf.pos.z - e.tf.pos.z));
-      else if (def.route?.points.length && !e.settle && !ctx.still.has(e.id)) walkRoute(ctx, e, def, walk);
+      let visitor = talker;
+      const greet = def.route?.greet;
+      if (greet) {
+        // Keep the same leg and pause timer while a visitor is nearby. A
+        // conversation takes priority over a closer passer-by in co-op.
+        if (!talker && !e.offLayer) {
+          let nearest = walk.greeting ? greet.leave : greet.enter;
+          for (const player of players) {
+            if (player.combat?.action?.kind === 'dead') continue;
+            const p = player.tf.pos;
+            const distance = Math.hypot(p.x - x, p.y - y, p.z - z);
+            if (distance <= nearest) {
+              visitor = player;
+              nearest = distance;
+            }
+          }
+        }
+        walk.greeting = !!visitor;
+      }
+      if (visitor) {
+        const dx = visitor.tf.pos.x - x, dz = visitor.tf.pos.z - z;
+        if (!greet || dx * dx + dz * dz >= 0.04) turn(e, Math.atan2(dx, dz));
+      } else if (def.route?.points.length && !e.settle && !ctx.still.has(e.id)) walkRoute(ctx, e, def, walk);
       if (e.tf.pos.x !== x || e.tf.pos.y !== y || e.tf.pos.z !== z) ctx.moved(e.npc.id, e.tf.pos);
     }
     // Out of the layer showing (a waking villager while you dream, sim/systems/dream.ts): it walks on, unheard.
@@ -119,8 +138,11 @@ function walkRoute(ctx: WanderCtx, e: Entity, def: NpcDef, walk: NpcWalk): void 
   }
   walk.face = Math.atan2(dx, dz);
   turn(e, walk.face);
-  const step = Math.min(dist, WALK_SPEED * DT);
-  const { moved } = ctx.physics.moveCharacter(e.id, e.tf.pos, { x: (dx / dist) * step, y: -DOWN, z: (dz / dist) * step });
+  // Finish turning back from a greeting before taking a step sideways.
+  if (route.greet && Math.cos(walk.face - e.tf.yaw) < 0.99) return;
+  const stride = (route.speed ?? WALK_SPEED) * DT;
+  const step = Math.min(dist, stride);
+  const { moved } = ctx.physics.moveCharacter(e.id, e.tf.pos, { x: (dx / dist) * step, y: -2 * stride, z: (dz / dist) * step });
   // The controller can add a little along the seams of the ground: never faster than a walk.
   const along = Math.hypot(moved.x, moved.z);
   const k = along > step ? step / along : 1;

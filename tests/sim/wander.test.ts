@@ -4,7 +4,8 @@ import { ENEMIES } from '../../src/content/enemies';
 import { BARK_COOLDOWN_S, BARK_RADIUS, BARK_SHOW_S, WALK_SPEED, routeProblems, travelFlag, type RouteGround } from '../../src/content/life';
 import { NPCS, type NpcDef } from '../../src/content/npcs';
 import { TICK_HZ } from '../../src/content/tuning';
-import type { RegionContent } from '../../src/content/world/sproutvaleContent';
+import { CELL_RES, cellOf } from '../../src/content/world/format';
+import { SPROUTVALE_CONTENT, type RegionContent } from '../../src/content/world/sproutvaleContent';
 import { WORLD_CONTENT } from '../../src/content/world/worldContent';
 import type { Entity } from '../../src/sim/entity';
 import type { SimEvent } from '../../src/sim/events';
@@ -72,6 +73,41 @@ const angleDiff = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b),
 const park = (w: SimWorld) => stand(w, 300, 60);
 
 describe('wander routes', () => {
+  it.each(['nobu', 'nobu_pass'])('%s walks every stop, stays close to home and repeats', async id => {
+    const { w } = await village({ populate: false });
+    try {
+      const home = SPROUTVALE_CONTENT.npcs.find(n => n.id === id)!;
+      const [x, , z] = home.pos;
+      const [cx, cz] = cellOf(x, z);
+      w.loadCell({ cx, cz, heights: new Float32Array(CELL_RES * CELL_RES).fill(V), shapes: [] });
+      w.populateWorld({ ...region([]), npcs: [{ ...home, pos: [x, V, z] }] });
+      const dog = npc(w, id);
+      const points = NPCS[id].route!.points;
+      const stops: number[] = [];
+      let radius = 0;
+      let maxStep = 0;
+      for (let i = 0; i < 55 * TICK_HZ && stops.length <= points.length; i++) {
+        tick1(w);
+        const { pos, prevPos } = dog.tf;
+        radius = Math.max(radius, flatDist(pos, x, z));
+        maxStep = Math.max(maxStep, flatDist(pos, prevPos.x, prevPos.z));
+        const walk = dog.npc!.walk!;
+        if (walk.wait && stops.at(-1) !== walk.leg) {
+          stops.push(walk.leg);
+          expect(flatDist(pos, ...points[walk.leg])).toBeLessThan(0.03);
+          expect(w.locate(id)).toMatchObject({ x: pos.x, z: pos.z });
+        }
+      }
+      expect(stops).toEqual([...points.keys(), 0]);
+      expect(radius).toBeGreaterThan(3);
+      expect(radius).toBeLessThanOrEqual(4);
+      expect(maxStep * TICK_HZ).toBeCloseTo(0.72, 3);
+    } finally {
+      w.dispose();
+    }
+  });
+
+
   it('an NPC walks its loop and pauses at each point', async () => {
     const { w } = await village({ content: region(['test_walker']) });
     park(w);

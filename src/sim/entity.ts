@@ -464,6 +464,8 @@ export interface Npc {
 
 /** A walking resident's state (`systems/wander.ts`). */
 export interface NpcWalk {
+  /** A nearby visitor has interrupted this route until they move away. */
+  greeting?: boolean;
   /** The route point it is walking to, or standing at. */
   leg: number;
   /** Ticks left standing at that point; 0 while walking. */

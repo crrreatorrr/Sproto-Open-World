@@ -1,5 +1,6 @@
-"""Nobu's listening idle and greeting. Times are in frames at 24 fps."""
+"""Nobu's listening idle, greeting and walk. Times are in frames at 24 fps."""
 from math import sin, cos, tau
+from akita_walk import stride_pose
 
 IDLE_FRAMES = 288
 GREET_FRAMES = 144
@@ -8,7 +9,7 @@ sample_limit = IDLE_FRAMES
 
 
 def clips(model):
-    return {'idle':IDLE_FRAMES,'greet':GREET_FRAMES}
+    return {'idle':IDLE_FRAMES,'greet':GREET_FRAMES,'walk':24}
 
 
 def pulse(f,start,peak,hold,end):
@@ -71,6 +72,8 @@ def greeting(model,name,t):
 def pose(model,clip,name,t):
     if clip=='greet':
         return greeting(model,name,t)
+    if clip=='walk':
+        return stride_pose(model,clip,name,t)
     f = t*IDLE_FRAMES/tau
     listen = pulse(f,43,59,73,101)
     pleased = pulse(f,57,79,95,122) + .84*pulse(f,139,156,177,205)
