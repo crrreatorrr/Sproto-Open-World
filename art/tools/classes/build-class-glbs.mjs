@@ -16,6 +16,7 @@
  * near 10.4k triangles), textures go to WebP, then meshopt. prune keeps leaves: `socket_weapon` is
  * an empty leaf. Not `gltf-transform optimize`, which prunes it. Fails over MAX_KIB / MAX_TRIS.
  */
+import { bakeLocomotion } from './locomotion.mjs';
 import { meshopt, prune, simplify, textureCompress, weld } from '@gltf-transform/functions';
 import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
@@ -132,6 +133,7 @@ for (const id of ids) {
     if (!textures.metallicRoughnessTexture) mat.setMetallicRoughnessTexture(null);
   }
   halveRate(doc);
+  bakeLocomotion(doc, id);
   const dropped = dropDefaultChannels(doc);
   let before = 0;
   for (const m of doc.getRoot().listMeshes()) for (const p of m.listPrimitives()) before += p.getIndices().getCount() / 3;

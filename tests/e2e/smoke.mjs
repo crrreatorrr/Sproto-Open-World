@@ -10,7 +10,7 @@
  *   then, on a fresh page with `?sandbox=1` (the M1b wave runner): Play → the first wave spawns →
  *   walk at the nearest enemy → lock on → LT + X (Arcane Bolt)
  *
- * It asserts the player model, its 18 clips and the staff on socket_staff, that the stick moves
+ * It asserts the player model, its 38 clips and the staff on socket_staff, that the stick moves
  * the player and A jumps, and that there are no console errors. For M1a (b) it reads the QA log
  * (`__qa.log()`, debug/qaLog.ts): pad press → command in ≤ 1 frame, command → attack pose in ≤ 2
  * frames, and every `hit` with its spark, sound, damage number and hit-stop on the same rendered
@@ -167,7 +167,7 @@ try {
   s = await state();
   check(s.state === 'playing', 'A on the Wizard starts the game');
   check(s.staffMounted === true, 'staff mounted on socket_staff');
-  check(s.clips.length === 37 && s.clips.includes('attack_light_1') && s.clips.includes('block') && s.clips.includes('reload') && s.clips.includes('dual'), 'player.glb has all 37 clips (21 of its own, 16 from Sproto Shooter)', s.clips.join(','));
+  check(s.clips.length === 38 && s.clips.includes('walk') && s.clips.includes('attack_light_1') && s.clips.includes('block') && s.clips.includes('reload') && s.clips.includes('dual'), 'player.glb has all 38 clips including walk and the gun layers', s.clips.join(','));
   // The music director leaves the title for explore (docs/audio/SOUND_ARCHITECTURE.md §7). Matched as
   // `→explore`, not `menu→explore`: a pad-only headless run may never unlock audio, so the title track
   // never starts and the director goes `off→explore`.

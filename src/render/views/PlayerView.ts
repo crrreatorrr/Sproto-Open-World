@@ -7,7 +7,7 @@ import { isJetpack } from '../../content/items';
 import { PLAYER_MOVE_TIMING } from '../../content/generated/playerMoveTiming';
 import { BACKSTEP, PLUNGE } from '../../content/packs/m7';
 import { SPELLS, type SpellDef } from '../../content/spells';
-import { TICK_HZ } from '../../content/tuning';
+import { MOVE, TICK_HZ } from '../../content/tuning';
 import type { Entity } from '../../sim/entity';
 import { Animator, ENTRY_FADE } from '../anim/Animator';
 import { armBones, leftHandGrips, reachArm, relaxHand, squareGun, type ArmBones } from '../anim/gunPose';
@@ -126,6 +126,7 @@ export class PlayerView {
   /** On the bull: how far its saddle has moved from its idle height this frame (m). */
   saddleLift = 0;
   private lean = 0;
+  private bank = 0;
   /** The rider's current forward lean (radians), and the saddle's average height (m). */
   private rideLean = 0;
   private saddleMean = 0;
@@ -369,14 +370,17 @@ export class PlayerView {
       const loco = e.loco;
       const speed = loco?.speed ?? 0;
       // Locked on (and not sprinting) the body faces the target: legs follow velocity vs facing.
-      const locked = e.combat?.lock != null && !(loco?.sprinting ?? false);
+      const locked = (e.combat?.lock != null || sights || this.input.ads) && !(loco?.sprinting ?? false);
       let strafe: { x: number; z: number } | undefined;
       if (locked) {
         const s = Math.sin(e.tf.yaw), c = Math.cos(e.tf.yaw);
         const { x: vx, z: vz } = e.tf.vel;
         strafe = { x: -c * vx + s * vz, z: s * vx + c * vz };
       }
-      this.moveBase(anim, dt, () => anim.locomotion({ grounded: loco?.grounded ?? true, speed, sprinting: loco?.sprinting ?? false, strafe }));
+      this.moveBase(anim, dt, () => anim.locomotion({
+        grounded: loco?.grounded ?? true, speed, sprinting: loco?.sprinting ?? false, strafe,
+        verticalSpeed: e.tf.vel.y, landedTicks: loco?.landedTicks,
+      }));
     }
     this.finishFrame(e, anim, dt);
   }
@@ -464,7 +468,15 @@ export class PlayerView {
     this.jetpack?.update(jetpackWorn, jet?.on ? (jet.hover ? 'hover' : 'thrust') : null, this.pivot, body, dt);
     this.reaction.update(dt);
     this.lean += (this.driveLean(e) - this.lean) * (1 - Math.exp(-DRIVE_LEAN_SHARPNESS * dt));
+    // Use the simulation yaw delta rather than render-frame displacement. Stay
+    // upright when aiming, in the saddle and during actions governed by hit boxes.
+    const running = !e.riding && !e.combat?.action && !this.input.ads && anim.currentClip === 'run';
+    const speed = running ? e.loco?.speed ?? 0 : 0;
+    const yawRate = Math.sin(e.tf.yaw - e.tf.prevYaw) * TICK_HZ;
+    const bank = THREE.MathUtils.clamp(-yawRate * speed * 0.004, -0.14, 0.14);
+    this.bank = THREE.MathUtils.damp(this.bank, bank, 12, dt);
     this.reaction.apply(this.pivot, this.lean);
+    this.pivot.rotation.z += this.bank;
     this.glow.setStatus(glowStatusOf(e));
     this.glow.update(dt);
   }
@@ -484,6 +496,9 @@ export class PlayerView {
   /** How far a sprint attack is leaning into its drive this frame. */
   private driveLean(e: Readonly<Entity>): number {
     const a = e.combat?.action;
+    if (!a && !e.riding && !this.input.ads && this.animator?.currentClip === 'run') {
+      return 0.082 * THREE.MathUtils.smoothstep(e.loco?.speed ?? 0, MOVE.runSpeed, MOVE.sprintSpeed);
+    }
     if (a?.kind !== 'attack') return 0;
     const def = PLAYER_MOVES[a.move as PlayerMoveId];
     return def?.drive && a.clipT < clipTiming(def.clip).activeEnd ? DRIVE_LEAN : 0;

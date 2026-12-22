@@ -1,17 +1,23 @@
 import * as THREE from 'three';
+import { MOVE, TICK_HZ } from '../../content/tuning';
 import { clipHalves } from '../../assets/rig';
 
 /** Speed (m/s) at which the run clip plays at its authored rate. */
-const RUN_CLIP_SPEED = 5.2;
+const RUN_CLIP_SPEED = MOVE.runSpeed;
+const WALK_CLIP_SPEED = 1.8;
+const JUMP_SPEED = Math.sqrt(2 * MOVE.gravity * MOVE.jumpHeight);
 /** Locomotion crossfades (idle, run, jump, strafes). */
 export const LOCO_FADE = 0.16;
 /** Combat entries crossfade over 4 ticks (plan §4.2: combo heavy and riposte enter mid-clip). */
 export const ENTRY_FADE = 4 / 60;
 /** The free-running locomotion loops whose phase footsteps follow (`locomotionPhase`). */
-const LOCOMOTION_LOOPS: ReadonlySet<string> = new Set(['run', 'run_back', 'strafe_l', 'strafe_r']);
+const LOCOMOTION_LOOPS: ReadonlySet<string> = new Set(['walk', 'run', 'run_back', 'strafe_l', 'strafe_r']);
 
 export interface LocomotionPose {
   grounded: boolean;
+  /** Player clips have an airborne section and an impact section (classes/locomotion.mjs). */
+  verticalSpeed?: number;
+  landedTicks?: number;
   /** Planar speed (m/s). */
   speed: number;
   sprinting: boolean;
@@ -139,29 +145,52 @@ export class Animator {
     return true;
   }
 
-  /** Idle / run / jump, or the lock-on strafes, from the sim's locomotion state. */
+  /** All player gaits start on the same foot. Keep phase, even across unequal cycle lengths. */
   locomotion(pose: LocomotionPose): void {
+    if (this.oneShot) return;
+    const player = pose.verticalSpeed !== undefined && this.has('walk');
     if (!pose.grounded) {
-      this.loop('jump', 1, LOCO_FADE, true);
+      // A ledge starts in descent. On a long fall hold the extended pose until impact.
+      if (player) {
+        const air = THREE.MathUtils.clamp(0.5 - pose.verticalSpeed! / (2 * JUMP_SPEED), 0, 1);
+        this.scrub('jump', air * this.duration('jump') * 0.75, 0.075);
+      } else this.loop('jump', 1, LOCO_FADE, true);
       return;
     }
-    if (pose.speed <= 0.35) {
-      this.loop('idle');
+    if (player && this.currentName === 'jump') {
+      const elapsed = (pose.landedTicks ?? TICK_HZ) / TICK_HZ;
+      // A moving landing rejoins the stride sooner than a standing landing.
+      if (elapsed < (pose.speed > 2 ? 0.07 : 0.17)) {
+        this.scrub('jump', this.duration('jump') * 0.75 + elapsed);
+        return;
+      }
+    }
+    const idleBelow = player ? (this.currentName === 'idle' ? 0.42 : 0.3) : 0.35;
+    if (pose.speed <= idleBelow) {
+      this.loop('idle', 1, player ? 0.11 : LOCO_FADE);
       return;
     }
-    const scale = Math.min(1.6, Math.max(pose.minRate ?? 0.55, pose.speed / RUN_CLIP_SPEED));
     let clip = 'run';
     const s = pose.strafe;
     if (s && !pose.sprinting) {
-      if (Math.abs(s.z) >= Math.abs(s.x)) clip = s.z >= 0 ? 'run' : 'run_back';
+      // A dead band either side of the diagonal prevents rapid clip swaps on a stick.
+      const wasSide = this.currentName === 'strafe_l' || this.currentName === 'strafe_r';
+      const margin = player ? (wasSide ? 1.14 : 0.88) : 1;
+      if (Math.abs(s.z) >= Math.abs(s.x) * margin) clip = s.z >= 0 ? 'run' : 'run_back';
       else clip = s.x >= 0 ? 'strafe_r' : 'strafe_l';
       if (!this.has(clip)) clip = 'run';
     }
-    this.loop(clip, scale);
+    if (player && clip === 'run' && pose.speed < (this.currentName === 'walk' ? 2.95 : 2.55)) clip = 'walk';
+    const speed = clip === 'walk' ? WALK_CLIP_SPEED : RUN_CLIP_SPEED;
+    const scale = THREE.MathUtils.clamp(pose.speed / speed, pose.minRate ?? (player ? 0.24 : 0.55), player ? 1.68 : 1.6);
+    const prior = player && this.currentName !== clip ? this.locomotionPhase() : null;
+    if (this.loop(clip, scale, player ? 0.1 : LOCO_FADE) && prior && this.current) {
+      this.current.time = prior.phase * this.current.getClip().duration;
+    }
   }
 
   /**
-   * Where the legs are in the free-running locomotion loop (run, run_back, strafe_l, strafe_r), for
+   * Where the legs are in the free-running locomotion loop (walk, run, run_back, strafe_l, strafe_r), for
    * footsteps (docs/audio/SOUND_ARCHITECTURE.md §3.12): `phase` is the loop's time over its length
    * (0..1), `rate` its playback rate. Null when no locomotion loop is the base state (idle, jump, a
    * scrubbed combat clip) or a debug one-shot covers it.
