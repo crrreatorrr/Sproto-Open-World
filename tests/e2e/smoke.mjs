@@ -29,7 +29,7 @@
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
-import { HUD_SIZES, measureHud, MIN_TEXT_PX } from './hudLayout.mjs';
+import { HUD_SIZES, measureHud, MIN_TEXT_PX, useFont, WIDE_FONT } from './hudLayout.mjs';
 
 const args = process.argv.slice(2);
 const shotsDir = args.includes('--shots') ? args[args.indexOf('--shots') + 1] : null;
@@ -403,10 +403,12 @@ try {
 
   // The whole HUD at once, at every desktop window size it supports. Last on this page: it takes the HUD over.
   console.log('  -- HUD layout');
-  for (const [w, h] of HUD_SIZES) {
+  // In this machine's own font, then in the widest a player's may be.
+  for (const font of [null, WIDE_FONT]) for (const [w, h] of (await useFont(page, font)) ? HUD_SIZES : []) {
     const m = await measureHud(page, w, h);
-    check(m.small.length === 0, `${w}x${h}: no HUD text under ${MIN_TEXT_PX}px`, m.small.join(' | '));
-    check(m.over.length + m.off.length === 0, `${w}x${h}: no HUD part covers another or runs off the window`, [...m.over, ...m.off].join(' | '));
+    const at = `${w}x${h}${font ? ', wide font' : ''}`;
+    check(m.small.length === 0, `${at}: no HUD text under ${MIN_TEXT_PX}px`, m.small.join(' | '));
+    check(m.over.length + m.off.length === 0, `${at}: no HUD part covers another or runs off the window`, [...m.over, ...m.off].join(' | '));
   }
 
   // M1b: the wave runner on a fresh page, gamepad only. Play, wait for the first wave, close in on

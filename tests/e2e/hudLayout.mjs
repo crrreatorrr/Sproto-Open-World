@@ -10,6 +10,32 @@ export const MIN_TEXT_PX = 12;
 /** The desktop window sizes the HUD must fit (PLAY-10). */
 export const HUD_SIZES = [[320, 480], [480, 320], [640, 360], [800, 450], [960, 540], [1280, 720], [1920, 1080]];
 
+/**
+ * A font as wide as any the HUD falls back to (Linux often has only DejaVu Sans, a Mac has Verdana, drawn
+ * alike). The layout has to hold in it: a Mac's own font is among the narrowest.
+ */
+export const WIDE_FONT = "Verdana, 'DejaVu Sans'";
+
+/** Draw all text in `font`, or (null) in the page's own again. False when the page's own is as wide already. */
+export const useFont = (page, font) => page.evaluate((font) => {
+  document.getElementById('hud-font-css')?.remove();
+  if (!font) return true;
+  const probe = document.createElement('span');
+  probe.textContent = "Quest updated: The Collector's Last Map";
+  probe.style.cssText = 'position: absolute; visibility: hidden; font-size: 100px; font-weight: 700; white-space: nowrap;';
+  document.body.append(probe);
+  const own = probe.offsetWidth;
+  probe.style.fontFamily = font;
+  const wide = probe.offsetWidth;
+  probe.remove();
+  if (wide <= own * 1.02) return false;
+  const css = document.createElement('style');
+  css.id = 'hud-font-css';
+  css.textContent = `* { font-family: ${font} !important; }`;
+  document.head.append(css);
+  return true;
+}, font);
+
 /** Everything the page shows as text under `MIN_TEXT_PX`, drawn or not yet: "12.0px .class text". */
 export const smallTexts = (page) => page.evaluate((min) => {
   const out = [];

@@ -31,7 +31,10 @@
   /* A counter-attack on offer takes the interact prompt's place. */
   .hud .counter-prompt { top: auto; bottom: 174px; transform: translateX(-50%); font-size: 18px; padding: 5px 14px 6px; animation: none; }
   .hud .counter-prompt .time { margin-top: 4px; }
-  .hud .saved { right: 18px; bottom: auto; top: 17px; }
+  /* The level's row ends before a message's place, however wide the font. */
+  .hud .rpg-level { max-width: 218px; }
+  .hud .rpg-level .lv { flex: none; }
+  .hud .rpg-level .xp { flex: 0 1 160px; min-width: 40px; }
   /* The Jetpack's fuel stays within the health bar's width. */
   .hud .vitals:has(.bar.jet.active) .bar.mana { width: 150px; }
   .hud .vitals .bar.jet { left: 156px; width: 62px; }
@@ -70,6 +73,7 @@
 }
 @media (min-width: 741px) and (max-height: 480px) {
   .hud .tracker { font-size: 12px; padding: 5px 12px; max-height: calc(100vh - 128px - 210px); }
+  .hud .counter-prompt { bottom: 168px; }
   .hud .tracker .title { font-size: 14px; }
   .hud .tracker .step { font-size: 13px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
   .hud .tracker .obj { font-size: 12px; margin-top: 2px; }
@@ -90,7 +94,7 @@
   .hud .click-hint { top: auto; bottom: 362px; max-width: 300px; padding: 6px 12px; }
   .hud .boss-bar { width: 92vw; }
   .hud .saved { top: 44px; right: 10px; }
-  .hud .rpg-level .xp { width: 48px; }
+  .hud .rpg-level .xp { flex-basis: 48px; }
   .hud .feed { left: 136px; top: 70px; max-width: calc(100vw - 146px); }
   .hud:has(.lucidity-meter.active) .feed { top: 70px; }
   .hud .feed .line { font-size: 12px; padding: 2px 8px; }
@@ -191,7 +195,9 @@
   .hud .wbh-cluster .wbh-ammo, .hud .wbh-cluster .wbh-reload { margin-bottom: 14px; }
   .hud :is(.interact-prompt, .counter-prompt), .hud:has(.surge-meter.active) .interact-prompt { left: 50%; bottom: 252px; max-width: calc(100vw - 20px); }
   .hud .counter-prompt { bottom: 246px; }
-  .hud .feed { gap: 2px; left: 164px; top: 66px; max-width: calc(100vw - 174px); }
+  /* Room for two lines of text: one long message, or two short ones (RpgHud.ts holds the second back). */
+  .hud .feed { gap: 2px; left: 164px; top: 66px; max-width: calc(100vw - 174px); max-height: 39px; }
+  .hud .feed .line { flex: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .hud:has(.lucidity-meter.active) .feed { top: 66px; }
   .hud:has(.click-hint.active) .feed { top: 84px; }
   .hud { --msg-t: 124px; --msg-h: 72px; }
@@ -219,18 +225,19 @@
   .hud .surge-meter { right: auto; width: 150px; bottom: 174px; }
   .hud :is(.interact-prompt, .counter-prompt), .hud:has(.surge-meter.active) .interact-prompt { left: auto; right: 10px; bottom: 168px; transform: none; animation: none; max-width: calc(100vw - 180px); }
   .hud .interact-prompt { padding: 2px 8px; }
-  .hud .feed { left: auto; right: 10px; top: auto; bottom: 8px; align-items: flex-end; max-width: calc(100vw - 20px); }
+  .hud .feed { left: auto; right: 10px; top: auto; bottom: 8px; align-items: flex-end; max-width: calc(100vw - 20px); max-height: none; }
   .hud:has(.click-hint.active) .feed, .hud:has(.lucidity-meter.active) .feed { top: auto; }
   .hud:has(.feed .line) .prompts { visibility: hidden; }
   .hud:has(.boss-bar.active) .boss-bar { left: 10px; width: 52vw; transform: none; animation: none; }
   .hud:has(.boss-bar.active) .feed { max-width: calc(48vw - 30px); }
-  .hud { --msg-l: 180px; --msg-t: 68px; --msg-h: 54px; }
+  .hud { --msg-l: 180px; --msg-t: 68px; --msg-h: 51px; }
   .hud:has(.lucidity-meter.active) { --msg-t: 68px; }
   .hud .toast { font-size: 12px; padding: 4px 8px; line-height: 1.2; }
   .hud .tracker, .hud:has(.interact-prompt.active) .tracker { left: 180px; top: 44px; max-height: 78px; }
   .hud:has(.click-hint.active) .tracker, .hud:has(.click-hint.active):has(.interact-prompt.active) .tracker { top: 68px; max-height: 55px; padding: 3px 10px; }
   .hud:has(.click-hint.active) .tracker .obj { display: none; }
   .hud:has(.wave-info.active) { --msg-t: 80px; }
+  .hud:has(.boss-intro.go) :is(.click-hint, .interact-prompt) { visibility: hidden; }
   .ui:has(.rest-screen.go) .feed { visibility: hidden; }
 }
 /* Touch: the bottom right corner is the pause button's (shrine.css). */

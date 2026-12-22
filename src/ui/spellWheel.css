@@ -40,12 +40,14 @@
 /* A narrow one: as wide as fits. */
 @media (max-width: 440px) {
   .spell-wheel { --iw: 72px; --rx: calc((100vw - 88px) / 2); --ry: 130px; gap: 10px; }
+  /* The time left stands beside the icon. */
+  .wheel-item:has(.cd:not(:empty)) .ico { transform: translateX(8px); }
 }
 /* Hardly tall at all: names on one line. */
 @media (max-width: 640px) and (max-height: 400px) {
-  .spell-wheel { --iw: 95px; --ih: 40px; --rx: calc((100vw - 114px) / 2); --ry: 70px; gap: 6px; }
-  .wheel-item { padding: 1px; }
-  .wheel-item .ico { width: 18px; height: 18px; }
+  .spell-wheel { --iw: 95px; --ih: 40px; --rx: calc((100vw - 114px) / 2); --ry: 72px; gap: 6px; }
+  .wheel-item { gap: 0; padding: 1px; }
+  .wheel-item .ico { width: 16px; height: 16px; }
   .wheel-foot, .wheel-slots { gap: 4px; }
 }
 /*

@@ -64,6 +64,8 @@ export class RpgHud {
   private readonly compact = window.matchMedia('(max-width: 1139px), (max-height: 699px)');
   /** Lines waiting for room in a compact window. */
   private readonly feedNext: { text: string; kind: FeedKind }[] = [];
+  /** The last line tried found no room: the next waits until one goes. */
+  private feedFull = false;
   private savedLeft = 0;
   private last = { level: '', xp: -1, counters: '', tracker: '', prompt: '', marker: '', ley: '' };
   private compassWidth = 440;
@@ -167,11 +169,12 @@ export class RpgHud {
       if (f.left <= 0) {
         f.el.remove();
         this.feedItems.splice(i, 1);
+        this.feedFull = false;
       }
     }
-    while (this.feedNext.length && (!this.compact.matches || this.feedItems.length < FEED_COMPACT)) {
+    while (this.feedNext.length && this.feedRoom()) {
       const n = this.feedNext.shift()!;
-      this.addLine(n.text, n.kind);
+      if (!this.addLine(n.text, n.kind)) this.feedNext.unshift(n);
     }
     if (this.savedLeft > 0) {
       this.savedLeft -= dt;
@@ -181,18 +184,28 @@ export class RpgHud {
 
   /** A small line in the feed ("Got Sprout Seed", "Quest updated"); `kind` colours it. */
   feed(text: string, kind: FeedKind = 'info'): void {
-    if (this.compact.matches && (this.feedNext.length || this.feedItems.length >= FEED_COMPACT)) {
-      this.feedNext.push({ text, kind });
-      if (this.feedNext.length > FEED_MAX) this.feedNext.shift();
-    } else this.addLine(text, kind);
+    if ((!this.compact.matches || !this.feedNext.length) && this.feedRoom() && this.addLine(text, kind)) return;
+    this.feedNext.push({ text, kind });
+    if (this.feedNext.length > FEED_MAX) this.feedNext.shift();
   }
 
-  private addLine(text: string, kind: FeedKind): void {
+  private feedRoom(): boolean {
+    return !this.compact.matches || (!this.feedFull && this.feedItems.length < FEED_COMPACT);
+  }
+
+  /** False when it did not fit under the lines there: how many rows a text takes is the font's say. */
+  private addLine(text: string, kind: FeedKind): boolean {
     const el = div(`line ${kind}`);
     el.textContent = text;
     this.feedEl.append(el);
+    if (this.compact.matches && this.feedItems.length && this.feedEl.scrollHeight > this.feedEl.clientHeight + 1) {
+      el.remove();
+      this.feedFull = true;
+      return false;
+    }
     this.feedItems.push({ el, left: FEED_SEC });
     while (this.feedItems.length > FEED_MAX) this.feedItems.shift()!.el.remove();
+    return true;
   }
 
   /** The autosave went through. */
@@ -215,6 +228,7 @@ export class RpgHud {
     for (const f of this.feedItems) f.el.remove();
     this.feedItems.length = 0;
     this.feedNext.length = 0;
+    this.feedFull = false;
   }
 
   private trackerState(q: QuestLine | null): void {
