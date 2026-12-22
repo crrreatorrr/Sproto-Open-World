@@ -12,12 +12,32 @@ import { DT, MATCH_TICKS, PVP_SIM_VERSION, PVP_TUNING, STOCK_GUNS } from '../sim
 import { createMatch, stepMatch, type PartialPvpWish, type PvpShotEvent } from '../sim/pvp/sim';
 import { createSparringBot } from './pvpBot';
 
-function createWsTransport(url: string): { transport: PvpTransport; close: () => void } {
-  const ws = new WebSocket(url);
+/** Online, the server counts as gone after this long without a word from it (it answers pings every 0.5 s). */
+const QUIET_SECONDS = 10;
+
+interface WsHandle {
+  transport: PvpTransport;
+  close: () => void;
+  /** Whether the connection ever opened, and whether it has closed. */
+  opened: () => boolean;
+  closed: () => boolean;
+}
+
+function createWsTransport(url: string): WsHandle {
+  let opened = false;
+  let closed = false;
+  let ws: WebSocket;
+  try {
+    ws = new WebSocket(url);
+  } catch {
+    // Not an address the browser will connect to.
+    return { transport: { send: () => {} }, close: () => {}, opened: () => false, closed: () => true };
+  }
   const msgListeners = new Set<(msg: { opCode: number; json: () => unknown }) => void>();
   const closeListeners = new Set<() => void>();
   const queue: string[] = [];
   ws.addEventListener('open', () => {
+    opened = true;
     for (const payload of queue.splice(0)) ws.send(payload);
   });
   ws.addEventListener('message', (ev) => {
@@ -31,12 +51,14 @@ function createWsTransport(url: string): { transport: PvpTransport; close: () =>
     }
   });
   ws.addEventListener('close', () => {
+    closed = true;
     for (const fn of closeListeners) fn();
   });
   return {
     transport: {
       send: (op, data) => {
-        const raw = JSON.stringify({ opCode: op, data });
+        // JSON.stringify makes an object of a typed array; the input frame goes as a list of its bytes.
+        const raw = JSON.stringify({ opCode: op, data: data instanceof Uint8Array ? Array.from(data) : data });
         if (ws.readyState === WebSocket.OPEN) ws.send(raw);
         else if (ws.readyState === WebSocket.CONNECTING) queue.push(raw);
       },
@@ -50,8 +72,14 @@ function createWsTransport(url: string): { transport: PvpTransport; close: () =>
       },
     },
     close: () => ws.close(),
+    opened: () => opened,
+    closed: () => closed,
   };
 }
+
+type TapAction = 'fire' | 'jump' | 'dash' | 'reload' | 'slide';
+const TAP_KEYS: Record<string, TapAction> = { Space: 'jump', KeyQ: 'dash', KeyR: 'reload', KeyC: 'slide' };
+const TAP_BUTTONS: [number, TapAction][] = [[0, 'jump'], [1, 'dash'], [2, 'reload'], [4, 'slide'], [7, 'fire']];
 
 export function startPvpArena(host: HTMLElement): () => void {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -116,11 +144,13 @@ export function startPvpArena(host: HTMLElement): () => void {
   const params = new URLSearchParams(window.location.search);
   const wsUrl = params.get('ws');
   const accountId = params.get('account') || 'local_player';
-  let wsHandle: { transport: PvpTransport; close: () => void } | null = null;
+  let wsHandle: WsHandle | null = null;
   let onlineClient: PvpClient | null = null;
   let sentReady = false;
+  let quiet = 0; // seconds of play since the server last said something
   if (wsUrl) {
     wsHandle = createWsTransport(wsUrl);
+    wsHandle.transport.onMessage?.(() => { quiet = 0; });
     onlineClient = createPvpClient({
       accountId,
       transport: wsHandle.transport,
@@ -139,12 +169,42 @@ export function startPvpArena(host: HTMLElement): () => void {
   let zooming = false;
   let hitFlash = 0;
   const keys = new Set<string>();
+  /** Pressed since the last sim tick, so a tap shorter than a tick still counts. */
+  const taps = new Set<TapAction>();
+  /** The failure on the banner now, if any. */
+  let shownProblem: string | null = null;
 
   const exitToTitle = () => {
     const url = new URL(window.location.href);
     url.searchParams.delete('pvp');
     url.searchParams.delete('ws');
     window.location.assign(url.toString());
+  };
+
+  /** Why there is no match to play, or null while there is one (or its result, or a wait for it). */
+  const onlineProblem = (): string | null => {
+    if (!onlineClient || !wsHandle || onlineClient.phase() === 'done') return null;
+    const refused = onlineClient.rejectReason();
+    if (refused !== null && onlineClient.phase() === 'joining') {
+      return `The server refused the join: ${refused}`;
+    }
+    if (wsHandle.closed()) {
+      const why = refused !== null ? ` (${refused})` : '';
+      return wsHandle.opened() ? `The connection was lost${why}` : 'Could not reach the server';
+    }
+    return quiet > QUIET_SECONDS ? 'The server is not answering' : null;
+  };
+
+  const showBanner = (title: string, ...buttons: HTMLElement[]) => {
+    document.exitPointerLock?.();
+    const h = document.createElement('div');
+    h.textContent = title;
+    h.style.fontSize = '24px';
+    const back = document.createElement('button');
+    back.textContent = 'Back to Title (Esc / B)';
+    back.onclick = exitToTitle;
+    banner.replaceChildren(h, ...buttons, back);
+    banner.style.display = 'flex';
   };
 
   const resetMatch = () => {
@@ -154,15 +214,19 @@ export function startPvpArena(host: HTMLElement): () => void {
     yaw = state.players[0].yaw;
     pitch = 0;
     slot = 0;
+    taps.clear();
     banner.style.display = 'none';
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
     keys.add(e.code);
+    if (e.repeat) return; // Held down: only a new press acts.
+    const tap = TAP_KEYS[e.code];
+    if (tap) taps.add(tap);
     if (e.code === 'Digit1') slot = 0;
     else if (e.code === 'Digit2') slot = 1;
     else if (e.code === 'Digit3') slot = 2;
-    else if (e.code === 'Escape' && (onlineClient ? onlineClient.phase() === 'done' : state.phase === 'done')) exitToTitle();
+    else if (e.code === 'Escape') exitToTitle();
     else if (e.code === 'KeyR' && !onlineClient && state.phase === 'done') resetMatch();
   };
   const onKeyUp = (e: KeyboardEvent) => keys.delete(e.code);
@@ -171,7 +235,10 @@ export function startPvpArena(host: HTMLElement): () => void {
     if (document.pointerLockElement !== renderer.domElement && isLive) {
       renderer.domElement.requestPointerLock?.();
     }
-    if (e.button === 0) firing = true;
+    if (e.button === 0) {
+      firing = true;
+      taps.add('fire');
+    }
     if (e.button === 2) zooming = true;
   };
   const onMouseUp = (e: MouseEvent) => {
@@ -202,7 +269,8 @@ export function startPvpArena(host: HTMLElement): () => void {
   let acc = 0;
   let last = performance.now();
   let raf = 0;
-  let prevPadStart = false;
+  /** Pad buttons down on the last frame; null until a pad is seen, whose held buttons are not presses. */
+  let padWas: boolean[] | null = null;
 
   const loop = (now: number) => {
     raf = requestAnimationFrame(loop);
@@ -215,10 +283,10 @@ export function startPvpArena(host: HTMLElement): () => void {
     let moveZ = (keys.has('KeyW') ? 1 : 0) - (keys.has('KeyS') ? 1 : 0);
     let padFire = false;
     let padZoom = false;
-    let padJump = false;
     let padDash = false;
     let padReload = false;
     let padSlide = false;
+    if (!pad) padWas = null;
     if (pad) {
       const dead = (v: number) => (Math.abs(v) < 0.16 ? 0 : v);
       moveX = Math.max(-1, Math.min(1, moveX + dead(pad.axes[0] ?? 0)));
@@ -227,33 +295,39 @@ export function startPvpArena(host: HTMLElement): () => void {
       pitch = Math.max(-1.35, Math.min(1.35, pitch - dead(pad.axes[3] ?? 0) * dt * (zooming ? 1.2 : 2.0)));
       padFire = (pad.buttons[7]?.value ?? 0) > 0.35;
       padZoom = (pad.buttons[6]?.value ?? 0) > 0.35;
-      padJump = Boolean(pad.buttons[0]?.pressed);
       padDash = Boolean(pad.buttons[1]?.pressed);
       padReload = Boolean(pad.buttons[2]?.pressed);
       padSlide = Boolean(pad.buttons[4]?.pressed);
-      const startNow = Boolean(pad.buttons[9]?.pressed);
-      if (startNow && !prevPadStart) exitToTitle();
-      prevPadStart = startNow;
+      const is = pad.buttons.map((button, i) => (i === 7 ? padFire : button.pressed));
+      const was = padWas ?? is;
+      const pressed = (i: number) => Boolean(is[i]) && !was[i];
+      padWas = is;
+      for (const [button, tap] of TAP_BUTTONS) if (pressed(button)) taps.add(tap);
       const done = onlineClient ? onlineClient.phase() === 'done' : state.phase === 'done';
-      if (done) {
-        if (!onlineClient && pad.buttons[0]?.pressed) resetMatch();
-        if (pad.buttons[1]?.pressed) exitToTitle();
-      }
+      if (done && !onlineClient && pressed(0)) resetMatch();
+      // B is the dash while there is a fight, and leaves at any other time; Start always leaves.
+      const fighting = !done && (!onlineClient || (onlineClient.phase() === 'live' && shownProblem === null));
+      if (pressed(9) || (pressed(1) && !fighting)) exitToTitle();
     }
 
-    const localWish: PartialPvpWish = {
-      yaw,
-      pitch,
-      moveX,
-      moveZ,
-      fire: firing || padFire,
-      zoom: zooming || padZoom,
-      sprint: keys.has('ShiftLeft'),
-      jump: keys.has('Space') || padJump,
-      dash: keys.has('KeyQ') || padDash,
-      reload: keys.has('KeyR') || padReload,
-      slide: keys.has('KeyC') || padSlide,
-      slot,
+    /** This tick's input. It takes the taps, so each acts on one tick only. */
+    const takeWish = (): PartialPvpWish => {
+      const wish = {
+        yaw,
+        pitch,
+        moveX,
+        moveZ,
+        fire: firing || padFire || taps.has('fire'),
+        zoom: zooming || padZoom,
+        sprint: keys.has('ShiftLeft'),
+        jump: taps.has('jump'), // The press, not the held key: the sim jumps again on every tick it is set.
+        dash: keys.has('KeyQ') || padDash || taps.has('dash'),
+        reload: keys.has('KeyR') || padReload || taps.has('reload'),
+        slide: keys.has('KeyC') || padSlide || taps.has('slide'),
+        slot,
+      };
+      taps.clear();
+      return wish;
     };
 
     if (onlineClient) {
@@ -261,7 +335,9 @@ export function startPvpArena(host: HTMLElement): () => void {
         sentReady = true;
         onlineClient.ready();
       }
-      onlineClient.update(now, () => localWish);
+      quiet += dt;
+      if (onlineClient.phase() !== 'live') taps.clear();
+      if (!wsHandle?.closed()) onlineClient.update(now, takeWish);
       const snap = onlineClient.sample(now);
       const seat = onlineClient.seat() === 1 ? 1 : 0;
       const oppSeat = seat === 0 ? 1 : 0;
@@ -272,7 +348,8 @@ export function startPvpArena(host: HTMLElement): () => void {
       const isZoom = pred ? pred.zooming : (zooming || padZoom);
       camera.fov = isZoom ? (p0.slot === 2 ? 32 : 55) : 75;
       camera.updateProjectionMatrix();
-      camera.position.set(p0.x, p0.y + 1.6, p0.z);
+      const off = pred ? onlineClient.renderOffset() : { x: 0, y: 0, z: 0 }; // eases out corrections
+      camera.position.set(p0.x + off.x, p0.y + off.y + 1.6, p0.z + off.z);
       camera.rotation.order = 'YXZ';
       camera.rotation.y = yaw;
       camera.rotation.x = pitch;
@@ -283,22 +360,20 @@ export function startPvpArena(host: HTMLElement): () => void {
       const rtt = onlineClient.rttMs();
       const secsLeft = Math.max(0, Math.ceil((MATCH_TICKS - (snap?.tick ?? 0)) * DT));
       const gun = STOCK_GUNS[p0.slot]!;
-      topBar.textContent = `FREE 1v1 ARENA · ONLINE (${onlineClient.phase().toUpperCase()}) · ${secsLeft}s · RTT ${rtt !== null ? Math.round(rtt) : '--'}ms · OPP HP ${Math.ceil(p1.hp / 1000)}`;
-      botBar.textContent = `HP ${Math.ceil(p0.hp / 1000)}  SH ${Math.ceil(p0.shield / 1000)}  ·  [${p0.slot + 1}] ${gun.name} · 1/2/3 Guns · Esc Exit`;
+      const refused = onlineClient.rejectReason(); // with the match still up, it may be one message only
+      topBar.textContent = `FREE 1v1 ARENA · ONLINE (${onlineClient.phase().toUpperCase()}) · ${secsLeft}s · RTT ${rtt !== null ? Math.round(rtt) : '--'}ms · OPP HP ${Math.ceil(p1.hp / 1000)}${refused !== null ? ` · Server refused: ${refused}` : ''}`;
+      botBar.textContent = `HP ${Math.ceil(p0.hp / 1000)}  SH ${Math.ceil(p0.shield / 1000)}  ·  [${p0.slot + 1}] ${gun.name} · 1/2/3 Guns · Esc / Start Exit`;
 
+      const problem = onlineProblem();
+      if (problem !== shownProblem) {
+        shownProblem = problem;
+        banner.style.display = 'none';
+        if (problem !== null) showBanner(problem);
+      }
       if (onlineClient.phase() === 'done' && banner.style.display === 'none') {
-        document.exitPointerLock?.();
         const res = onlineClient.result();
         const title = res?.winner === seat ? 'VICTORY' : res?.winner === oppSeat ? 'DEFEAT' : 'DRAW';
-        banner.replaceChildren();
-        const h = document.createElement('div');
-        h.textContent = `${title} (${res?.reason ?? res?.outcome ?? 'end'})`;
-        h.style.fontSize = '24px';
-        const back = document.createElement('button');
-        back.textContent = 'Back to Title (Esc / B)';
-        back.onclick = exitToTitle;
-        banner.append(h, back);
-        banner.style.display = 'flex';
+        showBanner(`${title} (${res?.reason ?? res?.outcome ?? 'end'})`);
       }
       renderer.render(scene, camera);
       return;
@@ -309,7 +384,7 @@ export function startPvpArena(host: HTMLElement): () => void {
       acc -= DT;
       if (state.phase === 'live') {
         const events: PvpShotEvent[] = [];
-        stepMatch(state, [localWish, bot(state)], events);
+        stepMatch(state, [takeWish(), bot(state)], events);
         if (events.some((ev) => ev.shooter === 0 && ev.hits > 0)) hitFlash = 0.14;
       }
     }
@@ -331,23 +406,14 @@ export function startPvpArena(host: HTMLElement): () => void {
     const secsLeft = Math.max(0, Math.ceil((MATCH_TICKS - state.tick) * DT));
     const gun = STOCK_GUNS[p0.slot]!;
     topBar.textContent = `FREE 1v1 ARENA (SIM v${PVP_SIM_VERSION})  ·  ${secsLeft}s  ·  BOT HP ${Math.ceil(p1.hp / 1000)} / SH ${Math.ceil(p1.shield / 1000)}`;
-    botBar.textContent = `HP ${Math.ceil(p0.hp / 1000)}  SH ${Math.ceil(p0.shield / 1000)}  ·  [${p0.slot + 1}] ${gun.name} ${p0.mag[p0.slot]}/${gun.stats.magSize}  ·  Click to aim · 1/2/3 Guns · Esc Exit`;
+    botBar.textContent = `HP ${Math.ceil(p0.hp / 1000)}  SH ${Math.ceil(p0.shield / 1000)}  ·  [${p0.slot + 1}] ${gun.name} ${p0.mag[p0.slot]}/${gun.stats.magSize}  ·  Click to aim · 1/2/3 Guns · Esc / Start Exit`;
 
     if (state.phase === 'done' && banner.style.display === 'none') {
-      document.exitPointerLock?.();
       const title = state.winner === 0 ? 'VICTORY' : state.winner === 1 ? 'DEFEAT' : 'DRAW';
-      banner.replaceChildren();
-      const h = document.createElement('div');
-      h.textContent = `${title} (${state.reason ?? state.outcome ?? 'end'})`;
-      h.style.fontSize = '24px';
       const again = document.createElement('button');
       again.textContent = 'Rematch (R / A)';
       again.onclick = resetMatch;
-      const back = document.createElement('button');
-      back.textContent = 'Back to Title (Esc / B)';
-      back.onclick = exitToTitle;
-      banner.append(h, again, back);
-      banner.style.display = 'flex';
+      showBanner(`${title} (${state.reason ?? state.outcome ?? 'end'})`, again);
     }
 
     renderer.render(scene, camera);

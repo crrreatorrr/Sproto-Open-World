@@ -2,12 +2,14 @@
 // server reconciliation buffer, and remote snapshot interpolation.
 // Zero Three.js, zero DOM, zero global clocks (injectable `clock` function).
 
+import { pillarGroundHeight } from '../sim/pvp/arena';
 import {
   CONTENT_FINGERPRINT,
   DT,
   INPUT_LIMITS,
   PVP_PROTOCOL_VERSION,
   PVP_SIM_VERSION,
+  PVP_TUNING,
   REWIND,
   sha256Hex,
   STALL_MS,
@@ -36,6 +38,8 @@ export const NET_TUNING = Object.freeze({
   leadStart: 2,
   leadMin: 1,
   leadMax: 12,
+  /** Ticks the inputs may run ahead of their aim before the client waits (a hitch, a fallen RTT). */
+  aheadMax: 2,
   maxTicksPerUpdate: 4,
   pingMs: 500,
   rttWindow: 5,
@@ -239,10 +243,69 @@ export function sampleAt(
   };
 }
 
-function hydratePlayerFromSnapshot(snap: PvpSnapshotPlayer, prev: PvpPlayerState | null): PvpPlayerState {
-  const base = prev
-    ? { ...prev, mag: [prev.mag[0], prev.mag[1], prev.mag[2]] as [number, number, number] }
-    : createMatch(1).players[snap.seat];
+/**
+ * Movement state the snapshot leaves out. The client keeps its own copy as of each input it sent, and
+ * goes back to the copy of the last input the server has played, not to the present one: the replay
+ * would run these timers a second time.
+ */
+const MOVE_TIMERS = [
+  'invuln', 'stamina', 'staminaDelay', 'staminaLock', 'dashT', 'dashCd', 'dashX', 'dashZ', 'slideT', 'slideCd',
+  'coyoteT', 'jumpBufferT', 'jumpsLeft', 'zooming', 'zoomCancelled',
+] as const;
+type MoveTimers = Pick<PvpPlayerState, (typeof MOVE_TIMERS)[number]>;
+type SentInput = PendingInput & { after: MoveTimers };
+
+function moveTimers(p: PvpPlayerState): MoveTimers {
+  return Object.fromEntries(MOVE_TIMERS.map((k) => [k, p[k]])) as unknown as MoveTimers;
+}
+
+/** Round as the sim does after each step, so timers run out on the same tick as the server's. */
+function roundPlayer(p: PvpPlayerState): void {
+  const nums = p as unknown as Record<string, unknown>;
+  for (const k of Object.keys(nums)) {
+    const v = nums[k];
+    if (typeof v === 'number') nums[k] = Math.round(v * 10000) / 10000;
+  }
+}
+
+/** One predicted tick of the local player. */
+function predictTick(p: PvpPlayerState, wish: PvpWish): MoveTimers {
+  if (p.alive) {
+    movePlayer(p, wish, DT);
+    roundPlayer(p);
+    weaponTick(p, wish, DT);
+    roundPlayer(p);
+  }
+  return moveTimers(p);
+}
+
+const SNAP_NUMBERS = [
+  'x', 'y', 'z', 'vx', 'vy', 'vz', 'yaw', 'pitch', 'hp', 'shield', 'shells', 'sniper', 'reloadT', 'fireCd', 'swapT', 'grappleCd',
+] as const;
+
+/** A finite number small enough to do sums with (the input codec refuses larger angles too). */
+function sane(v: unknown): v is number {
+  return typeof v === 'number' && Math.abs(v) <= 1e6;
+}
+
+function validSnapshot(snap: ServerSnapshotMessage): boolean {
+  if (!sane(snap.tick) || !(snap.phase === 'live' || snap.phase === 'done')) return false;
+  if (!Array.isArray(snap.players)) return false;
+  return [0, 1].every((seat) => {
+    const p = snap.players[seat] as PvpSnapshotPlayer | null | undefined;
+    return !!p
+      && p.seat === seat
+      && SNAP_NUMBERS.every((k) => sane(p[k]))
+      && STOCK_GUNS[p.slot] !== undefined
+      && (!p.mag || [0, 1, 2].every((i) => p.mag[i] === undefined || sane(p.mag[i])))
+      && (!p.grapple || (sane(p.grapple.x) && sane(p.grapple.y) && sane(p.grapple.z)));
+  });
+}
+
+/** The server's player, with the movement state it does not send (`timers`; a fresh player's if null). */
+function hydratePlayerFromSnapshot(snap: PvpSnapshotPlayer, timers: MoveTimers | null): PvpPlayerState {
+  const base = createMatch(1).players[snap.seat];
+  if (timers) Object.assign(base, timers);
   base.seat = snap.seat;
   base.x = snap.x;
   base.y = snap.y;
@@ -269,7 +332,7 @@ function hydratePlayerFromSnapshot(snap: PvpSnapshotPlayer, prev: PvpPlayerState
   base.grappleCd = snap.grappleCd;
   base.grappleMiss = snap.grappleMiss;
   base.grapple = snap.grapple ? { ...snap.grapple } : null;
-  base.onGround = snap.y <= 0.001;
+  base.onGround = snap.y <= pillarGroundHeight(snap.x, snap.z, PVP_TUNING.playerRadius, snap.y) + 0.001;
   return base;
 }
 
@@ -310,7 +373,9 @@ export function createPvpClient(opts: PvpClientOptions): PvpClient {
 
   // Snapshot buffer & client prediction/reconciliation buffer
   const snaps: ServerSnapshotMessage[] = [];
-  const pending: PendingInput[] = [];
+  const pending: SentInput[] = [];
+  /** Movement timers after the last input the server has played. */
+  let acked: MoveTimers | null = null;
   let predicted: PvpPlayerState | null = null;
   let offsetErr = { x: 0, y: 0, z: 0 };
 
@@ -371,17 +436,13 @@ export function createPvpClient(opts: PvpClientOptions): PvpClient {
 
     // Drop inputs already processed by the server.
     while (pending.length > 0 && pending[0].frame <= ackFrame) {
-      pending.shift();
+      acked = pending.shift()!.after;
     }
 
     // Rebase on authoritative server snapshot and replay unacknowledged inputs.
-    const rebased = hydratePlayerFromSnapshot(serverPlayer, predicted);
+    const rebased = hydratePlayerFromSnapshot(serverPlayer, acked);
     for (let i = 0; i < pending.length; i++) {
-      const item = pending[i];
-      if (rebased.alive) {
-        movePlayer(rebased, item.wish, DT);
-        weaponTick(rebased, item.wish, DT);
-      }
+      pending[i].after = predictTick(rebased, pending[i].wish);
     }
     predicted = rebased;
 
@@ -453,7 +514,7 @@ export function createPvpClient(opts: PvpClientOptions): PvpClient {
   }
 
   function onSnapshot(snap: ServerSnapshotMessage): void {
-    if (!snap || !Array.isArray(snap.players)) return;
+    if (!validSnapshot(snap)) return;
     const latest = snaps[snaps.length - 1];
     if (latest && snap.tick < latest.tick) return;
     if (latest && snap.tick === latest.tick) snaps.pop();
@@ -547,12 +608,34 @@ export function createPvpClient(opts: PvpClientOptions): PvpClient {
 
   sendHello();
 
+  /** The frame an input sent now should carry to reach the server just before it plays that tick. */
+  function aimFrame(at: number): number | null {
+    const est = estTick(at);
+    return est === null ? null : Math.floor(est) + lead;
+  }
+
+  /**
+   * Bring the inputs back to the server's clock when this update's own ticks will not reach it. A few
+   * frames short (a longer round trip): send them now too. More (a hitch, a hidden tab): they are too
+   * late to be played, so send one input at the right frame; the server holds the last one over the gap.
+   */
+  function catchUp(at: number): void {
+    const aim = aimFrame(at);
+    if (aim === null || lastFrame < 0 || inputAcc < STEP_MS) return;
+    const behind = aim - lastFrame;
+    if (behind <= Math.min(NET_TUNING.maxTicksPerUpdate, Math.floor(inputAcc / STEP_MS))) return;
+    if (behind > NET_TUNING.maxTicksPerUpdate) lastFrame = aim - 1;
+    inputAcc = (inputAcc % STEP_MS) + STEP_MS * (behind > NET_TUNING.maxTicksPerUpdate ? 1 : behind);
+  }
+
   function sendOneInput(at: number, buildWish: (frame: number) => PartialPvpWish): boolean {
     if (phase !== 'live' || result) return false;
     const est = estTick(at);
-    if (est === null) return false;
-    const aim = Math.floor(est) + lead;
+    const aim = aimFrame(at);
+    if (est === null || aim === null) return false;
     const frame = lastFrame < 0 ? aim : lastFrame + 1;
+    // Too far ahead (the round trip got shorter): wait for the clock.
+    if (lastFrame >= 0 && frame > aim + NET_TUNING.aheadMax) return false;
     if (frame < 0 || frame > INPUT_LIMITS.maxFrame) return false;
 
     const rawWish = buildWish(frame);
@@ -595,11 +678,7 @@ export function createPvpClient(opts: PvpClientOptions): PvpClient {
           : createMatch(1).players[seat];
       }
       const norm = normalizeWish(predicted, { ...rawWish, viewTick: view.viewTick, viewFrac: view.viewFrac }, frame);
-      if (predicted.alive) {
-        movePlayer(predicted, norm, DT);
-        weaponTick(predicted, norm, DT);
-      }
-      pending.push({ frame, seq: nextSeq, wish: norm });
+      pending.push({ frame, seq: nextSeq, wish: norm, after: predictTick(predicted, norm) });
       if (pending.length > NET_TUNING.pendingMax) pending.shift();
     }
 
@@ -643,6 +722,7 @@ export function createPvpClient(opts: PvpClientOptions): PvpClient {
       }
 
       inputAcc += elapsed;
+      if (phase === 'live' && !result) catchUp(now);
       let sent = 0;
       while (inputAcc >= STEP_MS && sent < NET_TUNING.maxTicksPerUpdate) {
         inputAcc -= STEP_MS;
