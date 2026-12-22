@@ -228,6 +228,9 @@ const CLASS_PERKS: Record<ClassId, Record<Branch, Record<PerkTier, { name: strin
 
 const normClass = (cls: ClassId | undefined): ClassId => cls ?? 'wizard';
 
+/** What a class pays for a spell: Arcane Conduit takes a tenth off a Wizard's. */
+export const classSpellCost = (cls: ClassId | undefined): number => (normClass(cls) === 'wizard' ? 0.9 : 1);
+
 /** Resolve a skill's display name and description for a given class (applying its signature skill). */
 export function classSkillDef(cls: ClassId | undefined, skillId: SkillId): ClassSkillDef {
   const c = normClass(cls);

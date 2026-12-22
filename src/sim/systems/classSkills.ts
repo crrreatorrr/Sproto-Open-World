@@ -9,7 +9,7 @@
  * 100% pure simulation logic: zero Three.js, DOM, Rapier, timers, or Math.random.
  */
 import type { ClassId } from '../../content/classes';
-import { branchTotal, SKILL_EFFECT, type SkillRanks } from '../../content/progression';
+import { branchTotal, classSpellCost, SKILL_EFFECT, type SkillRanks } from '../../content/progression';
 
 export interface ClassModifierContext {
   /** True while Chaos Freestyle's 3 s weapon-chain window is active (Melee -> Gun -> Spell). */
@@ -227,7 +227,7 @@ export function computeClassModifiers(
 
   if (classId === 'wizard') {
     // Innate Lv 1 Passive — Arcane Conduit
-    mods.spellCostMult *= 0.9;
+    mods.spellCostMult *= classSpellCost(classId);
     mods.gunHitManaFrac = 0.02;
 
     // Signature Skill — Arcane Surge (replaces Protection in Magic)
