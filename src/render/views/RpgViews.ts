@@ -13,7 +13,7 @@ import { glowTexture } from '../fx/textures';
 import type { PortalDraw } from '../portalShown';
 import type { EntityView } from './EnemyViews';
 import { bindCondorTrails } from './condorTrails';
-import { placeEntity } from './interp';
+import { lerpAngle, placeEntity } from './interp';
 
 /**
  * Views for the world objects (plan §5, M4): villagers, shrines, chests, pickups and one-use
@@ -224,6 +224,9 @@ export class NpcView implements EntityView {
   private idleRate = 1;
   /** The gorilla greets new arrivals, then beats its chest occasionally on the green. */
   private nextDisplay = Infinity;
+  private requested = false;
+  private practiceYaw = 0;
+  private practiceWeight = 0;
   private walks = false;
   /** The model's holder (scaled to the body), breathing when there is no idle clip. */
   private holder: THREE.Object3D | null = null;
@@ -329,6 +332,24 @@ export class NpcView implements EntityView {
     } else if (this.breathe && this.holder) this.holder.scale.y = this.holder.scale.x * (1 + 0.012 * Math.sin(this.bob * 1.9));
     // The greybox's slow idle sway, so it reads as alive.
     else this.greybox.rotation.x = Math.sin(this.bob * 1.3) * 0.02;
+  }
+
+  /** A warden demonstrates once after the visitor closes the lesson. Face across the
+   * visitor's line of sight so the arrow or spear passes clear. Only the model turns. */
+  demonstrate(e: Readonly<Entity>, me: Readonly<Entity>, dt: number): void {
+    const talk = me.progress?.dialogue;
+    if (talk && talk.npc === e.npc?.id) this.requested = talk.node === 'drill';
+    const anim = this.animator;
+    if (!anim?.has('attack')) return;
+    if (!talk && this.requested && e.tf.yaw === e.npc?.walk?.face) {
+      this.requested = false;
+      const bearing = Math.atan2(me.tf.pos.x - e.tf.pos.x, me.tf.pos.z - e.tf.pos.z);
+      this.practiceYaw = bearing + (Math.sin(e.tf.yaw - bearing) > 0 ? 1 : -1) * Math.PI / 2;
+      anim.playOnce('attack');
+    }
+    if (!anim.overridden) anim.loop('idle', this.idleRate);
+    this.practiceWeight = THREE.MathUtils.clamp(this.practiceWeight + (anim.overridden ? 3 : -3) * dt, 0, 1);
+    this.root.rotation.y = lerpAngle(this.root.rotation.y, this.practiceYaw, this.practiceWeight);
   }
 
   dispose(): void {

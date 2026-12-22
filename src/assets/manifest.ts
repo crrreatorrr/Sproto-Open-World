@@ -71,6 +71,7 @@ export const DRAKE_CLIPS = ['fly', 'fireball'] as const;
 
 /** Villagers keep only their idle (the importer drops the rest). */
 export const NPC_CLIPS = ['idle'] as const;
+const WARDEN_CLIPS = ['idle', 'attack'] as const;
 
 /** Batch 5's story villagers (art/tools/batch5_creature.py): an idle, and a walk for a resident's route. */
 export const STORY_NPC_CLIPS = ['idle', 'walk'] as const;
@@ -212,8 +213,8 @@ export const MODELS = {
   npc_miner: { path: 'models/npcs/pepe.glb', rigged: true, clips: NPC_CLIPS, fitHeight: 1.8 },
   /** Authored in metres with in-place animation. */
   npc_nobu: { path: 'models/npcs/npc_nobu.glb', rigged: true, clips: NPC_CLIPS, inPlace: true },
-  npc_rowan: { path: 'models/npcs/npc_rowan.glb', rigged: true, clips: NPC_CLIPS, inPlace: true },
-  npc_alder: { path: 'models/npcs/npc_alder.glb', rigged: true, clips: NPC_CLIPS, inPlace: true },
+  npc_rowan: { path: 'models/npcs/npc_rowan.glb', rigged: true, clips: WARDEN_CLIPS, inPlace: true },
+  npc_alder: { path: 'models/npcs/npc_alder.glb', rigged: true, clips: WARDEN_CLIPS, inPlace: true },
   npc_talking_mushrooms: { path: 'models/npcs/npc_talking_mushrooms.glb', rigged: true, clips: NPC_CLIPS, inPlace: true },
   /** Batch 5's story villagers (docs/ASSET-QA-BATCH-5.md): Higgsfield meshes, rigged and walked in Blender. */
   npc_granny_nod: { path: 'models/npcs/npc_granny_nod.glb', rigged: true, clips: STORY_NPC_CLIPS, fitHeight: 1.5 },

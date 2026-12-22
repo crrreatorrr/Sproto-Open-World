@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { MODELS, type ModelKey } from '../../src/assets/manifest';
 import { DIALOGUE, DIALOGUE_LINE_LIMIT, type DialogueGraph } from '../../src/content/dialogue';
 import { ITEMS } from '../../src/content/items';
 import { travelFlag } from '../../src/content/life';
@@ -67,6 +68,14 @@ describe('life: residents and travellers', () => {
         expect(prog().dialogue).toMatchObject({ npc: id, node: 'hello' });
         tick1(w, choose(0));
         expect(prog().dialogue?.node).toBe(id === 'rowan' ? 'tracks' : 'watch');
+        tick1(w, choose(0));
+        expect(prog().dialogue).toBeNull();
+        expect(w.locate(id)).toMatchObject({ x, z });
+        // The optional drill returns control and leaves combat and the post unchanged.
+        expect(MODELS[LIFE_NPCS[id].model as ModelKey]).toMatchObject({ clips: ['idle', 'attack'] });
+        tick1(w, interact());
+        tick1(w, choose(1));
+        expect(prog().dialogue).toEqual({ npc: id, node: 'drill' });
         tick1(w, choose(0));
         expect(prog().dialogue).toBeNull();
         expect(w.locate(id)).toMatchObject({ x, z });

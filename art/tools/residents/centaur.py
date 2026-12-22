@@ -2,6 +2,7 @@
 from people import Person, CAST, CREAM, HIDE, GOLD, WOOD, INK
 from forms import vec, linear, blend, cos, sin, pi, tau, Euler
 from visage import sculpt
+import warden_motion
 
 BAY = 'ad5232'
 SHADE = '773622'
@@ -10,12 +11,20 @@ WHITE = 'ffffff'
 
 
 class Warden(Person):
+    def finish(self,collection,**options):
+        obj,rig = super().finish(collection,**options)
+        warden_motion.animate(self,obj,rig)
+        return [obj,rig]
+
     def make(self):
         self.alder = self.name == 'npc_alder'
         self.coat,self.trim,self.hair,self.skin,_,_ = CAST[self.name[4:]]
         self.metal = 'd4d3c9' if self.alder else 'eeb64e'
         self.bone('Hips',(0,2.36,0))
+        self.leg_blends = []
+        self.cuffs = []
         self.horse()
+        self.part = 'Hips'
         self.tack()
         self.bone('Tail',(0,2.79,-1.45),'Hips')
         self.plume((0,2.79,-1.45),1.025)
@@ -42,6 +51,7 @@ class Warden(Person):
                     p.x *= 1+.094*max(0,min(1,(3.15-p.y)*2.4))
                 elif p.y < 4.31 and abs(p.x)<.915:
                     p.x *= 1+.13*sin((p.y-3.15)*pi/1.16)
+            self.bone('Spear',(.945,3.877,1.719),'LeftHand')
             self.standard()
         else:
             self.part = 'Spine'
@@ -103,6 +113,11 @@ class Warden(Person):
                     if k==6:
                         p.y += .061*sin(3*t+.8*side)+.038*cos(t)
                     return p,c*(.915+.105*sin(t))
+                # Constrain heel and toe during the lunge. Blend through the
+                # upper leg so the armored knees follow the step.
+                leg = ('Left' if side>0 else 'Right')+('Hind' if rear else 'Fore')
+                self.bone(leg,(side*.37,0,z+offset),'Hips')
+                first = len(self.points)
                 self.lathe((side*.37,0,z),[(y,w,d,c) for y,w,d,_,c in rows],8,style=bend)
                 if self.alder and not rear:
                     # Silver-rimmed guards follow the offset of the forelegs.
@@ -118,6 +133,7 @@ class Warden(Person):
                     at = vec((side*.332,1.025,z+.247+offset*.485))
                     self.box(at,(.075,.075,.026),self.metal,(.07,0,.785))
                     self.box(at+vec((0,0,.028)),(.041,.041,.013),'386a96',(.07,0,.785))
+                self.leg_blends.append((leg,first,len(self.points)))
 
     def tack(self):
         # Two open blanket halves meet over the spine. The free bottom
@@ -214,20 +230,22 @@ class Warden(Person):
             self.oval((0,4.036,1.649),(.079,.09,.048),TEAL,6,3)
             self.path([(-.307,3.36,1.361),(-.096,3.567,1.483),(.32,4.008,1.335)],.066,HIDE,5)
         for s in [-1,1]:
-            if s<0:
-                self.bone('RightArm',(-.462,3.904,1.063),'Spine')
-            else:
-                self.part = 'Spine'
+            arm = 'Left' if s>0 else 'Right'
+            self.bone(arm+'Arm',(.467*s,3.91,1.023),'Spine')
             elbow = vec((s*.718,3.45,1.173))
             wrist = vec((.934,3.877,1.721) if s>0 else (-.35,3.131,1.552))
             self.path([(.467*s,3.91,1.023),(.602*s,3.611,1.089),elbow,elbow+(wrist-elbow)*.215],
                       [.158,.214,.201,.153],WHITE if self.alder else CREAM,7,paint='sleeve')
             # Rolled shirt cuff, wrist guards and inset metallic piping.
+            self.bone(arm+'Elbow',elbow,arm+'Arm')
             fore = wrist-elbow
+            start = len(self.points)
             self.path([elbow+fore*k for k in (.18,.30,.46,.51,.81,.85,1)],
                       [.169,.149,.15,.149,.116,.115,.088],
                       ['364b74',INK,self.metal,'546583','657999',self.metal,INK] if self.alder else
                       [CREAM,self.skin,self.metal,HIDE,HIDE,self.metal,self.skin],6)
+            self.cuffs.append((arm,start))
+            self.bone(arm+'Hand',wrist,arm+'Elbow')
             self.oval(wrist,(.136,.157,.122),self.skin,6,3)
             for j in range(3):
                 self.oval(wrist+vec((.013,.077-j*.072,.099)),(.114,.047,.066),self.skin,4,3)
@@ -325,13 +343,32 @@ class Warden(Person):
         bow = [(grip+up*(h*s)+draw*d,r,c) for s in (-1,1)
                for h,d,r,c in (limb[::-1] if s<0 else limb)]
         points,radii,colours = zip(*bow)
+        self.bone('Bow',grip,'LeftHand')
+        first = len(self.points)
         self.path(points,list(radii),list(colours),5)
-        self.path([points[1],points[-2]],.013,'e7be7e',4)
+        self.string = (points[1],points[-2])
+        self.bow_blends = []
+        for side,tip in zip(('Lower','Upper'),self.string):
+            self.bone(side+'Limb',grip,'Bow')
+            for i in range(first,first+len(points)*5):
+                h = (self.points[i]-grip).dot(up)
+                if (side=='Upper') == (h>0):
+                    self.bow_blends.append((side+'Limb',i,min(1,max(0,(abs(h)-.35)/.95))))
+        self.bone('String',(points[1]+points[-2])*.5,'Bow')
+        start = len(self.points)
+        self.path([points[1],self.bones['String'][0],points[-2]],.015,'f6d195',4)
+        for j,part in enumerate(('LowerLimb','UpperLimb')):
+            for k in range(4):
+                idx = start+j*8+k
+                self.groups['String'].remove(idx)
+                self.groups.setdefault(part,[]).append(idx)
+        self.part = 'Bow'
         for s in (-1,1):
             at = grip+up*(.323*s)-draw*.093
             self.oval(at,(.081,.11,.081),GOLD,5,3)
             self.oval(at+vec((0,0,.061)),(.047,.085,.044),'36a498',5,3)
 
+        self.part = 'Spine'
         # Back quiver worn over her free shoulder. The crest faces outwards.
         base = vec((-.356,3.258,.432))
         rot = (-.118,-1.044,.502)
@@ -348,7 +385,13 @@ class Warden(Person):
             def arrow(y):
                 shaft = vec((.052*(1-abs(i-1))*y,y,.119*(1-i)*y))
                 return base+mat@shaft
-            self.path([arrow(1.006),arrow(h-.069),arrow(h)],[.025,.028,.021],
+            self.part = 'Spine'
+            if i==0:
+                self.bone('Arrow',arrow(h),'Hips')
+                self.arrow_axis = (arrow(0)-arrow(h)).normalized()
+                self.path([arrow(.29),arrow(.505),arrow(.534)],[.003,.081,.029],
+                          ['fffbda','b4d4d5',GOLD],5)
+            self.path([arrow(.505 if i==0 else 1.006),arrow(h-.069),arrow(h)],[.03,.028,.021],
                       ['dfb878','f3ce91',GOLD],4)
             for j in range(3):
                 # Three little tapered fins keep the fletching visible when

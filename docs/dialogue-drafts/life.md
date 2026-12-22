@@ -99,7 +99,14 @@ rowan: {
     hello: {
       speaker: 'Rowan',
       text: 'I’m Rowan, trail warden. See those prints by the honey logs? A rabbit crossed here before dawn.',
-      next: 'tracks',
+      choices: [
+        { text: 'How can you tell?', next: 'tracks' },
+        { text: 'Can I see you shoot?', next: 'drill' },
+      ],
+    },
+    drill: {
+      speaker: 'Rowan',
+      text: 'Stand clear of the bow. Watch my fingers as I let the string go.',
     },
     tracks: {
       speaker: 'Rowan',
@@ -115,7 +122,14 @@ alder: {
     hello: {
       speaker: 'Alder',
       text: 'Alder. I keep the trail back to the green open. If the crows take flight all at once, watch the scarecrow field.',
-      next: 'watch',
+      choices: [
+        { text: 'What’s hiding in the fields?', next: 'watch' },
+        { text: 'Show me your spear drill.', next: 'drill' },
+      ],
+    },
+    drill: {
+      speaker: 'Alder',
+      text: 'Give me room. Watch how quickly the tip comes back to guard.',
     },
     watch: {
       speaker: 'Alder',

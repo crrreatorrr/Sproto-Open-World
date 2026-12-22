@@ -1,0 +1,53 @@
+import * as THREE from 'three';
+import { afterEach, expect, it, vi } from 'vitest';
+import type { AssetLoader } from '../../src/assets/AssetLoader';
+import { NpcView } from '../../src/render/views/RpgViews';
+import type { Entity } from '../../src/sim/entity';
+
+afterEach(() => { vi.unstubAllGlobals(); });
+
+it.each(['rowan', 'alder'])('%s demonstrates once in profile after the lesson closes, then returns to idle', async (id) => {
+  // Canvas drawing is only for the name tag. Let the real Animator drive a stand-in weapon.
+  const ctx = {
+    measureText: () => ({ width: 80 }), beginPath() {}, roundRect() {}, fill() {}, fillText() {},
+    createRadialGradient: () => ({ addColorStop() {} }), fillRect() {},
+  };
+  vi.stubGlobal('document', { createElement: () => ({ getContext: () => ctx }) });
+  const model = new THREE.Group();
+  const clip = (name: string, height: number) => new THREE.AnimationClip(name, 1, [
+    new THREE.NumberKeyframeTrack('.position[y]', [0, 1], [height, height]),
+  ]);
+  const assets = { instance: async () => ({ real: true, root: model, clips: [clip('idle', 0), clip('attack', 1)], dispose() {} }) };
+  const pos = { x: 0, y: 0, z: 0 };
+  const e = {
+    view: { model: 'npc_' + id }, npc: { id, walk: { face: 0 } },
+    tf: { pos, prevPos: pos, yaw: 1, prevYaw: 1 },
+  } as unknown as Entity;
+  const me = { progress: {}, tf: { pos: { x: 0, y: 0, z: 2 } } } as Entity;
+  const view = new NpcView(e, assets as unknown as AssetLoader);
+  const frames = (n: number) => {
+    for (let i = 0; i < n; i++) {
+      view.update(e, 1, 1 / 60);
+      view.demonstrate(e, me, 1 / 60);
+    }
+  };
+  try {
+    await Promise.resolve();
+    me.progress!.dialogue = { npc: id, node: 'drill' };
+    frames(30);
+    expect(model.position.y).toBe(0);
+    me.progress!.dialogue = null;
+    frames(30);
+    expect(model.position.y).toBe(0);
+    e.tf.yaw = 0;
+    frames(30);
+    expect(model.position.y).toBeCloseTo(1);
+    expect(Math.abs(view.root.rotation.y)).toBeCloseTo(Math.PI / 2);
+    expect(e.tf.yaw).toBe(0);
+    frames(60);
+    expect(model.position.y).toBeCloseTo(0);
+    expect(view.root.rotation.y).toBeCloseTo(0);
+  } finally {
+    view.dispose();
+  }
+});
