@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { GUN_KEYS, GUN_PAD, KEYS, PAD } from '../../src/input/bindings';
 import {
-  applyControlPrefs, bindGunKey, bindGunPad, bindKey, bindPad, clearGunKey, clearGunPad, clearKey, bindingClash, defaultControlPrefs, loadControlPrefs, sanitizeControlPrefs, saveControlPrefs,
+  applyControlPrefs, bindGunKey, bindGunPad, bindKey, bindPad, clearGunKey, clearGunPad, clearKey, bindingClash, defaultControlPrefs, loadControlPrefs, retiredBindings, retiredNote, sanitizeControlPrefs, saveControlPrefs,
 } from '../../src/input/controlPrefs';
 
 describe('control prefs', () => {
@@ -38,6 +38,27 @@ describe('control prefs', () => {
     const saved = defaultControlPrefs();
     saved.keys.jump = ['F5', ''];
     expect(sanitizeControlPrefs({ v: 99, ...saved }).keys.jump).toEqual(defaultControlPrefs().keys.jump);
+  });
+
+  it('says which saved keys the browser took back, and is quiet once the layout is saved again', () => {
+    const data = new Map<string, string>();
+    const storage = { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) };
+    expect(retiredBindings(storage)).toEqual([]);
+    const saved = defaultControlPrefs();
+    saved.keys.jump = ['F5', ''];
+    saved.keys.forward = ['KeyW', 'F1'];
+    saved.gunKeys.reload = ['F10', ''];
+    saveControlPrefs(saved, storage);
+    const retired = retiredBindings(storage);
+    expect(retired.map((r) => `${r.table}.${r.action} ${r.code}`)).toEqual(['keys.forward F1', 'keys.jump F5', 'gunKeys.reload F10']);
+    const now = loadControlPrefs(storage);
+    expect(retiredNote(retired, now)).toBe("The browser uses F1, F5 and F10, so the game can't. Move forward: W. Jump: Space. Reload: R. Change keys in the Controls menu.");
+    now.keys.jump = ['', ''];
+    expect(retiredNote(retired.slice(1, 2), now)).toContain('Jump: no key.');
+    saveControlPrefs(loadControlPrefs(storage), storage);
+    expect(retiredBindings(storage)).toEqual([]);
+    data.set('sow.controls', '{ broken');
+    expect(retiredBindings(storage)).toEqual([]);
   });
 
   it('pad rebinds swap too', () => {

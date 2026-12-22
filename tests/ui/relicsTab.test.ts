@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { relicCopy } from '../../src/content/relicCopy';
 import { KEEPSAKES, keepsakeIcon } from '../../src/content/relics';
 import { newProgress } from '../../src/sim/systems/rpg';
@@ -55,5 +55,14 @@ describe('relics tab', () => {
     });
     expect(keepsakeIcon('totem_elders_hearth')?.svg).toBe('/assets/icons/keepsakes/elders-hearth.svg');
     expect(KEEPSAKES.every((k) => keepsakeIcon(k.id)?.png.endsWith(`${k.slug}.png`))).toBe(true);
+  });
+
+  it('finds the icon files when the game is served from a folder, as it is in the hub', () => {
+    vi.stubEnv('BASE_URL', '/games/open-world/');
+    try {
+      expect(keepsakeIcon('totem_elders_hearth')?.svg).toBe('/games/open-world/assets/icons/keepsakes/elders-hearth.svg');
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });

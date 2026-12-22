@@ -31,7 +31,7 @@ import type { HubLink } from '../hub/link';
 import { GAMEPAD, GUN_KEYS, GUN_PAD, KEYS, PAD, SPELL_WHEEL_PAD } from '../input/bindings';
 import { freshDigitChord, godChordPressed } from '../input/godChord';
 import { CommandBuilder } from '../input/CommandBuilder';
-import { applyControlPrefs, loadControlPrefs, muteKeyPressed, saveControlPrefs } from '../input/controlPrefs';
+import { applyControlPrefs, loadControlPrefs, muteKeyPressed, retiredBindings, retiredNote, saveControlPrefs, type RetiredBinding } from '../input/controlPrefs';
 import { padGlyph } from '../input/Gamepad';
 import { keyLabel, promptLabel } from '../input/glyphs';
 import { aimAssist, assistTargetsFromView } from '../input/aimAssist';
@@ -241,6 +241,8 @@ export class App {
   readonly stream: WorldSession | null;
   /** The player is held behind the loading veil until their cells have colliders (plan §3.2). */
   private groundWait = false;
+  /** Saved keys that stopped working because the browser uses them: said once, in play. */
+  private retiredKeys: RetiredBinding[] = [];
   /** The lost-context error panel's id while it is up (Panels.hideError). */
   private contextError = 0;
   /** QA teleport waiting for the target cell's heights, to set the player down on the ground. */
@@ -341,6 +343,7 @@ export class App {
     this.viewmodel = new Viewmodel(this.renderer.camera, this.assets);
     this.commands = new CommandBuilder(this.input);
     this.settings = loadSettings();
+    this.retiredKeys = retiredBindings();
     const prefs = loadControlPrefs();
     applyControlPrefs(prefs);
 
@@ -562,6 +565,15 @@ export class App {
   private menuCue(what: 'move' | 'confirm'): boolean {
     const id = menuStepSound(this.nav.focused(), what, this.nav.top === this.rpgMenus.phone);
     return id !== null && this.audio.cue(id);
+  }
+
+  /** Say which saved keys the browser took back, and save the layout without them: it's said once. */
+  private tellRetiredKeys(): void {
+    if (!this.retiredKeys.length || this.state !== 'playing' || this.groundWait) return;
+    const prefs = loadControlPrefs();
+    this.hud.toast(retiredNote(this.retiredKeys, prefs));
+    this.retiredKeys = [];
+    saveControlPrefs(prefs);
   }
 
   /** M: mute or unmute (the same setting as Settings → Audio → Mute, saved with the rest). */
@@ -1225,6 +1237,7 @@ export class App {
     this.renderer.render();
     // A full menu (not a talk's box) holds the banner and the toasts until it closes (QA QST-07).
     this.hud.holdNotices(this.nav.open && this.nav.top !== this.rpgMenus.dialogue);
+    this.tellRetiredKeys();
     // Under a menu the cursor is free on purpose: no "click to look around".
     this.hud.update(pad, this.input.locked || this.nav.open, this.state === 'playing' && this.commands.gunLayout, this.commands.dualWield, MODE !== 'dungeon', this.input.lockRefused);
     const p = this.sim?.playerEntity(LOCAL_PLAYER);

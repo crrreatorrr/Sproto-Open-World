@@ -27,6 +27,9 @@ function box(
   return { kind: 'box', id, at, size, yaw, material };
 }
 
+/** A wall with the void behind it. */
+const outerWall = (id: string, at: Vec3Tuple, size: Vec3Tuple, material: DungeonMaterial): DungeonBoxPrimitive => ({ ...box(id, at, size, material), outer: true });
+
 function ramp(
   id: string,
   at: Vec3Tuple,
@@ -50,6 +53,9 @@ function pillar(
 /**
  * Helper to lay out a corridor/room section floor + side walls + cover + optional elevated flank.
  * Floor top surface sits at `y = baseY` (slab thickness 1m).
+ * `after`: the width of the room before it, which is narrower: the strip beside that room is walled off
+ * at this one's end, clear of both floors, so the way between them stays as wide as the narrower room.
+ * `gapAfter`: how far the side walls run on past the floor, along a pit before the next room.
  */
 function buildSection(
   prefix: string,
@@ -65,17 +71,29 @@ function buildSection(
     pillars?: boolean;
     rampUp?: { xOffset: number; zOffset: number; yaw?: number };
     ceiling?: boolean;
+    after?: number;
+    gapAfter?: number;
   } = {},
 ): DungeonPrimitive[] {
   const baseY = opts.baseY ?? 0;
   const wallH = opts.wallHeight ?? 6;
   const cx = x0 + length / 2;
   const halfW = width / 2;
+  const wallLen = length + (opts.gapAfter ?? 0);
+  const wallX = x0 + wallLen / 2;
   const out: DungeonPrimitive[] = [
     box(`${prefix}-floor`, [cx, baseY - 0.5, 0], [length, 1, width], floorMat),
-    box(`${prefix}-wall-n`, [cx, baseY + wallH / 2, -halfW - 0.4], [length, wallH, 0.8], wallMat),
-    box(`${prefix}-wall-s`, [cx, baseY + wallH / 2, halfW + 0.4], [length, wallH, 0.8], wallMat),
+    outerWall(`${prefix}-wall-n`, [wallX, baseY + wallH / 2, -halfW - 0.4], [wallLen, wallH, 0.8], wallMat),
+    outerWall(`${prefix}-wall-s`, [wallX, baseY + wallH / 2, halfW + 0.4], [wallLen, wallH, 0.8], wallMat),
   ];
+  if (opts.after !== undefined) {
+    const strip = (width - opts.after) / 2;
+    const z = opts.after / 2 + 0.8 + strip / 2;
+    out.push(
+      outerWall(`${prefix}-end-n`, [x0 - 0.4, baseY + wallH / 2, -z], [0.8, wallH, strip], wallMat),
+      outerWall(`${prefix}-end-s`, [x0 - 0.4, baseY + wallH / 2, z], [0.8, wallH, strip], wallMat),
+    );
+  }
   if (opts.ceiling) {
     out.push(box(`${prefix}-ceil`, [cx, baseY + wallH + 0.3, 0], [length, 0.6, width], wallMat));
   }
@@ -174,16 +192,18 @@ const L01: DungeonBase = {
       rampUp: { xOffset: 24, zOffset: -7, yaw: 0 },
     }),
     ...buildSection('L01-S2', 56, 58, 32, 'concrete', 'concrete', 'concrete', {
+      after: 26,
       pillars: true,
       rampUp: { xOffset: 20, zOffset: 8, yaw: 90 },
     }),
     ...buildSection('L01-S3', 114, 78, 42, 'concrete', 'metal', 'concrete', {
+      after: 32,
       pillars: true,
       wallHeight: 8,
     }),
     // Backstop walls
-    box('L01-west-cap', [-0.4, 3, 0], [0.8, 6, 26], 'concrete'),
-    box('L01-east-cap', [192.4, 4, 0], [0.8, 8, 42], 'metal'),
+    outerWall('L01-west-cap', [-0.4, 3, 0], [0.8, 6, 26], 'concrete'),
+    outerWall('L01-east-cap', [192.4, 4, 0], [0.8, 8, 42], 'metal'),
   ],
   checkpoints: [
     { id: 'L01-CP0', pos: [6, 0, 0], radius: 4 },
@@ -260,15 +280,17 @@ const L02: DungeonBase = {
       rampUp: { xOffset: 22, zOffset: 8, yaw: 0 },
     }),
     ...buildSection('L02-S2', 60, 62, 34, 'stone', 'stone', 'carpet', {
+      after: 28,
       pillars: true,
       rampUp: { xOffset: 24, zOffset: -9, yaw: 180 },
     }),
     ...buildSection('L02-SB', 122, 78, 46, 'carpet', 'stone', 'wood', {
+      after: 34,
       pillars: true,
       wallHeight: 9,
     }),
-    box('L02-west-cap', [-0.4, 3, 0], [0.8, 6, 28], 'stone'),
-    box('L02-east-cap', [200.4, 4.5, 0], [0.8, 9, 46], 'stone'),
+    outerWall('L02-west-cap', [-0.4, 3, 0], [0.8, 6, 28], 'stone'),
+    outerWall('L02-east-cap', [200.4, 4.5, 0], [0.8, 9, 46], 'stone'),
   ],
   checkpoints: [
     { id: 'L02-CP0', pos: [6, 0, 0], radius: 4 },
@@ -346,15 +368,17 @@ const L03: DungeonBase = {
       rampUp: { xOffset: 24, zOffset: -8, yaw: 0 },
     }),
     ...buildSection('L03-S2', 58, 62, 34, 'grass', 'rock', 'wood', {
+      after: 30,
       pillars: true,
       rampUp: { xOffset: 26, zOffset: 9, yaw: 270 },
     }),
     ...buildSection('L03-SB', 120, 84, 48, 'grass', 'wood', 'rock', {
+      after: 34,
       pillars: true,
       wallHeight: 8,
     }),
-    box('L03-west-cap', [-0.4, 3, 0], [0.8, 6, 30], 'wood'),
-    box('L03-east-cap', [204.4, 4, 0], [0.8, 8, 48], 'wood'),
+    outerWall('L03-west-cap', [-0.4, 3, 0], [0.8, 6, 30], 'wood'),
+    outerWall('L03-east-cap', [204.4, 4, 0], [0.8, 8, 48], 'wood'),
   ],
   terrain: makeTerrainPatch('L03-grove-floor', [126, 0, -18], [60, 36], 13, 9, 1.4),
   checkpoints: [
@@ -430,22 +454,26 @@ const L04: DungeonBase = {
   exit: [202, 0, 0],
   solids: [
     ...buildSection('L04-S1', 0, 56, 26, 'void', 'neon', 'neon', {
+      gapAfter: 6,
       wallHeight: 3,
       rampUp: { xOffset: 24, zOffset: 0, yaw: 0 },
     }),
     ...buildSection('L04-S2', 62, 58, 32, 'void', 'neon', 'void', {
+      after: 26,
+      gapAfter: 4,
       wallHeight: 3,
       pillars: true,
     }),
     // Energy bridge spanning the 6m gap between S1 and S2
     box('L04-bridge-1', [59, -0.25, 0], [8, 0.5, 10], 'neon'),
     ...buildSection('L04-SB', 124, 86, 48, 'void', 'neon', 'neon', {
+      after: 32,
       wallHeight: 4,
       pillars: true,
     }),
     box('L04-bridge-2', [122, -0.25, 0], [6, 0.5, 10], 'neon'),
-    box('L04-west-cap', [-0.4, 2, 0], [0.8, 4, 26], 'neon'),
-    box('L04-east-cap', [210.4, 2, 0], [0.8, 4, 48], 'neon'),
+    outerWall('L04-west-cap', [-0.4, 2, 0], [0.8, 4, 26], 'neon'),
+    outerWall('L04-east-cap', [210.4, 2, 0], [0.8, 4, 48], 'neon'),
   ],
   checkpoints: [
     { id: 'L04-CP0', pos: [6, 0, 0], radius: 4 },
@@ -524,17 +552,19 @@ const L05: DungeonBase = {
       rampUp: { xOffset: 24, zOffset: -9, yaw: 0 },
     }),
     ...buildSection('L05-S2', 62, 64, 36, 'metal', 'metal', 'metal', {
+      after: 30,
       pillars: true,
       ceiling: true,
       wallHeight: 8,
     }),
     ...buildSection('L05-SB', 126, 86, 48, 'ice', 'metal', 'ice', {
+      after: 36,
       pillars: true,
       wallHeight: 9,
       rampUp: { xOffset: 20, zOffset: 12, yaw: 180 },
     }),
-    box('L05-west-cap', [-0.4, 3, 0], [0.8, 6, 30], 'rock'),
-    box('L05-east-cap', [212.4, 4.5, 0], [0.8, 9, 48], 'metal'),
+    outerWall('L05-west-cap', [-0.4, 3, 0], [0.8, 6, 30], 'rock'),
+    outerWall('L05-east-cap', [212.4, 4.5, 0], [0.8, 9, 48], 'metal'),
   ],
   terrain: makeTerrainPatch('L05-glacier', [4, 0, -13], [52, 26], 11, 7, 0.9),
   checkpoints: [
@@ -614,15 +644,17 @@ const L06: DungeonBase = {
       rampUp: { xOffset: 22, zOffset: 9, yaw: 0 },
     }),
     ...buildSection('L06-S2', 56, 62, 40, 'metal', 'metal', 'metal', {
+      after: 34,
       pillars: true,
       rampUp: { xOffset: 24, zOffset: -11, yaw: 90 },
     }),
     ...buildSection('L06-S4', 118, 94, 50, 'concrete', 'concrete', 'neon', {
+      after: 40,
       pillars: true,
       wallHeight: 8,
     }),
-    box('L06-west-cap', [-0.4, 3, 0], [0.8, 6, 34], 'metal'),
-    box('L06-east-cap', [212.4, 4, 0], [0.8, 8, 50], 'concrete'),
+    outerWall('L06-west-cap', [-0.4, 3, 0], [0.8, 6, 34], 'metal'),
+    outerWall('L06-east-cap', [212.4, 4, 0], [0.8, 8, 50], 'concrete'),
   ],
   checkpoints: [
     { id: 'L06-CP0', pos: [6, 0, 0], radius: 4 },
@@ -701,17 +733,19 @@ const L07: DungeonBase = {
       rampUp: { xOffset: 24, zOffset: -8, yaw: 0 },
     }),
     ...buildSection('L07-S2', 60, 64, 38, 'rock', 'rock', 'rock', {
+      after: 32,
       pillars: true,
       ceiling: true,
       wallHeight: 9,
     }),
     ...buildSection('L07-S4', 124, 92, 46, 'rock', 'metal', 'rock', {
+      after: 38,
       pillars: true,
       wallHeight: 10,
       rampUp: { xOffset: 26, zOffset: 10, yaw: 270 },
     }),
-    box('L07-west-cap', [-0.4, 4, 0], [0.8, 8, 32], 'rock'),
-    box('L07-east-cap', [216.4, 5, 0], [0.8, 10, 46], 'metal'),
+    outerWall('L07-west-cap', [-0.4, 4, 0], [0.8, 8, 32], 'rock'),
+    outerWall('L07-east-cap', [216.4, 5, 0], [0.8, 10, 46], 'metal'),
   ],
   checkpoints: [
     { id: 'L07-CP0', pos: [6, 0, 0], radius: 4 },
@@ -791,17 +825,19 @@ const L08: DungeonBase = {
       rampUp: { xOffset: 20, zOffset: 8, yaw: 0 },
     }),
     ...buildSection('L08-S2', 56, 62, 40, 'metal', 'metal', 'metal', {
+      after: 34,
       pillars: true,
       ceiling: true,
       wallHeight: 7.5,
     }),
     ...buildSection('L08-S4', 118, 96, 52, 'metal', 'concrete', 'metal', {
+      after: 40,
       pillars: true,
       wallHeight: 5,
       rampUp: { xOffset: 24, zOffset: -12, yaw: 180 },
     }),
-    box('L08-west-cap', [-0.4, 4, 0], [0.8, 8, 34], 'metal'),
-    box('L08-east-cap', [214.4, 2.5, 0], [0.8, 5, 52], 'concrete'),
+    outerWall('L08-west-cap', [-0.4, 4, 0], [0.8, 8, 34], 'metal'),
+    outerWall('L08-east-cap', [214.4, 2.5, 0], [0.8, 5, 52], 'concrete'),
   ],
   checkpoints: [
     { id: 'L08-CP0', pos: [6, 0, 0], radius: 4 },
@@ -878,17 +914,19 @@ const L09: DungeonBase = {
       rampUp: { xOffset: 24, zOffset: -10, yaw: 0 },
     }),
     ...buildSection('L09-S2', 64, 62, 46, 'stone', 'stone', 'rock', {
+      after: 42,
       pillars: true,
       ceiling: true,
       wallHeight: 8,
     }),
     ...buildSection('L09-S3', 126, 94, 58, 'stone', 'stone', 'stone', {
+      after: 46,
       pillars: true,
       wallHeight: 7,
       rampUp: { xOffset: 24, zOffset: 14, yaw: 90 },
     }),
-    box('L09-west-cap', [-0.4, 3, 0], [0.8, 6, 42], 'stone'),
-    box('L09-east-cap', [220.4, 3.5, 0], [0.8, 7, 58], 'stone'),
+    outerWall('L09-west-cap', [-0.4, 3, 0], [0.8, 6, 42], 'stone'),
+    outerWall('L09-east-cap', [220.4, 3.5, 0], [0.8, 7, 58], 'stone'),
   ],
   checkpoints: [
     { id: 'L09-CP0', pos: [6, 0, 0], radius: 4 },
@@ -967,15 +1005,17 @@ const L10: DungeonBase = {
       rampUp: { xOffset: 24, zOffset: 10, yaw: 0 },
     }),
     ...buildSection('L10-S2', 62, 64, 44, 'rock', 'lava', 'rock', {
+      after: 36,
       pillars: true,
       rampUp: { xOffset: 22, zOffset: -12, yaw: 270 },
     }),
     ...buildSection('L10-S3', 126, 104, 62, 'rock', 'rock', 'lava', {
+      after: 44,
       pillars: true,
       wallHeight: 8,
     }),
-    box('L10-west-cap', [-0.4, 3, 0], [0.8, 6, 36], 'rock'),
-    box('L10-east-cap', [230.4, 4, 0], [0.8, 8, 62], 'rock'),
+    outerWall('L10-west-cap', [-0.4, 3, 0], [0.8, 6, 36], 'rock'),
+    outerWall('L10-east-cap', [230.4, 4, 0], [0.8, 8, 62], 'rock'),
   ],
   checkpoints: [
     { id: 'L10-CP0', pos: [6, 0, 0], radius: 4 },

@@ -26,12 +26,17 @@ export const GROUP = {
    * player is a character to the camera, not a wall (CAM-01).
    */
   MOUNT: 1 << 3,
+  /**
+   * The unseen guard above a dungeon's outer walls: it stops characters only. Shots, sight, the
+   * camera and the grapple pass, as they did over the wall.
+   */
+  GUARD: 1 << 4,
 } as const;
 
 /** What the sim's casts and its characters stop on by default: the world and standing mounts. */
 export const SOLID = GROUP.WORLD | GROUP.MOUNT;
 /** What a character's capsule slides against. */
-const CHARACTER_HITS = GROUP.WORLD | GROUP.CHARACTER | GROUP.MOUNT;
+const CHARACTER_HITS = GROUP.WORLD | GROUP.CHARACTER | GROUP.MOUNT | GROUP.GUARD;
 
 const groups = (member: number, filter: number) => ((member & 0xffff) << 16) | (filter & 0xffff);
 

@@ -43,6 +43,15 @@ describe('the hub visit', () => {
     expect(guest).toMatchObject({ status: 'guest', accountLabel: 'Guest', bankable: true });
   });
 
+  it('a guest is not shown by the random name Nakama gives a device login', async () => {
+    const guest = await startHub({ api: api(session({ token: jwt({ usn: 'dHaCjjxgpx' }) })), starting: true }).ready;
+    expect(guest).toMatchObject({ status: 'guest', accountLabel: 'Guest', bankable: true, playerId: 'p1' });
+    for (const usn of ['abc', 'sproto_fan-01', 'a2345678901234567890']) {
+      const named = await startHub({ api: api(session({ token: jwt({ usn }) })), starting: true }).ready;
+      expect(named).toMatchObject({ status: 'connected', accountLabel: usn });
+    }
+  });
+
   it('no ticket and no session is standalone at once; a failed redeem or expired session plays on offline', async () => {
     const plain = startHub({ api: api(null), starting: false });
     expect(plain.link.status).toBe('offline');

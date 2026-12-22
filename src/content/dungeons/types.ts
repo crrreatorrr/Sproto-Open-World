@@ -49,6 +49,8 @@ export interface DungeonBoxPrimitive {
   /** Yaw rotation around Y in degrees (0, 90, 180, 270 or arbitrary). */
   readonly yaw?: number;
   readonly material: DungeonMaterial;
+  /** An outer wall: nobody goes over it, however high they are thrown (sim/physics/dungeonColliders.ts). */
+  readonly outer?: boolean;
 }
 
 export interface DungeonRampPrimitive {
