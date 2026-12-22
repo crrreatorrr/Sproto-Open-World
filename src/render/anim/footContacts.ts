@@ -8,10 +8,10 @@
 
 /** The gait loops' contacts per body model (`PlayerView.body`), sorted by phase. */
 export const BODY_FOOT_CONTACTS: Readonly<Record<string, Readonly<Record<string, readonly number[]>>>> = {
-  player: { walk: [0.432, 0.932], run: [0.409, 0.907], run_back: [0.404, 0.906], strafe_l: [0.385, 0.911], strafe_r: [0.406, 0.885] },
-  player_soldier: { walk: [0.435, 0.932], run: [0.408, 0.907], run_back: [0.406, 0.907], strafe_l: [0.4, 0.897], strafe_r: [0.402, 0.896] },
-  player_pepe: { walk: [0.433, 0.93], run: [0.406, 0.906], run_back: [0.406, 0.908], strafe_l: [0.398, 0.896], strafe_r: [0.396, 0.899] },
-  player_pepe_warrior: { walk: [0.434, 0.934], run: [0.409, 0.91], run_back: [0.412, 0.914], strafe_l: [0.404, 0.903], strafe_r: [0.402, 0.904] },
+  player: { walk: [0.48, 0.979], run: [0.469, 0.967], run_back: [0.46, 0.961], strafe_l: [0.454, 0.96], strafe_r: [0.46, 0.952] },
+  player_soldier: { walk: [0.476, 0.974], run: [0.468, 0.967], run_back: [0.463, 0.963], strafe_l: [0.464, 0.958], strafe_r: [0.46, 0.961] },
+  player_pepe: { walk: [0.476, 0.974], run: [0.468, 0.966], run_back: [0.463, 0.964], strafe_l: [0.463, 0.958], strafe_r: [0.458, 0.964] },
+  player_pepe_warrior: { walk: [0.475, 0.974], run: [0.471, 0.97], run_back: [0.466, 0.966], strafe_l: [0.467, 0.959], strafe_r: [0.46, 0.967] },
 };
 
 /** The Wizard's (player.glb) contacts: the default for a body with no row of its own. */

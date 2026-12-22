@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { MOVE, TICK_HZ } from '../../content/tuning';
-import { clipHalves } from '../../assets/rig';
+import { clipHalves, rootBone } from '../../assets/rig';
 
 /** Speed (m/s) at which the run clip plays at its authored rate. */
 const RUN_CLIP_SPEED = MOVE.runSpeed;
+const UP = new THREE.Vector3(0, 1, 0);
 const WALK_CLIP_SPEED = 1.8;
 const JUMP_SPEED = Math.sqrt(2 * MOVE.gravity * MOVE.jumpHeight);
 /** Locomotion crossfades (idle, run, jump, strafes). */
@@ -63,9 +64,21 @@ export class Animator {
   /** The resting copy of a clip that has been started over while it was showing. */
   private readonly twins = new Map<string, THREE.AnimationAction>();
 
+  private readonly hips?: THREE.Bone;
+  private readonly spine?: THREE.Object3D;
+  private strideYaw = 0;
+  private targetYaw = 0;
+  private readonly turn = new THREE.Quaternion();
+  private readonly baseHip = new THREE.Quaternion();
+  private readonly baseSpine = new THREE.Quaternion();
+
   constructor(root: THREE.Object3D, clips: readonly THREE.AnimationClip[]) {
     this.mixer = new THREE.AnimationMixer(root);
     for (const c of clips) this.actions.set(c.name, this.mixer.clipAction(c));
+    if (this.has('walk')) {
+      this.hips = rootBone(root) ?? undefined;
+      this.spine = this.hips?.children.find(b => /spine/i.test(b.name));
+    }
     this.mixer.addEventListener('finished', (e) => {
       // The next state call crossfades out of it (it stays `current` until then).
       if (e.action === this.oneShot) this.oneShot = null;
@@ -149,6 +162,7 @@ export class Animator {
   locomotion(pose: LocomotionPose): void {
     if (this.oneShot) return;
     const player = pose.verticalSpeed !== undefined && this.has('walk');
+    this.targetYaw = 0;
     if (!pose.grounded) {
       // A ledge starts in descent. On a long fall hold the extended pose until impact.
       if (player) {
@@ -179,10 +193,17 @@ export class Animator {
       if (Math.abs(s.z) >= Math.abs(s.x) * margin) clip = s.z >= 0 ? 'run' : 'run_back';
       else clip = s.x >= 0 ? 'strafe_r' : 'strafe_l';
       if (!this.has(clip)) clip = 'run';
+      if (player && (s.x || s.z)) {
+        // The velocity is right-positive, while the rig faces +Z with +X to its left.
+        // Rotate the chosen gait by the remaining angle on diagonal stick input.
+        const axis = clip === 'run_back' ? Math.PI : clip === 'strafe_l' ? Math.PI / 2 : clip === 'strafe_r' ? -Math.PI / 2 : 0;
+        const delta = Math.atan2(-s.x, s.z) - axis;
+        this.targetYaw = Math.atan2(Math.sin(delta), Math.cos(delta));
+      }
     }
     if (player && clip === 'run' && pose.speed < (this.currentName === 'walk' ? 2.95 : 2.55)) clip = 'walk';
     const speed = clip === 'walk' ? WALK_CLIP_SPEED : RUN_CLIP_SPEED;
-    const scale = THREE.MathUtils.clamp(pose.speed / speed, pose.minRate ?? (player ? 0.24 : 0.55), player ? 1.68 : 1.6);
+    const scale = THREE.MathUtils.clamp(pose.speed / speed, pose.minRate ?? (player ? 0 : 0.55), player ? 1.68 : 1.6);
     const prior = player && this.currentName !== clip ? this.locomotionPhase() : null;
     if (this.loop(clip, scale, player ? 0.1 : LOCO_FADE) && prior && this.current) {
       this.current.time = prior.phase * this.current.getClip().duration;
@@ -246,7 +267,31 @@ export class Animator {
 
   /** Advance fades and free-running clips. */
   update(dt: number): void {
+    const { hips, spine } = this;
+    // Three skips writes for unchanged tracks. Remove last frame's corrective
+    // rotation before sampling, including when the player stops or attacks.
+    if (hips && spine && this.strideYaw) {
+      hips.quaternion.copy(this.baseHip);
+      spine.quaternion.copy(this.baseSpine);
+    }
     this.mixer.update(dt);
+    if (!hips || !spine) return;
+    if (!this.currentName || this.oneShot || !LOCOMOTION_LOOPS.has(this.currentName)) {
+      this.strideYaw = this.targetYaw = 0;
+      return;
+    }
+    this.strideYaw = THREE.MathUtils.damp(this.strideYaw, this.targetYaw, 24, dt);
+    if (Math.abs(this.strideYaw) < 1e-5) {
+      this.strideYaw = 0;
+      return;
+    }
+    // All player armatures are Y-up. Keep the spine's original orientation in
+    // the armature so the legs track travel without swinging the gun or staff.
+    this.baseHip.copy(hips.quaternion);
+    this.baseSpine.copy(spine.quaternion);
+    this.turn.setFromAxisAngle(UP, this.strideYaw);
+    hips.quaternion.premultiply(this.turn);
+    spine.quaternion.copy(hips.quaternion).invert().multiply(this.baseHip).multiply(this.baseSpine);
   }
 
   /** One action can't fade into itself: a second copy of the clip takes over from the first. */

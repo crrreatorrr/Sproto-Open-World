@@ -16,7 +16,8 @@ gait solve each. The staff motion relative to the hips and attack timing are unc
 | Pepe | 0.66 s | 0.48 s | Shorter steps and quicker turnover |
 | Pepe Warrior | 0.68 s | 0.51 s | Deeper compression and shorter arm swing |
 
-The ankle moves back at ground speed during stance. Feet are offset by half
+The ankle moves back at ground speed during stance and for a short interval
+on either side of it, so the foot changes direction clear of the ground. Feet are offset by half
 a cycle. The hip drops to keep the two-bone solves inside their reach. Every
 cycle starts on the same foot, so the renderer can carry phase through a turn
 or a switch between walk and run. A jump's first 75% follows vertical velocity,
@@ -52,7 +53,11 @@ report are sampled on the default legs. Only check the staff where carried.
 The layer test loads the compressed animation channels with the same horizontal
 root pinning as the game. It cycles all 16 weapon and spell overlays over each
 gait, checking stride phase, joint rotations and aim, then exercises long falls
-and landing recovery at four speeds. The Wizard's attack, block and spell poses
+and landing recovery at four speeds. It then measures each foot during eight
+diagonal approaches at 0.75 and 5.2 m/s with a raised gun. Player hips turn
+by the difference between travel and clip direction while the spine preserves
+its original heading. The flat-ground clip check caps average ankle slip at
+0.12 m/s and single-sample slip at 0.35 m/s. The Wizard's attack, block and spell poses
 also use a boot-height correction below the pelvis, leaving the staff arc alone.
 
 ## Player melee clips

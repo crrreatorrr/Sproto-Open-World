@@ -9,7 +9,8 @@ function rig() {
     chest = new THREE.Bone();
   hips.name = 'Hips';
   chest.name = 'Spine';
-  root.add(hips, chest);
+  root.add(hips);
+  hips.add(chest);
   const clips = Object.entries({
     idle: 1,
     walk: 0.78,
@@ -51,6 +52,22 @@ describe('playable character motion', () => {
     expect(animator.locomotionPhase()?.rate).toBeCloseTo(1.5);
     move(0);
     expect(animator.currentClip).toBe('idle');
+  });
+
+  it('matches a slow diagonal strafe while keeping the chest facing forward', () => {
+    const { animator, move, hips, chest } = rig();
+    const expected = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(0.3, 0.4));
+    for (let i = 0; i < 100; i++) {
+      move(0.5, { strafe: { x: 0.4, z: 0.3 } });
+      animator.update(1 / 60);
+    }
+    expect(animator.currentClip).toBe('strafe_r');
+    expect(animator.locomotionPhase()?.rate).toBeCloseTo(0.5 / MOVE.runSpeed);
+    expect(hips.quaternion.angleTo(expected)).toBeLessThan(1e-5);
+    expect(chest.getWorldQuaternion(new THREE.Quaternion()).angleTo(new THREE.Quaternion())).toBeLessThan(1e-5);
+    move(0);
+    animator.update(1 / 60);
+    expect(hips.quaternion.angleTo(new THREE.Quaternion())).toBeLessThan(1e-5);
   });
 
   it('keeps the planted foot through turns, overlay changes and different stride lengths', () => {

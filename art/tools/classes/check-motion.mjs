@@ -58,6 +58,7 @@ for (const id of ['player', 'soldier', 'pepe_player', 'pepe_warrior']) {
       floor = Infinity,
       peak = -Infinity,
       speedError = 0,
+      peakSlip = 0,
       samples = 0,
       maxStep = 0;
     const frames = [];
@@ -97,11 +98,14 @@ for (const id of ['player', 'soldier', 'pepe_player', 'pepe_warrior']) {
             b = frames[i][f];
           if (Math.max(a.y, b.y) > low + 0.014) continue;
           const delta = new Vector3().subVectors(b, a).multiplyScalar(steps / d);
-          speedError += Math.hypot(delta.x + gait[0], delta.z + gait[1]);
+          const error = Math.hypot(delta.x + gait[0], delta.z + gait[1]);
+          speedError += error;
+          peakSlip = Math.max(peakSlip, error);
           samples++;
         }
       }
-      check(samples > 0 && speedError / samples < 1.4, key + ' foot slip ' + (speedError / samples).toFixed(2));
+      check(peakSlip < 0.35, key + ' peak foot slip ' + peakSlip.toFixed(2));
+      check(samples > 0 && speedError / samples < 0.12, key + ' foot slip ' + (speedError / samples).toFixed(2));
       check(seam < 0.012, key + ' rotation seam');
       check(floor > -0.026 && floor < 0.028, key + ' floor ' + floor.toFixed(3));
     }
@@ -135,6 +139,7 @@ for (const id of ['player', 'soldier', 'pepe_player', 'pepe_warrior']) {
       maxY: peak,
       maxStepDeg: (maxStep * 180) / Math.PI,
       seamDeg: (seam * 180) / Math.PI,
+      peakSlip: samples ? peakSlip : null,
       slip: samples ? speedError / samples : null,
     });
   }

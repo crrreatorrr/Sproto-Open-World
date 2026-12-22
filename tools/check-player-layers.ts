@@ -68,5 +68,48 @@ for (const body of ['player', 'soldier', 'pepe_player', 'pepe_warrior']) {
   }
   console.log({ body, combinations: gaits.length * overlays.length, frames, maxYawDeg: (maxYaw * 180) / Math.PI });
   assert(maxYaw < 0.002, body + ' aim drift');
+  // Test travel between the cardinal clips with a raised weapon. Let the
+  // initial turn settle, then track each planted ankle over a full cycle.
+  const feet: THREE.Object3D[] = [];
+  template.traverse((o) => {
+    if (/Foot$/.test(o.name)) feet.push(o);
+  });
+  assert.equal(feet.length, 2);
+  let worstSlip = 0;
+  for (const speed of [0.75, 5.2]) {
+    for (let i = 0; i < 8; i++) {
+      const angle = ((i + 0.5) * Math.PI) / 4;
+      const x = speed * Math.sin(angle),
+        z = speed * Math.cos(angle);
+      const samples: THREE.Vector3[][] = [];
+      for (let k = 0; k < 300; k++) {
+        animator.upper('aim', 0);
+        animator.locomotion({ grounded: true, verticalSpeed: 0, speed, sprinting: false, strafe: { x, z } });
+        frame();
+        if (k < 30) continue;
+        const aim = socket.getWorldDirection(new THREE.Vector3());
+        assert(Math.abs(Math.atan2(aim.x, aim.z)) < 0.002, body + ' diagonal aim drift');
+        samples.push(feet.map((f) => f.getWorldPosition(new THREE.Vector3())));
+        const phase = animator.locomotionPhase()!;
+        if (samples.length > (60 * animator.duration(phase.clip)) / phase.rate) break;
+      }
+      for (let foot = 0; foot < 2; foot++) {
+        const low = Math.min(...samples.map((row) => row[foot].y));
+        let slip = 0,
+          count = 0;
+        for (let k = 1; k < samples.length; k++) {
+          const a = samples[k - 1][foot],
+            b = samples[k][foot];
+          if (Math.max(a.y, b.y) > low + 0.014) continue;
+          slip += Math.hypot(60 * (b.x - a.x) - x, 60 * (b.z - a.z) + z);
+          count++;
+        }
+        assert(count > 0);
+        worstSlip = Math.max(worstSlip, slip / count);
+      }
+    }
+  }
+  console.log({ body, worstSlip });
+  assert(worstSlip < 0.2, body + ' diagonal foot slip');
   animator.dispose();
 }

@@ -22,15 +22,21 @@ const turn = (axis, angle) => new Quaternion().setFromAxisAngle(axis, angle);
 const tau = Math.PI * 2;
 const smooth = (x) => x * x * (3 - 2 * x);
 
-// Keep the foot still in world space through support. The swing passes through
-// two extrema with zero speed before sweeping back into the next plant.
-function step(phase, support, stride, height, side) {
+// Continue at ground speed for one short key on either side of contact.
+// This keeps the toe from braking before lift-off or sweeping in at touchdown.
+// Once clear, ease the foot between the rear and front of the stride.
+const cycleSteps = 32;
+const clearance = 1 / cycleSteps;
+const supportSteps = (name) => (name === 'walk' ? 16 : name.startsWith('strafe') ? 6 : 8);
+function step(phase, support, stride, height) {
   const offset = (support * 0.5 - phase) * stride;
   if (phase <= support) return [offset, 0, 0];
   const u = (phase - support) / (1 - support);
-  const lift = Math.sin(Math.PI * u) ** 2;
-  const s = (smooth(u) - 0.5) * support * stride - (side ? 0.032 : 0.052) * stride * Math.sin(tau * u);
-  return [s, height * lift * (1 + 0.26 * Math.sin(tau * u)), lift];
+  const lift = Math.sin(Math.PI * u);
+  const swing = (phase - support - clearance) / (1 - support - 2 * clearance);
+  const travel =
+    swing <= 0 ? offset : swing >= 1 ? offset + stride : (smooth(swing) - 0.5) * (support + 2 * clearance) * stride;
+  return [travel, height * lift * (1 + 0.24 * Math.sin(tau * u)), lift * lift];
 }
 
 function removeClip(anim) {
@@ -86,7 +92,7 @@ export function bakeLocomotion(doc, id) {
       jump = name === 'jump';
     const lateral = name === 'strafe_l' ? 1 : -1;
     const drive = walk ? 0.42 : side ? 0.58 : back ? 0.75 : 1;
-    const support = walk ? 0.5 : side ? 0.1875 : 0.25;
+    const support = supportSteps(name) / cycleSteps;
     const stride = duration * (walk ? 1.8 : 5.2);
     const wave = Math.cos(tau * (phase + 0.045));
     const load = 0.5 + 0.5 * Math.cos(2 * tau * (phase - support * 0.5));
@@ -111,7 +117,7 @@ export function bakeLocomotion(doc, id) {
     for (const leg of limbs) {
       const { thigh, foot, length, sign } = leg;
       const t = (phase + (sign < 0 ? 0.5 : 0)) % 1;
-      const [travel, up, swing] = step(t, support, stride, walk ? 0.105 : side ? 0.197 : profile.heel, side);
+      const [travel, up, swing] = step(t, support, stride, walk ? 0.105 : side ? 0.197 : profile.heel);
       const p = base.at(foot);
       p.y -= sole;
       let toe;
@@ -178,9 +184,17 @@ export function bakeLocomotion(doc, id) {
   for (const [name, d] of Object.entries(cycles)) {
     const old = clip(name);
     if (old) removeClip(old);
-    const n = name === 'jump' ? 20 : 16;
-    const times = Array.from({ length: n + 1 }, (_, i) => (d * i) / n);
-    const frames = times.map((_, i) => poseAtPhase(name, i === n && name !== 'jump' ? 0 : i / n, d));
+    const jump = name === 'jump';
+    // Keep the 16-key base grid. Add keys either side of each heel strike
+    // and just after each toe-off, leaving the rest of the swing sparse.
+    const n = jump ? 20 : cycleSteps;
+    const half = cycleSteps / 2;
+    const extra = [half - 1, 1, (supportSteps(name) + 1) % half];
+    const phases = Array.from({ length: n + 1 }, (_, i) => i)
+      .filter((i) => jump || i % 2 === 0 || extra.includes(i % half))
+      .map((i) => i / n);
+    const times = phases.map((t) => d * t);
+    const frames = phases.map((t) => poseAtPhase(name, t === 1 && !jump ? 0 : t, d));
     addClip(doc, name, times, frames, [...frames[0].keys()]);
   }
 
