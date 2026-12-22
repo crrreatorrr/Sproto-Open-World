@@ -14,12 +14,12 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
       "a": [
         0.599,
         0.9721,
-        0.4162
+        0.4161
       ],
       "b": [
         -1.0626,
         1.6595,
-        -0.1788
+        -0.1789
       ]
     },
     {
@@ -32,7 +32,7 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
       "b": [
         -1.1311,
         1.5198,
-        0.1538
+        0.1537
       ]
     },
     {
@@ -43,9 +43,9 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
         -0.2407
       ],
       "b": [
-        -1.0622,
+        -1.0621,
         1.4097,
-        0.505
+        0.5049
       ]
     },
     {
@@ -53,7 +53,7 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
       "a": [
         0.3718,
         1.2421,
-        -0.6076
+        -0.6077
       ],
       "b": [
         -0.7315,
@@ -66,25 +66,25 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
       "a": [
         -0.0836,
         1.211,
-        -0.7376
+        -0.7377
       ],
       "b": [
         -0.2439,
         1.265,
-        1.1489
+        1.1488
       ]
     },
     {
       "tick": 13,
       "a": [
-        -0.4293,
+        -0.4292,
         1.2634,
         -0.6456
       ],
       "b": [
         0.1636,
         1.1665,
-        1.1508
+        1.1507
       ]
     },
     {
@@ -97,15 +97,15 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
       "b": [
         0.4718,
         0.9924,
-        1.021
+        1.0209
       ]
     },
     {
       "tick": 15,
       "a": [
-        -0.8176,
+        -0.8175,
         1.499,
-        -0.1126
+        -0.1127
       ],
       "b": [
         0.7415,
@@ -123,7 +123,7 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
         -0.0014
       ],
       "b": [
-        0.8817,
+        0.8818,
         1.4249,
         0.4472
       ]
@@ -136,7 +136,7 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
         -0.4057
       ],
       "b": [
-        0.6768,
+        0.6769,
         1.3699,
         0.7339
       ]
@@ -164,7 +164,7 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
       "b": [
         -0.208,
         1.3464,
-        0.9816
+        0.9815
       ]
     },
     {
@@ -177,26 +177,26 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
       "b": [
         -0.463,
         1.3202,
-        0.9093
+        0.9092
       ]
     },
     {
       "tick": 12,
       "a": [
-        0.5223,
+        0.5224,
         1.201,
         -0.6768
       ],
       "b": [
         -0.6985,
         1.3196,
-        0.7665
+        0.7664
       ]
     },
     {
       "tick": 13,
       "a": [
-        0.6949,
+        0.695,
         1.2206,
         -0.466
       ],
@@ -213,12 +213,12 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
       "a": [
         0.5768,
         1.0702,
-        -0.5073
+        -0.5072
       ],
       "b": [
         -0.6492,
         1.5457,
-        0.8559
+        0.856
       ]
     },
     {
@@ -226,12 +226,12 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
       "a": [
         0.2866,
         1.4705,
-        -0.6312
+        -0.6311
       ],
       "b": [
         -0.4324,
         0.9418,
-        1.0394
+        1.0395
       ]
     },
     {
@@ -244,7 +244,7 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
       "b": [
         -0.1042,
         0.4751,
-        0.9633
+        0.9634
       ]
     },
     {
@@ -257,7 +257,7 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
       "b": [
         -0.1044,
         0.4541,
-        0.9558
+        0.9559
       ]
     },
     {
@@ -265,7 +265,7 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
       "a": [
         -0.1459,
         1.6674,
-        -0.4882
+        -0.4881
       ],
       "b": [
         -0.1046,
@@ -278,12 +278,12 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
       "a": [
         -0.1463,
         1.6657,
-        -0.4821
+        -0.482
       ],
       "b": [
         -0.1045,
         0.4186,
-        0.9428
+        0.9429
       ]
     }
   ],
@@ -319,7 +319,7 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
       "a": [
         0.5214,
         1.2016,
-        -0.3313
+        -0.3314
       ],
       "b": [
         -1.0764,
@@ -361,7 +361,7 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
         -0.4527
       ],
       "b": [
-        0.4159,
+        0.416,
         1.0452,
         1.181
       ]

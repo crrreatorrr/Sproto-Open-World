@@ -34,8 +34,14 @@ function binary(folder, name, Type, values) {
   fs.writeFileSync(path.join(folder, name), Buffer.from(new Type(values).buffer));
 }
 try {
-  const assets = fs.readdirSync(directory).filter((n) => n.endsWith('.glb')).sort().map((name) => path.join(directory, name));
-  for (const name of ['chest', 'shrine']) assets.push(path.join(directory, '..', 'interactables', name + '.glb'));
+  const treesOnly = process.argv[1].endsWith('build-env-props.mjs') && process.argv.length === 3 && process.argv[2] === 'trees';
+  const assets = fs.readdirSync(directory)
+    .filter((n) => n.endsWith('.glb'))
+    .filter((n) => !treesOnly || fs.existsSync(path.join(root, 'art/source/env/trees', n.replace('-lod1.glb', '.glb'))))
+    .sort().map((name) => path.join(directory, name));
+  if (!treesOnly) {
+    for (const name of ['chest', 'shrine']) assets.push(path.join(directory, '..', 'interactables', name + '.glb'));
+  }
   for (const asset of assets) {
     const file = path.basename(asset);
     const doc = await io.read(asset);
@@ -134,6 +140,18 @@ try {
         for (let i = 0; i < xyz.length; i++) {
           if (Math.abs(xyz[i]) < 32760) xyz[i] = Math.max(-32767, Math.min(32767, Math.round(xyz[i] / step) * step));
         }
+      }
+      if (prim.getMaterial()?.getName().startsWith('canopy_')) {
+        // One atlas texel at most. The tree UVs are all in [0,1].
+        const uv = prim.getAttribute('TEXCOORD_0');
+        const bytes = new Uint8Array(uv.getCount() * 2);
+        const pair = [];
+        for (let i = 0; i < uv.getCount(); i++) {
+          uv.getElement(i, pair);
+          bytes[2*i] = Math.round(pair[0] * 255);
+          bytes[2*i+1] = Math.round(pair[1] * 255);
+        }
+        uv.setArray(bytes).setNormalized(true);
       }
       // The flat kit LODs already use one normal per triangle. glTF renders missing normals flat.
       if (far && !prim.getMaterial()?.getBaseColorTexture()) prim.setAttribute('NORMAL', null);

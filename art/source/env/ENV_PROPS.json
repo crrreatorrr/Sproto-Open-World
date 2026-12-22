@@ -22,11 +22,11 @@
       "landmark": false
     },
     "frostspine_bent_spruce": {
-      "kit": "sproutvale-details",
+      "kit": "trees",
       "landmark": false
     },
     "frostspine_rime_fir": {
-      "kit": "sproutvale-details",
+      "kit": "trees",
       "landmark": false
     },
     "frostspine_snow_scree": {
@@ -35,6 +35,14 @@
     },
     "frostspine_snowberry": {
       "kit": "sproutvale-details",
+      "landmark": false
+    },
+    "grove_pines": {
+      "kit": "trees",
+      "landmark": false
+    },
+    "grove_tree": {
+      "kit": "trees",
       "landmark": false
     },
     "maple_autumn_thicket": {
@@ -90,11 +98,11 @@
       "landmark": true
     },
     "mtn_pine": {
-      "kit": "mountains",
+      "kit": "trees",
       "landmark": false
     },
     "mtn_pine_small": {
-      "kit": "mountains",
+      "kit": "trees",
       "landmark": false
     },
     "mtn_rock_large": {
@@ -129,16 +137,20 @@
       "kit": "giant-groves",
       "landmark": false
     },
+    "pacha_heartwood_tree": {
+      "kit": "trees",
+      "landmark": true
+    },
     "quarry_ore_sorter": {
       "kit": "sproutvale-details",
       "landmark": false
     },
     "river_birch": {
-      "kit": "river",
+      "kit": "trees",
       "landmark": false
     },
     "river_birch_pair": {
-      "kit": "river",
+      "kit": "trees",
       "landmark": false
     },
     "river_boat": {
@@ -182,7 +194,7 @@
       "landmark": false
     },
     "river_pine": {
-      "kit": "river",
+      "kit": "trees",
       "landmark": false
     },
     "river_shoal": {
@@ -190,7 +202,7 @@
       "landmark": false
     },
     "river_willow": {
-      "kit": "river",
+      "kit": "trees",
       "landmark": false
     },
     "rootdeep_bubble_gills": {
@@ -358,7 +370,7 @@
       "landmark": false
     },
     "wf_pine": {
-      "kit": "waterfalls",
+      "kit": "trees",
       "landmark": false
     },
     "wf_rainbow": {
@@ -430,11 +442,11 @@
       "landmark": false
     },
     "zen_maple_orange": {
-      "kit": "zen",
+      "kit": "trees",
       "landmark": false
     },
     "zen_maple_red": {
-      "kit": "zen",
+      "kit": "trees",
       "landmark": false
     },
     "zen_pagoda": {

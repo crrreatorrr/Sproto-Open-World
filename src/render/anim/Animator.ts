@@ -1,17 +1,24 @@
 import * as THREE from 'three';
-import { clipHalves } from '../../assets/rig';
+import { MOVE, TICK_HZ } from '../../content/tuning';
+import { clipHalves, rootBone } from '../../assets/rig';
 
 /** Speed (m/s) at which the run clip plays at its authored rate. */
-const RUN_CLIP_SPEED = 5.2;
+const RUN_CLIP_SPEED = MOVE.runSpeed;
+const UP = new THREE.Vector3(0, 1, 0);
+const WALK_CLIP_SPEED = 1.8;
+const JUMP_SPEED = Math.sqrt(2 * MOVE.gravity * MOVE.jumpHeight);
 /** Locomotion crossfades (idle, run, jump, strafes). */
 export const LOCO_FADE = 0.16;
 /** Combat entries crossfade over 4 ticks (plan §4.2: combo heavy and riposte enter mid-clip). */
 export const ENTRY_FADE = 4 / 60;
 /** The free-running locomotion loops whose phase footsteps follow (`locomotionPhase`). */
-const LOCOMOTION_LOOPS: ReadonlySet<string> = new Set(['run', 'run_back', 'strafe_l', 'strafe_r']);
+const LOCOMOTION_LOOPS: ReadonlySet<string> = new Set(['walk', 'run', 'run_back', 'strafe_l', 'strafe_r']);
 
 export interface LocomotionPose {
   grounded: boolean;
+  /** Player clips have an airborne section and an impact section (classes/locomotion.mjs). */
+  verticalSpeed?: number;
+  landedTicks?: number;
   /** Planar speed (m/s). */
   speed: number;
   sprinting: boolean;
@@ -57,9 +64,21 @@ export class Animator {
   /** The resting copy of a clip that has been started over while it was showing. */
   private readonly twins = new Map<string, THREE.AnimationAction>();
 
+  private readonly hips?: THREE.Bone;
+  private readonly spine?: THREE.Object3D;
+  private strideYaw = 0;
+  private targetYaw = 0;
+  private readonly turn = new THREE.Quaternion();
+  private readonly baseHip = new THREE.Quaternion();
+  private readonly baseSpine = new THREE.Quaternion();
+
   constructor(root: THREE.Object3D, clips: readonly THREE.AnimationClip[]) {
     this.mixer = new THREE.AnimationMixer(root);
     for (const c of clips) this.actions.set(c.name, this.mixer.clipAction(c));
+    if (this.has('walk')) {
+      this.hips = rootBone(root) ?? undefined;
+      this.spine = this.hips?.children.find(b => /spine/i.test(b.name));
+    }
     this.mixer.addEventListener('finished', (e) => {
       // The next state call crossfades out of it (it stays `current` until then).
       if (e.action === this.oneShot) this.oneShot = null;
@@ -139,29 +158,60 @@ export class Animator {
     return true;
   }
 
-  /** Idle / run / jump, or the lock-on strafes, from the sim's locomotion state. */
+  /** All player gaits start on the same foot. Keep phase, even across unequal cycle lengths. */
   locomotion(pose: LocomotionPose): void {
+    if (this.oneShot) return;
+    const player = pose.verticalSpeed !== undefined && this.has('walk');
+    this.targetYaw = 0;
     if (!pose.grounded) {
-      this.loop('jump', 1, LOCO_FADE, true);
+      // A ledge starts in descent. On a long fall hold the extended pose until impact.
+      if (player) {
+        const air = THREE.MathUtils.clamp(0.5 - pose.verticalSpeed! / (2 * JUMP_SPEED), 0, 1);
+        this.scrub('jump', air * this.duration('jump') * 0.75, 0.075);
+      } else this.loop('jump', 1, LOCO_FADE, true);
       return;
     }
-    if (pose.speed <= 0.35) {
-      this.loop('idle');
+    if (player && this.currentName === 'jump') {
+      const elapsed = (pose.landedTicks ?? TICK_HZ) / TICK_HZ;
+      // A moving landing rejoins the stride sooner than a standing landing.
+      if (elapsed < (pose.speed > 2 ? 0.07 : 0.17)) {
+        this.scrub('jump', this.duration('jump') * 0.75 + elapsed);
+        return;
+      }
+    }
+    const idleBelow = player ? (this.currentName === 'idle' ? 0.42 : 0.3) : 0.35;
+    if (pose.speed <= idleBelow) {
+      this.loop('idle', 1, player ? 0.11 : LOCO_FADE);
       return;
     }
-    const scale = Math.min(1.6, Math.max(pose.minRate ?? 0.55, pose.speed / RUN_CLIP_SPEED));
     let clip = 'run';
     const s = pose.strafe;
     if (s && !pose.sprinting) {
-      if (Math.abs(s.z) >= Math.abs(s.x)) clip = s.z >= 0 ? 'run' : 'run_back';
+      // A dead band either side of the diagonal prevents rapid clip swaps on a stick.
+      const wasSide = this.currentName === 'strafe_l' || this.currentName === 'strafe_r';
+      const margin = player ? (wasSide ? 1.14 : 0.88) : 1;
+      if (Math.abs(s.z) >= Math.abs(s.x) * margin) clip = s.z >= 0 ? 'run' : 'run_back';
       else clip = s.x >= 0 ? 'strafe_r' : 'strafe_l';
       if (!this.has(clip)) clip = 'run';
+      if (player && (s.x || s.z)) {
+        // The velocity is right-positive, while the rig faces +Z with +X to its left.
+        // Rotate the chosen gait by the remaining angle on diagonal stick input.
+        const axis = clip === 'run_back' ? Math.PI : clip === 'strafe_l' ? Math.PI / 2 : clip === 'strafe_r' ? -Math.PI / 2 : 0;
+        const delta = Math.atan2(-s.x, s.z) - axis;
+        this.targetYaw = Math.atan2(Math.sin(delta), Math.cos(delta));
+      }
     }
-    this.loop(clip, scale);
+    if (player && clip === 'run' && pose.speed < (this.currentName === 'walk' ? 2.95 : 2.55)) clip = 'walk';
+    const speed = clip === 'walk' ? WALK_CLIP_SPEED : RUN_CLIP_SPEED;
+    const scale = THREE.MathUtils.clamp(pose.speed / speed, pose.minRate ?? (player ? 0 : 0.55), player ? 1.68 : 1.6);
+    const prior = player && this.currentName !== clip ? this.locomotionPhase() : null;
+    if (this.loop(clip, scale, player ? 0.1 : LOCO_FADE) && prior && this.current) {
+      this.current.time = prior.phase * this.current.getClip().duration;
+    }
   }
 
   /**
-   * Where the legs are in the free-running locomotion loop (run, run_back, strafe_l, strafe_r), for
+   * Where the legs are in the free-running locomotion loop (walk, run, run_back, strafe_l, strafe_r), for
    * footsteps (docs/audio/SOUND_ARCHITECTURE.md §3.12): `phase` is the loop's time over its length
    * (0..1), `rate` its playback rate. Null when no locomotion loop is the base state (idle, jump, a
    * scrubbed combat clip) or a debug one-shot covers it.
@@ -217,7 +267,31 @@ export class Animator {
 
   /** Advance fades and free-running clips. */
   update(dt: number): void {
+    const { hips, spine } = this;
+    // Three skips writes for unchanged tracks. Remove last frame's corrective
+    // rotation before sampling, including when the player stops or attacks.
+    if (hips && spine && this.strideYaw) {
+      hips.quaternion.copy(this.baseHip);
+      spine.quaternion.copy(this.baseSpine);
+    }
     this.mixer.update(dt);
+    if (!hips || !spine) return;
+    if (!this.currentName || this.oneShot || !LOCOMOTION_LOOPS.has(this.currentName)) {
+      this.strideYaw = this.targetYaw = 0;
+      return;
+    }
+    this.strideYaw = THREE.MathUtils.damp(this.strideYaw, this.targetYaw, 24, dt);
+    if (Math.abs(this.strideYaw) < 1e-5) {
+      this.strideYaw = 0;
+      return;
+    }
+    // All player armatures are Y-up. Keep the spine's original orientation in
+    // the armature so the legs track travel without swinging the gun or staff.
+    this.baseHip.copy(hips.quaternion);
+    this.baseSpine.copy(spine.quaternion);
+    this.turn.setFromAxisAngle(UP, this.strideYaw);
+    hips.quaternion.premultiply(this.turn);
+    spine.quaternion.copy(hips.quaternion).invert().multiply(this.baseHip).multiply(this.baseSpine);
   }
 
   /** One action can't fade into itself: a second copy of the clip takes over from the first. */

@@ -23,7 +23,7 @@ export interface ModelEntry {
 }
 
 export const PLAYER_CLIPS = [
-  'idle', 'run', 'run_back', 'strafe_l', 'strafe_r', 'jump', 'roll', 'hit', 'stun', 'defeat', 'victory',
+  'idle', 'walk', 'run', 'run_back', 'strafe_l', 'strafe_r', 'jump', 'roll', 'hit', 'stun', 'defeat', 'victory',
   'cast', 'cast_big', 'attack_light_1', 'attack_light_2', 'attack_light_3', 'attack_heavy', 'block',
   'mount', 'ride', 'dismount',
 ] as const;
@@ -39,7 +39,7 @@ export const SHOOTER_CLIPS = [
   'aim_1h', 'hold_1h', 'shoot_1h', 'reload_1h', 'dual', 'dual_shoot_r', 'dual_shoot_l', 'dual_reload', 'dual_reload_r', 'dual_reload_l',
 ] as const;
 
-/** Every playable body's clips: the Wizard's 21 (retargeted onto the class bodies' Mixamo rigs) plus the shooter's. */
+/** Every playable body's clips: the Wizard's 22 (retargeted onto the class bodies' Mixamo rigs) plus the shooter's. */
 export const GUNNER_CLIPS = [...PLAYER_CLIPS, ...SHOOTER_CLIPS] as const;
 
 /** The Thornwood Brute (sproto-shooter's `sproto_monster`). */
