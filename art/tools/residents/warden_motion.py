@@ -1,4 +1,4 @@
-"""Maple Terraces warden animations, in Y-up design coordinates at 24 fps."""
+"""Mountain warden animations, in Y-up design coordinates at 24 fps."""
 from math import sin, cos, sqrt, tau
 from mathutils import Quaternion, Matrix
 from forms import vec, blender, bpy
@@ -88,12 +88,21 @@ def carriage(f,alder):
     return vec((sway,y,z)),turn(tilt,0,-.46*sway)
 
 
+# A 1.08 m stride in 24 frames at 24 fps gives a relaxed 1.08 m/s walk.
+# Each hind hoof lands a quarter-cycle ahead of the forehoof on its side.
+FOOTFALL = {'LeftHind':0,'LeftFore':6,'RightHind':12,'RightFore':18}
+
+
 class Pose:
-    def __init__(self,model,f,attack):
+    def __init__(self,model,f,clip,scale):
         self.model = model
         self.bind = {k:v[0] for k,v in model.bones.items()}
         self.world = {}
-        if not attack:
+        if clip in ('walk','turnLeft','turnRight'):
+            pivot = {'walk':0,'turnLeft':1,'turnRight':-1}[clip]
+            self.walk(f,1.08/scale,pivot)
+            return
+        if clip=='idle':
             self.idle(f)
             return
         t = f*tau/72
@@ -124,6 +133,60 @@ class Pose:
             self.thrust(f)
         else:
             self.shoot(f)
+
+    def walk(self,f,stride,pivot):
+        # Transfer weight across the supporting diagonal. The withers and
+        # croup rise in counterpoint while the shoulders steady the weapons.
+        t = tau*f/24
+        sway = .092*sin(t-.84)
+        offset = vec((sway,-.048-.04*cos(2*t-.45),.018*sin(2*t)))
+        rock = turn(.029*sin(2*t-.32),-.038*cos(t),-.045*sin(t-.84))
+        self.set('Hips',self.bind['Hips']+offset,rock)
+        self.travel = self.withers(offset,rock)
+        self.set('Spine',self.bind['Spine']+self.travel,turn(.039+.02*sin(2*t),.062*cos(t),-.32*sway))
+        self.set('Head',self.on('Spine',self.bind['Head']),turn(.022*sin(2*t-.7),.024*cos(t)+.168*pivot,-.21*sway))
+        if not self.model.alder:
+            self.set('Pony',self.on('Head',self.bind['Pony']),turn(.061*sin(2*t-1),.058*cos(t-.4)))
+        self.ears()
+        for i,name in enumerate(('Tail','TailMid','TailTip')):
+            parent = self.model.bones[name][1]
+            self.set(name,self.on(parent,self.bind[name]),
+                     turn(.049+.041*sin(2*t-i*.63),.048*cos(t),(.09+.055*i)*sin(t-i*.53)))
+        for leg,joint,_,_ in self.model.leg_blends:
+            self.step(leg,joint,(f-FOOTFALL[leg])%24,stride,pivot)
+        if self.model.alder:
+            self.thrust(0,carry=turn(.143+.028*sin(t),0,-.071))
+        else:
+            self.shoot(0)
+
+    def step(self,leg,joint,phase,stride,pivot):
+        # The planted hoof moves back at exactly ground speed for 14 frames.
+        # In the remaining 10, roll off the toe, fold the leg, reach and land.
+        rear = leg.endswith('Hind')
+        side = 1 if leg.startswith('Left') else -1
+        u = max(0,phase-14)/10
+        arc = sin(u*tau*.5)**2
+        advance = (7-phase)/24 + u**3*(10+u*(6*u-15))
+        lift = (.32 if rear else .37)*arc
+        pitch = arc*(.26+.45*sin(tau*u))
+        if pivot:
+            # Counter-rotate each planted hoof through the turn so it
+            # stays fixed in the clearing. The hindquarters step across.
+            yaw = .81*pivot*advance
+            at = vec((side*.46,0,-1.07 if rear else 1.065))
+            foot = turn(0,yaw)@at + Y*(.68*lift)
+            self.set(leg,foot,turn(.63*pitch,yaw))
+        else:
+            # Both legs pass through neutral, independent of their idle stagger.
+            z = (-1.135 if rear else 1.138)+stride*advance
+            foot = vec((self.bind[leg].x+side*.044*arc,lift,z))
+            self.set(leg,foot,turn(pitch))
+        mid = self.bind[joint]
+        base = self.on('Hips',mid)
+        offset = foot-self.bind[leg]
+        fold = foot.y*(.75 if rear else .97)*(.96+.34*sin(tau*u))
+        knee = base.lerp(mid+offset,.5)+Z*(-fold if rear else fold)
+        self.set(joint,knee,(mid-self.bind[leg]).rotation_difference(knee-foot))
 
     def idle(self,f):
         # Breathe through the shift, glance around, and unload the side
@@ -241,7 +304,7 @@ class Pose:
         self.set(fore,elbow,q2)
         self.set(wrist,target,hand)
 
-    def thrust(self,f,planted=False):
+    def thrust(self,f,planted=False,carry=None):
         # Lift the butt clear, swing it outside the flank, then drive the
         # point forward as the leading hoof meets the ground.
         wind = ease(f,0,17)
@@ -264,6 +327,9 @@ class Pose:
             # on the ground while the hand follows the rider.
             shaft = turn(self.travel.z/grip.y,0,-self.travel.x/grip.y)
             point = grip+(shaft@Y-Y)*grip.y
+        elif carry is not None:
+            shaft = carry
+            point += vec((.125,.355,.028))
         self.set('Spear',point,shaft)
         wrist = point+shaft@(self.bind['LeftHand']-grip)
         self.arm('Left',wrist,(vec((-.13,-1,.13)),ready),shaft)
@@ -379,10 +445,11 @@ def animate(model,obj,rig):
     for key,b in bones.items():
         bind = b.bone.matrix_local
         offsets[key] = bind.inverted() @ b.parent.bone.matrix_local if b.parent else bind.inverted()
-    for clip,end,step in [('idle',288,3),('attack',72,1)]:
+    for clip,end,step in [('idle',288,3),('walk',24,1),('attack',72,1),
+                          ('turnLeft',24,1),('turnRight',24,1)]:
         previous = {}
         for f in range(0,end+1,step):
-            pose = Pose(model,f,clip=='attack')
+            pose = Pose(model,f,clip,scale)
             world = {}
             for name,(p,q,s) in pose.world.items():
                 tr = (basis @ q.to_matrix() @ basis.transposed()).to_4x4()

@@ -5,7 +5,7 @@ import { MODELS, type ModelEntry, type ModelKey } from '../../assets/manifest';
 import { CHEST_OPEN_ANGLE, chestLidAngle } from '../../content/chest';
 import { ITEMS } from '../../content/items';
 import { NPCS } from '../../content/npcs';
-import { PLAYER_BODY, TICK_HZ } from '../../content/tuning';
+import { TICK_HZ } from '../../content/tuning';
 import type { Entity } from '../../sim/entity';
 import type { ReadonlySimView } from '../../sim/view';
 import { Animator } from '../anim/Animator';
@@ -14,7 +14,8 @@ import { glowTexture } from '../fx/textures';
 import type { PortalDraw } from '../portalShown';
 import type { EntityView } from './EnemyViews';
 import { bindCondorTrails } from './condorTrails';
-import { lerpAngle, placeEntity } from './interp';
+import { placeEntity } from './interp';
+import type { Footing } from './lateViews';
 import type { WardenGaze } from './wardenGaze';
 
 /**
@@ -226,12 +227,9 @@ export class NpcView implements EntityView {
   private idleRate = 1;
   /** The gorilla greets new arrivals, then beats its chest occasionally on the green. */
   private nextDisplay = Infinity;
-  private requested = false;
   private gaze?: WardenGaze | null;
-  private practiceYaw = 0;
-  private practiceWeight = 0;
   private walks = false;
-  private footing?: { x: number; z: number; up: THREE.Vector3; local: THREE.Vector3 };
+  private footing?: Footing;
   /** The model's holder (scaled to the body), breathing when there is no idle clip. */
   private holder: THREE.Object3D | null = null;
   private breathe = false;
@@ -296,7 +294,7 @@ export class NpcView implements EntityView {
           this.tag.position.y = h * 1.2 + 0.32;
           this.nextDisplay = this.bob + 2.5;
         }
-        this.walks = anim.has('walk');
+        this.walks = anim.has('walk') && !anim.has('turnLeft');
         anim.loop('idle', this.idleRate, 0);
         // Out of step with the other villagers.
         anim.update(Math.random() * anim.duration('idle'));
@@ -352,46 +350,13 @@ export class NpcView implements EntityView {
     else this.greybox.rotation.x = Math.sin(this.bob * 1.3) * 0.02;
   }
 
-  /** Match the plane below Nobu's feet without tilting the name tag or
-   * changing collision. Cache the world normal while he stands and turns. */
-  alignPaws(view: ReadonlySimView, dt: number): void {
-    const model = this.holder;
-    if (!model) return;
-    const { x, y, z } = this.root.position;
-    const floor = this.footing ??= { x: Infinity, z: Infinity, up: new THREE.Vector3(0, 1, 0), local: new THREE.Vector3() };
-    if (Math.hypot(floor.x - x, floor.z - z) > 0.15) {
-      const hit = view.raycast({ x, y: y + 0.3, z }, { x: 0, y: -1, z: 0 }, 0.6);
-      if (!hit || hit.normal.y < 0.95) return;
-      floor.up.copy(hit.normal).normalize();
-      floor.x = x;
-      floor.z = z;
-    }
-    const up = floor.local.copy(floor.up).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -this.root.rotation.y);
-    const pitch = Math.atan2(up.z, up.y);
-    const roll = -Math.asin(up.x);
-    model.rotation.x = THREE.MathUtils.damp(model.rotation.x, pitch, 24, dt);
-    model.rotation.z = THREE.MathUtils.damp(model.rotation.z, roll, 24, dt);
-    model.position.y = -model.position.z * Math.tan(model.rotation.x);
+  alignFeet(view: ReadonlySimView, dt: number, Plane: typeof Footing): void {
+    if (this.holder) (this.footing ??= new Plane()).align(this.root, this.holder, view, dt);
   }
 
-  /** A warden demonstrates once after the visitor closes the lesson. Face across the
-   * visitor's line of sight so the arrow or spear passes clear. Only the model turns. */
   demonstrate(e: Readonly<Entity>, me: Readonly<Entity>, dt: number, gaze?: typeof WardenGaze): void {
-    const talk = me.progress?.dialogue;
-    if (talk && talk.npc === e.npc?.id) this.requested = talk.node === 'drill';
-    const anim = this.animator;
-    if (!anim?.has('attack')) return;
-    if (!talk && this.requested && e.tf.yaw === e.npc?.walk?.face) {
-      this.requested = false;
-      const bearing = Math.atan2(me.tf.pos.x - e.tf.pos.x, me.tf.pos.z - e.tf.pos.z);
-      this.practiceYaw = bearing + (Math.sin(e.tf.yaw - bearing) > 0 ? 1 : -1) * Math.PI / 2;
-      anim.playOnce('attack');
-    }
-    if (!anim.overridden) anim.loop('idle', this.idleRate);
-    this.practiceWeight = THREE.MathUtils.clamp(this.practiceWeight + (anim.overridden ? 3 : -3) * dt, 0, 1);
-    this.root.rotation.y = lerpAngle(this.root.rotation.y, this.practiceYaw, this.practiceWeight);
     if (this.gaze === undefined && gaze && this.holder) this.gaze = gaze.fromModel(this.holder);
-    this.gaze?.look(this.root, me.tf.pos, me.body?.height ?? PLAYER_BODY.height, dt, anim.overridden || this.practiceWeight > 0);
+    if (this.animator) this.gaze?.update(this.root, this.animator, e, me, dt, this.idleRate);
   }
 
   dispose(): void {

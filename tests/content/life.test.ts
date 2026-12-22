@@ -10,8 +10,9 @@ import { NPCS } from '../../src/content/npcs';
 import { OBJECTS } from '../../src/content/objects';
 import { LIFE_ANIMALS, LIFE_DIALOGUE, LIFE_NPCS, LIFE_QUESTS, LIFE_REGION } from '../../src/content/packs/life';
 import { QUESTS, type Condition, type Effect } from '../../src/content/quests';
+import { TICK_HZ } from '../../src/content/tuning';
 import { CROWD_SPOTS } from '../../src/content/world/crowds';
-import { decodeCellBin } from '../../src/content/world/codec';
+import { cellColliders, decodeCellBin } from '../../src/content/world/codec';
 import { cellOf, type CellData, type RegionManifest } from '../../src/content/world/format';
 import { REGIONS, regionAt, type RegionId } from '../../src/content/world/regions';
 import type { RegionContent } from '../../src/content/world/sproutvaleContent';
@@ -49,34 +50,40 @@ describe('life: residents and travellers', () => {
     }
   });
 
-  it('the wardens share a secluded, level clearing in the Maple Terraces and keep their posts', async () => {
+  it('the wardens patrol separate sides of a secluded clearing in the Frostspine', async () => {
     const wardens = [placed('rowan')!, placed('alder')!];
     const [a, b] = wardens.map(n => n.pos);
     const separation = Math.hypot(a[0] - b[0], a[2] - b[2]);
-    expect(separation).toBeGreaterThanOrEqual(6);
-    expect(separation).toBeLessThanOrEqual(8);
+    expect(separation).toBeGreaterThanOrEqual(8);
+    expect(separation).toBeLessThanOrEqual(12);
     const [cx, cz] = cellOf(a[0], a[2]);
-    const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/world/zen/region.json'), 'utf8')) as RegionManifest;
+    const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/world/mountains/region.json'), 'utf8')) as RegionManifest;
     const cell = manifest.cells.find(c => c.cx === cx && c.cz === cz)!;
     const { heights } = decodeCellBin(fs.readFileSync(path.join(ROOT, 'public', cell.bin)), manifest.heightRange);
+    const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'public', cell.json), 'utf8')) as CellData;
     const neighbours = [...WORLD_CONTENT.npcs, ...WORLD_CONTENT.enemies, ...WORLD_CONTENT.camps]
       .filter(other => !wardens.some(n => n.id === other.id));
     const { w, prog, p } = await village({ populate: false });
     try {
-      w.loadCell({ cx, cz, heights, shapes: [] });
+      w.loadCell(cellColliders(data, heights, manifest));
       w.populateWorld({
         npcs: wardens,
         shrines: [], chests: [], enemies: [], triggers: [],
       });
       for (const { id, pos: [x, y, z] } of wardens) {
-        expect(LIFE_NPCS[id].route?.points).toEqual([[x, z]]);
-        expect(regionAt(x, z).id).toBe('zen');
-        expect(cellOf(x, z)).toEqual([cx, cz]);
-        expect(Math.min(...neighbours.map(n => Math.hypot(x - n.pos[0], z - n.pos[2])))).toBeGreaterThan(90);
-        expect(ground.waterEdge(x, z)).toBeGreaterThan(50);
-        expect(ground.propEdge(x, z)).toBeGreaterThan(10);
-        for (const dx of [-5, 0, 5]) for (const dz of [-5, 0, 5]) {
-          expect(ground.heightAt(x + dx, z + dz)).toBeCloseTo(y, 1);
+        const route = LIFE_NPCS[id].route!;
+        expect(route.points[0]).toEqual([x, z]);
+        expect(route.points.length).toBeGreaterThanOrEqual(3);
+        expect(regionAt(x, z).id).toBe('mountains');
+        expect(ground.heightAt(x, z)).toBeCloseTo(y, 1);
+        expect(y).toBeGreaterThan(100);
+        for (const [px, pz] of route.points) {
+          expect(cellOf(px, pz)).toEqual([cx, cz]);
+          expect(Math.hypot(x - px, z - pz)).toBeLessThanOrEqual(4);
+          expect(Math.min(...neighbours.map(n => Math.hypot(px - n.pos[0], pz - n.pos[2])))).toBeGreaterThan(90);
+          expect(ground.waterEdge(px, pz)).toBeGreaterThan(50);
+          expect(ground.propEdge(px, pz)).toBeGreaterThan(5);
+          expect(Math.abs(ground.heightAt(px, pz)! - y)).toBeLessThan(0.25);
         }
         w.teleportPlayer(0, { x, y: y + 0.05, z: z - 2 });
         p.tf.yaw = p.tf.prevYaw = 0;
@@ -88,14 +95,49 @@ describe('life: residents and travellers', () => {
         tick1(w, choose(0));
         expect(prog().dialogue).toBeNull();
         expect(w.locate(id)).toMatchObject({ x, z });
-        // The optional drill returns control and leaves combat and the post unchanged.
-        expect(MODELS[LIFE_NPCS[id].model as ModelKey]).toMatchObject({ clips: ['idle', 'attack'] });
+        // The optional drill returns control without moving the warden during dialogue.
         tick1(w, interact());
         tick1(w, choose(1));
         expect(prog().dialogue).toEqual({ npc: id, node: 'drill' });
         tick1(w, choose(0));
         expect(prog().dialogue).toBeNull();
         expect(w.locate(id)).toMatchObject({ x, z });
+      }
+      // Step away after the demonstrations and check every leg against the actual terrain and props.
+      w.teleportPlayer(0, { x: 113, y: ground.heightAt(113, 2054)! + 0.05, z: 2054 });
+      const circuits = wardens.map(({ id }) => {
+        const points = LIFE_NPCS[id].route!.points;
+        return { id, left: [...points.slice(1), points[0]] };
+      });
+      let interrupted = false;
+      for (let i = 0; i < 75 * TICK_HZ && circuits.some(c => c.left.length); i++) {
+        tick1(w);
+        for (const { id, left } of circuits) {
+          if (!left.length) continue;
+          const pos = w.locate(id)!;
+          const [x, y, z] = placed(id)!.pos;
+          const distance = Math.hypot(pos.x - x, pos.z - z);
+          expect(distance).toBeLessThan(3.25);
+          if (!interrupted && id === 'rowan' && distance > 1) {
+            interrupted = true;
+            const stop = { ...pos };
+            w.teleportPlayer(0, { x: stop.x, y: y + 0.1, z: stop.z - 2 });
+            p.tf.yaw = p.tf.prevYaw = 0;
+            tick1(w, interact());
+            tick1(w, choose(1));
+            expect(prog().dialogue).toEqual({ npc: id, node: 'drill' });
+            tick1(w, choose(0));
+            for (let j = 0; j < 3.5 * TICK_HZ; j++) tick1(w);
+            expect(w.locate(id)).toEqual(stop);
+            w.teleportPlayer(0, { x: 113, y: ground.heightAt(113, 2054)! + 0.05, z: 2054 });
+          }
+          if (Math.hypot(pos.x - left[0][0], pos.z - left[0][1]) < 0.05) left.shift();
+        }
+      }
+      expect(interrupted).toBe(true);
+      for (const { id, left } of circuits) {
+        expect(left, id).toEqual([]);
+        expect(MODELS[LIFE_NPCS[id].model as ModelKey]).toMatchObject({ clips: ['idle', 'walk', 'attack', 'turnLeft', 'turnRight'] });
       }
     } finally {
       w.dispose();

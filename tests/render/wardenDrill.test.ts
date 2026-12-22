@@ -26,7 +26,7 @@ it.each(['rowan', 'alder'])('%s demonstrates once in profile after the lesson cl
   const clip = (name: string, height: number) => new THREE.AnimationClip(name, 1, [
     new THREE.NumberKeyframeTrack('.position[y]', [0, 1], [height, height]),
   ]);
-  const assets = { instance: async () => ({ real: true, root: model, clips: [clip('idle', 0), clip('attack', 1)], dispose() {} }) };
+  const assets = { instance: async () => ({ real: true, root: model, clips: [clip('idle', 0), clip('attack', 1), clip('walk', 0.5), clip('turnLeft', 0.2), clip('turnRight', 0.3)], dispose() {} }) };
   const pos = { x: 0, y: 0, z: 0 };
   const e = {
     view: { model: 'npc_' + id }, npc: { id, walk: { face: 0 } },
@@ -43,6 +43,17 @@ it.each(['rowan', 'alder'])('%s demonstrates once in profile after the lesson cl
   try {
     await Promise.resolve();
     e.tf.yaw = 0;
+    e.tf.prevYaw = -0.02;
+    frames(30);
+    expect(model.position.y).toBeCloseTo(0.2);
+    e.tf.prevYaw = 0.02;
+    frames(30);
+    expect(model.position.y).toBeCloseTo(0.3);
+    e.tf.prevYaw = 0;
+    e.tf.prevPos = { ...pos, z: -0.018 };
+    frames(30);
+    expect(model.position.y).toBeCloseTo(0.5);
+    e.tf.prevPos = pos;
     me.tf.pos.x = 2;
     frames(60);
     expect(looking()).toBeGreaterThan(.55);
@@ -58,14 +69,14 @@ it.each(['rowan', 'alder'])('%s demonstrates once in profile after the lesson cl
     frames(60);
     expect(neck.quaternion.angleTo(rest)).toBeLessThan(.002);
     me.tf.pos.z = 2;
-    e.tf.yaw = 1;
+    e.tf.yaw = e.tf.prevYaw = 1;
     me.progress!.dialogue = { npc: id, node: 'drill' };
     frames(30);
     expect(model.position.y).toBe(0);
     me.progress!.dialogue = null;
     frames(30);
     expect(model.position.y).toBe(0);
-    e.tf.yaw = 0;
+    e.tf.yaw = e.tf.prevYaw = 0;
     frames(30);
     expect(model.position.y).toBeCloseTo(1);
     expect(neck.quaternion.angleTo(rest)).toBeLessThan(.002);

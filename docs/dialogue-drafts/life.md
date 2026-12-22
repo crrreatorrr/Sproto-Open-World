@@ -565,9 +565,11 @@ pilgrim_sage: {
 
 ---
 
+## The Frostspine
+
 ### Rowan and Alder, the Trail Wardens (`npc_rowan`, `npc_alder`)
 
-Rowan and Alder keep watch in a clearing northeast of the Shrine Lion’s court. Rowan reads the tracks at her feet. Alder listens for the crows.
+The wardens walk separate circuits of a mountain clearing northwest of West Ridge Shrine. Rowan reads hare tracks on the east side. Alder listens for crows on the west.
 
 ```ts
 rowan: {
@@ -577,7 +579,7 @@ rowan: {
     bark: { speaker: 'Rowan', text: 'Step lightly, friend. There are fresh tracks here.' },
     hello: {
       speaker: 'Rowan',
-      text: 'I’m Rowan, trail warden. See those prints at the edge of the clearing? A rabbit crossed here before dawn.',
+      text: 'I’m Rowan, trail warden. See those prints in the grass? A hare crossed the ridge before dawn.',
       choices: [
         { text: 'How can you tell?', next: 'tracks' },
         { text: 'Can I see you shoot?', next: 'drill' },
@@ -589,7 +591,7 @@ rowan: {
     },
     tracks: {
       speaker: 'Rowan',
-      text: 'The long prints land ahead of the little ones. She came up from the lower terraces in a hurry. Something startled her.',
+      text: 'The long prints land ahead of the little ones. She stopped under that pine, then doubled back downhill.',
     },
   },
 },
@@ -600,7 +602,7 @@ alder: {
     bark: { speaker: 'Alder', text: 'Hold a moment. Listen for the crows.' },
     hello: {
       speaker: 'Alder',
-      text: 'I’m Alder. We rarely get visitors this far from the paths. The crows told me you were coming.',
+      text: 'I’m Alder. We rarely get visitors this high above West Ridge Shrine. The crows told me you were coming.',
       choices: [
         { text: 'How did they tell you?', next: 'watch' },
         { text: 'Show me your spear drill.', next: 'drill' },
@@ -612,13 +614,11 @@ alder: {
     },
     watch: {
       speaker: 'Alder',
-      text: 'One took flight, then another, all the way up the slope. When the Shrine Lion stirs, they all go at once.',
+      text: 'One took flight, then another, all the way up the slope. A hawk would have sent them all up at once.',
     },
   },
 },
 ```
-
-## The Frostspine
 
 ### Herder Brindle (`npc_herder_brindle`)
 

@@ -469,6 +469,8 @@ export interface NpcWalk {
   /** Optional stop animation and the next choice in Nobu's route sequence. */
   rest?: 'sniff' | 'look';
   nextRest?: number;
+  /** Hold the current leg until the weapon demonstration finishes. */
+  drillUntil?: number;
   /** The route point it is walking to, or standing at. */
   leg: number;
   /** Ticks left standing at that point; 0 while walking. */

@@ -71,7 +71,7 @@ export const DRAKE_CLIPS = ['fly', 'fireball'] as const;
 
 /** Villagers keep only their idle (the importer drops the rest). */
 export const NPC_CLIPS = ['idle'] as const;
-const WARDEN_CLIPS = ['idle', 'attack'] as const;
+const WARDEN_CLIPS = ['idle', 'walk', 'attack', 'turnLeft', 'turnRight'] as const;
 
 /** Batch 5's story villagers (art/tools/batch5_creature.py): an idle, and a walk for a resident's route. */
 export const STORY_NPC_CLIPS = ['idle', 'walk'] as const;

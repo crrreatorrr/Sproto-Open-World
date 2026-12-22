@@ -63,7 +63,7 @@ export function wander(ctx: WanderCtx): void {
     const def = NPCS[e.npc.id];
     if (!def) continue;
     if (def.route || def.travel) {
-      const walk = (e.npc.walk ??= { leg: 0, wait: 0, origin: def.travel ? [e.tf.pos.x, e.tf.pos.z] : [0, 0], stop: 0, face: e.tf.yaw, stuck: 0 });
+      const walk: NpcWalk = (e.npc.walk ??= { leg: 0, wait: 0, origin: def.travel ? [e.tf.pos.x, e.tf.pos.z] : [0, 0], stop: 0, face: e.tf.yaw, stuck: 0 });
       // A traveller sent to its next stop has moved (its marker too), wherever the walk leaves it.
       if (def.travel && travel(ctx, e, def, walk, rested)) ctx.moved(e.npc.id, e.tf.pos);
       // Talking to it, or at its stall: it stops and faces you.
@@ -97,7 +97,12 @@ export function wander(ctx: WanderCtx): void {
       if (visitor) {
         const dx = visitor.tf.pos.x - x, dz = visitor.tf.pos.z - z;
         if (!greet || dx * dx + dz * dz >= 0.04) turn(e, Math.atan2(dx, dz));
-      } else if (def.route?.points.length && !e.settle && !ctx.still.has(e.id)) walkRoute(ctx, e, def, walk);
+        if (warden(e) && talker?.progress?.dialogue?.node === 'drill') {
+          // Keep the current leg, even if the visitor stopped us halfway.
+          walk.face = e.tf.yaw;
+          walk.drillUntil = ctx.now + 4 * TICK_HZ;
+        }
+      } else if ((walk.drillUntil ?? 0) <= ctx.now && def.route?.points.length && !e.settle && !ctx.still.has(e.id)) walkRoute(ctx, e, def, walk);
       if (e.tf.pos.x !== x || e.tf.pos.y !== y || e.tf.pos.z !== z) ctx.moved(e.npc.id, e.tf.pos);
     }
     // Out of the layer showing (a waking villager while you dream, sim/systems/dream.ts): it walks on, unheard.
@@ -158,7 +163,8 @@ function walkRoute(ctx: WanderCtx, e: Entity, def: NpcDef, walk: NpcWalk): void 
   }
   walk.face = Math.atan2(dx, dz);
   turn(e, walk.face);
-  // Finish turning back from a greeting before taking a step sideways.
+  // Four-legged walkers finish facing the next point before stepping forward.
+  if (warden(e) && Math.cos(walk.face - e.tf.yaw) < 0.999) return;
   if (route.greet && Math.cos(walk.face - e.tf.yaw) < 0.99) return;
   const stride = (route.speed ?? WALK_SPEED) * DT;
   const step = Math.min(dist, stride);
@@ -173,10 +179,14 @@ function walkRoute(ctx: WanderCtx, e: Entity, def: NpcDef, walk: NpcWalk): void 
   walk.stuck = along < step * 0.25 ? walk.stuck + 1 : 0;
 }
 
-/** Turn toward a heading at TURN_SPEED. */
+function warden(e: Entity): boolean {
+  return e.npc?.id === 'rowan' || e.npc?.id === 'alder';
+}
+
+/** Give a centaur time to step its hindquarters around. */
 function turn(e: Entity, yaw: number): void {
   const diff = Math.atan2(Math.sin(yaw - e.tf.yaw), Math.cos(yaw - e.tf.yaw));
-  const max = TURN_SPEED * DT;
+  const max = (warden(e) ? 1.2 : TURN_SPEED) * DT;
   e.tf.yaw = Math.abs(diff) <= max ? yaw : e.tf.yaw + Math.sign(diff) * max;
 }
 

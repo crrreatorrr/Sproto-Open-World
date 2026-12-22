@@ -1,4 +1,6 @@
 import { MathUtils, Quaternion, Vector3, type Object3D } from 'three';
+import { PLAYER_BODY, TICK_HZ } from '../../content/tuning';
+import type { Animator } from '../anim/Animator';
 import type { Entity } from '../../sim/entity';
 import { lerpAngle } from './interp';
 
@@ -14,6 +16,9 @@ export class WardenGaze {
   private readonly hairRest = new Quaternion();
   private readonly direction = new Vector3();
   private readonly position = new Vector3();
+  private requested = false;
+  private practiceYaw = 0;
+  private practiceWeight = 0;
   private yaw = 0;
   private pitch = 0;
   private applied = false;
@@ -26,6 +31,32 @@ export class WardenGaze {
     this.head.quaternion.copy(this.rest);
     this.pony?.quaternion.copy(this.hairRest);
     this.applied = false;
+  }
+
+  /** Show the drill once, in profile, with the weapon pointed past the visitor. */
+  update(root: Object3D, anim: Animator, e: Readonly<Entity>, me: Readonly<Entity>, dt: number, idleRate: number): void {
+    const talk = me.progress?.dialogue;
+    if (talk && talk.npc === e.npc?.id) this.requested = talk.node === 'drill';
+    if (!talk && this.requested && e.tf.yaw === e.npc?.walk?.face) {
+      this.requested = false;
+      const bearing = Math.atan2(me.tf.pos.x - e.tf.pos.x, me.tf.pos.z - e.tf.pos.z);
+      this.practiceYaw = bearing + (Math.sin(e.tf.yaw - bearing) > 0 ? 1 : -1) * Math.PI / 2;
+      anim.playOnce('attack');
+    }
+    if (!anim.overridden) this.move(e, anim, idleRate);
+    this.practiceWeight = MathUtils.clamp(this.practiceWeight + (anim.overridden ? 3 : -3) * dt, 0, 1);
+    root.rotation.y = lerpAngle(root.rotation.y, this.practiceYaw, this.practiceWeight);
+    this.look(root, me.tf.pos, me.body?.height ?? PLAYER_BODY.height, dt, anim.overridden || this.practiceWeight > 0);
+  }
+
+  /** Match the planted hooves to the distance or angle covered in one tick.
+   * Each cycle in warden_motion.py covers 1.08 metres or 0.81 radians. */
+  private move({ tf }: Readonly<Entity>, anim: Animator, idleRate: number): void {
+    const step = Math.hypot(tf.pos.x - tf.prevPos.x, tf.pos.z - tf.prevPos.z);
+    const yaw = lerpAngle(tf.prevYaw, tf.yaw, 1) - tf.prevYaw;
+    if (step > 1e-4) anim.loop('walk', step * TICK_HZ / 1.08, 0.14);
+    else if (Math.abs(yaw) > 1e-4) anim.loop(yaw > 0 ? 'turnLeft' : 'turnRight', Math.abs(yaw) * TICK_HZ / 0.81, 0.14);
+    else anim.loop('idle', idleRate, 0.2);
   }
 
   look(root: Object3D, visitor: Entity['tf']['pos'], height: number, dt: number, busy: boolean): void {
