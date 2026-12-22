@@ -1249,7 +1249,8 @@ export class App {
       frameMs: performance.now() - frameStart,
       simMs: this.simMs,
       ticks: this.sim?.now ?? 0,
-      hash: this.sim?.hash() ?? 0,
+      // Called only while the overlay is open: hashing the whole sim takes tens of ms in a full world.
+      hash: () => this.sim?.hash() ?? 0,
       device: pad.device === 'gamepad' ? `pad (${pad.style})` : 'keyboard + mouse',
       pos: p ? p.tf.pos : null,
       grounded: p?.loco?.grounded ?? false,

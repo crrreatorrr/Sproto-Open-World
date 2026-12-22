@@ -184,21 +184,33 @@ export const NPC_TINTS: Record<string, number> = { npc_miller: 0xe0b070, npc_wat
 const VILLAGER_BOUNDS_SCALE = 1.3;
 const VILLAGER_BOUNDS_PAD = 0.25;
 
+/** `cullVillager`'s sphere for each model, by the geometry its copies share. */
+const villagerSpheres = new WeakMap<THREE.BufferGeometry, THREE.Sphere>();
+
 /**
  * Cull a posed villager model like the greybox it replaces. `prepareRig` turns frustum culling off
  * for every skinned mesh, since a fighter's clips swing far outside its bind pose. A villager only
  * idles and walks, so a padded sphere taken from its posed mesh covers it. Without this, each
  * loaded villager costs a draw and a shadow draw every frame, even out of view (docs/ASSET-QA-BATCH-6.md).
+ *
+ * The sphere is worked out once per model: it means posing every vertex on the CPU, and a village
+ * coming back into view did that for all its people in one frame (45 ms). The margin covers how far
+ * into its idle each copy starts.
  */
 export function cullVillager(root: THREE.Object3D): void {
   root.updateMatrixWorld(true);
   root.traverse((o) => {
     const m = o as THREE.SkinnedMesh;
     if (!m.isSkinnedMesh) return;
-    m.skeleton.update();
-    m.computeBoundingSphere();
-    const s = m.boundingSphere!;
-    s.radius = s.radius * VILLAGER_BOUNDS_SCALE + VILLAGER_BOUNDS_PAD;
+    let s = villagerSpheres.get(m.geometry);
+    if (!s) {
+      m.skeleton.update();
+      m.computeBoundingSphere();
+      s = m.boundingSphere!.clone();
+      s.radius = s.radius * VILLAGER_BOUNDS_SCALE + VILLAGER_BOUNDS_PAD;
+      villagerSpheres.set(m.geometry, s);
+    }
+    m.boundingSphere = s.clone();
     m.frustumCulled = true;
   });
 }
