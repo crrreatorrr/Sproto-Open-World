@@ -40,10 +40,10 @@ export function terrainMaterial(grass: THREE.Texture, rock: THREE.Texture, splat
     shader.uniforms.tRock = { value: rock };
     shader.uniforms.splatRemap = { value: remap };
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec4 splat;\nattribute vec2 wuv;\nuniform mat4 splatRemap;\nvarying vec4 vSplat;\nvarying vec2 vWorldUv;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSplat = splatRemap * splat;\nvWorldUv = wuv;');
+      .replace('#include <common>', '#include <common>\nattribute vec4 splat;\nattribute vec2 wuv;\nuniform mat4 splatRemap;\nvarying vec4 vSplat;\nvarying vec3 vWorldUv;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSplat = splatRemap * splat;\nvWorldUv = vec3(wuv, sin(wuv.x * 0.37 + sin(wuv.y * 0.53)) + sin(wuv.y * 0.29 - wuv.x * 0.19));');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D tGrass;\nuniform sampler2D tRock;\nvarying vec4 vSplat;\nvarying vec2 vWorldUv;')
+      .replace('#include <common>', '#include <common>\nuniform sampler2D tGrass;\nuniform sampler2D tRock;\nvarying vec4 vSplat;\nvarying vec3 vWorldUv;')
       .replace('#include <map_fragment>', SPLAT_GLSL);
     if (mask) {
       // A cell that has just loaded dithers in over the horizon mesh. The fade is read once per
@@ -73,14 +73,14 @@ export function terrainMaterial(grass: THREE.Texture, rock: THREE.Texture, splat
         );
     }
   };
-  mat.customProgramCacheKey = () => (mask ? 'terrain-splat-v4-fade' : 'terrain-splat-v2');
+  mat.customProgramCacheKey = () => (mask ? 'terrain-splat-v5-fade' : 'terrain-splat-v5');
   return mat;
 }
 
+// Blur the grove floor's rune circles at two rotated scales to read as grass noise.
+// Match the warm/cool patches in grassScatter so the colour continues past the last blades.
 const SPLAT_GLSL = /* glsl */ `
-  // The grove floor carries rune circles: sampled small, blurred a few mips and at two rotated
-  // scales it reads as grass noise instead of a pattern. The stone, very large, gives meadow patches.
-  vec2 p = vWorldUv;
+  vec2 p = vWorldUv.xy;
   vec2 q = mat2(0.799, -0.602, 0.602, 0.799) * p;
   float fine = dot(texture2D(tGrass, p * (1.0 / 1.7), 2.5).rgb, vec3(0.3333));
   float mid = dot(texture2D(tGrass, q * (1.0 / 5.3) + vec2(0.37, 0.71), 3.0).rgb, vec3(0.3333));
@@ -90,6 +90,7 @@ const SPLAT_GLSL = /* glsl */ `
   float stoneLum = dot(texture2D(tRock, p * (1.0 / 13.0) + vec2(0.5, 0.25)).rgb, vec3(0.3333));
   float detail = (fine * 0.5 + mid * 0.5) - 0.3;
   vec3 grass = mix(vec3(0.24, 0.42, 0.11), vec3(0.36, 0.50, 0.15), smoothstep(0.2, 0.45, patches)) * (0.95 + 1.2 * detail);
+  grass *= vec3(0.78, 0.88, 0.85) + vWorldUv.z * vec3(0.15, 0.04, -0.075);
   vec3 dirt = vec3(0.38, 0.27, 0.16) * (0.8 + 1.2 * (fine - 0.3));
   vec3 rock = mix(vec3(0.44, 0.43, 0.40) * (0.45 + 1.0 * rockLum), rockTex, 0.3);
   vec3 path = vec3(0.62, 0.53, 0.37) * (0.75 + 0.6 * (stoneLum - 0.3));
