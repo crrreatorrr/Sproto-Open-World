@@ -51,6 +51,20 @@ STEPS = {
 }
 
 
+# During the longer idle, set one hoof a little closer to the body, rest
+# there, then replace it. Each rider favours a different diagonal.
+IDLE_STEPS = {
+    'npc_alder': {
+        'RightHind': (36,51,111,126,(-.061,0,.175),.118),
+        'LeftFore': (165,180,240,255,(.072,0,.205),.154),
+    },
+    'npc_rowan': {
+        'RightFore': (18,33,81,96,(-.049,0,.19),.141),
+        'LeftHind': (138,156,216,234,(.084,0,.207),.127),
+    },
+}
+
+
 def carriage(f,alder):
     # Settle onto the diagonally opposite pair before advancing a hoof.
     # Pitch into the spear plant or sit back against the bow's draw.
@@ -79,17 +93,15 @@ class Pose:
         self.model = model
         self.bind = {k:v[0] for k,v in model.bones.items()}
         self.world = {}
+        if not attack:
+            self.idle(f)
+            return
         t = f*tau/72
-        weight = 0
-        pitch,yaw,roll = .022*sin(t),.034*sin(t),0
-        stride = f if attack else 0
-        offset,rock = carriage(stride,model.alder)
-        if attack and model.alder:
+        offset,rock = carriage(f,model.alder)
+        if model.alder:
             weight = path(f,(0,0),(20,-.34),(29,1),(34,.91),(46,.18),(62,0))
-            pitch = .32*weight
-            yaw = -.61*weight
-            roll = -.074*weight
-        elif attack:
+            pitch,yaw,roll = .32*weight,-.61*weight,-.074*weight
+        else:
             weight = path(f,(0,0),(12,-.21),(22,.22),(31,.64),(41,1),(46,1.04),(54,.74),(69,0))
             pitch,yaw,roll = .044*weight,-1.03*weight,.046*weight
         self.set('Hips',self.bind['Hips']+offset,rock)
@@ -98,38 +110,92 @@ class Pose:
         head = self.on('Spine',self.bind['Head'])
         if not model.alder:
             # Lean away from the drawing wrist as it passes the cheek.
-            head += vec((.119,.047,-.094))*(ease(stride,29,39)-ease(stride,45,55))
+            head += vec((.119,.047,-.094))*(ease(f,29,39)-ease(f,45,55))
         self.set('Head',head,
                  turn(.036*weight-.033*sin(t+.6)*(1-abs(weight)),.115*sin(t)*(1-abs(weight)),roll*.45))
         if not model.alder:
             # Keep the trailing hair on the free side of the shoulder strap.
             self.set('Pony',self.on('Head',self.bind['Pony']),turn(.053*weight,-.96*weight))
-        self.set('Tail',self.on('Hips',self.bind['Tail']),turn(-.17*weight,.34*sin(t*2)))
+        self.tail(turn(-.17*weight,.34*sin(t*2)))
         for leg,joint,_,_ in model.leg_blends:
-            self.plant(leg,joint,stride)
+            self.plant(leg,joint,f,STEPS)
         if model.alder:
-            self.thrust(stride)
+            self.thrust(f)
         else:
-            self.shoot(stride)
+            self.shoot(f)
+
+    def idle(self,f):
+        # Breathe through the shift, glance around, and unload the side
+        # about to step. Leave the first and last pose ready to attack.
+        alder = self.model.alder
+        t = tau*f/288
+        breath = sin(t*3+(.28 if alder else -.24)*sin(t))
+        if alder:
+            sway = path(f,(0,0),(39,.092),(72,.046),(117,.097),(147,-.016),
+                        (171,-.091),(204,-.052),(246,-.104),(288,0))
+            gaze = path(f,(0,0),(36,-.051),(72,.173),(105,.148),(135,.018),
+                        (186,-.133),(219,-.155),(261,.035),(288,0))
+            swishes = [(69,-.94),(192,.76)]
+        else:
+            sway = path(f,(0,0),(24,.094),(57,.047),(87,.087),(123,-.028),
+                        (144,-.109),(192,-.063),(225,-.12),(267,.019),(288,0))
+            gaze = path(f,(0,0),(30,.063),(60,-.166),(96,-.139),(120,.015),
+                        (171,.188),(201,.138),(246,-.052),(288,0))
+            swishes = [(39,.82),(159,-1.04)]
+        # Rock back to free a forefoot and forward to free a hind foot.
+        lean = sway if alder else -sway
+        offset = vec((sway,.017*breath-.45*abs(sway),.89*lean))
+        rock = turn(.27*lean+.006*breath,.09*gaze,-.38*sway)
+        self.set('Hips',self.bind['Hips']+offset,rock)
+        self.travel = self.withers(offset,rock)
+        self.set('Spine',self.bind['Spine']+self.travel+Y*(.013*breath),
+                 turn(.017*breath-.12*lean,.29*gaze,-.24*sway))
+        self.set('Head',self.on('Spine',self.bind['Head']),
+                 turn(-.033*sin(t*3+.6)+.19*lean,gaze,.23*sway))
+        if not alder:
+            self.set('Pony',self.on('Head',self.bind['Pony']),turn(.026*breath,.59*gaze))
+        self.tail(rock,f,swishes)
+        for leg,joint,_,_ in self.model.leg_blends:
+            self.plant(leg,joint,f,IDLE_STEPS)
+        if alder:
+            self.thrust(0,planted=True)
+        else:
+            self.shoot(0)
+
+    def tail(self,base,f=0,swishes=()):
+        # The wave travels from the dock to the tip, which swings past
+        # the centre line before settling. In combat the tail moves as one.
+        parent = 'Hips'
+        for i,name in enumerate(('Tail','TailMid','TailTip')):
+            swing = 0
+            for start,strength in swishes:
+                u = f-start-3*i
+                swing += strength*path(u,(0,0),(9,1),(18,-.56),(27,.19),(39,0))
+            roll = swing*(.24+.18*i)
+            q = base@turn(.17*roll*roll,-.18*roll,roll)
+            self.set(name,self.on(parent,self.bind[name]),q)
+            parent = name
 
     def withers(self,offset,rock):
         # Carry the shoulders and both hands with the base of the torso.
         pivot = self.bind['Spine']-self.bind['Hips']
         return offset+rock@pivot-pivot
 
-    def plant(self,leg,joint,f):
+    def plant(self,leg,joint,f,steps):
         # The hoof is independent of the barrel. Fold the carpus forward
         # or the hock back as the foot tucks, then roll the toe into place.
         foot = self.bind[leg]
         rear = leg.endswith('Hind')
         lift = tuck = flick = 0
-        step = STEPS[self.model.name].get(leg)
+        step = steps[self.model.name].get(leg)
         if step:
             start,plant,leave,end,delta,height = step
             out = ease(f,start,plant)
             back = ease(f,leave,end)
             tuck = sin(tau*.5*out)+.78*sin(tau*.5*back)
             lift = height*tuck
+            if steps is IDLE_STEPS:
+                tuck *= .35
             # Lead the swing with the joint. The hoof trails the knee,
             # then extends a little ahead of it just before landing.
             flick = sin(tau*out)-.78*sin(tau*back)
@@ -160,7 +226,7 @@ class Pose:
         self.set(fore,elbow,q2)
         self.set(wrist,target,hand)
 
-    def thrust(self,f):
+    def thrust(self,f,planted=False):
         # Lift the butt clear, swing it outside the flank, then drive the
         # point forward as the leading hoof meets the ground.
         wind = ease(f,0,17)
@@ -178,6 +244,11 @@ class Pose:
                      (46,1.335),(55,.83),(69,0))
         shaft = turn(angle,-.126*ready-.106*strike,-.02*ready)
         # The grip is rigid in hand space, including during recovery.
+        if planted:
+            # Pivot the resting shaft around its ferrule, keeping the end
+            # on the ground while the hand follows the rider.
+            shaft = turn(self.travel.z/grip.y,0,-self.travel.x/grip.y)
+            point = grip+(shaft@Y-Y)*grip.y
         self.set('Spear',point,shaft)
         wrist = point+shaft@(self.bind['LeftHand']-grip)
         self.arm('Left',wrist,(vec((-.13,-1,.13)),ready),shaft)
@@ -254,6 +325,13 @@ def animate(model,obj,rig):
     def assign(i,base,bone,t):
         obj.vertex_groups['mixamorig:'+base].add([i],1-t,'REPLACE')
         obj.vertex_groups['mixamorig:'+bone].add([i],t,'REPLACE')
+    for name in ('TailMid','TailTip'):
+        obj.vertex_groups.new(name='mixamorig:'+name)
+    for i in model.groups['Tail']:
+        drop = model.bones['Tail'][0].y-model.points[i].y
+        assign(i,'Tail','TailMid',ease(drop,.32,1))
+        if drop>1:
+            assign(i,'TailMid','TailTip',ease(drop,1,1.79))
     for leg,joint,first,last in model.leg_blends:
         obj.vertex_groups.new(name='mixamorig:'+joint)
         for i in range(first,last):
@@ -286,9 +364,9 @@ def animate(model,obj,rig):
     for key,b in bones.items():
         bind = b.bone.matrix_local
         offsets[key] = bind.inverted() @ b.parent.bone.matrix_local if b.parent else bind.inverted()
-    for clip in ['idle','attack']:
+    for clip,end,step in [('idle',288,3),('attack',72,1)]:
         previous = {}
-        for f in range(0,73,1 if clip=='attack' else 3):
+        for f in range(0,end+1,step):
             pose = Pose(model,f,clip=='attack')
             world = {}
             for name,(p,q,s) in pose.world.items():

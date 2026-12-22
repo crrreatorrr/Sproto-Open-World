@@ -28,6 +28,8 @@ class Warden(Person):
         self.tack()
         self.bone('Tail',(0,2.79,-1.45),'Hips')
         self.plume((0,2.79,-1.45),1.025)
+        self.bone('TailMid',(-.075,2.128,-2.219),'Tail')
+        self.bone('TailTip',(.095,1.395,-2.649),'TailMid')
 
         # Keep the centre of the four hooves at the game origin. The spine
         # grows out of the withers and carries the whole upper body.

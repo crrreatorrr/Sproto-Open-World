@@ -32,6 +32,8 @@ The [initial concept sheet](../../../docs/concepts/wardens.webp) established the
 
 Talk to Rowan at X 136, Z 232 or Alder at X 130, Z 232 near the Sproutvale Orchard honey logs. Choose the second reply at the greeting and close the lesson. The warden turns in profile, demonstrates once and returns to idle. The demonstrations have no hit detection or damage.
 
+The wardens’ 12-second idle loops alternate between resting on different legs and adjusting a forehoof or hind hoof. The timing differs for each warden. Two brief swishes travel from the tail base to the tip. The spear pivots on its butt and the bow stays upright. Preview the full loop on frames 0–287 at 24 fps.
+
 Both models have a three-second `attack` clip authored by `warden_motion.py`. Rowan steps back with her right hind hoof, plants her left forehoof on frame 27 and draws the string 37 cm from rest. She releases on frame 43. The shaft is part of her skinned mesh. It follows the string and then travels on a ballistic arc before resetting inside the quiver. Alder sets his left hind hoof, pushes forward and plants his right forehoof at frame 28. His spear reaches full extension at frame 29. Keep the spear fixed relative to the left hand throughout the clip. Both wardens recover one hoof at a time. To preview either clip in Blender, mute the idle track and unmute attack in the NLA editor.
 
 [Nobu](../../../docs/concepts/nobu.webp) is a white male Akita wearing a blue handkerchief. Find him at X 184, Z 368 and X 256, Z 488. The fur texture generator in `companions.mjs` samples the white coat in this painting. Update the flank and forehead sample positions if the composition changes. The hem and embroidered stitches use a separate part of the same atlas.
