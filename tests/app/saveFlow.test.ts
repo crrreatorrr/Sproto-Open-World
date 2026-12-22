@@ -93,6 +93,26 @@ beforeEach(() => {
 });
 const QUESTION = ['Load the newer save', 'Keep playing this one'];
 
+describe('saved keys the browser uses (PLAY-08)', () => {
+  it('are said once, when play is on screen, and not on the next visit', async () => {
+    const { defaultControlPrefs, retiredBindings } = await import('../../src/input/controlPrefs');
+    const saved = defaultControlPrefs();
+    saved.keys.jump = ['F5', ''];
+    data.set('sow.controls', JSON.stringify({ v: 2, ...saved }));
+    const { a } = await app(100);
+    a.retiredKeys = retiredBindings(storage);
+    a.groundWait = true;
+    a.state = 'playing';
+    a.tellRetiredKeys();
+    expect(a.hud.toast).not.toHaveBeenCalled();
+    a.groundWait = false;
+    a.tellRetiredKeys();
+    a.tellRetiredKeys();
+    expect(a.hud.toast.mock.calls).toEqual([["The browser uses F5, so the game can't. Jump: Space. Change keys in the Controls menu."]]);
+    expect(retiredBindings(storage)).toEqual([]);
+  });
+});
+
 describe('leaving waits for a refused save', () => {
   it('Return to Hub stays while the question is up, then leaves with the session kept (APP-03)', async () => {
     const { a, asked, press } = await app(1500);

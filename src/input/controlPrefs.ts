@@ -437,6 +437,50 @@ export function saveControlPrefs(p: ControlPrefs, storage: StorageLike | null = 
   }
 }
 
+/** The browser's own keys that older builds let a player bind (QA PLAY-08). */
+const RETIRED_KEYS: ReadonlySet<string> = new Set(['F1', 'F3', 'F5', 'F6', 'F7', 'F10']);
+
+export interface RetiredBinding {
+  table: 'keys' | 'gunKeys';
+  action: KeyAction | GunKeyAction;
+  code: string;
+}
+
+/**
+ * The bindings in the saved layout that `sanitizeControlPrefs` drops because their key is the
+ * browser's now. Saving the layout again clears them, so the player is told once.
+ */
+export function retiredBindings(storage: StorageLike | null = defaultStorage()): RetiredBinding[] {
+  const out: RetiredBinding[] = [];
+  try {
+    const saved = JSON.parse(storage?.getItem(CONTROLS_STORAGE_KEY) ?? 'null') as Record<string, Record<string, unknown> | undefined> | null;
+    const read = (table: RetiredBinding['table'], actions: readonly RetiredBinding['action'][]) => {
+      for (const action of actions) {
+        const list = saved?.[table]?.[action];
+        if (!Array.isArray(list)) continue;
+        for (const code of list.slice(0, KEY_SLOTS) as unknown[]) if (typeof code === 'string' && RETIRED_KEYS.has(code)) out.push({ table, action, code });
+      }
+    };
+    read('keys', KEY_ACTIONS);
+    read('gunKeys', GUN_KEY_ACTIONS);
+  } catch {
+    // Blocked storage or a broken save: nothing was dropped from it.
+  }
+  return out;
+}
+
+/** What to tell the player about them: which keys stopped working, and what each action is on in `p`. */
+export function retiredNote(retired: readonly RetiredBinding[], p: ControlPrefs): string {
+  const list = (words: string[]) => (words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)!}` : words[0]);
+  const codes = [...new Set(retired.map((r) => r.code))];
+  const now = [...new Set(retired.map(({ table, action }) => {
+    const keys = (p[table] as Record<string, string[]>)[action].filter(Boolean).map(keyLabel);
+    const label = table === 'keys' ? ACTION_LABELS[action as KeyAction] : GUN_ACTION_LABELS[action as GunKeyAction];
+    return `${label}: ${keys.join(' or ') || 'no key'}`;
+  }))];
+  return `The browser uses ${list(codes.map(keyLabel))}, so the game can't. ${now.join('. ')}. Change keys in the Controls menu.`;
+}
+
 /** Replace an array's contents, keeping the array (modules hold references to the binding arrays). */
 function fill(target: string[], values: readonly string[]): void {
   target.length = 0;
