@@ -29,6 +29,7 @@
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
+import { HUD_SIZES, measureHud, MIN_TEXT_PX } from './hudLayout.mjs';
 
 const args = process.argv.slice(2);
 const shotsDir = args.includes('--shots') ? args[args.indexOf('--shots') + 1] : null;
@@ -379,6 +380,13 @@ try {
     s = await state();
     const hp = s.enemies.find((e) => e.id === dummy.id).hp;
     check(hp !== null && hp < dummy.hp, 'the dummy took damage', `${dummy.hp} → ${hp}`);
+  }
+
+  // The whole HUD at once, at every desktop window size it supports. Last on this page: it takes the HUD over.
+  console.log('  -- HUD layout');
+  for (const [w, h] of HUD_SIZES) {
+    const m = await measureHud(page, w, h);
+    check(m.small.length === 0, `${w}x${h}: no HUD text under ${MIN_TEXT_PX}px`, m.small.join(' | '));
   }
 
   // M1b: the wave runner on a fresh page, gamepad only. Play, wait for the first wave, close in on

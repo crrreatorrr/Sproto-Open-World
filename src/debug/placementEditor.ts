@@ -99,7 +99,7 @@ class PlacementEditor {
       .placement-editor h2 { font-size: 18px; margin: 0; }
       .placement-editor .btn { font-size: 15px; padding: 6px 12px; }
       .placement-editor .note { font-size: 13px; }
-      .placement-editor textarea { display: none; width: 100%; height: 90px; font: 11px ui-monospace, Menlo, monospace; }
+      .placement-editor textarea { display: none; width: 100%; height: 90px; font: 12px ui-monospace, Menlo, monospace; }
       .placement-editor textarea.active { display: block; }
     `;
     document.head.append(style);

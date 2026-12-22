@@ -123,7 +123,8 @@ const CSS = `
 }
 .wbh-reload.active { display: flex; }
 .wbh-reload .label {
-  font-size: 10px;
+  font-size: 12px;
+  line-height: 14px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -146,7 +147,7 @@ const CSS = `
 
 .wbh-bar {
   display: flex;
-  align-items: flex-end;
+  align-items: stretch;
   gap: 6px;
 }
 .wbh-swap-hint {
@@ -155,15 +156,15 @@ const CSS = `
   border-radius: 6px;
   background: rgba(12, 16, 24, 0.65);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: rgba(244, 247, 251, 0.85);
 }
 .wbh-slot {
   position: relative;
-  width: 68px;
+  width: 72px;
   min-height: 54px;
-  padding: 6px 6px 5px;
+  padding: 4px 4px 3px;
   border-radius: 10px;
   background: rgba(12, 16, 24, 0.68);
   border: 1px solid rgba(255, 255, 255, 0.15);
@@ -189,18 +190,25 @@ const CSS = `
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 10px;
+  padding: 0 2px;
+  font-size: 12px;
+  line-height: 14px;
   font-weight: 700;
   opacity: 0.85;
 }
 .wbh-slot .icon { font-size: 13px; line-height: 1; }
+/* Two lines, so a whole name shows ("Sprout Staff", "Fennel's Masterwork"). */
 .wbh-slot .name {
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 1.15;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 13px;
+  letter-spacing: -0.01em;
 }
 
 /* Dynamic crosshair reticle */
@@ -303,7 +311,7 @@ const CSS = `
   border-radius: 999px;
   background: rgba(8, 12, 18, 0.8);
   border: 1px solid rgba(190, 255, 220, 0.35);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
   color: #befcdc;
@@ -313,7 +321,7 @@ const CSS = `
    prompts there (styles.css). */
 @media (max-width: 740px) {
   .wbh-cluster { right: 10px; bottom: 166px; }
-  .wbh-slot { width: min(68px, calc((100vw - 82px) / 4)); }
+  .wbh-slot { width: min(72px, calc((100vw - 82px) / 4)); }
 }
 /* Short as well: beside the spell bar, both narrower. */
 @media (min-width: 561px) and (max-width: 740px) and (max-height: 480px) {
