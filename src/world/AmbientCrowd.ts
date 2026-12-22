@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { CROWD_SPOTS, type CrowdSpot, type CrowdType } from '../content/world/crowds';
+import { dressBatch, type PopulationLoader } from './populationMesh';
 import type { QualityLevel } from '../render/quality';
 
 /** Most figures drawn at once, per graphics quality (spec §5.6). */
@@ -15,6 +16,7 @@ const STEP_RATE = 8;
 
 type Ground = (x: number, z: number) => number | null;
 export interface CrowdOptions {
+  load?: PopulationLoader;
   /** The spots to draw (the sample spots in `content/world/crowds.ts` by default). */
   spots?: readonly CrowdSpot[];
   /** False for a point whose cell is not loaded: nothing is drawn there. Everything is loaded by default. */
@@ -136,7 +138,7 @@ function along(path: readonly [number, number][], total: number, dist: number, c
 }
 
 /**
- * Render-only crowds: greybox figures that walk a path or loop a task, one `InstancedMesh` (so one
+ * Render-only crowds: instanced figures that walk a path or loop a task, one `InstancedMesh` (so one
  * draw) per figure type, capped per graphics quality, and stepping aside when the player comes
  * within 1.5 m. They have no sim, no collision and no talk.
  */
@@ -154,7 +156,10 @@ export class AmbientCrowd {
   private shown = 0;
   private drawCalls = 0;
 
+  private readonly load?: PopulationLoader;
+
   constructor(scene: THREE.Object3D, options: CrowdOptions = {}) {
+    this.load = options.load;
     this.isLoaded = options.isLoaded ?? (() => true);
     this.ground = options.ground;
     this.root.name = 'Ambient crowd';
@@ -292,6 +297,7 @@ export class AmbientCrowd {
       mesh.name = `crowd:${type}`;
       mesh.count = 0;
       this.root.add(mesh);
+      if (this.load) void dressBatch(mesh, `crowd_${type}`, this.load);
       b = { mesh, count: 0 };
       this.batches.set(type, b);
     }

@@ -85,7 +85,21 @@ for (const key of CREATURE_MODELS) {
   CREATURE_ENTRIES[key] = { path: `models/${folder}/${key}.glb`, rigged: true, clips: CREATURE_CLIPS, fitHeight: CREATURE_MODEL_HEIGHTS[key], inPlace: true };
 }
 
+const VILLAGERS = [
+  'npc_honey_pepe', 'npc_fisher_reed', 'npc_ferro_boatman', 'npc_miss_quill',
+  'npc_tuck', 'npc_suds', 'npc_dock_kid_a', 'npc_dock_kid_b',
+  'npc_brushwell', 'npc_brother_rake', 'npc_pilgrim_sage', 'npc_herder_brindle',
+  'npc_old_rook', 'npc_ice_fisher_a', 'npc_ice_fisher_b', 'npc_knotwell',
+  'npc_old_murmur', 'npc_truffle',
+] as const;
+type Villager = typeof VILLAGERS[number];
+const RESIDENTS = {} as Record<Villager, { path: string; rigged: true; clips: typeof STORY_NPC_CLIPS; inPlace: true }>;
+for (const key of VILLAGERS) {
+  RESIDENTS[key] = { path: `models/npcs/${key}.glb`, rigged: true, clips: STORY_NPC_CLIPS, inPlace: true };
+}
+
 export const MODELS = {
+  ...RESIDENTS,
   /** sproto-duel's rigged wizard plus the Blender melee clips (art/README.md). Never optimized again. */
   player: { path: 'models/characters/player.glb', rigged: true, clips: GUNNER_CLIPS },
   /**
@@ -196,8 +210,9 @@ export const MODELS = {
   npc_weaver: { path: 'models/npcs/pepe_tux.glb', rigged: true, clips: NPC_CLIPS, fitHeight: 1.8 },
   // C5's quarry miners: the Trader's Pepe, tinted by the view.
   npc_miner: { path: 'models/npcs/pepe.glb', rigged: true, clips: NPC_CLIPS, fitHeight: 1.8 },
-  /** Nobu, the mechanical hound. No hound mesh yet: a short pale villager stands in (story.ts). */
-  npc_nobu: { path: 'models/npcs/pepe.glb', rigged: true, clips: NPC_CLIPS, fitHeight: 1.15 },
+  /** Authored in metres with in-place animation. */
+  npc_nobu: { path: 'models/npcs/npc_nobu.glb', rigged: true, clips: NPC_CLIPS, inPlace: true },
+  npc_talking_mushrooms: { path: 'models/npcs/npc_talking_mushrooms.glb', rigged: true, clips: NPC_CLIPS, inPlace: true },
   /** Batch 5's story villagers (docs/ASSET-QA-BATCH-5.md): Higgsfield meshes, rigged and walked in Blender. */
   npc_granny_nod: { path: 'models/npcs/npc_granny_nod.glb', rigged: true, clips: STORY_NPC_CLIPS, fitHeight: 1.5 },
   npc_grand_wizard: { path: 'models/npcs/npc_grand_wizard.glb', rigged: true, clips: STORY_NPC_CLIPS, fitHeight: 2.0 },

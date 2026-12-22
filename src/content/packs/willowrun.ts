@@ -182,7 +182,7 @@ export const WILLOW_ITEMS: Record<string, ItemDef> = {
 // ---------------------------------------------------------------- objects
 
 const take = (id: string, name: string, verb: string, item: string): ObjectDef => ({ id, name, verb, model: 'tome', effects: [{ give: item }] });
-const lamb = (n: number): ObjectDef => ({ id: `willow_lamb_${n}`, name: 'Lost Lamb', verb: 'Gather', model: 'tome' });
+const lamb = (n: number): ObjectDef => ({ id: `willow_lamb_${n}`, name: 'Lost Lamb', verb: 'Gather', model: 'prop_lost_lamb' });
 
 export const WILLOW_OBJECTS: Record<string, ObjectDef> = {
   willow_beetle_nest: take('willow_beetle_nest', 'Beetle Nest', 'Search', 'itm_blight_shell'),

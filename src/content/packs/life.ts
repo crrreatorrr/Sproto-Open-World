@@ -36,7 +36,7 @@ export const LIFE_DROPS: Record<string, DropTable> = {};
 // ---------------------------------------------------------------- residents and travellers
 
 type Task = NonNullable<NpcDef['route']>['task'];
-/** A resident: an `npc_<id>` greybox villager of its own height, on its loop, with one bark. */
+/** A resident: an `npc_<id>` villager of its own height, on its loop, with one bark. */
 const resident = (id: string, name: string, height: number, radius: number, points: [number, number][], task: Task, pause: number, extra: Partial<NpcDef> = {}): NpcDef => ({
   id, name, model: `npc_${id}`, dialogue: id, body: { radius, height }, route: { points, pause, ...(task ? { task } : {}) }, bark: 'bark', ...extra,
 });

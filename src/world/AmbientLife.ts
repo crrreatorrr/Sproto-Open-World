@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { dressBatch } from './populationMesh';
 import type { ViewQuality } from './rings';
 import { BIRD_HABITATS, BIRD_SPECIES, BIRD_STYLES, sampleBirdFlight, type BirdHabitat, type BirdPose } from './BirdFlight';
 import { GroveAtmosphere, type GroveCells } from './GroveAtmosphere';
@@ -287,7 +288,7 @@ export class AmbientLife {
   }
 
   /**
-   * Ground, water and cave animals: primitive shapes drawn instanced, their own cap, never in the
+   * Ground, water and cave animals: one painted mesh per visible species, their own cap, never in the
    * insect and bird populations. A ground animal grazes, and bolts from a player who runs within
    * `FLEE_RADIUS`; fish swim under their water surface; cave habitats show only in the Rootdeep.
    */
@@ -421,6 +422,7 @@ export class AmbientLife {
       mesh.name = `animal:${species}`;
       mesh.count = 0;
       this.animalRoot.add(mesh);
+      void dressBatch(mesh, species, this.load);
       // Keep the animals last in the root, after the insect and bird batches.
       this.root.add(this.animalRoot);
       b = { mesh, count: 0 };
@@ -497,6 +499,7 @@ export class AmbientLife {
     this.atmosphere?.dispose();
     for (const b of this.animalBatches.values()) { b.mesh.geometry.dispose(); b.mesh.dispose(); }
     this.animalBatches.clear();
+    this.animalRoot.clear();
     this.animalMaterial.dispose();
     this.root.removeFromParent();
     for (const p of this.populations.values()) {

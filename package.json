@@ -7,6 +7,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "build:residents": "node art/tools/residents/build.mjs",
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node scripts/check-prod-debug.mjs",
     "preview": "vite preview",

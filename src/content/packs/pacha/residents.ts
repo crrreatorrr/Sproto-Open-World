@@ -2,7 +2,7 @@
  * Pacha's residents (expansion plan §5.6, §10.8), made the way packs/life.ts makes the rest: the
  * Grand Wizard's three apprentices practising at the Spellcourt (each walks a short loop and gives a
  * tip about one element), and the Talking Mushrooms, a ring in the Waking Glade that never moves.
- * Each is an `npc_<id>` greybox villager of its own height with one bark as you pass; the
+ * Each is an `npc_<id>` villager of its own height with one bark as you pass; the
  * mushrooms' `talking_mushrooms_barks` graph (sim/systems/wander.ts) lets each of the four speak in
  * turn as your Act Two goes on. Every route was found on the baked world, out of every camp's sight
  * (tests/content/pacha-secrets.test.ts runs life.ts's `routeProblems` on them).

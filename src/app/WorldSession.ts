@@ -221,7 +221,7 @@ export class WorldSession {
       // Optional art starts after Play, outside the critical boot transfer and GPU warm-up.
       void Promise.all([import('../world/AmbientLife'), import('../world/AmbientCrowd')]).then(([{ AmbientLife }, { AmbientCrowd }]) => {
         if (this.streamer !== streamer) return;
-        this.crowd = new AmbientCrowd(streamer.root, { ground: this.lifeGround, isLoaded: this.crowdLoaded });
+        this.crowd = new AmbientCrowd(streamer.root, { load: (path) => this.assets.gltf(path, 'later'), ground: this.lifeGround, isLoaded: this.crowdLoaded });
         this.life = new AmbientLife((path) => this.assets.gltf(path, 'later'), (obj) => this.renderer.compile(obj), this.lifeCells);
         streamer.root.add(this.life.root);
       }).catch((err: unknown) => {

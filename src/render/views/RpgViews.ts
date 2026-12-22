@@ -178,7 +178,7 @@ function ownMaterials(root: THREE.Object3D, pick: (m: THREE.Material) => boolean
 /** Robe colours for the placeholder villagers, picked per NPC id so each reads apart. */
 const NPC_ROBES = [0x8a5a3a, 0x3d6b3a, 0x5a4a8a, 0x8a3a4a, 0x3a5a7a];
 /** Model tints by key (an entity's `view.tint` wins): the Miller is the Trader's Pepe, flour-dusted. */
-export const NPC_TINTS: Record<string, number> = { npc_miller: 0xe0b070, npc_watch: 0xa8b8d8, npc_ranger: 0x9fc27a, npc_weaver: 0xd8a8c8, npc_miner: 0xb8a48c, npc_nobu: 0xd5dde6, npc_echo_of_pip: 0xd08a4a };
+export const NPC_TINTS: Record<string, number> = { npc_miller: 0xe0b070, npc_watch: 0xa8b8d8, npc_ranger: 0x9fc27a, npc_weaver: 0xd8a8c8, npc_miner: 0xb8a48c, npc_echo_of_pip: 0xd08a4a };
 
 /** How far a villager's bounds reach past its posed mesh: a scale, then metres (model units). */
 const VILLAGER_BOUNDS_SCALE = 1.3;
@@ -249,7 +249,7 @@ export class NpcView implements EntityView {
     this.mats.push(mat);
     this.greybox = mesh(this.body, mat);
     this.tag = nameTag(def?.name ?? id);
-    this.tag.position.y = h + 0.32;
+    this.tag.position.y = (id === 'talking_mushrooms' ? 1.1 : h) + 0.32;
     this.root.add(this.greybox, this.tag);
     if (e.npc?.flight) this.greybox.visible = this.tag.visible = false;
 

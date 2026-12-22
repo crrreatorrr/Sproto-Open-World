@@ -107,7 +107,20 @@ const SHOOTER_CLIPS = ['aim', 'hold', 'shoot', 'reload', 'slide', 'dash', 'aim_1
 const CLASS_CLIPS = [...PLAYER_CLIPS, ...SHOOTER_CLIPS];
 const GUNS = ['mg', 'shotgun', 'sniper', 'bazooka', 'raygun', 'bigbullets', 'duckgun', 'handgun', 'machinepistol'].map((id) => `models/guns/gun_${id}.glb`);
 /** Files made by this repo's own pipelines (not copied from a sibling). */
+function populationCap(rel) {
+  if (rel.startsWith('models/npcs/')) return 6000;
+  if (rel.startsWith('models/life/crowd_')) return 1200;
+  if (rel.endsWith('/lost_lamb.glb')) return 800;
+  return /\/(bee|bat|glow_snail)\.glb$/.test(rel) ? 400 : 650;
+}
+const RESIDENT_ART = new Set(JSON.parse(fs.readFileSync('art/tools/residents/files.json','utf8')));
+for (const file of RESIDENT_ART) {
+  if (file.startsWith('models/npcs/')) {
+    REQUIRED_CLIPS[file] = /npc_(nobu|talking_mushrooms)\.glb$/.test(file) ? ['idle'] : ['idle', 'walk'];
+  }
+}
 const OWN = new Set([
+  ...RESIDENT_ART,
   // Original Moonlit Shrine menu paintings.
   'menus/shrine.webp', 'menus/astrolabe.webp', 'menus/quest-book.webp', 'menus/settings-book.webp','textures/environment/brush-grain.jpg', 'models/characters/player.glb', 'models/characters/player.melee.json', 'models/mounts/pepe_bull.glb', 'models/staffs/staff_rootcleaver.glb', 'models/staffs/staff_brick_phone.glb', 'models/gear/jetpack.glb', 'models/npcs/condor.glb', 'models/npcs/gorilla.glb', 'IMPORTED.json', ...CLASS_BODIES, ...GUNS, ...Object.keys(BATCH5), ...Object.keys(BATCH6)]);
 /**
@@ -150,6 +163,7 @@ const fail = (msg) => {
   console.error(`check-assets: ${msg}`);
   failures++;
 };
+for (const rel of RESIDENT_ART) if (!fs.existsSync(path.join(ROOT, rel))) fail(`${rel}: resident art missing`);
 for (const rel of LIFE_MODELS) if (!fs.existsSync(path.join(ROOT, rel))) fail(`${rel}: ambient model missing`);
 for (const [rel, s] of OWNED_AUDIO) {
   if (!fs.existsSync(path.join(ROOT, rel))) fail(`${rel}: listed in the sound manifest (${s.id}) but missing`);
@@ -181,8 +195,16 @@ for (const rel of walk(ROOT)) {
       tris += (idx ? idx.getCount() : prim.getAttribute('POSITION').getCount()) / 3;
     }
   }
-  const cap = CAPS.find(([re]) => re.test(rel))?.[1];
+  // Pacha HD brief §10.8 gives these instanced sets their own caps.
+  // Retain the original 400-triangle fallback for other ambient art.
+  const cap = RESIDENT_ART.has(rel) ? populationCap(rel) : CAPS.find(([re]) => re.test(rel))?.[1];
   if (cap && tris > cap) fail(`${rel}: ${tris} triangles, cap ${cap}`);
+  if (RESIDENT_ART.has(rel)) {
+    const root = doc.getRoot();
+    const parts = root.listMeshes().flatMap(m => m.listPrimitives());
+    if (!tris || parts.length !== 1 || !parts[0].getAttribute('COLOR_0')) fail(`${rel}: expected one painted mesh`);
+    if (root.listSkins().length !== Number(rel.startsWith('models/npcs/'))) fail(`${rel}: incorrect skin count`);
+  }
   if (LIFE_MODELS.includes(rel)) {
     const root = doc.getRoot();
     const primitives = root.listMeshes().flatMap((mesh) => mesh.listPrimitives());
