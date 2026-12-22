@@ -8,6 +8,10 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import type { DungeonDef, DungeonId, DungeonRampPrimitive } from '../../content/dungeons/types';
 // Matches GROUP.WORLD (1 << 0) in PhysicsWorld.ts without top-level circular init.
 const WORLD_GROUPS = ((1 & 0xffff) << 16) | 0xffff;
+// GROUP.GUARD (1 << 4), likewise.
+const GUARD_GROUPS = ((1 << 4) << 16) | 0xffff;
+/** How far an outer wall's guard rises over it (m): above any geyser, grapple or jetpack flight. */
+const GUARD_HEIGHT = 80;
 
 function quatYawDeg(yawDeg = 0): { x: number; y: number; z: number; w: number } {
   const half = ((yawDeg * Math.PI) / 180) * 0.5;
@@ -71,6 +75,14 @@ export function compileDungeonColliders(
         .setRotation(quatYawDeg(solid.yaw ?? 0))
         .setCollisionGroups(WORLD_GROUPS);
       staticColliders.push(world.createCollider(desc, staticBody));
+      if (solid.outer) {
+        // From the wall's foot, not its top: a seam between two faces could catch a body sliding up.
+        const guard = RAPIER.ColliderDesc.cuboid(solid.size[0] * 0.5, (solid.size[1] + GUARD_HEIGHT) * 0.5, solid.size[2] * 0.5)
+          .setTranslation(solid.at[0], solid.at[1] + GUARD_HEIGHT * 0.5, solid.at[2])
+          .setRotation(quatYawDeg(solid.yaw ?? 0))
+          .setCollisionGroups(GUARD_GROUPS);
+        staticColliders.push(world.createCollider(guard, staticBody));
+      }
     } else if (solid.kind === 'ramp') {
       const verts = buildRampWedgeVertices(solid);
       const desc = RAPIER.ColliderDesc.convexHull(verts);

@@ -27,6 +27,9 @@ function box(
   return { kind: 'box', id, at, size, yaw, material };
 }
 
+/** A wall with the void behind it. */
+const outerWall = (id: string, at: Vec3Tuple, size: Vec3Tuple, material: DungeonMaterial): DungeonBoxPrimitive => ({ ...box(id, at, size, material), outer: true });
+
 function ramp(
   id: string,
   at: Vec3Tuple,
@@ -73,8 +76,8 @@ function buildSection(
   const halfW = width / 2;
   const out: DungeonPrimitive[] = [
     box(`${prefix}-floor`, [cx, baseY - 0.5, 0], [length, 1, width], floorMat),
-    box(`${prefix}-wall-n`, [cx, baseY + wallH / 2, -halfW - 0.4], [length, wallH, 0.8], wallMat),
-    box(`${prefix}-wall-s`, [cx, baseY + wallH / 2, halfW + 0.4], [length, wallH, 0.8], wallMat),
+    outerWall(`${prefix}-wall-n`, [cx, baseY + wallH / 2, -halfW - 0.4], [length, wallH, 0.8], wallMat),
+    outerWall(`${prefix}-wall-s`, [cx, baseY + wallH / 2, halfW + 0.4], [length, wallH, 0.8], wallMat),
   ];
   if (opts.ceiling) {
     out.push(box(`${prefix}-ceil`, [cx, baseY + wallH + 0.3, 0], [length, 0.6, width], wallMat));
@@ -182,8 +185,8 @@ const L01: DungeonBase = {
       wallHeight: 8,
     }),
     // Backstop walls
-    box('L01-west-cap', [-0.4, 3, 0], [0.8, 6, 26], 'concrete'),
-    box('L01-east-cap', [192.4, 4, 0], [0.8, 8, 42], 'metal'),
+    outerWall('L01-west-cap', [-0.4, 3, 0], [0.8, 6, 26], 'concrete'),
+    outerWall('L01-east-cap', [192.4, 4, 0], [0.8, 8, 42], 'metal'),
   ],
   checkpoints: [
     { id: 'L01-CP0', pos: [6, 0, 0], radius: 4 },
@@ -267,8 +270,8 @@ const L02: DungeonBase = {
       pillars: true,
       wallHeight: 9,
     }),
-    box('L02-west-cap', [-0.4, 3, 0], [0.8, 6, 28], 'stone'),
-    box('L02-east-cap', [200.4, 4.5, 0], [0.8, 9, 46], 'stone'),
+    outerWall('L02-west-cap', [-0.4, 3, 0], [0.8, 6, 28], 'stone'),
+    outerWall('L02-east-cap', [200.4, 4.5, 0], [0.8, 9, 46], 'stone'),
   ],
   checkpoints: [
     { id: 'L02-CP0', pos: [6, 0, 0], radius: 4 },
@@ -353,8 +356,8 @@ const L03: DungeonBase = {
       pillars: true,
       wallHeight: 8,
     }),
-    box('L03-west-cap', [-0.4, 3, 0], [0.8, 6, 30], 'wood'),
-    box('L03-east-cap', [204.4, 4, 0], [0.8, 8, 48], 'wood'),
+    outerWall('L03-west-cap', [-0.4, 3, 0], [0.8, 6, 30], 'wood'),
+    outerWall('L03-east-cap', [204.4, 4, 0], [0.8, 8, 48], 'wood'),
   ],
   terrain: makeTerrainPatch('L03-grove-floor', [126, 0, -18], [60, 36], 13, 9, 1.4),
   checkpoints: [
@@ -444,8 +447,8 @@ const L04: DungeonBase = {
       pillars: true,
     }),
     box('L04-bridge-2', [122, -0.25, 0], [6, 0.5, 10], 'neon'),
-    box('L04-west-cap', [-0.4, 2, 0], [0.8, 4, 26], 'neon'),
-    box('L04-east-cap', [210.4, 2, 0], [0.8, 4, 48], 'neon'),
+    outerWall('L04-west-cap', [-0.4, 2, 0], [0.8, 4, 26], 'neon'),
+    outerWall('L04-east-cap', [210.4, 2, 0], [0.8, 4, 48], 'neon'),
   ],
   checkpoints: [
     { id: 'L04-CP0', pos: [6, 0, 0], radius: 4 },
@@ -533,8 +536,8 @@ const L05: DungeonBase = {
       wallHeight: 9,
       rampUp: { xOffset: 20, zOffset: 12, yaw: 180 },
     }),
-    box('L05-west-cap', [-0.4, 3, 0], [0.8, 6, 30], 'rock'),
-    box('L05-east-cap', [212.4, 4.5, 0], [0.8, 9, 48], 'metal'),
+    outerWall('L05-west-cap', [-0.4, 3, 0], [0.8, 6, 30], 'rock'),
+    outerWall('L05-east-cap', [212.4, 4.5, 0], [0.8, 9, 48], 'metal'),
   ],
   terrain: makeTerrainPatch('L05-glacier', [4, 0, -13], [52, 26], 11, 7, 0.9),
   checkpoints: [
@@ -621,8 +624,8 @@ const L06: DungeonBase = {
       pillars: true,
       wallHeight: 8,
     }),
-    box('L06-west-cap', [-0.4, 3, 0], [0.8, 6, 34], 'metal'),
-    box('L06-east-cap', [212.4, 4, 0], [0.8, 8, 50], 'concrete'),
+    outerWall('L06-west-cap', [-0.4, 3, 0], [0.8, 6, 34], 'metal'),
+    outerWall('L06-east-cap', [212.4, 4, 0], [0.8, 8, 50], 'concrete'),
   ],
   checkpoints: [
     { id: 'L06-CP0', pos: [6, 0, 0], radius: 4 },
@@ -710,8 +713,8 @@ const L07: DungeonBase = {
       wallHeight: 10,
       rampUp: { xOffset: 26, zOffset: 10, yaw: 270 },
     }),
-    box('L07-west-cap', [-0.4, 4, 0], [0.8, 8, 32], 'rock'),
-    box('L07-east-cap', [216.4, 5, 0], [0.8, 10, 46], 'metal'),
+    outerWall('L07-west-cap', [-0.4, 4, 0], [0.8, 8, 32], 'rock'),
+    outerWall('L07-east-cap', [216.4, 5, 0], [0.8, 10, 46], 'metal'),
   ],
   checkpoints: [
     { id: 'L07-CP0', pos: [6, 0, 0], radius: 4 },
@@ -800,8 +803,8 @@ const L08: DungeonBase = {
       wallHeight: 5,
       rampUp: { xOffset: 24, zOffset: -12, yaw: 180 },
     }),
-    box('L08-west-cap', [-0.4, 4, 0], [0.8, 8, 34], 'metal'),
-    box('L08-east-cap', [214.4, 2.5, 0], [0.8, 5, 52], 'concrete'),
+    outerWall('L08-west-cap', [-0.4, 4, 0], [0.8, 8, 34], 'metal'),
+    outerWall('L08-east-cap', [214.4, 2.5, 0], [0.8, 5, 52], 'concrete'),
   ],
   checkpoints: [
     { id: 'L08-CP0', pos: [6, 0, 0], radius: 4 },
@@ -887,8 +890,8 @@ const L09: DungeonBase = {
       wallHeight: 7,
       rampUp: { xOffset: 24, zOffset: 14, yaw: 90 },
     }),
-    box('L09-west-cap', [-0.4, 3, 0], [0.8, 6, 42], 'stone'),
-    box('L09-east-cap', [220.4, 3.5, 0], [0.8, 7, 58], 'stone'),
+    outerWall('L09-west-cap', [-0.4, 3, 0], [0.8, 6, 42], 'stone'),
+    outerWall('L09-east-cap', [220.4, 3.5, 0], [0.8, 7, 58], 'stone'),
   ],
   checkpoints: [
     { id: 'L09-CP0', pos: [6, 0, 0], radius: 4 },
@@ -974,8 +977,8 @@ const L10: DungeonBase = {
       pillars: true,
       wallHeight: 8,
     }),
-    box('L10-west-cap', [-0.4, 3, 0], [0.8, 6, 36], 'rock'),
-    box('L10-east-cap', [230.4, 4, 0], [0.8, 8, 62], 'rock'),
+    outerWall('L10-west-cap', [-0.4, 3, 0], [0.8, 6, 36], 'rock'),
+    outerWall('L10-east-cap', [230.4, 4, 0], [0.8, 8, 62], 'rock'),
   ],
   checkpoints: [
     { id: 'L10-CP0', pos: [6, 0, 0], radius: 4 },
