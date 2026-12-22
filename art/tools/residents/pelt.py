@@ -20,8 +20,18 @@ class PaintedAnimal(Carving):
         layer = mesh.uv_layers.active.data
         coords = {loop.vertex_index:layer[loop.index].uv.copy() for loop in mesh.loops
                 if layer[loop.index].uv.x<.25 and layer[loop.index].uv.y<.25}
+        lips = {loop.vertex_index for loop in mesh.loops
+                if layer[loop.index].uv.x>.975 and layer[loop.index].uv.y<.025}
         surface = BVHTree.FromPolygons([v.co for v in mesh.vertices],
-            [f.vertices[:] for f in mesh.polygons if not any(i in coords for i in f.vertices)])
+            [f.vertices[:] for f in mesh.polygons if not any(i in coords or i in lips for i in f.vertices)])
+        # Model space +Z becomes Blender -Y. Fit both sides of the
+        # crease to the new muzzle instead of leaving a floating stroke.
+        forward = vec((0,-1,0))
+        for i in lips:
+            v = mesh.vertices[i]
+            point = surface.ray_cast(v.co+forward*.07,-forward,.14)[0]
+            if point is not None:
+                v.co = point+forward*.0014
         for i in coords:
             v = mesh.vertices[i]
             direction,r = self.lids[v.co.x>0]
@@ -45,6 +55,8 @@ class PaintedAnimal(Carving):
         if self.name in ('cow','goat','sheep','deer','lost_lamb'):
             # Preserve the boundary between hoof and pastern during reduction.
             protect.add([i for i,p in enumerate(self.points) if p.y < .08],.495,'REPLACE')
+            if self.knees:
+                protect.add(self.knees,1,'REPLACE')
 
     def restore_surface(self,mesh):
         self.seat_eyes(mesh)

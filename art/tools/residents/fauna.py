@@ -51,12 +51,17 @@ class Fauna(PaintedAnimal):
         names = [key+label for label in ('Thigh','Shin','Paw')]
         for j,p in enumerate(pivots):
             self.bone(names[j],p,'Hips' if not j else names[j-1])
-        # Each loft ring bends as a unit at the ankle and knee. The final
-        # ring stays buried inside the flank as the upper leg swings.
+        # Each loft ring bends as a unit at the ankle and knee.
         for j,(a,b,c) in enumerate(rings):
             for i in range(start+j*n,start+(j+1)*n):
                 self.weights[i] = {k:w for k,w in zip(names+['Hips'],(a,b,c,1-a-b-c)) if w>1e-6}
         self.part = 'Hips'
+
+    def tuck_belly(self,first,ratio):
+        # Keep the underside between the inner thigh seams as the knee
+        # flexes, including on the full-resolution editable mesh.
+        for i in range(first,first+8*12,12):
+            self.points[i].y = max(self.points[i].y,self.points[i+1].y*ratio)
 
     def herd(self):
         cow,deer,goat,lamb = [self.name==n for n in ['cow','deer','goat','lost_lamb']]
@@ -84,13 +89,19 @@ class Fauna(PaintedAnimal):
             (-.506,.273,.317,.051),(-.464,.749,.717,.034),(-.341,1,1,.029),
             (-.224,.975,.953,.016),(-.113,.882 if deer else .995,.898 if deer else .982,-.002),
             (.051,.956,1.016,-.013),(.205,1,1.053,.011),(.339,.818,.925,.046),
-            (.422,.556,.66,.054),(.468,.273,.34,.078)]
+            (.402 if cow else .422,.556,.66,.054),(.443 if cow else .468,.273,.34,.078)]
         self.loft([((0,h+dy,z),width*w,depth*d,coat) for z,w,d,dy in profiles],
                   12,(pi/2,0,0),pelt)
         self.barrel(12)
         self.keep(0,.173)
         self.patches = {}
+        self.knees = []
         self.chest_weights(0)
+        # Cut a three-quad opening under each haunch and shoulder. Each
+        # opening has eight boundary vertices, shared with the thigh so
+        # the painted coat cannot slide across a separate leg surface.
+        holes = {12*k+j for k in (1,2,3,5,6,7) for j in (1,10)}
+        self.faces = [face for face in self.faces if len(face)!=4 or face[0] not in holes]
         for s in [-1,1]:
             for f in [-1,1]:
                 # A diagonal pair of hooves advanced, the opposite pair braced.
@@ -102,7 +113,7 @@ class Fauna(PaintedAnimal):
                 leg = mask if wool else coat
                 start = len(self.points)
                 foot_start = len(self.faces)
-                n = 6
+                n = 8
                 # The fetlock sits behind the toe. The hock bends back from the
                 # thigh, while the front cannon bone rises to a forward knee.
                 foot = 'c39770' if deer else 'ecd5bc'
@@ -111,27 +122,51 @@ class Fauna(PaintedAnimal):
                     (0,.076,.103,shift+.027,.005,foot),
                     (.066,.062,.078,shift+.004,.004,foot),
                     (.093,.091 if lamb or goat else .071,.075,shift-.008,.004,cuff if not sheep else leg),
-                    (.159,.064 if not lamb else .104,.064,shift-.019,.002,leg),
-                    (h*.46,.074,.085,shift*.46+(-.071 if hind else .017),.004,leg),
-                    (h*.622,.106,.127, -.01 if hind else -.012,.009,leg),
-                    (h*.804,.149,.19 if hind else .148,.025 if hind else -.012,.012,coat),
-                    (h*1.021,.144,.181,-.018*f,-.006,coat),
-                    (h*1.249,.087,.104,-.021*f,-.046,coat)]
+                    (.159,.064 if not lamb else .104,.055 if goat else .064,shift-.019,.002,leg),
+                    (h*.46,.077,.069 if goat else .089,shift*.46+(-.058 if hind else .017),.004,leg)]
                 self.loft([((x+dx*s,y,z+dz),w*factor,d*factor,c)
-                           for y,w,d,dz,dx,c in profile],n,phase=pi/n)
+                           for y,w,d,dz,dx,c in profile],n,phase=pi/n,closed=False)
+                self.faces.insert(foot_start,list(reversed(range(start,start+n))))
+                flex = .22 if goat else 0
                 self.limb(start,s,hind,
                           [(x,h*.94,z-.016*f),(x,h*.46,z+profile[4][3]),(x,.089,z+shift)],
-                          [(0,0,1),(0,0,1),(0,.38,.62),(0,1,0),(.48,.52,0),(.91,.09,0),
-                           (1,0,0),(.69,0,0),(.18,0,0)],n)
-                if cow:
-                    self.flank(start,-.498,.442,h,depth)
-                    # The pale stockings meet the chestnut patch at the
-                    # shoulder. Keep the short hairs vertical on each leg.
-                    for i in range(start,start+(5 if hind else 9)*n):
-                        u,v = self.samples[i]
-                        self.samples[i] = (u,135-18*self.points[i].y/h)
-                elif wool or goat:
-                    self.panel(start)
+                          [(0,0,1),(0,0,1),(0,.38,.62),(flex,1-flex,0),(.52,.48,0)],n)
+                thigh = ('Left' if s>0 else 'Right')+('Hind' if hind else 'Fore')+'Thigh'
+                base = 1 if hind else 5
+                rim = []
+                for j in range(n):
+                    k = j if s>0 else 7-j
+                    outer = k<4
+                    section = base+(3-k if outer else k-4)
+                    i = 12*section+(s*(2 if outer else 1))%12
+                    rim.append(i)
+                    p = self.points[i]
+                    edge = section in (base,base+3)
+                    p.x = s*width*((.81 if edge else .997) if outer else (.39 if edge else .203))
+                    p.y = h*((.878 if edge else .817) if outer else (.72 if edge else .646))
+                    p.z = z+(.154 if hind else .134)*(1 if outer else .79)*((section-base)/1.5-1)
+                    # Roll the upper leg into the chest and pelvis. No
+                    # duplicate boundary vertices, weights or UV islands.
+                    influence = (.21 if edge else .39) if outer else .45
+                    self.weights[i] = {thigh:influence,('Hips' if hind else 'Chest'):1-influence}
+                    u = 5+246*(p.z+.072*p.x+.506)/.949
+                    self.samples[i] = (max(5,min(251,u)),88 if outer else 113)
+                self.join(list(range(start+4*n,start+5*n)),rim)
+                self.details.append((rim,.383))
+                # A decimated face spanning shoulder to ankle folds over
+                # during swing. Preserve a complete section at the knee.
+                if deer or goat:
+                    self.knees.extend(range(start+4*n,start+5*n))
+                for i in range(start,start+5*n):
+                    p = self.points[i]
+                    # Taper to the pale stocking without running a long
+                    # strip of the flank pattern down the leg.
+                    u = 5+246*(p.z+.072*p.x+.506)/.949
+                    self.samples[i] = (max(5,min(251,u)),139-18*p.y/(h*.46))
+                    if cow or wool or goat:
+                        self.colours[i] *= .94
+                    elif deer:
+                        self.colours[i] = linear('fff3db')*(.70+.24*p.y/h)
                 for idx in range(foot_start,foot_start+n+1):
                     self.patches[idx] = '664638' if not deer else '623f31'
                 self.keep(start,.168)
@@ -146,6 +181,8 @@ class Fauna(PaintedAnimal):
                                [.094,.104,.074,0],[coat,'fff3d9','f8e4be','e8b97e'],5)
                 self.panel(tufts)
                 self.chest_weights(tufts)
+        if sheep:
+            self.tuck_belly(12,.94)
         self.bone('Tail',(0,h+.079,-.422),'Hips')
         tail = len(self.points)
         if cow:
@@ -155,7 +192,7 @@ class Fauna(PaintedAnimal):
                        ['fff4dc','edcc9a','c48858',WOOD,'5a3025','733b25',DARK],5)
             self.keep(tail,.435)
             self.part = 'Hips'
-            self.bulb((0,h-.248,-.206),(.136,.105,.154),'de9776',7)
+            self.bulb((0,h-.271,-.105),(.079,.086,.113),'de9776',7)
         elif deer or goat:
             self.sweep([(0,h+.153,-.383),(0,h+.128,-.47),(0,h+.08,-.54),
                         (0,h-.017,-.575),(0,h-.068,-.583)],
@@ -175,9 +212,10 @@ class Fauna(PaintedAnimal):
                 9,shape=lambda v,c,k,j,a:(v,blend(c,CREAM,max(0,cos(a)*1.7-.74))))
             for j in (-1,0,1):
                 x = .071*j
-                self.sweep([(x,y-.065,.482),(x,y-.153,.523),(x,y-.233,.52),
-                            (x*1.32,h-.057+.065*abs(j),.485)],
-                           [.063,.083,.064,0],[CREAM,'ffedce','f2d39f','d59b61'],5)
+                self.sweep([(x,y-.065,.482),(x,y-.153,.493 if goat else .523),
+                            (x,y-.233,.485 if goat else .52),
+                            (x*1.32,h-.047+.065*abs(j),.512)],
+                           [.063,.068 if goat else .083,.055,0],[CREAM,'ffedce','f2d39f','d59b61'],5)
         else:
             neck_radius = .181 if cow else .193 if lamb else .277
             self.sweep([(0,h,.211),(0,h+.102,.318),(0,y-.071,.399),(0,y,.465)],
@@ -193,16 +231,21 @@ class Fauna(PaintedAnimal):
         self.keep(neck,.132)
         if cow:
             collar = len(self.points)
-            self.loft([((0,h+.094,.362),.185,.183,WOOD),((0,h+.149,.406),.174,.176,'6d3622')],
+            self.loft([((0,h+.094,.378),.185,.189,WOOD),((0,h+.149,.418),.174,.184,'6d3622')],
                       10,(.715,0,0),closed=False)
             self.keep(collar,.168)
-            self.bone('Bell',(0,h+.019,.528),'Neck')
+            self.details.append(([collar,collar+10],.73))
+            # The suspended bell swings independently of the grazing head.
+            # Fit its crown to the leather and flare the lip away from the brisket.
+            self.bone('Bell',(0,h+.016,.541),'Neck')
             bell = len(self.points)
-            self.lathe((0,h-.117,.528),[(0,.098,.097,'6b330f'),(.019,.104,.105,'ffcf51'),
-                        (.037,.081,.081,'974314'),(.112,.056,.057,'fbb632'),(.138,.038,.039,'9a551b')],8)
+            self.lathe((0,h-.122,.541),[(0,.082,.068,'6b330f'),(.019,.088,.074,'ffcf51'),
+                        (.037,.073,.061,'974314'),(.112,.052,.045,'fbb632'),(.138,.036,.034,'9a551b')],8)
+            for p in self.points[bell:]:
+                p.z += .091*(h+.016-p.y)
             self.keep(bell,.45)
             self.details.append(([bell+i for i in (8,10,12,14,24,26,28,30)],.846))
-            self.bulb((0,h-.127,.528),(.029,.031,.029),'bf7a21',5,1)
+            self.bulb((0,h-.13,.554),(.027,.03,.026),'bf7a21',5,1)
             self.bare(collar)
             # Mirror the leather grain at the back and front of the collar.
             for i in range(20):
@@ -212,8 +255,8 @@ class Fauna(PaintedAnimal):
         self.bone('Head',(0,y-.048,.437),'Neck')
         if goat:
             beard = len(self.points)
-            self.sweep([(0,y-.094,.65),(0,y-.174,.662),(0,y-.246,.653),(0,y-.348,.626)],
-                       [.077,.064,.043,0],['fff0d2','ffedc8','ebc793','f4cf9a'],6)
+            self.sweep([(0,y-.094,.692),(0,y-.174,.713),(0,y-.246,.726),(0,y-.335,.709)],
+                       [.063,.052,.041,0],['fff0d2','ffedc8','ebc793','f4cf9a'],6)
             self.keep(beard,.211)
         r = .154 if deer else .168 if goat else .216 if lamb else .204 if cow else .197
         muzzle = 'ffae93' if cow else 'f4ca99' if deer else '987465' if sheep else mask
@@ -251,15 +294,17 @@ class Fauna(PaintedAnimal):
                 (.057,-.011,.038,.023,'ffc0af' if lamb else '513737')]],7)
             self.bare(start)
             self.keep(start,.326)
+            self.details.append(([start+j for j in (0,7,8,9,12,13,14)],.904))
         for s in [-1,1]:
             self.gaze((s*r*.764,y+.027,.619),.032 if deer else .044 if lamb else .038,
                       s*(.911 if deer or goat else .756),1.012)
             self.bone('LeftEar' if s>0 else 'RightEar',(s*.102,y+.06,.531),'Head')
-            ear_y = -.084 if sheep else -.048 if lamb else .093 if deer else .071 if goat else .012
+            ear_y = -.084 if sheep else -.048 if lamb else .093 if deer else .037 if goat else -.029
             ear_x = .305 if cow else .233 if goat else .299
             rim = '924b2b' if cow else mask
             ear = len(self.points)
-            self.ear((s*.108,y+.071,.487),(s*ear_x,ear_y,.061 if wool else -.056 if cow else .022),
+            self.ear((s*.108,y+(.042 if wool or cow or goat else .071),.515 if sheep else .502),
+                     (s*ear_x,ear_y,.061 if wool else -.056 if cow else .022),
                      .099 if cow else .091 if lamb else .069,.089,rim,
                      'ff9f82' if lamb else 'e18c70' if cow else 'a55d46' if sheep else 'd68761')
             self.keep(ear,.475)
@@ -268,15 +313,24 @@ class Fauna(PaintedAnimal):
             self.part = 'Head'
             if cow:
                 nostril = len(self.points)
-                self.inset((s*.066,y+low+.013,snout+.007),.024,.018,'74352f',s*.11,6,.006,s*.44)
+                self.inset((s*.064,y+low+.013,snout-.003),.025,.019,'74352f',s*.11,6,.013,s*.44)
                 self.bare(nostril)
                 self.eyes.extend(range(nostril,len(self.points)))
-            smile = len(self.points)
+            # A narrow line over the lower muzzle. Reserve a white UV
+            # sample for it so the exporter can conform it after reduction.
             w = jaw*r
-            self.sweep([(0,y+low-.034,snout+.003),(s*w*.49,y+low-.031,snout+.002),
-                        (s*w*.821,y+low-.009,snout-.01)],
-                       [.004,.006,0],'874332' if lamb or cow else '55332b',3)
-            self.keep(smile,.367)
+            smile = []
+            for t,lift in [(0,-.026),(.33,-.025),(.57,-.020),(.73,-.009)]:
+                row = []
+                for d in (-.004,.004):
+                    i = self.point((s*w*t,y+low+lift+d,snout-.04*t*t),'874332' if lamb or cow else '55332b')
+                    row.append(i)
+                    self.samples[i] = (250,250)
+                if smile:
+                    face = (smile[-2],row[0],row[1],smile[-1])
+                    self.faces.append(face if s>0 else face[::-1])
+                smile.extend(row)
+            self.details.append((smile,.89))
             if cow or goat:
                 start = len(self.points)
                 if goat:
@@ -288,8 +342,8 @@ class Fauna(PaintedAnimal):
                         ['634032','b38c6b','724632','957059','73503a','543327','8f6543',DARK],6)
                 else:
                     self.sweep([(s*x,y+dy,z) for x,dy,z in [
-                        (.099,.118,.467),(.164,.172,.472),(.225,.19,.498),
-                        (.265,.226,.521),(.278,.273,.539),(.266,.313,.555)]],
+                        (.092,.137,.471),(.144,.193,.467),(.2,.219,.469),
+                        (.241,.247,.491),(.264,.285,.509),(.258,.321,.531)]],
                         [.065,.057,.047,.037,.022,0],['724730','aa7450','745038','68402e','492f2b',DARK],6)
                 self.bare(start)
                 self.keep(start,.397)
@@ -319,8 +373,10 @@ class Fauna(PaintedAnimal):
         if wool:
             start = len(self.points)
             for j in [-2,-1,0,1,2]:
-                self.bulb((j*.083,y+r*.95-.031*j*j,.54-.026*j*j),
-                          (.103,.093,.133),CREAM,7,3)
+                # Leave room for the ears to flick under the temple curls.
+                end = abs(j)==2
+                self.bulb((j*.076,y+r*.95-.009*j*j,.54-.012*j*j),
+                          (.081 if end else .103,.064 if end else .093,.101 if end else .133),CREAM,7,3)
             self.panel(start,front=True,scale=.6)
             self.keep(start,.155)
 
@@ -331,25 +387,19 @@ class Fauna(PaintedAnimal):
         cat = self.name=='cat'
         sit = hind and self.name not in ('cat','otter')
         x = s*(.153 if hind else .135)
-        toe = .154 if sit else .112
+        toe = .128 if sit else .112
         start = len(self.points)
         rows = [((x,.002,z+.007),.059,.731*toe,blend(foot,DARK,.23)),
                 ((x,.033,z+.024),.082,toe,foot),
                 ((x,.068,z+.026),.076,.946*toe,foot),
                 ((x,.088,z-.012),.061,.658*toe,blend(foot,coat,.34))]
         if sit:
-            rows.append(((x,.136,z-.06),.076,.081,coat))
+            rows.append(((x,.135,z-.074),.072,.065,coat))
         elif hind:
             rows.extend([((x,.126,z-.064),.053,.064,coat),
-                         ((x,.189 if cat else .159,z-.098),.065,.071,coat),
-                         ((x*.963,h*.729,z+.003),.099,.129,coat),
-                         ((x*.763,h+.035,z-.022),.113,.142,coat),
-                         ((x*.57,h+.107,z-.059),.066,.092,coat)])
+                         ((x,.189 if cat else .159,z-.098),.065,.071,coat)])
         else:
-            rows.extend([((x,.143,z-.05),.054,.061,coat),
-                         ((.123*s,h*.71,.213),.075,.089,coat),
-                         ((.101*s,h*.944,.2),.081,.101,coat),
-                         ((.059*s,h+.069,.153),.044,.055,coat)])
+            rows.append(((x,.143,z-.05),.054,.061,coat))
 
         def pad(v,col,k,j,a):
             # The outer digits fan out towards the front.
@@ -364,28 +414,63 @@ class Fauna(PaintedAnimal):
             return v,col
 
         n = 8
-        self.loft(rows,n,shape=pad)
+        self.loft(rows,n,phase=pi/8,shape=pad,closed=False)
+        self.faces.append(list(reversed(range(start,start+n))))
         base = [(0,0,1),(0,0,1),(0,.09,.91)]
         if sit:
             pivots = [(x,h,-.182),(x,.158,-.133),(x,.066,z)]
-            weights = [*base,(0,.22,.78),(.18,.82,0)]
+            weights = [*base,(0,.13,.76),(.05,.09,.34)]
         elif hind:
             pivots = [(x,h+.019,-.195),rows[5][0],(x,.072,z)]
-            weights = [*base,(0,.59,.41),(0,1,0),(.42,.58,0),(.92,0,0),(.45,0,0),(.11,0,0)]
+            weights = [*base,(0,.59,.41),(0,1,0),(.21,.47,0)]
         else:
             pivots = [(x,h+.044,.217),(x,.156,z-.05),(x,.072,z)]
-            weights = [*base,(0,.62,.38),(.52,.48,0),(.89,0,0),(.54,0,0),(.11,0,0)]
-        if cat:
-            # Let the stripes turn around the leg and fade into a cream sock.
-            for i in range(start+3*n,len(self.points)):
-                k,j = divmod(i-start,n)
-                self.samples[i] = (236+16*abs(j/4-1), 225-(k-3)*12)
+            # Long bounds tuck the wrists much farther up the chest.
+            wrist = (.08,.11,.28) if self.name=='otter' else (.08,.11,.4)
+            weights = [*base,(0,.12,.8),wrist]
         self.limb(start,s,hind,pivots,weights,n)
+        # Reuse the eight boundary points of the torso opening. The
+        # outside arc forms the shoulder or rump, the inside the armpit.
+        thigh = ('Left' if s>0 else 'Right')+('Hind' if hind else 'Fore')+'Thigh'
+        ring = []
+        centre = (-.198 if sit else -.235) if hind else .206
+        spread = (.131 if sit else .126) if hind else .097
+        for j in range(n):
+            k = j if s>0 else 7-j
+            outer = k<4
+            column = 3-k if outer else k-4
+            index = 1+12*((0 if hind else 4)+column)+(s*(2 if outer else 1))%12
+            ring.append(index)
+            end = column in (0,3)
+            p = self.points[index]
+            station = self.points[1+12*((0 if hind else 4)+column)].z
+            target = centre+spread*((column-1.5)/1.5)*(.88 if not outer else 1)
+            p.z = station*.79+target*.21 if end else station*.37+target*.63
+            p.x = s*((.239 if sit else .202 if hind else .175)*(.78 if end else 1)
+                     if outer else (.097 if end else .056))
+            p.y = h*(.93 if outer else .74)+(.018 if end and hind else 0)
+            w = .06 if end else .29 if outer else .31
+            self.weights[index] = {thigh:w,('Hips' if hind else 'Chest'):1-w}
+            self.samples[index] = (self._coat_u(p),86 if outer else 113)
+        self.join(list(range(len(self.points)-n,len(self.points))),ring)
+        self.details.append((ring,.49))
+        # Both sides sample the same coat at the seam. Fade toward the
+        # underside of the painted flank, avoiding the eye and face islands.
+        for i in range(start,len(self.points)):
+            p = self.points[i]
+            self.samples[i] = (self._coat_u(p),139-22*p.y/rows[-1][0][1])
+            if p.y>.078:
+                self.colours[i] = blend(self.colours[i],'fff9ef',.85)
         self.keep(start,.154)
         # Preserve the toe curve at the lowest level of detail. Give the
         # front arc priority over the instep hidden inside the shin.
         self.details.append((list(range(start,start+3*n)),.348))
+        self.details.append(([start+j for j in (0,2,4,6)],.89))
         self.details.append(([start+n+j for j in (0,1,2,6,7)]+[start+2*n],.734))
+
+    def _coat_u(self,p):
+        a,b = self.flank_range
+        return max(5,min(251,5+246*(p.z+.072*p.x-a)/(b-a)))
 
     def whiskers(self,s,chin):
         # Taper from the whisker pads. Two fine arcs per cheek read clearly
@@ -405,9 +490,15 @@ class Fauna(PaintedAnimal):
         cat = self.name=='cat'
         start = len(self.points)
         if not (lop or cat or self.name=='squirrel'):
-            self.bulb((.164*s,neck+.114,.317),(.071,.075,.062),skin,7)
-            self.inset((.172*s,neck+.128,.371),.034,.035,'643c2c',s*.31,7,.009)
-            self.keep(start,.384)
+            # Recessed ear bowl and pinna share a rim. A separate flat
+            # insert would float clear of the ear during the flick.
+            self.loft([((x*s,neck+y,z),w,d,tint) for x,y,z,w,d,tint in [
+                (.148,.112,.263,0,0,skin),
+                (.151,.108,.305,.075,.075,skin),
+                (.165,.123,.352,.054,.057,skin),
+                (.174,.129,.365,.037,.041,'b27357'),
+                (.165,.128,.343,0,0,'4e2c27')]],7,(pi/2,0,0))
+            self.keep(start,.396)
             return
         base = vec((s*(.067 if lop else .109),neck+.071,.346))
         height = (.483 if hare else .438) if lop else .21 if cat else .251
@@ -467,8 +558,17 @@ class Fauna(PaintedAnimal):
             profile = [(-.463,0,.035),(-.391,.687,.043),(-.276,.974,.062),(-.168,1.058,.051),
                        (-.058,1.012,.019),(.062,.974,.015),(.178,.916,.04),(.267,.798,.067),(.346,0,.095)]
             width,height = (.229,.245) if marmot else (.206,.234)
+        # Eight complete rings between the two poles. Separate the rear
+        # and front openings by a continuous bridge across the waist.
+        profile.insert(4,tuple((a+b)*.5 for a,b in zip(profile[3],profile[4])))
+        stations = [-.326,-.245,-.168,-.069,.058,.15,.236,.326] if not squirrel else [-.30,-.227,-.15,-.068,.025,.098,.171,.235]
+        for k,z in enumerate(stations,1):
+            profile[k] = z,*profile[k][1:]
+        self.flank_range = profile[0][0],profile[-1][0]
         self.loft([((0,h+rise,z),r*width,r*height,'fff9ef') for z,r,rise in profile],
                   12,(pi/2,0,0))
+        openings = {1+12*k+j for k in (0,1,2,4,5,6) if not squirrel or k<3 for j in (1,10)}
+        self.faces = [f for f in self.faces if len(f)!=4 or f[0] not in openings]
         self.panel()
         self.keep(0,.169)
         self.chest_weights(0)
@@ -480,7 +580,7 @@ class Fauna(PaintedAnimal):
         start = len(self.points)
         self.loft([((0,h-.136,.221),0,0,c),((0,h-.106,.216),.114,.124,c),
                    ((0,h-.043,.214),.159,.167,c),((0,h+.057,.221),.176,.178,c),
-                   ((0,neck-.071,.249),.158,.167,c),((0,neck+.041,.277),.128,.122,c),
+                   ((0,neck-.071,.249),.158,.129 if squirrel else .167,c),((0,neck+.041,.277),.128,.122,c),
                    ((0,neck+.09,.28),0,0,c)],10,shape=throat)
         self.keep(start,.204)
         self.bone('Head',(0,neck-.05,.288),'Neck')
@@ -492,7 +592,7 @@ class Fauna(PaintedAnimal):
             'cat':       (.219,.197,.047,.565,.018),
             'marmot':    (.207,.214,.039,.631,.044),
             'squirrel':  (.188,.196,.045,.636,.025),
-            'otter':     (.193,.203,.038,.54,.03),
+            'otter':     (.193,.203,.038,.592,.039),
         }[name]
         level = neck+lift
         ysize = .833 if otter else .94 if squirrel else 1
@@ -525,7 +625,7 @@ class Fauna(PaintedAnimal):
             if k in (0,1,4,5,6):
                 col = blend(col,c,.39)
             return v,col
-        breadth = .121 if otter or marmot else .101
+        breadth = .113 if otter else .121 if marmot else .101
         self.loft([((0,snout+y,z),breadth*f,d,bib) for y,z,f,d in [
             (-.112,.479,0,0),(-.085,.492,.734,.068),(-.059,.504,.973,.079),
             (-.031,.507,1,.081),(-.003,.499,.822,.072),(.017,.481,.517,.058),
@@ -540,25 +640,21 @@ class Fauna(PaintedAnimal):
             self._runner_ear(s,neck,c)
             foot = '54352d' if otter or marmot else 'edb679' if squirrel or name=='rabbit' else CREAM
             self.part = 'Hips'
-            if not cat and not otter:
-                self.part = ('Left' if s>0 else 'Right')+'HindThigh'
-                start = len(self.points)
-                self.bulb((.136*s,.223,-.144),(.134,.208,.219),'fff5ec',10,4,(-.39,0,0))
-                self.flank(start,profile[0][0],profile[-1][0],h+.031,height)
-                self.keep(start,.207)
-            self.part = 'Hips'
             self.paw(s,-.174+s*.047 if cat or otter else -.04,foot,c,h,hind=True)
             if squirrel:
                 self.part = 'Chest'
                 start = len(self.points)
-                self.sweep([(.11*s,.441,.211),(.151*s,.371,.286),(.147*s,.365,.354),
-                            (.097*s,.389,.437),(.064*s,.418,.491)],
+                # Carry the nut below the arc of the dipping muzzle.
+                self.sweep([(.11*s,.441,.211),(.161*s,.351,.282),(.156*s,.289,.372),
+                            (.114*s,.296,.467),(.075*s,.327,.528)],
                            [.084,.078,.064,.052,.042],c,7)
-                self.bulb((.066*s,.422,.496),(.048,.057,.056),foot,6)
-                self.keep(start,.258)
+                self.bulb((.077*s,.331,.536),(.048,.057,.056),foot,6)
+                self.keep(start,.316)
             else:
                 self.paw(s,.287+s*(.067 if cat or otter else .017),foot,c,h)
             self.part = 'Head'
+        if otter:
+            self.tuck_belly(1,.78)
         # A shallow triangular leather nose transitions to the muzzle.
         start = len(self.points)
         pink = cat or rabbit
@@ -570,31 +666,35 @@ class Fauna(PaintedAnimal):
                    ((0,snout+.018,.556),w*.59,.017,'f2a18d' if pink else '68433b')],7)
         self.bare(start)
         self.keep(start,.491)
+        # Preserve a dark bridge back into the muzzle when the nose is
+        # reduced. Otherwise the entire leather nose becomes a floating face.
+        self.details.append(([start+2,start+7,start+10,start+14,start+19,start+21],.91))
         if rabbit:
-            self.bone('Tail',(0,h+.02,-.339),'Hips')
+            self.bone('Tail',(0,h+.097,-.373),'Hips')
             start = len(self.points)
-            self.bulb((0,h+.013,-.424),(.12,.133,.125),CREAM,9,4,(-.32,0,0))
+            self.bulb((0,h+.126,-.438),(.106,.113,.111),CREAM,9,4,(-.32,0,0))
             self.keep(start,.165)
         elif cat or squirrel:
             if squirrel:
                 start = len(self.points)
                 self.part = 'Chest'
-                self.loft([((0,y,.503),r,r,k) for y,r,k in [
-                    (.345,0,'9a4b25'),(.39,.063,'ad6233'),(.448,.079,'da9245'),
-                    (.457,.089,'623525'),(.493,.075,'6f4029'),(.511,.023,'50271c')]],8)
-                self.sweep([(0,.499,.503),(.012,.536,.487)],[.016,.01],WOOD,4,ends=True)
-                self.keep(start,.36)
+                self.loft([((0,y,.542),r,r,k) for y,r,k in [
+                    (.254,0,'9a4b25'),(.299,.063,'ad6233'),(.357,.079,'da9245'),
+                    (.366,.089,'623525'),(.399,.075,'6f4029'),(.413,.023,'50271c')]],8)
+                self.sweep([(0,.405,.542),(.012,.427,.561)],[.016,.01],WOOD,4,ends=True)
+                self.keep(start,.474)
                 # Full brush that rolls back into itself at the tip.
-                z = [-.21,-.365,-.488,-.567,-.592,-.569,-.478,-.356,-.233,-.17,-.188,-.256,-.314]
-                y = [.192,.201,.254,.366,.517,.657,.768,.827,.813,.734,.659,.634,.667]
-                radii = [.078,.099,.132,.157,.18,.193,.192,.18,.138,.106,.072,.044,0]
+                z = [-.301,-.436,-.531,-.567,-.592,-.569,-.478,-.356,-.233,-.17,-.188,-.256,-.314]
+                y = [.336,.334,.352,.41,.517,.657,.768,.827,.813,.734,.659,.634,.667]
+                radii = [.05,.063,.105,.147,.18,.193,.192,.18,.138,.106,.072,.044,0]
             else:
-                z = [-.257,-.408,-.516,-.578,-.584,-.559,-.492,-.444,-.439,-.488,-.566,-.606]
-                y = [.378,.34,.357,.437,.554,.658,.733,.811,.892,.941,.953,.947]
-                radii = [.054,.062,.064,.063,.059,.06,.062,.065,.066,.065,.057,0]
+                z = [-.36,-.444,-.516,-.578,-.584,-.559,-.492,-.444,-.439,-.488,-.566,-.606]
+                y = [.437,.418,.415,.469,.554,.658,.733,.811,.892,.941,.953,.947]
+                radii = [.047,.058,.064,.063,.059,.06,.062,.065,.066,.065,.057,0]
             start = len(self.points)
             self.bone('Tail',(0,y[0],z[0]),'Hips')
-            self.sweep([(.084*sin(j*.561),y[j],z[j]) for j in range(len(z))],radii,
+            # Keep the first two rings between the hocks through push-off.
+            self.sweep([(.084*sin(j*.561)*min(1,j*.25),y[j],z[j]) for j in range(len(z))],radii,
                        [CREAM if k>=10 else '913720' if cat and k%2 else c for k in range(len(z))],7)
             if squirrel:
                 self.panel(start)
@@ -608,10 +708,10 @@ class Fauna(PaintedAnimal):
             self.keep(start,.275)
             self.tail_tip(start,(.084*sin(4*.561),y[4],z[4]),4)
         elif marmot:
-            self.bone('Tail',(0,.191,-.353),'Hips')
+            self.bone('Tail',(0,.315,-.391),'Hips')
             start = len(self.points)
-            self.sweep([(0,.201,-.297),(.038,.144,-.413),(.115,.118,-.514),
-                        (.203,.112,-.57),(.295,.138,-.567)],[.101,.089,.082,.065,0],'60473a',7)
+            self.sweep([(0,.315,-.391),(.005,.264,-.469),(.061,.177,-.541),
+                        (.156,.149,-.593),(.258,.167,-.594)],[.06,.071,.071,.058,0],'60473a',7)
             self.keep(start,.192)
             self.part = 'Head'
             for s in (-1,1):
@@ -620,14 +720,14 @@ class Fauna(PaintedAnimal):
                 self.keep(start,.32)
         else:
             start = len(self.points)
-            self.bone('Tail',(0,h,-.34),'Hips')
-            self.sweep([(0,h,-.34),(0,.172,-.509),(.026,.09,-.703),(.124,.057,-.881),
-                        (.248,.043,-.944),(.355,.054,-.919)],[.132,.113,.083,.05,.029,0],c,7)
+            self.bone('Tail',(0,h,-.391),'Hips')
+            self.sweep([(0,h,-.391),(0,.184,-.548),(.026,.114,-.703),(.124,.069,-.881),
+                        (.248,.043,-.944),(.355,.054,-.919)],[.089,.102,.083,.05,.029,0],c,7)
             self.panel(start,scale=.62)
             for i in range(start,len(self.points)):
                 self.colours[i] = linear('ffede5')
             self.keep(start,.177)
-            self.tail_tip(start,(.026,.09,-.703),2)
+            self.tail_tip(start,(.026,.114,-.703),2)
 
     def tail_tip(self,start,pivot,ring):
         self.bone('TailTip',pivot,'Tail')
@@ -890,7 +990,10 @@ class Fauna(PaintedAnimal):
                 x = (.006*(j%2)+.017)*sin(pi*f)
                 hue = blend(fin,CREAM,f*(.88 if koi else .28))
                 for side in [-1,1]:
-                    row.append(self.point((x+.005*side,y,z),hue*(1 if j%2 else .77)))
+                    # Bring both sides together at the trailing and outer
+                    # edges. Keep separate normals for the two faces.
+                    half = .005 if f<1 and edge<1 else 0
+                    row.append(self.point((x+half*side,y,z),hue*(1 if j%2 else .77)))
             if last:
                 for k in [0,2,4]:
                     for side in [0,1]:
@@ -906,12 +1009,12 @@ class Fauna(PaintedAnimal):
             start = len(self.points)
             for s in (-1,1):
                 centre = self.point((s*.008,*root),colour)
-                row = [self.point((s*(.004+.004*(i%2)),y,z),
+                row = [self.point((0,y,z),
                                   blend(colour,CREAM,.56 if koi else .14)*(1 if i%2 else .71))
                        for i,(y,z) in enumerate(outline)]
                 for a,b in zip(row,row[1:]):
                     q = (centre,a,b)
-                    self.faces.append(q if s>0 else q[::-1])
+                    self.faces.append(q if (s>0)==(root[0]<0) else q[::-1])
             self.panel(start,detail=True)
             self.keep(start,.37)
 
@@ -1013,11 +1116,12 @@ class Fauna(PaintedAnimal):
             self.keep(shell,.09)
             for s in [-1,1]:
                 side = 'Left' if s>0 else 'Right'
-                self.bone(side+'Feeler',(.055*s,.225,.394),'Head')
+                self.bone(side+'Feeler',(.055*s,.199,.394),'Head')
                 feeler = len(self.points)
-                self.sweep([(.055*s,.251,.419),(.11*s,.249,.479),(.134*s,.223,.491)],
-                           [.028,.022,.012],'e5a65a',5,True)
-                self.keep(feeler,.33)
+                # Start within the mantle, clear of the swinging eyestalks.
+                self.sweep([(.034*s,.183,.368),(.099*s,.184,.455),(.139*s,.176,.495)],
+                           [.026,.018,.012],'e5a65a',4,True)
+                self.keep(feeler,.77)
                 self.bone(side+'Eye',(.052*s,.253,.383),'Head')
                 self.sweep([(.052*s,.253,.383),(.078*s,.365,.412),
                             (.116*s,.46,.434),(.128*s,.552,.443)],
@@ -1033,26 +1137,40 @@ class Fauna(PaintedAnimal):
             self.loft([((0,y,z),w,d,c) for y,z,w,d,c in [
                 (.028,.099,.079,.091,'c9964d'),(.063,.106,.139,.141,'eabd70'),
                 (.132,.115,.166,.172,'ffdc96'),(.174,.109,.189,.189,'ffedb2'),
-                (.211,.105,.193,.172,'ebbe70')]],12)
+                (.213,.103,.165,.157,'ebbe70')]],12)
             self.bone('Head',(0,.213,.041),'Hips')
             self.loft([((0,y,z),w,d,c) for y,z,w,d,c in [
                 (.183,.083,.185,.188,'597427'),(.21,.092,.226,.219,'dfca43'),
                 (.243,.099,.238,.22,'c6d83e'),(.281,.088,.217,.183,'8eb830'),
                 (.318,.054,.185,.138,'648c28'),(.344,.01,.094,.096,'719526')]],14)
-            self.panel()
+            # Project the same markings across the trunk and its limbs.
+            # Reusing a separate skin panel on each thigh breaks the dorsal
+            # stripe at the joint each time the frog crouches.
+            def skin(start):
+                for i in range(start,len(self.points)):
+                    x,y,z = self.points[i]
+                    self.samples[i] = (max(5,min(250,124+372*(z+.072*x))),
+                                       max(5,min(139,139-378*(y+.122*abs(x)))))
+            skin(0)
             for s in [-1,1]:
                 side = 'Left' if s>0 else 'Right'
                 self.bone(side+'Thigh',(.138*s,.145,-.086),'Hips')
                 hip = len(self.points)
-                self.bulb((.188*s,.12,-.117),(.137,.116,.177),'79962f',10,4,(.139,s*.268,0))
-                self.panel(hip,scale=.74)
+                self.bulb((.188*s,.12,-.135),(.132,.116,.157),'72932b',10,4,(.139,s*.268,0))
                 self.bone(side+'Arm',(.136*s,.169,.096),'Hips')
-                self.sweep([(.136*s,.169,.096),(.188*s,.12,.093),(.205*s,.071,.115),
+                shoulder = len(self.points)
+                self.sweep([(.136*s,.145,.096),(.188*s,.113,.114),(.205*s,.071,.135),
                             (.213*s,.055,.17),(.212*s,.029,.237)],
-                           [.053,.058,.036,.04,.026],['608129','99b02e','78922a','a2b63b','b1992e'],7)
+                           [.043,.048,.036,.04,.026],['698927','88a62b','78922a','a2b63b','b1992e'],7)
+                for i in range(shoulder,shoulder+7):
+                    self.weights[i] = {'Hips':.68,side+'Arm':.32}
                 self.bone(side+'Hock',(.156*s,.09,-.186),side+'Thigh')
+                heel = len(self.points)
                 self.sweep([(.156*s,.09,-.186),(.256*s,.045,-.091),(.253*s,.028,.099)],
                            [.079,.049,.034],['597024','91a639','dc9b31'],6,True)
+                self.keep(heel,.26)
+                self.details.append(([i for i in range(heel,len(self.points)) if self.points[i].y<.012],.74))
+                skin(hip)
                 self.part = 'Head'
                 # Colour the raised orbit itself, keeping the gold ring
                 # flush against the eye even in a grazing side view.
@@ -1076,7 +1194,7 @@ class Fauna(PaintedAnimal):
                     self.sweep([(.211*s,.028,.218),(.212*s+.054*j,.018,.317-.026*abs(j))],
                                [.018,.014],'dbab39',4)
                     self.bulb((.212*s+.054*j,.016,.317-.026*abs(j)),(.022,.014,.025),'ffb931',5,1)
-                    self.keep(toe,.23)
+                    self.keep(toe,.465)
         elif self.name=='bee':
             self.bone('Hips',(0,.093,.089))
             self.bone('Abdomen',(0,.049,.012),'Hips')
@@ -1132,8 +1250,8 @@ class Fauna(PaintedAnimal):
                 self.part = 'Head'
                 self.gaze((s*.072,.103,.291),.039,s*.437,1.09)
                 self.bone(side+'Ear',(.071*s,.111,.197),'Head')
-                self.ear((.071*s,.111,.197),(.112*s,.266,-.058),.083,.076,'703f36','ea9982')
-                self.bone(side+'Wing',(.076*s,0,.138),'Hips')
+                self.ear((.071*s,.119,.211),(.085*s,.251,.026),.080,.069,'703f36','ea9982')
+                self.bone(side+'Wing',(.076*s,0,-.039),'Hips')
                 self.bone(side+'Hand',(.527*s,.217,.154),side+'Wing')
                 self.part = side+'Wing'
                 wing_start = len(self.points)
@@ -1142,14 +1260,19 @@ class Fauna(PaintedAnimal):
                 for j in range(10):
                     f = j/9
                     d = .246*sin(f*2.855)
-                    length = .018+(.316+.165*(1-f))*(1-f**4)
+                    # The inner wing stops at the ribcage. A full-length
+                    # root folds through the feet and the opposite wing
+                    # when the shoulder rolls into the downstroke.
+                    taper = max(0,1-3*f)
+                    sweep = max(0,1-1.8*f)
+                    length = .018+(.316+.165*(1-f))*(1-f**4)-.395*taper
                     x = s*(.072+.799*f)
                     row = []
                     for k in range(3):
                         # The wrist and the tips of the four elongated fingers
                         # support a double-sided membrane, tapered at the tip.
-                        y = d+(.056*(k%2)-.103*k+.032*k*sin(pi*j/3)**2)*(1-.95*f**3)
-                        z = .138+.053*sin(pi*f)-.5*(length-.127*sin(pi*j/3)**2)*k
+                        y = d+(.056*(k%2)-.103*k+.032*k*sin(pi*j/3)**2)*(1-.95*f**3)*(1-.8*taper)
+                        z = .138+.053*sin(pi*f)-.177*sweep-.5*(length-.127*sin(pi*j/3)**2)*k
                         for layer in [0,1]:
                             row.append(self.point((x,y-.009*layer,z),'814539' if j%3==0 else 'cc917c'))
                     if last:
@@ -1160,16 +1283,17 @@ class Fauna(PaintedAnimal):
                                 self.faces.append(face if (s>0)!=(layer==1) else face[::-1])
                     last = row
                 self.panel(wing_start,top=True)
-                self.sweep([(.076*s,0,.138),(.341*s,.205,.181),(.527*s,.245,.19),
-                            (.707*s,.19,.167),(.87*s,.07,.137)],[.04,.03,.022,.018,0],'783f33',5)
+                self.sweep([(.076*s,0,-.058),(.341*s,.205,.102),(.527*s,.245,.19),
+                            (.707*s,.19,.167),(.87*s,.07,.137)],[.035,.028,.022,.018,0],'783f33',5)
                 # Thin finger ridges lead out from the wrist to the two
                 # scallop tips. Keep the edge crease visible from below.
                 for j in [3,6]:
                     f = j/9
                     x = s*(.072+.799*f)
                     length = .018+(.316+.165*(1-f))*(1-f**4)
-                    self.sweep([(x,.246*sin(f*2.855),.138+.053*sin(pi*f)),
-                                (x,.246*sin(f*2.855)-.047*(1-.95*f**3),.138+.053*sin(pi*f)-length*.5),
-                                (x,.246*sin(f*2.855)-.206*(1-.95*f**3),.138+.053*sin(pi*f)-length)],
+                    front = .138+.053*sin(pi*f)-.177*max(0,1-1.8*f)
+                    self.sweep([(x,.246*sin(f*2.855),front),
+                                (x,.246*sin(f*2.855)-.047*(1-.95*f**3),front-length*.5),
+                                (x,.246*sin(f*2.855)-.206*(1-.95*f**3),front-length)],
                                [.017,.014,0],'6f392d',4)
                 self.blend_joint(wing_start,lambda p:abs(p.x),side+'Wing',side+'Hand',.378,.668)

@@ -222,7 +222,7 @@ export class WorldSession {
       void Promise.all([import('../world/AmbientLife'), import('../world/AmbientCrowd')]).then(([{ AmbientLife }, { AmbientCrowd }]) => {
         if (this.streamer !== streamer) return;
         this.crowd = new AmbientCrowd(streamer.root, { load: (path) => this.assets.gltf(path, 'later'), ground: this.lifeGround, isLoaded: this.crowdLoaded });
-        this.life = new AmbientLife((path) => this.assets.gltf(path, 'later'), (obj) => this.renderer.compile(obj), this.lifeCells);
+        this.life = new AmbientLife((path) => this.assets.gltf(path, 'later'), (obj) => this.renderer.compile(obj), this.lifeCells, undefined, streamer.obstacles);
         streamer.root.add(this.life.root);
       }).catch((err: unknown) => {
         this.lifeAfter = performance.now() / 1000 + 30;

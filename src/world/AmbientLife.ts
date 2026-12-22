@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import type { Obstacles } from './animalSpace';
 import type { AnimalPose } from './animalRig';
 import { dressBatch } from './populationMesh';
 import type { ViewQuality } from './rings';
@@ -121,6 +122,8 @@ interface AnimalSlot {
   x: number;
   z: number;
   heading: number;
+  pitch?: number;
+  roll?: number;
   state: AnimalState;
   dist2: number;
   /** A flyer's orbit, built once. */
@@ -188,7 +191,7 @@ export class AmbientLife {
   private animalDraws = 0;
 
   /** Built with no habitats of its own, it shows the game's and, once registered, the expansion's. */
-  constructor(private readonly load: Loader, private readonly warm: Warm, cells?: GroveCells, habitatsOfAnimals?: readonly AnimalHabitat[]) {
+  constructor(private readonly load: Loader, private readonly warm: Warm, cells?: GroveCells, habitatsOfAnimals?: readonly AnimalHabitat[], private readonly obstacles?: Obstacles) {
     this.root.name = 'Ambient wildlife';
     this.animalRoot.name = 'Ambient animals';
     if (habitatsOfAnimals) this.extraAnimals = -1;
@@ -327,7 +330,7 @@ export class AmbientLife {
     choices.sort(byAnimalDistance);
 
     for (const b of this.animalBatches.values()) b.count = 0;
-    this.animalsShown = 0;
+    this.lastAnimals.length = this.animalsShown = 0;
     const o = this.dummy;
     for (const s of choices) {
       if (this.animalsShown >= ANIMAL_COUNTS[quality]) break;
@@ -337,10 +340,10 @@ export class AmbientLife {
       if (homeY === null) continue;
       const batch = this.animalBatch(h.species);
       if (batch.count >= ANIMAL_MAX) continue;
-      let y: number, pitch = 0, roll = 0, cruise = 0, scale = sp.size * (0.9 + 0.2 * ((s.index * 0.37) % 1));
+      let y: number, pitch = 0, roll: number, cruise = 0, scale = sp.size * (0.9 + 0.2 * ((s.index * 0.37) % 1));
       if (sp.shape === 'fish') {
         // Swim a slow ring under the surface, never above it.
-        const t = now * (.27 + .034 * s.index) + s.seed;
+        const t = now * .31 + s.seed;
         const a = t + .115 * Math.sin(2 * t + s.seed), r = h.radius * (.55 + .4 * ((s.index * .31) % 1));
         const nx = h.x + r * Math.cos(a), nz = h.z + r * Math.sin(a);
         s.heading = Math.atan2(-Math.sin(a), Math.cos(a));
@@ -360,7 +363,9 @@ export class AmbientLife {
         if (!batch.pose) scale *= 0.75 + 0.5 * Math.abs(Math.sin(now * 14 * pose.flapSpeed + s.index));
       } else {
         this.stepGround(s, sp.shape, x, z, running, dt, now, scale, batch.pose);
-        const gy = ground(s.x, s.z);
+        const gy = batch.pose ? batch.pose.settle(s, scale, x, z, this.lastAnimals, ground, this.obstacles) : ground(s.x, s.z);
+        pitch = s.pitch ?? 0;
+        roll = s.roll ?? 0;
         if (gy === null) continue;
         y = gy;
         // Graze: dip the head and rise. A bolting animal holds itself level and stretches out.
@@ -375,7 +380,6 @@ export class AmbientLife {
       this.animalsShown++;
       this.lastAnimals[this.animalsShown - 1] = s;
     }
-    this.lastAnimals.length = this.animalsShown;
     this.animalDraws = 0;
     for (const b of this.animalBatches.values()) {
       b.mesh.count = b.count;

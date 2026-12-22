@@ -73,6 +73,7 @@ interface Cell {
   /** Resolution being built in the worker (0: none). */
   building: number;
   colliders: boolean;
+  shapes?: CellColliders['shapes'];
   props: boolean;
   /** Bumped when the cell unloads, so late async results for it are dropped. */
   gen: number;
@@ -296,7 +297,9 @@ export class CellStreamer {
     const sink = this.sink;
     if (sink) {
       if (c.level === 'active' && c.heights && c.data && !c.colliders) {
-        sink.loadCell(cellColliders(c.data.json, c.heights, this.region.manifest));
+        const payload = cellColliders(c.data.json, c.heights, this.region.manifest);
+        c.shapes = payload.shapes;
+        sink.loadCell(payload);
         c.colliders = true;
         this.counters.collidersLoaded++;
       } else if (c.level === 'visual' && c.colliders && !c.anchored && sink.unloadCell(c.cx, c.cz) !== false) {
@@ -509,6 +512,9 @@ export class CellStreamer {
     if (view.waitingForGround) return false;
     return groundCells(x, z, playing).every(([cx, cz]) => !this.region.has(cx, cz) || view.cellReady(cx, cz));
   }
+
+  /** Reuse the fixed shapes while their cell is resident. */
+  readonly obstacles = (cx: number, cz: number) => this.cells.get(cellKey(cx, cz))?.shapes;
 
   /** Terrain height (m) at a world point, if its cell's heights are decoded. */
   heightAt(x: number, z: number): number | null {

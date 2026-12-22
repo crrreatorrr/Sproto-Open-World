@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { settle, steer } from './animalSpace';
 
 interface Slot {
   seed: number;
@@ -18,8 +19,9 @@ interface Clock {
   z: number;
 }
 
-interface GroundSlot extends Slot { heading: number }
+interface GroundSlot extends Slot { heading: number; normal?: number }
 export interface AnimalPose {
+  settle: typeof settle;
   (row: number, slot: Slot, now: number, dt: number, size: number, cruise: number): void;
   step(slot: GroundSlot, heading: number, distance: number, dt: number, size: number, now: number): void;
 }
@@ -138,7 +140,7 @@ export function animalRig(batch: THREE.InstancedMesh, species: string, asset: GL
     const flee = slot.state === 'flee';
     const phase = c.stride / moveDuration;
     const airborne = hop && phase > .19 && phase < .77;
-    const delta = heading - slot.heading;
+    const delta = steer(slot, heading) - slot.heading;
     const turn = Math.atan2(Math.sin(delta), Math.cos(delta));
     const rate = (crawl ? 1 : flee ? 10 : size > 1 ? 2.1 : 4.5) * dt;
     if (distance > 0 && !airborne) {
@@ -198,5 +200,5 @@ export function animalRig(batch: THREE.InstancedMesh, species: string, asset: GL
     rows.set(skeleton.boneMatrices!, row * stride);
     poses.needsUpdate = true;
   }
-  return Object.assign(sample, { step });
+  return Object.assign(sample, { step, settle });
 }
