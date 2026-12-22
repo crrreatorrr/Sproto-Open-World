@@ -56,6 +56,41 @@ function patch(x,y,w,h,angle,c) {
     ${rect(0,0,w,h,c)}<rect x="1" y="1" width="${w-2}" height="${h-2}"
     fill="none" stroke="#efd5a9" stroke-dasharray="3.3 2" stroke-width="1.5"/></g>`;
 }
+// The long coat island wraps over each side of the horse as a saddle blanket.
+// Keep the upper field quiet behind the panniers and turn the braid at the corners.
+function wardenCloth(alder) {
+  const base=alder?'#27325b':'#175e5b', edge=alder?'#131e40':'#0b4142';
+  const brass=alder?'#ffdfa2':'#e9ab48', pale=alder?'#fff6d7':'#ffe18a';
+  const silk=alder?'#8093c7':'#4aaca0';
+  const star=(x,y,size)=>`<g transform="translate(${x} ${y}) scale(${size})">
+    ${fill('M0 -6L1.6 -1.4L5 0L1.6 1.4L0 6L-1.6 1.4L-5 0L-1.6 -1.4Z',pale)}</g>`;
+  const braid=(x,y,n)=>`<g transform="translate(${x} ${y})">${repeat(n,j=>
+    line(`M${8*j} 0l4 -1.5l4 1.5`,pale,1.65)+line(`M${8*j} 0l4 1.5l4 -1.5`,brass,1.65))}</g>`;
+  const mountains=(x,y)=>`<g transform="translate(${x} ${y})">
+    ${fill('M-20 5L-9 -3L-4 1L3 -7L16 5Z',silk,.72)}
+    ${line('M-20 5L-9 -3L-4 1M-8 5L3 -7L16 5',brass,1.85)}
+    ${fill('M-1 -2L3 -7L8 -2L4 -3L2 -1Z',pale)}${star(-8,-9,.88)}</g>`;
+  const vine=(x,y)=>`<g transform="translate(${x} ${y})">
+    ${line('M-19 3Q-9 7 0 -1T19 -4',brass,1.85)}
+    ${fill('M-12 4Q-19 2 -18 -5Q-11 -4 -12 4M-6 3Q-11 -3 -5 -9Q-1 -4 -6 3M0 0Q9 -3 12 4Q4 7 0 0M7 -5Q8 -12 16 -12Q14 -6 7 -5',brass)}
+    ${dot(0,-7,1.8,pale)+dot(16,1,1.9,pale)}</g>`;
+  const emblem=alder?mountains:vine;
+  let s=rect(0,0,256,144,base);
+  s+=rect(0,66,256,30,edge)+rect(0,118,256,26,edge);
+  for(const x of [17,235]) {
+    s+=rect(x,0,4,94,brass)+rect(x+1,0,1.5,93,pale);
+    s+=repeat(8,j=>rect(x+(x<100?7:-5),j*8,1.8,4,silk));
+  }
+  s+=rect(19,65,218,1.6,brass)+braid(20,90,27)+rect(0,117,256,1.6,silk)+braid(0,138,32);
+  s+=repeat(5,j=>emblem(42+j*43,81))+repeat(6,j=>emblem(21+j*42.5,131));
+  // An inlaid shoulder badge and small woven diamonds over the flanks.
+  s+=repeat(16,j=>fill(`M${8+j*16} 60l3 2l-3 2l-3 -2Z`,silk,.83));
+  s+=rect(0,96,256,3,edge);
+  if(alder) s+=repeat(8,j=>star(16+j*32,109,j%2?.73:.5));
+  else s+=repeat(8,j=>line(`M${j*32} 104q16 10 32 0`,silk,1.5,.78));
+  return s;
+}
+
 function pattern(i,[cloth,trim],crowd) {
   const style = ({honey_pepe:'plain',suds:'plain',dock_kid_a:'wave',dock_kid_b:'plain',ferro_boatman:'wave',
     ice_fisher_a:'wave',ice_fisher_b:'fish',fisher_reed:'plain',pilgrim_sage:'shell',herder_brindle:'diamond',
@@ -68,7 +103,7 @@ function pattern(i,[cloth,trim],crowd) {
     dock_kid_a:'#54414a',dock_kid_b:'#306378',tuck:'#936142',suds:'#4e5d86',truffle:'#74703b',
     brushwell:'#375461',brother_rake:'#66504a',ice_fisher_b:'#a83732',herder_brindle:'#a23f34'})[i]??dye;
   const cape = ({villager:'#326354',shopper:'#782d31',guard:'#2f4157',honey_pepe:'#dd8d1a'})[i] ?? coat;
-  const thread=({rowan:'#ffbd52',honey_pepe:'#d78a26',miss_quill:'#f7bb6f',ferro_boatman:'#364e78',pilgrim_sage:'#a25439',
+  const thread=({honey_pepe:'#d78a26',miss_quill:'#f7bb6f',ferro_boatman:'#364e78',pilgrim_sage:'#a25439',
     old_rook:'#967654',suds:'#b99460',truffle:'#ccaf78',brother_rake:'#dfba8d',tuck:'#522d23',
     old_murmur:'#f6d2ab',brushwell:'#edbf83',porter:'#e2b379'})[i]??(crowd?'#'+trim:cream);
   let s = rect(0,0,256,256,'white') + rect(0,0,256,96,coat);
@@ -112,6 +147,7 @@ function pattern(i,[cloth,trim],crowd) {
   if (i==='old_rook') s+=patch(74,109,20,25,-16,'#a07253')+patch(157,104,19,26,13,'#786051');
   if (i==='guard') s+=stamp('shield',gold,128,124,2);
   if (i==='brother_rake') s+=line('M128 104V122M122 111H134',gold,3);
+  if (i==='rowan'||i==='alder') s=rect(0,0,256,256,'white')+wardenCloth(i==='alder');
   if (!crowd) {
     const flour=i==='tuck';
     const apronThread=({truffle:'#a34121',honey_pepe:'#d5790d',tuck:'#704027'})[i]??dye;
@@ -254,6 +290,12 @@ function shade(pixels,key,crowd,[linen,small,hide,straw,hair]) {
     if(d===undefined) {
       pixels.fill(255,k,k+3);
       continue;
+    }
+    if (key==='rowan'||key==='alder') {
+      if (y<144) {
+        // Two-tone diagonal twill. Darken the warp at the turn of the hem.
+        d=d*.72+.039*Math.cos(1.56*x+1.2*y)+.022*Math.sin(1.74*x-1.5*y);
+      }
     }
     // Reflected gold in the highlights keeps dark folds legible.
     for(let c=0;c<3;c++) {

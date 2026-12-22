@@ -149,6 +149,10 @@ export class PortraitStudio {
       bindCondorTrails(model.root);
       this.camera.position.set(0.37, 0.13, 1.05);
       this.camera.lookAt(0, 0, 0.18);
+    } else if (key === 'npc_nobu') {
+      // Frame the ears, projecting muzzle and kerchief together.
+      this.camera.position.set(-0.51, 0.93, 2.05);
+      this.camera.lookAt(0, 0.85, 0.49);
     } else if (key === 'npc_gorilla') {
       // The muzzle projects forward of the chest in the four-point stance.
       this.camera.position.set(0.48, 1.44, 2.79);

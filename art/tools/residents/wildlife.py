@@ -12,14 +12,14 @@ KINDS = {
 
 class Companion(Model):
     def coat_uv(self,me):
-        """Unwrap once for both coat and glow. Pixel bounds match companions.mjs."""
+        """Fur and kerchief, or mushroom cap and gill light. Pixel bounds match companions.mjs."""
         panels = {
-            'hull': (0,0,256,100), 'scarf': (0,100,256,48),
-            'plate': (0,148,128,64), 'mask': (128,148,128,64),
-            'joint': (48,212,80,44), 'bib': (128,212,80,44),
+            'pelt': (0,0,256,100), 'scarf': (0,100,256,48),
+            'fur': (0,148,128,64), 'face': (128,148,128,64),
+            'bib': (0,212,208,44),
             'stem': (0,184,208,72), 'veil': (0,0,256,184),
         }
-        layer = me.uv_layers.new(name='Enamel' if self.name=='npc_nobu' else 'Veil')
+        layer = me.uv_layers.new(name='Double coat' if self.name=='npc_nobu' else 'Veil')
         for face in me.polygons:
             coords = [self.uvs.get(i) for i in face.vertices]
             wraps = coords[0] and max(c[1] for c in coords)-min(c[1] for c in coords)>.5
@@ -30,11 +30,7 @@ class Companion(Model):
                     part,u,v = coord
                     if part=='lamp':
                         x = 244
-                    elif len(coords)>4:
-                        if part=='joint' and v==1:
-                            # Round engraved bolt face, inset into the cylindrical rim.
-                            x,y = 24+18*sin(u*tau),234+18*cos(u*tau)
-                    else:
+                    elif len(coords)<=4:
                         l,t,w,h = panels[part]
                         if wraps and u<.5:
                             u += 1
@@ -55,73 +51,192 @@ class Companion(Model):
                            for a in [0,pi/2,pi,3*pi/2]])
 
     def herd(self):
-        silver,steel,brass = 'b7cbdf','304157','dd8e33'
-        body,face,hooves = silver,steel,steel
-        h = .607
-        self.bone('Hips',(0,h,0))
-        def patches(p,c,k,i,t):
-            c = linear(steel if k in [1,3,4,5,7] else silver)
-            p.z += .042*cos(4.2*k/9-.6)
-            return p,c*(1-.18*cos(t))
-        rx,ry = .204,.218
-        profile = [(-.497,.37),(-.437,.78),(-.324,1),(-.199,.943),(-.042,.916),
-                   (.094,1.01),(.243,1.052),(.354,.872),(.439,.485)]
-        self.lathe((0,h,0),[(z,r*rx,r*ry,body) for z,r in profile],11,(pi/2,0,0),style=patches,paint='hull')
+        # Nobu. The tuck behind the ribs and the swept-back hock keep the
+        # silhouette athletic beneath the longer white guard hairs.
+        white,cream,shade = 'ffffff','fff7ec','e7daca'
+        self.bone('Hips',(0,.617,0))
+        def trunk(p,col,k,j,t):
+            p.z -= .053*cos(tau*k/14) + .018*sin(3*t+.83*k)*.28
+            return p,col*(.968-.096*cos(t))
+        start = len(self.points)
+        ribs = [(-.523,.024,.033),(-.511,.093,.117),(-.486,.154,.175),(-.403,.191,.201),
+                (-.299,.185,.192),(-.205,.164,.171),(-.116,.166,.178),
+                (-.018,.178,.204),(.103,.198,.233),(.208,.207,.26),
+                (.317,.209,.261),(.402,.193,.23),(.484,.149,.16),(.539,.063,.085)]
+        self.lathe((0,.593,0),[(z,w,d,white) for z,w,d in ribs],16,(pi/2,0,0),style=trunk)
+        for i in range(len(self.points)-start):
+            k,j = divmod(i,16)
+            self.uvs[start+i] = ('pelt',(ribs[k][0]+.523)/1.062,1-abs(j/8-1))
 
-        for s in [-1,1]:
-            for end in [-1,1]:
-                a,z = .155*s,end*.295+s*.031
-                knee = z-.099 if end<0 else z+.023
-                r,skin,fetlock = 1,body,body
-                def bend(p,col,k,j,t):
-                    p.z += [.019,.017,0,-.027,knee-z,.064 if end<0 else -.024,0,-.019][k]
+        for s in (-1,1):
+            for hind in [True,False]:
+                x = .123*s
+                z = (-.501 if hind else .333)+s*(-.044 if hind else .048)
+                leg = [(0,.062,.076,.023),(.036,.076,.088,.023),
+                       (.085,.065,.075,-.002),(.124,.049,.052,-.024)]
+                if hind:
+                    leg += [(.194,.047,.049,-.019),(.247,.058,.073,-.012),(.327,.071,.099,.049),
+                            (.433,.099,.145,.133),(.548,.113,.162,.157),(.674,.096,.136,.15),
+                            (.756,.038,.074,.147)]
+                else:
+                    leg += [(.206,.049,.053,-.016),(.29,.057,.072,-.02),(.36,.075,.094,-.025),
+                            (.429,.086,.108,-.031),(.531,.108,.131,-.027),(.637,.091,.12,-.024),
+                            (.751,.032,.067,-.024)]
+                def muscle(p,col,k,j,t):
+                    p.z += leg[k][3]
+                    p.x += s*(.013*sin(k*pi/10)-.044*max(0,k-8))
                     return p,col
-                self.lathe((a,0,z),[(y,r*width,r*depth,tint) for y,width,depth,tint in [
-                    (0,.071,.101,hooves),(.058,.069,.092,hooves),(.089,.054,.069,hooves),
-                    (.137,.044,.05,fetlock),(h*.51,.061,.065,skin),
-                    (h*.767,.097,.125 if end<0 else .091,body),(h,.127,.137,body),(h*1.159,.066,.067,body)]],
-                    6,style=bend,paint='plate')
-                for y,b,r in [(h,z,.141),(h*.512,knee,.069),(.15,z,.05)]:
-                    self.oval((a,y,b),(r,r*1.22,r),steel,paint='mask')
-                    self.path([(a,y,b),(a+s*r,y,b),(a+s*r*1.16,y,b)],[r*.77,r*.72,r*.49],[silver,brass,brass],9,paint='joint')
+                self.lathe((x,0,z),[(y,w*1.085,d*1.064,cream if y<.13 else white) for y,w,d,_ in leg],
+                           10,style=muscle,paint='fur')
+                for j in range(-1,2):
+                    self.oval((x+.041*j,.036,z+.088-.013*abs(j)),(.031,.038,.057),
+                              cream,7,4,(-.156,j*.089,0),paint='fur')
 
-        self.bone('Tail',(0,h,-.351),'Hips')
-        self.path([(0,h+.08,-.35),(0,h+.078,-.54),(.1,h+.12,-.688),
-                   (.175,h+.286,-.73)],[.05,.037,.058,.007],[steel,brass,silver,IVORY],7,paint='plate')
+        self.bone('Tail',(0,.741,-.391),'Hips')
+        curl = [(0,.698,-.386),(0,.759,-.499),(.019,.859,-.54),(.031,.949,-.51),
+                (.049,1.003,-.43),(.068,1.017,-.337),(.085,.993,-.251),
+                (.106,.93,-.201),(.13,.86,-.197),(.164,.811,-.241),
+                (.18,.786,-.297),(.184,.83,-.349),(.177,.879,-.357)]
+        self.path(curl,[.056,.071,.089,.112,.121,.13,.131,.126,.111,.091,.075,.052,.012],
+                  white,12,paint='fur')
+        for i in [2,3,4,5,6]:
+            a = vec(curl[i])
+            axis = (vec(curl[i+1])-a).normalized()
+            outer = vec((.35,axis.z,-axis.y))
+            self.path([a+.05*outer,a+.102*outer+.038*axis,a+.119*outer+.081*axis],
+                      [.039,.034,.002],cream,5,paint='fur')
+
         self.part = 'Hips'
-        head = h+.411
-        self.path([(0,h,.211),(0,h+.121,.351),(0,head-.082,.416),(0,head,.477)],
-                  [.191,.163,.121,.104],[body,body,face,face],9,paint='plate')
-        self.lathe((0,h+.179,.393),[(-.124,.127,.18,'9e231d'),(.02,.212,.2,'dc3123'),(.065,.196,.187,'fd5730')],12,(.51,0,0),paint='scarf')
-        self.lathe((0,h,.548),[(-.175,.012,.014,'992116'),(-.134,.034,.027,'f3ad43'),
-                   (.039,.157,.059,'bd251a'),(.133,.185,.063,'e23e24'),(.156,.164,.053,'a01f13')],10,paint='bib')
-        self.bone('Head',(0,head,.464),'Hips')
+        self.path([(0,.593,.269),(0,.703,.357),(0,.808,.415),
+                   (0,.896,.469),(0,.988,.504),(0,1.079,.519)],
+                  [.211,.215,.226,.229,.216,.136],white,16,paint='fur')
+        # Slightly overhanging ruff with feathered tips along the cheeks.
+        for s in (-1,1):
+            for j in range(4):
+                z = .345+.076*j
+                self.path([(.123*s,.982,z+.031),(.185*s,.923,z),(.207*s,.868,z-.036),
+                           (.203*s,.831+.021*cos(j*2),z-.078)],
+                          [.07,.079,.05,.003],white,6,paint='fur')
 
-        self.oval((0,head,.502),(.176,.176*1.038,.196),face,12,6,paint='mask')
-        self.oval((0,head-.062,.661),(.092,.081,.142),steel,10,5,(.127,0,0),paint='mask')
-        self.oval((0,head-.052,.782),(.061,.041,.034),DARK,7,3)
+            # Guard hairs break the outline over the haunch and under the chest.
+            for j in range(3):
+                y = .697-.068*j
+                self.path([(.132*s,y,-.393),(.148*s,y-.036,-.451),
+                           (.136*s,y-.087,-.508),(.117*s,y-.117,-.551)],
+                          [.052,.054,.033,.002],cream,5,paint='fur')
+            for j in range(2):
+                z = .19-.104*j
+                self.path([(.092*s,.416,z),(.095*s,.382+.022*j,z-.057),
+                           (.084*s,.352+.029*j,z-.129)],
+                          [.043,.039,.003],white,5,paint='fur')
+        self.kerchief()
+        self.bone('Head',(0,.981,.498),'Hips')
+        self.akita_head()
+
+    def kerchief(self):
+        # Folds run from the knot at the shoulder to the long triangular point.
+        white = 'ffffff'
+        for side in [1,-1]:
+            last = []
+            for k in range(6):
+                row = []
+                v = k/5
+                for i in range(17):
+                    a = (i-8)*pi/16
+                    point = max(0,1-abs(i-8)/8)
+                    r = .239+.011*sin(k*3.61+.48*i)+.011*sin(v*pi)
+                    y = .776+.107*v-side*.122*cos(a)
+                    if side==1:
+                        y -= point*.184*(1-v)
+                    z = .377+side*r*cos(a)+.042*v+.073*max(0,-side)*cos(a)
+                    idx = self.point((side*r*sin(a),y,z),white)
+                    row.append(idx)
+                    if side==1:
+                        self.uvs[idx] = ('bib',i/16,v+(1-point)*(1-v)*.912)
+                    else:
+                        self.uvs[idx] = ('scarf',i/16,v)
+                    if i and k:
+                        self.faces.append((last[i-1],last[i],idx,row[i-1]))
+                last = row
+            # Roll the top edge in towards the neck.
+            hem = []
+            for i,idx in enumerate(last):
+                p = self.points[idx].copy()
+                p.x *= .86
+                p.z = .419+(p.z-.419)*.86
+                p.y -= .012
+                hem.append(self.point(p,white))
+                self.uvs[hem[-1]] = ('scarf',i/16,.86)
+                if i:
+                    self.faces.append((last[i-1],idx,hem[i],hem[i-1]))
+        self.oval((-.222,.848,.295),(.078,.071,.079),white,10,5,(.11,.35,-.28),paint='scarf')
+        for delta in [(-.105,-.039,-.237),(-.104,-.193,-.224),(-.076,-.243,-.084)]:
+            d,q = vec(delta),vec((-.234,.846,.271))
+            self.path([q,q+d*.42+vec((-.011,.014,0)),q+d*.73,q+d],
+                      [.026,.046,.036,.004],white,6,paint='scarf')
+
+    def akita_head(self):
+        fur = 'fffefa'
+        # Broad temples taper into a short, deep wedge-shaped muzzle.
+        profile = [(-.195,.081,.091,.549),(-.168,.132,.151,.555),(-.123,.186,.184,.54),
+                   (-.07,.231,.203,.537),(-.014,.23,.211,.536),(.043,.215,.204,.536),
+                   (.102,.182,.18,.533),(.149,.145,.149,.532),(.182,.095,.101,.529),
+                   (.196,.039,.042,.527)]
+        start = len(self.points)
+        def cranium(p,col,k,j,t):
+            p.z += profile[k][3]
+            return p,col
+        self.lathe((0,1.031,0),[(y,w,d,fur) for y,w,d,z in profile],20,style=cranium)
+        for i in range(start,len(self.points)):
+            x,y,z = self.points[i]
+            self.uvs[i] = ('face',.5+x/.465,(y-.836)/.391)
+        self.lathe((0,1.006,0),[(z,w,d,fur) for z,w,d in [
+            (.579,.128,.115),(.663,.137,.117),(.733,.113,.092),(.789,.089,.077),
+            (.832,.072,.058),(.86,.044,.033)]],14,(pi/2,0,0),paint='fur')
+        self.oval((0,.931,.738),(.098,.061,.111),'f2e5d4',12,5,paint='fur')
+        self.oval((0,1.025,.859),(.059,.045,.036),'231f28',12,6,(-.23,0,0))
+        self.path([(0,1.024,.89),(0,.995,.876),(0,.965,.855)],
+                  [.004,.005,.006],'15131a',5)
         for s in [-1,1]:
-            self.oval((.128*s,head+.033,.633),(.076,.066,.059),'152133',10,4)
-            self.oval((.128*s,head+.033,.672),(.049,.028,.033),'3cfff6',9,4,(0,s*.291,s*.19),paint='lamp')
-            self.oval((.113*s,head+.039,.696),(.014,.014,.013),'ddffff',6,3,paint='lamp')
-            self.path([(.092*s,head+.054,.464),(.121*s,head+.204,.449),(.158*s,head+.371,.403)],
-                      [.075,.067,.002],[steel,brass,silver],paint='plate')
-            self.oval((.128*s,head+.095,.581),(.073,.033,.111),silver,paint='mask')
-            self.path([(.152*s,head,.485),(.201*s,head,.485),(.219*s,head,.485)],
-                      [.086,.09,.059],[steel,brass,silver],10,paint='joint')
-            self.path([(.146*s,head+.191,.521),(.161*s,head+.325,.44)],[.031,.004],'c9812a')
-            self.path([(.087*s,head-.096,.706),(.072*s,head-.108,.757),(0,head-.115,.78)],.009,'11192a')
-            self.part = 'Hips'
-            self.path([(.166*s,h+.124,.573),(.109*s,h+.044,.589),(.025*s,h-.096,.574),(0,h-.126,.572)],
-                      [.012,.011,.007,.006],GOLD,5)
-            for end in [-1,1]:
-                z = .295*end+s*.031
-                a = .155*s
-                for k in [-1,0,1]:
-                    self.oval((a+k*.046,.034,z+.08),(.031,.041,.054),silver,7,4,paint='mask')
-                self.path([(a+s*.152,h,z),(a+s*.179,h,z),(a+s*.184,h,z)],
-                          [.075,.061,.043],[brass,steel,silver],10,paint='joint')
-            self.part = 'Head'
+            self.oval((.029*s,1.026,.887),(.012,.009,.006),'09090d',7,3,(0,s*.39,.16*s))
+            self.path([(0,.965,.854),(.051*s,.949,.826),(.082*s,.941,.792),
+                       (.101*s,.944,.758),(.11*s,.953,.738)],
+                      [.005,.0055,.0055,.005,.003],'493231',6)
+            # Almond eyes sit under a slim dark lid, with warm irises and a sky glint.
+            q = vec((.086*s,1.074,.722))
+            rot = (0,.412*s,.156*s)
+            mat = Euler(rot).to_matrix()
+            self.oval(q,(.039,.021,.015),'2e201d',10,5,rot)
+            self.oval(q+mat@vec((0,0,.009)),(.019,.018,.012),'784229',9,4,rot)
+            self.oval(q+mat@vec((0,.003,.016)),(.013,.014,.009),'17141b',8,4,rot)
+            self.oval(q+mat@vec((-.005,.008,.024)),(.005,.005,.004),'ffffff',6,3)
+            self.path([(.048*s,1.061,.743),(.066*s,1.08,.738),(.091*s,1.091,.726),
+                       (.109*s,1.089,.716),(.134*s,1.08,.694)],
+                      [.002,.005,.006,.004,.002],'34231f',5)
+            for j in range(3):
+                self.path([(.146*s,1.063,.609-.064*j),(.193*s,1.007,.593-.063*j),
+                           (.223*s,.971,.549-.064*j),(.25*s,.946,.502-.066*j)],
+                          [.053,.058,.039,.004],fur,5,paint='fur')
+            self.akita_ear(s)
+
+    def akita_ear(self,s):
+        # Paired shells leave a thick pale rim around a recessed velvet centre.
+        outline = [(.058,1.144),(.103,1.237),(.153,1.306),(.181,1.321),
+                   (.197,1.301),(.214,1.209),(.209,1.11),(.176,1.067),(.103,1.08)]
+        if s>0:
+            outline.reverse()
+        prev = []
+        for size,depth,c in [(.23,-.071,'eddccd'),(.87,-.037,'f5e8d5'),
+                             (1,.00,'ffffff'),(.81,.037,'fff9ef'),(.62,.028,'edc4ad'),
+                             (.43,.012,'cb8c7f'),(.11,.001,'8e584a')]:
+            row = [self.point(((.153+size*(x-.153))*s,1.17+size*(y-1.17),
+                               .531+depth+.19*(y-1.17)*size),c) for x,y in outline]
+            if prev:
+                self.join(prev,row)
+            else:
+                self.faces.append(row[::-1])
+            prev = row
+        self.faces.append(prev)
 
     def odd(self):
         self.bone('Hips',(0,0,0))

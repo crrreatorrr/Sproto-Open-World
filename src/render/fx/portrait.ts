@@ -50,7 +50,8 @@ const PAINT = /* glsl */ `
   float x = abs(p.x - 210.);
   float dx = x - eyeLayout.x;
   float dy = p.y - eyeLayout.y;
-  float grin = vPortrait.y;
+  // Wardens have a reserved resting expression and a smaller smile.
+  float grin = vPortrait.y * (eyeLayout.w < 0. ? .38 : 1.);
   if (abs(dx) < 65. && abs(dy + 33.) < 85.) {
     float side = 1. - smoothstep(40.,65.,abs(dx));
     float brow = 1. - smoothstep(18.,40.,abs(dy + 61.));
@@ -89,8 +90,9 @@ export function bindPortrait(material: Material, key: string): Vector3 {
   const role = roleOf(key);
   if (!role) return pose;
   const [spacing, open, vertical] = layout[role];
+  const warden = role === 'rowan' || role === 'alder';
   const joyful = role === 'ice_fisher_b' || role === 'monk';
-  const eyes = new Float32Array([spacing, 119 + vertical, open, joyful ? 1 : 0]);
+  const eyes = new Float32Array([spacing, 119 + vertical, open, warden ? -1 : joyful ? 1 : 0]);
   material.onBeforeCompile = (shader) => {
     shader.uniforms.eyeLayout = { value: eyes };
     shader.uniforms.facePose = { value: pose };

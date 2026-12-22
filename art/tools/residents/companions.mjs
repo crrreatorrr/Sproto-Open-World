@@ -1,4 +1,4 @@
-// Two small atlases, each with its matching light mask on the same UVs.
+// Two albedo atlases. Only the talking mushrooms have an additional light mask.
 // Pixel islands are laid out by Companion.coat_uv in wildlife.py.
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -9,62 +9,75 @@ const tau = PI*2;
 const bell = (x, width) => exp(-((x/width)**2));
 const mix = (a,b,t) => a+(b-a)*t;
 const white = [255,255,255];
-const steel = [213,228,255];
-const gold = [255,179,76];
-const ink = [45,38,57];
-
-// A wrapped metal plate, with a brushed grain, amber edging and recessed fasteners.
-function shell(u,v,rows,plates,grain) {
-  const a = tau*u;
-  const col = u*plates;
-  const seam = min(col%1,1-col%1);
-  const edge = min(...rows.map(r=>abs(v-r)));
-  const reflection = .78+.14*cos(a*4+.45*v)+.13*bell(seam-.3,.083)+.08*cos(a*12-v);
-  const dark = .12*bell(edge,.055)+.13*bell(seam,.05);
-  const scuff = .045*sin(v*136+sin(a*9))+.035*grain;
-  const l = min(1, reflection-dark+scuff+.13*bell(edge-.037,.014));
-  if (edge<.012 || seam<.013) return ink;
-  if (edge<.035) return gold;
-  const bolt = hypot((seam-.105)*1.6,edge-.076);
-  if (bolt<.032) return edge<.073 ? white : gold;
-  if (bolt<.052) return ink;
-  return steel.map(c=>mix(c,255,.65)*l);
+// Double white running stitch inside the two diagonal edges of the kerchief.
+// The triangle runs from (3,215) and (205,215) to the point at (104,253).
+function kerchief(x,y,grain) {
+  const bib=y>212;
+  const a=(x-128)*tau/250;
+  const u=bib?abs(x-104)/101:abs(sin(a*.5));
+  const v=bib?(y-215)/38:(y-103)/42;
+  const crease=v+.36*u+.029*sin(3*a+v);
+  const weave=grain*.046+.028*sin(x*1.2+y*1.78);
+  const tone=.91+.28*bell(crease-.37,.098)-.33*bell(crease-.18,.082)
+    -.23*bell(crease-.57,.102)+.095*cos(13*crease)+weave;
+  const blue=[47,72,158].map(c=>c*tone);
+  if(!bib) return blue;
+  const d=(1-u-v)*38;
+  const rib=bell(d-1.1,.83)+.51*bell(d-6.7,.8);
+  const dash=(abs(x-104)+.37*y)%8;
+  const stitch=(bell(d-2.6,.82)+bell(d-5.45,.82))*(dash<5.4?.94:.12);
+  return blue.map((c,i)=>mix(c*(1-.4*rib),[224,233,255][i],stitch));
 }
 
-function hound(x,y,grain) {
-  if (y<100) return shell((x-3)/250,(y-3)/94,[.09,.35,.68,.87],6,grain);
-  if (y<148 || (y>=212 && x>=128)) {
-    // Bias-cut folds beneath a double stitched edge and woven diamond braid.
-    const bib = y>=212;
-    const u = (bib ? (x-131)/74 : (x-3)/250);
-    const v = bib ? (y-215)/38 : (y-103)/42;
-    const t = u*(bib?4:14);
-    const fold = .75+.15*cos(t*tau-v*2)+.07*sin(15*t+v)+grain*.06;
-    const selvage = abs(v-.23);
-    const diamond = abs(abs((t+1)%1-.5)+abs(v-.59)*1.95-.4);
-    if (selvage<.033 || abs(v-.84)<.032 || diamond<.056) return white;
-    if (selvage<.084 || diamond<.117) return [115,65,90];
-    if (abs(v-.1)<.027 && (t*3)%1<.66) return gold;
-    return [255*fold,237*fold,215*fold];
-  }
-  if (y<212 && x<128) return shell((x-3)/122,(y-151)/58,[.28,.72],4,grain);
-  if (y<212) {
-    // Keep steel around the muzzle and toes clear of dark panel lines.
-    const t = (x-131)*tau/122;
-    const f = .89+.06*cos(6*t)+.1*bell(y-173-6*sin(t),3)+.034*grain;
-    return [237*f,250*f,255*f];
-  }
-  if (x<48) {
-    const u=x-24, v=y-234, r=hypot(u,v);
-    if (r<3) return [174,225,238];
-    if (r<5 || abs(r-12)<1.2 || r>17) return ink;
-    return (r>12 ? gold : steel).map(c=>c*(.78+.23*cos(.25*(u+v))+.06*grain));
-  }
-  const t = (x-51)*tau/74;
-  if (abs(y-231)<2) return ink;
-  if (abs(y-226)<2) return gold;
-  const f=.82+.18*cos(5*t)+grain*.06;
-  return [255*f,236*f,201*f];
+async function akita() {
+  // Sample the white guard hairs in the refined concept, avoiding the
+  // silhouette and scarf. Coordinates below are in the 1536 x 1024 painting.
+  const art=await sharp(path.join(import.meta.dirname,'../../../docs/concepts/nobu.webp'))
+    .resize(1536,1024,{fit:'fill'}).removeAlpha().raw().toBuffer();
+  const detail=await sharp(path.join(import.meta.dirname,'coats.webp'))
+    .extract({left:8,top:520,width:496,height:496}).greyscale()
+    .resize(168,162,{fit:'fill'}).raw().toBuffer();
+  const sample=(x,y,c)=>art[(Math.round(y)*1536+Math.round(x))*3+c];
+  // Source x, upper boundary and lower boundary of the visible flank.
+  const flank=[[162,450,519],[199,384,550],[259,354,524],[355,349,501],
+    [449,456,534],[515,457,552],[574,431,563],[642,491,575],[708,544,572]];
+  return (x,y,grain)=>{
+    if((y>=100 && y<148) || y>=212) return kerchief(x,y,grain);
+    let sx,sy,warm,shadow,tuft;
+    if(y<100) {
+      const t=x*(flank.length-1)/256;
+      const index=Math.floor(t);
+      const [left,top,bottom]=flank[index].map((a,i)=>mix(a,flank[index+1][i],t-index));
+      sx=left;
+      sy=mix(top,bottom,y/100);
+      warm=bell(y-31,24)*.55;
+      shadow=bell(y-99,23)*.085;
+      tuft=detail[Math.floor(y)*168+Math.floor(x*.58+10*sin(.024*y))];
+    } else if(x<128) {
+      // Brush the tail and breeches in the direction of the long tufts.
+      sx=184+1.19*x;
+      sy=398+1.45*(y-148);
+      tuft=detail[Math.floor((y-148)*2.48)*168+Math.floor(12+x*1.16)];
+      warm=.27;
+      shadow=.096*bell(y-210,14);
+    } else {
+      // The eyes, mouth and nose are geometry. Paint only the warm eye
+      // sockets, nose bridge and sweep of the cheek hairs on the UV mask.
+      const t=abs(x-192)/64,v=(y-148)/64;
+      sx=1101-t*59;
+      sy=501+39*v+9*t;
+      tuft=detail[Math.floor(12+127*v)*168+Math.floor(47+t*98-25*v)];
+      const socket=bell(t-.38,.177)*bell(v-.38+.062*(t-.38),.105);
+      const blaze=bell(t,.22)*bell(v-.42,.49);
+      shadow=.154*socket+.054*bell(v-.91,.133)-.036*blaze;
+      warm=.53*bell(v-.25,.215)+.96*socket;
+    }
+    return white.map((_,c)=>{
+      const brush=sample(sx,sy,c);
+      const shade=mix(brush,[251,246,240][c],.46)+.37*(tuft-206)+3*grain;
+      return shade*(1-shadow)-warm*[0,7,16][c];
+    });
+  };
 }
 
 function mushrooms(x,y,grain) {
@@ -95,6 +108,7 @@ function mushrooms(x,y,grain) {
 }
 
 export async function companions(dir,textures) {
+  const hound=await akita();
   for (const [name,shade] of [['npc_nobu',hound],['npc_talking_mushrooms',mushrooms]]) {
     const color = Buffer.alloc(256*256*3);
     const glow = Buffer.alloc(256*256);
@@ -118,17 +132,14 @@ export async function companions(dir,textures) {
         }
       }
     }
-    if (shade===hound) {
-      for (let y=231;y<237;y++) for(let x=21;x<27;x++) {
-        if (hypot(x-23.5,y-233.5)<3) glow[y*256+x]=147;
-      }
-    }
     const base = sharp(color,{raw:{width:256,height:256,channels:3}});
-    const lights = await sharp(glow,{raw:{width:256,height:256,channels:1}})
-      .resize(128).toColourspace('b-w').png({compressionLevel:9}).toBuffer();
     await base.clone().png().toFile(path.join(dir,name+'.png'));
-    await fs.writeFile(path.join(dir,name+'-glow.png'),lights);
-    textures.set(name+'.glb',await base.webp({quality:79,effort:6}).toBuffer());
-    textures.set(name+'-glow',lights);
+    textures.set(name+'.glb',await base.webp({quality:shade===hound?91:79,effort:6}).toBuffer());
+    if (shade===mushrooms) {
+      const lights = await sharp(glow,{raw:{width:256,height:256,channels:1}})
+        .resize(128).toColourspace('b-w').png({compressionLevel:9}).toBuffer();
+      await fs.writeFile(path.join(dir,name+'-glow.png'),lights);
+      textures.set(name+'-glow',lights);
+    }
   }
 }

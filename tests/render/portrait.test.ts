@@ -6,10 +6,10 @@ import { bindPortrait, isPortrait, portraitSeed, posePortrait } from '../../src/
 import layout from '../../src/render/fx/portraitLayout.json';
 
 describe('illustrated expressions', () => {
-  it('covers the 28 matching face maps and no other models', () => {
-    expect(Object.keys(MODELS).filter(isPortrait)).toHaveLength(19);
+  it('covers the 29 matching face maps and no other models', () => {
+    expect(Object.keys(MODELS).filter(isPortrait)).toHaveLength(20);
     expect(CROWD_TYPES.filter(t => isPortrait('crowd_' + t))).toEqual(CROWD_TYPES.filter(t => t !== 'lanternSpirit'));
-    expect(Object.keys(layout)).toHaveLength(28);
+    expect(Object.keys(layout)).toHaveLength(29);
     for (const name of ['npc_nobu', 'npc_talking_mushrooms', 'npc_child', 'crowd_honey_pepe', 'sheep']) {
       expect(isPortrait(name)).toBe(false);
     }

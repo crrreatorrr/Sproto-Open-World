@@ -35,8 +35,8 @@ const travellers = Object.values(LIFE_NPCS).filter((n) => n.travel);
 const BARK_LIMIT = 80;
 
 describe('life: residents and travellers', () => {
-  it('31 people, each placed once, with an npc_<id> model and their own dialogue', () => {
-    expect(Object.keys(LIFE_NPCS)).toHaveLength(31);
+  it('32 people, each placed once, with an npc_<id> model and their own dialogue', () => {
+    expect(Object.keys(LIFE_NPCS)).toHaveLength(32);
     expect(npcs.map((n) => n.id).sort()).toEqual(Object.keys(LIFE_NPCS).sort());
     for (const n of Object.values(LIFE_NPCS)) {
       expect(n.model, n.id).toBe(`npc_${n.id}`);
@@ -46,25 +46,31 @@ describe('life: residents and travellers', () => {
     }
   });
 
-  it('Rowan stays at the Orchard lookout through a conversation', async () => {
-    const rowan = placed('rowan')!;
-    const [x, , z] = rowan.pos;
-    expect(LIFE_NPCS.rowan.route?.points).toEqual([[x, z]]);
-    expect(regionAt(x, z).id).toBe('sproutvale');
-    const [cx, cz] = cellOf(x, z);
+  it('the two Orchard wardens can be approached separately and stay at their posts', async () => {
+    const wardens = [placed('rowan')!, placed('alder')!];
+    const [a, b] = wardens.map(n => n.pos);
+    expect(Math.hypot(a[0] - b[0], a[2] - b[2])).toBeGreaterThan(5);
+    const [cx, cz] = cellOf(a[0], a[2]);
     const { w, prog } = await village({ populate: false });
     try {
       w.loadCell({ cx, cz, heights: new Float32Array(CELL_RES * CELL_RES).fill(VILLAGE_Y), shapes: [] });
-      w.populateWorld({ npcs: [{ ...rowan, pos: [x, VILLAGE_Y, z] }], shrines: [], chests: [], enemies: [], triggers: [] });
-      standBy(w, 'rowan', 2);
-      for (let i = 0; i < 12; i++) tick1(w);
-      tick1(w, interact());
-      expect(prog().dialogue).toMatchObject({ npc: 'rowan', node: 'hello' });
-      tick1(w, choose(0));
-      expect(prog().dialogue?.node).toBe('tracks');
-      tick1(w, choose(0));
-      expect(prog().dialogue).toBeNull();
-      expect(w.locate('rowan')).toMatchObject({ x, z });
+      w.populateWorld({
+        npcs: wardens.map(n => ({ ...n, pos: [n.pos[0], VILLAGE_Y, n.pos[2]] })),
+        shrines: [], chests: [], enemies: [], triggers: [],
+      });
+      for (const { id, pos: [x, , z] } of wardens) {
+        expect(LIFE_NPCS[id].route?.points).toEqual([[x, z]]);
+        expect(regionAt(x, z).id).toBe('sproutvale');
+        standBy(w, id, 2);
+        for (let i = 0; i < 12; i++) tick1(w);
+        tick1(w, interact());
+        expect(prog().dialogue).toMatchObject({ npc: id, node: 'hello' });
+        tick1(w, choose(0));
+        expect(prog().dialogue?.node).toBe(id === 'rowan' ? 'tracks' : 'watch');
+        tick1(w, choose(0));
+        expect(prog().dialogue).toBeNull();
+        expect(w.locate(id)).toMatchObject({ x, z });
+      }
     } finally {
       w.dispose();
     }
@@ -88,7 +94,7 @@ describe('life: residents and travellers', () => {
     expect(travellers.map((n) => n.id).sort()).toEqual(['bard_tamberly', 'mags_pedlar', 'postie_clover']);
     const stops = travellers.flatMap((n) => n.travel!.stops);
     expect(triggers.map((t) => t.id).sort()).toEqual([...stops].sort());
-    expect(residents.length).toBe(28);
+    expect(residents.length).toBe(29);
   });
 
   it('every graph keeps its lines short and every entry points at a node', () => {
@@ -120,7 +126,7 @@ describe('life: the dialogue is the draft', () => {
     for (const r of draft.bard_tamberly.entry) {
       for (const c of r.if ?? []) if ('flag' in c && c.flag === 'bard.stop') Object.assign(c, { flag: travelFlag('bard_tamberly'), value: (c.value ?? 0) - 1 });
     }
-    expect(Object.keys(draft)).toHaveLength(33);
+    expect(Object.keys(draft)).toHaveLength(34);
     expect(LIFE_DIALOGUE).toEqual(draft);
   });
 });

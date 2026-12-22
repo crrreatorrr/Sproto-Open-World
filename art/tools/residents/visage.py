@@ -32,7 +32,7 @@ def sculpt(m):
     child = key in ('child','dock_kid_a','dock_kid_b','truffle')
     elder = key in ('brushwell','pilgrim_sage','old_rook','ice_fisher_b','old_murmur','pilgrim')
     broad = key in ('fisher_reed','ferro_boatman','ice_fisher_a','ice_fisher_b',
-                    'brother_rake','guard','monk','porter','farmhand','knotwell')
+                    'brother_rake','guard','monk','porter','farmhand','knotwell','alder')
     width = 1.04 if broad else 1.016 if child else .993
     jaw = 1.105 if broad else 1.04 if child else .975
     nose = .48 if child else .86 if elder or broad else .65

@@ -116,7 +116,7 @@ function populationCap(rel) {
 const RESIDENT_ART = new Set(JSON.parse(fs.readFileSync('art/tools/residents/files.json','utf8')));
 for (const file of RESIDENT_ART) {
   if (file.startsWith('models/npcs/')) {
-    REQUIRED_CLIPS[file] = /npc_(nobu|rowan|talking_mushrooms)\.glb$/.test(file) ? ['idle'] : ['idle', 'walk'];
+    REQUIRED_CLIPS[file] = /npc_(nobu|rowan|alder|talking_mushrooms)\.glb$/.test(file) ? ['idle'] : ['idle', 'walk'];
   }
 }
 const OWN = new Set([
@@ -206,14 +206,14 @@ for (const rel of walk(ROOT)) {
     const actor = rel.startsWith('models/npcs/');
     if (root.listSkins().length !== Number(actor)) fail(`${rel}: incorrect skin count`);
     const mat = parts[0]?.getMaterial();
-    const companion = /npc_(nobu|talking_mushrooms)\.glb$/.test(rel);
+    const glows = rel.endsWith('/npc_talking_mushrooms.glb');
     const texture = mat?.getBaseColorTexture();
     const size = texture?.getSize();
     if (!parts[0]?.getAttribute('TEXCOORD_0') || mat?.getBaseColorTextureInfo()?.getTexCoord() !== 0
         || texture?.getMimeType() !== 'image/webp' || texture.getURI() || !size || size.some(d => d > 256))
       fail(`${rel}: expected one embedded WebP albedo up to 256 px on UV set 0`);
-    if (root.listTextures().length !== (companion ? 2 : 1)) fail(`${rel}: unexpected texture count`);
-    if (companion) {
+    if (root.listTextures().length !== (glows ? 2 : 1)) fail(`${rel}: unexpected texture count`);
+    if (glows) {
       const glow = mat?.getEmissiveTexture();
       const lightSize = glow?.getSize();
       if (!lightSize || lightSize.some(d => d > 128) || glow.getURI() || mat.getEmissiveTextureInfo()?.getTexCoord() !== 0)

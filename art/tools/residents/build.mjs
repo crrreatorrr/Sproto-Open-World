@@ -31,9 +31,9 @@ try {
     const doc = await io.read(path.join(temp,file));
     const actor = file.startsWith('npc_');
     const atlas = textures.get(file);
-    if (file==='npc_nobu.glb' || file==='npc_talking_mushrooms.glb') {
+    if (file==='npc_talking_mushrooms.glb') {
       const light = doc.createTexture('Glow').setImage(textures.get(file.slice(0,-4)+'-glow')).setMimeType('image/png');
-      const color = file==='npc_nobu.glb' ? [0,.94,.84] : [.48,.112,.61];
+      const color = [.48,.112,.61];
       doc.getRoot().listMaterials()[0].setEmissiveTexture(light).setEmissiveFactor(color);
     }
     if (!atlas) throw new Error('Missing texture for ' + file);
@@ -54,7 +54,7 @@ try {
     const dir = actor ? 'npcs' : 'life';
     output.set('models/' + dir + '/' + file,bytes);
   }
-  if (output.size !== 57) throw new Error('Incomplete character set');
+  if (output.size !== 58) throw new Error('Incomplete character set');
   for (const [rel,bytes] of output) fs.writeFileSync(path.join(root,'public/assets',rel),bytes);
   fs.writeFileSync(path.join(import.meta.dirname,'files.json'), JSON.stringify([...output.keys()],null,2)+'\n');
 } finally {

@@ -87,23 +87,23 @@ def export(model,collection,x,y,**options):
         tree.links.new(vertex.outputs[0],mult.inputs[1])
         tree.links.new(tex.outputs[0],mult.inputs[2])
         tree.links.new(mult.outputs[0],tree.nodes.get(shader.name).inputs['Base Color'])
-        if isinstance(model,Companion):
+        if model.name=='npc_talking_mushrooms':
             glow = tree.nodes.new('ShaderNodeTexImage')
             glow.image = bpy.data.images.load(str(folder/(model.name+'-glow.png')))
             glow.image.pack()
             glow.location = (-670,-350)
             bsdf = tree.nodes.get(shader.name)
-            bsdf.inputs['Emission Color'].default_value = (0,.94,.84,1) if model.name=='npc_nobu' else (.48,.112,.61,1)
+            bsdf.inputs['Emission Color'].default_value = (.48,.112,.61,1)
             tree.links.new(glow.outputs[0],bsdf.inputs['Emission Strength'])
         objects[0].data.materials[0] = cloth
     objects[-1].location = (x,y,0)
 
 residents = group('Villagers')
 for i,(key,(*_,h,w)) in enumerate(CAST.items()):
-    if key=='rowan':
-        model = Warden('npc_rowan')
+    if key in ('rowan','alder'):
+        model = Warden('npc_'+key)
         model.make()
-        export(model,residents,6.9,2.5,height=h)
+        export(model,residents,6.9,2.5 if key=='rowan' else 5.25,height=h)
         continue
     model = Person('npc_'+key)
     model.make(key)

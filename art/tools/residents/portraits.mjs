@@ -70,7 +70,7 @@ async function register(sheet,index,landmarks,skin,hair) {
   return sharp(buf,{raw:{width:420,height:312,channels:3}}).composite([{input:expression(role,hair)}]).png().toBuffer();
 }
 
-async function locks() {
+async function locks(warden) {
   const image=sharp(path.join(import.meta.dirname,'garments.webp'));
   const {width}=await image.metadata();
   const n=width/2;
@@ -82,7 +82,13 @@ async function locks() {
     const lock=x+.8*Math.sin(y*.071)+.21*Math.sin(y*.14+x*.15);
     const glint=19*Math.cos(1.89*lock)+10*Math.sin(lock*3.6);
     const value=(grain[k]-190)*1.16+190+glint+14*Math.sin(y*.139+.2*x);
-    for(let c=0;c<3;c++) result[k*3+c]=Math.max(55,Math.min(255,value+(1-c)*6));
+    for(let c=0;c<3;c++) {
+      // The same swatch follows long hair, mane and tail. The vertex colour
+      // supplies the base dye, with cool sheen on black and copper in red.
+      const shift=warden==='alder'?(c-1)*17:warden==='rowan'?(1-c)*16:(1-c)*6;
+      const sheen=warden?24*Math.cos(y*.112+Math.sin(lock*.18))+.18*(value-180):0;
+      result[k*3+c]=Math.max(55,Math.min(255,value+shift+sheen));
+    }
   }
   return sharp(result,{raw:{width:116,height:104,channels:3}}).png().toBuffer();
 }
@@ -97,22 +103,27 @@ export async function portraits(folder,textures) {
     sleeve:[64,144,64,64], leather:[192,144,64,48], belt:[192,192,64,16],
     hat:[0,208,208,48], wicker:[208,208,48,28], strap:[208,236,24,20],
   };
-  // The warden shares Brindle's freckled underpainting, with her own expression and colours.
+  // Distinct underpaintings from the first and second sheets. Render their
+  // expressions afresh against the corresponding complexion and hair colour.
+  const wardens=[['rowan',5],['alder',8]];
   for(const [i,source] of studies.entries()){
-    const group = i===0 ? [...source,['rowan',...source[5].slice(1)]] : source;
+    const [warden,reference]=wardens[i]??[];
+    const group=warden ? [...source,[warden,...source[reference].slice(1)]] : source;
     const sheet=await fs.readFile(path.join(import.meta.dirname,'portraits-'+(i+1)+'.webp'));
     for(const [index,entry] of group.entries()){
       const id=entry[0],ambient=i===2;
       const name=(ambient?'crowd_':'npc_')+id;
       const skin=ambient?crowd[id][4]:cast[id][3];
-      const face=await register(sheet,id==='rowan'?5:index,entry,skin,ambient?crowd[id][3]:cast[id][2]);
+      const centaur=id===warden;
+      const face=await register(sheet,centaur?reference:index,entry,skin,ambient?crowd[id][3]:cast[id][2]);
+      const strands=centaur?await locks(id):hair;
       const file=path.join(folder,name+'.png');
       const cloth=await fs.readFile(file);
       const layers=await Promise.all(Object.entries(islands).map(async ([key,[left,top,width,height]])=>{
         let img;
         if (key==='portrait') img=sharp(face);
-        else if (key==='hair') img=sharp(hair);
-        else if (id==='rowan' && key==='apron') img=sharp(dapples());
+        else if (key==='hair') img=sharp(strands);
+        else if (centaur && key==='apron') img=dapples(id);
         else {
           const [x,y,w,h]=clothPanels[key];
           img=sharp(cloth).extract({left:x,top:y,width:w,height:h});
@@ -129,18 +140,44 @@ export async function portraits(folder,textures) {
   }
 }
 
-// Warm dapples on the haunch, with a dark countershaded belly. Reuse the
-// apron panel as Rowan wears a short sash instead of a skirt.
-function dapples() {
-  const spots = Array.from({length:36},(_,i)=>{
-    const x = 8+(i*31%54);
-    const y = 8+(i*19%47);
-    return `<ellipse cx="${x}" cy="${y}" rx="${2+i%3}" ry="${3+i%4}" fill="#ffc17a" opacity="${.32+.1*(i%4)}" transform="rotate(28 ${x} ${y})"/>`;
-  });
-  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="128">
-    <defs><linearGradient id="bay" x2="0%" y2="100%">
-      <stop stop-color="#ad5634"/><stop offset=".39" stop-color="#c46a3f"/>
-      <stop offset=".83" stop-color="#964027"/><stop offset="1" stop-color="#693025"/>
-    </linearGradient></defs><path d="M0 0H240V128H0Z" fill="url(#bay)"/>${spots.join('')}
-  </svg>`);
+// The apron island follows the horse from croup to breast and spine to belly.
+// Distort each dapple's soft edge along the hair growth, leaving clear space
+// over the lower flank where the painted barrel joins vertex-tinted legs.
+function dapples(id) {
+  const alder=id==='alder';
+  const stops=alder?
+    [[0,49,49,62],[.25,99,104,119],[.6,76,77,88],[.84,61,61,74],[1,42,41,53]]:
+    [[0,126,50,32],[.25,204,112,62],[.6,182,87,51],[.84,146,62,40],[1,105,46,33]];
+  const silver=alder?[225,231,241]:[255,209,135];
+  let seed=alder?392:672;
+  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  const spots=[];
+  for(let i=0;i<42;i++){
+    const x=i<32?8+random()*68:174+random()*61;
+    const y=14+random()*(i<32?57:39);
+    if(spots.some(s=>Math.hypot(x-s.x,y-s.y)<9)) continue;
+    spots.push({x,y,w:3+random()*5,h:3+random()*4,opacity:.24+random()*.49});
+  }
+  const pixels=Buffer.alloc(240*128*3);
+  for(let y=0;y<128;y++) for(let x=0;x<240;x++){
+    const v=clamp(y/127+.035*Math.cos(.069*x)+.014*Math.sin(.142*x+.032*y));
+    const j=stops.findIndex(s=>v<=s[0]);
+    const a=stops[Math.max(0,j-1)],b=stops[j];
+    const dark=smooth((v-a[0])/(b[0]-a[0]||1));
+    const fur=random()-.5;
+    const u=x+Math.sin(.27*y+.08*x)+.6*Math.cos(.7*x-.26*y);
+    const t=y+.95*Math.sin(.34*x+.18*y)+fur*2.6;
+    let light=0;
+    for(const s of spots){
+      const r=Math.hypot((u-s.x+.27*(t-s.y))/s.w,(t-s.y)/s.h);
+      light=Math.max(light,s.opacity*smooth((1.17-r)/.91));
+    }
+    light*=alder?.63:.83;
+    const grain=fur*13+3*Math.sin(.41*x+1.27*y)+1.8*Math.cos(.56*x-.64*y);
+    for(let c=0;c<3;c++){
+      const color=a[c+1]*(1-dark)+b[c+1]*dark;
+      pixels[(240*y+x)*3+c]=Math.round(color*(1-light)+silver[c]*light+grain);
+    }
+  }
+  return sharp(pixels,{raw:{width:240,height:128,channels:3}});
 }
