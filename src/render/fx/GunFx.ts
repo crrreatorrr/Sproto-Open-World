@@ -46,7 +46,7 @@ export class GunFx {
     ]);
     geo.setAttribute('position', new THREE.BufferAttribute(v, 3));
     for (let i = 0; i < TRACER.max; i++) {
-      const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: COLOR.none, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
+      const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: COLOR.none, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, forceSinglePass: true, fog: false }));
       mesh.visible = false;
       mesh.frustumCulled = false;
       mesh.renderOrder = 6;

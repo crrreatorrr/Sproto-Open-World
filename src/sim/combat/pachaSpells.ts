@@ -5,7 +5,7 @@ import type { Entity, EntityId } from '../entity';
 import type { Vec3 } from '../math';
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
 import { flatDist, toWorld, yawTo } from './geometry';
-import { resolveHit } from './hits';
+import { behindWall, resolveHit } from './hits';
 import type { CombatCtx } from './playerCombat';
 import { wishDir } from './playerCombat';
 import { alive, chestOf, clearLine, hostile, powerHit } from './powers/common';
@@ -55,11 +55,12 @@ function fx(ctx: CombatCtx, id: SpellId, entity: EntityId, pos: Vec3, radius?: n
 }
 
 /** Strike every foe of `owner` within `radius` of `at` once. */
-function strike(ctx: CombatCtx, owner: Entity, id: SpellId, a: PachaArea, at: Vec3, radius: number): void {
+function strike(ctx: CombatCtx, owner: Entity, id: SpellId, a: PachaArea, at: Vec3, radius: number, physics: PhysicsWorld): void {
   const def = SPELLS[id];
   for (const t of ctx.entities) {
     if (!hostile(owner, t)) continue;
     if (flatDist(at, t.tf.pos) > radius + (t.body?.radius ?? 0) || Math.abs(t.tf.pos.y - at.y) > radius + (t.body?.height ?? 1.8)) continue;
+    if (behindWall(physics, at, t)) continue;
     const out = resolveHit(ctx, owner, t, powerHit(id, a.damage, at, { area: true, ...(a.woven ? { woven: true } : {}) }));
     if (out === 'hit' && def.status && alive(t)) applyStatus(ctx, t, def.status.id, def.status.stacks, owner.id);
   }
@@ -149,7 +150,7 @@ export function absorbWard(target: Entity, damage: number): number {
   return damage - took;
 }
 
-function stepRain(ctx: CombatCtx, e: Entity, owner: Entity, a: PachaArea, r: { radius: number; ticks: number; every: number; strike: number }): boolean {
+function stepRain(ctx: CombatCtx, e: Entity, owner: Entity, a: PachaArea, r: { radius: number; ticks: number; every: number; strike: number }, physics: PhysicsWorld): boolean {
   if ((a.age - 1) % r.every === 0) {
     const k = (a.age - 1) / r.every;
     const n = Math.ceil(r.ticks / r.every);
@@ -158,7 +159,7 @@ function stepRain(ctx: CombatCtx, e: Entity, owner: Entity, a: PachaArea, r: { r
       const dist = r.radius * Math.sqrt((k + 0.5) / n);
       at = { x: at.x + Math.sin(k * GOLDEN) * dist, y: at.y, z: at.z + Math.cos(k * GOLDEN) * dist };
     }
-    strike(ctx, owner, a.spell, a, at, r.strike);
+    strike(ctx, owner, a.spell, a, at, r.strike, physics);
     fx(ctx, a.spell, owner.id, at, r.strike);
   }
   return a.age >= r.ticks;
@@ -172,7 +173,7 @@ function stepOrb(ctx: CombatCtx, e: Entity, owner: Entity, a: PachaArea, o: { sp
   e.tf.pos = { x: from.x + step.x, y: from.y, z: from.z + step.z };
   if (a.age % o.every === 0) {
     const at = { x: e.tf.pos.x, y: e.tf.pos.y - 1.2, z: e.tf.pos.z };
-    strike(ctx, owner, a.spell, a, at, o.radius);
+    strike(ctx, owner, a.spell, a, at, o.radius, physics);
     fx(ctx, a.spell, owner.id, at, o.radius);
   }
   return a.age >= Math.ceil(o.range / (o.speed * DT));
@@ -232,7 +233,7 @@ export function stepPachaSpells(ctx: CombatCtx, physics: PhysicsWorld, spawn: Sp
     }
     a.age++;
     const over =
-      effect.kind === 'rain' ? stepRain(ctx, e, owner, a, effect)
+      effect.kind === 'rain' ? stepRain(ctx, e, owner, a, effect, physics)
       : effect.kind === 'orb' ? stepOrb(ctx, e, owner, a, effect, physics)
       : effect.kind === 'familiar' ? stepFamiliar(ctx, e, owner, a, effect, physics, spawn)
       : true;

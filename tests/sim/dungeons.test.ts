@@ -9,7 +9,9 @@ import {
   getDungeonById,
 } from '../../src/content/dungeons/catalog';
 import { GUN_ITEM_IDS } from '../../src/content/guns';
+import { ITEMS } from '../../src/content/items';
 import { DungeonView } from '../../src/render/dungeon/DungeonView';
+import { canDualWield } from '../../src/sim/combat/dualWield';
 import {
   createDungeonSession,
   stepDungeon,
@@ -69,6 +71,16 @@ describe('Campaign Dungeons Catalog (L01-L10)', () => {
         }
       }
     }
+  });
+
+  it('the last dungeon gives a top-tier gun that L07 does not, and a second of it is of use (DNG-04)', () => {
+    const last = DUNGEONS.L10.rewardGun!;
+    expect(last).not.toBe(DUNGEONS.L07.rewardGun);
+    expect(['epic', 'legendary']).toContain(ITEMS[last].rarity);
+    // Nine guns for ten dungeons: one comes twice, and this one can be held in both hands.
+    expect(DUNGEON_LIST.filter((d) => d.rewardGun === last).map((d) => d.id)).toEqual(['L06', 'L10']);
+    expect(canDualWield(last, last)).toBe(true);
+    expect(new Set(DUNGEON_LIST.map((d) => d.rewardGun)).size).toBe(GUN_ITEM_IDS.length);
   });
 
   it('assigns progressive movement ability unlocks on L01, L02, L04, and L05', () => {

@@ -176,7 +176,7 @@ export const WILLOW_ITEMS: Record<string, ItemDef> = {
   itm_verse_of_storms: { id: 'itm_verse_of_storms', name: 'Verse of Storms', kind: 'quest', rarity: 'epic', blurb: 'A rubbing of the storm stone\'s runes.' },
   // The spec's perk (Chain Zap jumps 1 more time) needs a sim hook; for now it is a plain robe.
   itm_ferns_rain_shawl: { id: 'itm_ferns_rain_shawl', name: "Fern's Rain Shawl", kind: 'robe', rarity: 'epic', blurb: 'Old, and it knows weather.', robe: { physical: 10, arcane: 14, tint: 0x4a7a3a } },
-  itm_wool_charm: { id: 'itm_wool_charm', name: 'Wool Charm', kind: 'charm', rarity: 'rare', blurb: 'Rolls cost 10% less stamina.', charm: { dodgeStamina: 0.9 } },
+  itm_wool_charm: { id: 'itm_wool_charm', name: 'Wool Charm', kind: 'charm', rarity: 'rare', blurb: 'Rolls cost 15% less stamina.', charm: { dodgeStamina: 0.85 } },
 };
 
 // ---------------------------------------------------------------- objects

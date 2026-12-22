@@ -29,6 +29,7 @@
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
+import { HUD_SIZES, measureHud, MIN_TEXT_PX, useFont, WIDE_FONT } from './hudLayout.mjs';
 
 const args = process.argv.slice(2);
 const shotsDir = args.includes('--shots') ? args[args.indexOf('--shots') + 1] : null;
@@ -300,6 +301,25 @@ try {
   check(await waitPanel(false), 'Esc closes the window');
   s = await state();
   check((await page.evaluate(() => (window.__feedbackSent ?? []).length)) === 1 && s.state === 'playing', 'Esc sends nothing and does not pause the game', s.state);
+  // Over a menu the note's letters are its own: W, A, S, D and Enter do not work the menu behind it.
+  await press('start');
+  await nTwice();
+  check(await waitPanel(true), 'the window opens over the pause menu');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('was');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('sad');
+  const typed = await page.evaluate(() => document.querySelector('[data-hub-feedback]')?.shadowRoot?.querySelector('textarea')?.value);
+  s = await state();
+  check(typed === 'was\nsad' && s.state === 'paused', 'a note over a menu keeps every letter, and Enter starts a new line', `${JSON.stringify(typed)} ${s.state}`);
+  await shot('05b-feedback-note');
+  await page.keyboard.press('Escape');
+  check(await waitPanel(false), 'Esc closes only the window');
+  s = await state();
+  check(s.state === 'paused', 'the pause menu is still up', s.state);
+  await press('b');
+  s = await state();
+  check(s.state === 'playing', 'B resumes', s.state);
   // Back to the pad for the rest of the run.
   await press('down');
 
@@ -379,6 +399,16 @@ try {
     s = await state();
     const hp = s.enemies.find((e) => e.id === dummy.id).hp;
     check(hp !== null && hp < dummy.hp, 'the dummy took damage', `${dummy.hp} → ${hp}`);
+  }
+
+  // The whole HUD at once, at every desktop window size it supports. Last on this page: it takes the HUD over.
+  console.log('  -- HUD layout');
+  // In this machine's own font, then in the widest a player's may be.
+  for (const font of [null, WIDE_FONT]) for (const [w, h] of (await useFont(page, font)) ? HUD_SIZES : []) {
+    const m = await measureHud(page, w, h);
+    const at = `${w}x${h}${font ? ', wide font' : ''}`;
+    check(m.small.length === 0, `${at}: no HUD text under ${MIN_TEXT_PX}px`, m.small.join(' | '));
+    check(m.over.length + m.off.length === 0, `${at}: no HUD part covers another or runs off the window`, [...m.over, ...m.off].join(' | '));
   }
 
   // M1b: the wave runner on a fresh page, gamepad only. Play, wait for the first wave, close in on

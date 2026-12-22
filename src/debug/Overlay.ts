@@ -7,7 +7,8 @@ export interface OverlayStats {
   frameMs: number;
   simMs: number;
   ticks: number;
-  hash: number;
+  /** The sim's hash, worked out only when it is shown: it walks the whole state. */
+  hash: () => number;
   device: string;
   pos: { x: number; y: number; z: number } | null;
   grounded: boolean;
@@ -65,7 +66,7 @@ export class Overlay {
       `fps ${this.fps.toFixed(0)}   frame ${s.frameMs.toFixed(1)} ms   sim ${s.simMs.toFixed(2)} ms   heap ${s.heapMb === null ? 'n/a' : `${s.heapMb.toFixed(0)} MB`}`,
       `draws ${f.calls} (main ${f.calls - f.shadowCalls} + shadow ${f.shadowCalls})   tris ${k(f.triangles)} (shadow ${k(f.shadowTriangles)})   geo ${info.memory.geometries}   tex ${info.memory.textures}`,
       `in-draw work while playing: ${s.firstDraw.programs} shader compiles, ${s.firstDraw.textures} texture uploads, in ${s.firstDraw.frames} frames`,
-      `tick ${s.ticks}   hash ${hex(s.hash)}   device ${s.device}`,
+      `tick ${s.ticks}   hash ${hex(s.hash())}   device ${s.device}`,
       p ? `pos ${p.x.toFixed(2)} ${p.y.toFixed(2)} ${p.z.toFixed(2)}   ${s.grounded ? 'grounded' : 'airborne'}   ${s.speed.toFixed(2)} m/s` : 'no player',
       `clip viewer: [ ] or D-pad ← →   ${s.clip}`,
       ...(s.world.length ? ['', ...s.world] : []),

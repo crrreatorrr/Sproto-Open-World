@@ -16,7 +16,7 @@ import { pageServerKey } from './serverKey';
 export type HubStatus = 'connecting' | 'connected' | 'guest' | 'offline' | 'error';
 
 /** The SDK calls this game makes. A test passes a stand-in. */
-export type HubApi = Pick<HubSdk, 'init' | 'exit' | 'loadSave' | 'writeSave' | 'getSession'>;
+export type HubApi = Pick<HubSdk, 'init' | 'exit' | 'loadSave' | 'writeSave' | 'getSession' | 'onBeforeExit'>;
 
 /** Errors that mean the session is gone: the chip says so and the save goes back to local only. */
 const DEAD_SESSION = new Set(['session_closed', 'unauthorized', 'not_game_session', 'session_expired', 'session_superseded']);

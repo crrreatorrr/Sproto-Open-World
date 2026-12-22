@@ -51,13 +51,14 @@ async function settle(p: PropInstancer, cam: THREE.PerspectiveCamera, seconds = 
   p.present(cam, seconds, CELL);
 }
 
-const count = (p: PropInstancer, name: string) => (p.root.children.find((m) => m.name === name) as THREE.InstancedMesh | undefined)?.count ?? 0;
-/** The z of every instance in a set. */
+/** Which of a kind's props a set name means: `near` casts shadows, `hd` is the detailed model without one, `far` the simple one. */
+const SETS = { near: 'casting', hd: 'detail', far: 'far' } as const;
+/** The z of every instance in a set, named `kind:set`. */
 function zs(p: PropInstancer, name: string): number[] {
-  const m = p.root.children.find((c) => c.name === name) as THREE.InstancedMesh | undefined;
-  if (!m) return [];
-  return Array.from({ length: m.count }, (_, i) => m.instanceMatrix.array[i * 16 + 14]);
+  const [key, set] = name.split(':') as [string, keyof typeof SETS];
+  return p.drawn(key)[SETS[set]].map((v) => v.z);
 }
+const count = (p: PropInstancer, name: string) => zs(p, name).length;
 
 describe('the prop instancer draws what the camera can see, at each prop\'s own distance', () => {
   const RINGS = 5, SCALE = 1;
@@ -78,7 +79,7 @@ describe('the prop instancer draws what the camera can see, at each prop\'s own 
     const { p } = await world();
     const cam = camera(32, 1, 32, 400);
     await settle(p, cam);
-    const detailed = [...zs(p, 'house:near:0'), ...zs(p, 'house:hd:0')], simple = zs(p, 'house:far:0');
+    const detailed = [...zs(p, 'house:near'), ...zs(p, 'house:hd')], simple = zs(p, 'house:far');
     expect(detailed.length).toBeGreaterThan(0);
     expect(simple.length).toBeGreaterThan(0);
     // Nothing detailed past the detailed model's reach (plus the slack for camera movement)...
@@ -96,40 +97,48 @@ describe('the prop instancer draws what the camera can see, at each prop\'s own 
   it('ground clutter stops a short way off; a house is seen far beyond it', async () => {
     const { p } = await world();
     await settle(p, camera(32, 1, 32, 400));
-    const ferns = [...zs(p, 'fern:hd:0'), ...zs(p, 'fern:far:0')];
-    const houses = [...zs(p, 'house:near:0'), ...zs(p, 'house:hd:0'), ...zs(p, 'house:far:0')];
+    const ferns = [...zs(p, 'fern:hd'), ...zs(p, 'fern:far')];
+    const houses = [...zs(p, 'house:near'), ...zs(p, 'house:hd'), ...zs(p, 'house:far')];
     expect(Math.max(...ferns)).toBeLessThan(fern.far + 5);
     expect(Math.max(...houses)).toBeGreaterThan(fern.far * 2);
     // Ferns cast no shadow: they are never in the shadow-casting set.
-    expect(count(p, 'fern:near:0')).toBe(0);
+    expect(count(p, 'fern:near')).toBe(0);
   });
 
   it('only props near the camera are in the one set that casts shadows', async () => {
     const { p } = await world();
     await settle(p, camera(32, 1, 32, 400));
-    const near = zs(p, 'house:near:0');
+    const near = zs(p, 'house:near');
     expect(near.length).toBeGreaterThan(0);
     for (const z of near) expect(Math.abs(z - 1)).toBeLessThan(NEAR_SHADOW_M);
     const mesh = (name: string) => p.root.children.find((m) => m.name === name) as THREE.InstancedMesh;
-    expect(mesh('house:near:0').castShadow).toBe(true);
-    expect(mesh('house:hd:0').castShadow).toBe(false);
-    expect(mesh('house:far:0').castShadow).toBe(false);
+    const detailed = mesh('house:detail:0');
+    expect(detailed.castShadow).toBe(true);
+    expect(mesh('house-lod1:far:0').castShadow).toBe(false);
+    // The detailed model's other instances don't cast: the shadow pass stops after the near ones.
+    const all = detailed.count, none = [] as unknown as Parameters<THREE.Object3D['onBeforeShadow']>;
+    expect(all).toBe(near.length + count(p, 'house:hd'));
+    expect(count(p, 'house:hd')).toBeGreaterThan(0);
+    detailed.onBeforeShadow(...none);
+    expect(detailed.count).toBe(near.length);
+    detailed.onAfterShadow(...none);
+    expect(detailed.count).toBe(all);
   });
 
   it('what is behind the camera is not drawn, except the shadow casters close by', async () => {
     const { p } = await world();
     const ahead = camera(32, 100, 32, 400);
     await settle(p, ahead);
-    const before = count(p, 'house:far:0');
+    const before = count(p, 'house:far');
     expect(before).toBeGreaterThan(0);
     // Turn round: the row now runs away behind the camera.
     const back = camera(32, 100, 32, -400);
     await settle(p, back);
-    const shown = zs(p, 'house:far:0');
+    const shown = zs(p, 'house:far');
     for (const z of shown) expect(z).toBeLessThan(100 + CELL);
     expect(shown.length).toBeLessThan(before);
     // A house just behind the camera still casts its shadow into view.
-    expect(zs(p, 'house:near:0').some((z) => z > 100)).toBe(true);
+    expect(zs(p, 'house:near').some((z) => z > 100)).toBe(true);
   });
 
   it('a cell that leaves takes its props with it', async () => {
@@ -151,9 +160,9 @@ describe('the prop instancer draws what the camera can see, at each prop\'s own 
       await new Promise((r) => setTimeout(r, 0));
     }
     p.present(cam, 10, CELL, 80);
-    expect(count(p, 'house:near:0')).toBe(0);
-    expect(count(p, 'house:hd:0')).toBe(0);
-    expect(count(p, 'house:far:0')).toBeGreaterThan(0);
+    expect(count(p, 'house:near')).toBe(0);
+    expect(count(p, 'house:hd')).toBe(0);
+    expect(count(p, 'house:far')).toBeGreaterThan(0);
   });
 
   it('a landmark shows in every loaded cell, however far', async () => {
@@ -163,7 +172,7 @@ describe('the prop instancer draws what the camera can see, at each prop\'s own 
     // 7 cells north: about 450 m off, past every other prop's reach.
     p.addCell(0, 7, { cx: 0, cz: 7, props: { tower: [32, 0, 7 * CELL + 32, 0, 1] } });
     await settle(p, camera(32, 1, 32, 600));
-    expect(count(p, 'tower:far:0')).toBe(1);
+    expect(count(p, 'tower:far')).toBe(1);
   });
 
   it('a set made while the view was narrow still holds the widest view', async () => {
@@ -179,7 +188,7 @@ describe('the prop instancer draws what the camera can see, at each prop\'s own 
     p.configure(RINGS, SCALE);
     for (let cz = 2; cz < 5; cz++) p.addCell(0, cz, row('house', cz, 8));
     await settle(p, cam);
-    expect(count(p, 'house:far:0')).toBeGreaterThan(12);
+    expect(count(p, 'house:far')).toBeGreaterThan(12);
     expect(p.stats().overflow).toBe(0);
   });
 

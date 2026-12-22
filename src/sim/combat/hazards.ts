@@ -1,7 +1,8 @@
 import { STATUS } from '../../content/statuses';
 import type { Entity } from '../entity';
 import { flatDist } from './geometry';
-import { resolveHit } from './hits';
+import type { PhysicsWorld } from '../physics/PhysicsWorld';
+import { behindWall, resolveHit } from './hits';
 import { inRollFrames } from '../systems/relics';
 import type { CombatCtx } from './playerCombat';
 import { applyStatus } from './statuses';
@@ -17,7 +18,7 @@ const inReach = (p: Entity, at: Entity, radius: number) =>
  * (roll through it, it can't be blocked); a Burn patch keeps whoever stands in it burning. Both go
  * when their life runs out or their boss is gone. Returns the ids to remove.
  */
-export function stepHazards(ctx: CombatCtx): number[] {
+export function stepHazards(ctx: CombatCtx, physics: PhysicsWorld): number[] {
   const gone: number[] = [];
   for (const e of ctx.entities) {
     const h = e.hazard;
@@ -29,7 +30,7 @@ export function stepHazards(ctx: CombatCtx): number[] {
     }
     if (h.kind === 'rock') {
       if (h.fuse <= 0) continue;
-      if (--h.fuse === 0) land(ctx, e, owner);
+      if (--h.fuse === 0) land(ctx, e, owner, physics);
       continue;
     }
     for (const p of ctx.entities) {
@@ -42,11 +43,11 @@ export function stepHazards(ctx: CombatCtx): number[] {
   return gone;
 }
 
-function land(ctx: CombatCtx, rock: Entity, owner: Entity): void {
+function land(ctx: CombatCtx, rock: Entity, owner: Entity, physics: PhysicsWorld): void {
   const h = rock.hazard!;
   ctx.events.push({ type: 'rockLand', pos: { ...rock.tf.pos }, radius: h.radius });
   for (const p of ctx.entities) {
-    if (p.kind !== 'player' || p.combat?.action?.kind === 'dead' || !inReach(p, rock, h.radius)) continue;
+    if (p.kind !== 'player' || p.combat?.action?.kind === 'dead' || !inReach(p, rock, h.radius) || behindWall(physics, rock.tf.pos, p)) continue;
     resolveHit(ctx, owner, p, {
       move: 'falling_rock', base: h.damage, kind: 'physical', poise: 20, hitstun: 18, knockdown: false, pushback: 1, hitstop: 5,
       unblockable: true, heavy: true, crit: false, mana: 0, from: { ...rock.tf.pos }, projectile: true,

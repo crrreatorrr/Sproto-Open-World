@@ -1,5 +1,6 @@
 import './styles.css';
 import './ui/shrine.css';
+import './ui/hudCompact.css';
 import { bootFailure } from './app/bootFailure';
 import { installEarlyErrors } from './app/earlyErrors';
 import { enterDataEpoch } from './save/dataEpoch';

@@ -139,7 +139,7 @@ export function locomotion(
     else tf.vel.y = 0; // snap-to-ground keeps the capsule on slopes; a downward push sinks it into the skin
 
     const want = { x: (tf.vel.x + px) * DT, y: tf.vel.y * DT, z: (tf.vel.z + pz) * DT };
-    if (e.riding?.state === 'riding') noseStop(physics, tf, want);
+    if (e.riding?.state === 'riding' && !e.riding.squeezed) noseStop(physics, tf, want);
     // A player won't leave the built world: they run along the map's edge, or a cell still loading.
     // In the saddle it is the edge of the bull's wider collider that must stay on built ground.
     const lead = e.riding?.state === 'riding' ? MOUNT.rideRadius : 0;

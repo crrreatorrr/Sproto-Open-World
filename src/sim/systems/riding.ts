@@ -91,6 +91,7 @@ export function ridingMotion(ctx: CombatCtx): void {
         p.combat!.action = null;
         if (r.state === 'mounting') {
           r.state = 'riding';
+          r.squeezed = true;
           p.tf.pos.y += MOUNT.seatLift;
           ctx.events.push({ type: 'mount', entity: p.id, mount: r.mount, phase: 'seated' });
         } else {
@@ -234,7 +235,8 @@ const NOSE_GROUND_NORMAL = 0.6;
 
 /**
  * Take back the part of a ridden bull's move this tick that would put its nose into a wall. Only
- * the forward part is checked: sideways, and turning, the round collider is what keeps it clear.
+ * the forward part is checked: sideways, and turning, the round collider is what keeps it clear. Not
+ * for a squeezed one (`Riding.squeezed`), whose nose may start in the wall: it has to turn away first.
  */
 export function noseStop(physics: PhysicsWorld, tf: Readonly<Entity['tf']>, want: Vec3): void {
   const fx = Math.sin(tf.yaw), fz = Math.cos(tf.yaw);
@@ -313,7 +315,7 @@ export function flyBull(
   const flat = Math.cos(f.pitch) * f.speed;
   const want = { x: Math.sin(tf.yaw) * flat * DT, y: Math.sin(f.pitch) * f.speed * DT, z: Math.cos(tf.yaw) * flat * DT };
   if (tf.pos.y + want.y > F.ceiling) want.y = Math.min(want.y, Math.max(0, flightCeiling(physics, tf.pos) - tf.pos.y));
-  noseStop(physics, tf, want);
+  if (!r.squeezed) noseStop(physics, tf, want);
   const lead = MOUNT.rideRadius;
   const out = (d: number) => d + Math.sign(d) * lead;
   if (!hasGround(tf.pos.x + out(want.x), tf.pos.z)) want.x = 0;

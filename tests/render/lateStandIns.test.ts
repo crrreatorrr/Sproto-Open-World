@@ -33,10 +33,12 @@ class Fx {
   onThaw?: unknown;
 }
 const REAL = { real: true };
-const lateModule = { PowerFx: Fx, DrakeFlyover: Fx, StatusFx: Fx, makeLateView: () => REAL, makeMountView: () => null, lateObjectView: () => null };
+const lateModule = { PowerFx: Fx, DrakeFlyover: Fx, StatusFx: Fx, QuestClues: Fx, makeLateView: () => REAL, makeMountView: () => null, lateObjectView: () => null };
 
 interface Internals {
   make(e: Entity): unknown;
+  whenLate(fn: (m: unknown) => void): void;
+  preloadLate(): void;
   views: Map<number, { dispose(): void }>;
   lazyModels: Map<string, boolean>;
 }
@@ -96,6 +98,27 @@ describe('late view stand-ins', () => {
     expect(w.views.get(99)).toBe(other);
     expect(other.dispose).not.toHaveBeenCalled();
     expect(w.make(e)).toBe(REAL);
+  });
+
+  it("an enemy built from primitives stands in too, and the dream's steps, beacons and levers wait", () => {
+    const w = worldViews();
+    expect(w.make(entity(1, 'enemy', 'placeholder'))).toBeInstanceOf(FallbackView);
+    expect(w.make(entity(2, 'interactable', 'dream_stairs'))).toBeNull();
+    for (const m of ['beacon', 'lever']) expect(w.make(entity(3, 'interactable', m, { interactable: { kind: 'object' } as Entity['interactable'] })), m).toBeNull();
+  });
+
+  it("whenLate hands over the deferred code once it is here, and only once (Polish's impacts and moments)", async () => {
+    const w = worldViews();
+    const early = vi.fn(), late = vi.fn();
+    w.whenLate(early);
+    expect(load.calls).toBe(0);
+    w.preloadLate();
+    expect(early).not.toHaveBeenCalled();
+    load.resolve(lateModule);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(early.mock.calls).toEqual([[lateModule]]);
+    w.whenLate(late);
+    expect(late.mock.calls).toEqual([[lateModule]]);
   });
 
   it('a failed load keeps the stand-ins', async () => {

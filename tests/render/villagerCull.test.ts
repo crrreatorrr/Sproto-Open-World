@@ -1,5 +1,7 @@
 import * as THREE from 'three';
-import { describe, expect, it } from 'vitest';
+import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { describe, expect, it, vi } from 'vitest';
+import { prepareRig } from '../../src/assets/rig';
 import { cullVillager } from '../../src/render/views/RpgViews';
 
 /** A 1 m box skinned to one bone, the bone posed `offset` away from where it was bound. */
@@ -50,5 +52,35 @@ describe('a villager model is culled like the greybox it replaces', () => {
     expect(frustum(camera).intersectsObject(mesh)).toBe(true);
     camera.rotation.y = Math.PI; // looking the other way
     expect(frustum(camera).intersectsObject(mesh)).toBe(false);
+  });
+
+  it('poses the vertices once per model, not once per villager', () => {
+    const { root, mesh } = villager(new THREE.Vector3(3, 0, 0));
+    const copies = [cloneSkinned(root), cloneSkinned(root), cloneSkinned(root)];
+    const posing = vi.spyOn(THREE.SkinnedMesh.prototype, 'computeBoundingSphere');
+    try {
+      cullVillager(root);
+      for (const c of copies) cullVillager(c);
+      expect(posing).toHaveBeenCalledTimes(1);
+    } finally {
+      posing.mockRestore();
+    }
+    for (const c of copies) {
+      const m = c.children[0] as THREE.SkinnedMesh;
+      expect(m.frustumCulled).toBe(true);
+      expect(m.boundingSphere).not.toBe(mesh.boundingSphere);
+      expect(m.boundingSphere!.equals(mesh.boundingSphere!)).toBe(true);
+    }
+  });
+});
+
+describe('a skinned model\'s copies', () => {
+  it('come with the sphere the renderer sorts by, so no first draw poses every vertex for it', () => {
+    const { root } = villager(new THREE.Vector3(3, 0, 0));
+    prepareRig(root, []);
+    const copy = cloneSkinned(root).children[0] as THREE.SkinnedMesh;
+    expect(copy.boundingSphere).not.toBeNull();
+    expect(copy.boundingSphere!.center.distanceTo(new THREE.Vector3(3, 0, 0))).toBeCloseTo(0, 5);
+    expect(copy.frustumCulled).toBe(false);
   });
 });

@@ -1,14 +1,15 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { WaterBody } from '../content/world/format';
+import { GeometryBatch } from './GeometryBatch';
 
 /**
  * The world's water, drawn from the manifest's `water` list (tools/bake-world.ts carves the beds).
  * Visual only: the player wades on the terrain under it.
  *
  * Rivers are ribbons along their sampled line, cut into ~64 m pieces; pools are discs. The pieces
- * are merged into one mesh per 256 m tile (one draw each), and a tile past the fog's far edge is
- * hidden, so the whole world's water costs a handful of draws wherever you stand. The look follows the concept art: faceted turquoise, lighter toward the banks, white
+ * are merged into one part per 256 m tile, a tile past the fog's far edge is hidden, and all the
+ * tiles are one draw. The look follows the concept art: faceted turquoise, lighter toward the banks, white
  * foam at the edges and wherever the surface falls steeply (the ribbon turns into a falling
  * sheet there). The vertex shader rolls slow waves along the flow, and flat shading turns the
  * moving vertices into shifting facets.
@@ -27,9 +28,9 @@ const FOAM = new THREE.Color(0xf2fbfb);
 const ACROSS = [-1, -0.82, -0.45, 0, 0.45, 0.82, 1];
 /** Metres between ribbon rows. */
 const ROW = 2.5;
-/** Metres of river per mesh (one draw each, culled on its own). */
+/** Metres of river per piece. */
 const PIECE = 64;
-/** Metres per side of a water tile (one mesh, one draw). */
+/** Metres per side of a water tile (culled on its own). */
 const TILE = 256;
 /** Surface sits a hair above the river's surface height so the banks' 0.4 m rise covers its edge. */
 const LIFT = 0.02;
@@ -186,11 +187,21 @@ export function waterPieces(bodies: readonly WaterBody[]): WaterPiece[] {
   return out;
 }
 
-/** Every water body in the world under one root: one mesh per tile, hidden past `range` metres. */
+/** One 256 m square of water: its instance in the batch, and a circle round it. */
+interface WaterTile {
+  readonly name: string;
+  readonly instance: number;
+  readonly x: number;
+  readonly z: number;
+  readonly r: number;
+}
+
+/** Every water body in the world in one draw: a part per tile, each culled by view on its own, hidden past `range` metres. */
 export class WaterLayer {
   readonly root = new THREE.Group();
   readonly material = waterMaterial();
-  private readonly tiles: { mesh: THREE.Mesh; x: number; z: number; r: number }[] = [];
+  readonly mesh: GeometryBatch;
+  readonly tiles: readonly WaterTile[];
 
   constructor(bodies: readonly WaterBody[], private readonly range = Infinity) {
     this.root.name = 'water';
@@ -202,28 +213,32 @@ export class WaterLayer {
       if (list) list.push(geometry);
       else byTile.set(key, [geometry]);
     }
-    for (const [key, list] of byTile) {
+    const all = [...byTile.values()].flat();
+    const total = (count: (g: THREE.BufferGeometry) => number) => Math.max(3, all.reduce((n, g) => n + count(g), 0));
+    this.mesh = new GeometryBatch(this.material, Math.max(1, byTile.size), total((g) => g.getAttribute('position').count), total((g) => g.index!.count));
+    this.mesh.name = 'water';
+    this.mesh.renderOrder = 2;
+    this.mesh.receiveShadow = false;
+    this.mesh.castShadow = false;
+    this.root.add(this.mesh);
+    this.tiles = [...byTile].map(([key, list]) => {
       const g = list.length === 1 ? list[0] : mergeGeometries(list);
       if (list.length > 1) for (const piece of list) piece.dispose();
       g.computeBoundingSphere();
-      const mesh = new THREE.Mesh(g, this.material);
-      mesh.name = `water_${key.replace(',', '_')}`;
-      mesh.renderOrder = 2;
-      mesh.receiveShadow = false;
-      mesh.castShadow = false;
-      this.root.add(mesh);
-      const s = g.boundingSphere!;
-      this.tiles.push({ mesh, x: s.center.x, z: s.center.z, r: s.radius });
-    }
+      const { center, radius } = g.boundingSphere!;
+      const tile = { name: `water_${key.replace(',', '_')}`, instance: this.mesh.addInstance(this.mesh.put(g)), x: center.x, z: center.z, r: radius };
+      g.dispose();
+      return tile;
+    });
   }
 
   /** Show only the tiles that reach within `range` of the focus (the rest are lost in the fog). */
   update(x: number, z: number): void {
-    for (const t of this.tiles) t.mesh.visible = Math.hypot(t.x - x, t.z - z) - t.r <= this.range;
+    for (const t of this.tiles) this.mesh.setVisibleAt(t.instance, Math.hypot(t.x - x, t.z - z) - t.r <= this.range);
   }
 
   dispose(): void {
-    for (const o of this.root.children) (o as THREE.Mesh).geometry.dispose();
+    this.mesh.dispose();
     this.material.dispose();
     this.root.clear();
   }
