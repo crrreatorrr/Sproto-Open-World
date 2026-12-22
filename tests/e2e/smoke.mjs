@@ -387,6 +387,7 @@ try {
   for (const [w, h] of HUD_SIZES) {
     const m = await measureHud(page, w, h);
     check(m.small.length === 0, `${w}x${h}: no HUD text under ${MIN_TEXT_PX}px`, m.small.join(' | '));
+    check(m.over.length + m.off.length === 0, `${w}x${h}: no HUD part covers another or runs off the window`, [...m.over, ...m.off].join(' | '));
   }
 
   // M1b: the wave runner on a fresh page, gamepad only. Play, wait for the first wave, close in on

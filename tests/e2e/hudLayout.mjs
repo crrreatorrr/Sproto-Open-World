@@ -64,7 +64,8 @@ const stage = (page, o) => page.evaluate((o) => {
   cut(app.spellWheel, 'frame');
   cut(app.hud.lucidity, 'update');
   const real = (obj, name, ...args) => Object.getPrototypeOf(obj)[name].apply(obj, args);
-  const pad = { device: 'kbm', style: 'xbox', look: { x: 0, y: 0 }, isDown: () => false, wasPressed: () => false };
+  const device = o.gamepad ? 'gamepad' : 'kbm';
+  const pad = { device, style: 'xbox', look: { x: 0, y: 0 }, isDown: () => false, wasPressed: () => false };
   const input = { pad, isDown: () => !!o.wheel, wasPressed: () => false };
   const on = (x) => (o.only ? o.only.includes(x) : !(o.without ?? []).includes(x));
   const loadout = ['bloom', 'moteFamiliar', 'snare', 'chainZap'].map((id, i) => (o.known.includes(id) ? id : o.known[i]));
@@ -73,19 +74,21 @@ const stage = (page, o) => page.evaluate((o) => {
   document.querySelectorAll('.boss-intro, .rest-screen').forEach((e) => e.classList.remove('go'));
   app.hud.root.classList.add('active');
   app.rpgHud.enabled = !o.wave;
-  real(app.hud, 'holdNotices', false);
+  real(app.hud, 'holdNotices', !!o.wheel);
   // One text at a time, as in play: the messages come in, then time moves on by `o.after` seconds.
   if (on('banner')) real(app.hud, 'waveBanner', 'Quest complete', "The Collector's Last Map");
   if (on('toast')) real(app.hud, 'toast', 'The stone is warm, as if a hand has just left it. You have not been here before. You are almost sure.');
+  if (o.warning) real(app.hud, 'toast', "That attack can't be blocked. Dodge it with L Ctrl!", { now: true });
   if (o.intro) {
     real(app.bossHud, 'intro', 'Bitcoin Obama', 'Pump & Dump, with The Midget');
+    app.hud.coverNotices?.(3.2, () => app.bossHud.endIntro());
   }
   if (o.rested) document.querySelector('.rest-screen').classList.add('go');
   if (on('feed')) for (const [t, k] of [['+120 XP', 'level'], ['Got Heartwood Staff', 'item'], ['+40 Sprouts', 'item'], ["Quest updated: The Collector's Last Map", 'quest'], ['Rested: health and tonics restored', 'info']]) real(app.rpgHud, 'feed', t, k);
   if (on('saved')) real(app.rpgHud, 'saved');
   real(app.hud, 'update', pad, !on('hint'), !!o.gun, false, true, !!o.refused);
   real(app.hud, 'combat', {
-    counter: o.counter ? { key: 'RMB', text: 'Counter!', ticks: 30 } : null,
+    counter: o.counter ? { key: o.gamepad ? 'RT' : 'RMB', text: 'Counter!', ticks: 30 } : null,
     player: { hp: 80, hpMax: 100, stamina: 50, staminaMax: 100, mana: 40, manaMax: 100, jetFuel: 0.6 },
     enemy: null, reticle: null, crosshair: 'free', bark: null,
     spells: { mana: 40, cooldowns: {}, casting: null, woven: false, loadout, learned: o.known.filter((s) => s !== loadout[3]) },
@@ -97,8 +100,8 @@ const stage = (page, o) => page.evaluate((o) => {
     level: 18, xp: 900, points: 2, sprouts: 1250, tonics: { charges: 3, max: 3 },
     tracker: on('tracker') ? { title: "The Collector's Last Map", step, lines: [{ text: 'Seal Shards 1/2', done: false }, { text: 'Search the hedge', done: false }], mark: null } : null,
     compass: { camYaw: 0.3, marker: { offset: 0.5, dist: 1240 }, ley: { offset: -1, dist: 40 } },
-    prompt: on('interact') ? { key: 'F', text: 'Talk to Elder Pepe' } : null,
-    ride: o.ride ? { key: 'L Shift', text: 'Gallop' } : null,
+    prompt: on('interact') ? { key: o.gamepad ? 'X' : 'F', text: 'Talk to Elder Pepe' } : null,
+    ride: o.ride ? { key: o.gamepad ? 'LS' : 'L Shift', text: 'Gallop' } : null,
   }, 0);
   real(app.bossHud, 'update', o.boss ? { name: 'Bitcoin Obama', title: 'Pump & Dump, with The Midget', hp: 700, hpMax: 1000 } : null, 0);
   real(app.surgeMeter, 'update', on('surge'), 1);
@@ -107,10 +110,17 @@ const stage = (page, o) => page.evaluate((o) => {
   const slot = (name, kind, rarity) => ({ name, kind, rarity });
   real(app.weaponBar, 'update', {
     slots: [slot('Toy Shotgun', 'gun', 'common'), slot('Sprout Staff', 'staff', 'common'), slot("Fennel's Masterwork", 'staff', 'epic'), slot('', 'empty')],
-    activeSlot: o.gun ? 0 : 1, device: 'kbm', padStyle: 'xbox', ammo: o.gun ? { mag: 36, magSize: 36, reserve: 240 } : null,
+    activeSlot: o.gun ? 0 : 1, device, padStyle: 'xbox', ammo: o.gun ? { mag: 36, magSize: 36, reserve: 240 } : null,
     reloading: !!o.reload, reloadProgress: 0.5, showCrosshair: !!o.gun, spread: 0, hitFlash: 0, critFlash: 0, scopeZoom: 0,
   });
-  real(app.spellWheel, 'frame', { input, progress: { attuned: o.known.slice(0, 9), loadout }, gunLayout: false, mouse: { x: 0, y: 0 }, blocked: !o.wheel, costMult: 1, cooldowns: { [o.known[1]]: 600 } });
+  const wheel = { input, progress: { attuned: o.known.slice(0, 9), loadout }, gunLayout: false, mouse: { x: 0, y: 0 }, blocked: !o.wheel, costMult: 1, cooldowns: { [o.known[1]]: 600 } };
+  real(app.spellWheel, 'frame', wheel);
+  if (o.wheel && o.gamepad) {
+    // Held open with the pad's button: its own hint and face buttons.
+    app.spellWheel.by = 'pad';
+    pad.isDown = () => true;
+    real(app.spellWheel, 'frame', wheel);
+  }
 }, o);
 
 /** Give the HUD back to the game. */
@@ -167,7 +177,7 @@ const faults = (page) => page.evaluate(() => {
       if (x > 1 && y > 1.5) over.push(`in "${t.querySelector('.name').textContent}": ${kids[i].e.className}/${kids[j].e.className} ${Math.round(x)}x${Math.round(y)}`);
     }
   }
-  for (const e of document.querySelectorAll('.hud .name, .hud .title, .hud .prompt, .hud .mark, .hud .tag, .hud .key, .tracker, .toast, .feed .line, .interact-prompt, .wheel-item, .wheel-slot, .wheel-hint, .quest-marker span')) {
+  for (const e of document.querySelectorAll('.hud .name, .hud .title, .hud .prompt, .hud .mark, .hud .tag, .hud .key, .hud .cost, .tracker, .toast, .feed .line, .interact-prompt, .wheel-item, .wheel-slot, .wheel-hint, .quest-marker span')) {
     if (!seen(e) || !e.textContent.trim()) continue;
     const c = getComputedStyle(e);
     if ((c.overflowX !== 'visible' && e.scrollWidth > e.clientWidth + 1) || (c.overflowY !== 'visible' && e.scrollHeight > e.clientHeight + 1)) cut.push(`${e.className} "${e.textContent.trim().slice(0, 30)}"`);
@@ -198,7 +208,11 @@ export const HUD_SCENES = {
   rested: { rested: true, without: ['banner'] },
   waves: { wave: true, boss: false, without: ['feed', 'saved', 'tracker', 'interact'] },
   wheel: { wheel: true, boss: true },
-  wheelNext: { wheel: true, boss: true, gun: true, after: 2.3 },
+  wheelWarning: { wheel: true, boss: true, gun: true, warning: true },
+  warning: { warning: true },
+  pad: { gamepad: true, gun: true, ride: true, without: ['hint'] },
+  padBoss: { gamepad: true, boss: true, counter: true, without: ['hint'] },
+  padWheel: { gamepad: true, wheel: true },
 };
 
 /** Measure the HUD at one window size in every scene. `see(scene)` may take a picture of each. */

@@ -71,7 +71,8 @@ const CSS = `
 }
 .wbh-root.hidden { display: none; }
 
-/* 4-slot weapon bar + ammo cluster (bottom-right), above the control prompts (.prompts: up to two rows from 18px) */
+/* 4-slot weapon bar + ammo cluster (bottom-right), above the control prompts (.prompts: up to two rows from 18px).
+   Smaller windows: hudCompact.css. */
 .wbh-cluster {
   position: absolute;
   right: 22px;
@@ -208,7 +209,7 @@ const CSS = `
   font-size: 12px;
   font-weight: 600;
   line-height: 13px;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
 /* Dynamic crosshair reticle */
@@ -315,18 +316,6 @@ const CSS = `
   font-weight: 700;
   letter-spacing: 0.1em;
   color: #befcdc;
-}
-
-/* Last, so they win over the rules above. Narrow windows: above the spell bar, which sits above the
-   prompts there (styles.css). */
-@media (max-width: 740px) {
-  .wbh-cluster { right: 10px; bottom: 166px; }
-  .wbh-slot { width: min(72px, calc((100vw - 82px) / 4)); }
-}
-/* Short as well: beside the spell bar, both narrower. */
-@media (min-width: 561px) and (max-width: 740px) and (max-height: 480px) {
-  .wbh-cluster { bottom: 66px; }
-  .wbh-slot { width: 52px; }
 }
 `;
 
@@ -460,6 +449,9 @@ export class WeaponBarHud {
     if (swapHint !== this.lastSwapHint) {
       this.lastSwapHint = swapHint;
       this.swapHintEl.textContent = swapHint;
+      // "D-pad →": the arrow says it where the word has no room (hudCompact.css).
+      const [pad, arrow] = swapHint.split('D-pad ');
+      if (!pad && arrow) this.swapHintEl.innerHTML = `<span>D-pad&nbsp;</span>${arrow}`;
     }
 
     // 2. Four weapon bar slots.

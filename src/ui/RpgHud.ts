@@ -3,11 +3,17 @@ import { CARDINALS, compassOffset, levelProgress, type QuestLine } from './rpgTe
 
 /** The compass bar shows this far either side of straight ahead (radians). */
 const COMPASS_SPAN = (100 * Math.PI) / 180;
+/** A compass letter this near the quest marker (px) hides: half of "1240 m" and half a letter. */
+const MARKER_CLEAR = 28;
 /** Feed lines (item gained, quest updated…) stay this long (s), at most this many at once. */
 const FEED_SEC = 4.5;
 const FEED_MAX = 5;
+/** In a compact window (hudCompact.css) this many, and the next ones wait their turn (at most FEED_MAX of them). */
+const FEED_COMPACT = 2;
 /** The "Saved" mark stays up this long (s). */
 const SAVED_SEC = 2.2;
+
+type FeedKind = 'item' | 'quest' | 'level' | 'info';
 
 export interface HudRpgState {
   level: number;
@@ -55,6 +61,9 @@ export class RpgHud {
   private readonly feedEl: HTMLElement;
   private readonly savedEl: HTMLElement;
   private readonly feedItems: { el: HTMLElement; left: number }[] = [];
+  private readonly compact = window.matchMedia('(max-width: 1139px), (max-height: 699px)');
+  /** Lines waiting for room in a compact window. */
+  private readonly feedNext: { text: string; kind: FeedKind }[] = [];
   private savedLeft = 0;
   private last = { level: '', xp: -1, counters: '', tracker: '', prompt: '', marker: '', ley: '' };
   private compassWidth = 440;
@@ -160,6 +169,10 @@ export class RpgHud {
         this.feedItems.splice(i, 1);
       }
     }
+    while (this.feedNext.length && (!this.compact.matches || this.feedItems.length < FEED_COMPACT)) {
+      const n = this.feedNext.shift()!;
+      this.addLine(n.text, n.kind);
+    }
     if (this.savedLeft > 0) {
       this.savedLeft -= dt;
       if (this.savedLeft <= 0) this.savedEl.classList.remove('active');
@@ -167,7 +180,14 @@ export class RpgHud {
   }
 
   /** A small line in the feed ("Got Sprout Seed", "Quest updated"); `kind` colours it. */
-  feed(text: string, kind: 'item' | 'quest' | 'level' | 'info' = 'info'): void {
+  feed(text: string, kind: FeedKind = 'info'): void {
+    if (this.compact.matches && (this.feedNext.length || this.feedItems.length >= FEED_COMPACT)) {
+      this.feedNext.push({ text, kind });
+      if (this.feedNext.length > FEED_MAX) this.feedNext.shift();
+    } else this.addLine(text, kind);
+  }
+
+  private addLine(text: string, kind: FeedKind): void {
     const el = div(`line ${kind}`);
     el.textContent = text;
     this.feedEl.append(el);
@@ -194,6 +214,7 @@ export class RpgHud {
   clearFeed(): void {
     for (const f of this.feedItems) f.el.remove();
     this.feedItems.length = 0;
+    this.feedNext.length = 0;
   }
 
   private trackerState(q: QuestLine | null): void {
@@ -216,9 +237,12 @@ export class RpgHud {
   private compassState(c: HudRpgState['compass']): void {
     const half = this.compassWidth / 2;
     const place = (offset: number) => half + (offset / COMPASS_SPAN) * half;
+    const mk = c.marker;
+    const markerX = mk ? Math.round(place(Math.max(-COMPASS_SPAN, Math.min(COMPASS_SPAN, mk.offset))) * 2) / 2 : NaN;
     for (const m of this.marks) {
       const off = compassOffset(c.camYaw, m.heading);
-      const shown = Math.abs(off) < COMPASS_SPAN;
+      // The quest's marker and its distance take a letter's place, rather than print over it.
+      const shown = Math.abs(off) < COMPASS_SPAN && !(Math.abs(place(off) - markerX) < MARKER_CLEAR);
       if (shown !== m.shown) {
         m.shown = shown;
         m.el.style.visibility = shown ? '' : 'hidden';
@@ -230,7 +254,6 @@ export class RpgHud {
         m.el.style.transform = `translateX(${x}px) translateX(-50%)`;
       }
     }
-    const mk = c.marker;
     // Off the bar: the marker waits at the nearer edge, pointing the way to turn.
     const side = mk ? (mk.offset > COMPASS_SPAN ? 'right' : mk.offset < -COMPASS_SPAN ? 'left' : 'on') : '';
     const label = mk ? `${side}|${Math.round(mk.dist)}` : '';
@@ -239,13 +262,9 @@ export class RpgHud {
       this.marker.className = `quest-marker${mk ? ` active ${side}` : ''}`;
       this.marker.innerHTML = mk ? `<span>${Math.round(mk.dist)} m</span>` : '';
     }
-    if (mk) {
-      const off = Math.max(-COMPASS_SPAN, Math.min(COMPASS_SPAN, mk.offset));
-      const x = Math.round(place(off) * 2) / 2;
-      if (x !== this.markerX) {
-        this.markerX = x;
-        this.marker.style.transform = `translateX(${x}px) translateX(-50%)`;
-      }
+    if (mk && markerX !== this.markerX) {
+      this.markerX = markerX;
+      this.marker.style.transform = `translateX(${markerX}px) translateX(-50%)`;
     }
     // The Ley Compass needle: like the marker, it waits at the nearer edge when the stone is behind you.
     const ley = c.ley ?? null;

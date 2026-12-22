@@ -1,0 +1,238 @@
+/*
+ * The play HUD in windows smaller than 1140 × 700 (QA PLAY-10). The same parts, each with a place of
+ * its own, so nothing covers anything: styles.css and each part's own CSS have the full-size layout.
+ *
+ * When a place is too small for everything, the less important part waits:
+ *   - a banner and a toast never show together (notices.ts `oneAtATime`): the next one follows;
+ *   - the feed keeps two lines, and the rest follow (RpgHud.ts);
+ *   - a boss's health bar takes the key prompts' place (the keys are in Settings → Controls);
+ *   - in the narrow windows the quest tracker steps aside while a message shows.
+ *
+ * Text never goes under 12px (QA EDGE-11). `.hud` in front: some parts' CSS loads after this file.
+ */
+
+/* ---- Every compact window ---- */
+@media (max-width: 1139px), (max-height: 699px) {
+  /* One place for a message (a toast, a banner, a boss's name): the top, right of the vitals. */
+  .hud { --msg-l: 240px; --msg-r: 18px; --msg-t: 46px; --msg-h: 78px; }
+  .hud:has(.wave-info.active) { --msg-t: 60px; }
+  .hud :is(.toast, .wave-banner, .boss-intro) { left: calc((100vw + var(--msg-l) - var(--msg-r)) / 2); width: max-content; max-width: calc(100vw - var(--msg-l) - var(--msg-r)); }
+  .hud .toast { top: var(--msg-t); }
+  .hud :is(.wave-banner, .boss-intro) { top: calc(var(--msg-t) + var(--msg-h) / 2); white-space: normal; }
+  .hud .wave-banner .title { font-size: 34px; line-height: 1.1; text-shadow: 0 3px 0 #6b4f10, 0 0 20px rgba(0, 0, 0, 0.6); }
+  .hud .boss-intro .name { font-size: 36px; line-height: 1.2; }
+  .hud .boss-intro .title { font-size: 14px; letter-spacing: 0.16em; }
+  .hud .tracker { top: 128px; width: min(300px, 36vw); max-height: calc(100vh - 128px - 198px); }
+  .hud .feed { top: 128px; max-width: min(46vw, 50vw - 110px); }
+  .hud:has(.lucidity-meter.active) .feed { top: 146px; }
+  .hud .click-hint { font-size: 14px; max-width: min(560px, 100vw - 2 * (36vw + 28px)); }
+  .hud .interact-prompt { bottom: 146px; }
+  .hud:has(.surge-meter.active) .interact-prompt { bottom: 172px; }
+  /* A counter-attack on offer takes the interact prompt's place. */
+  .hud .counter-prompt { top: auto; bottom: 174px; transform: translateX(-50%); font-size: 18px; padding: 5px 14px 6px; animation: none; }
+  .hud .counter-prompt .time { margin-top: 4px; }
+  .hud .saved { right: 18px; bottom: auto; top: 17px; }
+  /* The Jetpack's fuel stays within the health bar's width. */
+  .hud .vitals:has(.bar.jet.active) .bar.mana { width: 150px; }
+  .hud .vitals .bar.jet { left: 156px; width: 62px; }
+  /* While the words of a rest are up (under 3 s), what they would cover waits. */
+  .ui .rest-screen { padding-bottom: 12vh; }
+  .ui:has(.rest-screen.go) :is(.prompts, .spell-bar, .wbh-cluster, .surge-meter, .click-hint, .boss-bar) { visibility: hidden; }
+  .hud .wbh-swap-hint span { display: none; }
+  /* Reloading: the bar shows in the ammo count's place. */
+  .hud .wbh-reload { width: 104px; padding: 7px 0; }
+  .hud .wbh-reload.active + .wbh-ammo { display: none; }
+}
+/* Short: a boss's bar where the key prompts are. */
+@media (max-height: 699px) {
+  .hud .boss-bar { bottom: 8px; }
+  .hud:has(.boss-bar.active) .prompts { visibility: hidden; }
+  .hud .click-hint { top: auto; bottom: 232px; }
+  .hud .boss-bar .name { font-size: 17px; }
+  .hud .boss-bar .track { height: 12px; margin-top: 3px; }
+}
+/* Tall enough for the boss's bar over the spell bar: clear of the ammo count beside it. */
+@media (min-width: 741px) and (max-width: 1139px) and (min-height: 700px) {
+  .hud .boss-bar { bottom: 176px; width: min(760px, 100vw - 290px); }
+  .hud:has(.boss-bar.active):has(.surge-meter.active) .interact-prompt { bottom: 232px; }
+  .hud:has(.boss-bar.active) .counter-prompt { bottom: 232px; }
+}
+/* The spell bar and the weapon bar side by side, with the spell bar off the middle (QA PLAY-06). */
+@media (min-width: 741px) and (max-width: 1139px) {
+  .hud .spell-bar { left: auto; right: 376px; transform: none; }
+  .hud .spell { width: min(88px, calc((100vw - 424px) / 4)); }
+  .hud .surge-meter { left: auto; right: 450px; transform: none; }
+}
+@media (max-width: 760px) {
+  /* Still as wide as compassWidth() in App.ts says; only moved off the health bar. */
+  .hud .compass { left: auto; right: 10px; transform: none; }
+  .hud .saved { right: 222px; }
+}
+@media (min-width: 741px) and (max-height: 480px) {
+  .hud .tracker { font-size: 12px; padding: 5px 12px; max-height: calc(100vh - 128px - 210px); }
+  .hud .tracker .title { font-size: 14px; }
+  .hud .tracker .step { font-size: 13px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .hud .tracker .obj { font-size: 12px; margin-top: 2px; }
+}
+
+/* ---- Narrow windows: the bars one over the other, or side by side when short ---- */
+@media (max-width: 740px) {
+  .hud .prompts { font-size: 12px; gap: 3px 10px; bottom: 10px; }
+  .hud .prompt kbd { padding: 1px 5px; margin-right: 4px; }
+  .hud .spell-bar { bottom: 96px; gap: 4px; padding: 4px; }
+  .hud .spell { width: min(88px, calc((100vw - 40px) / 4)); }
+  .hud .wbh-cluster { right: 10px; bottom: 186px; }
+  .hud .wbh-slot { width: min(72px, calc((100vw - 84px) / 4)); }
+  .hud .wbh-ammo { padding: 4px 10px; }
+  .hud .surge-meter { left: 10px; bottom: 262px; width: min(240px, calc(100vw - 134px)); transform: none; }
+  .hud :is(.interact-prompt, .counter-prompt), .hud:has(.surge-meter.active) .interact-prompt { bottom: 304px; }
+  .hud .interact-prompt { font-size: 14px; padding: 5px 12px; white-space: normal; width: max-content; text-align: center; }
+  .hud .click-hint { top: auto; bottom: 362px; max-width: 300px; padding: 6px 12px; }
+  .hud .boss-bar { width: 92vw; }
+  .hud .saved { top: 44px; right: 10px; }
+  .hud .rpg-level .xp { width: 48px; }
+  .hud .feed { left: 136px; top: 70px; max-width: calc(100vw - 146px); }
+  .hud:has(.lucidity-meter.active) .feed { top: 70px; }
+  .hud .feed .line { font-size: 12px; padding: 2px 8px; }
+  .hud .wave-info { left: auto; right: 10px; transform: none; }
+  .hud .vitals:has(.bar.jet.active) .bar.mana { width: 110px; }
+  .hud .vitals .bar.jet { left: 114px; width: 42px; }
+  .hud .vitals .bar.jet .label { left: 4px; }
+  /* Under the vitals, the whole width: a message, and the tracker when there is none. */
+  .hud { --msg-l: 10px; --msg-r: 10px; --msg-t: 126px; }
+  .hud:has(.lucidity-meter.active) { --msg-t: 144px; }
+  .hud .toast { font-size: 14px; padding: 7px 12px; }
+  .hud .wave-banner .title { font-size: 30px; }
+  .hud .boss-intro .name { font-size: 28px; }
+  .hud .boss-intro .title { font-size: 12px; letter-spacing: 0.08em; }
+  .hud .tracker { top: var(--msg-t); right: 10px; width: min(300px, 58vw); max-height: calc(100vh - 126px - 420px); }
+  .hud:is(:has(.toast.active), :has(.wave-banner.go), :has(.boss-intro.go)) .tracker { visibility: hidden; }
+}
+@media (max-width: 740px) and (min-height: 761px) {
+  .hud .boss-bar { bottom: 350px; }
+  .hud:has(.boss-bar.active) .click-hint { bottom: 414px; }
+}
+@media (max-width: 740px) and (max-height: 760px) {
+  .hud .boss-bar { bottom: 8px; }
+  .hud:has(.boss-bar.active) .prompts { visibility: hidden; }
+}
+@media (max-width: 560px) {
+  /* What the compass leaves of the top row; its width matches compassWidth() in App.ts. */
+  .hud .compass { width: clamp(120px, calc(100vw - 200px), 200px); }
+  .hud .vitals .bar { max-width: calc(100vw - 36px - clamp(120px, calc(100vw - 200px), 200px)); }
+}
+
+/* Short as well: everything a size smaller. */
+@media (max-width: 740px) and (max-height: 620px) {
+  .hud .vitals { top: 10px; gap: 4px; }
+  .hud .vitals .bar { height: 10px; }
+  .hud .vitals .bar.hp { width: 180px; height: 13px; }
+  .hud .vitals .bar.stamina { width: 150px; }
+  .hud .vitals .bar.jet { height: 12px; bottom: -1px; width: 38px; }
+  .hud .vitals .bar.jet .label { top: -1px; }
+  .hud .rpg-level { top: 52px; }
+  .hud .rpg-counters { top: 71px; font-size: 14px; }
+  .hud .lucidity-meter { top: 91px; letter-spacing: 0; }
+  .hud .lucidity-meter .bar { width: 56px; }
+  .hud .spell { display: grid; grid-template: auto 1fr / 1fr 18px 1fr; align-items: center; justify-items: center; min-height: 0; padding: 3px 3px 2px; }
+  .hud .spell .spell-ico { grid-area: 1 / 2; width: 18px; height: 18px; }
+  .hud .spell .key { grid-area: 1 / 1; margin: 0; padding: 0 3px; justify-self: start; }
+  .hud .spell .cost { grid-area: 1 / 3; position: static; justify-self: end; }
+  .hud .spell .name { grid-area: 2 / 1 / 3 / 4; }
+  .hud .spell.locked::after { left: calc(50% - 8px); }
+  /* A pad's "LT+X" takes the icon's room: the name says which spell it is. */
+  .hud .spell-bar.pad .spell { grid-template-columns: auto 0 1fr; }
+  .hud .spell-bar.pad .spell-ico, .hud .spell-bar.pad .spell.locked .cost { visibility: hidden; }
+  .hud .spell-bar.pad .spell.locked::after { left: auto; right: 5px; }
+  .hud .wbh-slot { min-height: 0; padding: 3px 3px 2px; gap: 1px; }
+  .hud .wbh-swap-hint { padding: 2px 5px; }
+  .hud .wbh-ammo .mag { font-size: 19px; line-height: 24px; }
+  .hud .wbh-ammo { padding: 3px 9px; }
+  .hud .wbh-reload { padding: 5px 0; }
+  .hud .interact-prompt { font-size: 13px; padding: 4px 10px; }
+  .hud .interact-prompt kbd { font-size: 13px; margin-right: 5px; padding: 0 5px; }
+  .hud .interact-prompt .ride-hint:not(:first-child) { margin-left: 8px; }
+  .hud .counter-prompt { font-size: 15px; padding: 3px 12px 4px; }
+  .hud .counter-prompt .time { margin-top: 2px; }
+  .hud .tracker { padding: 5px 10px; }
+  .hud .tracker .title { font-size: 13px; }
+  .hud .tracker .step { font-size: 12px; margin-top: 1px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .hud .tracker .obj { font-size: 12px; margin-top: 1px; }
+  .hud .click-hint { font-size: 12px; padding: 4px 10px; }
+}
+/* 561–740 wide (640 × 360): the two bars side by side. */
+@media (min-width: 561px) and (max-width: 740px) and (max-height: 620px) {
+  .hud .wbh-slot { width: 9vw; }
+  .hud .wbh-cluster { bottom: 72px; }
+  .hud .spell-bar { left: 10px; bottom: 68px; transform: none; }
+  .hud .spell { width: calc((100vw - 104px - 36vw) / 4); }
+  .hud .surge-meter { bottom: 134px; }
+  .hud .surge-meter { width: min(240px, 36vw); }
+  /* Beside the surge meter: a gun's crosshair stays clear. */
+  .hud :is(.interact-prompt, .counter-prompt), .hud:has(.surge-meter.active) .interact-prompt { left: calc(20px + min(240px, 36vw)); bottom: 134px; transform: none; animation: none; max-width: calc(100vw - 142px - min(240px, 36vw)); }
+  .hud .feed { left: 18px; top: 110px; max-width: 48vw; }
+  .hud { --msg-l: calc(48vw + 10px); --msg-t: 62px; --msg-h: 84px; }
+  .hud:has(.lucidity-meter.active) { --msg-t: 62px; }
+  .hud:has(.lucidity-meter.active) .feed { top: 112px; }
+  .hud .tracker { width: min(340px, 50vw); max-height: calc(100vh - 62px - 186px); }
+  .hud .tracker .step { -webkit-line-clamp: 3; }
+  /* Between the vitals and the compass. */
+  .hud .click-hint { top: 8px; bottom: auto; left: calc((100vw - 14px) / 2); max-width: calc(100vw - 424px); }
+}
+/* Up to 560 wide (320 × 480). */
+@media (max-width: 560px) and (max-height: 620px) {
+  .hud .spell-bar { bottom: 82px; }
+  .hud .wbh-cluster { bottom: 148px; }
+  /* One thin line: its name, then the meter. */
+  .hud .surge-meter { left: 10px; right: 10px; bottom: 206px; width: auto; display: none; align-items: center; gap: 8px; }
+  .hud .surge-meter.active { display: flex; }
+  .hud .surge-meter .label { margin: 0; white-space: nowrap; }
+  .hud .surge-meter .track { flex: 1; }
+  .hud .wbh-cluster .wbh-ammo, .hud .wbh-cluster .wbh-reload { margin-bottom: 14px; }
+  .hud :is(.interact-prompt, .counter-prompt), .hud:has(.surge-meter.active) .interact-prompt { left: 50%; bottom: 252px; max-width: calc(100vw - 20px); }
+  .hud .counter-prompt { bottom: 246px; }
+  .hud .feed { gap: 2px; left: 164px; top: 66px; max-width: calc(100vw - 174px); }
+  .hud:has(.lucidity-meter.active) .feed { top: 66px; }
+  .hud:has(.click-hint.active) .feed { top: 84px; }
+  .hud { --msg-t: 124px; --msg-h: 72px; }
+  .hud:has(.lucidity-meter.active) { --msg-t: 124px; }
+  .hud:has(.wave-info.active) { --msg-t: 132px; }
+  .hud .toast { font-size: 13px; padding: 6px 10px; }
+  .hud .wave-banner .title { font-size: 26px; }
+  .hud .wave-banner .sub { font-size: 14px; }
+  .hud .tracker { left: 10px; width: auto; max-height: calc(100vh - 124px - 264px); }
+  .hud:has(.interact-prompt.active) .tracker { max-height: calc(100vh - 124px - 282px); }
+  .hud:has(.interact-prompt.active) .tracker .obj:nth-child(n + 4) { display: none; }
+  /* Under the compass, where the save mark is: that waits. */
+  .hud .click-hint { top: 43px; bottom: auto; left: auto; right: 10px; transform: none; max-width: calc(100vw - 184px); padding: 4px 7px; }
+  .hud:has(.wave-info.active) .click-hint { top: 54px; }
+  .hud:has(.click-hint.active) .saved { visibility: hidden; }
+}
+/* And hardly tall at all (480 × 320): the ammo count joins the weapons' row, and the feed takes the key prompts' place. */
+@media (max-width: 560px) and (max-height: 400px) {
+  .hud .vitals .bar.hp, .hud .vitals .bar.stamina { width: 150px; }
+  .hud .spell-bar { bottom: 60px; padding: 2px; }
+  .hud .wbh-cluster { bottom: 108px; flex-direction: row; align-items: stretch; gap: 4px; }
+  .hud .wbh-cluster .wbh-bar { order: -1; gap: 4px; }
+  .hud .wbh-slot { width: calc((100vw - 186px) / 4); }
+  .hud .wbh-cluster .wbh-ammo, .hud .wbh-cluster .wbh-reload { margin: 0; align-items: center; justify-content: center; width: 104px; }
+  .hud .surge-meter { right: auto; width: 150px; bottom: 174px; }
+  .hud :is(.interact-prompt, .counter-prompt), .hud:has(.surge-meter.active) .interact-prompt { left: auto; right: 10px; bottom: 168px; transform: none; animation: none; max-width: calc(100vw - 180px); }
+  .hud .interact-prompt { padding: 2px 8px; }
+  .hud .feed { left: auto; right: 10px; top: auto; bottom: 8px; align-items: flex-end; max-width: calc(100vw - 20px); }
+  .hud:has(.click-hint.active) .feed, .hud:has(.lucidity-meter.active) .feed { top: auto; }
+  .hud:has(.feed .line) .prompts { visibility: hidden; }
+  .hud:has(.boss-bar.active) .boss-bar { left: 10px; width: 52vw; transform: none; animation: none; }
+  .hud:has(.boss-bar.active) .feed { max-width: calc(48vw - 30px); }
+  .hud { --msg-l: 180px; --msg-t: 68px; --msg-h: 54px; }
+  .hud:has(.lucidity-meter.active) { --msg-t: 68px; }
+  .hud .toast { font-size: 12px; padding: 4px 8px; line-height: 1.2; }
+  .hud .tracker, .hud:has(.interact-prompt.active) .tracker { left: 180px; top: 44px; max-height: 78px; }
+  .hud:has(.click-hint.active) .tracker, .hud:has(.click-hint.active):has(.interact-prompt.active) .tracker { top: 68px; max-height: 55px; padding: 3px 10px; }
+  .hud:has(.click-hint.active) .tracker .obj { display: none; }
+  .hud:has(.wave-info.active) { --msg-t: 80px; }
+  .ui:has(.rest-screen.go) .feed { visibility: hidden; }
+}
+/* Touch: the bottom right corner is the pause button's (shrine.css). */
+@media (pointer: coarse) { .hud .prompts { max-width: calc(100vw - 132px); } }
+@media (pointer: coarse) and (max-width: 560px) and (max-height: 400px) { .hud .feed { right: 72px; } .hud:has(.boss-bar.active) .feed { max-width: calc(48vw - 92px); } }

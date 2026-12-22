@@ -1,5 +1,5 @@
 /* Sprout Surge's meter, just above the spell bar. */
-.surge-meter { display: none; position: absolute; left: 50%; bottom: 136px; transform: translateX(-50%); width: 240px; text-align: center; text-shadow: 0 1px 3px #000; pointer-events: none; }
+.surge-meter { display: none; position: absolute; left: 50%; bottom: 144px; transform: translateX(-50%); width: 240px; text-align: center; text-shadow: 0 1px 3px #000; pointer-events: none; }
 .surge-meter.active { display: block; }
 .surge-meter .label { font-size: 12px; line-height: 14px; font-weight: 800; letter-spacing: 0.06em; color: #bff5a0; margin-bottom: 2px; }
 .surge-meter .track { position: relative; height: 8px; border-radius: 4px; background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.22); overflow: hidden; }

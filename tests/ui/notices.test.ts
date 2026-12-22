@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BANNER_SEC, Notices, TOAST_SEC, type NoticeView } from '../../src/ui/notices';
 
 /** What the screen shows: the banner up or not, and the toast on screen. */
-function screen() {
+function screen(oneAtATime = false) {
   const s = { banner: null as string | null, toast: null as string | null, banners: 0 };
   const view: NoticeView = {
     showToast: (t) => (s.toast = t.text),
@@ -13,7 +13,7 @@ function screen() {
     },
     hideBanner: () => (s.banner = null),
   };
-  return { s, n: new Notices(view) };
+  return { s, n: new Notices(view, () => oneAtATime) };
 }
 
 describe('the banner and the toasts', () => {
@@ -126,5 +126,72 @@ describe('the banner and the toasts', () => {
     expect(s).toMatchObject({ banner: null, toast: null });
     n.tick(TOAST_SEC + 0.01);
     expect(s.toast).toBeNull();
+  });
+});
+
+// PLAY-10: in a small window the banner printed over the toast.
+describe('one place for the banner and the toasts (a small window)', () => {
+  it('the banner plays first and the toast follows, in full', () => {
+    const { s, n } = screen(true);
+    n.banner('Level up!');
+    n.toast({ text: '+2 skill points' });
+    expect(s).toMatchObject({ banner: 'Level up!', toast: null });
+    n.tick(BANNER_SEC + 0.01);
+    expect(s).toMatchObject({ banner: null, toast: '+2 skill points' });
+    n.tick(TOAST_SEC - 0.1);
+    expect(s.toast).toBe('+2 skill points');
+  });
+
+  it('a banner takes the place of a toast, which plays again after it', () => {
+    const { s, n } = screen(true);
+    n.toast({ text: 'New spell: Blast' });
+    n.tick(1);
+    n.banner('Quest complete');
+    expect(s).toMatchObject({ banner: 'Quest complete', toast: null });
+    n.tick(BANNER_SEC + 0.01);
+    expect(s).toMatchObject({ banner: null, toast: 'New spell: Blast' });
+  });
+
+  it('a warning shows at once, and the banner plays again after it', () => {
+    const { s, n } = screen(true);
+    n.banner('Quest complete');
+    n.tick(0.5);
+    n.toast({ text: "That attack can't be blocked.", now: true });
+    expect(s).toMatchObject({ banner: null, toast: "That attack can't be blocked." });
+    n.tick(TOAST_SEC + 0.01);
+    expect(s).toMatchObject({ banner: 'Quest complete', toast: null });
+  });
+
+  it('a banner waits for a warning already up', () => {
+    const { s, n } = screen(true);
+    n.toast({ text: 'Dodge it!', now: true });
+    n.banner('Wave 2');
+    expect(s).toMatchObject({ banner: null, toast: 'Dodge it!' });
+    n.tick(TOAST_SEC + 0.01);
+    expect(s).toMatchObject({ banner: 'Wave 2', toast: null });
+  });
+
+  it("they wait for a boss's name, and a warning takes it down", () => {
+    const { s, n } = screen(true);
+    let up = true;
+    n.toast({ text: 'Relic won' });
+    n.cover(3, () => (up = false));
+    n.banner('Quest complete');
+    expect(s).toMatchObject({ banner: null, toast: null });
+    n.tick(3.01);
+    expect(s).toMatchObject({ banner: 'Quest complete', toast: null });
+    n.tick(BANNER_SEC + 0.01);
+    expect(s.toast).toBe('Relic won');
+    n.cover(3, () => (up = false));
+    n.toast({ text: 'Dodge it!', now: true });
+    expect(s.toast).toBe('Dodge it!');
+    expect(up).toBe(false);
+  });
+
+  it('with room for both, they show together', () => {
+    const { s, n } = screen();
+    n.banner('Level up!');
+    n.toast({ text: '+2 skill points' });
+    expect(s).toMatchObject({ banner: 'Level up!', toast: '+2 skill points' });
   });
 });

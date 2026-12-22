@@ -211,6 +211,7 @@ export class Hud {
   private slotsChanged = false;
   private lastWave = '';
   private woven = false;
+  private readonly narrow = window.matchMedia('(max-width: 740px)');
   private costMult = 1;
 
   constructor(host: HTMLElement, pause: () => void) {
@@ -259,6 +260,8 @@ export class Hud {
     this.banner.className = 'wave-banner';
     this.toastEl = document.createElement('div');
     this.toastEl.className = 'toast';
+    // Room for the banner and a toast at once; a smaller window shows one, then the other (QA PLAY-10).
+    const roomy = window.matchMedia('(min-width: 1280px) and (min-height: 720px)');
     this.notices = new Notices({
       showToast: (t) => this.showToast(t),
       hideToast: () => this.toastEl.classList.remove('active'),
@@ -267,7 +270,7 @@ export class Hud {
         restartClass(this.banner, 'go');
       },
       hideBanner: () => this.banner.classList.remove('go'),
-    });
+    }, () => !roomy.matches);
     this.counterEl = document.createElement('div');
     this.counterEl.className = 'counter-prompt';
     this.counterKey = document.createElement('kbd');
@@ -338,7 +341,7 @@ export class Hud {
       this.prompts.innerHTML = html;
     }
     this.clickHint.classList.toggle('active', d === 'kbm' && !mouseLocked);
-    const hint = mouseRefused ? "Your browser won't hold the mouse here: move it over the game to look around" : 'Click to look around';
+    const hint = !mouseRefused ? 'Click to look around' : this.narrow.matches ? 'Move the mouse to look around' : "Your browser won't hold the mouse here: move it over the game to look around";
     if (this.clickHint.textContent !== hint) this.clickHint.textContent = hint;
     // Spell glyphs follow the device: keys 1–4, or the modifier plus a face button (LT + X…).
     const glyphs = this.slots.map((_, i) => spellSlotGlyph(i, d, s, gunLayout));
@@ -347,6 +350,7 @@ export class Hud {
       this.slotsChanged = false;
       this.lastGlyphs = g;
       this.slots.forEach((sl, i) => (sl.key.textContent = glyphs[i]));
+      this.spellBar.classList.toggle('pad', d === 'gamepad');
     }
   }
 
@@ -443,6 +447,11 @@ export class Hud {
    */
   holdNotices(on: boolean): void {
     this.notices.hold(on);
+  }
+
+  /** A boss's name is up for `sec`: in a small window the banner and the toasts wait for their place. `stop` takes it down. */
+  coverNotices(sec: number, stop: () => void): void {
+    this.notices.cover(sec, stop);
   }
 
   /** Drop the toast on screen and any queued: a session's toasts never carry into the next. */

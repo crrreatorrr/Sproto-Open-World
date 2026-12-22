@@ -68,7 +68,7 @@ import type { SimEvent } from '../sim/events';
 import { initPhysics } from '../sim/physics/PhysicsWorld';
 import { SimWorld } from '../sim/SimWorld';
 import type { ReadonlySimView } from '../sim/view';
-import { BossHud } from '../ui/BossHud';
+import { BossHud, INTRO_SEC } from '../ui/BossHud';
 import { DamageNumbers, type NumberStyle, type Projector } from '../ui/DamageNumbers';
 import { MOMENT_SEC } from '../ui/notices';
 import { OutOfReach } from '../ui/outOfReach';
@@ -1235,8 +1235,9 @@ export class App {
     this.renderer.setDream(this.mode === 'world' && !!this.sim?.view().dreaming);
     this.renderer.stepDream(dt);
     this.renderer.render();
-    // A full menu (not a talk's box) holds the banner and the toasts until it closes (QA QST-07).
-    this.hud.holdNotices(this.nav.open && this.nav.top !== this.rpgMenus.dialogue);
+    // A full menu (not a talk's box) holds the banner and the toasts until it closes (QA QST-07), and
+    // so does the quick spell wheel, which covers their place (QA PLAY-10).
+    this.hud.holdNotices(this.spellWheel.open || (this.nav.open && this.nav.top !== this.rpgMenus.dialogue));
     this.tellRetiredKeys();
     // Under a menu the cursor is free on purpose: no "click to look around".
     this.hud.update(pad, this.input.locked || this.nav.open, this.state === 'playing' && this.commands.gunLayout, this.commands.dualWield, MODE !== 'dungeon', this.input.lockRefused);
@@ -1545,7 +1546,10 @@ export class App {
     switch (e.type) {
       case 'bossIntro': {
         const def = enemyDef(view.get(e.boss));
-        if (def?.boss) this.bossHud.intro(def.name, def.boss.title);
+        if (def?.boss) {
+          this.bossHud.intro(def.name, def.boss.title);
+          this.hud.coverNotices(INTRO_SEC, () => this.bossHud.endIntro());
+        }
         const bark = def ? BOSS_BARKS[def.id] : undefined;
         if (bark) this.hud.toast(`${bark.speaker}: ${bark.text}`, { fresh: MOMENT_SEC });
         if (def?.drake) this.hud.toast('Raise Mirror Ward as its fireball lands, and send it back.');
@@ -2908,7 +2912,7 @@ export function startPhysics(): Promise<void> {
  */
 function compassWidth(): number {
   const w = window.innerWidth;
-  // Narrow windows put it right of the vitals (styles.css), in what is left of the top row.
+  // Narrow windows put it right of the vitals (hudCompact.css), in what is left of the top row.
   if (w <= 560) return Math.max(120, Math.min(200, w - 200));
   return Math.max(200, Math.min(440, Math.round(w * 0.6), w - 590));
 }
