@@ -91,7 +91,8 @@ export const keepsake = (id: string | null | undefined): KeepsakeDef | undefined
 export function keepsakeIcon(id: string): { png: string; svg: string } | null {
   const slug = keepsake(id)?.slug;
   if (!slug) return null;
-  return { png: `/assets/icons/keepsakes/${slug}.png`, svg: `/assets/icons/keepsakes/${slug}.svg` };
+  const base = `${import.meta.env.BASE_URL}assets/icons/keepsakes/${slug}`;
+  return { png: `${base}.png`, svg: `${base}.svg` };
 }
 export const isKeepsake = (id: string): boolean => BY_ID.has(id);
 export const isRelic = (id: string): boolean => BY_ID.get(id)?.kind === 'relic';
