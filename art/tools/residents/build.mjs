@@ -1,4 +1,5 @@
 // npm run build:residents -- optional/gallery.blend
+import { coats } from './pelts.mjs';
 import { weave } from './weave.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,6 +20,7 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 const output = new Map();
 try {
   const textures = await weave(temp);
+  await coats(temp,textures);
   execFileSync(blender, ['-b', '--factory-startup', '--python-exit-code', '1', '-t', '4',
     '-P', path.join(import.meta.dirname,'build.py'), '--', temp, ...process.argv.slice(2)], {stdio:'inherit'});
   for (const file of fs.readdirSync(temp).filter(f => f.endsWith('.glb')).sort()) {
@@ -31,7 +33,7 @@ try {
       doc.getRoot().listMaterials()[0].setEmissiveTexture(light).setEmissiveFactor(color);
     }
     if (atlas) {
-      const tex = doc.createTexture('Tailoring').setImage(atlas).setMimeType('image/webp');
+      const tex = doc.createTexture(actor || file.startsWith('crowd_') ? 'Tailoring' : 'Coat').setImage(atlas).setMimeType('image/webp');
       doc.createExtension(EXTTextureWebP).setRequired(true);
       doc.getRoot().listMaterials()[0].setBaseColorTexture(tex);
     }

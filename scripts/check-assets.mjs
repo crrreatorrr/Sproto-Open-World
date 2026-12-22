@@ -205,12 +205,15 @@ for (const rel of walk(ROOT)) {
     if (!tris || parts.length !== 1 || !parts[0].getAttribute('COLOR_0')) fail(`${rel}: expected one painted mesh`);
     const actor = rel.startsWith('models/npcs/');
     if (root.listSkins().length !== Number(actor)) fail(`${rel}: incorrect skin count`);
-    if (!actor && root.listTextures().length) fail(`${rel}: population batches only read vertex paint`);
-    if (actor) {
+    const maps = root.listTextures();
+    if (actor || maps.length) {
       const mat = parts[0]?.getMaterial();
       const companion = /npc_(nobu|talking_mushrooms)\.glb$/.test(rel);
       const texture = companion ? mat?.getEmissiveTexture() : mat?.getBaseColorTexture();
       const size = texture?.getSize();
+      if (!actor && (maps.length !== 1 || texture?.getMimeType() !== 'image/webp' || texture.getURI()
+          || mat?.getBaseColorTextureInfo()?.getTexCoord() !== 0))
+        fail(`${rel}: textured batches require one embedded WebP base colour map on UV set 0`);
       if (!parts[0]?.getAttribute('TEXCOORD_0') || !size || size.some(d => d > 256))
         fail(`${rel}: expected UVs and an embedded map up to 256 px`);
     }

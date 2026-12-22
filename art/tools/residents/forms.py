@@ -17,9 +17,8 @@ def blender(p):
     return vec((p[0],-p[2],p[1]))
 
 class Model:
-    def __init__(self, name, small=False):
+    def __init__(self, name):
         self.name = name
-        self.small = small
         self.points, self.colours, self.faces, self.groups = [], [], [], {}
         self.bones = {}
         self.uvs = {}
@@ -55,9 +54,9 @@ class Model:
                 if style:
                     p,pigment = style(p,pigment,k,i,t)
                 row.append(self.point(origin+mat@p,pigment))
-                if paint and not self.small:
+                if paint:
                     level = (y-rows[0][0])/(rows[-1][0]-rows[0][0])
-                    self.uvs[row[-1]] = (paint, (.5+i/n)%1, level)
+                    self.uvs[row[-1]] = (paint, ((i+n//2)%n)/n, level)
             if last:
                 self.join(last,row)
             else:
@@ -85,7 +84,7 @@ class Model:
             col = c[k] if isinstance(c,list) else c
             row = [self.point(p+radius*(cos(i*tau/n)*u+sin(i*tau/n)*w),
                               linear(col)*(.9+.11*cos(i*tau/n))) for i in range(n)]
-            if paint and not self.small:
+            if paint:
                 for i,idx in enumerate(row):
                     self.uvs[idx] = (paint,i/n,k/(len(path)-1))
             if last:
@@ -117,6 +116,8 @@ class Model:
         me.from_pydata(pts,[],self.faces)
         for f in me.polygons:
             f.use_smooth = True
+        if hasattr(self,'coat_uv'):
+            self.coat_uv(me)
         if hasattr(self,'lights'):
             uv = me.uv_layers.new(name='Lights')
             for loop in me.loops:
@@ -157,6 +158,17 @@ class Model:
                 if dist is not None:
                     dark += (1-dist/reach)*.084
             a.color = (*[min(1,x*(1-dark)*1.12) for x in c],1)
+        # Sharp-edged coat markings use separate colours on either side of the border.
+        if getattr(self,'patches',None):
+            tint = me.color_attributes.new(name='Markings',type='BYTE_COLOR',domain='CORNER')
+            for f in me.polygons:
+                dye = linear(self.patches.get(f.index,'ffffff'))
+                for i in f.loop_indices:
+                    col = paint.data[me.loops[i].vertex_index].color
+                    tint.data[i].color = (*(dye[j]*col[j] for j in range(3)),1)
+            me.color_attributes.remove(paint)
+            me.color_attributes['Markings'].name = 'Paint'
+            me.color_attributes.active_color_index = 0
         me.materials.append(bpy.data.materials['Paint'])
         obj = bpy.data.objects.new(self.name,me)
         collection.objects.link(obj)

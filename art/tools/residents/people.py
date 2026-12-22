@@ -5,12 +5,9 @@ from forms import *
 
 CREAM, GOLD, HIDE, INK, WOOD = 'fff0cf','f5b643','603324','271b26','905236'
 CAST = json.loads(Path(__file__).with_name("palette.json").read_text())
-CROWD = {'villager':(0,1.55),'farmhand':(4,1.65),'shopper':(11,1.55),'child':(6,1.05),
-         'guard':(13,1.8),'monk':(9,1.6),'pilgrim':(10,1.6),'porter':(15,1.5),'traveller':(8,1.55),
-         'lanternSpirit':(None,.7)}
 
 class Person(Model):
-    def make(self,id,crowd=False):
+    def make(self,id):
         self.index = i = list(CAST).index(id)
         self.coat,self.trim,self.hair,self.skin,_,_ = CAST[id]
         self.girl = i in [0,3,5,7,11,16,17]
@@ -33,15 +30,12 @@ class Person(Model):
         turn = Euler((-.068,.093*sin(i*3.7),.048*cos(i*2.2))).to_matrix()
         for j in range(start,len(self.points)):
             self.points[j] = pivot+turn@(self.points[j]-pivot)*scale
-        if not crowd:
-            self.equipment()
+        self.equipment()
         # Tailor the shoulder and waist to the build. Keep carried props in the grip.
         girth = [1.06,1.19,1.16,1.07,1.15,1.13,1.03,1.02,1.09,1.21,
                  1.08,1.09,1.04,1.17,1.24,1.2,1.12,1.06][i]
         def build(p):
-            # Crowd hand props are placed after assembly at the common wrist spacing.
-            scale = 1 if self.small and abs(p.x)>.56 else girth
-            return vec((p.x*scale,p.y,p.z*scale))
+            return vec((p.x*girth,p.y,p.z*girth))
         self.points = [p if start<=j<end else build(p) for j,p in enumerate(self.points)]
         self.bones = {k:(build(p),parent) for k,(p,parent) in self.bones.items()}
         if self.child:
@@ -54,24 +48,20 @@ class Person(Model):
         for s,side in [(-1,'Right'),(1,'Left')]:
             x = .269*s
             trouser = '3e3443' if self.index in [2,6,7,13] else '654133'
-            if not self.small:
-                self.bone(side+'UpLeg',(x,1.48,0),'Hips')
+            self.bone(side+'UpLeg',(x,1.48,0),'Hips')
             rows = [(.699,.176,.18,trouser),(.814,.204,.23,trouser),(.859,.247,.254,trouser),
                     (.943,.231,.255,trouser),(1.116,.269,.302,trouser),(1.59,.255,.262,trouser)]
             if self.long:
                 rows[-1] = (1.534,.179,.196,trouser)
-            self.lathe((x,0,0),rows[::2] if self.small else rows,5 if self.small else 9,ripple=.039)
-            if not self.small:
-                self.bone(side+'Leg',(x,.82,0),side+'UpLeg')
+            self.lathe((x,0,0),rows,9,ripple=.039)
+            self.bone(side+'Leg',(x,.82,0),side+'UpLeg')
             self.lathe((x,0,0),[(.16,.159,.176,HIDE),(.52,.187,.178,HIDE),(.57,.206,.205,self.trim),
-                              (.65,.215,.21,self.trim),(.83,.162,.174,trouser)],5 if self.small else 9,paint='leather')
-            if not self.small:
-                self.bone(side+'Foot',(x,.23,0),side+'Leg')
+                              (.65,.215,.21,self.trim),(.83,.162,.174,trouser)],9,paint='leather')
+            self.bone(side+'Foot',(x,.23,0),side+'Leg')
             self.lathe((x,0,.067),[(0,.188,.308,INK),(.074,.2,.33,'331f25'),(.14,.202,.32,'9a5433'),
-                                   (.251,.163,.253,HIDE)],5 if self.small else 10,(0,s*.182,0),paint='leather')
-            if not self.small:
-                self.box((x,.376,.171),(.076,.046,.024),GOLD)
-                self.box((x,.376,.196),(.047,.026,.012),HIDE)
+                                   (.251,.163,.253,HIDE)],10,(0,s*.182,0),paint='leather')
+            self.box((x,.376,.171),(.076,.046,.024),GOLD)
+            self.box((x,.376,.196),(.047,.026,.012),HIDE)
 
     def tunic(self):
         i,c,t = self.index,self.coat,self.trim
@@ -91,9 +81,9 @@ class Person(Model):
                 (1.55,waist+.102,.42,white),(1.774,waist,.341,white),
                 (1.94,waist+.044,.375,white),(2.278,chest-.022,.401,white),
                 (2.484,chest,.314,white),(2.612,.212,.21,white)]
-        self.lathe((0,0,0),[(y,w,d,c) for y,w,d,_ in rows[::2]] if self.small else rows,
-                   8 if self.small else 26,style=folds,paint='coat')
-        if not self.small and i in [0,4,5,7,11,16,17]:
+        self.lathe((0,0,0),rows,
+                   26,style=folds,paint='coat')
+        if i in [0,4,5,7,11,16,17]:
             # Open apron panel has no cloth buried in the back of the dress.
             last = []
             for y,w,d,v in [(bottom+.112,.512,.612,0),(bottom+.37,.495,.57,.23),
@@ -111,19 +101,12 @@ class Person(Model):
                 if last:
                     self.faces.extend((last[j],last[j+1],row[j+1],row[j]) for j in range(len(row)-1))
                 last = row
-        if self.long and not self.small:
+        if self.long:
             self.hem = range(first,len(self.points))
         belt = 'a03224' if i in [2,15] else 'c79563' if i==9 else '885035'
         self.lathe((0,0,0),[(1.682,waist+.099,.477,HIDE),(1.89,waist+.091,.454,belt)],
-                   8 if self.small else 16,rot=(0,0,.06),paint='leather')
+                   16,rot=(0,0,.06),paint='leather')
         self.box((.057,1.793,.469),(.132,.112,.03),GOLD,(0,0,.06))
-        if self.small:
-            self.path([(0,2.48,0),(0,2.94,0)],.219,self.skin,6)
-            self.lathe((0,2.56,0),[(-.151,.537,.417,t),(.108,.349,.316,t)],7)
-            self.oval((-.162,3.551,.314),(.279,.114,.139),self.hair,5,3,(0,0,.32))
-            self.oval((0,3.074,.434),(.065,.059,.059),self.skin,5,3)
-            self.path([(-.11,3,.392),(0,2.96,.419),(.11,3,.392)],.014,'863632',4)
-            return
         self.box((.057,1.793,.502),(.09,.068,.012),HIDE,(0,0,.06))
         self.box((.134,1.798,.523),(.046,.015,.011),GOLD)
         self.path([(0,2.49,0),(0,2.95,0)],.218,self.skin,10)
@@ -140,7 +123,7 @@ class Person(Model):
                        28,style=drape,ripple=.037,paint='cape')
         scarf = 'ba4638' if i in [2,6,15] else t if self.winter else blend(c,INK,.17)
         self.lathe((0,2.62,0),[(-.119,.435,.386,scarf),(-.044,.51,.42,scarf),(.018,.462,.39,scarf),
-                    (.087,.454,.386,scarf),(.164,.31,.296,scarf)],16,rot=(.165,0,.104),ripple=.017)
+                    (.087,.454,.386,scarf),(.164,.31,.296,scarf)],16,rot=(.165,0,.104),ripple=.017,paint='leather')
         self.oval((0,2.512,.531),(.097,.104,.062),GOLD if i not in [2,6] else scarf)
         if i not in [2,6]:
             self.oval((0,2.514,.584),(.06,.065,.025),blend(c,GOLD,.26),6,3)
@@ -157,9 +140,7 @@ class Person(Model):
         i = self.index
         for s,side in [(-1,'Right'),(1,'Left')]:
             holds = (s==1 and i in [0,1,3,8,10,11,12,13,14,15]) or (s==-1 and i in [8,9])
-            if self.small:
-                wrist = (.702*s,1.461,.318)
-            elif i in [5,17]:
+            if i in [5,17]:
                 wrist = (.404*s,1.916,.59)
             elif i in [0,3,4,16] and s<0:
                 wrist = (.379 if i==0 else -.116,1.981 if i==16 else 2.136,.663)
@@ -170,62 +151,43 @@ class Person(Model):
             elif holds:
                 wrist = (.73*s,2.079,.526)
             else:
-                wrist = (.697*s,1.459,.301) if self.small or i in [6,7] else (.684*s,1.493+.058*s,.276+.09*s)
+                wrist = (.697*s,1.459,.301) if i in [6,7] else (.684*s,1.493+.058*s,.276+.09*s)
             elbow = (.701*s,1.969,.096)
-            if not self.small and abs(wrist[0])<.567:
+            if abs(wrist[0])<.567:
                 elbow = (.653*s,1.909,.277)
-            if i==0 and s<0 and not self.small:
+            if i==0 and s<0:
                 elbow = (-.449,1.883,.409)
-            if not self.small:
-                self.bone(side+'Arm',(.43*s,2.414,0),'Spine')
+            self.bone(side+'Arm',(.43*s,2.414,0),'Spine')
             cloth = CREAM if i in [0,2,4,5,6,7,15] else self.coat
-            self.path([(.411*s,2.397,0),(.582*s,2.279,0),elbow],[.19,.227,.186],cloth,6 if self.small else 9)
-            cuff = vec(elbow).lerp(vec(wrist),.79)
-            if self.small:
-                self.path([elbow,cuff,vec(elbow).lerp(vec(wrist),.98)],[.186,.215,.187],[cloth,cloth,self.trim],6)
-            if not self.small:
-                self.oval(elbow,(.196,.19,.19),cloth,7,4)
-                fore = vec(wrist)-vec(elbow)
-                if i in [2,4,6,7,15]:
-                    self.path([elbow,vec(elbow)+fore*.43,wrist],[.134,.127,.097],self.skin,8)
-                    self.path([elbow,vec(elbow)+fore*.16,vec(elbow)+fore*.298],
-                              [.186,.209,.187],[cloth,CREAM,cloth],9)
-                else:
-                    self.path([vec(elbow)+fore*k for k in [0,.29,.426,.563,.672,.871]],
-                              [.168,.209,.185,.205,.239,.212],
-                              [cloth,cloth,cloth,cloth,self.trim,self.trim],9)
+            self.path([(.411*s,2.397,0),(.582*s,2.279,0),elbow],[.19,.227,.186],cloth,9,paint='leather')
+            self.oval(elbow,(.196,.19,.19),cloth,7,4,paint='leather')
+            fore = vec(wrist)-vec(elbow)
+            if i in [2,4,6,7,15]:
+                self.path([elbow,vec(elbow)+fore*.43,wrist],[.134,.127,.097],self.skin,8)
+                self.path([elbow,vec(elbow)+fore*.16,vec(elbow)+fore*.298],
+                          [.186,.209,.187],[cloth,CREAM,cloth],9,paint='leather')
+            else:
+                self.path([vec(elbow)+fore*k for k in [0,.29,.426,.563,.672,.871]],
+                          [.168,.209,.185,.205,.239,.212],
+                          [cloth,cloth,cloth,cloth,self.trim,self.trim],9,paint='leather')
 
-            if not self.small and (i in [5,17] or (i==0 and s<0) or (i in [6,7] and s<0)):
+            if (i in [5,17] or (i==0 and s<0) or (i in [6,7] and s<0)):
                 for j in range(3):
                     center = vec(wrist)+vec((-.038*s,.045-.056*j,.109))
                     if i in [5,17]:
                         center.z += .101
                     self.oval(center,(.092,.038,.053),self.skin,5,3,(0,-s*.44,.129*s))
-            if not self.small and holds:
+            if holds:
                 # Three curled fingers wrap the tool shaft.
                 for j in range(3):
                     self.oval(vec(wrist)+vec((.024*s,.084-j*.072,.101)),(.096,.046,.051),
                               self.skin if not self.winter else HIDE,6,3,(0,.26*s,.057*s))
-            self.oval(wrist,(.128,.158,.128),self.skin if not self.winter else HIDE,6 if self.small else 8,3 if self.small else 4)
-            if not self.small:
-                self.oval(vec(wrist)+vec((-.106*s,.072,.049)),(.065,.091,.083),self.skin if not self.winter else HIDE,6,3)
+            self.oval(wrist,(.128,.158,.128),self.skin if not self.winter else HIDE,8,4)
+            self.oval(vec(wrist)+vec((-.106*s,.072,.049)),(.065,.091,.083),self.skin if not self.winter else HIDE,6,3)
         self.part='Spine'
 
     def face(self):
         i,skin,hair = self.index,self.skin,self.hair
-        if self.small:
-            self.lathe((0,3.244,0),[(-.48,.125,.209,skin),(-.393,.302,.36,skin),(-.195,.45,.429,skin),
-                        (.052,.482,.453,skin),(.318,.444,.395,skin),(.48,.245,.237,skin)],8)
-            self.oval((0,3.389,-.141),(.539,.543,.466),hair,8,4)
-            for s in [-1,1]:
-                self.oval((s*.466,3.116,.022),(.089,.139,.096),skin,6,3)
-                self.oval((s*.176,3.19,.429),(.039,.055,.023),INK,6,3,(0,s*.32,0))
-                self.path([(s*.102,3.303,.446),(s*.207,3.326,.415),(s*.276,3.289,.365)],
-                          [.008,.021,.005],hair,3)
-            if i in [1,9,10,13]:
-                self.lathe((0,2.93,.209),[(-.267,.109,.159,hair),(-.083,.332,.219,hair),
-                            (.096,.397,.206,hair)],5)
-            return
         beard = i in [1,9,10,12,13,14]
         jaw = .382 if beard else .341 if self.child else .324
         def sculpt(p,col,k,j,a):
@@ -330,15 +292,12 @@ class Person(Model):
             else:
                 rows = [(0,.51,.47,mat),(.045,rim,rim,mat),(.088,rim,rim,mat),(.115,.532,.529,mat),
                         (.205,.536,.526,'b93c24' if i==2 else HIDE),(.351,.47,.45,mat),(.381,.28,.28,mat)]
-            if not self.small:
-                rows = [(y,w,d,'ffffff' if j!=4 or i in [10,17] else color)
-                        for j,(y,w,d,color) in enumerate(rows)]
+            rows = [(y,w,d,'ffffff' if j!=4 or i in [10,17] else color)
+                    for j,(y,w,d,color) in enumerate(rows)]
             def brim(p,col,k,j,a):
                 p.y += (.049*sin(3*a+.42)+.021*sin(6*a))*max(0,p.length-.42)*2
                 return p,col
-            self.lathe((0,3.55,0),rows,9 if self.small else 24,(-.166,0,.123),style=brim,paint='hat')
-            if self.small:
-                return
+            self.lathe((0,3.55,0),rows,24,(-.166,0,.123),style=brim,paint='hat')
             if i==0:
                 for j in range(7):
                     a = tau*j/7
@@ -351,20 +310,20 @@ class Person(Model):
                     self.oval((d*sin(a),3.817+.13*cos(a)+(.184 if j%2==0 else 0),d*cos(a)),
                               (.11,.029,.099),CREAM,7,3,(-.736,a,0))
         elif i in [4,6,7,8,14,15]:
-            self.oval((-.039,3.697,-.088),(.62,.3,.587),c,8 if self.small else 13,4,(0,0,.16))
-            band = c if self.small else 'ffffff'
-            self.lathe((0,3.535,0),[(0,.549,.534,band),(.051,.561,.547,band),(.167,.568,.546,band)],8 if self.small else 18,(-.113,0,.073),paint='hat')
+            self.oval((-.039,3.697,-.088),(.62,.3,.587),'ffffff',14,4,(0,0,.16),paint='hat')
+            band = 'ffffff'
+            self.lathe((0,3.535,0),[(0,.549,.534,band),(.051,.561,.547,band),(.167,.568,.546,band)],18,(-.113,0,.073),paint='hat')
             if i in [7,14]:
                 self.oval((-.117,4,-.148),(.18,.18,.18),t,8,4)
             if i==4:
                 self.oval((0,3.618,.409),(.514,.066,.313),c)
-            if i==8 and not self.small:
+            if i==8:
                 self.path([(-.39,3.714,.071),(-.56,4.06,.06),(-.836,4.09,.024)],[.03,.101,.006],'c63230')
         elif i in [5,11,12,13]:
-            self.oval((0,3.432,-.222),(.645,.622,.531),c if i!=5 else t,9 if self.small else 13,5)
+            self.oval((0,3.432,-.222),(.645,.622,.531),'ffffff',14,5,paint='hat')
             self.loop((0,3.31,.047),.578,.592,.083 if i!=13 else .147,t if i!=12 else c,
-                      10 if self.small else 17,(-.58,0,0))
-            if i==13 and not self.small:
+                      17,(-.58,0,0))
+            if i==13:
                 for j in range(19):
                     a = j*pi/18
                     self.oval((.592*cos(a),3.327+.506*sin(a),.11+.36*sin(a)),(.126,.159,.151),t,6,3)
@@ -374,7 +333,7 @@ class Person(Model):
         self.part = 'Spine'
         if i in [1,2,3,4,8,12,13,14,15]:
             self.path([(-.398,2.605,.196),(-.303,2.386,.554),(-.042,2.048,.52),(.257,1.776,.402)],
-                      [.058,.059,.06,.054],HIDE,5)
+                      [.058,.059,.06,.054],HIDE,5,paint='leather')
             self.box((-.138,2.166,.562),(.064,.046,.018),GOLD,(0,0,-.84))
         if i in [1,3,4,8,9,10,11,12,14,15,16]:
             x = -.428
