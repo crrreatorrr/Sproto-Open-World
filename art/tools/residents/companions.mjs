@@ -10,23 +10,25 @@ const bell = (x, width) => exp(-((x/width)**2));
 const mix = (a,b,t) => a+(b-a)*t;
 const white = [255,255,255];
 // Double white running stitch inside the two diagonal edges of the kerchief.
-// The triangle runs from (3,215) and (205,215) to the point at (104,253).
+// The two hems unwrap horizontally along the bottom of the bib panel.
 function kerchief(x,y,grain) {
   const bib=y>212;
   const a=(x-128)*tau/250;
   const u=bib?abs(x-104)/101:abs(sin(a*.5));
   const v=bib?(y-215)/38:(y-103)/42;
-  const crease=v+.36*u+.029*sin(3*a+v);
-  const weave=grain*.046+.028*sin(x*1.2+y*1.78);
-  const tone=.91+.28*bell(crease-.37,.098)-.33*bell(crease-.18,.082)
-    -.23*bell(crease-.57,.102)+.095*cos(13*crease)+weave;
-  const blue=[47,72,158].map(c=>c*tone);
+  // Each column spans the entire drop to the hem, including at the knot.
+  const drop=1-.61*u;
+  const crease=v*drop+.026*sin(3*a+v)+.055*u;
+  const weave=grain*.064+.029*sin(x*1.2+y*1.78);
+  const tone=.94+.23*bell(crease-.26,.075)-.29*bell(crease-.14,.061)
+    -.19*bell(crease-.39,.08)+.074*cos(11*crease)+weave;
+  const blue=[58,82,161].map(c=>c*tone);
   if(!bib) return blue;
-  const d=(1-u-v)*38;
-  const rib=bell(d-1.1,.83)+.51*bell(d-6.7,.8);
-  const dash=(abs(x-104)+.37*y)%8;
-  const stitch=(bell(d-2.6,.82)+bell(d-5.45,.82))*(dash<5.4?.94:.12);
-  return blue.map((c,i)=>mix(c*(1-.4*rib),[224,233,255][i],stitch));
+  const d=(1-v)*38*drop;
+  const rib=bell(d-.71,.65)+.54*bell(d-5.8,.62);
+  const dash=(abs(x-104)+.26*d)%6;
+  const stitch=(bell(d-2.1,.62)+bell(d-4.35,.62))*(dash<3.9?.98:.06);
+  return blue.map((c,i)=>mix(c*(1-.4*rib),[247,241,221][i],stitch));
 }
 
 // Overlapping curved bristles. Coarse strokes define clumps and the fine
@@ -125,7 +127,7 @@ async function akita() {
     } else if(x<128) {
       sx=184+1.19*x;
       sy=398+1.45*(y-148);
-      strokes=.69*plume(x,y-148);
+      strokes=1.02*plume(x,y-148);
     } else {
       const t=abs(x-192)/61,v=(y-151)/58;
       // The blaze and eye sockets are symmetric. Individual tufts are not.
@@ -133,11 +135,11 @@ async function akita() {
       const dx=t-.09/.24,dy=v-(1.227-1.079)/.391;
       sx=730-56*t;
       sy=91+25*v+5*t;
-      strokes=head(x-128,y-148)*1.11;
+      strokes=head(x-128,y-148)*1.32;
       const brow=bell(dy+.094-.12*dx,.06)*bell(dx,.18);
       const socket=bell(dx,.154)*bell(dy+.15*dx,.084);
       const blaze=bell(t,.195)*bell(dy,.48);
-      shadow=.178*socket+.04*brow+.065*bell(v-.95,.13)-.033*blaze;
+      shadow=.219*socket+.074*brow+.065*bell(v-.95,.13)-.033*blaze;
       warm=.8*socket+.24*bell(v-.32,.24);
     }
     return white.map((_,c)=>{
