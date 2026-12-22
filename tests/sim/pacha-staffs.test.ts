@@ -7,7 +7,7 @@ import { resolveExpansionAsset } from '../../src/content/expansionAssets';
 import { ITEMS } from '../../src/content/items';
 import { PACHA_TRAIT, PACHA_TRAIT_IDS, PACHA_TRAITS, pachaTraitOf, spellCostMult, staffHasTrait } from '../../src/content/pachaTraits';
 import { PACHA_STAFF_ITEMS, PACHA_STAFF_SOURCES } from '../../src/content/packs/pacha/staffs';
-import { SKILL_EFFECT } from '../../src/content/progression';
+import { classSpellCost, SKILL_EFFECT } from '../../src/content/progression';
 import { SPELLS, WOVEN, type SpellId } from '../../src/content/spells';
 import { STATUS } from '../../src/content/statuses';
 import { DT } from '../../src/content/tuning';
@@ -277,14 +277,14 @@ describe('the seven traits in the sim', () => {
     const { w, p } = await yard('itm_staff_heartwood');
     expect(staffHasTrait('itm_staff_heartwood', 'lucid')).toBe(true);
     expect(spellCostMult('itm_staff_heartwood')).toBeCloseTo(0.9, 9);
-    expect(spellCost(p, 'blast', false)).toBeCloseTo(SPELLS.blast.cost * 0.9, 9);
+    expect(spellCost(p, 'blast', false)).toBeCloseTo(SPELLS.blast.cost * 0.9 * classSpellCost('wizard'), 9);
     arm(w, p, 'blast');
     const base = PLAYER_STATS.manaRegen * DT * (1 + SKILL_EFFECT.focusRegen * p.progress!.skills.focus);
     // Unhurt: the tick's own regen comes back at Lucid's rate.
     delete p.combat!.hurtAt;
     const mana = p.vitals!.mana;
     step(w, press(SLOT_BTN[0]));
-    expect(mana - p.vitals!.mana).toBeCloseTo(SPELLS.blast.cost * 0.9 - base * 2, 9);
+    expect(mana - p.vitals!.mana).toBeCloseTo(SPELLS.blast.cost * 0.9 * classSpellCost('wizard') - base * 2, 9);
     // Lucid's regen with it.
     for (let i = 0; i < 40 && p.combat!.action; i++) step(w);
     p.vitals!.mana = 0;

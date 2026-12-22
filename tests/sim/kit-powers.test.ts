@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PLAYER_STATS } from '../../src/content/combat';
 import { TRAIT } from '../../src/content/packs/c2';
 import { POWER } from '../../src/content/packs/c3';
+import { classSpellCost } from '../../src/content/progression';
 import { SPELLS, type SpellId } from '../../src/content/spells';
 import type { UiAction } from '../../src/sim/commands';
 import { kill, type HitInfo } from '../../src/sim/combat/hits';
@@ -19,6 +20,8 @@ import { ui } from './m3Helpers';
 
 // Every spell a Wizard can cast (Gunfire is the gun classes'; tests/sim/classes.test.ts covers it).
 const ALL = Object.keys(SPELLS) as SpellId[];
+/** The Wizard's Arcane Conduit: every spell costs a tenth less. */
+const CONDUIT = classSpellCost('wizard');
 const SLOT_BTN = [BTN.spell1, BTN.spell2, BTN.spell3, BTN.spell4] as const;
 const eq = (slot: number, spell: SpellId | null): UiAction => ({ kind: 'equipSpell', slot, spell });
 
@@ -45,8 +48,8 @@ describe.each(ALL)('%s', (spell) => {
     p.vitals!.mana = p.vitals!.manaMax = 200;
     const ev = step(w, press(SLOT_BTN[slot]));
     expect(ev.filter((e) => e.type === 'castStart'), JSON.stringify(ev)).toMatchObject([{ spell }]);
-    expect(200 - p.vitals!.mana).toBeLessThanOrEqual(def.cost);
-    expect(200 - p.vitals!.mana).toBeGreaterThan(def.cost - 1);
+    expect(200 - p.vitals!.mana).toBeLessThanOrEqual(def.cost * CONDUIT + 1e-6);
+    expect(200 - p.vitals!.mana).toBeGreaterThan(def.cost * CONDUIT - 0.5);
     let cooldownAtRelease = -1;
     for (let i = 0; i < 400 && p.combat!.action; i++) if (step(w).some((e) => e.type === 'cast')) cooldownAtRelease = p.combat!.cooldowns[spell] ?? 0;
     expect(cooldownAtRelease).toBe(def.cooldown);
@@ -192,13 +195,13 @@ describe('staff traits apply only while that staff is equipped', () => {
     p.combat!.cooldowns = {};
     p.vitals!.mana = 100;
     step(w, press(BTN.spell1));
-    expect(100 - p.vitals!.mana).toBeLessThan(SPELLS.bolt.cost * TRAIT.moonlit.cost + 1e-6);
+    expect(100 - p.vitals!.mana).toBeLessThan(SPELLS.bolt.cost * CONDUIT * TRAIT.moonlit.cost + 1e-6);
     stepN(w, 40);
     step(w, ui([equip('staff_sproto')]));
     p.combat!.cooldowns = {};
     p.vitals!.mana = 100;
     step(w, press(BTN.spell1));
-    expect(100 - p.vitals!.mana).toBeGreaterThan(SPELLS.bolt.cost * TRAIT.moonlit.cost + 0.5);
+    expect(100 - p.vitals!.mana).toBeGreaterThan(SPELLS.bolt.cost * CONDUIT * TRAIT.moonlit.cost + 0.5);
     w.dispose();
   });
 
@@ -217,7 +220,7 @@ describe('staff traits apply only while that staff is equipped', () => {
     expect(held).toBeGreaterThanOrEqual(TRAIT.chargedBolt.ticks);
     expect(held).toBeLessThanOrEqual(TRAIT.chargedBolt.ticks + SPELLS.bolt.release + 1);
     // Mana regenerates a little as it charges, so what's gone is at most the ×2 price.
-    expect(100 - p.vitals!.mana).toBeLessThanOrEqual(SPELLS.bolt.cost * TRAIT.chargedBolt.mana + 1e-6);
+    expect(100 - p.vitals!.mana).toBeLessThanOrEqual(SPELLS.bolt.cost * CONDUIT * TRAIT.chargedBolt.mana + 1e-6);
     stepN(w, 30);
     step(w, ui([equip('staff_sproto')]));
     p.combat!.cooldowns = {};
