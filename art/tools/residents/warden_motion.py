@@ -59,6 +59,9 @@ class Pose:
         self.set('Spine',self.bind['Spine']+offset+Y*(.009*sin(t)),turn(pitch,yaw,roll))
         self.set('Head',self.on('Spine',self.bind['Head']),
                  turn(.036*weight-.033*sin(t+.6)*(1-abs(weight)),.115*sin(t)*(1-abs(weight)),roll*.45))
+        if not model.alder:
+            # Keep the trailing hair on the free side of the shoulder strap.
+            self.set('Pony',self.on('Head',self.bind['Pony']),turn(.053*weight,-.96*weight))
         self.set('Tail',self.bind['Tail']+offset,turn(-.17*weight,.34*sin(t*2)))
         for k in ('LeftFore','RightFore','LeftHind','RightHind'):
             shift = vec((0,0,0))
@@ -100,14 +103,15 @@ class Pose:
         strike = drive-withdraw
         grip = self.bind['Spear']
         point = path(f,(0,grip),(8,vec((1.16,4.12,1.74))),(19,vec((1.13,3.64,.94))),
-                     (22,vec((1.11,3.6,.865))),(29,vec((.595,3.59,3.09))),
-                     (33,vec((.61,3.58,3.04))),(46,vec((1.12,3.72,1.24))),
-                     (56,vec((1.18,4.03,1.72))),(69,grip))
+                     (22,vec((1.18,3.6,.865))),(29,vec((1.058,3.545,2.988))),
+                     (33,vec((1.06,3.54,2.975))),(46,vec((1.246,3.72,1.36))),
+                     (56,vec((1.22,4.03,1.82))),(69,grip))
         angle = path(f,(0,0),(7,.21),(19,1.36),(24,1.44),(29,1.59),(35,1.581),
                      (46,1.335),(55,.83),(69,0))
-        shaft = turn(angle,-.096*ready-.078*strike,-.13*ready+.13*strike)
+        shaft = turn(angle,-.126*ready-.106*strike,-.02*ready)
         self.set('Spear',point+shaft@Y*(1.54*ready),shaft)
-        self.arm('Left',point,(vec((1,-.36,-.2)),ready),shaft)
+        wrist = point+shaft@(self.bind['LeftHand']-grip)
+        self.arm('Left',wrist,(vec((-.13,-1,.13)),ready),shaft)
         free = self.on('Spine',self.bind['RightHand'])
         self.arm('Right',free+vec((-.27,.012,-.095))*strike,(vec((-1,-.5,0)),ready))
 
@@ -116,42 +120,42 @@ class Pose:
         # then constrain it to the string until release.
         grip = self.bind['Bow']
         brace = self.bind['String']-grip
-        aim = ease(f,12,30)-ease(f,53,69)
         pull = path(f,(0,0),(30,0),(41,1),(43,1),(44,.014),(45,-.09),(47,.036),(50,0))
-        lift = ease(f,29,40)-ease(f,49,62)
-        bow = path(f,(0,grip),(12,vec((1,3.615,1.79))),(21,vec((.65,3.72,2.04))),
-                   (30,vec((.038,3.969,2.372))),(41,vec((-.18,4.242,2.66))),
-                   (43,vec((-.18,4.242,2.66))),(46,vec((-.14,4.335,2.683))),
-                   (51,vec((-.095,4.24,2.6))),(59,vec((.52,3.866,2.16))),(70,grip))
-        orient = turn(.05*lift,1.905*aim,.083*aim)
-        # Align the bow's original string axis to vertical at full draw.
-        orient = (orient@self.string_axis()).rotation_difference(Y).slerp(I,1-aim)@orient
-        self.arm('Left',bow,(vec((.68,-1,-.48)),aim),turn(0,-.55*aim))
-        self.set('Bow',bow,orient)
+        full_draw = vec((-.343,4.199,2.573))
+        bow = path(f,(0,grip),(12,vec((.542,3.682,2.096))),(21,vec((.54,3.795,2.192))),
+                   (30,vec((-.246,3.962,2.413))),(41,full_draw),
+                   (43,full_draw),(45,vec((-.237,4.214,2.615))),
+                   (51,vec((-.13,4.23,2.60))),(59,vec((.368,3.87,2.247))),(70,grip))
+        # Keep the limb tips and string in the forward plane even while
+        # the shoulders turn. Only the limbs bend as the draw loads them.
+        self.arm('Left',bow,(vec((1,-.12,-.18)),1),turn(0,-.55))
+        self.set('Bow',bow)
         for side,sign in [('Upper',1),('Lower',-1)]:
-            self.set(side+'Limb',bow,turn(-.158*pull*sign)@orient)
-        string = bow+orient@brace-Z*(.647*pull)
-        string += (.095*Y-.065*X)*aim
+            self.set(side+'Limb',bow,turn(-.158*pull*sign))
+        string = bow+brace-Z*(.647*pull)
         self.set('String',string)
         rack = self.on('Spine',self.bind['Arrow'])
         rest = self.world['Spine'][1]
         hand = self.on('Spine',self.bind['RightHand'])
         reach = ease(f,0,11)-ease(f,55,70)
         nock = path(f,(0,hand),(5,vec((-1.06,3.98,1.36))),(11,rack),
-                    (15,vec((-1.086,4.97,.383))),(20,vec((-1.124,4.701,1.483))),
+                    (15,vec((-1.472,5.056,.464))),(20,vec((-1.124,4.701,1.483))),
                     (25,vec((-.858,4.18,1.962))),(30,string))
-        if f>=30:
-            nock = string
         axis = self.model.arrow_axis
-        direction = path(f,(0,rest@axis),(12,rest@axis),(17,vec((.3,-.66,.74))),
+        direction = path(f,(0,rest@axis),(12,rest@axis),(17,vec((.116,-.66,.74))),
                          (22,vec((.31,-.12,1))),(30,Z)).normalized()
         # Take the shaft just below the feathers, sliding to the nock
         # as it comes round the head. Follow through behind the cheek.
-        fingers = nock + direction*(.365*(ease(f,5,11)-ease(f,15,22)))
-        anchor = vec((-.245,4.337,2.66))+self.aim_brace()-Z*.647
-        wrist = fingers if f<=43 else path(f,(43,anchor),(46,vec((-.431,4.291,1.436))),
-                     (51,vec((-.625,4.175,1.292))),(59,vec((-.83,3.55,1.571))),(70,hand))
-        self.arm('Right',wrist,(vec((-1,.31,-.74)),reach),turn(.2*reach,-.62*reach))
+        grasp = ease(f,5,11)-ease(f,15,22)
+        fingers = nock + (direction*.365+vec((.126,-.025,.082-.168*ease(f,12,17))))*grasp
+        anchor = full_draw+brace-Z*.647
+        wrist = fingers if f<=43 else path(f,(43,anchor),(46,vec((-.612,4.27,1.56))),
+                     (51,vec((-.8,4.14,1.48))),(59,vec((-.83,3.55,1.571))),(70,hand))
+        pole = path(f,(0,vec((-1,-.3,.4))),(10,vec((-1,.06,.62))),
+                    (21,vec((-1,.05,.85))),(32,vec((-1,-.18,.61))),
+                    (43,vec((-1,-.22,.365))),(59,vec((-1,-.4,.38))))
+        pole = pole.lerp(rest@vec((-.75,-.08,1)),ease(f,22,28)-ease(f,48,55))
+        self.arm('Right',wrist,(pole,reach),turn(.2*reach,-.62*reach))
         size = 1
         if f<=11:
             nock = rack
@@ -169,14 +173,6 @@ class Pose:
                 direction = rest@axis
                 nock = rack+direction*(1.42*(1-size))
         self.set('Arrow',nock,axis.rotation_difference(direction),size)
-
-    def string_axis(self):
-        a,b = self.model.string
-        return (b-a).normalized()
-
-    def aim_brace(self):
-        q = turn(.05,1.905,.083)
-        return (q@self.string_axis()).rotation_difference(Y)@q@(self.bind['String']-self.bind['Bow'])
 
 
 def animate(model,obj,rig):

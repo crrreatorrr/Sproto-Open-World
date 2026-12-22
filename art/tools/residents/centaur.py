@@ -51,7 +51,7 @@ class Warden(Person):
                     p.x *= 1+.094*max(0,min(1,(3.15-p.y)*2.4))
                 elif p.y < 4.31 and abs(p.x)<.915:
                     p.x *= 1+.13*sin((p.y-3.15)*pi/1.16)
-            self.bone('Spear',(.945,3.877,1.719),'LeftHand')
+            self.bone('Spear',(1.042,3.877,1.811),'LeftHand')
             self.standard()
         else:
             self.part = 'Spine'
@@ -210,32 +210,37 @@ class Warden(Person):
         if self.alder:
             self.armour()
         else:
-            self.lathe((0,0,1.04),[(3.12,.454,.375,CREAM),(3.34,.412,.353,'e2aa67'),
-                       (3.74,.545,.414,CREAM),(3.965,.594,.341,CREAM),(4.16,.228,.226,CREAM)],10,paint='plain')
+            # A close-cut embroidered tunic leaves both shoulders free to draw.
+            self.lathe((0,0,1.04),[(3.12,.454,.375,WHITE),(3.345,.414,.355,WHITE),
+                       (3.74,.545,.407,WHITE),(3.965,.594,.341,WHITE),
+                       (4.126,.276,.253,WHITE),(4.16,.239,.235,WHITE)],14,paint='cape')
         self.path([(0,4,1.04),(0,4.57,1.063)],.218,self.skin,9)
         self.lathe((0,0,1.04),[(2.978,.612,.558,HIDE),(3.222,.542,.475,'995538')],
                    16,(0,0,.045),paint='belt')
         self.box((.032,3.142,1.524),(.139,.103,.04),self.metal)
         self.box((.032,3.142,1.571),(.097,.064,.018),HIDE)
-        if not self.alder:
-            self.mantle()
-        self.lathe((0,4.128,1),[(-.115,.437,.44,linear(self.coat)*.56),(.023,.546,.503,self.coat),
-                   (.119,.506,.413,linear(self.coat)*1.61),(.166,.327,.311,self.coat)],15,rot=(.116,.024,-.081))
         if self.alder:
+            self.lathe((0,4.128,1),[(-.115,.437,.44,linear(self.coat)*.56),(.023,.546,.503,self.coat),
+                       (.119,.506,.413,linear(self.coat)*1.61),(.166,.327,.311,self.coat)],15,rot=(.116,.024,-.081))
             for x in (-.348,.348):
                 self.box((x,4.047,1.372),(.092,.094,.037),self.metal,(.12,.923*x,.785))
                 self.box((x*1.046,4.054,1.409),(.062,.062,.019),'357694',(.12,.923*x,.785))
         else:
-            self.oval((0,4.034,1.571),(.126,.134,.081),self.metal,7,3)
-            self.oval((0,4.036,1.649),(.079,.09,.048),TEAL,6,3)
-            self.path([(-.307,3.36,1.361),(-.096,3.567,1.483),(.32,4.008,1.335)],.066,HIDE,5)
+            self.sash()
+            self.path([(-.307,3.36,1.326),(-.096,3.567,1.436),(.116,3.79,1.448),
+                       (.308,3.984,1.324),(.352,4.078,1.093),(.306,3.965,.831)],.053,HIDE,6)
+            self.oval((.268,3.946,1.365),(.087,.093,.049),self.metal,8,4)
+            self.oval((.268,3.949,1.408),(.054,.059,.029),TEAL,7,3)
         for s in [-1,1]:
             arm = 'Left' if s>0 else 'Right'
             self.bone(arm+'Arm',(.467*s,3.91,1.023),'Spine')
             elbow = vec((s*.718,3.45,1.173))
-            wrist = vec((.934,3.877,1.721) if s>0 else (-.35,3.131,1.552))
+            wrist = vec((.945,3.877,1.719) if self.alder else (.626,3.825,2.055))
+            if s<0:
+                wrist = vec((-.47,3.246,1.72) if self.alder else (-.865,3.298,1.776))
+            sleeve = [.158,.214,.201,.153] if self.alder else [.16,.181,.164,.143]
             self.path([(.467*s,3.91,1.023),(.602*s,3.611,1.089),elbow,elbow+(wrist-elbow)*.215],
-                      [.158,.214,.201,.153],WHITE if self.alder else CREAM,7,paint='sleeve')
+                      sleeve,WHITE if self.alder else CREAM,7,paint='sleeve')
             # Rolled shirt cuff, wrist guards and inset metallic piping.
             self.bone(arm+'Elbow',elbow,arm+'Arm')
             fore = wrist-elbow
@@ -251,20 +256,16 @@ class Warden(Person):
                 self.oval(wrist+vec((.013,.077-j*.072,.099)),(.114,.047,.066),self.skin,4,3)
             self.oval(wrist+vec((-.102*s,.055,.039)),(.066,.093,.078),self.skin,5,3)
 
-    def mantle(self):
+    def sash(self):
         sash = 'efaa31'
+        self.part = 'Hips'
         self.lathe((0,0,1.04),[(y,w,d,linear(sash)*lit) for y,w,d,lit in
                    [(3.194,.484,.439,.62),(3.248,.509,.45,1.22),(3.335,.493,.436,.8),
                     (3.417,.481,.427,1.18),(3.463,.456,.396,.66)]],10,ripple=.025)
         for j in range(2):
-            self.path([(-.314,3.192,1.481),(-.52,3.072,1.457),(-.636+.052*j,2.796,1.377+.15*j),
-                       (-.677+.09*j,2.366+.162*j,1.426+.204*j)],[.098,.119,.108,.076],sash,5)
-        def cut(p,c,k,j,a):
-            p.y += (1-k/4)*(.387*cos(a)+.045*cos(2*a)+.05*sin(a))
-            return p,c
-        self.lathe((0,0,1.024),[(3.534,.982,.661,WHITE),(3.665,.958,.644,WHITE),
-            (3.891,.844,.575,WHITE),(4.088,.614,.423,WHITE),(4.191,.31,.314,WHITE)],
-            18,ripple=.024,style=cut,paint='cape')
+            self.path([(-.331,3.21,1.49),(-.574,3.128,1.562),(-.679+.087*j,2.842,1.55+.114*j),
+                       (-.702+.127*j,2.415+.14*j,1.454+.194*j)],[.078,.095,.092,.061],sash,5)
+        self.part = 'Spine'
 
     def armour(self):
         # Silver-bordered cuirass and layered pauldrons over the indigo gambeson.
@@ -286,9 +287,9 @@ class Warden(Person):
                 a = u*2-1
                 wave = .068*cos(5*pi*a)
                 row = []
-                for v,x,y,z in [(0,.933,3.227-.464*a*a,-.605+.868*a*a),
-                                (.15,.943,3.286-.328*a*a,-.462+.814*a*a),
-                                (.41,.872,3.37-.114*a*a,.052+.361*a*a),
+                for v,x,y,z in [(0,.848,3.41-.145*a*a,-.56+.47*a*a),
+                                (.15,.835,3.45-.122*a*a,-.412+.439*a*a),
+                                (.41,.786,3.49-.075*a*a,.052+.231*a*a),
                                 (.76,.756,3.789,.446+.206*a*a),
                                 (1,.461,4.148,.862)]:
                     idx = self.point((a*x,y+wave*(1-v),z+wave+side*.014),WHITE)
@@ -305,7 +306,9 @@ class Warden(Person):
         if self.alder:
             self.topknot()
         else:
+            self.bone('Pony',(.02,5.273,.657),'Head')
             self.plume((.02,3.723,-.413),.748)
+            self.part = 'Head'
         for s in (-1,1):
             for j in range(0 if self.alder else 3):
                 d = j*.07
@@ -330,31 +333,34 @@ class Warden(Person):
             self.oval((-.518-.066*j,3.441+.094*j,.166),(.055,.146,.061),'a4b74f',5,3,(0,0,.946-.44*j))
 
     def archery(self):
-        # Tilt the bow out from her hand so the string clears the forearm.
-        grip = vec((.934,3.877,1.721))
-        up = vec((.091,.992,.084)).normalized()
-        draw = vec((.938,-.127,.325)).normalized()
+        # The bow lies in the local YZ plane, with its string behind the grip.
+        grip = self.bones['LeftHand'][0]
+        up = vec((0,1,0))
+        draw = vec((0,0,-1))
         limb = [
-            (.136,0,.061,HIDE),(.162,0,.082,GOLD),(.212,-.022,.081,GOLD),
+            (.103,0,.052,HIDE),(.135,0,.057,GOLD),(.23,-.022,.064,GOLD),
             (.248,-.053,.074,TEAL),(.363,-.111,.067,TEAL),
             (.459,-.112,.069,GOLD),(.661,-.071,.057,WOOD),
             (.936,.063,.051,'b7733e'),(1.212,.319,.045,WOOD),
             (1.392,.428,.039,TEAL),(1.486,.415,.042,GOLD),(1.597,.311,.013,GOLD)]
-        bow = [(grip+up*(h*s)+draw*d,r,c) for s in (-1,1)
-               for h,d,r,c in (limb[::-1] if s<0 else limb)]
+        # Offset the riser above the grip to leave a window for the arrow.
+        bow = []
+        for s in (-1,1):
+            for h,d,r,c in (limb[::-1] if s<0 else limb):
+                shelf = .142 if s>0 and .12<h<.26 else 0
+                bow.append((grip+up*(h*s)+draw*d+vec((shelf,0,0)),r,c))
         points,radii,colours = zip(*bow)
         self.bone('Bow',grip,'LeftHand')
         first = len(self.points)
         self.path(points,list(radii),list(colours),5)
-        self.string = (points[1],points[-2])
         self.bow_blends = []
-        for side,tip in zip(('Lower','Upper'),self.string):
+        for side in ('Lower','Upper'):
             self.bone(side+'Limb',grip,'Bow')
             for i in range(first,first+len(points)*5):
                 h = (self.points[i]-grip).dot(up)
                 if (side=='Upper') == (h>0):
                     self.bow_blends.append((side+'Limb',i,min(1,max(0,(abs(h)-.35)/.95))))
-        self.bone('String',(points[1]+points[-2])*.5,'Bow')
+        self.bone('String',(points[1]+points[-2])*.5+.186*up,'Bow')
         start = len(self.points)
         self.path([points[1],self.bones['String'][0],points[-2]],.015,'f6d195',4)
         for j,part in enumerate(('LowerLimb','UpperLimb')):
@@ -442,7 +448,7 @@ class Warden(Person):
 
     def standard(self):
         # A leaf-shaped spear and a pennant with folded cloth and a silver border.
-        x,z = .945,1.719
+        x,_,z = self.bones['Spear'][0]
         self.lathe((x,0,z),[(0,.066,.066,self.metal),(.135,.068,.068,HIDE),
                    (3.762,.061,.061,WOOD),(4.288,.067,.067,HIDE),
                    (4.334,.077,.077,self.metal),(4.88,.072,.072,WOOD),
