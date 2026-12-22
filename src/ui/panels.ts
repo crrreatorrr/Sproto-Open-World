@@ -45,9 +45,12 @@ export class Panels {
     window.addEventListener('keydown', (e) => this.onKey(e), { capture: true });
   }
 
+  /** While true something covers the error panel (the feedback window): it takes no keys. */
+  blocked: (() => boolean) | null = null;
+
   /** The keyboard on the error panel: arrows or WASD move between the actions, Enter or Space confirms. */
   private onKey(e: KeyboardEvent): void {
-    if (!this.errorOpen) return;
+    if (!this.errorOpen || this.blocked?.()) return;
     switch (e.code) {
       case 'ArrowLeft':
       case 'ArrowUp':

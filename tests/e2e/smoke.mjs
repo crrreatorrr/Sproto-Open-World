@@ -301,6 +301,25 @@ try {
   check(await waitPanel(false), 'Esc closes the window');
   s = await state();
   check((await page.evaluate(() => (window.__feedbackSent ?? []).length)) === 1 && s.state === 'playing', 'Esc sends nothing and does not pause the game', s.state);
+  // Over a menu the note's letters are its own: W, A, S, D and Enter do not work the menu behind it.
+  await press('start');
+  await nTwice();
+  check(await waitPanel(true), 'the window opens over the pause menu');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('was');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('sad');
+  const typed = await page.evaluate(() => document.querySelector('[data-hub-feedback]')?.shadowRoot?.querySelector('textarea')?.value);
+  s = await state();
+  check(typed === 'was\nsad' && s.state === 'paused', 'a note over a menu keeps every letter, and Enter starts a new line', `${JSON.stringify(typed)} ${s.state}`);
+  await shot('05b-feedback-note');
+  await page.keyboard.press('Escape');
+  check(await waitPanel(false), 'Esc closes only the window');
+  s = await state();
+  check(s.state === 'paused', 'the pause menu is still up', s.state);
+  await press('b');
+  s = await state();
+  check(s.state === 'playing', 'B resumes', s.state);
   // Back to the pad for the rest of the run.
   await press('down');
 

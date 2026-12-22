@@ -60,7 +60,7 @@ export class MenuNav {
   onMove: ((kind: NavKind) => void) | null = null;
   onConfirm: (() => void) | null = null;
   onBackSound: (() => void) | null = null;
-  /** While true something covers the menus (the error panel): they take no keys. */
+  /** While true something covers the menus (the error panel, the feedback window): they take no keys. */
   blocked: (() => boolean) | null = null;
 
   constructor(private readonly input: Input) {

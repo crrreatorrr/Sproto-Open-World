@@ -460,7 +460,9 @@ export class App {
       openSettings: () => this.menus.openSettings(),
     });
     this.panels = new Panels(ui);
-    this.nav.blocked = () => this.panels.errorOpen;
+    // The feedback window's keys are its own: a letter of the note must not move the menu behind it.
+    this.nav.blocked = () => this.panels.errorOpen || this.feedbackHold !== null;
+    this.panels.blocked = () => this.feedbackHold !== null;
     // The debug overlay opens in dev and QA builds only: production never carries it.
     if (import.meta.env.DEV || import.meta.env.VITE_QA === '1') {
       void Promise.all([import('../debug/Overlay'), import('../debug/frameData')]).then(([o, f]) => {

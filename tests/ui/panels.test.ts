@@ -51,6 +51,21 @@ describe('the error panel on the keyboard', () => {
     expect(run).toHaveBeenCalledOnce();
   });
 
+  it('leaves the keys to the feedback window over it', () => {
+    const run = vi.fn();
+    const p = new Panels(fakeEl() as unknown as HTMLElement);
+    p.showChoice('Slow ground', [{ label: 'Retry', run }, { label: 'Return', run() {} }]);
+    let covered = true;
+    p.blocked = () => covered;
+    press('KeyS');
+    press('Enter');
+    expect(p.focusedAction).toBe('Retry');
+    expect(run).not.toHaveBeenCalled();
+    covered = false;
+    press('Enter');
+    expect(run).toHaveBeenCalledOnce();
+  });
+
   it('a restored WebGL context lifts only its own veil and error, not the loading veil or another error', () => {
     const p = new Panels(fakeEl() as unknown as HTMLElement);
     p.showVeil('Loading…');
