@@ -146,10 +146,10 @@ export class SpellWheel {
     const ring = this.spells
       .map((id, i) => {
         const a = (i / n) * Math.PI * 2;
-        const x = Math.sin(a) * 182, y = -Math.cos(a) * 182;
+        // Where on the ring, −1 to 1 each way: its size is the stylesheet's (spellWheel.css).
         const on = p.loadout.indexOf(id);
         const cd = Math.ceil((f.cooldowns[id] ?? 0) / 60);
-        return `<div class="wheel-item${i === this.index ? ' picked' : ''}${on >= 0 ? ' on' : ''}" style="transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px)">${spellIcon(id)}<span class="name">${SPELLS[id].name}</span>${on >= 0 ? `<span class="tag">${this.glyph(on, f)}</span>` : ''}${cd > 0 ? `<span class="cd">${cd}s</span>` : ''}</div>`;
+        return `<div class="wheel-item${i === this.index ? ' picked' : ''}${on >= 0 ? ' on' : ''}" style="--x:${Math.sin(a).toFixed(4)};--y:${(-Math.cos(a)).toFixed(4)}">${spellIcon(id)}<span class="name">${SPELLS[id].name}</span>${on >= 0 ? `<span class="tag">${this.glyph(on, f)}</span>` : ''}${cd > 0 ? `<span class="cd">${cd}s</span>` : ''}</div>`;
       })
       .join('');
     const picked = this.spells[this.index];

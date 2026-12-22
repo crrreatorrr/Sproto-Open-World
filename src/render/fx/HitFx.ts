@@ -86,7 +86,7 @@ export class HitFx {
     }
     const ringGeo = new THREE.RingGeometry(0.86, 1, 40).rotateX(-Math.PI / 2);
     for (let i = 0; i < MAX_RINGS; i++) {
-      const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })) as THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial> & { fx: Timed & { from: number; to: number } };
+      const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, forceSinglePass: true })) as THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial> & { fx: Timed & { from: number; to: number } };
       m.fx = { age: 1, life: 0, from: 0, to: 1 };
       m.visible = false;
       this.rings.push(m);

@@ -56,7 +56,7 @@ export class DrakeView implements EntityView {
   private disposed = false;
   private readonly at = new THREE.Vector3();
   private readonly laneGeo = new THREE.BufferGeometry();
-  private readonly laneMat = new THREE.MeshBasicMaterial({ color: 0xff5a2a, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  private readonly laneMat = new THREE.MeshBasicMaterial({ color: 0xff5a2a, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   private readonly lane: THREE.Mesh;
   /** The lane the ribbon was built for. */
   private laneFor: DrakeFlight['lane'] = null;

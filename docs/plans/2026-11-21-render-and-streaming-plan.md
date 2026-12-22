@@ -319,8 +319,11 @@ player.
   its two models and at the far edge by its own distance, with complementary thresholds so a swap
   leaves no holes; only cells in view are in the buffers; only tall props within 46 m cast shadows.
 - **R4, ground** `Horizon.ts`, `TerrainChunk.ts`: a cell's ground dithers in over the horizon mesh.
-  `FarTerrain.ts`: far cells' coarse ground is merged per 256 m block, one draw each. Drawn cell by
-  cell it was 49–54 draw calls a frame and put a camp view over the 200-call limit in `camps.mjs`.
+  `GroundBatch.ts`: every loaded cell's ground is one multi-draw, each cell culled by view on its own
+  (it was a draw per near cell and per 256 m block of far ones, about 22). The horizon is one too.
+- **R4, draws** `PropBatch.ts`: in a town most prop models stand only a few times, so instancing saves
+  nothing. Those (`BATCH_MAX_CAPACITY`) share one multi-draw per look; a common model keeps its own
+  instanced draw. `renderer.info` counts a multi-draw as one call; the GPU still does each part of it.
 - **R5** `rings.ts`, `CellStreamer.ts`: what the camera faces is asked for first; fetch-ahead grows
   with speed; models are asked for 50 m before they are drawn; flying more than 50 m above the
   ground, only the simple models are drawn. Each region's manifest carries a hash of its bake, which

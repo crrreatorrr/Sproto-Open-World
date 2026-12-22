@@ -3,6 +3,8 @@ import type { AssetLoader } from '../assets/AssetLoader';
 import { TEXTURES } from '../assets/manifest';
 import { cellOf, type CellColliders, type CellData } from '../content/world/format';
 import { regionAt } from '../content/world/regions';
+import { paintedProbe } from '../render/painted';
+import { loadPlaceholders } from '../render/placeholderLoader';
 import type { Renderer } from '../render/Renderer';
 import type { AmbientCrowd } from '../world/AmbientCrowd';
 import type { AmbientLife } from '../world/AmbientLife';
@@ -148,11 +150,9 @@ export class WorldSession {
     this.applyView();
     this.renderer.scene.add(streamer.root);
     // Warm the terrain program before the first cell lands (it would compile on its first draw).
-    for (const material of streamer.terrainMaterials) {
-      const probe = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material);
-      probe.receiveShadow = true;
-      void this.renderer.compile(probe).finally(() => probe.geometry.dispose());
-    }
+    void this.renderer.compile(streamer.groundMesh);
+    // Levers and tomes are built in code, so no model load warms their program.
+    void this.renderer.compile(paintedProbe());
     const field = new GrassField(Math.max(0, m.splatLayers.indexOf('grass')), m.props, m.heightRange);
     field.enabled = this.grassOn;
     this.grass = field;
@@ -219,15 +219,19 @@ export class WorldSession {
     if (!hideLife && !this.life && !this.lifeLoading) {
       this.lifeLoading = true;
       // Optional art starts after Play, outside the critical boot transfer and GPU warm-up.
-      void Promise.all([import('../world/AmbientLife'), import('../world/AmbientCrowd')]).then(([{ AmbientLife }, { AmbientCrowd }]) => {
+      void import('../world/AmbientLife').then(({ AmbientLife }) => {
         if (this.streamer !== streamer) return;
-        this.crowd = new AmbientCrowd(streamer.root, { ground: this.lifeGround, isLoaded: this.crowdLoaded });
         this.life = new AmbientLife((path) => this.assets.gltf(path, 'later'), (obj) => this.renderer.compile(obj), this.lifeCells);
         streamer.root.add(this.life.root);
       }).catch((err: unknown) => {
         this.lifeAfter = performance.now() / 1000 + 30;
         console.warn('[world] optional wildlife could not start', err);
       }).finally(() => { this.lifeLoading = false; });
+      // The crowd's code comes with the expansion's placeholders, which retry their own fetch.
+      loadPlaceholders().then(({ AmbientCrowd }) => {
+        if (this.streamer !== streamer || this.crowd) return;
+        this.crowd = new AmbientCrowd(streamer.root, { ground: this.lifeGround, isLoaded: this.crowdLoaded });
+      }, (err: unknown) => console.warn('[world] the ambient crowd could not start', err));
     }
     this.life?.update(focus.x, focus.z, this.cave, this.quality, hideLife, now, this.lifeGround);
     this.crowd?.update(this.crowdAt ? Math.min(0.1, now - this.crowdAt) : 0, focus, this.quality, hideLife);

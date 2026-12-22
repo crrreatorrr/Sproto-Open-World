@@ -68,7 +68,7 @@ import type { SimEvent } from '../sim/events';
 import { initPhysics } from '../sim/physics/PhysicsWorld';
 import { SimWorld } from '../sim/SimWorld';
 import type { ReadonlySimView } from '../sim/view';
-import { BossHud } from '../ui/BossHud';
+import { BossHud, INTRO_SEC } from '../ui/BossHud';
 import { DamageNumbers, type NumberStyle, type Projector } from '../ui/DamageNumbers';
 import { MOMENT_SEC } from '../ui/notices';
 import { OutOfReach } from '../ui/outOfReach';
@@ -460,7 +460,9 @@ export class App {
       openSettings: () => this.menus.openSettings(),
     });
     this.panels = new Panels(ui);
-    this.nav.blocked = () => this.panels.errorOpen;
+    // The feedback window's keys are its own: a letter of the note must not move the menu behind it.
+    this.nav.blocked = () => this.panels.errorOpen || this.feedbackHold !== null;
+    this.panels.blocked = () => this.feedbackHold !== null;
     // The debug overlay opens in dev and QA builds only: production never carries it.
     if (import.meta.env.DEV || import.meta.env.VITE_QA === '1') {
       void Promise.all([import('../debug/Overlay'), import('../debug/frameData')]).then(([o, f]) => {
@@ -1235,8 +1237,9 @@ export class App {
     this.renderer.setDream(this.mode === 'world' && !!this.sim?.view().dreaming);
     this.renderer.stepDream(dt);
     this.renderer.render();
-    // A full menu (not a talk's box) holds the banner and the toasts until it closes (QA QST-07).
-    this.hud.holdNotices(this.nav.open && this.nav.top !== this.rpgMenus.dialogue);
+    // A full menu (not a talk's box) holds the banner and the toasts until it closes (QA QST-07), and
+    // so does the quick spell wheel, which covers their place (QA PLAY-10).
+    this.hud.holdNotices(this.spellWheel.open || (this.nav.open && this.nav.top !== this.rpgMenus.dialogue));
     this.tellRetiredKeys();
     // Under a menu the cursor is free on purpose: no "click to look around".
     this.hud.update(pad, this.input.locked || this.nav.open, this.state === 'playing' && this.commands.gunLayout, this.commands.dualWield, MODE !== 'dungeon', this.input.lockRefused);
@@ -1248,7 +1251,8 @@ export class App {
       frameMs: performance.now() - frameStart,
       simMs: this.simMs,
       ticks: this.sim?.now ?? 0,
-      hash: this.sim?.hash() ?? 0,
+      // Called only while the overlay is open: hashing the whole sim takes tens of ms in a full world.
+      hash: () => this.sim?.hash() ?? 0,
       device: pad.device === 'gamepad' ? `pad (${pad.style})` : 'keyboard + mouse',
       pos: p ? p.tf.pos : null,
       grounded: p?.loco?.grounded ?? false,
@@ -1545,7 +1549,10 @@ export class App {
     switch (e.type) {
       case 'bossIntro': {
         const def = enemyDef(view.get(e.boss));
-        if (def?.boss) this.bossHud.intro(def.name, def.boss.title);
+        if (def?.boss) {
+          this.bossHud.intro(def.name, def.boss.title);
+          this.hud.coverNotices(INTRO_SEC, () => this.bossHud.endIntro());
+        }
         const bark = def ? BOSS_BARKS[def.id] : undefined;
         if (bark) this.hud.toast(`${bark.speaker}: ${bark.text}`, { fresh: MOMENT_SEC });
         if (def?.drake) this.hud.toast('Raise Mirror Ward as its fireball lands, and send it back.');
@@ -2908,7 +2915,7 @@ export function startPhysics(): Promise<void> {
  */
 function compassWidth(): number {
   const w = window.innerWidth;
-  // Narrow windows put it right of the vitals (styles.css), in what is left of the top row.
+  // Narrow windows put it right of the vitals (hudCompact.css), in what is left of the top row.
   if (w <= 560) return Math.max(120, Math.min(200, w - 200));
   return Math.max(200, Math.min(440, Math.round(w * 0.6), w - 590));
 }

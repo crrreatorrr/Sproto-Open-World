@@ -28,10 +28,30 @@ export function rootBone(root: THREE.Object3D): THREE.Bone | null {
  * pinned (see pinRootMotion).
  */
 export function prepareRig(template: THREE.Object3D, clips: THREE.AnimationClip[]): void {
+  template.updateMatrixWorld(true);
   template.traverse((o) => {
-    if ((o as THREE.SkinnedMesh).isSkinnedMesh) o.frustumCulled = false;
+    const m = o as THREE.SkinnedMesh;
+    if (!m.isSkinnedMesh) return;
+    m.frustumCulled = false;
+    m.boundingSphere = restSphere(m);
   });
   if (clips.length) pinRootMotion(template, clips);
+}
+
+/** How many vertices `restSphere` looks at, at most. */
+const SPHERE_SAMPLES = 400;
+
+/**
+ * Roughly where a skinned mesh is in its rest pose, for the renderer, which sorts what it draws by
+ * the middle of each mesh's sphere. A skinned mesh without one gets it at its first draw, by posing
+ * every vertex on the CPU, and so did every copy of a model: a village coming back into view spent
+ * 30 ms of one frame on it. Copies take the template's.
+ */
+function restSphere(m: THREE.SkinnedMesh): THREE.Sphere {
+  m.skeleton.update();
+  const box = new THREE.Box3(), v = new THREE.Vector3(), n = m.geometry.getAttribute('position').count;
+  for (let i = 0; i < n; i += Math.max(1, Math.floor(n / SPHERE_SAMPLES))) box.expandByPoint(m.getVertexPosition(i, v));
+  return box.getBoundingSphere(new THREE.Sphere());
 }
 
 /**

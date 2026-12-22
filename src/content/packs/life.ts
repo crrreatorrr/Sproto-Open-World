@@ -119,7 +119,7 @@ export const LIFE_ITEMS: Record<string, ItemDef> = {
   // A keepsake in name: kept in the bag (the relic shelf is for the base game's set).
   itm_veilfalls_painting: { id: 'itm_veilfalls_painting', name: "Easel's Painting", kind: 'quest', rarity: 'rare', blurb: 'The Veilfalls, and for once the mist looks like mist.' },
   itm_divers_ring: { id: 'itm_divers_ring', name: "Diver's Ring", kind: 'quest', rarity: 'common', blurb: 'Silver, with a blue stone. Splash\'s gran\'s.' },
-  itm_splash_charm: { id: 'itm_splash_charm', name: "Splash's Charm", kind: 'charm', rarity: 'rare', blurb: 'Lucky through every dive. Rolls cost 10% less stamina.', charm: { dodgeStamina: 0.9 } },
+  itm_splash_charm: { id: 'itm_splash_charm', name: "Splash's Charm", kind: 'charm', rarity: 'rare', blurb: 'Lucky through every dive. Rolls cost 15% less stamina.', charm: { dodgeStamina: 0.85 } },
   // Mags's cart (§5.6: tonics and simple charms, at fair prices).
   itm_pedlar_tonic: { id: 'itm_pedlar_tonic', name: "Mags's Tonic Flask", kind: 'charm', rarity: 'common', blurb: '+1 Sprout Tonic charge. Sweet, and a little fizzy.', charm: { tonicCharges: 1 }, price: 90 },
   itm_pedlar_charm: { id: 'itm_pedlar_charm', name: "Pedlar's Charm", kind: 'charm', rarity: 'common', blurb: '+5% defense. Honest work, mostly.', charm: { defense: 1.05 }, price: 60 },

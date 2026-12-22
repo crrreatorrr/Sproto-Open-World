@@ -340,6 +340,41 @@ export class PhysicsWorld {
   }
 
   /**
+   * Would this character, made `radius` wide where they stand, be clear of the world? On a slope a wide
+   * capsule rests higher than a narrow one, so it is tried at the height the ground under them asks.
+   */
+  hasRoomFor(feet: Readonly<Vec3>, body: Body, radius: number): boolean {
+    const down = this.raycast({ x: feet.x, y: feet.y + 0.5, z: feet.z }, { x: 0, y: -1, z: 0 }, 1.5, GROUP.WORLD);
+    const steepest = Math.cos((KCC.minSlideDeg * Math.PI) / 180);
+    const lift = radius * (1 / Math.max(steepest, down?.normal.y ?? 1) - 1) + 0.05;
+    const halfTall = Math.max(body.height / 2, radius + 0.01);
+    // Just seated they still hang in the air, where the bull would come down on top of a rail.
+    const ground = Math.min(feet.y, down?.point.y ?? feet.y);
+    const at = { x: feet.x, y: ground + lift + halfTall + KCC.offset, z: feet.z };
+    return this.world.intersectionWithShape(at, { x: 0, y: 0, z: 0, w: 1 }, new RAPIER.Capsule(halfTall - radius, radius), undefined, groups(0xffff, GROUP.WORLD)) === null;
+  }
+
+  /** The nearest spot to these feet with room for that width, with nothing solid on the way there; null when there is none about. */
+  roomNear(feet: Readonly<Vec3>, body: Body, radius: number): Vec3 | null {
+    if (this.hasRoomFor(feet, body, radius)) return { ...feet };
+    const WAYS = 16;
+    // Their own body slimmed a little, clear of the ground and of the wall they stand at: a fence's rails stop it.
+    const r = body.radius * 0.8;
+    const slim = new RAPIER.Capsule(Math.max(0.01, body.height / 2 - KCC.autostepHeight / 2 - r), r);
+    const from = { x: feet.x, y: feet.y + KCC.autostepHeight / 2 + body.height / 2, z: feet.z };
+    for (let d = 0.2; d <= radius * 1.5; d += 0.2) {
+      for (let i = 0; i < WAYS; i++) {
+        const a = (i * 2 * Math.PI) / WAYS;
+        const to = { x: feet.x + Math.sin(a) * d, y: feet.y, z: feet.z + Math.cos(a) * d };
+        if (!this.hasRoomFor(to, body, radius)) continue;
+        const way = { x: Math.sin(a), y: 0, z: Math.cos(a) };
+        if (!this.world.castShape(from, { x: 0, y: 0, z: 0, w: 1 }, way, slim, 0, d, true, undefined, groups(0xffff, GROUP.WORLD))) return to;
+      }
+    }
+    return null;
+  }
+
+  /**
    * Make a character's capsule this wide, in place (a rider takes on the width of their mount). Its
    * bottom stays at the feet: wider than the body is tall, it grows to a ball that tall, standing on them.
    */

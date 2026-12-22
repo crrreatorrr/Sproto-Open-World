@@ -21,7 +21,7 @@ import { staffAfterReaction, staffOnHit, staffPoiseMult, staffPushback, staffSta
 import type { Action, Entity } from '../entity';
 import type { MeleeStrike } from '../events';
 import type { Vec3 } from '../math';
-import type { PhysicsWorld } from '../physics/PhysicsWorld';
+import { GROUP, type PhysicsWorld } from '../physics/PhysicsWorld';
 import type { CombatCtx } from './playerCombat';
 import { angleTo, bodySegment, flatDist, hurtSegment, segmentSegmentDistSq, toWorld } from './geometry';
 
@@ -457,7 +457,8 @@ export function resolveAttacks(ctx: CombatCtx, physics: PhysicsWorld): void {
       const r = shape.radius + tgt.body.radius;
       if (!shapeTouches(shape, b0, b1, r)) continue;
       // An area attack lands where its circle is: a pillar between the caster and you doesn't save you.
-      if (!shape.area && !lineOfSight(physics, att, tgt)) continue;
+      // A wall between the circle's own middle and you does.
+      if (shape.area ? behindWall(physics, shape.a, tgt) : !lineOfSight(physics, att, tgt)) continue;
       a.hit.push(tgt.id);
       const outcome = resolveHit(ctx, att, tgt, { ...shape.info, contact: { a: shape.a, b: shape.b, radius: shape.radius } });
       if (outcome === 'hit' && att.kind === 'player') a.connected = true;
@@ -476,6 +477,21 @@ export function lineOfSight(physics: PhysicsWorld, a: Entity, b: Entity): boolea
   if (dist < 0.3) return true;
   const hit = physics.raycast(from, dir, dist);
   return !hit || hit.distance >= dist - 0.3;
+}
+
+/**
+ * A wall stands between the middle of a blast on the ground and this body: a ring, a rain, a wave or a
+ * marked circle doesn't reach through it (QA SIM-11). The line runs level at chest height over
+ * whichever of the two stands higher, so a slope or a low step between them is no wall. It starts at
+ * the body: a blast whose middle is inside a rock is stopped by that rock.
+ */
+export function behindWall(physics: PhysicsWorld, at: Readonly<Vec3>, tgt: Entity): boolean {
+  const y = Math.max(at.y, tgt.tf.pos.y) + 1.2;
+  const dir = { x: at.x - tgt.tf.pos.x, y: 0, z: at.z - tgt.tf.pos.z };
+  const dist = Math.hypot(dir.x, dir.z);
+  if (dist < 0.3) return false;
+  const hit = physics.raycast({ x: tgt.tf.pos.x, y, z: tgt.tf.pos.z }, dir, dist, GROUP.WORLD);
+  return !!hit && hit.distance < dist - 0.3;
 }
 
 interface AttackShape {

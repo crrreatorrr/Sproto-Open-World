@@ -3,7 +3,9 @@ import { patchFlowingWater, patchVertexColorGlow } from './Water';
 import type { Priority } from '../assets/RequestQueue';
 import type { CellData, PropKind } from '../content/world/format';
 import { cellKey } from '../content/world/format';
-import { fadeMaterial, type PropFadeShared } from './propFade';
+import { layoutKey, lookKey } from './GeometryBatch';
+import { PropBatch } from './PropBatch';
+import { fadeMaterial, isGrained, type PropFadeShared } from './propFade';
 import { PLACEHOLDER_PATH, loadPlaceholders } from '../render/placeholderLoader';
 import { ALOFT_M, ALOFT_OFF_M, MAX_VIEW_RINGS, NEAR_SHADOW_M, coverageM, distanceToCell, farDistanceToCell, propRanges, propTiers, type PropRange } from './rings';
 
@@ -18,9 +20,15 @@ const SORT_SLACK_M = RECLASSIFY_M + 1;
 /** The bake sizes `capacity` for a 7 × 7 window of cells (tools/bake-world.ts CAPACITY_WINDOW). */
 const CAPACITY_WINDOW = 7;
 
-/** The three sets a prop kind is drawn in. `near` and `hd` are the detailed model, `far` the simple one. */
-const TIERS = ['near', 'hd', 'far'] as const;
-type Tier = (typeof TIERS)[number];
+/**
+ * A model the bake places at most this many times in a window of cells is drawn in the batch of its
+ * look (world/PropBatch.ts), with every other such model; one there are more of is instanced on its
+ * own. A batch still costs the GPU one small draw per prop, so a forest doesn't belong in one.
+ */
+export const BATCH_MAX_CAPACITY = 32;
+
+/** The two models a prop kind is drawn with: the detailed one up close, the simple one beyond. */
+type Model = 'detail' | 'far';
 
 /** What the instancer needs from the outside: loading, and GPU warm-up spread over frames. */
 export interface PropHost {
@@ -38,27 +46,40 @@ interface Template {
   refs: number;
   zeroSince: number | null;
   state: 'loading' | 'ready' | 'failed';
-  parts: { geometry: THREE.BufferGeometry; material: THREE.Material | THREE.Material[] }[];
-  /** What was compiled ahead of the first draw, kept so those programs stay alive. */
-  warm: THREE.Material[];
+  parts: Part[];
   disposed: boolean;
 }
 
-/** One (kind, tier) set: an InstancedMesh per sub-mesh of the model, sharing the instance buffers. */
+/** A sub-mesh of a model. Its `material` is the fading copy everything that draws it uses. */
+interface Part {
+  geometry: THREE.BufferGeometry;
+  source: THREE.Material | THREE.Material[];
+  material: THREE.Material | THREE.Material[];
+  /** Where it is when it shares a draw with other models: its batch, and its geometry's id there. */
+  batch: { in: PropBatch; geometry: number } | null;
+}
+
+/**
+ * One model's props in view, whichever kinds place it: an InstancedMesh per sub-mesh, sharing the
+ * instance buffers, or its sub-meshes' instances in their batches. The ones that cast shadows come
+ * first, so the shadow pass draws just those.
+ */
 interface Slot {
   id: string;
-  key: string;
-  tier: Tier;
+  model: Model;
   template: Template;
   meshes: THREE.InstancedMesh[];
   geometries: THREE.BufferGeometry[];
-  materials: THREE.Material[];
+  /** Per batched part, the instance ids it has taken so far. */
+  batched: { part: Part; ids: number[] }[];
   matrix: THREE.InstancedBufferAttribute;
   born: THREE.InstancedBufferAttribute;
-  /** x, y: fades in between these distances; z, w: fades out between these (m). */
-  fade: THREE.Vector4;
+  /** Per instance x, y: fades in between these distances; z, w: fades out between these (m). */
+  fade: THREE.InstancedBufferAttribute;
   capacity: number;
   count: number;
+  /** How many of them cast shadows (the first ones). */
+  casters: number;
   /** What the buffers hold now (see `signature`). */
   sig: number;
 }
@@ -68,6 +89,7 @@ interface CellKind {
   /** A small integer naming this (cell, kind) for slot signatures. */
   id: number;
   key: string;
+  state: KindState;
   cell: PropCell;
   n: number;
   /** n × 16 floats, column-major, ready to copy into a slot. */
@@ -106,25 +128,38 @@ interface KindState {
   hdPath: string;
   farPath: string;
   cells: Set<CellKind>;
+  /** Its props' fade distances with each model (see `Slot.fade`), and a number that changes when they do. */
+  fades: Record<Model, THREE.Vector4>;
+  fadeVersion: number;
 }
+
+/** A set being written: how many instances it has so far, and how many didn't fit. */
+interface Fill {
+  slot: Slot;
+  count: number;
+  dropped: number;
+}
+
+const SCRATCH_A = new THREE.Vector4(), SCRATCH_B = new THREE.Vector4();
 
 /** Kinds that never cast: the quarry's rock walls alone cost 158k shadow triangles. */
 const NO_SHADOW: ReadonlySet<string> = new Set(['quarry_rock']);
 
 /**
- * The global prop instancer. ONE InstancedMesh per (prop kind, set) across every loaded cell, so draw
- * calls scale with prop kinds, not cells. The way San Andreas drew its map objects, fitted to WebGL:
+ * The global prop instancer. ONE InstancedMesh per model across every loaded cell and every kind that
+ * places it, so draw calls scale with models, not cells; and the models there are only a few of share
+ * one draw per look (world/PropBatch.ts). The way San Andreas drew its map objects, fitted to WebGL:
  *
  * - **A draw distance per kind, by size** (world/rings.ts `propRanges`): the detailed model out to
  *   `hd`, the simple one from there to `far`. Small things stop early; big ones reach as far as ground
  *   is loaded, and never further, so nothing appears out of thin air.
  * - **Fades, not pops** (world/propFade.ts): each prop is dithered in and out by its own distance to
- *   the camera, in the shader. A cell that straddles a swap distance feeds both sets and each prop
- *   shows in exactly one. A cell that has just loaded dithers in over a moment.
+ *   the camera, in the shader. A cell that straddles a swap distance feeds both models and each prop
+ *   shows as exactly one. A cell that has just loaded dithers in over a moment.
  * - **Only what the camera can see is drawn.** Every frame the cells in view are worked out and each
- *   set's buffers hold just those cells' props. Buffers are rewritten only when what they hold changes.
- * - **A small shadow-casting set.** Only props near the camera, of kinds tall enough to matter, are
- *   in `near`, the one set that casts.
+ *   model's buffers hold just those cells' props. Buffers are rewritten only when what they hold changes.
+ * - **Few shadow casters.** Only props near the camera, of kinds tall enough to matter, cast. They come
+ *   first in their model's buffers, and the shadow pass draws no further.
  *
  * Templates are refcounted by the cells that want them, asked for 50 m before they are needed, and
  * disposed 10 s after the last cell lets go.
@@ -133,6 +168,10 @@ export class PropInstancer {
   readonly root = new THREE.Group();
   private readonly templates = new Map<string, Template>();
   private readonly slots = new Map<string, Slot>();
+  /** The shared draws, by look and vertex layout. */
+  private readonly batches = new Map<string, PropBatch>();
+  /** How often the bake places each model in a window of cells, over every kind that uses it. */
+  private readonly capacity: Record<Model, Map<string, number>> = { detail: new Map(), far: new Map() };
   private readonly cells = new Map<string, PropCell>();
   private readonly kinds = new Map<string, KindState>();
   private readonly shared: PropFadeShared = { cam: { value: new THREE.Vector3() }, time: { value: 0 } };
@@ -161,6 +200,12 @@ export class PropInstancer {
   constructor(private readonly table: Readonly<Record<string, PropKind>>, private readonly host: PropHost) {
     if (host.grain) this.shared.grain = { value: host.grain };
     this.root.name = 'props';
+    for (const kind of Object.values(table)) {
+      for (const [model, path] of [['detail', kind.path], ['far', kind.lod1Path ?? kind.path]] as const) {
+        const sum = this.capacity[model];
+        sum.set(path, (sum.get(path) ?? 0) + Math.max(1, kind.capacity));
+      }
+    }
   }
 
   /**
@@ -206,7 +251,7 @@ export class PropInstancer {
       if (n < 1) continue;
       let state = this.kinds.get(k);
       if (!state) {
-        state = { key: k, kind, range: this.rangeOf(k, kind), hdPath: kind.path, farPath: kind.lod1Path ?? kind.path, cells: new Set() };
+        state = { key: k, kind, range: this.rangeOf(k, kind), hdPath: kind.path, farPath: kind.lod1Path ?? kind.path, cells: new Set(), fades: { detail: new THREE.Vector4(), far: new THREE.Vector4() }, fadeVersion: 0 };
         this.kinds.set(k, state);
       }
       const matrices = new Float32Array(n * 16);
@@ -233,7 +278,7 @@ export class PropInstancer {
         maxScale = Math.max(maxScale, sc);
       }
       const ck: CellKind = {
-        id: this.nextId++, key: k, cell, n, matrices, minY: minY - 2, maxY: maxY + 2, reach: Math.max(4, (kind.size?.[0] ?? 12) * 0.75 * maxScale), bornHd: -1, bornFar: -1,
+        id: this.nextId++, key: k, state, cell, n, matrices, minY: minY - 2, maxY: maxY + 2, reach: Math.max(4, (kind.size?.[0] ?? 12) * 0.75 * maxScale), bornHd: -1, bornFar: -1,
         tiers: { near: false, hd: false, far: false }, splitHd: false, splitFar: false, wantHd: false, wantFar: false, visible: false,
       };
       cell.kinds.set(k, ck);
@@ -318,10 +363,7 @@ export class PropInstancer {
         const wantFar = dmin < r.far + this.ahead && (this.aloft || dmax > r.hd - r.band - this.ahead || state.farPath === state.hdPath);
         this.want(ck, state, wantHd, wantFar, dmin < NEAR_SHADOW_M ? 'now' : 'later');
       }
-      for (const tier of TIERS) {
-        const slot = this.slots.get(`${state.key}|${tier}`);
-        if (slot) this.setFade(slot.fade, state, tier);
-      }
+      this.setFades(state);
     }
   }
 
@@ -330,14 +372,18 @@ export class PropInstancer {
     return this.aloft || (this.templates.get(state.hdPath)?.state !== 'ready' && this.templates.get(state.farPath)?.state === 'ready');
   }
 
-  /** A set's fade distances: the detailed model out to `hd`, the simple one from there to `far`. */
-  private setFade(fade: THREE.Vector4, state: KindState, tier: Tier): void {
+  /** A kind's fade distances: the detailed model out to `hd`, the simple one from there to `far`. */
+  private setFades(state: KindState): void {
     const r = state.range;
     // A landmark has no far distance: it is drawn wherever its cell is loaded.
     const out0 = Number.isFinite(r.far) ? r.far - r.edge : 1e9, out1 = Number.isFinite(r.far) ? r.far : 2e9;
-    if (tier !== 'far') fade.set(-2, -1, r.hd - r.band, r.hd);
-    else if (this.standIn(state)) fade.set(-2, -1, out0, out1);
-    else fade.set(r.hd - r.band, r.hd, out0, out1);
+    const standIn = this.standIn(state);
+    const detail = SCRATCH_A.set(-2, -1, r.hd - r.band, r.hd);
+    const far = SCRATCH_B.set(standIn ? -2 : r.hd - r.band, standIn ? -1 : r.hd, out0, out1);
+    if (state.fadeVersion && detail.equals(state.fades.detail) && far.equals(state.fades.far)) return;
+    state.fades.detail.copy(detail);
+    state.fades.far.copy(far);
+    state.fadeVersion = this.nextId++;
   }
 
   private want(ck: CellKind, state: KindState, hd: boolean, far: boolean, priority: Priority): void {
@@ -367,28 +413,27 @@ export class PropInstancer {
         box.max.set(x0 + cellSize + reach, ck.maxY, z0 + cellSize + reach);
         ck.visible = this.frustum.intersectsBox(box);
         // Shadow casters count whether or not the camera faces them.
-        if (t.near) this.source(`${state.key}|near`).push(ck);
-        if (t.hd && ck.visible) this.source(`${state.key}|hd`).push(ck);
-        if (t.far && ck.visible) this.source(`${state.key}|far`).push(ck);
+        if (t.near || (t.hd && ck.visible)) this.source('detail', state.hdPath).push(ck);
+        if (t.far && ck.visible) this.source('far', state.farPath).push(ck);
       }
     }
     for (const [id, list] of this.sources) {
-      const bar = id.lastIndexOf('|');
-      const key = id.slice(0, bar), tier = id.slice(bar + 1) as Tier;
       let slot = this.slots.get(id);
       if (!slot) {
         if (!list.length) continue;
-        slot = this.makeSlot(key, tier) ?? undefined;
+        const bar = id.indexOf('|');
+        slot = this.makeSlot(id, id.slice(0, bar) as Model, id.slice(bar + 1)) ?? undefined;
         if (!slot) continue;
       }
-      const sig = this.signature(list, tier);
+      const sig = this.signature(list, slot.model);
       if (sig === slot.sig) continue;
       slot.sig = sig;
       this.write(slot, list, seconds);
     }
   }
 
-  private source(id: string): CellKind[] {
+  private source(model: Model, path: string): CellKind[] {
+    const id = `${model}|${path}`;
     let list = this.sources.get(id);
     if (!list) {
       list = [];
@@ -398,140 +443,207 @@ export class PropInstancer {
   }
 
   /**
-   * A number that changes when a set's contents would: which cells feed it, in order, and (for the
-   * sets split by distance to the camera) which split. Two independent 32-bit hashes folded into one
-   * double, so a false "unchanged" is out of the question in practice.
+   * A number that changes when a set's contents would: which cells feed it, in order, each kind's
+   * fade distances, and (for cells split by distance to the camera) which split. Two independent
+   * 32-bit hashes folded into one double, so a false "unchanged" is out of the question in practice.
    */
-  private signature(list: readonly CellKind[], tier: Tier): number {
+  private signature(list: readonly CellKind[], model: Model): number {
     let a = 2166136261, b = 5381;
+    const mix = (n: number): void => {
+      a = Math.imul(a ^ n, 16777619);
+      b = (Math.imul(b, 33) + n) | 0;
+    };
     for (const ck of list) {
-      a = Math.imul(a ^ ck.id, 16777619);
-      b = (Math.imul(b, 33) + ck.id) | 0;
+      mix(ck.id);
+      mix(ck.state.fadeVersion);
+      // A cell behind the camera gives only its casters.
+      if (model === 'detail') mix(ck.tiers.hd && ck.visible ? 1 : 2);
       // A cell split per prop by distance holds whatever the last sort put on this side.
-      if (tier === 'far' ? ck.splitFar : ck.splitHd || ck.tiers.near) {
-        a = Math.imul(a ^ this.sortVersion, 16777619);
-        b = (Math.imul(b, 33) + this.sortVersion) | 0;
-      }
+      if (model === 'far' ? ck.splitFar : ck.splitHd || ck.tiers.near) mix(this.sortVersion);
     }
     return (a >>> 0) * 2097152 + ((b >>> 0) & 2097151) + list.length + 1;
   }
 
   private write(slot: Slot, list: readonly CellKind[], seconds: number): void {
-    const arr = slot.matrix.array as Float32Array, born = slot.born.array as Float32Array;
-    const ox = this.origin.x, oz = this.origin.z;
-    const tier = slot.tier;
-    const r = this.kinds.get(slot.key)?.range;
-    // The shader fades by the live camera, which is up to RECLASSIFY_M from where this sort stood.
-    const slack = SORT_SLACK_M;
-    const near2 = NEAR_SHADOW_M * NEAR_SHADOW_M;
-    const hd2 = r ? (r.hd + slack) ** 2 : Infinity;
-    const farIn = r && !this.standing.has(slot.key) ? Math.max(0, r.hd - r.band - slack) : 0;
-    const farIn2 = farIn * farIn, farOut2 = r ? (r.far + slack) ** 2 : Infinity;
-    let count = 0, dropped = 0;
-    for (const ck of list) {
-      const at = tier === 'far' ? ck.bornFar : ck.bornHd;
-      const stamp = at < 0 ? seconds : at;
-      const split = tier === 'far' ? ck.splitFar : ck.splitHd || ck.tiers.near;
-      if (!split) {
-        // The whole cell.
-        const fit = Math.min(ck.n, slot.capacity - count);
-        dropped += ck.n - fit;
-        if (fit > 0) {
-          arr.set(fit === ck.n ? ck.matrices : ck.matrices.subarray(0, fit * 16), count * 16);
-          born.fill(stamp, count, count + fit);
-          count += fit;
-        }
-        continue;
-      }
-      // Prop by prop: `near` takes the close ones (they cast shadows), `hd` the rest within the
-      // detailed model's reach, `far` those beyond where the simple model starts.
-      const m = ck.matrices;
-      for (let i = 0; i < ck.n; i++) {
-        const o = i * 16;
-        const dx = m[o + 12] - ox, dz = m[o + 14] - oz;
-        const d2 = dx * dx + dz * dz;
-        if (tier === 'far') {
-          if (d2 < farIn2 || d2 > farOut2) continue;
-        } else {
-          const close = ck.tiers.near && d2 < near2;
-          if (close !== (tier === 'near')) continue;
-          if (d2 > hd2) continue;
-        }
-        if (count >= slot.capacity) {
-          dropped++;
-          continue;
-        }
-        arr.set(m.subarray(o, o + 16), count * 16);
-        born[count] = stamp;
-        count++;
-      }
+    const out: Fill = { slot, count: 0, dropped: 0 };
+    if (slot.model === 'far') {
+      for (const ck of list) this.fillFar(out, ck, seconds);
+      slot.casters = 0;
+    } else {
+      // The casters first (they cast whether or not the camera faces them), then the rest in view.
+      for (const ck of list) if (ck.tiers.near) this.fillDetail(out, ck, seconds, true);
+      slot.casters = out.count;
+      for (const ck of list) if (ck.tiers.hd && ck.visible) this.fillDetail(out, ck, seconds, false);
     }
-    if (dropped > 0) {
-      this.overflow += dropped;
-      this.warnOnce(`cap:${slot.id}`, `[props] ${slot.id} is over its capacity ${slot.capacity}; ${dropped} instances hidden`);
+    if (out.dropped > 0) {
+      this.overflow += out.dropped;
+      this.warnOnce(`cap:${slot.id}`, `[props] ${slot.id} is over its capacity ${slot.capacity}; ${out.dropped} instances hidden`);
     }
-    slot.count = count;
-    for (const attr of [slot.matrix, slot.born]) {
-      attr.clearUpdateRanges();
-      attr.addUpdateRange(0, count * attr.itemSize);
-      attr.needsUpdate = true;
+    const count = (slot.count = out.count);
+    if (slot.meshes.length) {
+      for (const attr of [slot.matrix, slot.born, slot.fade]) {
+        attr.clearUpdateRanges();
+        attr.addUpdateRange(0, count * attr.itemSize);
+        attr.needsUpdate = true;
+      }
     }
     for (const mesh of slot.meshes) {
       mesh.count = count;
       mesh.visible = count > 0;
+      mesh.castShadow = slot.casters > 0;
+    }
+    const matrices = slot.matrix.array as Float32Array, fades = slot.fade.array as Float32Array;
+    for (const { part, ids } of slot.batched) {
+      const { in: batch, geometry } = part.batch!;
+      while (ids.length < count) ids.push(batch.addInstance(geometry));
+      for (let i = 0; i < ids.length; i++) {
+        if (i < count) batch.show(ids[i], matrices, i * 16, fades, i * 4, slot.born.array[i], i < slot.casters);
+        else batch.hide(ids[i]);
+      }
     }
   }
 
-  private makeSlot(key: string, tier: Tier): Slot | null {
-    const state = this.kinds.get(key);
-    if (!state) return null;
-    const t = this.templates.get(tier === 'far' ? state.farPath : state.hdPath);
+  /** The simple model: a cell's props beyond where it starts, out to the far distance. */
+  private fillFar(out: Fill, ck: CellKind, seconds: number): void {
+    const stamp = ck.bornFar < 0 ? seconds : ck.bornFar, fade = ck.state.fades.far;
+    if (!ck.splitFar) {
+      this.putCell(out, ck, stamp, fade);
+      return;
+    }
+    // The shader fades by the live camera, which is up to RECLASSIFY_M from where this sort stood.
+    const r = ck.state.range;
+    const from = this.standing.has(ck.key) ? 0 : Math.max(0, r.hd - r.band - SORT_SLACK_M), to = r.far + SORT_SLACK_M;
+    for (let i = 0; i < ck.n; i++) {
+      const d2 = this.distance2(ck, i);
+      if (d2 >= from * from && d2 <= to * to) this.putOne(out, ck, i, stamp, fade);
+    }
+  }
+
+  /** The detailed model, within its reach: the props close by that cast shadows, or all the others. */
+  private fillDetail(out: Fill, ck: CellKind, seconds: number, casters: boolean): void {
+    const stamp = ck.bornHd < 0 ? seconds : ck.bornHd, fade = ck.state.fades.detail;
+    if (!ck.splitHd && !ck.tiers.near) {
+      this.putCell(out, ck, stamp, fade);
+      return;
+    }
+    const hd = ck.state.range.hd + SORT_SLACK_M;
+    for (let i = 0; i < ck.n; i++) {
+      const d2 = this.distance2(ck, i);
+      const close = ck.tiers.near && d2 < NEAR_SHADOW_M * NEAR_SHADOW_M;
+      if (close === casters && d2 <= hd * hd) this.putOne(out, ck, i, stamp, fade);
+    }
+  }
+
+  /** A prop's distance on the ground from where the camera was at the last sort, squared. */
+  private distance2(ck: CellKind, i: number): number {
+    const dx = ck.matrices[i * 16 + 12] - this.origin.x, dz = ck.matrices[i * 16 + 14] - this.origin.z;
+    return dx * dx + dz * dz;
+  }
+
+  private putCell(out: Fill, ck: CellKind, born: number, fade: THREE.Vector4): void {
+    const { slot, count } = out;
+    const fit = Math.min(ck.n, slot.capacity - count);
+    out.dropped += ck.n - fit;
+    if (fit <= 0) return;
+    (slot.matrix.array as Float32Array).set(fit === ck.n ? ck.matrices : ck.matrices.subarray(0, fit * 16), count * 16);
+    (slot.born.array as Float32Array).fill(born, count, count + fit);
+    for (let i = count; i < count + fit; i++) fade.toArray(slot.fade.array, i * 4);
+    out.count += fit;
+  }
+
+  private putOne(out: Fill, ck: CellKind, i: number, born: number, fade: THREE.Vector4): void {
+    const { slot, count } = out;
+    if (count >= slot.capacity) {
+      out.dropped++;
+      return;
+    }
+    (slot.matrix.array as Float32Array).set(ck.matrices.subarray(i * 16, i * 16 + 16), count * 16);
+    slot.born.array[count] = born;
+    fade.toArray(slot.fade.array, count * 4);
+    out.count++;
+  }
+
+  private makeSlot(id: string, model: Model, path: string): Slot | null {
+    const t = this.templates.get(path);
     if (!t || t.state !== 'ready') return null;
     // The bake's capacity covers a 7 × 7 window of cells; the simple set may span more rings than
     // that. It is sized for the widest view there is, whatever the view is now: a set made behind
     // the title (two rings) is still there when play opens the view.
     const span = 2 * MAX_VIEW_RINGS + 3;
-    const windows = tier === 'far' ? Math.ceil(span / CAPACITY_WINDOW) ** 2 : 1;
-    const capacity = Math.max(1, state.kind.capacity) * windows;
-    const matrix = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 16), 16);
-    matrix.setUsage(THREE.DynamicDrawUsage);
-    const born = new THREE.InstancedBufferAttribute(new Float32Array(capacity), 1);
-    born.setUsage(THREE.DynamicDrawUsage);
-    const fade = new THREE.Vector4();
-    this.setFade(fade, state, tier);
-    const geometries: THREE.BufferGeometry[] = [];
-    const materials: THREE.Material[] = [];
-    const id = `${key}|${tier}`;
-    const meshes = t.parts.map((p, i) => {
-      const geometry = instancedGeometry(p.geometry, born);
-      geometries.push(geometry);
-      const fadeOne = (m: THREE.Material) => {
-        const c = fadeMaterial(m, this.shared, fade);
-        materials.push(c);
-        return c;
-      };
-      const material = Array.isArray(p.material) ? p.material.map(fadeOne) : fadeOne(p.material);
-      const mesh = new THREE.InstancedMesh(geometry, material, capacity);
-      mesh.instanceMatrix = matrix;
+    const windows = model === 'far' ? Math.ceil(span / CAPACITY_WINDOW) ** 2 : 1;
+    const capacity = (this.capacity[model].get(path) ?? 1) * windows;
+    const attribute = (size: number): THREE.InstancedBufferAttribute => {
+      const a = new THREE.InstancedBufferAttribute(new Float32Array(capacity * size), size);
+      a.setUsage(THREE.DynamicDrawUsage);
+      return a;
+    };
+    const slot: Slot = {
+      id, model, template: t, meshes: [], geometries: [], batched: [], matrix: attribute(16), born: attribute(1), fade: attribute(4),
+      capacity, count: 0, casters: 0, sig: 0,
+    };
+    t.parts.forEach((p, i) => {
+      if (p.batch) {
+        slot.batched.push({ part: p, ids: [] });
+        return;
+      }
+      const geometry = instancedGeometry(p.geometry, slot.born, slot.fade);
+      slot.geometries.push(geometry);
+      const mesh = new THREE.InstancedMesh(geometry, p.material, capacity);
+      mesh.instanceMatrix = slot.matrix;
       mesh.count = 0;
       mesh.visible = false;
-      // The buffers hold only the cells in view (and, for `near`, the props close by).
+      // The buffers hold only the cells in view (and the casters close by).
       mesh.frustumCulled = false;
-      mesh.castShadow = tier === 'near';
+      mesh.castShadow = false;
       mesh.receiveShadow = true;
-      mesh.name = `${key}:${tier}:${i}`;
+      // The casters come first: the shadow pass stops after them.
+      mesh.onBeforeShadow = () => { mesh.count = slot.casters; };
+      mesh.onAfterShadow = () => { mesh.count = slot.count; };
+      mesh.name = `${path.slice(path.lastIndexOf('/') + 1).replace(/\.glb$/, '')}:${model}:${i}`;
       this.root.add(mesh);
-      return mesh;
+      slot.meshes.push(mesh);
     });
-    const slot: Slot = { id, key, tier, template: t, meshes, geometries, materials, matrix, born, fade, capacity, count: 0, sig: 0 };
     this.slots.set(id, slot);
     return slot;
+  }
+
+  /**
+   * What a kind's models are drawn as now, by where each prop stands (tests and debugging): `casting`
+   * and `detail` the detailed model with and without a shadow, `far` the simple one. Kinds of one model
+   * share its set, so each of them lists the others' props too.
+   */
+  drawn(key: string): { casting: THREE.Vector3[]; detail: THREE.Vector3[]; far: THREE.Vector3[] } {
+    const out = { casting: [] as THREE.Vector3[], detail: [] as THREE.Vector3[], far: [] as THREE.Vector3[] };
+    const kind = this.table[key];
+    for (const [id, list] of [[`detail|${kind.path}`, 'detail'], [`far|${kind.lod1Path ?? kind.path}`, 'far']] as const) {
+      const slot = this.slots.get(id);
+      for (let i = 0; slot && i < slot.count; i++) {
+        out[list === 'detail' && i < slot.casters ? 'casting' : list].push(new THREE.Vector3().fromArray(slot.matrix.array, i * 16 + 12));
+      }
+    }
+    return out;
+  }
+
+  /** The batch a part belongs in, or null when it is drawn on its own. */
+  private batchFor(t: Template, p: Part): PropBatch | null {
+    const most = Math.max(this.capacity.detail.get(t.path) ?? 0, this.capacity.far.get(t.path) ?? 0);
+    if (most > BATCH_MAX_CAPACITY || Array.isArray(p.source)) return null;
+    const look = lookKey(p.source);
+    if (look === null) return null;
+    const key = `${look}|${isGrained(p.source) ? 'grain' : ''}|${layoutKey(p.geometry)}`;
+    let batch = this.batches.get(key);
+    if (!batch) {
+      batch = new PropBatch(key, p.source, this.shared);
+      this.batches.set(key, batch);
+      this.root.add(batch.mesh);
+    }
+    return batch;
   }
 
   private retain(path: string, priority: Priority): void {
     let t = this.templates.get(path);
     if (!t) {
-      t = { path, refs: 0, zeroSince: null, state: 'loading', parts: [], warm: [], disposed: false };
+      t = { path, refs: 0, zeroSince: null, state: 'loading', parts: [], disposed: false };
       this.templates.set(path, t);
       void this.loadTemplate(t, priority);
     }
@@ -572,7 +684,7 @@ export class PropInstancer {
       // clamps every coordinate to ±1 (a 10 m tree became a 2 m block), so go to floats first.
       const g = floatAttributes(mesh.geometry.clone()).applyMatrix4(mesh.matrixWorld);
       mesh.geometry.dispose();
-      t.parts.push({ geometry: g, material: mesh.material });
+      t.parts.push({ geometry: g, source: mesh.material, material: mesh.material, batch: null });
       for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
         // The environment kits' flowing water (waterfall sheets, mist, foam) runs on the world's water clock.
         if (m.name === 'fx_water') patchFlowingWater(m);
@@ -587,25 +699,25 @@ export class PropInstancer {
       for (const tex of textures) tex.dispose();
       return;
     }
-    // Compile the programs the sets will draw with (instanced, with the fade), not on first draw.
+    // Compile the programs the sets will draw with (instanced or batched, with the fade), not on first draw.
     const warm = new THREE.Group();
-    const born = new THREE.InstancedBufferAttribute(new Float32Array(1), 1);
-    const fade = new THREE.Vector4(-2, -1, 1e9, 2e9);
+    const born = new THREE.InstancedBufferAttribute(new Float32Array(1), 1), fade = new THREE.InstancedBufferAttribute(new Float32Array(4), 4);
+    const compiling: Promise<void>[] = [];
     for (const p of t.parts) {
-      const one = (m: THREE.Material) => {
-        const c = fadeMaterial(m, this.shared, fade);
-        t.warm.push(c);
-        return c;
-      };
-      const mesh = new THREE.InstancedMesh(instancedGeometry(p.geometry, born), Array.isArray(p.material) ? p.material.map(one) : one(p.material), 1);
+      const batch = this.batchFor(t, p);
+      if (batch) {
+        p.batch = { in: batch, geometry: batch.addGeometry(p.geometry) };
+        compiling.push(this.host.compile(batch.mesh));
+        continue;
+      }
+      p.material = Array.isArray(p.source) ? p.source.map((m) => fadeMaterial(m, this.shared)) : fadeMaterial(p.source, this.shared);
+      const mesh = new THREE.InstancedMesh(instancedGeometry(p.geometry, born, fade), p.material, 1);
       mesh.receiveShadow = true;
       warm.add(mesh);
     }
-    try {
-      await this.host.compile(warm);
-    } catch {
-      // A failed warm-up only means the first draw compiles it.
-    }
+    compiling.push(this.host.compile(warm));
+    // A failed warm-up only means the first draw compiles it.
+    await Promise.allSettled(compiling);
     if (t.disposed) return;
     t.state = 'ready';
     this.dirty = true;
@@ -622,14 +734,20 @@ export class PropInstancer {
       }
       // The sets' geometries share the template's vertex buffers, which go with it just below.
       for (const g of s.geometries) g.dispose();
-      for (const m of s.materials) m.dispose();
       this.slots.delete(id);
+      for (const { part, ids } of s.batched) for (const i of ids) part.batch!.in.release(i);
     }
-    for (const m of t.warm) m.dispose();
     const mats = new Set<THREE.Material>();
     for (const p of t.parts) {
       p.geometry.dispose();
-      for (const m of Array.isArray(p.material) ? p.material : [p.material]) mats.add(m);
+      if (p.batch) {
+        p.batch.in.removeGeometry(p.batch.geometry);
+        if (p.batch.in.empty) {
+          this.batches.delete(p.batch.in.key);
+          p.batch.in.dispose();
+        }
+      }
+      for (const m of [p.source, p.material].flat()) mats.add(m);
     }
     for (const m of mats) {
       for (const v of Object.values(m)) if (v instanceof THREE.Texture) v.dispose();
@@ -652,10 +770,10 @@ export class PropInstancer {
 
 /**
  * A geometry for one instanced set: the model's own vertex buffers (shared, not copied) plus the
- * set's per-instance `aBorn`. It must be disposed together with the model's geometry, never before
+ * set's per-instance `aBorn` and `aFade`. It must be disposed together with the model's geometry, never before
  * it: disposing frees the shared buffers.
  */
-function instancedGeometry(source: THREE.BufferGeometry, born: THREE.InstancedBufferAttribute): THREE.BufferGeometry {
+function instancedGeometry(source: THREE.BufferGeometry, born: THREE.InstancedBufferAttribute, fade: THREE.InstancedBufferAttribute): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();
   g.setIndex(source.index);
   for (const [name, attr] of Object.entries(source.attributes)) g.setAttribute(name, attr);
@@ -663,6 +781,7 @@ function instancedGeometry(source: THREE.BufferGeometry, born: THREE.InstancedBu
   g.boundingBox = source.boundingBox;
   g.boundingSphere = source.boundingSphere;
   g.setAttribute('aBorn', born);
+  g.setAttribute('aFade', fade);
   return g;
 }
 

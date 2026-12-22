@@ -177,7 +177,7 @@ function info(e: Entity, from: Vec3): HitInfo {
   };
 }
 
-/** A gun round's blast doesn't go through walls: `tgt` is out of it when neither its chest nor its head can be seen from `at`. */
+/** A blast doesn't go through walls: `tgt` is out of it when neither its chest nor its head can be seen from `at`. */
 function walled(physics: PhysicsWorld, at: Vec3, tgt: Entity): boolean {
   const chest = hurtChest(tgt);
   return [chest, { ...chest, y: tgt.tf.pos.y + tgt.body!.height * 0.95 }].every((p) => {
@@ -203,7 +203,7 @@ function explode(ctx: CombatCtx, physics: PhysicsWorld, e: Entity, owner: Entity
     if (!tgt.combat || !tgt.body || tgt.combat.team === pr.team || tgt.combat.action?.kind === 'dead') continue;
     if (flatDist(at, tgt.tf.pos) > radius + tgt.body.radius || Math.abs(tgt.tf.pos.y - at.y) > radius + tgt.body.height) continue;
     if (tgt.id === struck) continue;
-    if (pr.splash && walled(physics, at, tgt)) continue;
+    if (walled(physics, at, tgt)) continue;
     const hit = { ...info(e, at), from: at };
     if (pr.splash) {
       const near = Math.max(0, flatDist(at, tgt.tf.pos) - tgt.body.radius) / radius;

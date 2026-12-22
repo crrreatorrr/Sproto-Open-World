@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { CELL_SIZE } from '../content/world/format';
-import type { TerrainMeshData } from './terrainMesh';
 
 /** The four splat layers the shader knows, in its own channel order. */
 const LAYERS = ['grass', 'dirt', 'rock', 'path'] as const;
@@ -22,11 +21,7 @@ export interface CellMaskUniforms {
   maskSize: { value: THREE.Vector2 };
 }
 
-/**
- * `merged` is the material for far ground drawn a block at a time (world/FarTerrain.ts): there a
- * vertex says which cell it belongs to (`cellc`), where a cell's own mesh takes it from its place.
- */
-export function terrainMaterial(grass: THREE.Texture, rock: THREE.Texture, splatLayers: readonly string[], mask?: CellMaskUniforms, merged = false): THREE.MeshStandardMaterial {
+export function terrainMaterial(grass: THREE.Texture, rock: THREE.Texture, splatLayers: readonly string[], mask?: CellMaskUniforms): THREE.MeshStandardMaterial {
   for (const t of [grass, rock]) {
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.anisotropy = 8;
@@ -52,13 +47,20 @@ export function terrainMaterial(grass: THREE.Texture, rock: THREE.Texture, splat
       .replace('#include <map_fragment>', SPLAT_GLSL);
     if (mask) {
       // A cell that has just loaded dithers in over the horizon mesh. The fade is read once per
-      // cell, at its centre (the mesh sits at the cell's south-west corner), so every pixel of the
+      // cell, at its centre (it stands at the cell's south-west corner, whether it is a mesh of its
+      // own or one of a batch, world/GroundBatch.ts), so every pixel of the
       // cell agrees, and the horizon's shader keeps exactly the pixels this one gives up.
       Object.assign(shader.uniforms, mask);
-      const centre = merged ? 'cellc' : `modelMatrix[3].xz + ${(CELL_SIZE / 2).toFixed(1)}`;
+      const half = (CELL_SIZE / 2).toFixed(1);
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', `#include <common>\nuniform sampler2D horizonMask;\nuniform vec2 maskOrigin;\nuniform vec2 maskSize;\nvarying float vCellFade;${merged ? '\nattribute vec2 cellc;' : ''}`)
-        .replace('#include <begin_vertex>', `#include <begin_vertex>\nvCellFade = texture2D(horizonMask, (${centre} - maskOrigin) / maskSize).r;`);
+        .replace('#include <common>', `#include <common>\nuniform sampler2D horizonMask;\nuniform vec2 maskOrigin;\nuniform vec2 maskSize;\nvarying float vCellFade;`)
+        .replace('#include <begin_vertex>', `#include <begin_vertex>
+#ifdef USE_BATCHING
+  vec2 cellCorner = batchingMatrix[3].xz;
+#else
+  vec2 cellCorner = modelMatrix[3].xz;
+#endif
+  vCellFade = texture2D(horizonMask, (cellCorner + ${half} - maskOrigin) / maskSize).r;`);
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', '#include <common>\nvarying float vCellFade;')
         .replace(
@@ -71,7 +73,7 @@ export function terrainMaterial(grass: THREE.Texture, rock: THREE.Texture, splat
         );
     }
   };
-  mat.customProgramCacheKey = () => (mask ? (merged ? 'terrain-splat-v4-fade-merged' : 'terrain-splat-v4-fade') : 'terrain-splat-v4');
+  mat.customProgramCacheKey = () => (mask ? 'terrain-splat-v5-fade' : 'terrain-splat-v5');
   return mat;
 }
 
@@ -96,38 +98,3 @@ const SPLAT_GLSL = /* glsl */ `
   w /= max(w.r + w.g + w.b + w.a, 1e-3);
   diffuseColor.rgb *= grass * w.r + dirt * w.g + rock * w.b + path * w.a;
 `;
-
-/**
- * One cell's terrain mesh, built from the worker's arrays. The mesh sits at the cell's SW corner;
- * it receives shadows but doesn't cast them (the shadow pass's draw calls go to props and
- * characters, plan §3.4).
- */
-export class TerrainChunk {
-  readonly mesh: THREE.Mesh;
-  readonly res: number;
-
-  constructor(readonly cx: number, readonly cz: number, data: TerrainMeshData, material: THREE.Material) {
-    this.res = data.res;
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(data.position, 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(data.normal, 3));
-    g.setAttribute('wuv', new THREE.BufferAttribute(data.uv, 2));
-    g.setAttribute('splat', new THREE.BufferAttribute(data.splat, 4, true));
-    g.setIndex(new THREE.BufferAttribute(data.index, 1));
-    // Bounds from the known extents, not a pass over every vertex.
-    g.boundingBox = new THREE.Box3(new THREE.Vector3(0, data.minY, 0), new THREE.Vector3(CELL_SIZE, data.maxY, CELL_SIZE));
-    g.boundingSphere = g.boundingBox.getBoundingSphere(new THREE.Sphere());
-    this.mesh = new THREE.Mesh(g, material);
-    this.mesh.name = `terrain:${cx},${cz}@${data.res}`;
-    this.mesh.position.set(cx * CELL_SIZE, 0, cz * CELL_SIZE);
-    this.mesh.receiveShadow = true;
-    this.mesh.castShadow = false;
-    this.mesh.matrixAutoUpdate = false;
-    this.mesh.updateMatrix();
-  }
-
-  dispose(): void {
-    this.mesh.removeFromParent();
-    this.mesh.geometry.dispose();
-  }
-}
