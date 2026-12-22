@@ -137,6 +137,30 @@ describe('two tabs on this browser’s save (APP-01)', () => {
     }
   });
 
+  it('however many tabs closed unasked, every one is asked about in turn', () => {
+    const { st } = twoTabs();
+    const lost = [301, 302, 303, 304, 305, 306, 307];
+    for (const n of lost) {
+      const tab = createSaveSlot({ storage: st });
+      tab.loadSave();
+      const other = createSaveSlot({ storage: st });
+      other.loadSave();
+      other.writeSave(saveWith(9000 + n));
+      expect(tab.writeSave(saveWith(n))).toBe(false);
+      tab.keepAside(saveWith(n));
+    }
+    const title = createSaveSlot({ storage: st });
+    title.loadSave();
+    const asked: number[] = [];
+    for (let kept = title.kept(); kept; kept = title.kept()) {
+      asked.push(kept.player.sprouts);
+      expect(title.resolveKept(false, now())).toBe(true);
+    }
+    expect(asked.sort()).toEqual(lost);
+    // What was answered is a backup, of which the last few stay.
+    expect(JSON.parse(st.getItem('sow.save.other')!).copies).toHaveLength(3);
+  });
+
   it('a stale tab with nothing of its own leaves nothing to ask about', () => {
     const { a, st } = twoTabs();
     a.keepAside(saveWith(45));

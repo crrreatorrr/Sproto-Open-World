@@ -19,8 +19,11 @@ export interface KeptCopy {
 
 export type StorageLike = Pick<Storage, 'getItem' | 'setItem'> & Partial<Pick<Storage, 'removeItem'>>;
 
-/** The most copies kept of each kind; a save is 1 to 12 KB. */
-const MAX_ASK = 4;
+/**
+ * The most copies kept of what the player chose to replace; a save is 1 to 12 KB. One they haven't been
+ * asked about is never dropped: the title asks about each in turn, and only the browser's own limit
+ * (about 5 MB) ends their number.
+ */
 const MAX_SETTLED = 3;
 
 const isTable = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -59,11 +62,10 @@ function write(storage: StorageLike | null, key: string, copies: KeptCopy[]): bo
 /** Keep a copy (in place of the one with its id). False when the storage is blocked or full. */
 export function putCopy(storage: StorageLike | null, key: string, copy: KeptCopy): boolean {
   const all = [copy, ...readCopies(storage, key).filter((c) => c.id !== copy.id)];
-  const ask = all.filter((c) => c.ask).slice(0, MAX_ASK);
   const settled = all.filter((c) => !c.ask).slice(0, MAX_SETTLED);
-  if (write(storage, key, all.filter((c) => ask.includes(c) || settled.includes(c)))) return true;
+  if (write(storage, key, all.filter((c) => c.ask || settled.includes(c)))) return true;
   // No room: the replaced ones go first, never one the player hasn't been asked about.
-  return write(storage, key, all.filter((c) => c === copy || ask.includes(c)));
+  return write(storage, key, all.filter((c) => c === copy || c.ask));
 }
 
 export function removeCopy(storage: StorageLike | null, key: string, id: string): void {
