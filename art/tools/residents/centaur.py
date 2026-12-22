@@ -51,7 +51,7 @@ class Warden(Person):
                     p.x *= 1+.094*max(0,min(1,(3.15-p.y)*2.4))
                 elif p.y < 4.31 and abs(p.x)<.915:
                     p.x *= 1+.13*sin((p.y-3.15)*pi/1.16)
-            self.bone('Spear',(1.042,3.877,1.811),'LeftHand')
+            self.bone('Spear',self.bones['LeftHand'][0]+vec((.097,0,.092)),'LeftHand')
             self.standard()
         else:
             self.part = 'Spine'
@@ -116,6 +116,8 @@ class Warden(Person):
                 # Constrain heel and toe during the lunge. Blend through the
                 # upper leg so the armored knees follow the step.
                 leg = ('Left' if side>0 else 'Right')+('Hind' if rear else 'Fore')
+                joint = leg+('Hock' if rear else 'Knee')
+                self.bone(joint,(side*.324,1.113,z+offset*.45+(-.148 if rear else .033)),'Hips')
                 self.bone(leg,(side*.37,0,z+offset),'Hips')
                 first = len(self.points)
                 self.lathe((side*.37,0,z),[(y,w,d,c) for y,w,d,_,c in rows],8,style=bend)
@@ -133,7 +135,7 @@ class Warden(Person):
                     at = vec((side*.332,1.025,z+.247+offset*.485))
                     self.box(at,(.075,.075,.026),self.metal,(.07,0,.785))
                     self.box(at+vec((0,0,.028)),(.041,.041,.013),'386a96',(.07,0,.785))
-                self.leg_blends.append((leg,first,len(self.points)))
+                self.leg_blends.append((leg,joint,first,len(self.points)))
 
     def tack(self):
         # Two open blanket halves meet over the spine. The free bottom
@@ -235,7 +237,7 @@ class Warden(Person):
             arm = 'Left' if s>0 else 'Right'
             self.bone(arm+'Arm',(.467*s,3.91,1.023),'Spine')
             elbow = vec((s*.718,3.45,1.173))
-            wrist = vec((.945,3.877,1.719) if self.alder else (.626,3.825,2.055))
+            wrist = vec((.945,3.287,1.841) if self.alder else (.626,3.825,2.055))
             if s<0:
                 wrist = vec((-.47,3.246,1.72) if self.alder else (-.865,3.298,1.776))
             sleeve = [.158,.214,.201,.153] if self.alder else [.16,.181,.164,.143]
@@ -311,11 +313,13 @@ class Warden(Person):
             self.part = 'Head'
         for s in (-1,1):
             for j in range(0 if self.alder else 3):
-                d = j*.07
+                # Tuck the string-side locks up and back above her bracer.
+                d = j*(.034 if s<0 else .07)
+                tuck = .137 if s<0 else 0
                 self.path([(.092,3.682-d,.255),(.26*s,3.656-d,.32+d*.6),
                            (.443*s,3.52-d,.21+d),(.484*s,3.30-d,.127+d),
-                           (.497*s,3.13-d,.079+d),(.394*s,2.956-d,.22+d),
-                           (.507*s,2.867-d,.219+d)],[.101,.13,.117,.108,.075,.063,.007],
+                           (.497*s,3.13-d,.079+d),(.394*s,2.956-d+tuck*.55,.22+d-tuck),
+                           (.507*s,2.867-d+tuck,.219+d-tuck)],[.101,.13,.117,.108,.075,.063,.007],
                            linear(hair)*(1.42-.15*j),5,paint='hair')
             self.path([(.296*s,3.706,0),(.381*s,3.913,.047),(.431*s,4.181,.092)],
                       [.114,.139,.013],hair,7)
@@ -395,9 +399,9 @@ class Warden(Person):
             if i==0:
                 self.bone('Arrow',arrow(h),'Hips')
                 self.arrow_axis = (arrow(0)-arrow(h)).normalized()
-                self.path([arrow(.29),arrow(.505),arrow(.534)],[.003,.081,.029],
+                self.path([arrow(.145),arrow(.36),arrow(.389)],[.003,.081,.029],
                           ['fffbda','b4d4d5',GOLD],5)
-            self.path([arrow(.505 if i==0 else 1.006),arrow(h-.069),arrow(h)],[.03,.028,.021],
+            self.path([arrow(.36 if i==0 else 1.006),arrow(h-.069),arrow(h)],[.03,.028,.021],
                       ['dfb878','f3ce91',GOLD],4)
             for j in range(3):
                 # Three little tapered fins keep the fletching visible when
@@ -448,10 +452,10 @@ class Warden(Person):
 
     def standard(self):
         # A leaf-shaped spear and a pennant with folded cloth and a silver border.
-        x,_,z = self.bones['Spear'][0]
+        x,grip,z = self.bones['Spear'][0]
         self.lathe((x,0,z),[(0,.066,.066,self.metal),(.135,.068,.068,HIDE),
-                   (3.762,.061,.061,WOOD),(4.288,.067,.067,HIDE),
-                   (4.334,.077,.077,self.metal),(4.88,.072,.072,WOOD),
+                   (grip-.215,.061,.061,WOOD),(grip+.215,.067,.067,HIDE),
+                   (grip+.257,.077,.077,self.metal),(4.88,.072,.072,WOOD),
                    (4.92,.096,.096,self.metal),(5.04,.069,.069,self.metal)],7)
         def ridge(p,c,k,j,a):
             return p,c*(.54 if j%3==0 else 1.19)

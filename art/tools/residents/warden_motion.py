@@ -37,6 +37,43 @@ def limb(a,target,pole,upper,lower):
     return joint,upper.rotation_difference(joint-a),lower.rotation_difference(target-joint)
 
 
+# Each hoof plants before the next lifts. The lead legs stay apart while
+# the rider aims or drives forward, then return to the original footprints.
+STEPS = {
+    'npc_alder': {
+        'LeftHind': (4,16,56,68,(.126,0,-.568),.284),
+        'RightFore': (17,28,42,55,(-.146,0,.782),.453),
+    },
+    'npc_rowan': {
+        'RightHind': (3,14,58,69,(-.147,0,-.582),.249),
+        'LeftFore': (15,27,45,57,(.179,0,.517),.342),
+    },
+}
+
+
+def carriage(f,alder):
+    # Settle onto the diagonally opposite pair before advancing a hoof.
+    # Pitch into the spear plant or sit back against the bow's draw.
+    if alder:
+        load = path(f,(0,0),(11,.39),(20,1),(26,0))
+        drive = path(f,(0,0),(20,0),(29,1),(33,.95),(46,0))
+        recover = path(f,(0,0),(36,0),(47,1),(57,.2),(68,0))
+        sway = path(f,(0,0),(10,-.087),(22,.118),(31,-.055),(49,.089),(62,-.071),(70,0))
+        z = -.217*load+.541*drive-.105*recover
+        y = -.132*load-.092*drive-.049*recover
+        tilt = -.077*load+.084*drive-.039*recover
+    else:
+        set_back = path(f,(0,0),(9,.42),(19,1),(29,0))
+        brace = path(f,(0,0),(20,0),(28,1),(40,.64),(43,.64),(47,.97),(60,.28),(70,0))
+        draw = path(f,(0,0),(28,0),(40,1),(43,1),(49,0))
+        sway = path(f,(0,0),(9,.084),(20,-.093),(29,.041),(40,.01),(43,.01),
+                    (51,-.089),(63,.075),(70,0))
+        z = -.149*set_back+.184*brace-.176*draw
+        y = -.081*set_back-.098*brace-.048*draw
+        tilt = -.058*set_back+.038*brace-.057*draw
+    return vec((sway,y,z)),turn(tilt,0,-.46*sway)
+
+
 class Pose:
     def __init__(self,model,f,attack):
         self.model = model
@@ -45,35 +82,66 @@ class Pose:
         t = f*tau/72
         weight = 0
         pitch,yaw,roll = .022*sin(t),.034*sin(t),0
-        offset = vec((0,0,0))
+        stride = f if attack else 0
+        offset,rock = carriage(stride,model.alder)
         if attack and model.alder:
             weight = path(f,(0,0),(20,-.34),(29,1),(34,.91),(46,.18),(62,0))
-            offset = vec((.064*weight,-.126*abs(weight),.38*weight))
             pitch = .32*weight
             yaw = -.61*weight
             roll = -.074*weight
         elif attack:
             weight = path(f,(0,0),(12,-.21),(22,.22),(31,.64),(41,1),(46,1.04),(54,.74),(69,0))
             pitch,yaw,roll = .044*weight,-1.03*weight,.046*weight
-        self.set('Hips',self.bind['Hips']+offset)
-        self.set('Spine',self.bind['Spine']+offset+Y*(.009*sin(t)),turn(pitch,yaw,roll))
-        self.set('Head',self.on('Spine',self.bind['Head']),
+        self.set('Hips',self.bind['Hips']+offset,rock)
+        self.travel = self.withers(offset,rock)
+        self.set('Spine',self.bind['Spine']+self.travel+Y*(.009*sin(t)),turn(pitch,yaw,roll))
+        head = self.on('Spine',self.bind['Head'])
+        if not model.alder:
+            # Lean away from the drawing wrist as it passes the cheek.
+            head += vec((.119,.047,-.094))*(ease(stride,29,39)-ease(stride,45,55))
+        self.set('Head',head,
                  turn(.036*weight-.033*sin(t+.6)*(1-abs(weight)),.115*sin(t)*(1-abs(weight)),roll*.45))
         if not model.alder:
             # Keep the trailing hair on the free side of the shoulder strap.
             self.set('Pony',self.on('Head',self.bind['Pony']),turn(.053*weight,-.96*weight))
-        self.set('Tail',self.bind['Tail']+offset,turn(-.17*weight,.34*sin(t*2)))
-        for k in ('LeftFore','RightFore','LeftHind','RightHind'):
-            shift = vec((0,0,0))
-            if k=='RightFore' and attack and model.alder:
-                lift = path(f,(0,0),(17,0),(24,.32),(28,0),(42,0),(49,.24),(57,0))
-                step = ease(f,19,28)-ease(f,42,56)
-                shift = Y*lift+Z*(.596*step)
-            self.set(k,self.bind[k]+shift)
+        self.set('Tail',self.on('Hips',self.bind['Tail']),turn(-.17*weight,.34*sin(t*2)))
+        for leg,joint,_,_ in model.leg_blends:
+            self.plant(leg,joint,stride)
         if model.alder:
-            self.thrust(f if attack else 0)
+            self.thrust(stride)
         else:
-            self.shoot(f if attack else 0)
+            self.shoot(stride)
+
+    def withers(self,offset,rock):
+        # Carry the shoulders and both hands with the base of the torso.
+        pivot = self.bind['Spine']-self.bind['Hips']
+        return offset+rock@pivot-pivot
+
+    def plant(self,leg,joint,f):
+        # The hoof is independent of the barrel. Fold the carpus forward
+        # or the hock back as the foot tucks, then roll the toe into place.
+        foot = self.bind[leg]
+        rear = leg.endswith('Hind')
+        lift = tuck = flick = 0
+        step = STEPS[self.model.name].get(leg)
+        if step:
+            start,plant,leave,end,delta,height = step
+            out = ease(f,start,plant)
+            back = ease(f,leave,end)
+            tuck = sin(tau*.5*out)+.78*sin(tau*.5*back)
+            lift = height*tuck
+            # Lead the swing with the joint. The hoof trails the knee,
+            # then extends a little ahead of it just before landing.
+            flick = sin(tau*out)-.78*sin(tau*back)
+            foot = foot+vec(delta)*(out-back)+Y*lift+Z*(.16 if rear else -.24)*flick*tuck
+        self.set(leg,foot,turn(.41*tuck+.19*flick*tuck))
+        mid = self.bind[joint]
+        base = self.on('Hips',mid)
+        shift = foot-self.bind[leg]
+        bend = (.62 if rear else .78)*lift+.41*max(0,mid.y-base.y)
+        knee = mid+(base-mid)*.48+shift*.52+Z*(-bend if rear else bend)
+        lower = (mid-self.bind[leg]).rotation_difference(knee-foot)
+        self.set(joint,knee,lower)
 
     def set(self,name,p,q=I,scale=1):
         self.world[name] = (p,q,scale)
@@ -93,8 +161,8 @@ class Pose:
         self.set(wrist,target,hand)
 
     def thrust(self,f):
-        # Lift clear of the ground before reversing the grip. Set the rear
-        # end outside the flank, then drive the point with the lead hoof.
+        # Lift the butt clear, swing it outside the flank, then drive the
+        # point forward as the leading hoof meets the ground.
         wind = ease(f,0,17)
         drive = ease(f,22,29)
         withdraw = ease(f,33,47)
@@ -102,14 +170,15 @@ class Pose:
         ready = wind-lower
         strike = drive-withdraw
         grip = self.bind['Spear']
-        point = path(f,(0,grip),(8,vec((1.16,4.12,1.74))),(19,vec((1.13,3.64,.94))),
-                     (22,vec((1.18,3.6,.865))),(29,vec((1.058,3.545,2.988))),
-                     (33,vec((1.06,3.54,2.975))),(46,vec((1.246,3.72,1.36))),
+        point = self.travel+path(f,(0,grip),(8,vec((1.16,4.12,1.74))),(19,vec((1.283,3.64,.94))),
+                     (22,vec((1.294,3.6,.865))),(29,vec((.994,3.671,2.608))),
+                     (33,vec((.996,3.666,2.595))),(46,vec((1.246,3.72,1.36))),
                      (56,vec((1.22,4.03,1.82))),(69,grip))
         angle = path(f,(0,0),(7,.21),(19,1.36),(24,1.44),(29,1.59),(35,1.581),
                      (46,1.335),(55,.83),(69,0))
         shaft = turn(angle,-.126*ready-.106*strike,-.02*ready)
-        self.set('Spear',point+shaft@Y*(1.54*ready),shaft)
+        # The grip is rigid in hand space, including during recovery.
+        self.set('Spear',point,shaft)
         wrist = point+shaft@(self.bind['LeftHand']-grip)
         self.arm('Left',wrist,(vec((-.13,-1,.13)),ready),shaft)
         free = self.on('Spine',self.bind['RightHand'])
@@ -121,26 +190,28 @@ class Pose:
         grip = self.bind['Bow']
         brace = self.bind['String']-grip
         pull = path(f,(0,0),(30,0),(41,1),(43,1),(44,.014),(45,-.09),(47,.036),(50,0))
-        full_draw = vec((-.343,4.199,2.573))
+        depth = .945
+        full_draw = vec((-.343,4.158,2.779))
         bow = path(f,(0,grip),(12,vec((.542,3.682,2.096))),(21,vec((.54,3.795,2.192))),
                    (30,vec((-.246,3.962,2.413))),(41,full_draw),
-                   (43,full_draw),(45,vec((-.237,4.214,2.615))),
-                   (51,vec((-.13,4.23,2.60))),(59,vec((.368,3.87,2.247))),(70,grip))
+                   (43,full_draw),(45,vec((-.242,4.183,2.805))),
+                   (51,vec((-.13,4.23,2.60))),(59,vec((.368,3.87,2.247))),(70,grip))+self.travel
         # Keep the limb tips and string in the forward plane even while
         # the shoulders turn. Only the limbs bend as the draw loads them.
         self.arm('Left',bow,(vec((1,-.12,-.18)),1),turn(0,-.55))
         self.set('Bow',bow)
         for side,sign in [('Upper',1),('Lower',-1)]:
-            self.set(side+'Limb',bow,turn(-.158*pull*sign))
-        string = bow+brace-Z*(.647*pull)
+            self.set(side+'Limb',bow,turn(-.216*pull*sign))
+        string = bow+brace-Z*(depth*pull)
         self.set('String',string)
         rack = self.on('Spine',self.bind['Arrow'])
         rest = self.world['Spine'][1]
         hand = self.on('Spine',self.bind['RightHand'])
         reach = ease(f,0,11)-ease(f,55,70)
-        nock = path(f,(0,hand),(5,vec((-1.06,3.98,1.36))),(11,rack),
-                    (15,vec((-1.472,5.056,.464))),(20,vec((-1.124,4.701,1.483))),
-                    (25,vec((-.858,4.18,1.962))),(30,string))
+        nock = self.travel+path(f,(0,hand-self.travel),(5,vec((-1.06,3.98,1.36))),
+                    (11,rack-self.travel),(15,vec((-1.472,5.056,.464))),
+                    (20,vec((-1.124,4.701,1.483))),(25,vec((-.858,4.18,1.962))),
+                    (30,string-self.travel))
         axis = self.model.arrow_axis
         direction = path(f,(0,rest@axis),(12,rest@axis),(17,vec((.116,-.66,.74))),
                          (22,vec((.31,-.12,1))),(30,Z)).normalized()
@@ -148,13 +219,14 @@ class Pose:
         # as it comes round the head. Follow through behind the cheek.
         grasp = ease(f,5,11)-ease(f,15,22)
         fingers = nock + (direction*.365+vec((.126,-.025,.082-.168*ease(f,12,17))))*grasp
-        anchor = full_draw+brace-Z*.647
-        wrist = fingers if f<=43 else path(f,(43,anchor),(46,vec((-.612,4.27,1.56))),
-                     (51,vec((-.8,4.14,1.48))),(59,vec((-.83,3.55,1.571))),(70,hand))
+        anchor = full_draw+brace-Z*depth
+        wrist = fingers if f<=43 else self.travel+path(f,(43,anchor),(46,vec((-.738,4.321,1.427))),
+                     (51,vec((-.802,4.162,1.422))),(59,vec((-.83,3.55,1.571))),(70,hand-self.travel))
         pole = path(f,(0,vec((-1,-.3,.4))),(10,vec((-1,.06,.62))),
                     (21,vec((-1,.05,.85))),(32,vec((-1,-.18,.61))),
                     (43,vec((-1,-.22,.365))),(59,vec((-1,-.4,.38))))
         pole = pole.lerp(rest@vec((-.75,-.08,1)),ease(f,22,28)-ease(f,48,55))
+        pole = pole.lerp(rest@vec((-1,-.47,.24)),ease(f,31,39)-ease(f,45,51))
         self.arm('Right',wrist,(pole,reach),turn(.2*reach,-.62*reach))
         size = 1
         if f<=11:
@@ -163,9 +235,11 @@ class Pose:
             # Accelerate through the returning string, then coast on a
             # ballistic arc. Reset the spare arrow inside the quiver.
             t = min(13,f-43)
-            advance = .64*t*t if t<=1 else .64+1.28*(t-1)
-            nock = anchor+vec((0,.017*t-.012*t*t,advance))
-            direction = vec((0,.017-.024*t,1.28)).normalized()
+            advance = depth*(t*t if t<=1 else 1+2*(t-1))
+            # Once free, the arrow no longer follows the horse's movement.
+            release = anchor+self.withers(*carriage(43,False))
+            nock = release+vec((0,.017*t-.012*t*t,advance))
+            direction = vec((0,.017-.024*t,2*depth)).normalized()
             if f>55:
                 size = .0001
             if f>56:
@@ -176,13 +250,17 @@ class Pose:
 
 
 def animate(model,obj,rig):
-    # Blend the pasterns into the weight shift, leaving planted toes fixed.
+    # Keep hooves rigid and blend the guard into the joint above the pastern.
     def assign(i,base,bone,t):
         obj.vertex_groups['mixamorig:'+base].add([i],1-t,'REPLACE')
         obj.vertex_groups['mixamorig:'+bone].add([i],t,'REPLACE')
-    for leg,first,last in model.leg_blends:
+    for leg,joint,first,last in model.leg_blends:
+        obj.vertex_groups.new(name='mixamorig:'+joint)
         for i in range(first,last):
-            assign(i,'Hips',leg,1-ease(model.points[i].y,.25,2.32))
+            y = model.points[i].y
+            assign(i,leg,joint,ease(y,.26,.94))
+            if y>1.28:
+                assign(i,joint,'Hips',ease(y,1.28,2.31))
     for side,start in model.cuffs:
         for row,w in enumerate((0,0,0,.06,.32,.48,.9)):
             for j in range(6):
