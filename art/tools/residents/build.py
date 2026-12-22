@@ -32,8 +32,9 @@ def export(model,collection,x,y,**options):
     for o in objects:
         o.select_set(True)
     bpy.context.view_layer.objects.active = objects[-1]
-    # Preserve the more detailed source in the scene. Preview and export the
-    # reduced surface with the same non-destructive modifier.
+    # Keep the full source mesh in the editable scene. Collapse can leave
+    # coincident faces on thin details, so validate the game mesh before export.
+    source = None
     if isinstance(model,Animal) and not model.bones:
         limit = 400 if model.name in ['glow_snail','bee','bat'] else 800 if model.name=='lost_lamb' else 650
         tris = sum(len(f)-2 for f in model.faces)
@@ -48,10 +49,20 @@ def export(model,collection,x,y,**options):
                 reduction.vertex_group = protect.name
                 reduction.vertex_group_factor = 12
                 reduction.invert_vertex_group = True
+            deps = bpy.context.evaluated_depsgraph_get()
+            reduced = bpy.data.meshes.new_from_object(obj.evaluated_get(deps))
+            reduced.validate()
+            reduced.update()
+            obj.modifiers.remove(reduction)
+            source = obj.data
+            obj.data = reduced
     bpy.ops.export_scene.gltf(filepath=str(folder/(model.name+'.glb')),use_selection=True,
         export_apply=len(objects)==1,export_format='GLB',export_vertex_color='ACTIVE',export_yup=True,export_texcoords=False,
         export_animation_mode='NLA_TRACKS',export_animations=len(objects)>1,export_force_sampling=True,
         export_frame_range=False,export_skins=True,export_anim_slide_to_zero=True)
+    if source is not None:
+        obj.data = source
+        bpy.data.meshes.remove(reduced)
     objects[-1].location = (x,y,0)
 
 residents = group('Villagers')

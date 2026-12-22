@@ -12,7 +12,7 @@ npm run check:assets
 npm run assets:placeholders -- --check
 ```
 
-Omit the optional path to skip saving the editable scene. The runner starts a fresh background Blender process. It uses the standard macOS application path or `blender` on PATH elsewhere. Set `BLENDER` to override the executable. The Blender file groups the original meshes and rigs in three collections. For wildlife with a decimation modifier, disable that modifier to see the denser source. On a villager, switch the active NLA track from idle to walk to preview the other action.
+Omit the optional path to skip saving the editable scene. The runner starts a fresh background Blender process. It uses the standard macOS application path or `blender` on PATH elsewhere. Set `BLENDER` to override the executable. The Blender file groups the original meshes and rigs in three collections. The scene keeps the denser wildlife sources. The exporter reduces temporary copies for the game and removes duplicate faces after simplification. On a villager, switch the active NLA track from idle to walk to preview the other action.
 
 `forms.py` builds geometry, bakes occlusion into vertex paint and exports in-place motion with the model's feet at ground height. `people.py` defines the costume and hand props for each resident. `wildlife.py` defines the animals, hound and mushrooms. `build.py` lays out the Blender file and exports Y-up, +Z-forward GLBs in metres. `build.mjs` compresses them with meshoptimizer and generates the owned file inventory in `files.json`.
 
