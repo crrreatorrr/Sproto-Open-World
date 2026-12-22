@@ -166,6 +166,8 @@ class Companion(Model):
                     self.overcoat[i] = min(1,max(0,(h-.338)/.16))
 
         self.bone('Tail',(0,.741,-.391),'Hips')
+        self.bone('TailCurl',(-.006,.914,-.467),'Tail')
+        self.bone('TailTip',(-.054,.922,-.221),'TailCurl')
         self.plume()
 
         self.bone('Chest',(0,.615,.251),'Hips')
@@ -173,8 +175,14 @@ class Companion(Model):
         self.path([(0,.595,.262),(0,.703,.357),(0,.808,.415),
                    (0,.896,.469),(0,.988,.504),(0,1.079,.519)],
                   [.192,.214,.226,.229,.216,.136],white,16,paint='fur')
-        for i in range(start,start+32):
-            self.overcoat[i] = .95
+        for i in range(start,len(self.points)):
+            if i<start+32:
+                self.overcoat[i] = .95
+            # Share the base with the ribs and the nape with the head.
+            y = self.points[i].y
+            body = min(1,max(0,(.725-y)/.16))
+            head = min(1,max(0,(y-.89)/.165))
+            self.weights[i] = {'Hips':body,'Chest':1-body-head,'Head':head}
         # Feathering runs back and down from the cheeks over the collar.
         for s in (-1,1):
             self.part = 'Chest'
@@ -190,34 +198,48 @@ class Companion(Model):
                           (.077*s,.344+.037*j,.033-.101*j),(.33*s,-1,.1),.047,.022)
         self.part = 'Chest'
 
+        self.bone('Scarf',(-.241,.851,.285),'Chest')
+        self.part = 'Chest'
         self.kerchief()
         self.bone('Head',(0,.981,.498),'Chest')
         self.akita_head()
 
     def plume(self):
-        # The centre line rises from the croup, then spirals over the back.
-        # Cross sections have a deep outside fringe and a short inner edge.
+        # A short, forward-leaning spiral. Ease each ring onto the next
+        # joint so the crown follows the wag and the tip can trail behind.
+        def ramp(u,lo,hi):
+            t = min(1,max(0,(u-lo)/(hi-lo)))
+            return t*t*(3-2*t)
+
         last = []
         for k in range(25):
             u = k/24
-            a = -1.03+u*8.18
-            radius = .207-.20*u**1.43
-            depth = .09+.09*sin(pi*u)**.64
-            width = .084+.106*sin(pi*u)**.76
-            if k>19:
-                depth *= (25-k)/6
-                width *= (25-k)/6
+            # Keep the cross sections radial and under one full turn.
+            # The inner edge stays clear even when the joints twist.
+            a = -1.25+u*6.005
+            inner = .019+.087*(1-ramp(u,0,.25))-.01*ramp(u,.75,1)
+            outer = (.218+.044*sin(pi*u)**.7-.046*ramp(u,.52,.76)
+                     -.083*ramp(u,.69,.91)-.047*ramp(u,.9,1))
+            width = (.076+.065*sin(pi*u)**.8)*(1-.7*ramp(u,.875,1.04))
+            root = ramp(u,0,.19)
+            curl = ramp(u,.085,.47)
+            tip = ramp(u,.52,.91)
             row = []
             for j in range(14):
                 theta = j*tau/14
-                fray = (.011*sin(5*theta+5*u)+.008*sin(8*theta-2*u))*sin(pi*u)
-                r = radius+cos(theta)*(depth if cos(theta)>0 else min(depth,1.5*radius+.009))+fray
-                y = .851+r*sin(a)*.96
-                z = -.328-r*cos(a)*1.08
-                x = .146*u**2-(width+fray)*sin(theta)
-                col = linear('fffdf7')*(.899+.138*cos(theta)+.023*sin(5*theta+u*3))
+                flow = 5*theta+u*11
+                h = cos(theta)
+                fray = (.014*sin(flow)+.01*cos(6*theta-8*u))*sin(pi*u)*(.64+.36*h)
+                r = inner+(outer-inner)*(.5+.5*h)+fray
+                y = .878+r*sin(a)*.91-.038*(1-root)
+                z = -.308-r*cos(a)*1.09+.016*sin(a)
+                x = -.087*u**3-(width+fray)*sin(theta)
+                col = linear('fffdf7')*(.913+.128*h+.047*sin(flow))
                 idx = self.point((x,y,z),col)
-                self.uvs[idx] = ('fur',j/14,1-u)
+                angle = (theta+.26*sin(5*u)-.41*sin(theta)*sin(pi*u)+.66*u)%tau
+                self.uvs[idx] = ('fur',angle/tau,1-u)
+                self.weights[idx] = {'Hips':1-root,'Tail':root*(1-curl),
+                                     'TailCurl':curl-tip,'TailTip':tip}
                 row.append(idx)
             if last:
                 self.join(last,row)
@@ -285,6 +307,7 @@ class Companion(Model):
                     p = centre+w*(across*cos(t)+normal*fold)
                     idx = self.point(p,linear(white)*(.88+.19*cos(4*t)))
                     self.uvs[idx] = ('scarf',i/8,1-u)
+                    self.weights[idx] = {'Chest':1-u,'Scarf':u}
                     row.append(idx)
                 if k:
                     self.join(last,row)
@@ -329,6 +352,9 @@ class Companion(Model):
                    (.992,.189,.153,fur)],24,style=bib,paint='fur')
         for i in range(start,len(self.points)):
             self.overcoat[i] = .88
+            # Anchor the ruff at the collar while the chin tilts above it.
+            head = min(1,max(0,(self.points[i].y-.766)/.161))
+            self.weights[i] = {'Chest':1-head,'Head':head}
         self.bone('Smile',(0,.932,.775),'Head')
         self.part = 'Head'
         self.lid_axes = {}

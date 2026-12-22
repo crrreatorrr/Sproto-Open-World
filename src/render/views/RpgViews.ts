@@ -265,6 +265,9 @@ export class NpcView implements EntityView {
     this.slot = new ModelSlot(assets, key, (m) => {
       const fit = (MODELS[key as ModelKey] as ModelEntry).fitHeight;
       if (fit) m.root.scale.multiplyScalar(h / fit);
+      // Nobu's rig pivots at his hips. Centre the greeting turn on the
+      // midpoint between his nose and rump inside the collision capsule.
+      if (key === 'npc_nobu') m.root.position.z -= 0.13;
       const portrait = isPortrait(key);
       if (tint !== undefined || portrait) {
         const t = tint === undefined ? null : new THREE.Color(tint);

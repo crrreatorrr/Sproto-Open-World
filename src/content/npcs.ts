@@ -24,6 +24,9 @@ export interface NpcDef {
 }
 
 const BODY = { radius: 0.4, height: 1.8 };
+// Enclose the Akita's long stance as he turns to greet a visitor. Together
+// with the player's capsule this leaves room for his muzzle and their robe.
+const NOBU_BODY = { radius: 0.56, height: 1.15 };
 
 export const NPCS: Record<string, NpcDef> = {
   gorilla: { id: 'gorilla', name: 'Gorilla', model: 'npc_gorilla', dialogue: 'gorilla', body: { radius: 0.78, height: 1.65 } },
@@ -34,9 +37,8 @@ export const NPCS: Record<string, NpcDef> = {
   farmer_broccoli: { id: 'farmer_broccoli', name: 'Farmer Broccoli', model: 'npc_farmer', dialogue: 'farmer_broccoli', body: BODY },
   miller_pepe: { id: 'miller_pepe', name: 'Miller Pepe', model: 'npc_miller', dialogue: 'miller_pepe', body: BODY },
   collector_pepe: { id: 'collector_pepe', name: 'Collector Pepe', model: 'npc_collector', dialogue: 'collector_pepe', body: BODY },
-  // A talking mechanical pet. The mesh is a pale villager until a hound model exists. Not a quest giver.
-  nobu: { id: 'nobu', name: 'Nobu', model: 'npc_nobu', dialogue: 'nobu', body: { radius: 0.32, height: 1.15 } },
-  nobu_pass: { id: 'nobu_pass', name: 'Nobu', model: 'npc_nobu', dialogue: 'nobu_pass', body: { radius: 0.32, height: 1.15 } },
+  nobu: { id: 'nobu', name: 'Nobu', model: 'npc_nobu', dialogue: 'nobu', body: NOBU_BODY },
+  nobu_pass: { id: 'nobu_pass', name: 'Nobu', model: 'npc_nobu', dialogue: 'nobu_pass', body: NOBU_BODY },
 };
 
 Object.assign(NPCS, C4_NPCS);

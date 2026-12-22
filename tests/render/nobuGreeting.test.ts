@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import type { AssetLoader } from '../../src/assets/AssetLoader';
 import { NpcView } from '../../src/render/views/RpgViews';
+import { NPCS } from '../../src/content/npcs';
+import { KCC, PLAYER_BODY } from '../../src/content/tuning';
 import type { Entity } from '../../src/sim/entity';
 
 afterEach(() => { vi.unstubAllGlobals(); });
@@ -34,6 +36,15 @@ it.each(['nobu', 'nobu_pass'])('%s greets a nearby visitor, tracks them, then se
   };
   try {
     await Promise.resolve();
+    // With the player at the capsule boundary, keep the furthest point
+    // of the greeting muzzle clear of the front of the robe.
+    const body = NPCS[id].body;
+    const separation = body.radius + PLAYER_BODY.radius + KCC.offset;
+    const robeDepth = 0.24;
+    const noseReach = 0.78 + root.position.z;
+    const clearance = separation - robeDepth - noseReach;
+    expect(clearance).toBeGreaterThan(0.02);
+    expect(body.height / 2 - body.radius).toBeGreaterThanOrEqual(0.01);
     step(5, 60);
     step(1, 30, 6);
     expect(root.position.y).toBe(0);
