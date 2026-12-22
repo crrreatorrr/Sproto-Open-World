@@ -13,6 +13,7 @@ import { Animator, ENTRY_FADE } from '../anim/Animator';
 import { armBones, leftHandGrips, reachArm, relaxHand, squareGun, type ArmBones } from '../anim/gunPose';
 import { CAST_PEAKS, castClipTime } from '../anim/castTiming';
 import { HitReaction } from '../fx/HitReaction';
+import { mergeByMaterial } from '../mergeByMaterial';
 import { BodyGlow } from './BodyGlow';
 import type { JetpackModel } from './JetpackModel';
 import { glowStatusOf } from './EnemyViews';
@@ -134,6 +135,8 @@ export class PlayerView {
   private staffItem: string | null = null;
   /** The tinted copies of the staff's materials (the template's own are shared), freed with it. */
   private staffTintMats: THREE.Material[] = [];
+  /** The staff's parts joined into fewer draws, freed with it. */
+  private staffGeometry: THREE.BufferGeometry[] = [];
   /** Seconds the gun stays raised after a shot. */
   private aimHold = 0;
   /** This frame's gun and movement state (App sets it before `update`). */
@@ -288,6 +291,8 @@ export class PlayerView {
     this.staff?.dispose();
     for (const m of this.staffTintMats) m.dispose();
     this.staffTintMats = [];
+    for (const g of this.staffGeometry) g.dispose();
+    this.staffGeometry = gun ? [] : mergeByMaterial(next.root);
     this.staff = next;
     // An expansion staff's tint comes from the deferred placeholder chunk (render/placeholderLoader.ts).
     const item = this.staffItem;
@@ -588,6 +593,7 @@ export class PlayerView {
     this.animator?.dispose();
     this.glow.dispose();
     for (const m of this.staffTintMats) m.dispose();
+    for (const g of this.staffGeometry) g.dispose();
     this.staff?.dispose();
     this.offhandRequest++;
     this.offhand?.dispose();
