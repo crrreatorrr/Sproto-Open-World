@@ -545,13 +545,25 @@ export class SimWorld {
    * Rapier follows the entities here too. A bull nobody is riding is solid, once it is set down and
    * nobody is standing where it would be; in the saddle, the rider's collider is the bull's width.
    */
-  private syncMountBodies(): void {
+  private syncMountBodies(widen = true): void {
     for (const e of this.entities) {
       if (e.mount) {
         this.physics.placeMountBody(e.id, e.tf.pos, MOUNT_BODY, e.tf.yaw, !e.settle && e.mount.rider === null && !e.mount.call && this.mountSpotClear(e));
         this.physics.setMountRunning(e.id, e.tf.pos, !!e.mount.call);
       }
-      else if (e.owner !== undefined && e.body) this.physics.setCharacterRadius(e.id, e.body, e.riding?.state === 'riding' ? MOUNT.rideRadius : e.body.radius);
+      else if (e.owner !== undefined && e.body) {
+        const r = e.riding?.state === 'riding' ? e.riding : null;
+        // Climbed on right against a wall: the bull stands off it to the nearest spot with room for its
+        // width, which would otherwise start inside the wall and go through it (QA EDGE-13). With no
+        // such spot they stay as wide as on foot.
+        const room = r?.squeezed && widen ? this.physics.roomNear(e.tf.pos, e.body, MOUNT.rideRadius) : null;
+        if (room) {
+          e.tf.pos.x = room.x;
+          e.tf.pos.z = room.z;
+          delete r!.squeezed;
+        }
+        this.physics.setCharacterRadius(e.id, e.body, r && !r.squeezed ? MOUNT.rideRadius : e.body.radius);
+      }
     }
   }
 
@@ -2076,7 +2088,8 @@ export class SimWorld {
     this.players.clear();
     for (const e of copy.entities) this.add(e);
     this.syncFixtures(this.now);
-    this.syncMountBodies();
+    // No room is looked for here: the rebuilt colliders can't be asked until the step below.
+    this.syncMountBodies(false);
     // Rapier's queries only see colliders after a step: without this, the first tick after a restore
     // moves characters as if the rebuilt capsules weren't there.
     this.physics.step();
