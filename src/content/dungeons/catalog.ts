@@ -1069,7 +1069,9 @@ const L10: DungeonBase = {
     { id: 'L10-geyser-2', kind: 'geyser', pos: [162, 0.4, 14], size: [3.5, 0.8, 3.5], power: 16 },
     { id: 'L10-lava-pool', kind: 'hazard', pos: [102, 0.25, 8], size: [10, 0.5, 10], dps: 16 },
   ],
-  rewardGun: 'gun_bazooka',
+  // Nine guns for ten dungeons: the last gives the pair to L06's, since a second Raygun can be held in the
+  // other hand. L07 already gives the Bazooka, a tier below (QA DNG-04).
+  rewardGun: 'gun_raygun',
   rewardSprouts: 1200,
   rewardXp: 3500,
 };
