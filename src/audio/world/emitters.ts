@@ -40,6 +40,7 @@ export const EMITTERS: Readonly<Record<string, EmitterDef>> = {
   wf_fall_mid: em('amb_em_waterfall', 6, 60, 12),
   wf_cascade_steps: em('amb_em_waterfall', 6, 60, 12),
   river_foam_ring: em('amb_em_river', 4, 30, 12),
+  pacha_fountain: em('amb_em_fountain', 3, 25),
   bellmere_fountain: em('amb_em_fountain', 3, 25),
   fountain: em('amb_em_fountain', 3, 25),
   zen_fountain: em('amb_em_fountain', 3, 19),

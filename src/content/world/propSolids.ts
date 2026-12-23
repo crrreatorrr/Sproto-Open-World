@@ -78,6 +78,16 @@ const PROFILES: Record<string, LocalShape[]> = {
     post(0, 0, 3.0, 6.58, 7.45), post(0, 0, 2.2, 7.45, 8.45),
     post(0, 0, 1.1, 8.45, 10.28), post(0, 0, 0.47, 10.28, 13.01),
   ],
+  // Shallow step, pool and progressively narrower stack of leaning books.
+  pacha_fountain: [
+    post(0, 0, 3.71, 0, 0.14), post(0, 0, 3.34, 0.14, 1.01),
+    box([0.04, 1.52, 0.4], [1.12, 0.51, 0.81]),
+    box([-1.06, 2.23, 0.28], [1.65, 0.25, 1]),
+    box([0.48, 3.3, 0], [1.92, 0.82, 0.99]),
+    box([-0.54, 4.82, -0.5], [2.02, 0.72, 0.94]),
+    box([0.11, 6.8, -1.09], [1.98, 1.26, 1]),
+    post(0.25, -0.62, 0.46, 8.06, 9.61),
+  ],
   bellmere_fountain: [
     // Pearl Tide. Local +Z faces the star medallion. The conches are off-axis.
     post(0, 0, 3.49, 0, 0.186), post(0, 0, 3.39, 0.186, 0.815),

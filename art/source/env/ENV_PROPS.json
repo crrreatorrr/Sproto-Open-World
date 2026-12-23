@@ -205,6 +205,10 @@
       "kit": "enchanted",
       "landmark": false
     },
+    "pacha_fountain": {
+      "kit": "enchanted",
+      "landmark": true
+    },
     "pacha_heartwood_tree": {
       "kit": "trees",
       "landmark": true
