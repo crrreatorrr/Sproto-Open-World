@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { patchFlowingWater, patchVertexColorGlow } from './Water';
+import { patchTreeCanopy } from './treeCanopy';
 import type { Priority } from '../assets/RequestQueue';
 import type { CellData, PropKind } from '../content/world/format';
 import { cellKey } from '../content/world/format';
@@ -690,6 +691,7 @@ export class PropInstancer {
         if (m.name === 'fx_water') patchFlowingWater(m);
         // Their glow follows the vertex colours (glTF exports it as flat white).
         if (m.name === 'fx_glow') patchVertexColorGlow(m);
+        patchTreeCanopy(m);
         for (const v of Object.values(m)) if (v instanceof THREE.Texture) textures.add(v);
       }
     });

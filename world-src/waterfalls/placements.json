@@ -278,16 +278,101 @@
     {
       "_": "Mistwatch (bld_mistwatch_camp, expansion plan §5.6): a camp on the flat west of the Lowveil pool, greyboxed from existing meshes: three canvas tents (market stalls), two drying racks, a cookfire ring with benches, a cart and a lookout post."
     },
-    {"key": "mistwatch_tent", "at": [1350, 1608], "yaw": 180, "scale": 1.4, "ground": "min"},
-    {"key": "mistwatch_tent", "at": [1360, 1610], "yaw": 180, "scale": 1.4, "ground": "min"},
-    {"key": "mistwatch_tent", "at": [1370, 1608], "yaw": 200, "scale": 1.4, "ground": "min"},
-    {"key": "mistwatch_drying_rack", "at": [1345, 1597], "yaw": 90, "scale": 1.2, "ground": "min"},
-    {"key": "mistwatch_drying_rack", "at": [1345, 1601.5], "yaw": 90, "scale": 1.2, "ground": "min"},
-    {"key": "mistwatch_fire_ring", "at": [1362, 1599], "yaw": 0, "scale": 0.8, "ground": "min"},
-    {"key": "mistwatch_bench", "at": [1358, 1596], "yaw": 60, "scale": 1, "ground": "min"},
-    {"key": "mistwatch_bench", "at": [1366, 1596], "yaw": -60, "scale": 1, "ground": "min"},
-    {"key": "mistwatch_cart", "at": [1377, 1603], "yaw": 90, "scale": 1, "ground": "min"},
+    {"key": "mistwatch_tent", "at": [1345, 1604], "yaw": 135, "scale": 1.35, "ground": "min"},
+    {"key": "mistwatch_tent", "at": [1360, 1607], "yaw": 155, "scale": 1.32, "ground": "min"},
+    {"key": "mistwatch_tent", "at": [1379, 1606], "yaw": 235, "scale": 1.34, "ground": "min"},
+    {"key": "mistwatch_drying_rack", "at": [1347, 1592], "yaw": 49, "scale": 1.2, "ground": "min"},
+    {"key": "mistwatch_drying_rack", "at": [1352, 1590], "yaw": 25, "scale": 1.2, "ground": "min"},
+    {"key": "mistwatch_fire_ring", "at": [1364, 1605], "yaw": 0, "scale": 0.8, "ground": "min"},
+    {"key": "mistwatch_bench", "at": [1355.8, 1604.7], "yaw": 120, "scale": 1, "ground": "min"},
+    {"key": "mistwatch_bench", "at": [1368, 1604], "yaw": -106, "scale": 1, "ground": "min"},
+    {"key": "mistwatch_cart", "at": [1351, 1605], "yaw": 76, "scale": 1, "ground": "min"},
     {"key": "mistwatch_lookout", "at": [1384, 1592], "yaw": 0, "scale": 0.55, "ground": "min"},
+    {"_": "Lowveil pool overlook."},
+    {"key": "mistwatch_bench", "at": [1447, 1611], "yaw": -96, "scale": 1.1, "ground": "min"},
+    {"key": "wet_fiddlehead_patch", "at": [1444, 1612], "yaw": 35, "scale": 1.09, "ground": "min"},
+    {"key": "wet_buttercup_bank", "at": [1446, 1613], "yaw": -50, "scale": 1.2, "ground": "min"},
+    {"_": "Amphitheatre overlook."},
+    {"key": "mistwatch_bench", "at": [1164, 1662], "yaw": -7, "scale": 1.1, "ground": "min"},
+    {"key": "wet_fiddlehead_patch", "at": [1165, 1665], "yaw": 35, "scale": 1.09, "ground": "min"},
+    {"key": "wet_buttercup_bank", "at": [1165, 1667], "yaw": -50, "scale": 1.2, "ground": "min"},
+    {"_": "Stair top overlook."},
+    {"key": "mistwatch_bench", "at": [1218, 1749], "yaw": -130, "scale": 1.1, "ground": "min"},
+    {"key": "wet_fiddlehead_patch", "at": [1220, 1751], "yaw": 35, "scale": 1.09, "ground": "min"},
+    {"key": "wet_buttercup_bank", "at": [1222, 1753], "yaw": -50, "scale": 1.2, "ground": "min"},
+    {"_": "Veil Tarn overlook."},
+    {"key": "mistwatch_bench", "at": [1279, 1888], "yaw": -58, "scale": 1.1, "ground": "min"},
+    {"key": "wet_fiddlehead_patch", "at": [1272, 1891], "yaw": 35, "scale": 1.09, "ground": "min"},
+    {"key": "wet_buttercup_bank", "at": [1280, 1891], "yaw": -50, "scale": 1.2, "ground": "min"},
+    {"_": "The Spring overlook."},
+    {"key": "mistwatch_bench", "at": [1189, 2334], "yaw": -99, "scale": 1.1, "ground": "min"},
+    {"key": "wet_fiddlehead_patch", "at": [1184, 2335], "yaw": 35, "scale": 1.09, "ground": "min"},
+    {"key": "wet_buttercup_bank", "at": [1188, 2337], "yaw": -50, "scale": 1.2, "ground": "min"},
+    {"_": "Mistwatch. The cookfire and laundry sit clear of the Lowveil trail."},
+    {"key": "wf_pine", "at": [1332, 1608], "yaw": 311, "scale": 1.0, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1325, 1611], "yaw": 87, "scale": 0.68, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1326, 1604], "yaw": 85, "scale": 0.62, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1338, 1589], "yaw": 309, "scale": 1.0, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1331, 1592], "yaw": 146, "scale": 0.75, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1354, 1612], "yaw": 81, "scale": 1.11, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1346, 1610], "yaw": 34, "scale": 0.67, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1372, 1608], "yaw": 100, "scale": 0.91, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1380, 1595], "yaw": 30, "scale": 0.54, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1378, 1612], "yaw": 142, "scale": 0.53, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1386, 1608], "yaw": 45, "scale": 0.99, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1389, 1592], "yaw": 237, "scale": 0.6, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"_": "The Lowveil road and the approaches to the west stair."},
+    {"key": "wf_pine", "at": [1253, 1612], "yaw": 80, "scale": 0.95, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1253, 1599], "yaw": 245, "scale": 0.65, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1261, 1613], "yaw": 155, "scale": 0.8, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1282, 1591], "yaw": 114, "scale": 1.04, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1275, 1596], "yaw": 291, "scale": 0.58, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1276, 1585], "yaw": 174, "scale": 0.69, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1319, 1606], "yaw": 46, "scale": 1.07, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1320, 1613], "yaw": 70, "scale": 0.53, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1181, 1663], "yaw": 116, "scale": 0.59, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1090, 1668], "yaw": 18, "scale": 0.64, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1135, 1667], "yaw": 115, "scale": 1.07, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1128, 1660], "yaw": 166, "scale": 0.57, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"_": "The high trail and the tarn. Gaps between stands frame the water."},
+    {"key": "wf_pine", "at": [1248, 1738], "yaw": 290, "scale": 0.73, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1244, 1745], "yaw": 11, "scale": 0.64, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1221, 1782], "yaw": 276, "scale": 1.03, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1228, 1793], "yaw": 356, "scale": 0.61, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1222, 1791], "yaw": 259, "scale": 0.56, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1301, 1858], "yaw": 236, "scale": 0.93, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1308, 1861], "yaw": 61, "scale": 0.77, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1300, 1865], "yaw": 248, "scale": 0.62, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1286, 1912], "yaw": 91, "scale": 0.97, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1293, 1908], "yaw": 323, "scale": 0.62, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1287, 1920], "yaw": 114, "scale": 0.79, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1234, 1920], "yaw": 301, "scale": 1.11, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1236, 1928], "yaw": 92, "scale": 0.69, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1227, 1924], "yaw": 224, "scale": 0.72, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1249, 1961], "yaw": 210, "scale": 0.92, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1258, 1959], "yaw": 90, "scale": 0.67, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1248, 1969], "yaw": 246, "scale": 0.79, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"_": "The cavern path, upper glades and the spring."},
+    {"key": "wf_pine", "at": [1165, 1972], "yaw": 340, "scale": 0.86, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1168, 1979], "yaw": 30, "scale": 0.73, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1142, 2009], "yaw": 8, "scale": 1.03, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1144, 2016], "yaw": 7, "scale": 0.56, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1190, 2165], "yaw": 41, "scale": 0.9, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1197, 2154], "yaw": 334, "scale": 0.59, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1199, 2162], "yaw": 135, "scale": 0.66, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1345, 2147], "yaw": 33, "scale": 0.89, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1347, 2139], "yaw": 283, "scale": 0.66, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1353, 2149], "yaw": 321, "scale": 0.7, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1146, 2296], "yaw": 353, "scale": 0.54, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1191, 2345], "yaw": 329, "scale": 0.92, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1199, 2347], "yaw": 11, "scale": 0.63, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1187, 2352], "yaw": 97, "scale": 0.84, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [977, 2370], "yaw": 115, "scale": 0.99, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [982, 2380], "yaw": 343, "scale": 0.59, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [970, 2371], "yaw": 186, "scale": 0.66, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1021, 2383], "yaw": 308, "scale": 1.08, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1018, 2391], "yaw": 303, "scale": 0.73, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
+    {"key": "wf_pine", "at": [1013, 2380], "yaw": 91, "scale": 0.73, "ground": "min", "groundRadius": 0.47, "dy": -0.07},
     {
       "_": "The Veilfalls amphitheatre: N1 and N2 carry the two tall falls (fed by veil_west and veil_main), N3 the vines and the bridge end; E1/E2 wall the east shelf."
     },
@@ -2424,18 +2509,6 @@
     {
       "key": "wf_pine",
       "at": [
-        1118.08,
-        1687.64
-      ],
-      "yaw": 37,
-      "scale": 1.3,
-      "ground": "center",
-      "groundRadius": 0,
-      "dy": -0.2
-    },
-    {
-      "key": "wf_pine",
-      "at": [
         1108.64,
         1682.42
       ],
@@ -2484,18 +2557,6 @@
     {
       "key": "wf_pine",
       "at": [
-        1091.08,
-        1694.6
-      ],
-      "yaw": 222,
-      "scale": 1.19,
-      "ground": "center",
-      "groundRadius": 0,
-      "dy": -0.2
-    },
-    {
-      "key": "wf_pine",
-      "at": [
         1101.44,
         1706.32
       ],
@@ -2525,18 +2586,6 @@
       ],
       "yaw": 333,
       "scale": 1.09,
-      "ground": "center",
-      "groundRadius": 0,
-      "dy": -0.2
-    },
-    {
-      "key": "wf_pine",
-      "at": [
-        1087.24,
-        1715.51
-      ],
-      "yaw": 370,
-      "scale": 1.29,
       "ground": "center",
       "groundRadius": 0,
       "dy": -0.2
@@ -2592,18 +2641,6 @@
     {
       "key": "wf_pine",
       "at": [
-        1111.21,
-        1770.17
-      ],
-      "yaw": 555,
-      "scale": 1.08,
-      "ground": "center",
-      "groundRadius": 0,
-      "dy": -0.2
-    },
-    {
-      "key": "wf_pine",
-      "at": [
         1107.68,
         1780.44
       ],
@@ -2652,18 +2689,6 @@
     {
       "key": "wf_pine",
       "at": [
-        1125.85,
-        1789.76
-      ],
-      "yaw": 740,
-      "scale": 1.14,
-      "ground": "center",
-      "groundRadius": 0,
-      "dy": -0.2
-    },
-    {
-      "key": "wf_pine",
-      "at": [
         1134.22,
         1781.63
       ],
@@ -2693,18 +2718,6 @@
       ],
       "yaw": 851,
       "scale": 1.29,
-      "ground": "center",
-      "groundRadius": 0,
-      "dy": -0.2
-    },
-    {
-      "key": "wf_pine",
-      "at": [
-        1145.21,
-        1798.55
-      ],
-      "yaw": 888,
-      "scale": 0.96,
       "ground": "center",
       "groundRadius": 0,
       "dy": -0.2
@@ -2760,18 +2773,6 @@
     {
       "key": "wf_pine",
       "at": [
-        1177.32,
-        1781.39
-      ],
-      "yaw": 1073,
-      "scale": 1.24,
-      "ground": "center",
-      "groundRadius": 0,
-      "dy": -0.2
-    },
-    {
-      "key": "wf_pine",
-      "at": [
         1186.14,
         1787.84
       ],
@@ -2801,18 +2802,6 @@
       ],
       "yaw": 1184,
       "scale": 1.24,
-      "ground": "center",
-      "groundRadius": 0,
-      "dy": -0.2
-    },
-    {
-      "key": "wf_pine",
-      "at": [
-        1198.32,
-        1763.84
-      ],
-      "yaw": 1221,
-      "scale": 1.1,
       "ground": "center",
       "groundRadius": 0,
       "dy": -0.2
@@ -2852,18 +2841,6 @@
       "ground": "center",
       "groundRadius": 0,
       "dy": -0.2
-    },
-    {
-      "key": "wf_pine",
-      "at": [
-        1169.15,
-        1782.62
-      ],
-      "yaw": 20,
-      "scale": 1.6,
-      "ground": "center",
-      "groundRadius": 0,
-      "dy": -0.3
     },
     {"key": "wet_fiddlehead_patch", "at": [1154.08, 2309.05], "yaw": 62, "scale": 1.09, "ground": "min", "groundRadius": 0.43, "dy": 0},
     {"key": "wet_lichen_shelf", "at": [1154.84, 2303.31], "yaw": -132, "scale": 1.05, "ground": "min", "groundRadius": 0.57, "dy": -0.012},
