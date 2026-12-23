@@ -1247,7 +1247,7 @@
     {"id": "gable_walk", "points": [[704, 163], [719, 166], [735, 163], [753, 162], [776, 161], [795, 168], [813, 172]], "halfWidth": 1.92, "flatten": 0, "falloff": 3.9, "strength": 0},
     {"id": "maple_cut", "points": [[753, 162], [753, 171], [753, 184], [749, 195]], "halfWidth": 1.65, "flatten": 0, "falloff": 3.6, "strength": 0},
     {"id": "market_approach", "points": [[724, 229], [742, 230], [760, 231], [780, 232], [796, 232]], "halfWidth": 6.1, "flatten": 0, "falloff": 8.1, "strength": 0},
-    {"id": "market_crescent", "points": [[743.5, 226], [749, 219], [758, 217], [770, 219], [777, 226]], "halfWidth": 6.2, "flatten": 0, "falloff": 8.2, "strength": 0},
+    {"id": "market_crescent", "points": [[748.8, 226], [749, 219], [758, 217], [770, 219], [777, 226]], "halfWidth": 6.2, "flatten": 0, "falloff": 8.2, "strength": 0},
     {"id": "fountain_approach", "points": [[757, 268], [757.5, 256], [763, 246], [763, 232]], "halfWidth": 6.7, "flatten": 0, "falloff": 8.7, "strength": 0},
     {"id": "fountain_walk", "points": [[736, 236], [736, 243], [741, 249], [750, 252], [757.5, 256]], "halfWidth": 4.75, "flatten": 0, "falloff": 6.8, "strength": 0},
     {"id": "merchant_row", "points": [[738, 210], [743, 204], [749, 195], [757, 193], [768, 192]], "halfWidth": 1.8, "flatten": 0, "falloff": 3.8, "strength": 0},
