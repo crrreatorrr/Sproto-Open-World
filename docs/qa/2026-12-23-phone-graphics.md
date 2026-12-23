@@ -22,6 +22,32 @@ triangles and megabytes are counts, and don't depend on the machine.
   into a sharper picture, which a phone needed. The gain is in triangles and memory.
 - High and Medium draw the same as before: the same draw calls, triangles and memory.
 
+## After the new market and district layout
+
+Later the same day `main` gained new stalls, planting and lights in all eight districts (#173). Everything
+below this section was measured before it. The most triangles, and the most draw calls, of four views from
+the middle of each district, without the market's caps filled:
+
+| Low | Old layout | New layout | New layout, beds swapped sooner | High, new layout |
+|---|---|---|---|---|
+| Sproutvale | 709k, 99 | 704k, 99 | **676k, 99** | 1,218k, 183 |
+| Bellmere, Pearl Market | 882k, 106 | 921k, 107 | **863k, 106** | 2,096k, 151 |
+| Willowrun | 542k, 71 | 605k, 71 | **550k, 71** | 1,109k, 102 |
+| Tarnhollow | 779k, 63 | 910k, 62 | **769k, 62** | 1,628k, 97 |
+| Mistwatch | 576k, 78 | 510k, 76 | **463k, 75** | 1,073k, 111 |
+| Maple Terraces | 923k, 95 | 966k, 94 | **940k, 94** | 2,728k, 127 |
+| Pacha | 651k, 83 | 645k, 83 | **645k, 83** | 1,477k, 105 |
+| Lantern Hall | 478k, 67 | 405k, 70 | **395k, 70** | 411k, 68 |
+
+- With the caps filled, as in the tables below, Low in the market went from 898k to 943k with the new layout,
+  and is 885k now, in 112 draw calls. The limit is 200 draw calls (`tests/e2e/camps.mjs`). There is none for
+  triangles. Textures are unchanged at 86 MB.
+- The rise was mostly flower beds: in Tarnhollow they were half of all Low drew. So on Low the six heavy
+  clumps `src/world/PropInstancer.ts` lists (wildflowers, snowberries, azaleas, irises, fiddleheads,
+  buttercups) now swap to their simple model 10 m from the camera, not 14. Nothing is moved or left out, and
+  High and Medium draw the layout as it was made.
+- Maple Terraces is now the heaviest place on Low, for its bamboo.
+
 ## One thing at a time, from High
 
 Change against High. Market: Bellmere's, with the crowd and animals at their caps (166 draw calls, 2,225k
