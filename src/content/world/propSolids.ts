@@ -62,6 +62,11 @@ const rope = (half: number, width: number, sag: number, y: number) =>
  * props keep the manifest's primitive. The quarry's lock barrier is owned by the quest system. */
 const PROFILES: Record<string, LocalShape[]> = {
   // The broad basins are low enough to jump onto. Upper bowls have their own narrower solids.
+  // The shallow reflecting pool is walkable. Only the bronze cube is solid overhead.
+  zen_fountain: [
+    box([0, 0.1, 0], [4.4, 0.1, 4.4]),
+    box([0, 3.06, 0], [1.34, 1.34, 1.34]),
+  ],
   sprout_fountain: [
     post(0, 0, 3, 0, 0.815), post(0, 0, 0.49, 0.8, 1.56), post(0, 0, 1.3, 1.56, 2),
     post(0, 0, 0.62, 2, 3.04), post(0, 0, 0.19, 3.04, 3.65),

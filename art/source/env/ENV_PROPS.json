@@ -601,6 +601,10 @@
       "kit": "enchanted",
       "landmark": true
     },
+    "zen_fountain": {
+      "kit": "enchanted",
+      "landmark": false
+    },
     "zen_gravel_lines": {
       "kit": "zen",
       "landmark": false
