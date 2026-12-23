@@ -203,7 +203,7 @@ function tools() {
     'Hide: props': hide(() => world().streamer.props.root),
     'Hide: ground': hide(() => world().streamer.groundMesh),
     'Hide: horizon': hide(() => world().streamer.horizon.root),
-    'Hide: water': hide(() => world().water?.root),
+    'Hide: water': hide(() => world().waterEngine?.surface.root ?? world().water?.root),
     'Hide: people, enemies, player': hide(() => app.world.root),
   };
 

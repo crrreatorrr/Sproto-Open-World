@@ -29,6 +29,8 @@ export class TouchInput {
   /** Fingers on each held action: two on the same one hold it until both lift. */
   private readonly held = new Map<Action, number>();
   private readonly pressed = new Set<Action>();
+  /** Actions whose hold ended with no finger lifting (`cutOff`). */
+  private readonly cut = new Set<Action>();
   private lookX = 0;
   private lookY = 0;
   private flick = 0;
@@ -37,6 +39,7 @@ export class TouchInput {
   press(action: Action): void {
     const n = this.held.get(action) ?? 0;
     this.held.set(action, n + 1);
+    this.cut.delete(action);
     if (n === 0) this.pressed.add(action);
   }
 
@@ -44,6 +47,17 @@ export class TouchInput {
     const n = this.held.get(action) ?? 0;
     if (n > 1) this.held.set(action, n - 1);
     else this.held.delete(action);
+  }
+
+  /** Let go, but not by the finger: its button went away, the screen turned, or the system took the touch. */
+  cutOff(action: Action): void {
+    this.release(action);
+    if (!this.isDown(action)) this.cut.add(action);
+  }
+
+  /** Whether the last hold ended that way, asked once: what goes off when a button is let go must not then. */
+  takeCut(action: Action): boolean {
+    return this.cut.delete(action);
   }
 
   isDown(action: Action): boolean {

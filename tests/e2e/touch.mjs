@@ -375,12 +375,14 @@ async function every() {
     await p.frames(4);
     // The bull last: once it stands there, Interact is its prompt.
     if (weapon === 'two guns') check(!!(await p.at('fireLeft')) && !!(await p.at('fireRight')), 'two guns: each has its own Fire button');
-    const names = (await shown()).filter((n) => SENDS[n]).sort((a, b) => (a === 'callMount') - (b === 'callMount'));
+    // Not whoever walks up meanwhile: their prompt opens a talk. The other parts tap those.
+    const names = (await shown()).filter((n) => SENDS[n] && n !== 'interact').sort((a, b) => (a === 'callMount') - (b === 'callMount'));
     const silent = [];
     for (const n of names) {
       if (!(await p.at(n))) await p.press('more');
       await p.frames(2);
       await p.page.evaluate(() => { window.__sent = 0; });
+      if (n === 'totem' && (await p.at('interact'))) continue;
       if (!(await p.at(n))) { silent.push(`${n} is gone`); continue; }
       await p.press(n);
       let ok = false;
@@ -412,6 +414,13 @@ async function every() {
   for (let i = 0; i < 60 && !gone; i++) { gone = (await hand()).out > had.out; if (!gone) await p.frames(2); }
   check(gone, 'letting go throws it');
   await p.shot('throw-gone');
+  const out = (await hand()).out;
+  await p.finger.down(6, thumb.x, thumb.y);
+  await p.frames(20);
+  await p.press('more', 8);
+  await p.frames(40);
+  check(!(await p.at('throw')) && (await hand()).out <= out, 'shutting More under the thumb calls the throw off');
+  await p.finger.up(6);
   // The spell wheel: pick, put, done. What was picked to throw is still up over it: its slots must stay in reach.
   const loadout = () => p.page.evaluate(() => window.__qa.app.sim.playerEntity(0).progress.loadout.join());
   const was = await loadout();

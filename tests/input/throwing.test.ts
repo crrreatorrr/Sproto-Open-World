@@ -5,6 +5,7 @@ import { CommandBuilder } from '../../src/input/CommandBuilder';
 import { GamepadInput, PAD_BUTTONS } from '../../src/input/Gamepad';
 import type { Input } from '../../src/input/Input';
 import { readThrow, throwOnPad } from '../../src/input/throwing';
+import { TouchInput } from '../../src/input/touch/TouchInput';
 import { BTN } from '../../src/sim/commands';
 
 const input = (keys: string[], buttons: string[]) => ({
@@ -13,6 +14,7 @@ const input = (keys: string[], buttons: string[]) => ({
     isDown: (c: readonly string[]) => c.some((b) => buttons.includes(b)), wasPressed: (c: readonly string[]) => c.some((b) => buttons.includes(b)),
     take: (b: string) => buttons.splice(buttons.indexOf(b), 1),
   },
+  touch: new TouchInput(),
 }) as unknown as Input;
 
 afterEach(() => {
@@ -31,7 +33,7 @@ describe('the throw buttons', () => {
   it('keep RB from swinging as well while something is aimed, and only then', () => {
     const held = new Set<string>(), pads = [{ connected: true, mapping: 'standard', id: 'xbox', index: 0, timestamp: 0, axes: [0, 0, 0, 0], buttons: PAD_BUTTONS.map((b) => ({ get pressed() { return held.has(b); }, get value() { return held.has(b) ? 1 : 0; } })) }];
     vi.stubGlobal('navigator', { getGamepads: () => pads });
-    const pad = new GamepadInput(), keys = { isDown: () => false, wasPressed: () => false, pad } as unknown as Input, commands = new CommandBuilder(keys);
+    const pad = new GamepadInput(), keys = { isDown: () => false, wasPressed: () => false, pad, touch: new TouchInput() } as unknown as Input, commands = new CommandBuilder(keys);
     const frame = (...down: string[]) => {
       held.clear();
       down.forEach((b) => held.add(b));

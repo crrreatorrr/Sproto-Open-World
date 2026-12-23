@@ -6,7 +6,10 @@ export interface ThrowPress {
   down: boolean;
   pressed: boolean;
   next: boolean;
-  /** The pad's throw button is down, and the spell modifier with it: that is a spell now, and no letting go. */
+  /**
+   * Up, but not let go: the pad's spell modifier is down with it, which makes it a spell, or the button on the
+   * screen went away under the thumb.
+   */
   off: boolean;
 }
 /** Where nothing can be thrown. */
@@ -32,6 +35,6 @@ export function readThrow(input: Input, gunLayout: boolean): ThrowPress {
     down: input.isDown(KEYS.throw) || held,
     pressed: input.wasPressed(KEYS.throw) || (free && pad.wasPressed([THROW_PAD.throw])),
     next: input.wasPressed(KEYS.nextThrow) || next,
-    off: casts && pad.isDown([THROW_PAD.throw]),
+    off: input.touch.takeCut(KEYS.throw) || (casts && pad.isDown([THROW_PAD.throw])),
   };
 }

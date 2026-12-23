@@ -3,6 +3,7 @@ import { KEYS, GUN_KEYS } from '../../src/input/bindings';
 import { CommandBuilder } from '../../src/input/CommandBuilder';
 import { Input } from '../../src/input/Input';
 import { promptLabel } from '../../src/input/glyphs';
+import { readThrow } from '../../src/input/throwing';
 import { STICK, stickMove, TouchSurface, type Held } from '../../src/input/touch/TouchSurface';
 import { TOUCH_KEYS } from '../../src/input/touch/TouchInput';
 import { BTN } from '../../src/sim/commands';
@@ -52,7 +53,7 @@ function boot(): void {
   vi.stubGlobal('matchMedia', () => ({ matches: coarse }));
   input = new Input(new Target() as unknown as HTMLElement);
   builder = new CommandBuilder(input);
-  actions = { jump: KEYS.jump, light: KEYS.light, heavy: KEYS.heavy, block: KEYS.block, gallop: KEYS.sprint };
+  actions = { jump: KEYS.jump, light: KEYS.light, heavy: KEYS.heavy, block: KEYS.block, gallop: KEYS.sprint, throw: KEYS.throw };
   surface = new TouchSurface(root as unknown as HTMLElement, input.touch, {
     action: (n) => actions[n] ?? null,
     inStickZone: (x) => x < 340,
@@ -204,6 +205,36 @@ describe('letting go', () => {
       expect(tick().move.y).toBeCloseTo(1);
     });
   }
+
+  it('a throw goes when the thumb lifts, and is called off when anything else ends the hold', () => {
+    const b = new Button('throw', true), read = () => { const p = readThrow(input, false); input.endFrame(); return p; };
+    const ends: [what: string, end: () => void][] = [
+      ['the button goes away', () => { b.shown = false; surface.refresh(); }],
+      ['the screen turns', () => { win.innerWidth = win.innerWidth === 844 ? 390 : 844; win.send('resize'); }],
+      ['a pad takes over', () => input.touch.clear()],
+      ['the system takes the touch', () => up(1, 'pointercancel')],
+    ];
+    down(1, b, 700, 300);
+    expect(read()).toMatchObject({ down: true, pressed: true, off: false });
+    up(1);
+    expect(read()).toMatchObject({ down: false, off: false });
+    for (const [what, end] of ends) {
+      b.shown = true;
+      down(1, b, 700, 300);
+      expect(read(), what).toMatchObject({ down: true, off: false });
+      end();
+      expect(read(), what).toMatchObject({ down: false, off: true });
+      // Said once: a pad or a key may be throwing by now.
+      expect(read(), what).toMatchObject({ down: false, off: false });
+      up(1);
+      expect(read(), what).toMatchObject({ down: false, off: false });
+    }
+    // Pressed again before anything asked: that is a new throw.
+    down(1, b, 700, 300);
+    up(1, 'pointercancel');
+    down(1, b, 700, 300);
+    expect(read()).toMatchObject({ down: true, off: false });
+  });
 
   it('a browser bar sliding away (only the height changes) is not a turn', () => {
     holdAll();
