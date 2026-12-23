@@ -447,6 +447,9 @@
     {"id": "wandwright_walk", "points": [[5504, 147], [5487, 149], [5470, 154], [5456, 157], [5447, 160]], "halfWidth": 1.4, "flatten": 0, "falloff": 3.6, "strength": 0},
     {"id": "spellcourt_turn", "points": [[5470, 154], [5475, 138], [5462, 122], [5444, 120]], "halfWidth": 1.15, "flatten": 0, "falloff": 3.35, "strength": 0},
     {"id": "spire_walk", "points": [[5504, 134], [5518, 137], [5530, 136], [5544, 133], [5556, 136], [5564, 144]], "halfWidth": 1.4, "flatten": 0, "falloff": 3.6, "strength": 0},
+    {"id": "tome_walk", "points": [[5530, 136], [5534, 127], [5541, 121], [5551, 123], [5555, 129], [5556, 136]], "halfWidth": 1.18, "flatten": 0, "falloff": 3.38, "strength": 0},
+    {"id": "mushroom_walk", "points": [[5504, 169], [5512, 171], [5518, 172], [5524, 178], [5531, 174], [5535, 162], [5535, 151], [5534, 145]], "halfWidth": 0.92, "flatten": 0, "falloff": 3.12, "strength": 0},
+    {"id": "starlight_walk", "points": [[5540, 147], [5542.8, 154], [5548, 159], [5559, 159], [5561, 150], [5564, 144]], "halfWidth": 0.95, "flatten": 0, "falloff": 3.15, "strength": 0},
     {"id": "book_walk", "points": [[5530, 136], [5532, 144], [5540, 147], [5547, 141], [5556, 136]], "halfWidth": 1.02, "flatten": 0, "falloff": 3.22, "strength": 0}
  ],
  "carve": [
