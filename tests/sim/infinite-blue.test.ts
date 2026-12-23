@@ -10,7 +10,7 @@ beforeAll(async () => {
 });
 
 function plaza() {
-  const sim = new SimWorld(worldLevel({ id: 'sproutvale', playerStart: { pos: [254, 14.06, 74.45], yaw: 0 } }));
+  const sim = new SimWorld(worldLevel({ id: 'sproutvale', playerStart: { pos: [254, 14.82, 74.45], yaw: 0 } }));
   const player = sim.spawnPlayer(0);
   const gate = new FountainGate();
   const tap = (pressed: number = BTN.light) => gate.step(sim.view(), { ...idleInput(0), pressed, held: BTN.light });
@@ -39,13 +39,13 @@ describe('Sproutvale fountain', () => {
     expect(tap()).toBe(false);
     for (const pos of [
       { x: 254, y: 13.5, z: 76 },
-      { x: 254, y: 14.06, z: 73.9 },
-      { x: 760, y: 14.06, z: 240 },
+      { x: 254, y: 14.82, z: 72.8 },
+      { x: 760, y: 14.82, z: 240 },
     ]) {
       player.tf.pos = pos;
       expect([tap(), tap(), tap()]).toEqual([false, false, false]);
     }
-    player.tf.pos = { x: 254, y: 15.1, z: 76 };
+    player.tf.pos = { x: 254, y: 15.72, z: 76.45 };
     expect([tap(), tap(), tap()]).toEqual([false, false, true]);
     sim.dispose();
   });
@@ -65,7 +65,7 @@ describe('Sproutvale fountain', () => {
     expect(sim.toSave({ region: 'sproutvale', savedAt: '', build: 'test' }).player.sprouts).toBe(42);
     room.dispose();
     returnFromBlue(sim);
-    expect(player.tf.pos.z).toBeLessThan(74);
+    expect(player.tf.pos.z).toBeLessThan(72.28);
     expect(player.combat!.buffer).toBeNull();
     sim.dispose();
   });

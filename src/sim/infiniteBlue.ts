@@ -85,7 +85,7 @@ export function enterBlue(home: SimWorld): SimWorld {
 
 export function returnFromBlue(home: SimWorld): void {
   const f = BLUE_FOUNTAIN;
-  home.teleportPlayer(0, { x: f.x, y: f.base + 0.05, z: f.z - 3.3 });
+  home.teleportPlayer(0, { x: f.x, y: f.base + 0.05, z: f.z - f.steps - 1.3 });
   const p = home.playerEntity(0)!;
   recompute(p);
   p.tf.yaw = p.tf.prevYaw = Math.PI;
