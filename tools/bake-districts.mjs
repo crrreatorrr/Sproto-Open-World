@@ -59,7 +59,7 @@ for (const [index,[name,X,Z,width]] of tiles.entries()) {
     if (Math.max(Math.abs(cell.cx*64+32-X),Math.abs(cell.cz*64+32-Z)) > width/2+70) continue;
     for (const [key,packed] of Object.entries(read('public/'+cell.json).props)) {
       const {path,size:bounds} = region.props[key];
-      if (!path.endsWith('.glb') || bounds[1] < .16 || /bridge|cobble|sprout_piazza|sprout_walk|waterfall|terrace_wall|cliff|mist_sheet/.test(key)) continue;
+      if (!path.endsWith('.glb') || bounds[1] < .16 || /bridge|cobble|bellmere_mosaic|sprout_piazza|sprout_walk|waterfall|terrace_wall|cliff|mist_sheet/.test(key)) continue;
       for (let i = 0; i < packed.length; i += 5) {
         const x = packed[i]-X, z = packed[i+2]-Z, yaw = packed[i+3], scale = packed[i+4];
         if (Math.max(Math.abs(x),Math.abs(z)) > width/2 + Math.max(...bounds)*scale) continue;

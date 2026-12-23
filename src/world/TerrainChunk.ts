@@ -42,10 +42,10 @@ export function terrainMaterial(grass: THREE.Texture, rock: THREE.Texture, splat
     shader.uniforms.tRock = { value: rock };
     shader.uniforms.splatRemap = { value: remap };
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec4 splat;\nattribute vec2 wuv;\nuniform mat4 splatRemap;\nvarying vec4 vSplat;\nvarying vec3 vWorldUv;\nflat varying vec4 vDistrict;\nvarying vec4 vSlope;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSlope = vec4(position.y, normal.y, normal.x, normal.z); vDistrict = vec4(-100.0, -100.0, 1.0, 0.0); vec2 delta;\n' + districtUv + '\nvSplat = splatRemap * splat;\nvWorldUv = vec3(wuv, sin(wuv.x * 0.37 + sin(wuv.y * 0.53)) + sin(wuv.y * 0.29 - wuv.x * 0.19));');
+      .replace('#include <common>', '#include <common>\nattribute vec4 splat;\nattribute vec2 wuv;\nuniform mat4 splatRemap;\nvarying vec4 vSplat;\nvarying vec3 vWorldUv;\nflat varying vec4 vDistrict;\nvarying vec4 vSlope;' + finishVaryings)
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSlope = vec4(position.y, normal.y, normal.x, normal.z); vDistrict = vec4(-100.0, -100.0, 1.0, 0.0); vec2 delta;\n' + districtUv + groundFinish + '\nvSplat = splatRemap * splat;\nvWorldUv = vec3(wuv, sin(wuv.x * 0.37 + sin(wuv.y * 0.53)) + sin(wuv.y * 0.29 - wuv.x * 0.19));');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D tDistrict;\nuniform sampler2D tGrass;\nuniform sampler2D tRock;\nvarying vec4 vSplat;\nvarying vec3 vWorldUv;\nflat varying vec4 vDistrict;\nvarying vec4 vSlope;')
+      .replace('#include <common>', '#include <common>\nuniform sampler2D tDistrict;\nuniform sampler2D tGrass;\nuniform sampler2D tRock;\nvarying vec4 vSplat;\nvarying vec3 vWorldUv;\nflat varying vec4 vDistrict;\nvarying vec4 vSlope;' + finishVaryings)
       .replace('#include <map_fragment>', SPLAT_GLSL);
     if (mask) {
       // A cell that has just loaded dithers in over the horizon mesh. The fade is read once per
@@ -86,6 +86,27 @@ const districtUv = tiles.map(([, x, z, size], i) => /* glsl */ `
   if (max(abs(delta.x), abs(delta.y)) < 0.6)
     vDistrict = vec4(${Number(x).toFixed(2)}, ${Number(z).toFixed(2)}, ${Number(size).toFixed(2)}, ${i}.0);`).join('\n');
 
+// Linear colour multipliers for the local meadow and road, followed by
+// the length of the paving stones in metres. Assigned once per vertex.
+const finishes: Record<string, readonly [number, number, number, number, number, number, number]> = {
+  sproutvale: [0.84, 0.97, 0.83, 1.02, 0.83, 0.81, 0.82],
+  town:       [1.05, 0.80, 0.71, 1.08, 0.91, 0.76, 0.76],
+  river:      [0.83, 1.04, 0.80, 0.99, 0.91, 0.78, 1.02],
+  zen:        [1.02, 0.79, 0.71, 1.00, 0.84, 0.85, 1.30],
+  mountains:  [0.66, 0.87, 1.62, 0.73, 0.87, 1.10, 1.06],
+  waterfalls: [0.62, 0.92, 1.26, 0.71, 0.85, 0.91, 1.32],
+  pacha:      [0.74, 0.86, 1.29, 1.03, 0.82, 1.29, 0.91],
+  rootdeep:   [0.75, 0.94, 1.56, 0.82, 0.81, 1.28, 1.14],
+};
+const finishVaryings = 'flat varying vec3 vMeadow; flat varying vec4 vRoad;';
+const groundFinish = tiles.map(([name], index) => {
+  const [r, g, b, ...road] = finishes[name];
+  return `${index ? 'else ' : ''}if (vDistrict.w == ${index}.0) {
+    vMeadow = vec3(${r}, ${g}, ${b});
+    vRoad = vec4(${road.join(', ')});
+  }`;
+}).join('\n');
+
 const districtSample = /* glsl */ `
   vec2 localUv = (p - vDistrict.xy) / vDistrict.z;
   vec2 uv = clamp(localUv + 0.5, 0.005, 0.995);
@@ -118,11 +139,11 @@ ${districtSample}
   rock = mix(rock, mix(vec3(0.174,0.27,0.26), vec3(0.50,0.59,0.47), clamp(cliff.g + wash,0.0,1.0)), steep);
   vec3 path = mix(vec3(0.49, 0.306, 0.181), vec3(0.84, 0.657, 0.407), smoothstep(-0.46, 0.41, mid + 0.7 * wash));
   path *= 0.94 + 0.31 * fine + 0.39 * (stoneLum - 0.3);
-  // Short, worn courses on the lanes branching off the inlaid court.
-  // Match the module spacing of the two walks and fade out subpixel joints.
-  vec2 course = p / vec2(0.82, 0.56);
+  // Use the meadow grain to weather the road, without another texture lookup.
+  vec2 course = p / (vec2(1.0, 0.683) * vRoad.w);
   float footprint = max(fwidth(course.x), fwidth(course.y));
-  if (vDistrict.w == ${tiles.findIndex(([name]) => name === 'sproutvale')}.0 && edge > 0.0) {
+  grass *= mix(vec3(1.0), vMeadow, edge);
+  if (edge > 0.0 && vSplat.a > 0.12) {
     course += vec2(fine, mid) * 0.14;
     course.x += 0.5 * mod(floor(course.y), 2.0);
     vec2 joint = abs(fract(course) - 0.5);
@@ -131,9 +152,8 @@ ${districtSample}
                    * (1.0 - smoothstep(0.09, 0.32, footprint));
     float tone = fract(dot(floor(course), vec2(0.75488, 0.56984)));
     float wear = edge * smoothstep(0.12, 0.87, vSplat.a);
-    path *= mix(vec3(1.0), vec3(1.02, 0.83, 0.81) *
+    path *= mix(vec3(1.0), vRoad.rgb *
                 (0.9 + tone * 0.15 - 0.28 * mortar), wear);
-    grass *= mix(vec3(1.0), vec3(0.84, 0.97, 0.83), edge);
   }
   vec4 w = max(vSplat, vec4(0.0));
   // Break the ruled path edge with flecks of grass but keep the centre clear.
@@ -150,7 +170,7 @@ ${districtSample}
 
 // The plaza and paved streets sit above the ground. Project the same light
 // sheet onto the stones or the shadows would end at the kerb.
-export function patchPaving(material: THREE.Material, light: THREE.Texture): void {
+export function patchPaving(material: THREE.Material, light: THREE.Texture, limestone = false): void {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.tDistrict = { value: light };
     const varyings = 'flat varying vec4 vDistrict; varying vec2 streetXZ;';
@@ -173,7 +193,8 @@ export function patchPaving(material: THREE.Material, light: THREE.Texture): voi
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec2 p = streetXZ;
         ${districtSample}
+        ${limestone ? 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.89, 0.62, 0.39), 0.38 * edge);' : ''}
         diffuseColor.rgb *= mix(vec3(1.0), vec3(0.31, 0.40, 0.61), shade.r);`);
   };
-  material.customProgramCacheKey = () => 'street-light-v1';
+  material.customProgramCacheKey = () => limestone ? 'market-limestone-v1' : 'street-light-v1';
 }
