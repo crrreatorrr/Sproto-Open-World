@@ -25,7 +25,12 @@ export const waterLook = {
   uGrain: { value: STILL as THREE.Texture },
   /** Bodies in falling water: the place and radius of the gap each leaves (sheet.ts). */
   uGaps: { value: Array.from({ length: GAPS }, () => new THREE.Vector4(0, -1e6, 0, 0)) },
+  /** The last thing to drop into a well: where (x, z), how many seconds ago, and how hard (0: nothing yet). */
+  uHit: { value: new THREE.Vector4() },
 };
+
+/** Something drops into the water at a point in the world, `size` 0 to 1. The water engine answers, once it runs. */
+export const waterHit: { splash: ((x: number, y: number, z: number, size: number) => void) | null } = { splash: null };
 
 const vec3 = (hex: number): string => {
   const c = new THREE.Color(hex);

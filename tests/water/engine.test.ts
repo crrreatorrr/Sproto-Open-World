@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CellData, PropKind, WaterBody } from '../../src/content/world/format';
 import { patchSpringWater } from '../../src/world/Water';
-import { STILL, waterLook } from '../../src/world/water/look';
+import { STILL, waterHit, waterLook } from '../../src/world/water/look';
 import { takeOverWater, waterIn } from '../../src/world/water/modelShader';
 import { landing } from '../../src/world/water/modelWater';
 import { RippleField } from '../../src/world/water/RippleField';
@@ -243,6 +243,33 @@ describe('the water engine', () => {
     w.run(5, { x: 900, z: 900 });
     expect(w.engine.stats()).toMatchObject({ wet: 0, awake: false });
     expect(waterLook.uRippleBox.value.z).toBe(0);
+  });
+
+  it('answers when something drops into a well, for as long as it runs', () => {
+    const w = start(), at = { x: 32, z: 32 };
+    // Built, but not running yet.
+    expect(waterHit.splash).toBeNull();
+    w.run(30, at);
+    expect(w.engine.stats().peak).toBe(0);
+    waterHit.splash!(32, 5, 32, 0.8);
+    w.run(6, at);
+    expect(w.engine.stats().peak).toBeGreaterThan(0.01);
+    expect(w.engine.spray.mesh.visible).toBe(true);
+    const hit = waterLook.uHit.value;
+    expect([hit.x, hit.y, hit.w]).toEqual([32, 32, 0.8]);
+    expect(hit.z).toBeCloseTo(6 / 60, 3);
+    // Paused: the rings wait with everything else.
+    w.run(60, at, () => {});
+    const held = hit.z;
+    w.run(60, at, () => {});
+    expect(hit.z).toBe(held);
+    // Gone flying: the rings are over, not waiting for the player to land.
+    w.engine.frame(at, null, 9, 'high', true);
+    expect(hit.w).toBe(0);
+    waterHit.splash!(32, 5, 32, 0.8);
+    w.engine.dispose();
+    expect(waterHit.splash).toBeNull();
+    expect(hit.w).toBe(0);
   });
 
   it('gives back what the shared materials borrowed', () => {

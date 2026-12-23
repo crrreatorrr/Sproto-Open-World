@@ -219,6 +219,18 @@ varying vec3 vPuff;${GAPS_GLSL}`)
     this.next = (this.next + 1) % SPLASHES;
   }
 
+  /** Something `r` wide drops into a well: fine drops jump up all round it, and fall back inside the wall. */
+  crown(x: number, y: number, z: number, r: number, size: number, density: number, now: number): void {
+    const n = Math.round((24 + 50 * size) * density);
+    for (let i = 0; i < n; i++) {
+      // One in four jumps high and straight; the rest lean out.
+      const a = ((i + this.random()) / n) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), high = i % 4 === 0;
+      const up = (0.8 + 1.7 * size) * (0.55 + 0.5 * this.random()) * (high ? 1.4 : 1), out = (0.3 + 0.8 * size) * (0.4 + this.random()) * (high ? 0.4 : 1);
+      this.once(x + c * r, y + 0.01, z + s * r, c * out, up, s * out, 0, 0.009 + 0.015 * this.random() * (0.4 + size), 0.2, now);
+    }
+    this.sent();
+  }
+
   private write(i: number, x: number, y: number, z: number, t: number, vx: number, vy: number, vz: number, life: number, size: number, drag: number, period: number): void {
     this.from.setXYZW(i, x, y, z, t);
     this.toss.setXYZW(i, vx, vy, vz, life);

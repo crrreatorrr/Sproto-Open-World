@@ -3,7 +3,7 @@ import { CELL_SIZE, type CellData, type ColliderShape, type PropKind, type Water
 import { QUALITY, type QualityLevel } from '../../render/quality';
 import type { ReadonlySimView } from '../../sim/view';
 import { stemOf } from './features';
-import { STILL, waterLook } from './look';
+import { STILL, waterHit, waterLook } from './look';
 import { fallIn, modelsWithWater, waterIn, type ModelFall } from './modelShader';
 import { landing, type Drip, type ModelWater, type Pool, type Stream } from './modelWater';
 import { RippleField, STEP } from './RippleField';
@@ -136,11 +136,14 @@ export class WaterEngine {
     setStreakClock(now);
     const dt = Math.max(0, now - this.last);
     this.last = now;
+    // From its first frame, and not before: until then its shaders may still be compiling.
+    waterHit.splash = this.hit;
     if (quality !== this.quality) this.resize(quality);
     this.spray.frame(now, this.host.camera, this.host.height());
     if (away || !view) {
       this.calm();
       this.spray.mesh.visible = false;
+      waterLook.uHit.value.w = 0;
       return;
     }
     this.scan(focus, quality);
@@ -148,6 +151,7 @@ export class WaterEngine {
     this.tick = view.now;
     if (ticks > 0) this.tickedAt = now;
     const live = now - this.tickedAt < 0.25, inReach = this.follow(focus);
+    if (live) waterLook.uHit.value.z += dt;
     if (ticks > 0) this.waders.frame(view, inReach ? this.field : null, this.falls, this.streams, Math.min(ticks, 3), now, QUALITY[quality].particles);
     this.throwing?.frame(view, hand, view.entities.find((e) => e.progress) ?? null, now, dt, live, quality);
     if (live) this.gaps.frame(dt);
@@ -164,6 +168,13 @@ export class WaterEngine {
     }
     if (stepped || this.unsent) this.show();
   }
+
+  /** Something drops into still water: a well's bucket. A crown of drops, a hollow that rocks the pool, and rings. */
+  private readonly hit = (x: number, y: number, z: number, size: number): void => {
+    this.spray.crown(x, y, z, 0.34, size, QUALITY[this.quality ?? 'low'].particles, this.last);
+    this.field.press(x, z, 0.5, 0.05 + 0.1 * size, 0.4 + 0.4 * size);
+    waterLook.uHit.value.set(x, z, 0, size);
+  };
 
   /** For the debug tools and tests. */
   stats(): { cells: number; wet: number; awake: boolean; peak: number; streams: number; falls: number; landings: number; drips: number } {
@@ -337,6 +348,8 @@ export class WaterEngine {
     this.throwing?.dispose();
     this.waders.clear();
     this.gaps.clear();
+    if (waterHit.splash === this.hit) waterHit.splash = null;
+    waterLook.uHit.value.w = 0;
     this.surface.root.removeFromParent();
     this.surface.dispose();
     this.spray.dispose();

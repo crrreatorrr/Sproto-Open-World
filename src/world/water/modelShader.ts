@@ -164,7 +164,7 @@ const FRAGMENT_START = `
   vec3 wetBase = diffuseColor.rgb;
   vec4 wetRip = vec4(0.0);
   float wetRipple = 0.0;
-  vec2 wetBend = vec2(0.0);
+  vec2 wetBend = vec2(0.0), wetSlope = vec2(0.0);
   if (wetKind == 0.0) {
     float r = length(vWet.yz) * wetScale;
     if (vWet.w > 0.5) wetRip = rippleAt(vWetAt.xyz);
@@ -178,9 +178,17 @@ const FRAGMENT_START = `
     } else if (vWet.w > 1.5) {
       float drip = mod(uWaterTime, 2.7), front = r - 0.62 * drip;
       wetRipple = 1.5 * cos(front * 34.0) * exp(-20.0 * front * front - 0.6 * drip);
+      // The bucket sends out a few higher, longer rings when it goes in, and nothing drips until it is back.
+      if (uHit.w > 0.0) {
+        vec2 out_ = vWetAt.xz - uHit.xy;
+        float run = length(out_) - 0.25 - 0.8 * uHit.z, lift = 2.4 * uHit.w * exp(-7.0 * run * run - 0.8 * uHit.z);
+        wetRipple = wetRipple * smoothstep(8.0, 9.0, uHit.z) + lift * cos(run * 21.0);
+        wetSlope = -normalize(out_ + 1e-4) * 0.16 * lift * sin(run * 21.0);
+      }
     }
     // The slope goes up away from the light where a ripple faces it.
     wetRipple = clamp(wetRipple - 6.0 * dot(wetRip.xy, vec2(0.83, 0.55)), -1.0, 1.0);
+    wetRip.xy += wetSlope;
     wetBend = wetRip.xy * 0.5;
   }`;
 
@@ -339,6 +347,7 @@ function patch(m: THREE.Material, glows = false, rings: readonly Landing[] = [])
     for (const [from, to] of HANDOVER) shader.fragmentShader = shader.fragmentShader.replace(from, to);
     shader.fragmentShader = own(shader.fragmentShader)
       .replace('#include <common>', `#include <common>${SHARED}\nuniform vec4 uGaps[${GAPS}];${RIPPLE_GLSL}
+uniform vec4 uHit;
 const vec3 wetLight = ${glows ? GLOW : LIGHT};
 const bool wetRings = ${rings.length > 0};
 ${ringsAt(rings)}
@@ -353,6 +362,6 @@ float fallSeconds(float d) {
   };
   // The rings are written into the shader, so a fountain that has them has a program of its own.
   const rung = rings.length > 0 ? `|${ringsAt(rings)}` : '';
-  m.customProgramCacheKey = () => `${key}|model-water-v9${rung}`;
+  m.customProgramCacheKey = () => `${key}|model-water-v10${rung}`;
   m.needsUpdate = true;
 }
