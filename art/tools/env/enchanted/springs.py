@@ -250,9 +250,9 @@ class Spring(Green):
 
 
 if __name__ == '__main__':
-    from enchanted.crown import Crown
+    from enchanted.glass_orchard import GlassOrchard
     from enchanted.pearl import Pearl
-    builders = {"sprout_fountain": Crown, "bellmere_fountain": Pearl}
+    builders = {"sprout_fountain": GlassOrchard, "bellmere_fountain": Pearl}
     names = ('sprout_fountain','bellmere_fountain','sprout_well','bellmere_well','river_well')
     for name in ek.only_args() or names:
         assert name in names
