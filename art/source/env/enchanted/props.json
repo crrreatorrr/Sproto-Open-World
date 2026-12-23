@@ -235,6 +235,15 @@
   "wf_rope_bridge": {
     "landmark": true
   },
+  "zen_belfry": {
+    "landmark": false
+  },
+  "zen_lantern_screen": {
+    "landmark": false
+  },
+  "zen_teahouse": {
+    "landmark": true
+  },
   "zen_bridge": {
     "landmark": true
   },
