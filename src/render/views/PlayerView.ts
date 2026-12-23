@@ -3,6 +3,7 @@ import type { AssetLoader, ModelInstance } from '../../assets/AssetLoader';
 import type { Priority } from '../../assets/RequestQueue';
 import { OFFHAND_SOCKET, STAFF_SOCKET, WEAPON_SOCKET, type ModelKey } from '../../assets/manifest';
 import { PLAYER_MOVES, ROLL, clipTiming, type PlayerMoveId } from '../../content/combat';
+import { MOUNT } from '../../content/mounts';
 import { isJetpack } from '../../content/items';
 import { PLAYER_MOVE_TIMING } from '../../content/generated/playerMoveTiming';
 import { BACKSTEP, PLUNGE } from '../../content/packs/m7';
@@ -76,7 +77,7 @@ const GALLOP_LEAN_SPEEDS: readonly [number, number] = [10.5, 15];
 /** How quickly the lean follows the speed (1/s). */
 const LEAN_RATE = 5;
 /** The lean turns about the saddle, this high above the rider's feet origin (m), so the seat stays put. */
-const SEAT_HEIGHT = 1.28;
+const SEAT_HEIGHT = MOUNT.saddleHeight;
 /** At a gallop the body rides the saddle's bounce a little harder than the saddle itself moves. */
 const BOUNCE_GAIN = 0.15;
 /** It also rocks with the bounce (radians per metre the saddle is above its average height). */

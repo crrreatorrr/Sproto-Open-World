@@ -14,12 +14,12 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
       "a": [
         0.599,
         0.9721,
-        0.4161
+        0.4162
       ],
       "b": [
         -1.0626,
         1.6595,
-        -0.1789
+        -0.1788
       ]
     },
     {
@@ -32,7 +32,7 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
       "b": [
         -1.1311,
         1.5198,
-        0.1537
+        0.1538
       ]
     },
     {
@@ -43,9 +43,9 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
         -0.2407
       ],
       "b": [
-        -1.0621,
+        -1.0622,
         1.4097,
-        0.5049
+        0.505
       ]
     },
     {
@@ -53,7 +53,7 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
       "a": [
         0.3718,
         1.2421,
-        -0.6077
+        -0.6076
       ],
       "b": [
         -0.7315,
@@ -66,25 +66,25 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
       "a": [
         -0.0836,
         1.211,
-        -0.7377
+        -0.7376
       ],
       "b": [
         -0.2439,
         1.265,
-        1.1488
+        1.1489
       ]
     },
     {
       "tick": 13,
       "a": [
-        -0.4292,
+        -0.4293,
         1.2634,
         -0.6456
       ],
       "b": [
         0.1636,
         1.1665,
-        1.1507
+        1.1508
       ]
     },
     {
@@ -97,15 +97,15 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
       "b": [
         0.4718,
         0.9924,
-        1.0209
+        1.021
       ]
     },
     {
       "tick": 15,
       "a": [
-        -0.8175,
+        -0.8176,
         1.499,
-        -0.1127
+        -0.1126
       ],
       "b": [
         0.7415,
@@ -136,7 +136,7 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
         -0.4057
       ],
       "b": [
-        0.6769,
+        0.6768,
         1.3699,
         0.7339
       ]
@@ -164,7 +164,7 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
       "b": [
         -0.208,
         1.3464,
-        0.9815
+        0.9816
       ]
     },
     {
@@ -177,26 +177,26 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
       "b": [
         -0.463,
         1.3202,
-        0.9092
+        0.9093
       ]
     },
     {
       "tick": 12,
       "a": [
-        0.5224,
+        0.5223,
         1.201,
         -0.6768
       ],
       "b": [
         -0.6985,
         1.3196,
-        0.7664
+        0.7665
       ]
     },
     {
       "tick": 13,
       "a": [
-        0.695,
+        0.6949,
         1.2206,
         -0.466
       ],
@@ -218,7 +218,7 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
       "b": [
         -0.6492,
         1.5457,
-        0.856
+        0.8559
       ]
     },
     {
@@ -226,7 +226,7 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
       "a": [
         0.2866,
         1.4705,
-        -0.6311
+        -0.6312
       ],
       "b": [
         -0.4324,
@@ -244,7 +244,7 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
       "b": [
         -0.1042,
         0.4751,
-        0.9634
+        0.9633
       ]
     },
     {
@@ -257,7 +257,7 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
       "b": [
         -0.1044,
         0.4541,
-        0.9559
+        0.9558
       ]
     },
     {
@@ -278,12 +278,12 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
       "a": [
         -0.1463,
         1.6657,
-        -0.482
+        -0.4821
       ],
       "b": [
         -0.1045,
         0.4186,
-        0.9429
+        0.9428
       ]
     }
   ],
@@ -361,7 +361,7 @@ export const PLAYER_HITBOXES: Record<string, readonly { tick: number; a: readonl
         -0.4527
       ],
       "b": [
-        0.416,
+        0.4159,
         1.0452,
         1.181
       ]
