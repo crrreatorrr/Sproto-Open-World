@@ -65,6 +65,15 @@ function stripDefaults(glb) {
   const view = new DataView(glb.buffer, glb.byteOffset, glb.byteLength);
   const jsonLen = view.getUint32(12, true);
   const json = JSON.parse(new TextDecoder().decode(glb.subarray(20, 20 + jsonLen)));
+  // Store bind transforms to sub-micrometre precision. The source exports
+  // double-precision noise on every finger. Keep socket contracts verbatim.
+  for (const node of json.nodes) {
+    if (node.name?.startsWith('mixamorig:')) {
+      for (const key of ['translation', 'rotation', 'scale']) {
+        if (node[key]) node[key] = node[key].map((v) => +v.toFixed(7));
+      }
+    }
+  }
   for (const anim of json.animations ?? []) for (const s of anim.samplers) if (s.interpolation === 'LINEAR') delete s.interpolation;
   for (const a of json.accessors ?? []) {
     if (a.byteOffset === 0) delete a.byteOffset;
