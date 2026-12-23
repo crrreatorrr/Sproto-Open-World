@@ -112,6 +112,22 @@ describe('WaterLayer', () => {
     );
   });
 
+  it('separates the mushroom pulses from canopy glass and lanterns with overlapping UVs', () => {
+    const orchard = new THREE.MeshStandardMaterial({ vertexColors: true });
+    const hall = new THREE.MeshStandardMaterial({ vertexColors: true });
+    patchSpringWater(orchard);
+    patchSpringWater(hall, true);
+    expect(hall.customProgramCacheKey()).not.toBe(orchard.customProgramCacheKey());
+    for (const material of [orchard, hall]) {
+      const shader = { vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader, uniforms: {} };
+      material.onBeforeCompile(shader as unknown as THREE.WebGLProgramParametersWithUniforms, undefined as unknown as THREE.WebGLRenderer);
+      expect(shader.uniforms).toHaveProperty('uWaterTime', waterClock);
+      const variant = 'const bool spores = ' + (material === hall);
+      expect(shader.vertexShader).toContain(variant);
+      expect(shader.fragmentShader).toContain(variant);
+    }
+  });
+
   it('keeps the Maple rain curtain on its own program and the shared clock', () => {
     const curtain = new THREE.MeshStandardMaterial({ vertexColors: true });
     const spring = new THREE.MeshStandardMaterial({ vertexColors: true });
