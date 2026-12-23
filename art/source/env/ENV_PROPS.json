@@ -13,12 +13,40 @@
       "kit": "sproutvale-details",
       "landmark": false
     },
+    "bellmere_barn": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "bellmere_bazaar": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "bellmere_foundry": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "bellmere_fountain": {
+      "kit": "enchanted",
+      "landmark": true
+    },
     "bellmere_herb_crate": {
       "kit": "sproutvale-details",
       "landmark": false
     },
     "bellmere_laundry_airer": {
       "kit": "giant-groves",
+      "landmark": false
+    },
+    "bellmere_shed": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "bellmere_silo": {
+      "kit": "enchanted",
+      "landmark": true
+    },
+    "bellmere_well": {
+      "kit": "enchanted",
       "landmark": false
     },
     "frostspine_bent_spruce": {
@@ -69,6 +97,26 @@
       "kit": "giant-groves",
       "landmark": false
     },
+    "mistwatch_lookout": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "mistwatch_tent": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "mountains_eyrie_camp": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "mountains_fountain": {
+      "kit": "enchanted",
+      "landmark": true
+    },
+    "mountains_tarnhollow_inn": {
+      "kit": "enchanted",
+      "landmark": false
+    },
     "mtn_boulder": {
       "kit": "mountains",
       "landmark": false
@@ -110,7 +158,7 @@
       "landmark": false
     },
     "mtn_rope_bridge": {
-      "kit": "mountains",
+      "kit": "enchanted",
       "landmark": true
     },
     "mtn_snow_drift": {
@@ -118,11 +166,11 @@
       "landmark": false
     },
     "mtn_steps": {
-      "kit": "mountains",
+      "kit": "enchanted",
       "landmark": false
     },
     "mtn_watchtower_ruin": {
-      "kit": "mountains",
+      "kit": "enchanted",
       "landmark": true
     },
     "mtn_wildflowers": {
@@ -137,12 +185,80 @@
       "kit": "giant-groves",
       "landmark": false
     },
+    "pacha_arena_ember": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "pacha_arena_frost": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "pacha_arena_ink": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "pacha_arena_storm": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "pacha_fennel_workshop": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "pacha_floating_tomes": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "pacha_fountain": {
+      "kit": "enchanted",
+      "landmark": true
+    },
     "pacha_heartwood_tree": {
       "kit": "trees",
       "landmark": true
     },
+    "pacha_library_shelf": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "pacha_library_wall": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "pacha_mist_bridge": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "pacha_moon_gate": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "pacha_root_bridge": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "pacha_spellbook_stall": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "pacha_spellcourt": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "pacha_target_post": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "pacha_wizards_spire": {
+      "kit": "enchanted",
+      "landmark": true
+    },
     "quarry_ore_sorter": {
       "kit": "sproutvale-details",
+      "landmark": false
+    },
+    "river_barn": {
+      "kit": "enchanted",
       "landmark": false
     },
     "river_birch": {
@@ -166,19 +282,31 @@
       "landmark": false
     },
     "river_bridge": {
-      "kit": "river",
+      "kit": "enchanted",
       "landmark": true
     },
     "river_cattails": {
       "kit": "river",
       "landmark": false
     },
+    "river_cottage": {
+      "kit": "enchanted",
+      "landmark": false
+    },
     "river_dock": {
-      "kit": "river",
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "river_farm_bridge": {
+      "kit": "enchanted",
       "landmark": false
     },
     "river_foam_ring": {
       "kit": "river",
+      "landmark": false
+    },
+    "river_house": {
+      "kit": "enchanted",
       "landmark": false
     },
     "river_lilypads": {
@@ -186,7 +314,7 @@
       "landmark": false
     },
     "river_mill": {
-      "kit": "river",
+      "kit": "enchanted",
       "landmark": true
     },
     "river_mill_wheel": {
@@ -197,8 +325,28 @@
       "kit": "trees",
       "landmark": false
     },
+    "river_shed": {
+      "kit": "enchanted",
+      "landmark": false
+    },
     "river_shoal": {
       "kit": "river",
+      "landmark": false
+    },
+    "river_silo": {
+      "kit": "enchanted",
+      "landmark": true
+    },
+    "river_sluice": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "river_sprig_hut": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "river_well": {
+      "kit": "enchanted",
       "landmark": false
     },
     "river_willow": {
@@ -217,12 +365,48 @@
       "kit": "sproutvale-details",
       "landmark": false
     },
+    "rootdeep_dreamgate": {
+      "kit": "enchanted",
+      "landmark": false
+    },
     "rootdeep_glowstone": {
       "kit": "sproutvale-details",
       "landmark": false
     },
     "rootdeep_lantern_pods": {
       "kit": "sproutvale-details",
+      "landmark": false
+    },
+    "sprout_barn": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "sprout_cottage": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "sprout_fountain": {
+      "kit": "enchanted",
+      "landmark": true
+    },
+    "sprout_palace": {
+      "kit": "enchanted",
+      "landmark": true
+    },
+    "sprout_silo": {
+      "kit": "enchanted",
+      "landmark": true
+    },
+    "sprout_stall": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "sprout_water_tower": {
+      "kit": "enchanted",
+      "landmark": true
+    },
+    "sprout_well": {
+      "kit": "enchanted",
       "landmark": false
     },
     "sproutvale_waystone": {
@@ -250,15 +434,15 @@
       "landmark": false
     },
     "town_bridge": {
-      "kit": "town",
+      "kit": "enchanted",
       "landmark": true
     },
     "town_canal_wall": {
-      "kit": "town",
+      "kit": "enchanted",
       "landmark": false
     },
     "town_clock_tower": {
-      "kit": "town",
+      "kit": "enchanted",
       "landmark": true
     },
     "town_cobble_patch": {
@@ -270,23 +454,23 @@
       "landmark": false
     },
     "town_house_blue": {
-      "kit": "town",
+      "kit": "enchanted",
       "landmark": false
     },
     "town_house_corner": {
-      "kit": "town",
+      "kit": "enchanted",
       "landmark": false
     },
     "town_house_narrow": {
-      "kit": "town",
+      "kit": "enchanted",
       "landmark": false
     },
     "town_house_red": {
-      "kit": "town",
+      "kit": "enchanted",
       "landmark": false
     },
     "town_keep": {
-      "kit": "town",
+      "kit": "enchanted",
       "landmark": true
     },
     "town_lamp": {
@@ -294,7 +478,7 @@
       "landmark": false
     },
     "town_market_stall": {
-      "kit": "town",
+      "kit": "enchanted",
       "landmark": false
     },
     "town_planter": {
@@ -306,7 +490,7 @@
       "landmark": false
     },
     "town_stairs": {
-      "kit": "town",
+      "kit": "enchanted",
       "landmark": false
     },
     "watchtower_supply_rack": {
@@ -382,7 +566,7 @@
       "landmark": false
     },
     "wf_rope_bridge": {
-      "kit": "waterfalls",
+      "kit": "enchanted",
       "landmark": true
     },
     "wf_stone_steps": {
@@ -422,8 +606,12 @@
       "landmark": false
     },
     "zen_bridge": {
-      "kit": "zen",
+      "kit": "enchanted",
       "landmark": true
+    },
+    "zen_fountain": {
+      "kit": "enchanted",
+      "landmark": false
     },
     "zen_gravel_lines": {
       "kit": "zen",
@@ -450,7 +638,7 @@
       "landmark": false
     },
     "zen_pagoda": {
-      "kit": "zen",
+      "kit": "enchanted",
       "landmark": true
     },
     "zen_rock_low": {
@@ -470,11 +658,11 @@
       "landmark": false
     },
     "zen_temple": {
-      "kit": "zen",
+      "kit": "enchanted",
       "landmark": true
     },
     "zen_temple_steps": {
-      "kit": "zen",
+      "kit": "enchanted",
       "landmark": false
     },
     "zen_terrace_wall": {
@@ -482,7 +670,7 @@
       "landmark": false
     },
     "zen_torii": {
-      "kit": "zen",
+      "kit": "enchanted",
       "landmark": true
     }
   }

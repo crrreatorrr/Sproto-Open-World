@@ -35,6 +35,7 @@ export interface StreamerHost {
   uploads: UploadBudget;
   props: PropHost;
   grass: THREE.Texture;
+  districtLight?: THREE.Texture;
   rock: THREE.Texture;
   sleep(ms: number): Promise<void>;
 }
@@ -158,7 +159,7 @@ export class CellStreamer {
     this.root.name = 'world';
     this.terrain.name = 'terrain';
     this.horizon = new Horizon(m);
-    this.material = terrainMaterial(host.grass, host.rock, m.splatLayers, this.horizon.uniforms);
+    this.material = terrainMaterial(host.grass, host.rock, m.splatLayers, this.horizon.uniforms, host.districtLight);
     this.ground = new GroundBatch(this.material);
     this.terrain.add(this.ground.mesh);
     this.props = new PropInstancer(m.props, host.props);
@@ -184,9 +185,9 @@ export class CellStreamer {
   }
 
   /** How far the world is shown: rings of cells, and the props' draw-distance scale (the graphics quality). */
-  setView(rings: number, scale: number, ahead?: number): void {
+  setView(rings: number, scale: number, ahead?: number, title = false): void {
     this.shownRings = rings;
-    this.props.configure(rings, scale, ahead);
+    this.props.configure(rings, scale, ahead, title);
   }
 
   /**

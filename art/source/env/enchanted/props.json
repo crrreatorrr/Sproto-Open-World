@@ -1,0 +1,223 @@
+{
+  "bellmere_barn": {
+    "landmark": false
+  },
+  "bellmere_bazaar": {
+    "landmark": false
+  },
+  "bellmere_foundry": {
+    "landmark": false,
+    "building": "bld_foundry"
+  },
+  "bellmere_fountain": {
+    "landmark": true
+  },
+  "bellmere_shed": {
+    "landmark": false
+  },
+  "bellmere_silo": {
+    "landmark": true
+  },
+  "bellmere_well": {
+    "landmark": false
+  },
+  "mistwatch_lookout": {
+    "landmark": false
+  },
+  "mistwatch_tent": {
+    "landmark": false,
+    "building": "bld_mistwatch_camp"
+  },
+  "mountains_fountain": {
+    "landmark": true
+  },
+  "mountains_eyrie_camp": {
+    "landmark": false,
+    "building": "bld_eyrie_camp"
+  },
+  "mountains_tarnhollow_inn": {
+    "landmark": false,
+    "building": "bld_tarnhollow_inn"
+  },
+  "mtn_rope_bridge": {
+    "landmark": true
+  },
+  "mtn_steps": {
+    "landmark": false
+  },
+  "mtn_watchtower_ruin": {
+    "landmark": true
+  },
+  "pacha_arena_ember": {
+    "landmark": false,
+    "building": "bld_warden_arenas"
+  },
+  "pacha_arena_frost": {
+    "landmark": false
+  },
+  "pacha_arena_ink": {
+    "landmark": false
+  },
+  "pacha_arena_storm": {
+    "landmark": false
+  },
+  "pacha_fennel_workshop": {
+    "landmark": false,
+    "building": "bld_fennel_workshop"
+  },
+  "pacha_floating_tomes": {
+    "landmark": false
+  },
+  "pacha_fountain": {
+    "landmark": true
+  },
+  "pacha_library_shelf": {
+    "landmark": false
+  },
+  "pacha_library_wall": {
+    "landmark": false,
+    "building": "bld_moonlit_library"
+  },
+  "pacha_mist_bridge": {
+    "landmark": false
+  },
+  "pacha_moon_gate": {
+    "landmark": false
+  },
+  "pacha_root_bridge": {
+    "landmark": false,
+    "building": "bld_root_bridges"
+  },
+  "pacha_spellbook_stall": {
+    "landmark": false,
+    "building": "bld_spellbook_stall"
+  },
+  "pacha_spellcourt": {
+    "landmark": false,
+    "building": "bld_spellcourt"
+  },
+  "pacha_target_post": {
+    "landmark": false
+  },
+  "pacha_wizards_spire": {
+    "landmark": true,
+    "building": "bld_wizards_spire"
+  },
+  "river_barn": {
+    "landmark": false
+  },
+  "river_bridge": {
+    "landmark": true
+  },
+  "river_cottage": {
+    "landmark": false
+  },
+  "river_dock": {
+    "landmark": false
+  },
+  "river_farm_bridge": {
+    "landmark": false
+  },
+  "river_house": {
+    "landmark": false
+  },
+  "river_mill": {
+    "landmark": true
+  },
+  "river_shed": {
+    "landmark": false
+  },
+  "river_silo": {
+    "landmark": true
+  },
+  "river_sluice": {
+    "landmark": false,
+    "building": "bld_weir_sluice"
+  },
+  "river_sprig_hut": {
+    "landmark": false,
+    "building": "bld_sprig_hut"
+  },
+  "river_well": {
+    "landmark": false
+  },
+  "rootdeep_dreamgate": {
+    "landmark": false,
+    "building": "bld_dreamgate"
+  },
+  "sprout_barn": {
+    "landmark": false
+  },
+  "sprout_cottage": {
+    "landmark": false
+  },
+  "sprout_fountain": {
+    "landmark": true
+  },
+  "sprout_palace": {
+    "landmark": true
+  },
+  "sprout_silo": {
+    "landmark": true
+  },
+  "sprout_stall": {
+    "landmark": false
+  },
+  "sprout_water_tower": {
+    "landmark": true
+  },
+  "sprout_well": {
+    "landmark": false
+  },
+  "town_bridge": {
+    "landmark": true
+  },
+  "town_canal_wall": {
+    "landmark": false
+  },
+  "town_clock_tower": {
+    "landmark": true
+  },
+  "town_house_blue": {
+    "landmark": false
+  },
+  "town_house_corner": {
+    "landmark": false
+  },
+  "town_house_narrow": {
+    "landmark": false
+  },
+  "town_house_red": {
+    "landmark": false
+  },
+  "town_keep": {
+    "landmark": true
+  },
+  "town_market_stall": {
+    "landmark": false
+  },
+  "town_stairs": {
+    "landmark": false
+  },
+  "wf_rope_bridge": {
+    "landmark": true
+  },
+  "zen_bridge": {
+    "landmark": true
+  },
+  "zen_fountain": {
+    "landmark": false
+  },
+  "zen_pagoda": {
+    "landmark": true
+  },
+  "zen_temple": {
+    "landmark": true
+  },
+  "zen_temple_steps": {
+    "landmark": false
+  },
+  "zen_torii": {
+    "landmark": true
+  }
+}

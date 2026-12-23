@@ -93,6 +93,7 @@ Making one:
   ```bash
   npm run bake:world -- <region>
   npm run bake:map
+  npm run bake:districts
   npm run bake:world -- <region> --check
   npm run check:assets
   npm run build
@@ -100,6 +101,12 @@ Making one:
   ```
 
   `<region>` is the world-src folder (`pacha`, `mountains`, `river`, `town`, `zen`, `waterfalls`, `rootdeep`, `sproutvale`). The bake deletes every file it did not write, the map picture included, so `npm run bake:map` redraws `map.webp` afterwards. Anything placed in Sproutvale's village cells counts toward the 6 MiB critical download: check `npm run budgets`.
+
+### Lighting and ground textures
+
+After changing buildings, plants or paths, bake the affected regions and then run `npm run bake:districts` once. The tool projects the static meshes along the sun direction onto the ground at each prop's base. It writes contact shadows and pools of lantern light to `public/assets/textures/environment/districts.webp`. Run `npm run bake:districts -- --check` to compare a fresh bake with the saved texture.
+
+The ordered entries in `src/world/districtLight.json` give the region, centre X, centre Z and square width in metres for each of the eight tiles. The renderer uses the same centres to blend the local sun and sky colours into daylight along the approaches. Keep the tiles clear of each other. Run `node tools/paint-meadow.mjs` to regenerate the separate seamless grass texture after changing its brush recipe.
 
 ### Interactables and placed objects
 

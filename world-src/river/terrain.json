@@ -777,7 +777,22 @@
       "flatten": 1.9,
       "falloff": 5,
       "strength": 0.75
-    }
+    },
+    {"id": "seed_yard", "points": [[620, 596], [625, 602], [639, 608], [651, 610], [661, 606]], "halfWidth": 1.18, "flatten": 0, "falloff": 2.88, "strength": 0},
+    {"id": "willow_green", "points": [[701, 652], [713, 650], [727, 644.8], [740, 642], [745, 631], [758, 620]], "halfWidth": 1.4, "flatten": 0, "falloff": 3.1, "strength": 0},
+    {"id": "sprig_walk", "points": [[727, 644.8], [726, 641], [722, 636]], "halfWidth": 0.88, "flatten": 0, "falloff": 2.58, "strength": 0},
+    {"id": "cottage_walk", "points": [[740, 642], [743, 651], [746, 667], [746, 684]], "halfWidth": 1.37, "flatten": 0, "falloff": 3.07, "strength": 0},
+    {"id": "east_shed", "points": [[743, 651], [756, 648], [765, 643], [770, 638]], "halfWidth": 1.1, "flatten": 0, "falloff": 2.8, "strength": 0},
+    {"id": "harvest_yard", "points": [[1196, 833], [1214, 837], [1229, 839], [1240, 844], [1254, 860]], "halfWidth": 1.32, "flatten": 0, "falloff": 3.02, "strength": 0},
+    {"id": "field_shelter", "points": [[1247, 657], [1257, 662]], "halfWidth": 1.08, "flatten": 0, "falloff": 2.78, "strength": 0},
+    {"id": "well_garden", "points": [[717, 649], [722, 653], [727, 655.6], [732.4, 655.3], [734.3, 650.8], [732, 645]], "halfWidth": 1.04, "flatten": 0, "falloff": 2.74, "strength": 0},
+    {"id": "birch_landing", "points": [[745, 631], [754, 628], [759, 624], [760.5, 619.8]], "halfWidth": 0.92, "flatten": 0, "falloff": 2.62, "strength": 0},
+    {"id": "little_cottage", "points": [[745.5, 662], [750, 664.5], [756, 661], [757, 665], [761.6, 669.5]], "halfWidth": 0.94, "flatten": 0, "falloff": 2.64, "strength": 0},
+    {"id": "kitchen_plot", "points": [[767, 641.5], [772, 641.6], [776, 644], [780.9, 644.5], [781, 648.4]], "halfWidth": 0.89, "flatten": 0, "falloff": 2.59, "strength": 0},
+    {"id": "lane_herbalist", "points": [[754, 648.5], [753, 643], [752.5, 638]], "halfWidth": 0.9, "flatten": 0, "falloff": 2.6, "strength": 0},
+    {"id": "cart_walk", "points": [[706, 663], [711, 657], [713, 650]], "halfWidth": 1, "flatten": 0, "falloff": 2.7, "strength": 0},
+    {"id": "granny_garden", "points": [[720, 669.5], [730, 668], [738, 668], [746, 665]], "halfWidth": 1.15, "flatten": 0, "falloff": 2.85, "strength": 0},
+    {"id": "orchard_spur", "points": [[705, 602], [698, 605], [687, 608], [679, 610], [671, 607], [668, 604]], "halfWidth": 1.22, "flatten": 0, "falloff": 2.92, "strength": 0}
   ],
   "carve": [],
   "bowl": [],

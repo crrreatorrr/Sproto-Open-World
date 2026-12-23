@@ -84,6 +84,10 @@ def mat_water():
     return _vc_material('fx_water', alpha=0.85)
 
 
+def mat_spring():
+    return _vc_material('fx_water_spring')
+
+
 def mat_glow():
     return _vc_material('fx_glow', emission=2.0)
 

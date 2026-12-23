@@ -91,7 +91,7 @@ export function fadeMaterial<T extends THREE.Material>(base: T, shared: PropFade
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBrushUv = vec2(position.x + 0.39 * position.y, position.z + 0.73 * position.y) * 0.84;');
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', '#include <common>\nuniform sampler2D uBrushGrain;\nvarying vec2 vBrushUv;')
-        .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= 0.82 + 0.36 * texture2D(uBrushGrain, vBrushUv).r;');
+        .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= 0.64 + 0.46 * texture2D(uBrushGrain, vBrushUv).r + 0.26 * texture2D(uBrushGrain, vBrushUv * 0.27).r;');
     }
     shader.uniforms.uPropCam = shared.cam;
     shader.uniforms.uPropTime = shared.time;
@@ -103,6 +103,6 @@ export function fadeMaterial<T extends THREE.Material>(base: T, shared: PropFade
       .replace('#include <common>', '#include <common>\nvarying vec2 vPropFade;')
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${FRAGMENT_MAIN}`);
   };
-  m.customProgramCacheKey = () => `${baseKey}|prop-fade-v4|${grain ? 1 : 0}`;
+  m.customProgramCacheKey = () => `${baseKey}|prop-fade-v5|${grain ? 1 : 0}`;
   return m;
 }

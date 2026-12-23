@@ -1,0 +1,2 @@
+# Baked terrain heights and ground textures must round-trip byte for byte.
+public/world/*/cells/*.bin binary

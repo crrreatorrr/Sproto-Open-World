@@ -1,3 +1,4 @@
+import { BLUE_FOUNTAIN as basin } from './fountain';
 import type { ColliderShape, PropKind } from './format';
 
 type Point = [number, number, number];
@@ -49,8 +50,8 @@ function stairs(width: number, run: number, rise: number, treads: number): Local
   return shapes;
 }
 
-/** Pacha's greybox bridges (tools/build-greybox-props.mjs): a 6 m deck 30 m long along z, with rails. */
-const greyboxBridge = (): LocalShape[] => [
+/** Pacha's root and mist bridges: a 6 m deck 30 m long along z, with rails. */
+const pachaBridge = (): LocalShape[] => [
   box([0, 0.15, 0], [3, 0.15, 15]),
   ...[-2.75, 2.75].map((x) => box([x, 0.75, 0], [0.25, 0.45, 15])),
 ];
@@ -61,6 +62,74 @@ const rope = (half: number, width: number, sag: number, y: number) =>
 /** Physical subparts at scale one, in GLB coordinates measured from the mesh pivot. Simple
  * props keep the manifest's primitive. The quarry's lock barrier is owned by the quest system. */
 const PROFILES: Record<string, LocalShape[]> = {
+  // The shallow reflecting pool is walkable. Only the bronze cube is solid overhead.
+  zen_fountain: [
+    box([0, 0.1, 0], [4.4, 0.1, 4.4]),
+    box([0, 3.06, 0], [1.34, 1.34, 1.34]),
+  ],
+  // The cisterns and upper structures have separate collision profiles.
+  sprout_fountain: [
+    // Palace Green has two shallow treads outside the raised sitting rim.
+    post(0, 0, basin.steps, 0, 0.15), post(0, 0, 5, 0.15, 0.32), post(0, 0, basin.radius, 0.32, basin.rim),
+    post(0, 0, basin.capRadius, basin.rim, basin.cap), post(0, 0, 0.78, basin.cap, 6.58),
+    ...Array.from({ length: 8 }, (_, i) => {
+      const angle = (i + 0.5) * Math.PI / 4;
+      return post(2.96 * Math.sin(angle), 2.96 * Math.cos(angle), 0.22, 1.32, 6.58);
+    }),
+    post(0, 0, 3.0, 6.58, 7.45), post(0, 0, 2.2, 7.45, 8.45),
+    post(0, 0, 1.1, 8.45, 10.28), post(0, 0, 0.47, 10.28, 13.01),
+  ],
+  // Shallow step, pool and progressively narrower stack of leaning books.
+  pacha_fountain: [
+    post(0, 0, 3.71, 0, 0.14), post(0, 0, 3.34, 0.14, 1.01),
+    box([0.04, 1.52, 0.4], [1.12, 0.51, 0.81]),
+    box([-1.06, 2.23, 0.28], [1.65, 0.25, 1]),
+    box([0.48, 3.3, 0], [1.92, 0.82, 0.99]),
+    box([-0.54, 4.82, -0.5], [2.02, 0.72, 0.94]),
+    box([0.11, 6.8, -1.09], [1.98, 1.26, 1]),
+    post(0.25, -0.62, 0.46, 8.06, 9.61),
+  ],
+  bellmere_fountain: [
+    // Pearl Tide. Local +Z faces the star medallion. The conches are off-axis.
+    post(0, 0, 3.49, 0, 0.186), post(0, 0, 3.39, 0.186, 0.815),
+    post(0, -0.44, 0.62, 0.79, 1.64), post(-1.17, -0.45, 0.53, 1.43, 2.31),
+    post(-2.36, 0.68, 0.29, 0.8, 2.16), post(1.63, 0, 0.32, 0.8, 2.29),
+    post(0.2, 0.21, 1.18, 2.03, 2.39), post(0.2, 0.21, 1.76, 2.39, 2.87),
+    post(-1.63, -0.34, 0.47, 2.31, 3.7), post(-0.8, -0.34, 0.51, 3.6, 4.36),
+    post(2.17, 0.21, 0.32, 2.21, 4.28), post(-0.41, 0.04, 1.04, 4.65, 5.23),
+    post(0.96, -0.36, 0.46, 4.37, 5.96), post(-1.71, 0, 0.32, 4.45, 6.19),
+    post(-0.24, -0.31, 0.6, 6.08, 7.72), post(0.245, -0.084, 0.294, 7.72, 8.4),
+  ],
+  // Aurora Lens. A jumpable pool, a narrow stem, then the rounded glass crown.
+  mountains_fountain: [
+    post(0, 0, 3, 0, 1.055), post(0, 0, 1.01, 1.055, 1.61),
+    post(0, 0, .57, 1.61, 2.76), post(0, 0, 1.08, 2.76, 3.4),
+    post(0, 0, 1.65, 3.4, 5.73), post(0, 0, 1.32, 5.73, 6.64),
+    post(0, 0, .83, 6.64, 7.18), post(0, 0, .39, 7.18, 8.34),
+  ],
+  sprout_palace: [
+    box([0, 2.52, 0], [10.57, 2.52, 4.84]),
+    box([0, 4.14, 0.74], [4.16, 4.14, 5.46]),
+    ...[-1, 1].flatMap((s) => [
+      post(s * 10.48, 4.12, 2.33, 0, 7.3),
+      box([s * 6.36, 1.1, 5], [2.25, 1.1, 0.36]),
+      post(s * 2.15, 6.5, 0.33, 1, 4.42),
+      post(s * 3.35, 7.41, 0.49, 0.82, 2.4),
+    ]),
+    // Six 18 cm risers under one continuous slope, then the landing.
+    ...stairs(7.78, 3, 1.08, 6).map(s => ({ ...s, pos: [s.pos[0], s.pos[1], s.pos[2] + 8.41] as Point })),
+    box([0, 0.54, 6.55], [3.59, 0.54, 0.52]),
+  ],
+  sprout_water_tower: [
+    ...[-1, 1].flatMap(x => [-1, 1].map(z => box([x * 3.35, 5, z * 3.35], [0.84, 5, 0.84]))),
+    box([5.2, 0.44, 0.25], [0.81, 0.44, 1.55]),
+    post(0, 0, 5.05, 9.52, 19.15),
+  ],
+  sprout_silo: [
+    post(0, 0, 4.25, 0, 15),
+    box([0.3, 1.48, 4.88], [0.72, 1.48, 0.61]),
+    post(-2.12, 4.67, 0.63, 0, 1.1),
+  ],
   town_bridge: bridge(8, 3, (x) => 3.5 - 0.3 * (x / 8) ** 2, 0.65, 0.38, { span: 4, spring: 0.2, rise: 2.8 }),
   river_bridge: bridge(11, 2.25, (x) => 4 - 1.75 * (x / 11) ** 2, 0.65, 0.45, { span: 6, spring: 0, rise: 3 }),
   zen_bridge: [
@@ -97,8 +166,8 @@ const PROFILES: Record<string, LocalShape[]> = {
   grove_hay: [box([0, 0.55, 0], [0.94, 0.55, 0.54])],
   grove_scarecrow: [post(0, 0, 0.19, 0, 2.4), box([0, 1.59, 0], [1.05, 0.13, 0.15])],
   grove_pumpkin: [post(0, 0, 0.8, -0.04, 0.95)],
-  pacha_root_bridge: greyboxBridge(),
-  pacha_mist_bridge: greyboxBridge(),
+  pacha_root_bridge: pachaBridge(),
+  pacha_mist_bridge: pachaBridge(),
 };
 
 export function propProfile(kind: PropKind): readonly LocalShape[] | undefined {

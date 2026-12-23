@@ -25,7 +25,7 @@ import path from 'node:path';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SOURCE = path.join(ROOT, 'art/source/env');
 const OUT = path.join(ROOT, 'public/assets/models/props');
-const KITS = ['town', 'mountains', 'river', 'waterfalls', 'zen', 'sproutvale-details', 'giant-groves', 'trees'];
+const KITS = ['town', 'mountains', 'river', 'waterfalls', 'zen', 'sproutvale-details', 'giant-groves', 'trees', 'enchanted'];
 const LOD1_RATIO = 0.3;
 const LOD1_ERROR = 0.05;
 
@@ -79,7 +79,7 @@ const weldByPosition = () => (doc) => {
 const dropUnusedUvs = () => (doc) => {
   for (const mesh of doc.getRoot().listMeshes()) {
     for (const prim of mesh.listPrimitives()) {
-      if (!prim.getMaterial()?.getBaseColorTexture() && prim.getMaterial()?.getName() !== 'fx_water') prim.setAttribute('TEXCOORD_0', null);
+      if (!prim.getMaterial()?.getBaseColorTexture() && !['fx_water', 'fx_water_spring'].includes(prim.getMaterial()?.getName())) prim.setAttribute('TEXCOORD_0', null);
     }
   }
 };
@@ -94,7 +94,20 @@ async function lod0(bytes) {
 async function lod1(bytes) {
   const doc = await io.readBinary(bytes);
   doc.setLogger(quiet());
-  for (const mesh of doc.getRoot().listMeshes()) for (const prim of mesh.listPrimitives()) prim.setAttribute('NORMAL', null);
+  for (const mesh of doc.getRoot().listMeshes()) for (const prim of mesh.listPrimitives()) {
+    prim.setAttribute('NORMAL', null);
+    const mat = prim.getMaterial();
+    // Distant buildings retain their painted gradients. Average out the
+    // paper texture before simplification so neither the atlas nor UVs ship.
+    if (mat?.getName() !== 'regional_gouache') continue;
+    mat.setBaseColorTexture(null).setName('env_kit');
+    const colors = prim.getAttribute('COLOR_0'), rgba = [];
+    for (let i = 0; i < colors.getCount(); i++) {
+      colors.getElement(i, rgba);
+      for (let c = 0; c < 3; c++) rgba[c] /= 1.32;
+      colors.setElement(i, rgba);
+    }
+  }
   await doc.transform(
     dropUnusedUvs(),
     dequantize(),
@@ -123,6 +136,7 @@ for (const kit of KITS) {
     const name = file.replace(/\.glb$/, '');
     // The arboretum supersedes the original regional silhouettes even on a single-kit rebuild.
     if (kit !== 'trees' && fs.existsSync(path.join(SOURCE, 'trees', file))) continue;
+    if (kit !== 'enchanted' && fs.existsSync(path.join(SOURCE, 'enchanted', file))) continue;
     const raw = new Uint8Array(fs.readFileSync(path.join(dir, file)));
     fs.writeFileSync(path.join(OUT, `${name}.glb`), await lod0(raw));
     const authoredLod1 = path.join(dir, 'lod1', file);

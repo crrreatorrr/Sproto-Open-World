@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import { patchAuroraWater } from '../../src/world/auroraWater';
+import { patchRainWater } from '../../src/world/rainWater';
 import type { WaterBody } from '../../src/content/world/format';
-import { WaterLayer, patchFlowingWater, patchVertexColorGlow, waterPieces } from '../../src/world/Water';
+import { WaterLayer, patchFlowingWater, patchSpringWater, waterClock, patchVertexColorGlow, waterPieces } from '../../src/world/Water';
 
 /**
  * The world's water (src/world/Water.ts): rivers become ribbons cut into ~64 m pieces that follow
@@ -91,6 +93,55 @@ describe('WaterLayer', () => {
     patchFlowingWater(m);
     expect(m.onBeforeCompile).toBe(hook);
     expect(m.transparent).toBe(true);
+  });
+
+  it('animates the spring mesh on the world clock without a transparent pass', () => {
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true });
+    patchSpringWater(m);
+    const hook = m.onBeforeCompile;
+    patchSpringWater(m);
+    expect(m.onBeforeCompile).toBe(hook);
+    expect(m.transparent).toBe(false);
+    const shader = { vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader, uniforms: {} };
+    hook.call(m, shader as unknown as THREE.WebGLProgramParametersWithUniforms, undefined as unknown as THREE.WebGLRenderer);
+    expect(shader.uniforms).toHaveProperty('uWaterTime', waterClock);
+    expect(shader.vertexShader).toContain('transformed.y +=');
+    expect(shader.fragmentShader).toContain('vSpringUv');
+    expect(shader.fragmentShader.indexOf('#include <normal_fragment_begin>')).toBeLessThan(
+      shader.fragmentShader.indexOf('float facet ='),
+    );
+  });
+
+  it('keeps the Maple rain curtain on its own program and the shared clock', () => {
+    const curtain = new THREE.MeshStandardMaterial({ vertexColors: true });
+    const spring = new THREE.MeshStandardMaterial({ vertexColors: true });
+    patchSpringWater(spring);
+    patchRainWater(curtain);
+    const hook = curtain.onBeforeCompile;
+    patchRainWater(curtain);
+    expect(curtain.onBeforeCompile).toBe(hook);
+    expect(curtain.transparent).toBe(false);
+    expect(curtain.customProgramCacheKey()).not.toBe(spring.customProgramCacheKey());
+    const shader = { vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader, uniforms: {} };
+    hook.call(curtain, shader as unknown as THREE.WebGLProgramParametersWithUniforms, undefined as unknown as THREE.WebGLRenderer);
+    expect(shader.uniforms).toHaveProperty('uRainTime', waterClock);
+    expect(shader.vertexShader).toContain('vRainUV = uv');
+    expect(shader.fragmentShader).toContain('reflect(-eye');
+  });
+
+  it('shares the spring clock and spray with the moving aurora in the glass', () => {
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true });
+    patchAuroraWater(m);
+    const hook = m.onBeforeCompile;
+    patchAuroraWater(m);
+    expect(m.onBeforeCompile).toBe(hook);
+    const shader = { vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader, uniforms: {} };
+    hook.call(m, shader as unknown as THREE.WebGLProgramParametersWithUniforms, undefined as unknown as THREE.WebGLRenderer);
+    expect(shader.uniforms).toHaveProperty('uWaterTime', waterClock);
+    expect(shader.vertexShader).toContain('transformed.y +=');
+    expect(shader.fragmentShader).toContain('vSpringPoint.y > 2.7');
+    expect(shader.fragmentShader).toContain('float curtain');
+    expect(m.transparent).toBe(false);
   });
 
   it('tints a kit glow material by its vertex colours, once', () => {

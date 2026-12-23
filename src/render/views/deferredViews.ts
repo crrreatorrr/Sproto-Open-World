@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { AssetLoader } from '../../assets/AssetLoader';
 import type { Entity } from '../../sim/entity';
+import { disposeTree } from '../modelTools';
 import { isExpansionModel, loadPlaceholders } from '../placeholderLoader';
 import { FallbackView, type EntityView } from './EnemyViews';
 import type { ViewKit } from './expansionViews';
@@ -8,7 +9,7 @@ import { placeEntity } from './interp';
 import { ChestView, TomeView, disposeSprite, glowSprite, objectView as plainObjectView } from './RpgViews';
 
 /** What the placeholder chunk's views borrow from these (render/views/expansionViews.ts ViewKit). */
-export const VIEW_KIT: ViewKit = { ChestView, TomeView, glowSprite, disposeSprite, placeEntity };
+export const VIEW_KIT: ViewKit = { ChestView, TomeView, glowSprite, disposeSprite, disposeTree, placeEntity };
 
 /**
  * A `chest` or `object` interactable whose model is a Pacha expansion prop (`prop_*`): its view comes

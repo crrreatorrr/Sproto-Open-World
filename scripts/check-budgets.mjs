@@ -4,7 +4,7 @@
  *   - Title shell (index.html + CSS + entry JS, gzip): ≤ 150 KiB.
  *   - Critical transfer to playable in the world (all JS, the player, the small boot staff, the terrain textures, the combat sounds,
  *     the village's villagers, shrine, chests, pickups and square props,
- *     every region's region.json, the village cells (3–4, 0–1) and their ring, every prop those cells place (LOD0 + LOD1) and
+ *     every region's region.json, the village cells (3–4, 0–1) and their ring, every prop those cells place (both LODs unless detail waits for Play) and
  *     the start region's horizon.glb), as served (JS and region.json gzip; GLB/JPG/WebM already compressed; cell .bin/.json
  *     counted raw): ≤ 6 MiB. The other overworld horizons load after Play, at low priority.
  *     Enemies, other staffs and the full starter staff load later, by distance or when calm, so they don't count.
@@ -83,7 +83,7 @@ const CLASS_BOOT = {
   pepe_warrior: ['assets/models/characters/pepe_warrior.glb', 'assets/models/staffs/staff_sproto-lod1.glb'],
   pepe: ['assets/models/characters/pepe_player.glb', 'assets/models/guns/gun_mg.glb'],
 };
-const critical = ['assets/textures/environment/brush-grain.jpg', 'assets/textures/grove/floor.jpg', 'assets/textures/grove/stone.jpg'];
+const critical = ['assets/textures/environment/brush-grain.jpg', 'assets/textures/environment/meadow.webp', 'assets/textures/environment/districts.webp', 'assets/textures/grove/stone.jpg'];
 // The combat sounds load when play starts (App's COMBAT_SOUNDS); Opus is what most browsers fetch.
 critical.push(...fs.readdirSync(path.join(DIST, 'assets/audio')).filter((f) => f.endsWith('.webm')).map((f) => `assets/audio/${f}`));
 // M4: the village start draws its villagers, its shrine and chests, the pickups and the village
@@ -93,7 +93,7 @@ critical.push(
   ...['pepe_general', 'pepe', 'pepe_tux', 'broccoli', 'agent'].map((id) => `assets/models/npcs/${id}.glb`),
   'assets/models/interactables/shrine.glb', 'assets/models/interactables/chest.glb',
   ...['gem', 'heart', 'potion'].map((id) => `assets/models/pickups/${id}.glb`),
-  ...['fountain', 'bench', 'cart', 'lantern_post', 'market_stall'].flatMap((id) => [`assets/models/props/${id}.glb`, `assets/models/props/${id}-lod1.glb`]),
+  ...['bench', 'cart', 'lantern_post'].flatMap((id) => [`assets/models/props/${id}.glb`, `assets/models/props/${id}-lod1.glb`]),
 );
 
 // Sproutvale: the village cells and their ring load before Playing (plan §3.2), with their props and the horizon.
@@ -109,7 +109,9 @@ for (const key of [...villageProps].sort()) {
   const k = region.props[key];
   // A Pacha expansion placeholder prop (`placeholder:<id>`) is built from primitives: no file.
   if (k.path.startsWith('placeholder:')) continue;
-  critical.push(`assets/${k.path}`);
+  // PropInstancer draws the distant versions until WorldSession.setPlaying(true).
+  if (!k.detailAfterPlay || !k.lod1Path) critical.push(`assets/${k.path}`);
+  else if (!fs.existsSync(path.join(DIST, 'assets', k.path))) throw new Error(`Missing detailed prop ${k.path}`);
   if (k.lod1Path) critical.push(`assets/${k.lod1Path}`);
 }
 // The start region's horizon is on the way to Play; the other overworld horizons load behind it at

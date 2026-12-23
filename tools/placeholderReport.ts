@@ -426,12 +426,25 @@ function buildingRows(existing: Map<string, Row>): Row[] {
     r.looks.push('Retired greybox');
     addSource(id, 'art/source/env/ENV_PROPS.json');
   }
+  // Structures that use several props or a quest view have a representative
+  // asset in the kit. They need not be landmarks or share a region prefix.
+  const designs = JSON.parse(read('art/source/env/enchanted/props.json')) as Record<string, { building?: string }>;
+  for (const [model, { building }] of Object.entries(designs)) {
+    if (!building || !kit[model]) continue;
+    const r = row(building);
+    r.status = 'real';
+    r.file = `models/props/${model}.glb`;
+    r.usedIn = regionsOf(model).join('; ');
+    r.looks = ['Regional building model'];
+    addSource(building, 'art/source/env/enchanted/props.json');
+  }
   // world-src kinds named for a building that re-use another mesh (`willow_sprig_hut` → grove_shed).
   for (const k of worldKinds()) {
     if (k.kind === k.model) continue;
     const id = `bld_${k.kind.split('_').slice(1).join('_')}`;
     if (!HD_BY_ID.has(id)) continue;
     const r = row(id);
+    if (r.status === 'real') continue;
     r.looks.push(`the \`${k.model}\` mesh stands in (kind \`${k.kind}\`, world-src/${k.region})`);
     addSource(id, `world-src/${k.region}/placements.json`);
   }
@@ -439,6 +452,7 @@ function buildingRows(existing: Map<string, Row>): Row[] {
   for (const n of worldNotes()) {
     for (const id of n.ids) {
       const r = row(id);
+      if (r.status === 'real') continue;
       r.looks.push(`the \`${n.key}\` prop stands in (world-src/${n.region})`);
       addSource(id, `world-src/${n.region}/placements.json`);
     }
