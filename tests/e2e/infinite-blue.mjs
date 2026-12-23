@@ -225,9 +225,10 @@ try {
   await shot('returned');
   await frames(40);
   console.log('capture end', await page.evaluate(() => performance.now()));
-  // Revisit via the upper bowl using the normal mouse binding.
+  // Revisit via the central plinth using the normal mouse binding.
   // On return the camera faces away from the fountain. Back up toward the rim.
   await move(1);
+  await page.waitForFunction(() => window.__qa.app.sim.playerEntity(0).tf.pos.z > 72.29, null, { timeout: 4500 });
   await press('a');
   await page.waitForFunction(() => window.__qa.app.sim.playerEntity(0).tf.pos.z > 74.25, null, {
     timeout: 4500,
@@ -237,7 +238,7 @@ try {
   await frames(46);
   await move(1);
   await press('a');
-  await page.waitForFunction(() => window.__qa.app.sim.playerEntity(0).tf.pos.z > 75.56, null, {
+  await page.waitForFunction(() => window.__qa.app.sim.playerEntity(0).tf.pos.z > 76.35, null, {
     timeout: 4500,
     polling: 'raf',
   });
@@ -245,7 +246,7 @@ try {
   await frames(44);
   const top = await snapshot();
   console.log('top', top);
-  check(top.ground && top.pos.y > 15 && !top.prompt, 'jump to upper bowl');
+  check(top.ground && top.pos.y > 15 && !top.prompt, 'jump to central plinth');
   await shot('upper');
   if (!(await page.evaluate(() => !!document.pointerLockElement))) {
     await page.mouse.click(720, 400);

@@ -1,3 +1,4 @@
+import { BLUE_FOUNTAIN as basin } from './fountain';
 import type { ColliderShape, PropKind } from './format';
 
 type Point = [number, number, number];
@@ -69,8 +70,8 @@ const PROFILES: Record<string, LocalShape[]> = {
   // The cisterns and upper structures have separate collision profiles.
   sprout_fountain: [
     // Palace Green has two shallow treads outside the raised sitting rim.
-    post(0, 0, 5.32, 0, 0.15), post(0, 0, 5, 0.15, 0.32), post(0, 0, 4.64, 0.32, 1.32),
-    post(0, 0, 1.2, 1.32, 2.22), post(0, 0, 0.78, 2.22, 6.58),
+    post(0, 0, basin.steps, 0, 0.15), post(0, 0, 5, 0.15, 0.32), post(0, 0, basin.radius, 0.32, basin.rim),
+    post(0, 0, basin.capRadius, basin.rim, basin.cap), post(0, 0, 0.78, basin.cap, 6.58),
     ...Array.from({ length: 8 }, (_, i) => {
       const angle = (i + 0.5) * Math.PI / 4;
       return post(2.96 * Math.sin(angle), 2.96 * Math.cos(angle), 0.22, 1.32, 6.58);
