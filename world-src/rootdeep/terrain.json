@@ -50,7 +50,7 @@
     {"id": "h6", "center": [4352, 456], "flatRadius": 12, "radius": 14, "depth": 16},
     {"id": "h7", "center": [4192, 416], "flatRadius": 12, "radius": 14, "depth": 16},
     {"id": "h8", "center": [4152, 256], "flatRadius": 12, "radius": 14, "depth": 16},
-    {"id": "m1", "center": [4264, 168], "flatRadius": 18, "radius": 20, "depth": 16},
+    {"id": "m1", "center": [4264, 168], "flatRadius": 22, "radius": 24, "depth": 16},
     {"id": "m2", "center": [4352, 148], "flatRadius": 18, "radius": 20, "depth": 16},
     {"id": "m3", "center": [4440, 168], "flatRadius": 18, "radius": 20, "depth": 16},
     {"id": "m4", "center": [4460, 256], "flatRadius": 18, "radius": 20, "depth": 16},
