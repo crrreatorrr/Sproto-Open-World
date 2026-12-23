@@ -28,6 +28,9 @@
     "landmark": false,
     "building": "bld_mistwatch_camp"
   },
+  "mountains_fountain": {
+    "landmark": true
+  },
   "mountains_eyrie_camp": {
     "landmark": false,
     "building": "bld_eyrie_camp"

@@ -39,8 +39,8 @@ def finish(name, normal, height, rgb):
     r, g, b = rgb
     slope = .08 < normal.z < .989
     cool = b > r * 1.19 or g > r * 1.13
-    if name == 'zen_fountain':
-        # Weathered bronze plates and the honed rim use the unpatterned brush swatch.
+    if name in ('zen_fountain', 'mountains_fountain'):
+        # The bronze plates, glass surround and honed rims use the unpatterned brush swatch.
         return LIMEWASH
     if name.startswith('sprout_'):
         if slope and g > r*.94 and b < g*.92 and height > 1.4:

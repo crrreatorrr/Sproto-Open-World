@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import { patchAuroraWater } from '../../src/world/auroraWater';
 import { patchRainWater } from '../../src/world/rainWater';
 import type { WaterBody } from '../../src/content/world/format';
 import { WaterLayer, patchFlowingWater, patchSpringWater, waterClock, patchVertexColorGlow, waterPieces } from '../../src/world/Water';
@@ -126,6 +127,21 @@ describe('WaterLayer', () => {
     expect(shader.uniforms).toHaveProperty('uRainTime', waterClock);
     expect(shader.vertexShader).toContain('vRainUV = uv');
     expect(shader.fragmentShader).toContain('reflect(-eye');
+  });
+
+  it('shares the spring clock and spray with the moving aurora in the glass', () => {
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true });
+    patchAuroraWater(m);
+    const hook = m.onBeforeCompile;
+    patchAuroraWater(m);
+    expect(m.onBeforeCompile).toBe(hook);
+    const shader = { vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader, uniforms: {} };
+    hook.call(m, shader as unknown as THREE.WebGLProgramParametersWithUniforms, undefined as unknown as THREE.WebGLRenderer);
+    expect(shader.uniforms).toHaveProperty('uWaterTime', waterClock);
+    expect(shader.vertexShader).toContain('transformed.y +=');
+    expect(shader.fragmentShader).toContain('vSpringPoint.y > 2.7');
+    expect(shader.fragmentShader).toContain('float curtain');
+    expect(m.transparent).toBe(false);
   });
 
   it('tints a kit glow material by its vertex colours, once', () => {

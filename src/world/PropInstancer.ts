@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { patchFlowingWater, patchSpringWater, patchVertexColorGlow } from './Water';
 import { patchRainWater } from './rainWater';
 import { patchPaving } from './TerrainChunk';
+import { patchAuroraWater } from './auroraWater';
 import { patchTreeCanopy } from './treeCanopy';
 import type { Priority } from '../assets/RequestQueue';
 import type { CellData, PropKind } from '../content/world/format';
@@ -716,6 +717,7 @@ export class PropInstancer {
         if (m.name === 'fx_water') patchFlowingWater(m);
         if (m.name === 'fx_water_spring') {
           if (t.path.endsWith('/zen_fountain.glb')) patchRainWater(m);
+          else if (t.path.endsWith('/mountains_fountain.glb')) patchAuroraWater(m);
           else patchSpringWater(m);
         }
         // Their glow follows the vertex colours (glTF exports it as flat white).
