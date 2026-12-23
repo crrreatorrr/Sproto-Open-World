@@ -4,6 +4,10 @@
  * length at 1 times this; `art/tools/ride_anim.py` poses the rider for the same scale (`BULL_SCALE`).
  */
 export const BULL_SCALE = 1.3;
+const SADDLE_HEIGHT = 1.27 * BULL_SCALE;
+// The rider and staff keep their length. Leave enough reach for a passing swing
+// even on a narrower bull, then widen the arc for larger mounts.
+const SADDLE_REACH = Math.max(1.65, BULL_SCALE);
 
 /**
  * The Pepe Bull: the hub's default pet, big enough to ride (`art/tools/ride_anim.py` poses the rider
@@ -11,7 +15,7 @@ export const BULL_SCALE = 1.3;
  */
 export const MOUNT = {
   /** Height of the saddle surface above the ground, in metres. */
-  saddleHeight: 1.27 * BULL_SCALE,
+  saddleHeight: SADDLE_HEIGHT,
   id: 'pepe_bull',
   name: 'Pepe Bull',
   /** How big it is (see `BULL_SCALE`). */
@@ -63,13 +67,10 @@ export const MOUNT = {
   bodyHeight: 1.4 * BULL_SCALE,
   /** In the saddle the rider's collider is as wide as the bull, so its flanks meet walls, trees and people (m). */
   rideRadius: 0.65 * BULL_SCALE,
-  /**
-   * From the saddle the staff's swing reaches this many times as far across the ground: it scales
-   * with the bull, so a bigger bull's body doesn't swallow the swing (1 on the hub-sized bull).
-   */
-  saddleReach: BULL_SCALE,
-  /** …and its hit capsule is this much fatter (m), as the arc is wider but the enemies in it are not (0 on the hub-sized bull). */
-  saddleStaffPad: 0.2 * (BULL_SCALE - 1),
+  /** Horizontal scale of the staff swing from the saddle. */
+  saddleReach: SADDLE_REACH,
+  /** Extra radius (m) covering the wider spacing between samples along the swing. */
+  saddleStaffPad: 0.2 * (SADDLE_REACH - 1),
   /**
    * The rider's collider is round but the bull is long, its nose `bodyHalfLength` ahead of its middle:
    * running at a wall it stops when its nose meets it. The nose is a ball this wide (m) at this height
@@ -80,11 +81,10 @@ export const MOUNT = {
   /** Sitting down lifts the wider collider this far clear of a slope; snapping to the ground takes it back (m). */
   seatLift: 0.12 * BULL_SCALE,
   /**
-   * In the saddle a blow must reach the rider where the rider is drawn, up on the bull's back: a
-   * capsule from the legs over its flanks (`from` m above the rider's feet origin) to the head
-   * (`height` m tall). The seat's hips are at 1.46 + 1.27 × (BULL_SCALE − 1) m (`ride_anim.py`'s SEAT_HIPS).
+   * The bull shields the hanging boots. The exposed rider runs from the knees
+   * (0.25 m below the seat) to the head (1.1 m above), relative to the saddle.
    */
-  riderHurt: { from: 1.46 + 1.27 * (BULL_SCALE - 1) - 0.6, height: 1.5 },
+  riderHurt: { from: SADDLE_HEIGHT - 0.25, height: 1.35 },
   /**
    * Flight, flown like a plane: three quick jumps in the saddle take off (and three more come down),
    * and touching the ground ends it. The stick pitches the nose (forward is down) and banks into a
