@@ -12,11 +12,20 @@
   "bellmere_fountain": {
     "landmark": true
   },
+  "bellmere_mosaic": {
+    "landmark": false
+  },
   "bellmere_shed": {
     "landmark": false
   },
   "bellmere_silo": {
     "landmark": true
+  },
+  "bellmere_standard": {
+    "landmark": false
+  },
+  "bellmere_urn": {
+    "landmark": false
   },
   "bellmere_well": {
     "landmark": false

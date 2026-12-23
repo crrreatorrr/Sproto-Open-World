@@ -37,6 +37,10 @@
       "kit": "giant-groves",
       "landmark": false
     },
+    "bellmere_mosaic": {
+      "kit": "enchanted",
+      "landmark": false
+    },
     "bellmere_shed": {
       "kit": "enchanted",
       "landmark": false
@@ -44,6 +48,14 @@
     "bellmere_silo": {
       "kit": "enchanted",
       "landmark": true
+    },
+    "bellmere_standard": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "bellmere_urn": {
+      "kit": "enchanted",
+      "landmark": false
     },
     "bellmere_well": {
       "kit": "enchanted",
