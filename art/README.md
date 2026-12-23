@@ -9,15 +9,25 @@ the particular mesh. It runs after the weapon sockets have been placed. The
 class bodies still retarget from the original Blender export, so they get one
 gait solve each. The staff motion relative to the hips and attack timing are unchanged.
 
-| Body | Walk cycle at 1.8 m/s | Run cycle at 5.2 m/s | Motion |
-| --- | ---: | ---: | --- |
-| Wizard Sproto | 0.78 s | 0.56 s | Upright staff carry, opposing free arm |
-| Soldier Sproto | 0.82 s | 0.60 s | Long stride and high heel recovery |
-| Pepe | 0.66 s | 0.48 s | Shorter steps and quicker turnover |
-| Pepe Warrior | 0.68 s | 0.51 s | Deeper compression and shorter arm swing |
+| Body | Walk cycle at 1.8 m/s | Run cycle at 5.2 m/s | Strafe cycle at 5.2 m/s | Motion |
+| --- | ---: | ---: | ---: | --- |
+| Wizard Sproto | 0.78 s | 0.585 s | 0.446 s | Upright staff carry, opposing free arm |
+| Soldier Sproto | 0.79 s | 0.610 s | 0.464 s | Heel-to-toe walk and compact two-handed carry |
+| Pepe | 0.66 s | 0.516 s | 0.403 s | Shorter steps and quicker turnover |
+| Pepe Warrior | 0.68 s | 0.534 s | 0.414 s | Deeper compression and shorter arm swing |
 
-The ankle moves back at ground speed during stance and for a short interval
-on either side of it, so the foot changes direction clear of the ground. Feet are offset by half
+The Soldier rolls over the boot heel and pushes off the forefoot. These
+pivots move the ankle while the contact point stays planted. Its forward
+cycles use 32 samples to keep those arcs smooth. The Soldier's rifle hold
+fits the vest separately from the aiming and firing poses. Rebuild it with
+`node art/tools/classes/retarget.mjs soldier` followed by
+`node art/tools/classes/build-class-glbs.mjs soldier`.
+
+During a run the heel folds up after push-off, the knee leads, and the foot
+sweeps back at travel speed as it lands. Side steps use a shorter plant and
+a wider stance to leave room for the trailing foot. The motion check measures
+ankle separation throughout both strafes and checks each rider's hip height
+and leg spread against the saddle. Feet are offset by half
 a cycle. The hip drops to keep the two-bone solves inside their reach. Every
 cycle starts on the same foot, so the renderer can carry phase through a turn
 or a switch between walk and run. A jump's first 75% follows vertical velocity,
@@ -81,11 +91,10 @@ are in `player.melee.json` next to the GLB.
 ## Riding clips
 
 `mount`, `ride` and `dismount` are posed by `tools/ride_anim.py` for the Pepe Bull at its game size:
-the hub pet's 1.7 m fit height times `BULL_SCALE` (2, so 3.4 m), the same constant as in
-`src/content/mounts.ts`. At 2 the back is too broad to hang legs down the flanks, so the rider sits
-up on it, and climbing on is a leap to the saddle. `POSES` holds each size's leg targets; change
-both constants together and rebuild. The clips carry height only: the game moves the rider onto and
-off the bull.
+the hub pet's 1.7 m fit height times `BULL_SCALE` (1.3, giving 2.21 m). Keep this constant in sync
+with `src/content/mounts.ts`. The saddle is 1.65 m above the ground. The seated legs follow the
+flanks with bent knees and the heels below them. `POSES` holds each size's leg targets.
+The clips carry height only. The game moves the rider onto and off the bull.
 To rebuild them and the raw export without opening the Blender UI:
 
 ```bash

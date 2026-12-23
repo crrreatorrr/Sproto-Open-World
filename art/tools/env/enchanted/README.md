@@ -14,9 +14,9 @@ These Blender scripts make 76 models. The world manifests place 75. The quest an
 | village.py | Sproutvale | 1 | Striped produce stall |
 | blossom.py | Sproutvale | 7 | Inlaid plaza, walk, pennant lamp, curved flower bed, two orchard trees and a vegetable plot |
 | springs.py | Sproutvale, Bellmere, Willowrun | 5 | Glass Orchard, Pearl Tide and roofed wells |
-| folios.py | Pacha | 1 | Folded Pages |
-| suspended_rain.py | Maple Terraces | 1 | Suspended Rain |
-| aurora_lens.py | Frostspine | 1 | Aurora Lens |
+| folios.py | Pacha | 1 | Folded Pages with a gilded star and parchment spillways |
+| suspended_rain.py | Maple Terraces | 1 | Suspended Rain with a bronze cube above a square pool |
+| aurora_lens.py | Frostspine | 1 | Aurora Lens with running water and moving light under glass |
 
 ## Rebuild
 
@@ -55,6 +55,8 @@ Run `npm test -- tests/render/enchanted-buildings.test.ts tests/render/worldBatc
 ## Fountain and well water
 
 The near meshes use one extra material called `fx_water_spring`. Keep its UVs during compression. The U coordinate selects the effect. Ordinary pools use 0.01–0.23, jets 0.29–0.46, splash discs 0.53–0.73 and spray 0.81–0.99. Palace Green uses the remaining gaps. Its sunlit pools use 0.239–0.247, broad spillways 0.255–0.279, frosted glass 0.755, lamp light 0.764, cut gems 0.772 and polished gold 0.791. Keep all ornaments stationary in the vertex shader. Jet V is the elapsed fraction of a parabolic flight. Droplets share one UV across every vertex of a drop so the shader moves them together. The vertex and fragment patches in `src/world/Water.ts` run on the shared water clock. Distant meshes use painted water without the shader.
+
+Keep the glass (0.755), star (0.758) and lamp (0.764) UV values distinct when adjusting the shared shader. The instancer selects `rainWater.ts` for `zen_fountain` and `auroraWater.ts` for `mountains_fountain`. Both use the world water clock.
 
 ### Pearl Tide in Bellmere
 

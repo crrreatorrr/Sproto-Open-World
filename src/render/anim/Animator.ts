@@ -5,6 +5,7 @@ import { clipHalves, rootBone } from '../../assets/rig';
 /** Speed (m/s) at which the run clip plays at its authored rate. */
 const RUN_CLIP_SPEED = MOVE.runSpeed;
 const UP = new THREE.Vector3(0, 1, 0);
+const PITCH_AXIS = new THREE.Vector3(1, 0, 0);
 const WALK_CLIP_SPEED = 1.8;
 const JUMP_SPEED = Math.sqrt(2 * MOVE.gravity * MOVE.jumpHeight);
 /** Locomotion crossfades (idle, run, jump, strafes). */
@@ -67,6 +68,7 @@ export class Animator {
   private readonly hips?: THREE.Bone;
   private readonly spine?: THREE.Object3D;
   private strideYaw = 0;
+  private carryPitch = 0;
   private targetYaw = 0;
   private readonly turn = new THREE.Quaternion();
   private readonly baseHip = new THREE.Quaternion();
@@ -270,7 +272,7 @@ export class Animator {
     const { hips, spine } = this;
     // Three skips writes for unchanged tracks. Remove last frame's corrective
     // rotation before sampling, including when the player stops or attacks.
-    if (hips && spine && this.strideYaw) {
+    if (hips && spine && (this.strideYaw || this.carryPitch)) {
       hips.quaternion.copy(this.baseHip);
       spine.quaternion.copy(this.baseSpine);
     }
@@ -278,20 +280,41 @@ export class Animator {
     if (!hips || !spine) return;
     if (!this.currentName || this.oneShot || !LOCOMOTION_LOOPS.has(this.currentName)) {
       this.strideYaw = this.targetYaw = 0;
-      return;
+    } else {
+      this.strideYaw = THREE.MathUtils.damp(this.strideYaw, this.targetYaw, 24, dt);
+      if (Math.abs(this.strideYaw) < 1e-5) this.strideYaw = 0;
     }
-    this.strideYaw = THREE.MathUtils.damp(this.strideYaw, this.targetYaw, 24, dt);
-    if (Math.abs(this.strideYaw) < 1e-5) {
-      this.strideYaw = 0;
-      return;
+    // The gun layer replaces the running spine with a standing pose.
+    // Follow both action fades so the lean releases into idle and ADS.
+    let carry = 0, incline = 0;
+    for (const action of this.halves.values()) {
+      if (!action.enabled || !action.isScheduled()) continue;
+      const weight = action.getEffectiveWeight();
+      switch (action.getClip().name) {
+        case 'hold|upper':
+        case 'hold_1h|upper':
+          carry += weight;
+          break;
+        case 'run|lower':
+          incline += 0.22 * weight;
+          break;
+        case 'strafe_l|lower':
+        case 'strafe_r|lower':
+          incline += 0.125 * weight;
+          break;
+      }
     }
+    this.carryPitch = Math.min(1, carry) * Math.min(0.22, incline);
+    if (!this.strideYaw && !this.carryPitch) return;
     // All player armatures are Y-up. Keep the spine's original orientation in
     // the armature so the legs track travel without swinging the gun or staff.
     this.baseHip.copy(hips.quaternion);
     this.baseSpine.copy(spine.quaternion);
     this.turn.setFromAxisAngle(UP, this.strideYaw);
     hips.quaternion.premultiply(this.turn);
-    spine.quaternion.copy(hips.quaternion).invert().multiply(this.baseHip).multiply(this.baseSpine);
+    spine.quaternion.copy(hips.quaternion).invert();
+    if (this.carryPitch) spine.quaternion.multiply(this.turn.setFromAxisAngle(PITCH_AXIS, this.carryPitch));
+    spine.quaternion.multiply(this.baseHip).multiply(this.baseSpine);
   }
 
   /** One action can't fade into itself: a second copy of the clip takes over from the first. */

@@ -90,8 +90,8 @@ function bodyShape(T, J) {
 }
 
 /**
- * Gun stances. The gun is placed in the body's frame and both arms reach it by two-bone IK, so the
- * hold is the same on every body whatever its proportions (a rotation-only retarget of the shooter
+ * Gun stances. The gun is placed in the body's frame and both arms reach it by two-bone IK, within
+ * the reach of each body (a rotation-only retarget of the shooter
  * Pepe's `ready` leaves a short-armed body's support hand in the air).
  *
  * `at`: the grip, from the right shoulder, in right-arm lengths (in = toward the body's centre line,
@@ -119,8 +119,46 @@ const STANCES = {
 };
 /** The support hand's place on the gun: metres ahead of the grip along the barrel, and above it. */
 const SUPPORT = { fwd: 0.27, up: 0.015 };
-/** The shooter's recoil travel, scaled by arm length and then by this. */
-const SHOOT_GAIN = 1.6;
+/** Grip positions in arm lengths, angles in degrees and gains for recoil and reload body motion. */
+const handling = {
+  // Wizard: carry clear of the coat, extend the pistol, follow the mag with the eyes.
+  player: {
+    recoil: 1.7, follow: 1.05,
+    aim: { at: [0.19, -0.20, 0.53], lean: 10, headPitch: -2, headRoll: -5 },
+    hold: { at: [0.18, -0.46, 0.43], yaw: 42, pitch: 30, lean: 9, headPitch: -6 },
+    reload: { yaw: 32, roll: 33, lean: 7 },
+    pistol: { lean: 6, headPitch: -1 },
+    pair: { at: [0.06, -0.26, 0.81], roll: 16, lean: 8 },
+  },
+  // Soldier: stock close across the vest, chin tucked, a short recoil.
+  soldier: {
+    recoil: 1.26, follow: 0.77,
+    aim: { at: [0.13, -0.13, 0.55], lean: 20, headPitch: -10, headRoll: -8 },
+    hold: { at: [0.10, -0.36, 0.35], yaw: 54, pitch: 23, roll: 7, lean: 18, headPitch: -14 },
+    reload: { at: [0.18, -0.44, 0.5], yaw: 39, lean: 14, headPitch: 4 },
+    pistol: { lean: 15, headPitch: -8 },
+    pair: { at: [0.02, -0.21, 0.77], lean: 16, headPitch: -8, roll: 6 },
+  },
+  // Clear the chin on Pepe. Keep the elbows wide and let the wrists take the kick.
+  pepe_player: {
+    recoil: 1.95, follow: 0.87,
+    aim: { at: [0.1, -0.28, 0.72], lean: 15, headPitch: -10, headRoll: -3 },
+    hold: { at: [0.11, -0.45, 0.65], yaw: 46, pitch: 21, lean: 16, headPitch: -13 },
+    reload: { at: [0.1, -0.52, 0.69], yaw: 38, lean: 11, headPitch: 1 },
+    pistol: { lean: 12, headPitch: -8 },
+    pair: { at: [-0.09, -0.39, 0.79], roll: 18, lean: 13, headPitch: -10 },
+  },
+  // The Warrior's forearms can't span the rifle at full extension. Bring the
+  // magazine across the chest and cant the stock outside the shoulder.
+  pepe_warrior: {
+    recoil: 1.34, follow: 0.66,
+    aim: { at: [0.13, -0.36, 0.87], lean: 12, headPitch: -8, headRoll: -2 },
+    hold: { at: [0.12, -0.48, 0.78], yaw: 64, pitch: 12, lean: 13, headPitch: -9 },
+    reload: { at: [0.13, -0.54, 0.81], yaw: 55, pitch: -9, lean: 9, headPitch: 0 },
+    pistol: { lean: 9, headPitch: -5 },
+    pair: { at: [-0.13, -0.45, 0.8], roll: 8, lean: 11, headPitch: -6 },
+  },
+};
 /**
  * Keeping the gun and arms out of the body. The body is the torso and head as 3 cm bands, each an
  * ellipse; the gun is spheres along its barrel (metres ahead of the grip, above it) and one at the
@@ -175,7 +213,18 @@ export function editor(T, pose) {
  * kicks from its `ready` pose in `shoot`, and how its gun and support hand travel in `reload`.
  * Returns the report entries.
  */
-export function addGunLayers(doc, shooter, T, al, upper, readyPose, socket, rigKind, idle0, socketL) {
+export function addGunLayers(doc, shooter, T, al, upper, readyPose, socket, rigKind, idle0, socketL, bodyId = 'player') {
+  const style = handling[bodyId];
+  const stances = {
+    aim: { ...STANCES.aim, ...style.aim },
+    hold: { ...STANCES.hold, ...style.hold },
+    reload: { ...STANCES.reload, ...style.reload },
+    aim_1h: { ...STANCES.aim_1h, ...style.pistol },
+    hold_1h: { ...STANCES.hold_1h, ...style.pistol, pitch: style.hold.pitch + 21 },
+    reload_1h: { ...STANCES.reload_1h, ...style.pistol, headPitch: style.reload.headPitch ?? STANCES.reload_1h.headPitch },
+    dual: { ...STANCES.dual, ...style.pair },
+    dual_reload: { ...STANCES.dual_reload, lean: style.reload.lean, headPitch: style.reload.headPitch ?? STANCES.dual_reload.headPitch },
+  };
   const J = JOINT[rigKind];
   const node = (n) => T.rig.byName.get(J(n));
   const arms = Object.fromEntries(['Left', 'Right'].map((s) => [s, ['Arm', 'ForeArm', 'Hand'].map((p) => node(s + p))]));
@@ -208,6 +257,13 @@ export function addGunLayers(doc, shooter, T, al, upper, readyPose, socket, rigK
     ed.rotateWorld(node('Spine1'), new Quaternion().setFromAxisAngle(LEFT, stance.lean * RAD));
     if (stance.twist) ed.rotateWorld(node('Spine'), new Quaternion().setFromAxisAngle(UP, stance.twist * RAD));
     ed.rotateWorld(node('Head'), new Quaternion().setFromAxisAngle(LEFT, stance.headPitch * RAD).multiply(new Quaternion().setFromAxisAngle(FWD, stance.headRoll * RAD)));
+    // A broad chest needs the clavicles to lead the reach. Move the
+    // shoulder sockets forward before solving wrists, keeping bone lengths.
+    const reach = bodyId === 'pepe_warrior' ? 32 : bodyId === 'pepe_player' ? 17 : 0;
+    if (reach) {
+      ed.rotateWorld(node('RightShoulder'), new Quaternion().setFromAxisAngle(UP, reach * RAD));
+      if (!stance.oneHand) ed.rotateWorld(node('LeftShoulder'), new Quaternion().setFromAxisAngle(UP, -reach * RAD));
+    }
     const [ru, rl, rh] = arms.Right, [lu, ll, lh] = arms.Left;
     const gripAt = ed.at(ru).addScaledVector(LEFT, stance.at[0] * L).addScaledVector(UP, stance.at[1] * L).addScaledVector(FWD, stance.at[2] * L)
       .addScaledVector(FWD, fit.fwd).addScaledVector(LEFT, -fit.out).addScaledVector(UP, -fit.down);
@@ -339,7 +395,7 @@ export function addGunLayers(doc, shooter, T, al, upper, readyPose, socket, rigK
   /** A held pose: two keys are all it takes. */
   const held = (name) => {
     const times = [0, AIM_SECONDS];
-    const pose = solve(STANCES[name]);
+    const pose = solve(stances[name]);
     addClip(doc, name, times, times.map(() => pose), upper);
     return { seconds: AIM_SECONDS, keys: times.length, upperBodyOnly: true };
   };
@@ -374,7 +430,7 @@ export function addGunLayers(doc, shooter, T, al, upper, readyPose, socket, rigK
       // The belt is on the body: the hand's way there is a place in the world, not on the gun.
       m.support.at = belt;
       // The torso and head go with the hands; the stance's fit to this body is the plain stance's.
-      const moved = { ...stance, lean: stance.lean + m.body.lean, headPitch: stance.headPitch + m.body.head, twist: m.body.twist };
+      const moved = { ...stance, lean: stance.lean + style.follow * m.body.lean, headPitch: stance.headPitch + style.follow * m.body.head, twist: style.follow * m.body.twist };
       fits.set(moved, fitOf(stance));
       return solve(moved, stance.dual && hands === 'left' ? null : m.gun, stance.dual ? null : m.support, stance.dual && hands !== 'right' ? m.mirror : null);
     });
@@ -384,23 +440,23 @@ export function addGunLayers(doc, shooter, T, al, upper, readyPose, socket, rigK
   const clips = {
     aim: held('aim'),
     hold: held('hold'),
-    shoot: moving('shoot', 'shoot', FPS, STANCES.aim, SHOOT_GAIN, false),
-    reload: reloading('reload', STANCES.reload, 'long'),
+    shoot: moving('shoot', 'shoot', FPS, stances.aim, style.recoil, false),
+    reload: reloading('reload', stances.reload, 'long'),
     hold_1h: held('hold_1h'),
     aim_1h: held('aim_1h'),
     // A pistol kicks harder in one hand than a shouldered rifle does.
-    shoot_1h: moving('shoot_1h', 'shoot', FPS, STANCES.aim_1h, SHOOT_GAIN * 1.5, false),
-    reload_1h: reloading('reload_1h', STANCES.reload_1h, 'sidearm'),
+    shoot_1h: moving('shoot_1h', 'shoot', FPS, stances.aim_1h, style.recoil * 1.5, false),
+    reload_1h: reloading('reload_1h', stances.reload_1h, 'sidearm'),
   };
   if (socketLLocal) {
     Object.assign(clips, {
       dual: held('dual'),
-      dual_shoot_r: moving('dual_shoot_r', 'shoot', FPS, STANCES.dual, SHOOT_GAIN * 1.5, false, 'right'),
-      dual_shoot_l: moving('dual_shoot_l', 'shoot', FPS, STANCES.dual, SHOOT_GAIN * 1.5, false, 'left'),
-      dual_reload: reloading('dual_reload', STANCES.dual_reload, 'akimbo'),
+      dual_shoot_r: moving('dual_shoot_r', 'shoot', FPS, stances.dual, style.recoil * 1.5, false, 'right'),
+      dual_shoot_l: moving('dual_shoot_l', 'shoot', FPS, stances.dual, style.recoil * 1.5, false, 'left'),
+      dual_reload: reloading('dual_reload', stances.dual_reload, 'akimbo'),
       // Each gun has its own trigger and its own magazine: one hand reloads while the other stays up.
-      dual_reload_r: reloading('dual_reload_r', STANCES.dual, 'akimbo', 'right'),
-      dual_reload_l: reloading('dual_reload_l', STANCES.dual, 'akimbo', 'left'),
+      dual_reload_r: reloading('dual_reload_r', stances.dual, 'akimbo', 'right'),
+      dual_reload_l: reloading('dual_reload_l', stances.dual, 'akimbo', 'left'),
     });
   }
   // How each stance (aim, hold, reload) was moved to fit this body, and what is still inside it (m).
