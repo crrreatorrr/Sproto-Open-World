@@ -56,6 +56,20 @@ describe('streamed environment collision', () => {
     expect(feet.z).toBeLessThan(32 - far + 0.55);
     expect(feet.y).toBeGreaterThan(height - 0.55);
   });
+  it.each([['zen_teahouse', 2.46, 1.24], ['zen_belfry', 0.97, 1.08]] as const)(
+    '%s lets the player climb the apron steps and stops them at the door or bell', (model, offset, scale) => {
+      load(model, 0, 0, scale);
+      const feet = walk(32, 0, 39, 0, -0.05, 180);
+      expect(feet.y).toBeCloseTo(0.8 * scale, 1);
+      expect(feet.z).toBeCloseTo(32 + offset * scale + 0.34, 1);
+    });
+  it('lets the player walk under the lake bell but stops them at each stone pier', () => {
+    load('mountains_bellgate');
+    expect(walk(32, 0, 35, 0, -0.05, 120).z).toBeLessThan(30);
+    for (const x of [32 - 2.55, 32 + 2.55]) {
+      expect(walk(x, 0, 35, 0, -0.05, 120).z).toBeCloseTo(32 + 0.79 + 0.34, 1);
+    }
+  });
   it('climbs the curved zen bridge and stops at its handrail', () => {
     load('zen_bridge');
     const rider = walk(27.2, 0, 32, 0.06, 0, 115);

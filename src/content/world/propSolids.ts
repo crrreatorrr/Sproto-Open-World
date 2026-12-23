@@ -40,9 +40,9 @@ function bridge(halfLength: number, halfWidth: number, deck: (x: number) => numb
 }
 
 /** Solid risers below a continuous walking slope, rising toward game -Z in the Blender source. */
-function stairs(width: number, run: number, rise: number, treads: number): LocalShape[] {
+function stairs(width: number, run: number, rise: number, treads: number): Box[] {
   const incline = span(-run / 2 - 0.06, run / 2, -0.025, rise, 0, width, 0.18);
-  const shapes: LocalShape[] = [box([0, incline.pos[1], -incline.pos[0]], incline.half, Math.PI / 2, incline.tilt)];
+  const shapes: Box[] = [box([0, incline.pos[1], -incline.pos[0]], incline.half, Math.PI / 2, incline.tilt)];
   for (let i = 0; i < treads; i++) {
     const h = rise * i / treads;
     if (h > 0.1) shapes.push(box([0, h / 2, run / 2 - (i + 0.5) * run / treads], [width / 2, h / 2, run / treads / 2]));
@@ -74,6 +74,21 @@ const PROFILES: Record<string, LocalShape[]> = {
       ];
     }).flat(),
   ],
+  // Four apron steps lead to the tea veranda and the open bell platform.
+  zen_teahouse: [
+    box([0, 0.4, 0], [4, 0.4, 3.3]), box([0, 2.43, 0], [3.12, 1.63, 2.46]),
+    ...stairs(2.62, 1.36, 0.8, 4).map(s => box([0, s.pos[1], 3.98 + s.pos[2]], s.half, s.yaw, s.tilt)),
+    ...[-1, 1].flatMap(side => [
+      box([side * 3.66, 1.14, 0], [0.09, 0.34, 3]), box([side * 2.53, 1.14, 3], [1.1, 0.34, 0.09]),
+    ]),
+    box([0, 1.14, -3], [3.62, 0.34, 0.09]),
+  ],
+  zen_belfry: [
+    box([0, 0.4, 0], [2.56, 0.4, 2.56]), post(0, 0, 0.97, 1.62, 4.3),
+    ...stairs(2.62, 1.36, 0.8, 4).map(s => box([0, s.pos[1], 3.21 + s.pos[2]], s.half, s.yaw, s.tilt)),
+    ...[-1, 1].flatMap(x => [-1, 1].map(z => post(1.84 * x, 1.84 * z, 0.31, 0.8, 4.3))),
+    box([0, 4.54, 0], [2.86, 0.32, 2.86]),
+  ],
   // The shallow reflecting pool is walkable. Only the bronze cube is solid overhead.
   zen_fountain: [
     box([0, 0.1, 0], [4.4, 0.1, 4.4]),
@@ -101,6 +116,19 @@ const PROFILES: Record<string, LocalShape[]> = {
     box([0.11, 6.8, -1.09], [1.98, 1.26, 1]),
     post(0.25, -0.62, 0.46, 8.06, 9.61),
   ],
+  rootdeep_cap_shop: [
+    post(0, 0, 2.28, 0, 2.79), post(0, 0, 2.95, 2.79, 3.34),
+    post(0, 0, 1.67, 3.34, 4.39), post(0, 0, 0.74, 4.39, 4.76),
+    post(0, 2.27, 1.04, 0, 0.13), post(0, 2.19, 0.85, 0.13, 0.254),
+  ],
+  rootdeep_living_arch: [
+    ...[-1, 1].flatMap(side => [
+      post(5.55 * side, 0, 1.21, 0, 1.42), post(4.84 * side, 0, 0.9, 1.42, 3.57),
+      post(4.15 * side, 0, 0.86, 3.57, 4.97),
+      box([2.49 * side, 5.67, 0], [2.06, 0.79, 0.76], 0, -side * 0.48),
+    ]),
+    post(0, 0, 0.91, 5.84, 7.29),
+  ],
   rootdeep_fountain: [
     // Leave the water ribbons and drifting spores passable.
     post(0, 0, 3.15, 0, 0.95), post(0, 0, 0.93, 0.95, 1.37),
@@ -118,6 +146,11 @@ const PROFILES: Record<string, LocalShape[]> = {
     post(2.17, 0.21, 0.32, 2.21, 4.28), post(-0.41, 0.04, 1.04, 4.65, 5.23),
     post(0.96, -0.36, 0.46, 4.37, 5.96), post(-1.71, 0, 0.32, 4.45, 6.19),
     post(-0.24, -0.31, 0.6, 6.08, 7.72), post(0.245, -0.084, 0.294, 7.72, 8.4),
+  ],
+  // Keep the walking route between the lake gate's two piers open.
+  mountains_bellgate: [
+    ...[-1, 1].map(s => box([s * 2.55, 2.07, 0], [.79, 2.07, .79])),
+    box([0, 4.285, 0], [4.07, .235, .4]), post(0, 0, .63, 2.48, 4.05),
   ],
   // Aurora Lens. A jumpable pool, a narrow stem, then the rounded glass crown.
   mountains_fountain: [
