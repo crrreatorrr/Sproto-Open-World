@@ -24,8 +24,8 @@ triangles and megabytes are counts, and don't depend on the machine.
 
 ## After the new market and district layout
 
-Later the same day `main` gained new stalls, planting and lights in all eight districts (#173). Everything
-below this section was measured before it. The most triangles, and the most draw calls, of four views from
+Later the same day `main` gained new stalls, planting and lights in all eight districts (#173). The numbers
+in the other sections were measured before it. The most triangles, and the most draw calls, of four views from
 the middle of each district, without the market's caps filled:
 
 | Low | Old layout | New layout | New layout, beds swapped sooner | High, new layout |
