@@ -80,6 +80,16 @@ describe('regional architecture', () => {
         expect(doc.asset.version, file).toBe('2.0');
         if (/(fountain|well)$/.test(name)) {
           const index = doc.materials.findIndex((m: { name: string }) => m.name === 'fx_water_spring');
+          if (name === 'rootdeep_fountain' && !suffix) {
+            const glaze = doc.materials.findIndex((m: { name: string }) => m.name === 'spore_glow');
+            expect(glaze).toBeGreaterThanOrEqual(0);
+            const texture = doc.materials[glaze].pbrMetallicRoughness.baseColorTexture.index;
+            const view = doc.bufferViews[doc.images[doc.textures[texture].source].bufferView];
+            const start = 28 + data.readUInt32LE(12) + (view.byteOffset ?? 0);
+            expect(data.subarray(start, start + view.byteLength).equals(paint('spore_glaze'))).toBe(true);
+            const shell = doc.meshes[0].primitives.find((part: { material: number }) => part.material === glaze);
+            expect(shell?.attributes.TEXCOORD_0).toBeDefined();
+          }
           if (suffix) expect(index, file).toBe(-1);
           else {
             const water = doc.meshes[0].primitives.find((part: { material: number }) => part.material === index);
