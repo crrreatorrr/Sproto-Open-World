@@ -4,6 +4,7 @@ import { TEXTURES } from '../assets/manifest';
 import type { LevelDef } from '../content/sandbox';
 import { DAY_HAZE, sunCastsShadow, worldLight } from './caveLook';
 import { dreamGrade, stepGrade } from './dreamLook';
+import districtLight from '../world/districtLight.json';
 import { snapToShadowTexels } from './shadowSnap';
 
 /** Draw calls and triangles of the last frame, split into the shadow pass and the main pass. */
@@ -19,7 +20,20 @@ export interface WorldLook {
   fog: { near: number; far: number; farPlane: number };
 }
 
-/** Daylight sky colours: overhead, and the haze at the horizon (the fog fades into it). */
+// Colour key for each district in the projection sheet. Warm sunlit
+// surfaces contrast with skylight under the eaves. Fade back to the shared
+// daylight palette before reaching the next settlement.
+const DISTRICT_PALETTE = {
+  sproutvale: [0xffe1a5, 0xd7eaff, 0xbb906a],
+  town: [0xffdb98, 0xdce5ff, 0xad7964],
+  river: [0xffe7ac, 0xccefff, 0xa89263],
+  mountains: [0xffdfab, 0xc6dcff, 0x8d91af],
+  waterfalls: [0xffe6b4, 0xbbe9ff, 0x719795],
+  zen: [0xffdaa5, 0xffede4, 0xd28868],
+  pacha: [0xffcd8d, 0xe6ccff, 0xb3799f],
+} as const;
+const daylight = worldLight({ storm: false, cave: false, shadows: true }, { near: 0, far: 0, farPlane: 0 });
+/** Daylight sky colours overhead and at the horizon. */
 const SKY_TOP = new THREE.Color(0x4f8fd6);
 const SKY_HAZE = new THREE.Color(DAY_HAZE);
 
@@ -48,6 +62,7 @@ export class Renderer {
   /** Fog band from the last `worldLook`, put back when the player leaves the cave. */
   private surfaceFog: WorldLook['fog'] = { near: 80, far: 180, farPlane: 450 };
   private readonly caveSky = new THREE.Color(0x000000);
+  private readonly localTint = new THREE.Color();
   private readonly sunOffset = new THREE.Vector3(18, 30, 12);
   private readonly stats: FrameStats = { calls: 0, triangles: 0, shadowCalls: 0, shadowTriangles: 0 };
   /**
@@ -92,6 +107,7 @@ export class Renderer {
     s.right = s.top = 35;
     s.near = 1;
     s.far = 120;
+    this.sun.shadow.radius = 2.1;
     this.sun.shadow.bias = -0.0004;
     this.sun.shadow.normalBias = 0.03;
     // Intensity 0 until the cave. Distance 22, decay 2: a torch, not a second sun.
@@ -106,6 +122,7 @@ export class Renderer {
   /** The M1 look: the grove's night sky and light fog over the training yard. */
   yardLook(): void {
     this.daylight = false;
+    this.sunOffset.set(18, 30, 12);
     if (!this.yardSky) {
       this.yardSky = this.assets.texture(TEXTURES.sky);
       this.yardSky.mapping = THREE.EquirectangularReflectionMapping;
@@ -129,6 +146,7 @@ export class Renderer {
   worldLook(look: WorldLook): void {
     this.surfaceFog = { near: look.fog.near, far: look.fog.far, farPlane: look.fog.farPlane };
     this.daylight = true;
+    this.sunOffset.fromArray(districtLight.sun);
     if (!this.cave) this.applyComposed();
   }
 
@@ -219,7 +237,10 @@ export class Renderer {
       this.daySky ??= daySkyTexture();
       this.scene.background = this.daySky;
     }
-    this.scene.fog = new THREE.Fog(light.fogColor, light.fogNear, light.fogFar);
+    // A shallow veil over the distant bare ground, well beyond combat
+    // range. Keep the supplied far plane and the enclosed cave band.
+    const haze = !this.cave && fog.far >= 400;
+    this.scene.fog = new THREE.Fog(light.fogColor, haze ? light.fogNear * 0.36 : light.fogNear, haze ? light.fogFar * 0.48 : light.fogFar);
     this.camera.far = light.farPlane;
     this.camera.updateProjectionMatrix();
     this.hemi.color.set(light.hemiColor);
@@ -304,6 +325,21 @@ export class Renderer {
    * while they walk (render/shadowSnap.ts), and the torch 2 m above their feet.
    */
   follow(target: THREE.Vector3): void {
+    if (this.daylight && !this.cave && !this.storm && !this.dream) {
+      this.sun.color.setHex(daylight.sunColor);
+      this.hemi.color.setHex(daylight.hemiColor);
+      this.hemi.groundColor.setHex(daylight.hemiGround);
+      for (const [id, x, z, size] of districtLight.tiles) {
+        if (!(id in DISTRICT_PALETTE)) continue;
+        const distance = Math.hypot(target.x - Number(x), target.z - Number(z));
+        const blend = 1 - THREE.MathUtils.smoothstep(distance, Number(size)*0.48, Number(size)*1.08);
+        if (blend <= 0) continue;
+        const [sun, sky, bounce] = DISTRICT_PALETTE[id as keyof typeof DISTRICT_PALETTE];
+        this.sun.color.lerp(this.localTint.setHex(sun), blend);
+        this.hemi.color.lerp(this.localTint.setHex(sky), blend);
+        this.hemi.groundColor.lerp(this.localTint.setHex(bounce), blend);
+      }
+    }
     const box = this.sun.shadow.camera;
     const at = snapToShadowTexels(target, this.sunOffset, (box.right - box.left) / this.sun.shadow.mapSize.x);
     this.sun.target.position.set(at.x, at.y, at.z);

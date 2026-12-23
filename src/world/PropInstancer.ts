@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { patchFlowingWater, patchSpringWater, patchVertexColorGlow } from './Water';
+import { patchPaving } from './TerrainChunk';
 import { patchTreeCanopy } from './treeCanopy';
 import type { Priority } from '../assets/RequestQueue';
 import type { CellData, PropKind } from '../content/world/format';
@@ -34,6 +35,7 @@ type Model = 'detail' | 'far';
 /** What the instancer needs from the outside: loading, and GPU warm-up spread over frames. */
 export interface PropHost {
   grain?: THREE.Texture;
+  districtLight?: THREE.Texture;
   load(path: string, priority: Priority): Promise<THREE.Group>;
   /** Queue a texture upload (world/UploadBudget.ts). */
   uploadTexture(tex: THREE.Texture): Promise<void>;
@@ -141,6 +143,9 @@ interface Fill {
   dropped: number;
 }
 
+const BLACK = new THREE.Color(0);
+const isFacade = (path: string) => /_(?:house(?:_\w+)?|cottage|palace|inn|barn|silo|pagoda|temple|tower|workshop|tent|stall|spire|well|fountain|shed)\.glb$/.test(path);
+
 const SCRATCH_A = new THREE.Vector4(), SCRATCH_B = new THREE.Vector4();
 
 /** Kinds that never cast: the quarry's rock walls alone cost 158k shadow triangles. */
@@ -241,6 +246,18 @@ export class PropInstancer {
 
   private rangeOf(key: string, kind: PropKind): PropRange {
     const r = propRanges(kind, this.scale, coverageM(this.rings));
+    // Houses are read across a whole square. Keep painted facades visible
+    // across it without extending the draw distance of background clutter.
+    if (isFacade(kind.path)) {
+      r.hd = Math.max(r.hd, Math.min(96 * this.scale, coverageM(this.rings) * 0.8, r.far - r.edge));
+      r.band = 10;
+    }
+    // Keep the silhouette of crop rows and the colour of planted borders
+    // across the village using only their small distant meshes.
+    if (/^(grove_crops|grove_hedge|grove_pumpkin|mtn_wildflowers|wet_buttercup_bank|wet_iris_clump|town_planter|zen_azalea|zen_shrub)$/.test(key) && kind.lod1Path) {
+      r.far = Math.max(r.far, Math.min(120 * this.scale, coverageM(this.rings)));
+      r.edge = 17;
+    }
     return NO_SHADOW.has(key) ? { ...r, casts: false } : r;
   }
 
@@ -377,7 +394,7 @@ export class PropInstancer {
 
   /** While the detailed model is loading, or from high up, the simple one stands in for it up close. */
   private standIn(state: KindState): boolean {
-    return this.aloft || (this.templates.get(state.hdPath)?.state !== 'ready' && this.templates.get(state.farPath)?.state === 'ready');
+    return (this.aloft && !isFacade(state.kind.path)) || (this.templates.get(state.hdPath)?.state !== 'ready' && this.templates.get(state.farPath)?.state === 'ready');
   }
 
   /** A kind's fade distances: the detailed model out to `hd`, the simple one from there to `far`. */
@@ -699,7 +716,13 @@ export class PropInstancer {
         if (m.name === 'fx_water_spring') patchSpringWater(m);
         // Their glow follows the vertex colours (glTF exports it as flat white).
         if (m.name === 'fx_glow') patchVertexColorGlow(m);
+        // The lantern pods, gills and crystal insets are self-lit. Their
+        // pigments stay distinct in the cool cave fill without point lights.
+        if (t.path.includes('/rootdeep_') && m instanceof THREE.MeshStandardMaterial && !m.emissive.equals(BLACK)) {
+          m.emissiveIntensity = /amber|lantern/i.test(m.name) ? 3.6 : 2.4;
+        }
         patchTreeCanopy(m);
+        if (this.host.districtLight && /town_cobble_patch(-lod1)?\.glb$/.test(t.path)) patchPaving(m, this.host.districtLight);
         if ((m.name === 'regional_gouache' || m.name === 'sprout_gouache') && m instanceof THREE.MeshStandardMaterial && m.map) {
           const atlas = this.atlases.get(m.name);
           if (!atlas) {

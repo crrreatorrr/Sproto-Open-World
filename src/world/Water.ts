@@ -287,10 +287,14 @@ export function patchVertexColorGlow(m: THREE.Material): void {
       `#include <color_fragment>
   #if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
   totalEmissiveRadiance *= vColor.rgb;
+  // Candlelit panes keep a honey-coloured core in direct sun. Leave
+  // crystals and other cool sources at their painted hue.
+  float candle = smoothstep(0.04, 0.38, vColor.r - vColor.b);
+  totalEmissiveRadiance *= mix(vec3(1.0), vec3(1.85, 1.17, 0.48), candle);
   #endif`,
     );
   };
-  m.customProgramCacheKey = () => 'vertex-color-glow-v1';
+  m.customProgramCacheKey = () => 'vertex-color-glow-v2';
   m.needsUpdate = true;
 }
 

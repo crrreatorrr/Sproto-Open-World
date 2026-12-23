@@ -8,7 +8,7 @@
  * `sunCastsShadow`: Low never casts, and the cave never casts.
  */
 /** Horizon haze the daylight fog fades into. The storm replaces it. The cave does not use it. */
-export const DAY_HAZE = 0xcfe3ef;
+export const DAY_HAZE = 0xffeccb;
 export interface CaveLook {
   sunIntensity: number;
   sunShadow: boolean;
@@ -20,12 +20,12 @@ export interface CaveLook {
 }
 
 const SURFACE: CaveLook = {
-  sunIntensity: 2.8, sunShadow: true, torchIntensity: 0, hemiIntensity: 1.3,
+  sunIntensity: 3.65, sunShadow: true, torchIntensity: 0, hemiIntensity: 1.42,
   fogNear: 80, fogFar: 180, farPlane: 450,
 };
 
 const CAVE: CaveLook = {
-  sunIntensity: 0, sunShadow: false, torchIntensity: 30, hemiIntensity: 0.45,
+  sunIntensity: 0, sunShadow: false, torchIntensity: 30, hemiIntensity: 0.68,
   fogNear: 6, fogFar: 46, farPlane: 140,
 };
 
@@ -69,16 +69,16 @@ export interface ComposedLook {
   background: 'day' | 'cave';
 }
 
-const DAY_SUN = 0xfff4e0;
-const DAY_HEMI = 0xe8f4ff;
-const DAY_GROUND = 0x5a6a3a;
+const DAY_SUN = 0xffdfa8;
+const DAY_HEMI = 0xfff4f0;
+const DAY_GROUND = 0xba8463;
 const STORM_SUN = 0xc4b39a;
 const STORM_FOG = 0x6a6258;
 const STORM_SUN_INTENSITY = 1.15;
 const STORM_HEMI_INTENSITY = 0.55;
-const CAVE_FOG = 0x050608;
-const CAVE_HEMI = 0x6a7a8a;
-const CAVE_GROUND = 0x1a1a22;
+const CAVE_FOG = 0x0f1b29;
+const CAVE_HEMI = 0x93c4df;
+const CAVE_GROUND = 0x503952;
 
 /**
  * One look for the current storm, cave and quality. Underground the cave wins and the storm is

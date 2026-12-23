@@ -129,6 +129,7 @@ for (const file of RESIDENT_ART) {
 }
 const OWN = new Set([
   ...RESIDENT_ART,
+  'textures/environment/districts.webp', 'textures/environment/meadow.webp',
   // Original Moonlit Shrine menu paintings.
   'menus/shrine.webp', 'menus/astrolabe.webp', 'menus/quest-book.webp', 'menus/settings-book.webp','textures/environment/brush-grain.jpg', 'models/characters/player.glb', 'models/characters/player.melee.json', 'models/mounts/pepe_bull.glb', 'models/staffs/staff_rootcleaver.glb', 'models/staffs/staff_brick_phone.glb', 'models/gear/jetpack.glb', 'models/npcs/condor.glb', 'models/npcs/gorilla.glb', 'IMPORTED.json', ...CLASS_BODIES, ...GUNS, ...Object.keys(BATCH5), ...Object.keys(BATCH6)]);
 /**

@@ -26,6 +26,7 @@
     "gen:sounds": "node tools/gen-sound-table.mjs",
     "qa:audio": "node tools/audio-qa.mjs",
     "bake:world": "vite-node tools/bake-world.ts --",
+    "bake:districts": "node tools/bake-districts.mjs",
     "bake:map": "node tools/bake-map.mjs",
     "build:nature": "node tools/build-natural-props.mjs",
     "build:greybox": "node tools/build-greybox-props.mjs",

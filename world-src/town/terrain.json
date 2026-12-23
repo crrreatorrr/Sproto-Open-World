@@ -747,35 +747,7 @@
    "falloff": 5,
    "strength": 0.7
   },
-  {
-   "id": "south_lane",
-   "points": [
-    [
-     738,
-     203
-    ],
-    [
-     716,
-     178
-    ],
-    [
-     694,
-     150
-    ],
-    [
-     672,
-     118
-    ],
-    [
-     652,
-     88
-    ]
-   ],
-   "halfWidth": 2.2,
-   "flatten": 3.2,
-   "falloff": 5,
-   "strength": 0.7
-  },
+  {"id": "south_lane", "points": [[738, 210], [731, 212], [724, 215], [717, 207], [716, 195], [716, 178], [694, 150], [672, 118], [652, 88]], "halfWidth": 2.2, "flatten": 3.2, "falloff": 5, "strength": 0.7},
   {
    "id": "ring_street_1",
    "points": [
@@ -1092,111 +1064,7 @@
    "falloff": 1,
    "strength": 0
   },
-  {
-   "id": "canal_quay_s",
-   "points": [
-    [
-     768,
-     192
-    ],
-    [
-     799.3,
-     198.6
-    ],
-    [
-     801.5,
-     191.5
-    ],
-    [
-     804.6,
-     184.1
-    ],
-    [
-     809.1,
-     176.6
-    ],
-    [
-     814.8,
-     170
-    ],
-    [
-     821.3,
-     164
-    ],
-    [
-     829,
-     158.3
-    ],
-    [
-     838.3,
-     153.2
-    ],
-    [
-     849.1,
-     148.8
-    ],
-    [
-     861.8,
-     144.8
-    ],
-    [
-     875.6,
-     141.4
-    ],
-    [
-     889.8,
-     138.9
-    ],
-    [
-     903.7,
-     137.5
-    ],
-    [
-     917.8,
-     137.2
-    ],
-    [
-     931.8,
-     137.7
-    ],
-    [
-     945.5,
-     139.1
-    ],
-    [
-     958.7,
-     141.5
-    ],
-    [
-     971.4,
-     145
-    ],
-    [
-     983.4,
-     149.2
-    ],
-    [
-     994.7,
-     153.7
-    ],
-    [
-     1005.3,
-     158.7
-    ],
-    [
-     1015.4,
-     164.3
-    ],
-    [
-     1024.5,
-     170
-    ]
-   ],
-   "halfWidth": 2.6,
-   "flatten": 3.4,
-   "falloff": 4,
-   "strength": 0.6
-  },
+  {"id": "canal_quay_s", "points": [[768, 192], [780, 189], [791, 188], [801.5, 191.5], [804.6, 184.1], [809.1, 176.6], [814.8, 170], [821.3, 164], [829, 158.3], [838.3, 153.2], [849.1, 148.8], [861.8, 144.8], [875.6, 141.4], [889.8, 138.9], [903.7, 137.5], [917.8, 137.2], [931.8, 137.7], [945.5, 139.1], [958.7, 141.5], [971.4, 145], [983.4, 149.2], [994.7, 153.7], [1005.3, 158.7], [1015.4, 164.3], [1024.5, 170]], "halfWidth": 2.6, "flatten": 3.4, "falloff": 4, "strength": 0.6},
   {
    "id": "canal_quay_n",
    "points": [
@@ -1377,16 +1245,16 @@
     {"id": "west_grange", "points": [[602, 200], [601, 180], [597, 161], [596, 142], [593, 129], [590, 125]], "halfWidth": 1.2, "flatten": 0, "falloff": 2.9, "strength": 0},
     {"id": "mill_court", "points": [[1099, 294], [1098, 285], [1092, 275], [1089, 268]], "halfWidth": 1.12, "flatten": 0, "falloff": 2.82, "strength": 0},
     {"id": "gable_walk", "points": [[704, 163], [719, 166], [735, 163], [753, 162], [776, 161], [795, 168], [813, 172]], "halfWidth": 1.92, "flatten": 0, "falloff": 3.9, "strength": 0},
-    {"id": "maple_cut", "points": [[753, 162], [752, 176], [751, 186], [749, 195]], "halfWidth": 1.65, "flatten": 0, "falloff": 3.6, "strength": 0},
+    {"id": "maple_cut", "points": [[753, 162], [753, 171], [753, 184], [749, 195]], "halfWidth": 1.65, "flatten": 0, "falloff": 3.6, "strength": 0},
     {"id": "market_approach", "points": [[724, 229], [742, 230], [760, 231], [780, 232], [796, 232]], "halfWidth": 6.1, "flatten": 0, "falloff": 8.1, "strength": 0},
-    {"id": "market_crescent", "points": [[743.5, 226], [747, 217], [758, 212], [772, 216], [777, 226]], "halfWidth": 6.2, "flatten": 0, "falloff": 8.2, "strength": 0},
+    {"id": "market_crescent", "points": [[743.5, 226], [749, 219], [758, 217], [770, 219], [777, 226]], "halfWidth": 6.2, "flatten": 0, "falloff": 8.2, "strength": 0},
     {"id": "fountain_approach", "points": [[757, 268], [757.5, 256], [763, 246], [763, 232]], "halfWidth": 6.7, "flatten": 0, "falloff": 8.7, "strength": 0},
     {"id": "fountain_walk", "points": [[736, 236], [736, 243], [741, 249], [750, 252], [757.5, 256]], "halfWidth": 4.75, "flatten": 0, "falloff": 6.8, "strength": 0},
-    {"id": "merchant_row", "points": [[738, 203], [738, 197], [746, 195], [755, 195], [768, 192]], "halfWidth": 1.8, "flatten": 0, "falloff": 3.8, "strength": 0},
-    {"id": "bellmere_market_west", "points": [[738, 203], [740, 210], [743, 217], [748, 223]], "halfWidth": 1.7, "flatten": 0, "falloff": 3.7, "strength": 0},
-    {"id": "bellmere_market_middle", "points": [[755, 195], [760, 201], [760, 211], [760, 224]], "halfWidth": 1.85, "flatten": 0, "falloff": 3.9, "strength": 0},
-    {"id": "bellmere_market_east", "points": [[789, 196], [783, 201], [778, 212], [773, 221]], "halfWidth": 1.7, "flatten": 0, "falloff": 3.7, "strength": 0},
-    {"id": "quay_steps", "points": [[791, 196], [790, 191], [792, 187]], "halfWidth": 1.4, "flatten": 0, "falloff": 3.4, "strength": 0},
+    {"id": "merchant_row", "points": [[738, 210], [743, 204], [749, 195], [757, 193], [768, 192]], "halfWidth": 1.8, "flatten": 0, "falloff": 3.8, "strength": 0},
+    {"id": "bellmere_market_west", "points": [[743, 204], [735, 209.9], [729, 214], [724, 225]], "halfWidth": 1.7, "flatten": 0, "falloff": 3.7, "strength": 0},
+    {"id": "bellmere_market_middle", "points": [[759.5, 208], [760, 211], [760, 224]], "halfWidth": 1.85, "flatten": 0, "falloff": 3.9, "strength": 0},
+    {"id": "bellmere_market_east", "points": [[789, 188], [778, 194], [778, 205], [778.1, 211.4], [776.6, 217], [773, 222]], "halfWidth": 1.7, "flatten": 0, "falloff": 3.7, "strength": 0},
+    {"id": "quay_steps", "points": [[778, 205], [782, 206], [787, 206]], "halfWidth": 1.4, "flatten": 0, "falloff": 3.4, "strength": 0},
     {"id": "hill_gardens", "points": [[724, 276], [736, 281], [745, 279], [756, 276]], "halfWidth": 1.65, "flatten": 0, "falloff": 3.6, "strength": 0},
     {"id": "nest_walk", "points": [[752, 300], [762, 299], [774, 295], [786, 290], [790, 282], [796, 275], [796, 262]], "halfWidth": 1.65, "flatten": 0, "falloff": 3.6, "strength": 0}
  ],

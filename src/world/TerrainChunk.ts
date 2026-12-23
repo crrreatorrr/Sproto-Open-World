@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { tiles } from './districtLight.json';
 import { CELL_SIZE } from '../content/world/format';
 
 /** The four splat layers the shader knows, in its own channel order. */
@@ -8,8 +9,8 @@ const LAYERS = ['grass', 'dirt', 'rock', 'path'] as const;
  * The terrain's 4-layer splat material (plan §3.4): a MeshStandardMaterial (so it takes the sun,
  * fog and shadows like everything else) whose albedo blends grass, dirt, rock and path by the
  * per-vertex splat weights. Textures are sampled in world space at two scales to break up tiling;
- * grass and dirt take their detail from the grove floor, rock and path from the stone. The layers'
- * colours are tints, because the grove textures are dark and mossy and Sproutvale is a daylight field.
+ * the meadow tile paints both the grass strokes and the mottling at the
+ * edges of the paths. The district texture holds static ground shade and lantern spill.
  *
  * `splatLayers` is the manifest's channel order; a permutation matrix maps it onto LAYERS, so the
  * bake can reorder channels without a shader change.
@@ -21,7 +22,7 @@ export interface CellMaskUniforms {
   maskSize: { value: THREE.Vector2 };
 }
 
-export function terrainMaterial(grass: THREE.Texture, rock: THREE.Texture, splatLayers: readonly string[], mask?: CellMaskUniforms): THREE.MeshStandardMaterial {
+export function terrainMaterial(grass: THREE.Texture, rock: THREE.Texture, splatLayers: readonly string[], mask?: CellMaskUniforms, districtLight?: THREE.Texture): THREE.MeshStandardMaterial {
   for (const t of [grass, rock]) {
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.anisotropy = 8;
@@ -36,14 +37,15 @@ export function terrainMaterial(grass: THREE.Texture, rock: THREE.Texture, splat
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.96, metalness: 0 });
   mat.name = 'terrain';
   mat.onBeforeCompile = (shader) => {
+    shader.uniforms.tDistrict = { value: districtLight ?? null };
     shader.uniforms.tGrass = { value: grass };
     shader.uniforms.tRock = { value: rock };
     shader.uniforms.splatRemap = { value: remap };
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec4 splat;\nattribute vec2 wuv;\nuniform mat4 splatRemap;\nvarying vec4 vSplat;\nvarying vec3 vWorldUv;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSplat = splatRemap * splat;\nvWorldUv = vec3(wuv, sin(wuv.x * 0.37 + sin(wuv.y * 0.53)) + sin(wuv.y * 0.29 - wuv.x * 0.19));');
+      .replace('#include <common>', '#include <common>\nattribute vec4 splat;\nattribute vec2 wuv;\nuniform mat4 splatRemap;\nvarying vec4 vSplat;\nvarying vec3 vWorldUv;\nflat varying vec4 vDistrict;\nvarying vec4 vSlope;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSlope = vec4(position.y, normal.y, normal.x, normal.z); vDistrict = vec4(-100.0, -100.0, 1.0, 0.0); vec2 delta;\n' + districtUv + '\nvSplat = splatRemap * splat;\nvWorldUv = vec3(wuv, sin(wuv.x * 0.37 + sin(wuv.y * 0.53)) + sin(wuv.y * 0.29 - wuv.x * 0.19));');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D tGrass;\nuniform sampler2D tRock;\nvarying vec4 vSplat;\nvarying vec3 vWorldUv;')
+      .replace('#include <common>', '#include <common>\nuniform sampler2D tDistrict;\nuniform sampler2D tGrass;\nuniform sampler2D tRock;\nvarying vec4 vSplat;\nvarying vec3 vWorldUv;\nflat varying vec4 vDistrict;\nvarying vec4 vSlope;')
       .replace('#include <map_fragment>', SPLAT_GLSL);
     if (mask) {
       // A cell that has just loaded dithers in over the horizon mesh. The fade is read once per
@@ -73,28 +75,88 @@ export function terrainMaterial(grass: THREE.Texture, rock: THREE.Texture, splat
         );
     }
   };
-  mat.customProgramCacheKey = () => (mask ? 'terrain-splat-v5-fade' : 'terrain-splat-v5');
+  mat.customProgramCacheKey = () => (mask ? 'terrain-splat-v6-fade' : 'terrain-splat-v6');
   return mat;
 }
 
-// Blur the grove floor's rune circles at two rotated scales to read as grass noise.
-// Match the warm/cool patches in grassScatter so the colour continues past the last blades.
+// Offset each square in the light sheet. Select at the vertex, never per
+// fragment. The outermost strip is unpainted so adjacent tiles cannot bleed.
+const districtUv = tiles.map(([, x, z, size], i) => /* glsl */ `
+  delta = (wuv - vec2(${Number(x).toFixed(2)}, ${Number(z).toFixed(2)})) / ${Number(size).toFixed(2)};
+  if (max(abs(delta.x), abs(delta.y)) < 0.6)
+    vDistrict = vec4(${Number(x).toFixed(2)}, ${Number(z).toFixed(2)}, ${Number(size).toFixed(2)}, ${i}.0);`).join('\n');
+
+const districtSample = /* glsl */ `
+  vec2 localUv = (p - vDistrict.xy) / vDistrict.z;
+  vec2 uv = clamp(localUv + 0.5, 0.005, 0.995);
+  vec2 tile = vec2(mod(vDistrict.w, 4.0), floor(vDistrict.w * 0.25));
+  vec2 shade = texture2D(tDistrict, (uv + tile) * vec2(0.25, 0.5)).gr;
+  float edge = 1.0 - smoothstep(0.42, 0.485, max(abs(localUv.x),abs(localUv.y)));
+  shade *= edge;
+`;
+
 const SPLAT_GLSL = /* glsl */ `
   vec2 p = vWorldUv.xy;
   vec2 q = mat2(0.799, -0.602, 0.602, 0.799) * p;
-  float fine = dot(texture2D(tGrass, p * (1.0 / 1.7), 2.5).rgb, vec3(0.3333));
-  float mid = dot(texture2D(tGrass, q * (1.0 / 5.3) + vec2(0.37, 0.71), 3.0).rgb, vec3(0.3333));
-  float patches = dot(texture2D(tRock, q * (1.0 / 41.0)).rgb, vec3(0.3333));
-  vec3 rockTex = texture2D(tRock, p * (1.0 / 6.0)).rgb;
+${districtSample}
+  float fine = texture2D(tGrass, p / 11.0).r - 0.5;
+  float mid = texture2D(tGrass, q / 32.0 + vec2(0.37, 0.71)).r - 0.5;
+  float wash = texture2D(tGrass, p / 83.0).r - 0.5;
+  vec3 rockTex = texture2D(tRock, p / 6.0).rgb;
   float rockLum = dot(rockTex, vec3(0.3333));
-  float stoneLum = dot(texture2D(tRock, p * (1.0 / 13.0) + vec2(0.5, 0.25)).rgb, vec3(0.3333));
-  float detail = (fine * 0.5 + mid * 0.5) - 0.3;
-  vec3 grass = mix(vec3(0.24, 0.42, 0.11), vec3(0.36, 0.50, 0.15), smoothstep(0.2, 0.45, patches)) * (0.95 + 1.2 * detail);
-  grass *= vec3(0.78, 0.88, 0.85) + vWorldUv.z * vec3(0.15, 0.04, -0.075);
-  vec3 dirt = vec3(0.38, 0.27, 0.16) * (0.8 + 1.2 * (fine - 0.3));
-  vec3 rock = mix(vec3(0.44, 0.43, 0.40) * (0.45 + 1.0 * rockLum), rockTex, 0.3);
-  vec3 path = vec3(0.62, 0.53, 0.37) * (0.75 + 0.6 * (stoneLum - 0.3));
+  float stoneLum = dot(texture2D(tRock, p / 13.0 + vec2(0.5, 0.25)).rgb, vec3(0.3333));
+  float patches = smoothstep(-0.15, 0.15, mid * 0.36 + wash * 0.7 + vWorldUv.z * 0.031);
+  vec3 grass = mix(vec3(0.086, 0.261, 0.088), vec3(0.31, 0.46, 0.068), patches);
+  grass *= max(0.42, 1.0 + fine * 0.70 + mid * 0.34);
+  vec3 dirt = vec3(0.38, 0.236, 0.115) * (0.91 + 0.55 * mid + 0.59 * fine);
+  vec3 rock = mix(vec3(0.44, 0.43, 0.40) * (0.45 + rockLum), rockTex, 0.3);
+  // Vertical faces use elevation for one axis. Top-down UVs used to
+  // stretch a single texel all the way up the rim of the world.
+  float steep = 1.0 - smoothstep(0.25, 0.85, abs(vSlope.y));
+  vec3 cliff = mix(texture2D(tRock, vec2(p.x, vSlope.x) / 11.0).rgb,
+                   texture2D(tRock, vec2(p.y, vSlope.x) / 11.0).rgb, abs(vSlope.z));
+  rock = mix(rock, mix(vec3(0.174,0.27,0.26), vec3(0.50,0.59,0.47), clamp(cliff.g + wash,0.0,1.0)), steep);
+  vec3 path = mix(vec3(0.49, 0.306, 0.181), vec3(0.84, 0.657, 0.407), smoothstep(-0.46, 0.41, mid + 0.7 * wash));
+  path *= 0.94 + 0.31 * fine + 0.39 * (stoneLum - 0.3);
   vec4 w = max(vSplat, vec4(0.0));
+  // Break the ruled path edge with flecks of grass but keep the centre clear.
+  float fringe = min(w.a,w.r) * clamp(3.0 * fine + mid, -0.9, 0.9);
+  w.a += fringe;
+  w.r -= fringe;
   w /= max(w.r + w.g + w.b + w.a, 1e-3);
-  diffuseColor.rgb *= grass * w.r + dirt * w.g + rock * w.b + path * w.a;
+  vec3 tint = grass * w.r + dirt * w.g + rock * w.b + path * w.a;
+  // Cool contact colour in the occluded portions of sunlit grass.
+  tint *= mix(vec3(1.0), vec3(0.23, 0.35, 0.59), shade.r);
+  diffuseColor.rgb *= tint;
+  totalEmissiveRadiance += vec3(0.37, 0.158, 0.044) * max(0.0, shade.g - shade.r);
 `;
+
+// Bellmere's paved streets sit above the ground. Project the same light
+// sheet onto the stones or the shadows would end at the kerb.
+export function patchPaving(material: THREE.Material, light: THREE.Texture): void {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.tDistrict = { value: light };
+    const varyings = 'flat varying vec4 vDistrict; varying vec2 streetXZ;';
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\n' + varyings)
+      .replace('#include <project_vertex>', `#include <project_vertex>
+        #ifdef USE_INSTANCING
+          streetXZ = (instanceMatrix * vec4(transformed, 1.0)).xz;
+        #elif defined(USE_BATCHING)
+          streetXZ = (batchingMatrix * vec4(transformed, 1.0)).xz;
+        #else
+          streetXZ = (modelMatrix * vec4(transformed, 1.0)).xz;
+        #endif
+        vec2 wuv = streetXZ;
+        vec2 delta;
+        vDistrict = vec4(-100.0, -100.0, 1.0, 0.0);
+        ${districtUv}`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform sampler2D tDistrict;\n' + varyings)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        vec2 p = streetXZ;
+        ${districtSample}
+        diffuseColor.rgb *= mix(vec3(1.0), vec3(0.31, 0.40, 0.61), shade.r);`);
+  };
+  material.customProgramCacheKey = () => 'street-light-v1';
+}

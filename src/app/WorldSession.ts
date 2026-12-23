@@ -29,6 +29,7 @@ export class WorldSession {
   region: Region | null = null;
   streamer: CellStreamer | null = null;
   private builder: TerrainBuilder | null = null;
+  private districtLight: THREE.Texture | null = null;
   private brushGrain: THREE.Texture | null = null;
   private grass: GrassField | null = null;
   private water: WaterLayer | null = null;
@@ -114,7 +115,10 @@ export class WorldSession {
     const m = region.manifest;
     this.renderer.worldLook({ fog: m.fog });
     this.builder = new TerrainBuilder();
-    const grass = this.assets.texture(TEXTURES.groundGrass);
+    const grass = this.assets.texture(TEXTURES.meadow, false);
+    this.districtLight = this.assets.texture(TEXTURES.districtLight, false);
+    // The bake lays its sheets out in increasing world Z.
+    this.districtLight.flipY = false;
     const rock = this.assets.texture(TEXTURES.stone);
     const grain = this.assets.texture(TEXTURES.brushGrain, false);
     grain.wrapS = grain.wrapT = THREE.RepeatWrapping;
@@ -124,9 +128,11 @@ export class WorldSession {
       builder: this.builder,
       uploads: this.uploads,
       grass,
+      districtLight: this.districtLight,
       rock,
       sleep,
       props: {
+        districtLight: this.districtLight,
         grain,
         // A prop that fails keeps trying: its instances stay hidden only until the file arrives.
         load: (path, priority) => this.assets.gltf(propPath(path), priority, true).then((g) => g.scene),
@@ -364,6 +370,8 @@ export class WorldSession {
     this.life = null;
     this.crowd?.dispose();
     this.crowd = null;
+    this.districtLight?.dispose();
+    this.districtLight = null;
     this.brushGrain?.dispose();
     this.brushGrain = null;
     this.grass?.dispose();
