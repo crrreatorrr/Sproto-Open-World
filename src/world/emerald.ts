@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 /** The GLB already includes the cut and emission. Add narrow mint highlights
  * that travel independently across its polished faces as it turns in play. */
-export function polishEmerald(gem: THREE.Group): void {
+export function polishEmerald(gem: THREE.Object3D): void {
   gem.traverse(obj => {
     if (!(obj instanceof THREE.Mesh) || !(obj.material instanceof THREE.MeshStandardMaterial)) return;
     const material = obj.material;

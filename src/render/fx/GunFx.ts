@@ -84,7 +84,22 @@ export class GunFx {
     }
   }
 
-  private streak(from: P3, to: P3, color: number, life: number, width: number, opacity: number): void {
+  emerald(from: P3, to: P3): void {
+    this.streak(from, to, 0x08ff52, 0.24, 0.20, 0.48);
+    this.streak(from, to, 0x00fb62, 0.22, 0.10, 1, true);
+    this.streak(from, to, 0x9effd7, 0.19, 0.024, 1, true);
+    for (const point of [from, to]) {
+      const flash = this.flashes[this.nextFlash++ % FLASH.max];
+      flash.position.copy(point);
+      flash.scale.setScalar(point === from ? 0.7 : 1.1);
+      flash.material.color.setHex(0x42ff84);
+      flash.material.opacity = 1;
+      flash.age = 0;
+      flash.visible = true;
+    }
+  }
+
+  private streak(from: P3, to: P3, color: number, life: number, width: number, opacity: number, solid = false): void {
     this.a.set(from.x, from.y, from.z);
     this.b.set(to.x, to.y, to.z).sub(this.a);
     const len = this.b.length();
@@ -93,6 +108,8 @@ export class GunFx {
     s.mesh.position.copy(this.a);
     s.mesh.quaternion.copy(this.q.setFromUnitVectors(Z, this.b.multiplyScalar(1 / len)));
     s.mesh.scale.set(width, width, len);
+    s.mesh.material.blending = solid ? THREE.NormalBlending : THREE.AdditiveBlending;
+    s.mesh.material.toneMapped = !solid;
     s.mesh.material.color.setHex(color);
     s.mesh.material.opacity = opacity;
     s.mesh.userData.opacity = opacity;

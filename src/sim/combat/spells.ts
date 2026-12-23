@@ -1,3 +1,5 @@
+import { EMERALD } from '../../content/world/starwell';
+import { rayCapsule } from './ballistics';
 import { STAFFS } from '../../content/combat';
 import { PROTECTION_SPELLS, SKILL_EFFECT, protectionMult } from '../../content/progression';
 import { charmOf, knowsSpell, staffOf } from '../systems/rpg';
@@ -64,7 +66,7 @@ export function startCast(ctx: CombatCtx, p: Entity, id: SpellId): boolean {
   const c = p.combat!;
   const v = p.vitals!;
   const def = SPELLS[id];
-  if (!knowsSpell(p, id)) {
+  if (!knowsSpell(p, id) && !(id === 'bolt' && p.progress?.equipment.staff === EMERALD)) {
     ctx.events.push({ type: 'refused', entity: p.id, action: 'cast', reason: `You haven't learned ${def.name} yet.` });
     return false;
   }
@@ -195,6 +197,32 @@ function spellInfo(id: SpellId, base: number, from: Vec3, woven: boolean): HitIn
   };
 }
 
+/** A straight beam from the caster to the nearest body or solid surface.
+ * Use the staff targeting path above, including the camera ray and hard lock. */
+function emeraldRay(ctx: CombatCtx, p: Entity, physics: PhysicsWorld, aim: Vec3, range: number, power: number, woven: boolean): void {
+  const from = toWorld(p.tf.pos, p.tf.yaw, [0, 1.35, 0]);
+  const dir = { x: aim.x - from.x, y: aim.y - from.y, z: aim.z - from.z };
+  const len = Math.hypot(dir.x, dir.y, dir.z);
+  if (len < 1e-5) return;
+  dir.x /= len;
+  dir.y /= len;
+  dir.z /= len;
+  let distance = physics.raycast(from, dir, range)?.distance ?? range;
+  let hit: Entity | undefined;
+  for (const e of ctx.entities) {
+    if (!e.body || !e.vitals || !enemyOf(p, e) || e.boss?.under || e.brain?.held) continue;
+    const { x, y, z } = e.tf.pos;
+    const d = rayCapsule(from, dir, x, z, y, y + e.body.height, e.body.radius);
+    if (d >= 0 && d < distance) {
+      distance = d;
+      hit = e;
+    }
+  }
+  const to = { x: from.x + dir.x * distance, y: from.y + dir.y * distance, z: from.z + dir.z * distance };
+  ctx.events.push({ type: 'emeraldRay', entity: p.id, from, to });
+  if (hit) resolveHit(ctx, p, hit, { ...spellInfo('bolt', power, from, woven), contact: { a: to, b: to, radius: 0.045 } });
+}
+
 /** A spell projectile's look. */
 function projectileModel(_p: Entity, id: SpellId): string {
   return id === 'blast' ? 'blastOrb' : 'bolt';
@@ -212,6 +240,11 @@ function fire(ctx: CombatCtx, p: Entity, id: SpellId, woven: boolean, target: En
   if (point && flatDist(p.tf.pos, point) > 1) p.tf.yaw = yawTo(p.tf.pos, point);
   if (echo === undefined && firePower(ctx, p, id, power, physics, spawn)) return false;
   if (def.projectile) {
+    if (id === 'bolt' && p.progress?.equipment.staff === EMERALD) {
+      const aim = point ?? (target ? chest(target) : toWorld(p.tf.pos, p.tf.yaw, [0, 1.35, 10]));
+      emeraldRay(ctx, p, physics, aim, def.projectile.range, power, woven);
+      return true;
+    }
     const from = toWorld(p.tf.pos, p.tf.yaw, [0, 1.35, 0.6]);
     const sp = def.projectile.speed;
     const aim = point ?? (target ? aimPoint(from, target, sp) : toWorld(p.tf.pos, p.tf.yaw, [0, 1.35, 10]));

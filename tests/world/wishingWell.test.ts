@@ -1,27 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { BTN, type InputCommand } from '../../src/sim/commands';
-import type { ReadonlySimView } from '../../src/sim/view';
+import { BTN } from '../../src/sim/commands';
 import { WishingWell } from '../../src/world/WishingWell';
 import { END, FLOOR, ROPE_Z, wellPose } from '../../src/world/WellRig';
 import { TICK_HZ } from '../../src/content/tuning';
-
-function setup() {
-  const gem = new THREE.Group();
-  const well = new WishingWell(new THREE.BoxGeometry(), gem);
-  well.place(new THREE.Matrix4());
-  const pos = { x: 0, y: 0, z: 2.7 };
-  const view = {
-    playerEntity: () => ({ tf: { pos }, loco: { grounded: true } }),
-    interactTarget: () => null,
-  } as unknown as ReadonlySimView;
-  const press = (pressed: number, held = pressed) => {
-    const cmd = { pressed, held } as InputCommand;
-    well.tick(view, cmd);
-    return cmd;
-  };
-  return { well, gem, pos, view, press };
-}
+import { EMERALD } from '../../src/content/world/starwell';
+import { stand, tick1, ui, village } from '../sim/m3Helpers';
 
 describe('Sproutvale well', () => {
   it('submerges the lip, pays out rope with the drum, and unwinds the twist', () => {
@@ -33,31 +17,44 @@ describe('Sproutvale well', () => {
     expect(wellPose(END)).toMatchObject({ drop: 0, spin: 0, reveal: 1 });
   });
 
-  it.each([BTN.light, BTN.melee, BTN.interact])('consumes %i and keeps the emerald on the insert', button => {
-    const { well, gem, press } = setup();
-    expect(press(button)).toMatchObject({ held: 0, pressed: 0 });
-    for (let i = 2; i <= (END + 1) * TICK_HZ; i++) {
-      press(i === 95 ? button : 0);
-      if (i < 216) expect(gem.visible).toBe(false);
+  it.each([BTN.light, BTN.melee, BTN.interact])('raises with %i, collects silently and only once', async button => {
+    const { w, p, prog } = await village({ populate: false, cls: button === BTN.melee ? 'soldier' : 'wizard' });
+    stand(w, 243.6, 88.15);
+    for (let i=0; i<30; i++) tick1(w);
+    const gem = new THREE.Group();
+    const well = new WishingWell(new THREE.BoxGeometry(), gem);
+    well.place(new THREE.Matrix4());
+    const prior = prog().equipment.staff;
+    for (let i=1; i<=END*TICK_HZ; i++) {
+      const pressed = i === 1 ? button : i === 95 ? BTN.light : 0;
+      tick1(w, ui([], pressed));
+      well.tick(w.view());
+      expect(p.combat!.action).toBeNull();
+      expect(prog().inventory[EMERALD]).toBeUndefined();
+      if (i < 216) expect(well.root.visible && gem.visible).toBe(false);
       if (i > 249) {
         expect(well.root.visible && gem.visible).toBe(true);
         expect(gem.position.z).toBe(ROPE_Z);
-        expect(gem.position.y - gem.scale.y / 2).toBeCloseTo(FLOOR - wellPose(i / TICK_HZ).drop, 5);
+        expect(gem.position.y - gem.scale.y / 2).toBeCloseTo(FLOOR - wellPose(i/TICK_HZ).drop, 5);
       }
     }
-    well.reset();
+    const events = tick1(w, ui([], BTN.light));
+    well.tick(w.view());
+    expect(events.map(ev=>ev.type)).toEqual(['emeraldTaken']);
     expect(well.root.visible).toBe(false);
+    expect(prog().inventory[EMERALD]).toBe(1);
+    expect(prog().equipment.staff).toBe(EMERALD);
+    expect(prog().weapons).toContain(prior);
+    tick1(w, { ...ui([]), held: BTN.light });
+    expect(p.combat!.action).toBeNull();
+    const save = w.toSave({ region:'sproutvale', build:'test', savedAt:'2026-12-23T00:00:00Z' });
+    w.applySave(save);
+    expect(prog().equipment.staff).toBe(EMERALD);
+    tick1(w, ui([], BTN.light));
+    expect(p.combat!.action?.kind).toBe('cast');
+    expect(prog().inventory[EMERALD]).toBe(1);
+    expect(p.wellStart).toBeUndefined();
     well.dispose();
-  });
-
-  it('keeps held fire suppressed until release and leaves distant interactions alone', () => {
-    const { well, pos, press } = setup();
-    press(BTN.light);
-    pos.x = 10;
-    expect(press(0, BTN.light).held).toBe(0);
-    press(0);
-    expect(press(BTN.light).pressed).toBe(BTN.light);
-    expect(press(BTN.interact).pressed).toBe(BTN.interact);
-    well.dispose();
+    w.dispose();
   });
 });

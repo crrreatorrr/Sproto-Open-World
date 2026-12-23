@@ -1,12 +1,10 @@
 import * as THREE from 'three';
 import { polishEmerald } from './emerald';
 import { TICK_HZ } from '../content/tuning';
-import { BTN, type InputCommand } from '../sim/commands';
 import type { ReadonlySimView } from '../sim/view';
 import { END, WellRig, wellPose, FLOOR, ROPE_Z } from './WellRig';
 
 const DURATION = END * TICK_HZ;
-const USE = BTN.interact | BTN.light | BTN.melee;
 
 // A soft self-lit fringe. It stays depth tested against the well and doesn't
 // require bloom, a dynamic light or any changes to the water material.
@@ -25,7 +23,7 @@ function glow() {
   }));
 }
 
-/** Cosmetic, per streamed well. No dialogue target, reward, save or actor state. */
+/** The streamed mesh follows the simulation even after the player walks away. */
 export class WishingWell {
   readonly root = new THREE.Group();
   private readonly halo = glow();
@@ -37,10 +35,7 @@ export class WishingWell {
   );
   private readonly wrapMatrix = new THREE.Matrix4();
   private readonly rig: WellRig;
-  private readonly local = new THREE.Vector3();
   private ticks = DURATION;
-  private swallowed = 0;
-  private replay = false;
   private placed = false;
 
   constructor(painted: THREE.BufferGeometry, private readonly gem: THREE.Group) {
@@ -60,45 +55,28 @@ export class WishingWell {
   }
 
   reset(): void {
-    this.swallowed = 0;
     if (this.ticks < DURATION) this.rig.pose(wellPose(0));
-    this.root.visible = this.replay = false;
+    this.root.visible = false;
     this.ticks = DURATION;
   }
 
-  tick(view: ReadonlySimView, cmd?: InputCommand): void {
-    if (cmd) {
-      const pressed = cmd.pressed & USE;
-      this.swallowed &= cmd.held;
-      if (pressed && this.placed) {
-        const p = view.playerEntity(0);
-        if (p?.loco?.grounded && !p.settle && !p.riding && p.combat?.action?.kind !== 'dead' &&
-            !p.progress?.dialogue && !p.progress?.atShrine && !p.progress?.shop) {
-          this.local.copy(p.tf.pos).sub(this.root.position);
-          const near = Math.abs(this.local.y) < 1.3 && Math.hypot(this.local.x, this.local.z) < 1.5 * this.root.scale.x + 1.75;
-          if (near && (!(pressed & BTN.interact) || !view.interactTarget(0))) {
-            this.swallowed |= pressed;
-            if (this.ticks >= DURATION) {
-              this.ticks = 0;
-              this.replay = this.root.visible;
-            }
-          }
-        }
-      }
-      // Consume a held firing button through release even when walking away.
-      cmd.held &= ~this.swallowed;
-      cmd.pressed &= ~this.swallowed;
+  tick(view: ReadonlySimView): void {
+    if (!this.placed) return;
+    const start = view.playerEntity(0)?.wellStart;
+    if (start === undefined) {
+      if (this.root.visible || this.ticks < DURATION) this.reset();
+      return;
     }
-    if (this.ticks < DURATION) {
-      this.pose(++this.ticks / TICK_HZ);
-    }
+    const ticks = Math.min(DURATION, view.now - start);
+    if (ticks === this.ticks && (ticks < DURATION || this.root.visible)) return;
+    this.ticks = ticks;
+    this.pose(ticks / TICK_HZ);
   }
 
   pose(t: number): void {
     const pose = wellPose(t);
     this.rig.pose(pose);
-    const { drop, spin } = pose;
-    const reveal = this.replay ? 1 : pose.reveal;
+    const { drop, spin, reveal } = pose;
     this.wraps.count = 0;
     for (let i = 1; i <= 16; i++) {
       const y = 1.69 - drop + i * 0.44;

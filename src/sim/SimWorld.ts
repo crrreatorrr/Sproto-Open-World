@@ -1,3 +1,4 @@
+import { wellInput } from './systems/starwell';
 import { chestLidAngle } from '../content/chest';
 import { PLAYER_STATS } from '../content/combat';
 import { classOf, type ClassId } from '../content/classes';
@@ -708,6 +709,8 @@ export class SimWorld {
   applySave(save: SaveFile, player: PlayerId = 0): void {
     const e = this.playerEntity(player);
     if (!e) throw new Error('applySave: no player');
+    delete e.wellStart;
+    delete e.wellHeld;
     e.progress = { ...structuredClone(save.player), dialogue: null, shop: null, atShrine: null };
     // A save carried in without migrate (a dungeon's return) may predate attunement.
     e.progress.attuned = attunedSet(e.progress.attuned, e.progress.spells, e.progress.loadout);
@@ -1040,6 +1043,14 @@ export class SimWorld {
       spawnPickup: (pos, pk) => this.spawnPickup(pos, pk),
       noRest: !!this.dungeon?.activeEncounterId,
     };
+    // Consume well inputs before RPG, melee and the raw gun trigger split apart.
+    if (this.streamed) for (const [owner, input] of commands) {
+      if (!(input.pressed & (BTN.light | BTN.melee | BTN.interact)) && !this.playerEntity(owner)?.wellHeld) continue;
+      const player = this.playerEntity(owner);
+      if (!player?.progress) continue;
+      const filtered = wellInput(rpg, player, input);
+      if (filtered !== input) commands = new Map(commands).set(owner, filtered);
+    }
     const effective = new Map<PlayerId, InputCommand>(commands);
     for (const e of this.entities) {
       // Hit-stop freezes combat, not menus: intents and interact/potion presses still apply.

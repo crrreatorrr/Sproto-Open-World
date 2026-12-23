@@ -133,6 +133,7 @@ export const MODELS = {
   /** Rootcleaver. No boot LOD: it downloads the first time it is equipped, after the world is playable. */
   staff_rootcleaver: { path: 'models/staffs/staff_rootcleaver.glb' },
   /** The Brick Phone, the fast-travel device (art/tools/build_brick_phone.py). Tiny; loaded the first time it is equipped. */
+  staff_starwell: { path: 'models/interactables/wish_gem.glb' },
   staff_brick_phone: { path: 'models/staffs/staff_brick_phone.glb' },
   /** The Jetpack charm's pack (art/tools/build_jetpack.py): `nozzle_L`/`nozzle_R` nodes, a `jetpack_glow` material. Loaded the first time it is worn. */
   jetpack: { path: 'models/gear/jetpack.glb' },

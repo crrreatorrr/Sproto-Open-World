@@ -1,6 +1,7 @@
 import {
   AIM, BLOCK, BUFFER, CHARGE, LUNGE, PLAYER_MOVES, PLAYER_STATS, ROLL, SOFT_TARGET, SWING_STEER, clipReach, clipTiming, type PlayerMoveDef, type PlayerMoveId,
 } from '../../content/combat';
+import { EMERALD } from '../../content/world/starwell';
 import { TONIC } from '../../content/items';
 import { TRAIT } from '../../content/packs/c2';
 import { POWER } from '../../content/packs/c3';
@@ -236,6 +237,12 @@ function tryConsume(p: Entity, cmd: InputCommand, ctx: CombatCtx, physics: Physi
       return;
     }
     startRoll(p, cmd, ctx, physics);
+    return;
+  }
+  if (b.action === 'light' && p.progress?.equipment.staff === EMERALD) {
+    if (a && a.kind !== 'block') return;
+    c.buffer = null;
+    startCast(ctx, p, 'bolt');
     return;
   }
   if (b.action.startsWith('spell')) {

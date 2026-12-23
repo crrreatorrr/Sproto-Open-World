@@ -1,11 +1,12 @@
 import * as THREE from 'three';
+import { STARWELL } from '../content/world/starwell';
 
 const AXLE = 2.035;
 export const ROPE_Z = 0.144, FLOOR = 1.238;
 // Seven wraps on the drum. At Sproutvale's 1.3 scale this pays out 8.8 m.
 const DRUM = 0.154;
 const DOWN = 7 * 2 * Math.PI * DRUM;
-export const END = 9.5;
+export const END = STARWELL.seconds;
 export const ease = (t: number, start: number, stop: number) => THREE.MathUtils.smoothstep(t, start, stop);
 
 /** One travel curve drives the windlass, rope paid out, bucket twist and stone. */
