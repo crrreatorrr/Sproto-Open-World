@@ -4,20 +4,58 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from enchanted.gouache import unwrap
 import envkit as ek
 from zen import Acc, boxv, cyl, tube, loft, icov, hip_roof, ring, V
 
 S = (-1, 1)
-GOLD, BRASS, TIP = '#f5b84d', '#b6662c', '#ffdd84'
-LACQUER, RED, WINE = '#a63226', '#d54829', '#631e24'
-CEDAR, WOOD, OAK, SHADE = '#9d5131', '#724134', '#c37d42', '#432734'
-BLUE, MID, LIP = '#302f54', '#484578', '#6866a0'
-IVORY, PAPER, FLAME = '#fff1c7', '#ffd587', '#ed751d'
-STONE = ['#827184', '#665f7a', '#91879b', '#847789']
-PALE = ['#b7a2a4', '#cec3bb', '#9e909c']
-SNOW = ['#dce8ff', '#fffafd', '#eff7ff']
-ICE = ['#1254df', '#299cef', '#2f5ab9', '#447dda']
-TEAL, DEEP = '#307180', '#173a57'
+GOLD, BRASS, TIP = '#eebc62', '#b87539', '#ffdf98'
+LACQUER, RED, WINE = '#ba3f2c', '#e44b30', '#913e30'
+CEDAR, WOOD, OAK, SHADE = '#a5663d', '#83533b', '#c98c57', '#5e403b'
+BLUE, MID, LIP = '#485572', '#566485', '#7887a5'
+IVORY, FLAME, SCREEN = '#eee3c5', '#dc732e', '#ab7343'
+STONE = ['#8d8397', '#71687d', '#9993a3', '#857e92']
+PALE = ['#b7acb7', '#cec4be', '#ada3b3']
+SNOW = ['#d0dcf6', '#fcfcfd', '#e6eafb']
+ICE = ['#346bd8', '#46a5e3', '#4271c3', '#508ada']
+TEAL, DEEP = '#417e8c', '#285070'
+
+
+def paint_highlands(obj, parts, alpine):
+    """Tint the paper screens and tile courses independently of baked occlusion."""
+    mesh=obj.data
+    colors=mesh.color_attributes['Col'].data
+    for face in mesh.polygons:
+        pigment=parts.c[face.index]
+        window=pigment==SCREEN
+        if parts.m[face.index]!='kit' and not window:
+            continue
+        corners=[mesh.vertices[v].co for v in face.vertices]
+        low=min(p.z for p in corners)
+        span=max(p.z for p in corners)-low
+        roof=pigment in (BLUE,MID,LIP) and face.normal.z>.1
+        for i,p in zip(face.loop_indices,corners):
+            t=(p.z-low)/span if span>.001 else .5
+            if window:
+                # Amber at the sill, dusky apricot beneath the lintel.
+                colors[i].color=(.445-.195*t,.218-.112*t,.072-.021*t,1)
+                continue
+            r,g,b,_=colors[i].color
+            # Cool grey granite below the mountain woodwork, lichen in the terraces.
+            if not alpine and pigment in (STONE,PALE):
+                r,g,b=r*.99,g*1.23,b*.98
+            if alpine and pigment in (WOOD,CEDAR,OAK):
+                r,g,b=r*.96,g*1.17,b*1.29
+            sweep=.05*sin(.83*p.x+.55*p.y+1.21*p.z)
+            if roof:
+                # Lighter, slightly bluer edges distinguish the swept courses.
+                r,g,b=r*(1.16-.29*t),g*(1.17-.29*t),b*(1.22-.36*t)
+            elif pigment==SNOW:
+                r,g,b=r*(.86+.16*t),g*(.91+.1*t),b
+            else:
+                edge=(t-.5)*min(.22,.53*span)
+                r,g,b=r*(1+edge),g*(1+.8*edge),b*(1+.36*edge)
+            colors[i].color=(*(min(1,v*(1+sweep)) for v in (r,g,b)),1)
 
 
 def box(x,y,z,w,d,h,c, taper=1, glow=False, yaw=0):
@@ -119,7 +157,7 @@ def window(x,y,z,w,h,face=0,door=False):
     def panel(u,v,t,sx,sy,sz,color,glow=False):
         box(x+u*cos(face)-v*sin(face),y+u*sin(face)+v*cos(face),z+t,sx,sy,sz,color,glow=glow,yaw=face)
     panel(0,0,0,w+.17,.19,h+.15,SHADE)
-    panel(0,-.09,.085,w,.095,h-.02,FLAME,True)
+    panel(0,-.09,.085,w,.095,h-.02,SCREEN,True)
     panel(0,-.144,.062,.074,.132,h,WOOD)
     panel(0,-.147,h*.58,w,.108,.065,WOOD)
     panel(0,-.13,-.012,w+.31,.26,.115,OAK)
@@ -288,7 +326,7 @@ def zen_pagoda():
             def rotated(u,v):
                 return (u,v) if angle==0 else (-v,u) if angle==1 else (-u,-v) if angle==2 else (v,-u)
             x,y=rotated(0,-size)
-            box(x,y,z+h*.18,size*1.56,.088,h*.66,FLAME,glow=True,yaw=angle*pi/2)
+            box(x,y,z+h*.18,size*1.56,.088,h*.66,SCREEN,glow=True,yaw=angle*pi/2)
             for j in range(-2,3):
                 x,y=rotated(.375*size*j,-size-.058)
                 box(x,y,z,.124,.182,h,WOOD)
@@ -608,7 +646,7 @@ def mountains_tarnhollow_inn():
     rays(0,-4.941,4.318,.445,TIP)
     # Diamond window in the loft. Glazing sits behind hewn radial muntins.
     path([(0,-4.42,5.729),(0,-4.49,5.729)],.619,OAK,8)
-    path([(0,-4.48,5.729),(0,-4.537,5.729)],.482,FLAME,8,True)
+    path([(0,-4.48,5.729),(0,-4.537,5.729)],.482,SCREEN,8,True)
     for j in range(2):
         u=.386
         w=.386 if j else -.386
@@ -753,6 +791,8 @@ if __name__ == '__main__':
         ek.reset()
         a=Acc(759)
         globals()[name]()
-        obj=a.build(name,.045)
+        obj=a.build(name,.036)
+        paint_highlands(obj,a,not name.startswith('zen_'))
         print('COUNTS',name,ek.triangles(obj),tuple(round(x,3) for x in obj.dimensions),flush=True)
+        unwrap(obj, name)
         ek.export_prop(obj,'enchanted',name,MODELS[name])

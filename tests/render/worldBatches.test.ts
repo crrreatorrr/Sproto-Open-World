@@ -200,6 +200,35 @@ describe('props there are only a few of share one draw', () => {
     expect(names.some((n) => n.startsWith('tree:'))).toBe(true);
   });
 
+  it('batches the painted buildings with one upload and releases their atlas once', async () => {
+    let uploads = 0, disposals = 0;
+    const p = new PropInstancer({ mill: KINDS.mill, forge: KINDS.forge }, {
+      load: async () => {
+        const m = new THREE.MeshStandardMaterial({ name: 'regional_gouache', map: new THREE.Texture() });
+        return new THREE.Group().add(new THREE.Mesh(new THREE.BoxGeometry(), m));
+      },
+      uploadTexture: async (texture) => {
+        uploads++;
+        texture.addEventListener('dispose', () => disposals++);
+      },
+      compile: async () => {},
+      now: () => 0,
+    });
+    p.configure(5, 1);
+    p.addCell(0, 0, { cx: 0, cz: 0, props: { mill: [0, 0, -12, 0, 1], forge: [1, 0, -13, 0, 1] } });
+    const camera = new THREE.PerspectiveCamera(60, 1, .1, 500);
+    for (let i = 0; i < 5; i++) {
+      p.present(camera, 10, CELL_SIZE);
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    expect(uploads).toBe(1);
+    expect(batches(p)).toHaveLength(1);
+    expect(shown(batches(p)[0])).toHaveLength(2);
+    expect(disposals).toBe(0);
+    p.dispose();
+    expect(disposals).toBe(1);
+  });
+
   it('every prop is in it, with its own model\'s triangles', async () => {
     const { p, settle } = setup();
     p.addCell(0, 0, cell());

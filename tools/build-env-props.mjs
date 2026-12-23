@@ -94,7 +94,20 @@ async function lod0(bytes) {
 async function lod1(bytes) {
   const doc = await io.readBinary(bytes);
   doc.setLogger(quiet());
-  for (const mesh of doc.getRoot().listMeshes()) for (const prim of mesh.listPrimitives()) prim.setAttribute('NORMAL', null);
+  for (const mesh of doc.getRoot().listMeshes()) for (const prim of mesh.listPrimitives()) {
+    prim.setAttribute('NORMAL', null);
+    const mat = prim.getMaterial();
+    // Distant buildings retain their painted gradients. Average out the
+    // paper texture before simplification so neither the atlas nor UVs ship.
+    if (mat?.getName() !== 'regional_gouache') continue;
+    mat.setBaseColorTexture(null).setName('env_kit');
+    const colors = prim.getAttribute('COLOR_0'), rgba = [];
+    for (let i = 0; i < colors.getCount(); i++) {
+      colors.getElement(i, rgba);
+      for (let c = 0; c < 3; c++) rgba[c] /= 1.32;
+      colors.setElement(i, rgba);
+    }
+  }
   await doc.transform(
     dropUnusedUvs(),
     dequantize(),

@@ -54,12 +54,13 @@ const LOOK = ['color', 'emissive', 'emissiveIntensity', 'roughness', 'metalness'
 
 /**
  * Two materials with the same key look the same on the same geometry: every model file brings its own
- * copy of its kit's material. Null for one that can't share a batch: it has a texture (its UVs are its
- * own), or is see-through (those are sorted by distance, object by object), or isn't a plain standard material.
+ * copy of its kit's material. A texture can only batch when it is the very same shared map
+ * across the batch. See-through parts are sorted individually.
  */
-export function lookKey(m: THREE.Material): string | null {
+export function lookKey(m: THREE.Material, atlas?: THREE.Texture): string | null {
   if (m.type !== 'MeshStandardMaterial' || m.transparent) return null;
-  for (const v of Object.values(m)) if (v instanceof THREE.Texture) return null;
+  const map = (m as THREE.MeshStandardMaterial).map;
+  for (const v of Object.values(m)) if (v instanceof THREE.Texture && (v !== atlas || v !== map)) return null;
   const s = m as unknown as Record<string, unknown>;
   const parts = LOOK.map((k) => {
     const v = s[k];
@@ -67,5 +68,5 @@ export function lookKey(m: THREE.Material): string | null {
   });
   // What the shader was taught (Water.ts's glow and water) goes by its program key.
   const taught = m.customProgramCacheKey !== THREE.Material.prototype.customProgramCacheKey ? m.customProgramCacheKey() : m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile ? null : '';
-  return taught === null ? null : `${parts.join('|')}|${taught}`;
+  return taught === null ? null : `${parts.join('|')}|${taught}|${map?.uuid ?? ''}`;
 }

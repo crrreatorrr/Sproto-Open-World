@@ -175,6 +175,9 @@ export class PropInstancer {
   private readonly cells = new Map<string, PropCell>();
   private readonly kinds = new Map<string, KindState>();
   private readonly shared: PropFadeShared = { cam: { value: new THREE.Vector3() }, time: { value: 0 } };
+  // Near buildings carry the same atlas in their standalone GLBs. Share its upload,
+  // material batches and lifetime across streaming cells, like the global brush grain.
+  private gouache?: { map: THREE.Texture; ready: Promise<void> };
   private readonly frustum = new THREE.Frustum();
   private readonly projView = new THREE.Matrix4();
   private readonly box = new THREE.Box3();
@@ -628,7 +631,7 @@ export class PropInstancer {
   private batchFor(t: Template, p: Part): PropBatch | null {
     const most = Math.max(this.capacity.detail.get(t.path) ?? 0, this.capacity.far.get(t.path) ?? 0);
     if (most > BATCH_MAX_CAPACITY || Array.isArray(p.source)) return null;
-    const look = lookKey(p.source);
+    const look = lookKey(p.source, this.gouache?.map);
     if (look === null) return null;
     const key = `${look}|${isGrained(p.source) ? 'grain' : ''}|${layoutKey(p.geometry)}`;
     let batch = this.batches.get(key);
@@ -690,13 +693,20 @@ export class PropInstancer {
         if (m.name === 'fx_water') patchFlowingWater(m);
         // Their glow follows the vertex colours (glTF exports it as flat white).
         if (m.name === 'fx_glow') patchVertexColorGlow(m);
+        if (m.name === 'regional_gouache' && m instanceof THREE.MeshStandardMaterial && m.map) {
+          this.gouache ??= { map: m.map, ready: this.host.uploadTexture(m.map) };
+          if (m.map !== this.gouache.map) {
+            m.map.dispose();
+            m.map = this.gouache.map;
+          }
+        }
         for (const v of Object.values(m)) if (v instanceof THREE.Texture) textures.add(v);
       }
     });
-    await Promise.all([...textures].map((tex) => this.host.uploadTexture(tex)));
+    await Promise.all([...textures].map((tex) => tex === this.gouache?.map ? this.gouache.ready : this.host.uploadTexture(tex)));
     if (t.disposed) {
       // Disposed while its uploads were queued: they have just put the textures back on the GPU.
-      for (const tex of textures) tex.dispose();
+      for (const tex of textures) if (tex !== this.gouache?.map) tex.dispose();
       return;
     }
     // Compile the programs the sets will draw with (instanced or batched, with the fade), not on first draw.
@@ -750,7 +760,7 @@ export class PropInstancer {
       for (const m of [p.source, p.material].flat()) mats.add(m);
     }
     for (const m of mats) {
-      for (const v of Object.values(m)) if (v instanceof THREE.Texture) v.dispose();
+      for (const v of Object.values(m)) if (v instanceof THREE.Texture && v !== this.gouache?.map) v.dispose();
       m.dispose();
     }
     this.dirty = true;
@@ -765,6 +775,8 @@ export class PropInstancer {
   dispose(): void {
     for (const c of [...this.cells.values()]) this.removeCell(c.cx, c.cz);
     for (const t of [...this.templates.values()]) this.disposeTemplate(t);
+    this.gouache?.map.dispose();
+    this.gouache = undefined;
   }
 }
 

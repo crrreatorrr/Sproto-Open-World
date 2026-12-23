@@ -31,3 +31,11 @@ npm test -- tests/render/enchanted-buildings.test.ts tests/render/portalShown.te
 Keep the model names and landmark flags in `art/source/env/enchanted/props.json` aligned with the generators. The building field associates a model with a placeholder catalogue entry. Full models have a 4,000 triangle cap, or 10,000 for landmarks. The build uses authored distant meshes from `lod1/` when available, simplifies the others and bakes contact shadows into both versions.
 
 Sproutvale keeps its original shared files. Give a regional replacement its own key and path if an existing prop is also used in Sproutvale. Check the map icons, sound emitters and colliders when adding a new key.
+
+## Painted surfaces
+
+The near meshes use a single 512 × 512 greyscale texture, `gouache.jpg`, generated with OpenAI image generation and compressed for the game. Its four quadrants in reading order are wood, plaster, slate and fieldstone. Keep each swatch at the same average brightness if you replace it. The `regional_gouache` material identifies this exact atlas to the instancer. It uploads one copy per world session and allows opaque meshes with the same vertex layout to share a draw.
+
+The regional scripts paint gradients in the Col layer. Before export, `gouache.py` orients UVs along beams and roof courses, selects the swatch by palette, slope and extent, and compensates for the mid-tone of the paper. Window and crystal glows use their own vertex pigments. Distant meshes carry colour alone. Hand-built distant meshes skip the UV pass, and the automatic simplifier removes the image and its brightness compensation before welding.
+
+Run `npm test -- tests/render/enchanted-buildings.test.ts tests/render/worldBatches.test.ts` to check the embedded map, distant files, shared upload and disposal.

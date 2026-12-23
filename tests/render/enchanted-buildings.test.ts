@@ -29,6 +29,7 @@ describe('regional architecture', () => {
   });
 
   it('keeps both levels available without a greybox override', () => {
+    const atlas = fs.readFileSync('art/tools/env/enchanted/gouache.jpg');
     const env = read('art/source/env/ENV_PROPS.json').props;
     const grey = read('art/source/greybox/GREYBOX_PROPS.json').props;
     for (const name of kit) {
@@ -39,6 +40,20 @@ describe('regional architecture', () => {
         const data = fs.readFileSync(file);
         const doc = JSON.parse(data.toString('utf8', 20, 20 + data.readUInt32LE(12)));
         expect(doc.asset.version, file).toBe('2.0');
+        if (!suffix) {
+          // All near buildings batch with the same atlas, including its UV transform.
+          const material = doc.materials.findIndex((m: { name: string }) => m.name === 'regional_gouache');
+          expect(material, name).toBeGreaterThanOrEqual(0);
+          expect(doc.materials[material].pbrMetallicRoughness.baseColorTexture).toEqual({ index: 0 });
+          const view = doc.bufferViews[doc.images[doc.textures[0].source].bufferView];
+          const start = 28 + data.readUInt32LE(12) + (view.byteOffset ?? 0);
+          expect(data.subarray(start, start + view.byteLength).equals(atlas), name).toBe(true);
+          for (const part of doc.meshes[0].primitives) {
+            if (part.material === material) expect(part.attributes.TEXCOORD_0, name).toBeDefined();
+          }
+        } else {
+          expect(doc.images, name).toBeUndefined();
+        }
         for (const mesh of doc.meshes) for (const part of mesh.primitives) {
           expect(part.attributes.COLOR_0, file).toBeDefined();
         }

@@ -6,29 +6,39 @@ from random import Random
 import bpy
 from mathutils import Vector as V, Matrix
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from enchanted.gouache import unwrap
 import envkit as ek
 
-INK='382139'
-DARK='502d33'
-PLUM='692f3c'
-OAK='884329'
-CEDAR='af6234'
-HONEY='d18b43'
-BRASS='d69332'
-GOLD='ffce64'
-LIGHT='ffe5a0'
-GLOW='ffbc52'
-MILK='ffe5bc'
-SAND='e4bc93'
-STONE='978492'
-CAP='d5b6a0'
-SLATE='63596d'
-BLUE='2e417c'
-PINK='ba4650'
-TEAL='21666b'
-ROOFS=[['222b58','32467c','4563a4','516bb1','324d8b'],
-       ['722f35','a64130','c95839','e07a4a','ae4531'],
-       ['143747','235267','217078','388994','327687']]
+# Bellmere's slate, terracotta, plaster and quoin colours come from town.py.
+# The curled roofs keep a third, verdigris family for the narrower shops.
+INK='674630'
+DARK='774b2d'
+PLUM='934448'
+OAK='8a5a32'
+CEDAR='a87444'
+HONEY='c08c52'
+BRASS='c58b3a'
+GOLD='edbc5d'
+LIGHT='f2e4c2'
+GLOW='e7a750'
+PANE='c89451'
+MILK='f0ddb8'
+SAND='e4cca4'
+STONE='9b9ea9'
+CAP='cbbb99'
+SLATE='7e8499'
+BLUE='385e9a'
+PINK='c95541'
+TEAL='356a71'
+ROOFS=[['28508f','2d579f','3463b4','4678c6','3b6fc0'],
+       ['8c3a2c','a44b34','b6563a','c26646','b05b44'],
+       ['265059','356369','407879','59908a','477e83']]
+TILES={c for roof in ROOFS for c in roof}
+WOOD={INK,DARK,OAK,CEDAR,HONEY,'9c6a3c'}
+MASONRY={STONE,CAP,SLATE,'b0a68f','8a8f9f','8d92a6','9599aa','a39d90'}
+PLASTER={MILK,SAND}
+EMISSIVE={PANE,GLOW}
+GLASS_SKY=ek.hex_rgb('756569')
 Z=V((0,0,1))
 X=V((1,0,0))
 
@@ -126,20 +136,20 @@ class Workshop:
     def opening(self,x,y,z,w,h,door=False,leaded=True):
         if not leaded:
             self.arch(x,y-.04,z,w+.17,h+.09,OAK,5)
-            self.arch(x,y-.06,z+.04,w,h-.05,GLOW,5)
+            self.arch(x,y-.06,z+.04,w,h-.05,PANE,5)
             self.face([(x-.04,y-.087,z),(x+.04,y-.087,z),(x+.04,y-.087,z+h),(x-.04,y-.087,z+h)],OAK)
             self.face([(x+u*w,y-.086,z+h*.55+v) for u,v in [(-.5,-.04),(.5,-.04),(.5,.04),(-.5,.04)]],OAK)
             self.box((x,y-.1,z-.03),(w+.24,.22,.1),CEDAR)
             return
         self.arch(x,y-.065,z,w+.22,h+.16,INK,8,.1)
         self.arch(x,y-.081,z,w+.10,h+.08,HONEY)
-        self.arch(x,y-.094,z,w,h,DARK if door else GLOW,8)
+        self.arch(x,y-.094,z,w,h,DARK if door else PANE,8)
         if door:
             for j in range(7):
                 dx=(j-3)*w/7
                 height=h-w*.5+sqrt(max(.001,(w*.5)**2-(abs(dx)+w/14)**2))
                 self.face([(x+dx+u*w/15,y-.11,z+height*v) for u,v in [(-1,0),(1,0),(1,1),(-1,1)]],
-                          [OAK,CEDAR,'884035'][j%3])
+                          [OAK,CEDAR,'9c6a3c'][j%3])
             self.box((x,y-.14,z+h*.5),(.07,.08,h),DARK)
             for s in (-1,1):
                 self.jewel(x+s*.12,y-.205,z+h*.42,.072,GOLD)
@@ -160,8 +170,8 @@ class Workshop:
         for j in range(amount):
             u=x+width*((j+.45)/amount-.5)
             t=z+self.random.uniform(-.03,.16)
-            self.jewel(u,y-.245,t,width/amount*.81,self.random.choice(['718441','435c38','9ba635']))
-            self.jewel(u+.02,y-.39,t+.06,.13,self.random.choice(['ff9584','ffc149','fff1c9','df5284','be8bcf']))
+            self.jewel(u,y-.245,t,width/amount*.81,self.random.choice(['5e9c3c','4c8a34','8ea63a']))
+            self.jewel(u+.02,y-.39,t+.06,.13,self.random.choice(['f4a3c0','ffc149','f6efe6','ef7fa8','d8302c']))
             if j%3==1:
                 for k in range(3):
                     self.jewel(u+.055*k,y-.36,t-.17-.16*k,.15-.021*k,['5a7a39','7e9b3d','be80cd'][k])
@@ -189,19 +199,55 @@ class Workshop:
         obj=bpy.data.objects.new(self.name,mesh)
         bpy.context.collection.objects.link(obj)
         mesh.materials.append(ek.mat_kit())
-        if GLOW in self.paints:mesh.materials.append(ek.mat_glow())
+        if EMISSIVE.intersection(self.paints):mesh.materials.append(ek.mat_glow())
         layer=mesh.color_attributes.new('Col','FLOAT_COLOR','CORNER')
         for f,c in zip(mesh.polygons,self.paints):
-            rgb=ek.hex_rgb(c)
-            f.material_index=int(c==GLOW)
-            for i in f.loop_indices:
-                # Painted value fall-off under projecting ledges and capstones.
-                p=mesh.vertices[mesh.loops[i].vertex_index].co
-                k=1 if c==GLOW else .94+.048*sin(1.72*p.x+.71*p.y+1.48*p.z)+.022*cos(5*p.z-.24*p.x)
-                layer.data[i].color=(*[min(1,v*k) for v in rgb[:3]],1)
+            f.material_index=int(c in EMISSIVE)
+            points=[mesh.vertices[j].co for j in f.vertices]
+            for i,color in zip(f.loop_indices,self.paint_face(points,c)):
+                layer.data[i].color=color
         if base is not None:obj=ek.join([base,obj],self.name)
         print(self.name,ek.triangles(obj),flush=True)
+        unwrap(obj, self.name)
         ek.export_prop(obj,'enchanted',self.name,cap)
+
+    @staticmethod
+    def paint_face(points,c):
+        """Local washes in linear colour. One dip of the brush per board or tile."""
+        red,green,blue,_=ek.hex_rgb(c)
+        bottom=min(p.z for p in points)
+        height=max(.001,max(p.z for p in points)-bottom)
+        center=sum(points,V())/len(points)
+        variation=sin(5.41*center.x+3.61*center.y+7.32*center.z)
+        for x,y,z in points:
+            t=(z-bottom)/height
+            if c==PANE:
+                # The light pools along the sill. The arch reflects the evening sky.
+                # Each pane is a single face, so adjacent panes vary as a unit.
+                lamp=(1+.16*variation)*(1-.84*t)
+                yield (*(a*lamp+b*.84*t for a,b in zip((red,green,blue),GLASS_SKY)),1)
+                continue
+            wash=sin(1.72*x+.71*y+1.48*z)+.47*cos(5*z-.24*x)
+            value=1+.045*wash
+            warm=0
+            if c in TILES:
+                # Sun-bleached lower lip and a cool shadow beneath the next row.
+                value=1.25-.44*t+.075*variation+.055*wash
+                warm=.08-.14*t
+            elif c in WOOD:
+                value+=.075*variation+.14*(t-.5)
+                warm=.07*variation+.045*wash
+            elif c in MASONRY:
+                # Cooler, lightly weathered footings under warm dressed stones.
+                foot=max(0,1-z/1.45)
+                value+=.07*variation+.10*t-.16*foot
+                warm=.08*variation-.06*foot
+            elif c in PLASTER:
+                value+=.07-.19*t
+                warm=.05-.10*t
+            elif c==GLOW:
+                value=.84+.16*t
+            yield (min(1,red*value*(1+warm)),min(1,green*value),min(1,blue*value*(1-warm)),1)
 
 
     def roof(self,x,y,e,w,d,h,style,rows=7,cols=10):
@@ -265,7 +311,7 @@ class Workshop:
                     t=self.random.randrange(6)*.4+.58
                     q=self.random.uniform(.23,.53)
                     self.face([(u+q*k,y-.012,t+.16*l) for k,l in [(-1,-1),(1,-1),(1,1),(-1,1)]],
-                              self.random.choice(['af9a9d','8f7b86','817081']))
+                              self.random.choice(['b0a68f','8a8f9f','8d92a6']))
             self.box((-a,y,1.65),(.37,.28,3.18),CAP)
             for j in range(4 if i<2 else 1):
                 self.box((-a+.095,y-.048,.37+j*.76),(.68,.25,.39),STONE if j%2 else SLATE)
@@ -369,7 +415,7 @@ class Workshop:
             self.frame(angle=i*pi/2)
             self.box((-3.28,-3.28,10.56),(.84,.84,21.1),CAP)
             for j in range(10):
-                self.box((-3.28,-3.28,2.02*j+.83),(.99,.99,.86),self.random.choice([STONE,SLATE,'807283']))
+                self.box((-3.28,-3.28,2.02*j+.83),(.99,.99,.86),self.random.choice([STONE,SLATE,'9599aa']))
             y=-3.42
             self.arch(0,y-.07,.49,4.61,5.11,SLATE,depth=.19)
             self.arch(0,y-.16,.49,4.09,4.75,CAP,depth=.14)
@@ -425,7 +471,7 @@ class Workshop:
             self.box((0,-4.025,5.06),(.4,.33,.84),CAP)
             for k in range(4):
                 if self.random.random()<.55:
-                    self.box((.21*(k%2),-3.98,1.76+k*.84),(.61,.12,.35),'ac9292')
+                    self.box((.21*(k%2),-3.98,1.76+k*.84),(.61,.12,.35),'a39d90')
             if j%6==0:
                 self.arch(0,-4.12,.01,3.09,4.7,CAP,depth=.44)
                 self.opening(0,-4.17,.14,2.44,4.04,True)

@@ -8,28 +8,30 @@ from random import Random
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from enchanted.gouache import unwrap
 import envkit as ek
 import river
 from river import V, X, Y, Z, MB, hexa, box, beam, cyl, tube, ico
 
-DARK = '492f29'
-WALNUT = '75412b'
-OAK = 'a96032'
-HONEY = 'd5934b'
-BRASS = 'e7a336'
-GILT = 'ffdc72'
-EMBER = 'ffcb55'
-PLASTER = 'ffe7b8'
-MORTAR = 'a48d71'
-STONE = ['cfb795','ead3ab','d5bd93','f7deb2','c9b38d']
-CLAY = ['bf5025','dd6931','ec8140','da5d2c','c25a27']
-WILLOW = ['1d7665','287969','388d71','236962','3d9075']
-STRAW = ['d89a37','efa947','eca136','ffd067','e39632']
-TEAL = '21675c'
-WATER = '4bc8cb'
-NAVY = '26345b'
-SEA = ['14647c','23939a','167c89','22768d','31a799']
-LEAF = ['92af36','51934d','c9d74b','759b24']
+DARK = '5d4433'
+WALNUT = '805435'
+OAK = 'a47549'
+HONEY = 'c49563'
+BRASS = 'daa35a'
+GILT = 'f6ce74'
+EMBER = 'be7226'
+GLASS = 'a77952'
+PLASTER = 'ecdcbe'
+MORTAR = 'a69882'
+STONE = ['c9bfa0','d6cbaf','c6b390','e1d6b5','b8ab91']
+CLAY = ['9e5034','b96140','d17c48','c56c43','ad5738']
+WILLOW = ['377362','4a8269','729663','517d64','588e69']
+STRAW = ['c38a48','d4a358','d19750','ebc174','c4924e']
+TEAL = '316f60'
+WATER = '58b7bb'
+NAVY = '344765'
+SEA = ['306882','458e9c','39788d','407d93','56a0a4']
+LEAF = ['92af36','669147','b7d083','7a8f3c']
 rng = Random(913)
 
 
@@ -76,10 +78,10 @@ def lantern(m,x,y,z,s):
 
 def rose(m,x,y,z,r,spokes=8):
     p=V(x,y,z)
-    for depth,rad,c in [(.20,1.17,DARK),(.235,1.105,HONEY),(.26,.97,WALNUT),(.29,.85,EMBER),(.4,.24,OAK),(.46,.14,GILT)]:
+    for depth,rad,c in [(.20,1.17,DARK),(.235,1.105,HONEY),(.26,.97,WALNUT),(.29,.85,GLASS),(.4,.24,OAK),(.46,.14,GILT)]:
         n=12 if rad>.3 else 6
         row=[p+V(cos(tau*i/n)*r*rad,-r*depth,sin(tau*i/n)*r*rad) for i in range(n)]
-        m.add(row,[tuple(range(n))],c,'glow' if c==EMBER else 'kit',orient=False)
+        m.add(row,[tuple(range(n))],c,'glow' if c==GLASS else 'kit',orient=False)
         if rad>1.1:
             pole(m,p,p-Y*r*depth,r*rad,c,n,caps=False)
     for i in range(spokes):
@@ -109,7 +111,7 @@ def arch(m,x,y,z,w,h,door=False,barn=False):
         for inner,outer in zip(rows,rows[1:]):
             for i in range(len(inner)-1):
                 m.add([inner[i],inner[i+1],outer[i+1],outer[i]],[(0,1,2,3)],c,orient=False)
-    fill=TEAL if door else EMBER
+    fill=TEAL if door else GLASS
     if barn: fill='953529'
     edge=[V(x-r,y-.04,z)]+arc(r,-.04)+[V(x+r,y-.04,z)]
     m.add(edge,[tuple(reversed(range(len(edge))))],fill,'kit' if door else 'glow',orient=False)
@@ -227,7 +229,7 @@ def cottage(w,d,h,rise,kind):
     leaf=hut or kind=='cottage'
     small=kind=='shed'
     y=-d*.5
-    box(m,(0,0,.08),(w,d,h-.08),'ffe5b1' if mill else 'f3daaf' if hut else 'f7e8c9')
+    box(m,(0,0,.08),(w,d,h-.08),'f3e5c9' if mill else 'ead6af' if hut else 'e6d8b8')
     # Carved uprights, tapered knees and rear service shutter.
     for side in (-1,1):
         for t in (-1,1):
@@ -246,10 +248,10 @@ def cottage(w,d,h,rise,kind):
     for s in (-1,1):
         for j in range(2 if h>5 else 1):
             z=1.152+j*2.763
-            for width,height,c,push in ((1.14,1.49,OAK,0.05),(.89,1.23,EMBER,.066),(.096,1.29,WALNUT,.084),(1.06,.106,WALNUT,.097)):
+            for width,height,c,push in ((1.14,1.49,OAK,0.05),(.89,1.23,GLASS,.066),(.096,1.29,WALNUT,.084),(1.06,.106,WALNUT,.097)):
                 p=V(w*.263*s,-y+push,z+.69)
                 m.add([p+X*x*width+Z*t*height for x,t in ((-.5,-.5),(-.5,.5),(.5,.5),(.5,-.5))],[(0,1,2,3)],c,
-                      mat='glow' if c==EMBER else 'kit',orient=False)
+                      mat='glow' if c==GLASS else 'kit',orient=False)
             box(m,(w*.263*s,-y+.116,z-.13),(1.33,.27,.132),WALNUT)
     box(m,(0,0,.02),(w+.18,d+.18,.45),MORTAR)
     for s in (-1,1):
@@ -798,6 +800,46 @@ BUILDERS={
 LANDMARKS={'river_mill','river_bridge','wf_rope_bridge','mistwatch_lookout','river_silo'}
 
 
+def painted_object(parts, name):
+    """Paint through the corners of the original faces before joining older river pieces."""
+    obj=parts.to_object(name)
+    mesh=obj.data
+    colors=mesh.color_attributes['Col'].data
+    shingles=set(CLAY+WILLOW+STRAW)
+    for face,pigment,slot in zip(mesh.polygons,parts.fcol,parts.fmat):
+        if slot!='kit' and pigment!=GLASS:
+            continue
+        pts=[mesh.vertices[i].co for i in face.vertices]
+        base=min(p.z for p in pts)
+        span=max(p.z for p in pts)-base
+        roof=pigment in shingles and face.normal.z>.08
+        # The green-blue reflected light of the falls catches the canvas and piers.
+        canvas=pigment in SEA
+        pier=pigment in STONE and name.startswith('mistwatch')
+        for li,v in zip(face.loop_indices,pts):
+            t=(v.z-base)/span if span>.001 else .5
+            if pigment==GLASS:
+                # A veil of reflected sky on the arched windows above warm glass.
+                colors[li].color=(.45-.21*t,.236-.077*t,.085+.027*t,1)
+                continue
+            r,g,b,_=colors[li].color
+            if pier:
+                r,g,b=r*.65,g*.76,b*.95
+            if canvas:
+                r,g,b=r*(.82+.35*t),g*(.94+.2*t),b*(1.09+.08*t)
+            if roof:
+                # Brushed light at the raised tile lip, cooler shade at the lap.
+                r,g,b=r*(1.20-.4*t),g*(1.16-.32*t),b*(1.09-.16*t)
+            else:
+                # Cool lower courses where the plaster and timber meet damp land.
+                damp=max(0,1-max(0,v.z)/1.15)
+                rise=(t-.5)*min(.21,.68*span)
+                r,g,b=r*(1-.18*damp+rise),g*(1-.10*damp+.84*rise),b*(1+.48*rise)
+            wash=1+.055*sin(v.x*1.39-v.y*.91+v.z*.66)
+            colors[li].color=(*(min(1,k*wash) for k in (r,g,b)),1)
+    return obj
+
+
 def run():
     wanted=ek.only_args()
     for name,build in BUILDERS.items():
@@ -808,9 +850,10 @@ def run():
         parts=build()
         if isinstance(parts,tuple):
             existing,extra=parts
-            obj=ek.join([existing,extra.to_object(name+'_trim')],name)
+            obj=ek.join([existing,painted_object(extra,name+'_trim')],name)
         else:
-            obj=parts.to_object(name)
+            obj=painted_object(parts,name)
+        unwrap(obj, name)
         ek.export_prop(obj,'enchanted',name,10000 if name in LANDMARKS else 4000)
 
 

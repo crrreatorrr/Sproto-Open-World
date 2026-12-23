@@ -12,16 +12,27 @@ from mathutils import Matrix, Vector as V
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from enchanted.gouache import unwrap
 import envkit
 
 # Painted shadow, main colour and sunlit trim.
-GOLD, BRASS, LIGHT = 'e79d3b', '995132', 'ffd477'
-PALE, STONE, BASE, NIGHT = 'ebd9e8', 'b7a3c9', '806b9d', '48416d'
-INDIGO, VIOLET, IRIS, MAGENTA = '462458', '754098', 'b866c4', 'ac2e7f'
-WOOD, BARK, CUT = '623846', '875043', 'c07b4e'
-MINT, LAMP, AMETHYST = '+65f7e3', '+ffbe58', '+bf79ff'
-LEAF, LIME = '428066', '96ba5c'
-BOOKS = ('4869a0', 'ae4d4d', '346578', '6b377e', 'b46638', '54674b')
+GOLD, BRASS, LIGHT = 'dfaa53', 'a56839', 'ffdc88'
+PALE, STONE, BASE, NIGHT = 'd9d6f0', 'b8b0c8', '8f86a8', '514a78'
+INDIGO, VIOLET, IRIS, MAGENTA = '4a347c', '6b4fa0', 'bd76c3', 'ac4383'
+WOOD, BARK, CUT = '674537', '86583e', 'c49563'
+MINT, LAMP, AMETHYST = '+51cfda', '+ffbe69', '+b48cff'
+LEAF, LIME = '6f8a4a', '9fc27a'
+BOOKS = ('3463b4', 'b6563a', '346578', '6b4fa0', 'b46638', '54674b')
+
+# Corner colours in linear light. Local washes follow each piece through its
+# rotation so the roof scallops and glass retain the same strokes at both LODs.
+def wash(a, b, t):
+    return tuple(u+(v-u)*t for u,v in zip(a,b))
+
+def glass(col, v):
+    if col == LAMP:
+        return wash((1.11,.58,.35), (.80,1.18,1.92), v)
+    return wash((.72,.54,.92), (1.75,1.22,1.02), v)
 
 @contextmanager
 def local(x=0, y=0, z=0, yaw=0, tilt=0, roll=0):
@@ -34,7 +45,7 @@ def local(x=0, y=0, z=0, yaw=0, tilt=0, roll=0):
     finally:
         frame = old
 
-def face(points, color, tint=1):
+def face(points, color, tint=1, strokes=None):
     glowing = color.startswith('+')
     rgb = envkit.hex_rgb(color.lstrip('+'))
     start = len(vertices)
@@ -42,10 +53,12 @@ def face(points, color, tint=1):
         x,y,z = frame @ V(p)
         vertices.append((x,-z,y))
     faces.append(tuple(range(start,len(vertices))))
-    colors.append((*[min(1,c*tint) for c in rgb[:3]],1))
+    if strokes is None:
+        strokes = [(1,1,1)] * len(points)
+    colors.append([tuple(min(1,c*tint*v) for c,v in zip(rgb,stroke)) for stroke in strokes])
     mats.append(int(glowing))
 
-def skin(rows, c, cap=True, grain=0):
+def skin(rows, c, cap=True, grain=0, bands=None, finish=None):
     """Stacked loops in ascending order, with optional lighter flutes."""
     n = len(rows[0])
     if cap:
@@ -53,18 +66,22 @@ def skin(rows, c, cap=True, grain=0):
     for k,(a,b) in enumerate(zip(rows,rows[1:])):
         col = c if isinstance(c,str) else c[k]
         for i in range(n):
-            face((a[i-1],a[i],b[i],b[i-1]),col,1+grain*(.83*sin(4.91*i)+.17*sin(5.25*k)))
+            strokes = None
+            if bands:
+                bottom,top = bands[k]
+                strokes = (bottom,bottom,top,top)
+            face((a[i-1],a[i],b[i],b[i-1]),col,1+grain*(.83*sin(4.91*i)+.17*sin(5.25*k)),strokes)
     if cap:
-        face(rows[-1], c if isinstance(c,str) else c[-1])
+        face(rows[-1], c if isinstance(c,str) else c[-1], strokes=finish)
 
 def box(x,y,z,w,h,d,c):
     skin([[(x+u*w/2,Y,z+v*d/2) for u,v in ((-1,1),(1,1),(1,-1),(-1,-1))]
           for Y in (y,y+h)],c)
 
-def revolve(x,z,profile,c,n=10,grain=.06):
+def revolve(x,z,profile,c,n=10,grain=.06,bands=None):
     n = min(n, max(4, round(n*.53))) if far else n
     skin([[(x+r*sin(i*tau/n), y, z+r*cos(i*tau/n)) for i in range(n)]
-          for y,r in profile],c,grain=grain)
+          for y,r in profile],c,grain=grain,bands=bands)
 
 def post(x,y,z,r,h,c,n=8,top=None):
     revolve(x,z,[(y,r),(y+h,r if top is None else top)],c,n)
@@ -83,9 +100,9 @@ def vine(points, radii, c, n=5,grain=.15):
         rows.append([p+radius*(right*cos(i*tau/n)+side*sin(i*tau/n)) for i in range(n)])
     skin(rows,c,grain=grain)
 
-def polygon(points,z,d,c):
+def polygon(points,z,d,c,finish=None):
     # CCW profile in XY. Local loft axis along +Z.
-    skin([[(a,b,Z) for a,b in points] for Z in (z,z+d)],c)
+    skin([[(a,b,Z) for a,b in points] for Z in (z,z+d)],c,finish=finish)
 
 def arc(x,y,z,r,w,d,c,a=-pi,b=pi,n=24):
     n = max(4,n//2) if far else n
@@ -99,7 +116,10 @@ def arc(x,y,z,r,w,d,c,a=-pi,b=pi,n=24):
 
 def gem(x,y,z,r,h,c):
     revolve(x,z,[(y,r*.12),(y+h*.37,r),(y+h*.61,r*.87),(y+h,r*.035)],
-            [c,c,c],6,grain=.42)
+            [c,c,c],6,grain=.39,bands=[
+                ((.50,.35,.71),(.81,.77,1.12)),
+                ((.85,.87,1.18),(1.07,1.16,1.21)),
+                ((.85,.90,1.08),(1.53,1.61,1.38))])
 
 def star(x,y,z,r,c=GOLD,n=8):
     v = (x,y,z+.27*r)
@@ -141,8 +161,12 @@ def lancet(x,y,z,w,h,c,door=False):
         if far and j == 1: continue
         a=w*r
         H=h-j*w*.09
-        polygon([(x-a,y),(x+a,y),(x+a,y+H-w*.61),(x+a*.72,y+H-w*.33),
-                 (x,y+H),(x-a*.72,y+H-w*.33),(x-a,y+H-w*.61)],z+.045*j-(w*.21 if j==0 else 0),.05+(w*.21 if j==0 else 0),col)
+        points=[(x-a,y),(x+a,y),(x+a,y+H-w*.61),(x+a*.72,y+H-w*.33),
+                (x,y+H),(x-a*.72,y+H-w*.33),(x-a,y+H-w*.61)]
+        # Copper at the sill, warm parchment at the crown. The library uses
+        # a cooler sea-glass wash.
+        finish=[glass(col,(Y-y)/H) for _,Y in points] if col.startswith('+') else None
+        polygon(points,z+.045*j-(w*.21 if j==0 else 0),.05+(w*.21 if j==0 else 0),col,finish)
     if not far:
         box(x,y,z+.155,w*.038,h-w*.23,.035,BRASS)
         if door:
@@ -166,12 +190,18 @@ def cap(x,y,z,r,h,flip=1):
                 row.append((flip*r*.47*f*f+r*width*sin(a),
                             h*(f+.06*width*sin(2*a+.6)+.036*(k%2)),r*width*cos(a)))
             rows.append(row)
-        skin(rows,[GOLD,VIOLET,INDIGO,'9950b1',VIOLET,IRIS],grain=.26)
+        # Petal-like laps. Brush a pink edge on each eave, then glaze the
+        # portion tucked under the next course a cooler violet.
+        edge,shade = (1.51,1.31,1.08),(.56,.58,.89)
+        skin(rows,[GOLD,VIOLET,INDIGO,'9556b0',VIOLET,IRIS],grain=.22,
+             bands=[((.81,.65,.69),(1.27,1.37,1.22)), (edge,shade),
+                    (shade,edge),(edge,shade),(shade,edge),(edge,shade)])
         path=[(.145,.477),(.22,.672),(.35,.803),(.56,.917),(.79,.948),(.97,.89),
               (1.04,.789),(.997,.708),(.88,.672),(.799,.69),(.777,.738),(.812,.763)]
         vine([(flip*r*u,h*v,0) for u,v in path],
              [r*t for t in (.23,.18,.14,.119,.093,.075,.064,.052,.046,.038,.022,.009)],
-             '9955b4',10,.3)
+             ['9955b4','ae68b8',IRIS,'ac60ad','a859a8','9752ac',
+              '9153ac','8450a8','7f4fad',VIOLET,INDIGO],10,.23)
         if not far:
             post(flip*.88*r,.505*h,0,.023*r,.168*h,GOLD,5)
             star(flip*.88*r,.476*h,0,.16*r,LIGHT)
@@ -179,7 +209,7 @@ def cap(x,y,z,r,h,flip=1):
 def tower():
     revolve(0,0,[(0,6.35),(.7,6.35),(1.2,5.95),(11,5.57),(21,5),(24,5.8),
                   (24.4,6),(24.8,5.6),(30.6,5.6)],
-            [BASE,PALE,STONE,'a692c0',STONE,GOLD,BASE,'8f78aa'],18,.12)
+            [BASE,PALE,STONE,'ada3c5',STONE,GOLD,BASE,'a298be'],18,.12)
     for y,r in [(1.2,6),(11,5.63),(21,5.1),(23.85,6.05),(30,5.88)]:
         revolve(0,0,[(y-.2,r-.12),(y,r+.09),(y+.28,r+.09),(y+.43,r-.15)],[BASE,PALE,BRASS],18)
     for i in range(8):
@@ -219,7 +249,7 @@ def tower():
                 with local(z=6.34,yaw=1.26 if a<0 else -1.26):
                     lancet(0,y+3.05,r,1.18,2.65,LAMP)
                 post(0,y+2.67,6.34,r*1.08,.26,GOLD,9)
-            revolve(0,6.34,[(y+7,r*1.47),(y+7.35,r*1.46),(y+8.68,r*.78),(y+10,r*.41),(y+13,.11)], [GOLD,VIOLET,'8e4ca9',IRIS],12,.25)
+            revolve(0,6.34,[(y+7,r*1.47),(y+7.35,r*1.46),(y+8.68,r*.78),(y+10,r*.41),(y+13,.11)], [GOLD,VIOLET,'8e4ca9',IRIS],12,.21)
             if far: continue
             crescent(0,y+13.6,6.34,.64)
             star(.05,y+13.6,6.34,.33)
@@ -276,7 +306,9 @@ def stall():
             for j in range(1,4):
                 for i in range(n):
                     a,b,c,d1=point(i,(j-1)/3),point(i+1,(j-1)/3),point(i+1,j/3),point(i,j/3)
-                    face([a,d1,c,b] if j>1 else [a,d1,c],MAGENTA if i%4 else 'bc3b91')
+                    cloth=[a,d1,c,b] if j>1 else [a,d1,c]
+                    face(cloth,MAGENTA if i%4 else 'bc3b91',
+                         strokes=[wash((.77,.63,.9),(1.34,1.46,1.09),(v[1]-2.95)/1.61) for v in cloth])
             hem=[]
             for i in range(n+1):
                 x,y,z=point(i,1)
@@ -334,7 +366,9 @@ def workshop():
         gem(s*1.88,2.65,5.05,.33,1.08,MINT)
         post(s*1.88,3.44,5.05,.38,.32,GOLD,6,.06)
     with local(0,7,0,roll=.105):
-        revolve(0,0,[(-.51,2.56),(.39,3.82),(1.1,6.44)], [WOOD,'+ffb16a'],18,.36)
+        # The underside is the luminous gills of an enormous mushroom.
+        revolve(0,0,[(-.51,2.56),(.39,3.82),(1.1,6.44)], [WOOD,'+f0a771'],18,.38,
+                bands=[((.86,.75,.83),(1.52,1.38,1.17)),((.48,.28,.31),(1.12,1.14,1.11))])
         cap(0,1.06,0,6.49,6.9,-1)
     post(3.59,7.9,-.61,.62,3.52,BASE,7)
     post(3.59,11.27,-.61,.77,.36,GOLD,7)
@@ -468,9 +502,13 @@ def court(element=None):
             a,b=tau*j/rings,tau*(j+1)/rings
             def stone_point(t,q):
                 return (q*sin(t),.021,q*cos(t))
-            face([(0,.021,0),stone_point(a,r*.53),stone_point(b,r*.53)],base,1 if j%2 else .9)
+            # Low contrast mineral banding keeps the combat cues legible.
+            rim=(1.12,1.11,1.05)
+            cool=(.75,.79,.96)
+            face([(0,.021,0),stone_point(a,r*.53),stone_point(b,r*.53)],base,1 if j%2 else .9,
+                 (cool,rim,rim))
             face([stone_point(a,r*.53),stone_point(a,r+1.76),stone_point(b,r+1.76),stone_point(b,r*.53)],
-                 stone,.91 if j%2 else .77)
+                 stone,.91 if j%2 else .77,(rim,cool,cool,rim))
         if not far:
             inlay(.035,r+1.67,.15,base,48)
             inlay(.036,r*.83,.14,PALE,48)
@@ -647,7 +685,7 @@ def shade(mesh, layer):
     """Paint contact shadows into vertices to separate layered surfaces without extra draws."""
     tree = BVHTree.FromPolygons(vertices,faces)
     radius = min(1.65,max(.22,max(v[2] for v in vertices)*.082))
-    for f,c,m in zip(mesh.polygons,colors,mats):
+    for f,c,m in zip(mesh.polygons,colors,mats,strict=True):
         f.material_index = m
         axis = f.normal
         x = axis.orthogonal().normalized()
@@ -655,9 +693,9 @@ def shade(mesh, layer):
         rays = [(axis+x*.9).normalized(),(axis-x*.9).normalized(),
                 (axis+z*.9).normalized(),(axis-z*.9).normalized(),axis]
         center = f.center
-        for i in f.loop_indices:
+        for i,rgb in zip(f.loop_indices,c,strict=True):
             if m:
-                factor=.67
+                factor=.49
             else:
                 p=V(vertices[mesh.loops[i].vertex_index]).lerp(center,.18)
                 p+=axis*.006
@@ -665,8 +703,13 @@ def shade(mesh, layer):
                 for ray in rays:
                     dist=tree.ray_cast(p,ray,radius)[3]
                     if dist is not None: ao+=1-dist/radius
-                factor=(1-.117*ao)*(.77+.23*min(1,max(0,p.z/radius)))
-            layer.data[i].color=(*[v*factor for v in c[:3]],1)
+                # Cool reflected light in the recesses of the bark and
+                # moonstone, with worn honey highlights along exposed edges.
+                factor=(1-.098*ao)*(.77+.23*min(1,max(0,p.z/radius)))
+                exposed = max(0,1-ao*.24)
+                pigment = wash((.88,.91,1.21),(1.13,1.07,1.02),exposed)
+                rgb = tuple(v*g for v,g in zip(rgb,pigment))
+            layer.data[i].color=(*[min(1,v*factor) for v in rgb],1)
 
 def build(name, make, lod):
     global frame, vertices, colors, mats, faces, far, rng
@@ -688,6 +731,8 @@ def build(name, make, lod):
     print('PACHA',name,'far' if lod else 'near',tris,flush=True)
     cap_tris=10000 if make==tower else 4000
     if tris<=cap_tris:
+        if not lod:
+            unwrap(obj, name)
         envkit.export_prop(obj,'enchanted/lod1' if lod else 'enchanted',name,cap_tris)
     bpy.data.objects.remove(obj,do_unlink=True)
     bpy.data.meshes.remove(mesh)
