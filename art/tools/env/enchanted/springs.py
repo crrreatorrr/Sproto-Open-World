@@ -337,4 +337,3 @@ if __name__ == '__main__':
             if fountain:model.fountain()
             else:model.well()
             model.export(10000 if fountain else 4000,far=distant)
-

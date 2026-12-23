@@ -784,7 +784,11 @@
     {"id": "cottage_walk", "points": [[744, 641], [747, 653], [754, 664], [746, 686]], "halfWidth": 1.18, "flatten": 0, "falloff": 2.88, "strength": 0},
     {"id": "east_shed", "points": [[747, 653], [765, 649], [785, 641]], "halfWidth": 1.08, "flatten": 0, "falloff": 2.78, "strength": 0},
     {"id": "harvest_yard", "points": [[1196, 833], [1214, 837], [1229, 839], [1240, 844], [1254, 860]], "halfWidth": 1.32, "flatten": 0, "falloff": 3.02, "strength": 0},
-    {"id": "field_shelter", "points": [[1247, 657], [1257, 662]], "halfWidth": 1.08, "flatten": 0, "falloff": 2.78, "strength": 0}
+    {"id": "field_shelter", "points": [[1247, 657], [1257, 662]], "halfWidth": 1.08, "flatten": 0, "falloff": 2.78, "strength": 0},
+    {"id": "well_garden", "points": [[714, 648], [718, 653], [721.5, 655.8], [725.5, 656], [729.5, 653], [730.5, 649], [729, 645]], "halfWidth": 1.18, "flatten": 0, "falloff": 2.88, "strength": 0},
+    {"id": "birch_landing", "points": [[758, 620], [762, 624.5], [766, 625.5], [770, 621]], "halfWidth": 1.08, "flatten": 0, "falloff": 2.78, "strength": 0},
+    {"id": "little_cottage", "points": [[753, 662.4], [757, 664.6], [760.5, 664.5], [762.2, 662.4]], "halfWidth": 0.96, "flatten": 0, "falloff": 2.66, "strength": 0},
+    {"id": "kitchen_plot", "points": [[780, 643], [782, 648], [786, 651], [789.8, 652], [790, 656.5]], "halfWidth": 0.9, "flatten": 0, "falloff": 2.6, "strength": 0}
   ],
   "carve": [],
   "bowl": [],
