@@ -1963,4 +1963,5 @@ def main():
         print(f'TOWN {name}: {tris} tris, size {size}')
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -210,8 +210,8 @@
     "frostspine_snow_scree": {"model": "frostspine_snow_scree", "collider": {"kind": "none"}, "footprint": 0.93},
     "alpine_hoarfrost_root": {"model": "alpine_hoarfrost_root", "collider": {"kind": "none"}, "footprint": 1.85},
     "alpine_prism_spire": {"model": "alpine_prism_spire", "collider": {"kind": "cylinder", "radius": 0.47, "height": 1.75}, "footprint": 1.2},
-    "town_house_red": {"model": "town_house_red", "collider": {"kind": "box", "half": [3.6, 4.2, 4.3]}, "footprint": 6.2},
-    "market_stall": {"model": "market_stall", "collider": {"kind": "box", "half": [1.35, 1.2, 0.85]}, "footprint": 1.8}
+    "mountains_tarnhollow_inn": {"model": "mountains_tarnhollow_inn", "collider": {"kind": "box", "half": [3.6, 4.2, 4.3]}, "footprint": 6.2},
+    "mountains_eyrie_camp": {"model": "mountains_eyrie_camp", "collider": {"kind": "box", "half": [1.35, 1.2, 0.85]}, "footprint": 1.8}
   },
   "place": [
     {
@@ -2278,9 +2278,9 @@
     {"key": "alpine_prism_spire", "at": [455.73, 2361.06], "yaw": -158.7, "scale": 1.03, "ground": "min", "dy": -0.035},
     {"key": "alpine_prism_spire", "at": [488.38, 2365.92], "yaw": 18.4, "scale": 1.08, "ground": "min", "dy": -0.035}
 ,
-    {"_": "Tarnhollow Inn (bld_tarnhollow_inn):  the red house stands in for the greybox, scaled to its 12 x 10 m footprint.", "key": "town_house_red", "at": [432,1908], "yaw": 90, "scale": 1.4, "ground": "min", "groundRadius": 6},
-    {"_": "The Eyrie camp (bld_eyrie_camp):  a climbers tent, two stalls.", "key": "market_stall", "at": [342,2254], "yaw": 200, "scale": 1.2, "ground": "min", "groundRadius": 2},
-    {"key": "market_stall", "at": [348,2246], "yaw": 250, "scale": 1, "ground": "min", "groundRadius": 2},
+    {"_": "Tarnhollow Inn (bld_tarnhollow_inn):  the red house stands in for the greybox, scaled to its 12 x 10 m footprint.", "key": "mountains_tarnhollow_inn", "at": [432,1908], "yaw": 90, "scale": 1.4, "ground": "min", "groundRadius": 6},
+    {"_": "The Eyrie camp (bld_eyrie_camp):  two climbing tents.", "key": "mountains_eyrie_camp", "at": [342,2254], "yaw": 200, "scale": 1.2, "ground": "min", "groundRadius": 2},
+    {"key": "mountains_eyrie_camp", "at": [348,2246], "yaw": 250, "scale": 1, "ground": "min", "groundRadius": 2},
     {"_": "The singing ice (bld_singing_ice):  a tall prism spire at the quest object.", "key": "alpine_prism_spire", "at": [446,2435], "yaw": 20, "scale": 4, "ground": "min", "dy": -0.035},
     {"_": "bld_cairns:  four cairns of stacked flat boulders on the high ridges.", "key": "mtn_boulder_flat", "at": [236,2300], "yaw": 0, "scale": 1.3, "ground": "min", "groundRadius": 1.5},
     {"key": "mtn_boulder_flat", "at": [236.1,2300], "yaw": 30, "scale": 0.9, "ground": "min", "groundRadius": 1, "dy": 0.55},

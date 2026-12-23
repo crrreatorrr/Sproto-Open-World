@@ -218,8 +218,8 @@
    },
    "footprint": 1
   },
-  "grove_shed": {
-   "model": "grove_shed",
+  "river_shed": {
+   "model": "river_shed",
    "collider": {
     "kind": "box",
     "half": [
@@ -230,20 +230,20 @@
    },
    "footprint": 4.5
   },
-  "grove_barn_roof": {
-   "model": "grove_barn_roof",
+  "river_barn": {
+   "model": "river_barn",
    "collider": {
     "kind": "box",
     "half": [
      9.88,
-     1.36,
+     2.15,
      6.39
     ]
    },
    "footprint": 11
   },
-  "grove_silo": {
-   "model": "grove_silo",
+  "river_silo": {
+   "model": "river_silo",
    "collider": {
     "kind": "cylinder",
     "radius": 4.25,
@@ -288,8 +288,8 @@
    },
    "footprint": 0.9
   },
-  "grove_bridge": {
-   "model": "grove_bridge",
+  "river_farm_bridge": {
+   "model": "river_farm_bridge",
    "collider": {
     "kind": "box",
     "half": [
@@ -300,8 +300,8 @@
    },
    "footprint": 4.5
   },
-  "well": {
-   "model": "well",
+  "river_well": {
+   "model": "river_well",
    "collider": {
     "kind": "cylinder",
     "radius": 1.5,
@@ -354,8 +354,8 @@
    },
    "footprint": 1.6
   },
-  "town_house_corner": {
-   "model": "town_house_corner",
+  "river_house": {
+   "model": "river_house",
    "collider": {
     "kind": "box",
     "half": [
@@ -366,8 +366,8 @@
    },
    "footprint": 7
   },
-  "town_house_blue": {
-   "model": "town_house_blue",
+  "river_cottage": {
+   "model": "river_cottage",
    "collider": {
     "kind": "box",
     "half": [
@@ -435,9 +435,9 @@
     "wild_alder_root_anchor": {"model": "wild_alder_root_anchor", "collider": {"kind": "cylinder", "radius": 0.407, "height": 0.55}, "footprint": 0.62},
     "wild_mist_bromeliad": {"model": "wild_mist_bromeliad", "collider": {"kind": "none"}, "footprint": 0.97},
     "wild_amber_mineral_fans": {"model": "wild_amber_mineral_fans", "collider": {"kind": "box", "half": [0.81, 0.225, 0.59]}, "footprint": 1.15},
-    "willow_sprig_hut": {"model": "grove_shed", "collider": {"kind": "box", "half": [2.5, 1.4, 2.15]}, "footprint": 5},
+    "willow_sprig_hut": {"model": "river_sprig_hut", "collider": {"kind": "box", "half": [2.5, 1.4, 2.15]}, "footprint": 5},
     "willow_storm_stone": {"model": "sproutvale_waystone", "collider": {"kind": "cylinder", "radius": 1.0, "height": 4}, "footprint": 3},
-    "willow_weir_sluice": {"model": "town_canal_wall", "collider": {"kind": "none"}, "footprint": 6}
+    "willow_weir_sluice": {"model": "river_sluice", "collider": {"kind": "none"}, "footprint": 6}
   },
  "place": [
   {
@@ -2359,7 +2359,7 @@
    "scale": 1
   },
   {
-   "key": "well",
+   "key": "river_well",
    "at": [
     1141.09,
     1010.49
@@ -2407,7 +2407,7 @@
    "_": "Footbridges where the lanes cross the brook."
   },
   {
-   "key": "grove_bridge",
+   "key": "river_farm_bridge",
    "at": [
     862.39,
     1297.73
@@ -2436,7 +2436,7 @@
    "scale": 1
   },
   {
-   "key": "grove_bridge",
+   "key": "river_farm_bridge",
    "at": [
     722.88,
     1280.32
@@ -2707,7 +2707,7 @@
    "_": "Willowford farm (south-west, by the Bellmere road): barn, silo, shed, well, hay, fields."
   },
   {
-   "key": "grove_barn_roof",
+   "key": "river_barn",
    "at": [
     622,
     612
@@ -2716,7 +2716,7 @@
    "scale": 1
   },
   {
-   "key": "grove_silo",
+   "key": "river_silo",
    "at": [
     648,
     626
@@ -2725,7 +2725,7 @@
    "scale": 1
   },
   {
-   "key": "grove_shed",
+   "key": "river_shed",
    "at": [
     588,
     590
@@ -2734,7 +2734,7 @@
    "scale": 1
   },
   {
-   "key": "well",
+   "key": "river_well",
    "at": [
     664,
     604
@@ -2836,7 +2836,7 @@
    "_": "The hamlet at the road end: two cottages, a shed, a well, lamps."
   },
   {
-   "key": "town_house_corner",
+   "key": "river_house",
    "at": [
     727,
     628
@@ -2845,7 +2845,7 @@
    "scale": 1
   },
   {
-   "key": "town_house_blue",
+   "key": "river_cottage",
    "at": [
     768,
     668
@@ -2854,7 +2854,7 @@
    "scale": 1
   },
   {
-   "key": "grove_shed",
+   "key": "river_shed",
    "at": [
     792,
     640
@@ -2863,7 +2863,7 @@
    "scale": 1
   },
   {
-   "key": "well",
+   "key": "river_well",
    "at": [
     724,
     652
@@ -2956,7 +2956,7 @@
    "_": "Hollins farm (east bank): barn, shed, hay, cart, fields and an orchard."
   },
   {
-   "key": "grove_barn_roof",
+   "key": "river_barn",
    "at": [
     1258,
     868
@@ -2965,7 +2965,7 @@
    "scale": 1
   },
   {
-   "key": "grove_shed",
+   "key": "river_shed",
    "at": [
     1212,
     858
@@ -2974,7 +2974,7 @@
    "scale": 1
   },
   {
-   "key": "well",
+   "key": "river_well",
    "at": [
     1224,
     808
@@ -3301,7 +3301,7 @@
    "scale": 1
   },
   {
-   "key": "grove_shed",
+   "key": "river_shed",
    "at": [
     1278,
     1138
@@ -3322,7 +3322,7 @@
    "_": "A fisher hut on the north bank, the willow lane to the falls."
   },
   {
-   "key": "grove_shed",
+   "key": "river_shed",
    "at": [
     1009.56,
     1439.24

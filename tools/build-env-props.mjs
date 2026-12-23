@@ -25,7 +25,7 @@ import path from 'node:path';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SOURCE = path.join(ROOT, 'art/source/env');
 const OUT = path.join(ROOT, 'public/assets/models/props');
-const KITS = ['town', 'mountains', 'river', 'waterfalls', 'zen', 'sproutvale-details', 'giant-groves', 'trees'];
+const KITS = ['town', 'mountains', 'river', 'waterfalls', 'zen', 'sproutvale-details', 'giant-groves', 'trees', 'enchanted'];
 const LOD1_RATIO = 0.3;
 const LOD1_ERROR = 0.05;
 
@@ -123,6 +123,7 @@ for (const kit of KITS) {
     const name = file.replace(/\.glb$/, '');
     // The arboretum supersedes the original regional silhouettes even on a single-kit rebuild.
     if (kit !== 'trees' && fs.existsSync(path.join(SOURCE, 'trees', file))) continue;
+    if (kit !== 'enchanted' && fs.existsSync(path.join(SOURCE, 'enchanted', file))) continue;
     const raw = new Uint8Array(fs.readFileSync(path.join(dir, file)));
     fs.writeFileSync(path.join(OUT, `${name}.glb`), await lod0(raw));
     const authoredLod1 = path.join(dir, 'lod1', file);

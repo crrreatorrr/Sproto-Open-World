@@ -4,7 +4,7 @@ import { EXPANSION_FILES } from '../../assets/expansionFiles';
 import { expansionProp, resolveExpansionAsset } from '../../content/expansionAssets';
 import type { Entity } from '../../sim/entity';
 import { buildPlaceholderProp, placeholderPropScene, tintModel } from '../../world/placeholderProps';
-import { disposeTree } from '../modelTools';
+import type { disposeTree } from '../modelTools';
 import type { EntityView } from './EnemyViews';
 import type { placeEntity } from './interp';
 import type { ChestView, TomeView, disposeSprite, glowSprite } from './RpgViews';
@@ -26,6 +26,7 @@ export interface ViewKit {
   TomeView: typeof TomeView;
   glowSprite: typeof glowSprite;
   disposeSprite: typeof disposeSprite;
+  disposeTree: typeof disposeTree;
   placeEntity: typeof placeEntity;
 }
 
@@ -67,7 +68,7 @@ function makeCacheView(Chest: ViewKit['ChestView']) {
       if (look.tint !== undefined) (this.mats[0] as THREE.MeshStandardMaterial).color.setHex(look.tint);
       if (look.file === undefined || !assets) return;
       void assets.gltf(assetUrl(look.file), 'later').then((gltf) => {
-        if (this.disposed) return disposeTree(gltf.scene);
+        if (this.disposed) return kit.disposeTree(gltf.scene);
         this.owned = gltf.scene;
         if (this.useModel(gltf.scene)) return;
         this.greybox.visible = false;
@@ -82,7 +83,7 @@ function makeCacheView(Chest: ViewKit['ChestView']) {
 
     override dispose(): void {
       this.disposed = true;
-      if (this.owned) disposeTree(this.owned);
+      if (this.owned) kit.disposeTree(this.owned);
       super.dispose();
     }
   };
@@ -154,7 +155,7 @@ export class PlaceholderPropView implements EntityView {
     const r = resolveExpansionAsset(id, files);
     if (!assets || (r?.source !== 'file' && !p.reuse)) return;
     void placeholderPropScene(id, (path) => assets.gltf(assetUrl(path), 'later').then((g) => g.scene), files).then((scene) => {
-      if (this.disposed) return disposeTree(scene);
+      if (this.disposed) return kit.disposeTree(scene);
       this.body.removeFromParent();
       this.body = this.owned = scene;
       this.root.add(scene);
@@ -176,7 +177,7 @@ export class PlaceholderPropView implements EntityView {
 
   dispose(): void {
     this.disposed = true;
-    if (this.owned) disposeTree(this.owned);
+    if (this.owned) kit.disposeTree(this.owned);
     kit.disposeSprite(this.glint);
     this.root.removeFromParent();
   }

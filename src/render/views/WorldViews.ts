@@ -17,6 +17,7 @@ import { DREAM_STAIRS_MODEL, LATE_RETRY_SEC, loadLateViews, needsLateView, needs
 import type { DrakeFlyover } from './DrakeViews';
 import { BlastOrbView, BoltView,
   BulletView, CoinView, DummyView, FallbackView, HexView, isHumanoidModel, type EntityView } from './EnemyViews';
+import { DREAMGATE_ECHO_PIT } from '../../content/packs/rootdeep';
 import { portalShown } from '../portalShown';
 import { ChestView, NpcView, PickupView, PortalView, ShrineView } from './RpgViews';
 import { DeferredView, chestView, objectView } from './deferredViews';
@@ -241,6 +242,8 @@ export class WorldViews {
       // Not drawn (far away, not set down yet, a faded corpse, out of the dream layer showing): the
       // sweep below drops any old view.
       if (e.offLayer || !wantsView(e, me, v !== undefined)) continue;
+      // In a dream the quest object already draws the Echo Pit arch.
+      if (me?.dream && e.interactable?.id === DREAMGATE_ECHO_PIT) continue;
       // The Condor circles spawn, but its model can wait until the player has ground underfoot.
       if (!this.playable && e.npc?.flight) continue;
       // A mouth's look follows the flags. Sealed (and motes out of range) returns null and is not cached.
@@ -566,11 +569,12 @@ export class WorldViews {
       return v;
     }
     if (kind === 'chest') return chestView(e.view.model, this.assets);
-    if (kind === 'object') return late?.lateObjectView(e.view.model) ?? objectView(e.view.model, this.assets, e);
+    if (kind === 'object') return late?.lateObjectView(e.view.model, this.assets) ?? objectView(e.view.model, this.assets, e);
     if (kind === 'portal') {
       const ia = e.interactable!;
       const look = portalShown(ia.id, ia.used, this.drawFlags, e.tf.pos, this.drawPlayer);
       if (!look) return null;
+      if (ia.id === DREAMGATE_ECHO_PIT) return this.lateViews()?.lateObjectView('bld_dreamgate', this.assets) ?? null;
       const pv = new PortalView();
       pv.show(look);
       return pv;

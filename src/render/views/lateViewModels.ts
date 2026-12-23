@@ -28,7 +28,7 @@ export const PLACEHOLDER_MODEL = 'placeholder';
 export const DREAM_STAIRS_MODEL = 'dream_stairs';
 
 /** `object` interactables drawn by the deferred views (BossViews' gate lock, SwitchViews' beacons and levers, DrakeViews' quest objects). */
-export const LATE_OBJECT_MODELS: ReadonlySet<string> = new Set(['gate_lock', 'beacon', 'lever', 'haystack', 'sheep_decoy', 'bait_post']);
+export const LATE_OBJECT_MODELS: ReadonlySet<string> = new Set(['bld_dreamgate', 'gate_lock', 'beacon', 'lever', 'haystack', 'sheep_decoy', 'bait_post']);
 
 /** The deferred views' hazards and shots that hurt (BossViews, DrakeViews, BurrowmotherView). */
 export const LATE_HAZARD_MODELS: ReadonlySet<string> = new Set(['hazard_burn', 'hazard_rock', 'burn_glob', 'fireball', 'scrap']);

@@ -283,9 +283,13 @@ fs.mkdirSync(OUT, { recursive: true });
 fs.mkdirSync(path.dirname(LIST), { recursive: true });
 const list = {};
 for (const name of Object.keys(KIT).sort()) {
+  // An authored replacement owns both levels of detail.
+  if (fs.existsSync(path.join(ROOT, 'art/source/env/enchanted', name + '.glb'))) continue;
   const { parts, landmark = false } = KIT[name];
-  await writeGlb(io, path.join(OUT, `${name}.glb`), parts, false);
-  await writeGlb(io, path.join(OUT, `${name}-lod1.glb`), parts, true);
+  if (!process.argv.includes('--list-only')) {
+    await writeGlb(io, path.join(OUT, `${name}.glb`), parts, false);
+    await writeGlb(io, path.join(OUT, `${name}-lod1.glb`), parts, true);
+  }
   list[name] = { landmark };
 }
 fs.writeFileSync(LIST, `${JSON.stringify({ _doc: 'Written by tools/build-greybox-props.mjs. Greybox placeholder props this repo builds itself; scripts/check-assets.mjs reads it.', props: list }, null, 2)}\n`);

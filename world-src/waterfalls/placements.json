@@ -259,12 +259,12 @@
       },
       "footprint": 0.8
     },
-    "mistwatch_tent": {"model": "market_stall", "collider": {"kind": "box", "half": [1.35, 1.2, 0.85]}, "footprint": 1.8},
+    "mistwatch_tent": {"model": "mistwatch_tent", "collider": {"kind": "box", "half": [1.35, 1.2, 0.85]}, "footprint": 1.8},
     "mistwatch_drying_rack": {"model": "bellmere_laundry_airer", "collider": {"kind": "box", "half": [0.81, 0.62, 0.255]}, "footprint": 0.91},
     "mistwatch_fire_ring": {"model": "grove_stones", "collider": {"kind": "none"}, "footprint": 1.5},
     "mistwatch_bench": {"model": "bench", "collider": {"kind": "box", "half": [0.9, 0.55, 0.3]}, "footprint": 1.1},
     "mistwatch_cart": {"model": "cart", "collider": {"kind": "box", "half": [1.7, 0.7, 0.9]}, "footprint": 2},
-    "mistwatch_lookout": {"model": "grove_tower", "collider": {"kind": "cylinder", "radius": 2.5, "height": 8}, "footprint": 3, "landmark": true, "impostor": {"shape": "cylinder", "color": [0.5, 0.44, 0.38]}},
+    "mistwatch_lookout": {"model": "mistwatch_lookout", "collider": {"kind": "cylinder", "radius": 2.5, "height": 8}, "footprint": 3, "landmark": true, "impostor": {"shape": "cylinder", "color": [0.5, 0.44, 0.38]}},
     "wet_iris_clump": {"model": "wet_iris_clump", "collider": {"kind": "none"}, "footprint": 0.59},
     "wet_buttercup_bank": {"model": "wet_buttercup_bank", "collider": {"kind": "none"}, "footprint": 0.5},
     "wet_fiddlehead_patch": {"model": "wet_fiddlehead_patch", "collider": {"kind": "none"}, "footprint": 0.56},
@@ -276,7 +276,7 @@
   },
   "place": [
     {
-      "_": "Mistwatch (bld_mistwatch_camp, expansion plan §5.6): a camp on the flat west of the Lowveil pool, greyboxed from existing meshes: three canvas tents (market stalls), two drying racks, a cookfire ring with benches, a cart and a lookout post."
+      "_": "Mistwatch (bld_mistwatch_camp, expansion plan §5.6): a camp on the flat west of the Lowveil pool, with three crystal-trimmed tents, two drying racks, a cookfire ring with benches, a cart and a lookout post."
     },
     {"key": "mistwatch_tent", "at": [1350, 1608], "yaw": 180, "scale": 1.4, "ground": "min"},
     {"key": "mistwatch_tent", "at": [1360, 1610], "yaw": 180, "scale": 1.4, "ground": "min"},
