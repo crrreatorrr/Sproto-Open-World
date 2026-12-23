@@ -45,6 +45,9 @@ export interface Inflow {
   r: number;
   /** Metres it falls: 0 for a river that just runs in. */
   drop: number;
+  /** The way a fall was going as it left its edge (a unit vector): the water under it runs off that way. */
+  dx: number;
+  dz: number;
 }
 
 export interface Pond {
@@ -132,12 +135,12 @@ function joinPond(r: River, p: Pond): void {
     mouth ??= row;
   }
   // A river that starts in this pool takes water out of it.
-  if (mouth && mouth !== r.rows[0]) p.inflows.push({ x: mouth.x, z: mouth.z, r: r.half + 1, drop: 0 });
+  if (mouth && mouth !== r.rows[0]) p.inflows.push({ x: mouth.x, z: mouth.z, r: r.half + 1, drop: 0, dx: 0, dz: 0 });
   // A river that ends high above a pool falls into it.
   const drop = last.y - p.y;
   const x = last.x - last.nz * 3, z = last.z + last.nx * 3;
   if (drop > 3 && Math.hypot(x - p.x, z - p.z) < p.r + p.bank) {
-    p.inflows.push({ x, z, r: r.half + 3, drop });
+    p.inflows.push({ x, z, r: r.half + 3, drop, dx: -last.nz, dz: last.nx });
     // It speeds up towards the edge, and leaves it at the speed of its own waves.
     const lip = Math.cbrt(G * r.q);
     for (const row of r.rows) if (last.s - row.s < 3) row.v = Math.max(row.v, row.v + (lip - row.v) * (1 - (last.s - row.s) / 3));

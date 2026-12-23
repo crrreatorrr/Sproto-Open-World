@@ -109,6 +109,8 @@ production build has no such endpoint, so it saves in the browser only.
 | Gallop on the Pepe Bull: press once and it keeps going, at no stamina cost, until you press again or stop (holding works too) | Left Shift | Left stick click |
 | Call the Pepe Bull: it runs to you, or appears nearby and runs in if it is too far away | V | D-pad ↓ |
 | Fast travel: with the Brick Phone in hand (Trader Pepe sells it; wield it from Gear), Light attack opens it. Call any shrine you have touched or rested at; the others show as locked. Not in combat | Left mouse | RB |
+| Throw something into the water (a skipping stone, a duck, a beach ball, a rock, a paper boat, a splash bomb): hold to aim, let go to throw. It is only for show and never runs out | 6 | D-pad ← |
+| The next thing to throw | 7 | RB while D-pad ← is held |
 | Drink a Sprout Tonic | H | D-pad ↑ |
 | Pause / resume | Esc | Menu (Start) |
 | Open the menu on Quests | J | View (Back) |

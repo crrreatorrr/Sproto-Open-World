@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import { CELL_SIZE, type CellData, type PropKind, type WaterBody } from '../../content/world/format';
-import { MOUNT } from '../../content/mounts';
+import { CELL_SIZE, type CellData, type ColliderShape, type PropKind, type WaterBody } from '../../content/world/format';
 import { QUALITY, type QualityLevel } from '../../render/quality';
 import type { ReadonlySimView } from '../../sim/view';
 import { stemOf } from './features';
@@ -8,8 +7,11 @@ import { STILL, waterLook } from './look';
 import { fallIn, modelsWithWater, waterIn, type ModelFall } from './modelShader';
 import { landing, type ModelWater, type Pool, type Stream } from './modelWater';
 import { RippleField, STEP } from './RippleField';
-import { layWater } from './rivers';
+import { layWater, type Pond, type River } from './rivers';
+import { Gaps } from './sheet';
 import { Spray, placeStream, type FallFoot, type Placement } from './Spray';
+import { Throwing, type Hand, type Stage } from './Throwing';
+import { Waders } from './Waders';
 import { WaterMap, acrossBasin, type Basin, type WaterPoint } from './WaterMap';
 import { WaterSurface, setStreakClock } from './WaterSurface';
 
@@ -29,6 +31,8 @@ export interface WaterHost {
   /** Changes whenever a cell loads or unloads. */
   cellChanges(): number;
   ground(x: number, z: number): number | null;
+  /** The solid shapes of a loaded cell. */
+  obstacles?(cx: number, cz: number): readonly ColliderShape[] | undefined;
   /** The canvas's height in pixels. */
   height(): number;
   upload(texture: THREE.Texture): void;
@@ -41,15 +45,14 @@ const NEAR = 60;
 const NEAR_FALL = 110;
 /** Look again for what is near after moving this far (m). */
 const WALKED = 6;
-/** A wading runner kicks up a splash every so many ticks. */
-const STRIDE = 13;
 /** The curtain of the Zen fountain alone is 80 threads. */
 const MAX_STREAMS = 96;
+/** The figure in the middle of a fountain is about this wide, as a share of its basin. */
+const POST = 0.2;
 
 export { layWater };
 
 type View = Pick<ReadonlySimView, 'now' | 'entities'>;
-type Body = View['entities'][number];
 
 /** A model with water, where it stands, and how far off (m). */
 interface Source {
@@ -64,6 +67,13 @@ export class WaterEngine {
   readonly spray = new Spray();
   /** What to compile, and then add to the scene. */
   readonly objects: readonly THREE.Object3D[];
+  readonly rivers: readonly River[];
+  readonly ponds: readonly Pond[];
+  /** Gaps in the falling water, round whoever stands in it. */
+  readonly gaps = new Gaps(waterLook.uGaps.value);
+  /** Things to throw (`throwables`). */
+  throwing: Throwing | null = null;
+  private readonly waders: Waders;
   private readonly map: WaterMap;
   private field = new RippleField(GRID.high);
   private texture: THREE.DataTexture | null = null;
@@ -87,20 +97,39 @@ export class WaterEngine {
   private dry = false;
   /** Where streams land in a basin, and where falls come down. */
   private landings: { x: number; z: number; width: number }[] = [];
-  private falls: FallFoot[] = [];
-  private streams: Stream[] = [];
+  falls: FallFoot[] = [];
+  streams: Stream[] = [];
+  /** The pools that ripple, one a fountain, and every bowl near by. */
+  basins: Basin[] = [];
+  bowls: Basin[] = [];
+  /** Goes up each time those change. */
+  gathered = 0;
   private readonly point: WaterPoint = { depth: 0, u: 0, w: 0, y: 0 };
   private luck = 7;
 
   constructor(private readonly host: WaterHost, { rivers, ponds } = layWater(host.bodies)) {
+    this.rivers = rivers;
+    this.ponds = ponds;
     for (const key in host.props) if (host.props[key].path) this.stems.set(key, stemOf(host.props[key].path));
     this.map = new WaterMap(rivers, ponds);
     this.surface = new WaterSurface(rivers, ponds, host.range);
     this.objects = [this.surface.root, this.spray.mesh];
+    this.waders = new Waders(this.map, this.spray, this.gaps);
+  }
+
+  /** Adds the things to throw. */
+  throwables(stage: Stage): Throwing {
+    return this.throwing = new Throwing(this, this.host, stage);
+  }
+
+  /** The ripple grid round the player, if it lies over the water at (x, y, z). */
+  near(x: number, y: number, z: number): RippleField | null {
+    const p = this.point;
+    return this.field.wet > 0 && this.field.covers(x, z) && this.map.at(x, z, p) && Math.abs(p.y - y) < 1 ? this.field : null;
   }
 
   /** `away`: flying high over it all. The rivers still run, and nothing near needs working out. */
-  frame(focus: { x: number; z: number }, view: View | null, now: number, quality: QualityLevel, away: boolean): void {
+  frame(focus: { x: number; z: number }, view: View | null, now: number, quality: QualityLevel, away: boolean, hand: Hand | null = null): void {
     this.surface.update(focus.x, focus.z);
     setStreakClock(now);
     const dt = Math.max(0, now - this.last);
@@ -116,11 +145,13 @@ export class WaterEngine {
     const ticks = this.tick < 0 ? 0 : view.now - this.tick;
     this.tick = view.now;
     if (ticks > 0) this.tickedAt = now;
-    if (!this.follow(focus)) return;
-    if (ticks > 0) this.wade(view, Math.min(ticks, 3), now, QUALITY[quality].particles);
+    const live = now - this.tickedAt < 0.25, inReach = this.follow(focus);
+    if (ticks > 0) this.waders.frame(view, inReach ? this.field : null, this.falls, this.streams, Math.min(ticks, 3), now, QUALITY[quality].particles);
+    this.throwing?.frame(view, hand, view.entities.find((e) => e.progress) ?? null, now, dt, live, quality);
+    if (live) this.gaps.frame(dt);
+    if (!inReach) return;
     // Two steps at most: after a hitch the water runs slow for a moment, and the frame does not.
     this.owed = Math.min(this.owed + dt, 2.5 * STEP);
-    const live = now - this.tickedAt < 0.25;
     let stepped = false;
     while (this.owed >= STEP) {
       this.owed -= STEP;
@@ -198,6 +229,9 @@ export class WaterEngine {
     waterLook.uRippleBox.value.z = 0;
     this.unsent = true;
     this.tick = -1;
+    this.waders.clear();
+    this.gaps.clear();
+    this.throwing?.calm();
   }
 
   /**
@@ -240,45 +274,27 @@ export class WaterEngine {
     const step = Math.max(1, streams.length / MAX_STREAMS);
     this.streams = Array.from({ length: Math.min(MAX_STREAMS, streams.length) }, (_, i) => streams[Math.floor(i * step)]);
     this.falls = sources.flatMap(({ fall, at }) => (fall ? [placeFall(fall, at)] : []));
-    // The widest pool is the one that ripples; the bowls above it only glint.
-    const basins = sources.flatMap(({ water, at }) => (water && water.pools.length > 0 ? [placePool(water.pools.reduce((w, p) => (p.r > w.r ? p : w)), at)] : []));
+    const basins: Basin[] = [], bowls: Basin[] = [];
+    for (const { water, at } of sources) {
+      if (!water) continue;
+      const top = at.y + at.scale * water.streams.reduce((y, s) => Math.max(y, s.y), -Infinity);
+      // The widest pool is the one that ripples; the bowls above it only glint.
+      const widest = water.pools.reduce<Pool | null>((w, p) => (!w || p.r > w.r ? p : w), null);
+      for (const p of water.pools) {
+        const o = placePool(p, at);
+        bowls.push(o);
+        if (p !== widest) continue;
+        basins.push(o);
+        if (top > o.y) o.post = { r: o.r * POST, top };
+      }
+    }
+    this.basins = basins;
+    this.bowls = bowls;
+    this.gathered++;
     this.landings = this.streams.map((s) => ({ ...landing(s), width: s.width })).filter((l) => basins.some((b) => Math.abs(b.y - l.y) < 0.4 && acrossBasin(b, l.x, l.z) < 1));
     this.map.setBasins(basins);
     this.spray.setSources(this.streams, this.falls, QUALITY[quality].particles);
     this.stale = true;
-  }
-
-  /** Bodies in the water push it about as they move. */
-  private wade(view: View, ticks: number, now: number, density: number): void {
-    for (const e of view.entities) {
-      const height = this.wades(e);
-      if (height === 0) continue;
-      const p = e.tf.pos, q = e.tf.prevPos, at = this.point;
-      if (!this.field.covers(p.x, p.z) || !this.map.at(p.x, p.z, at)) continue;
-      const deep = at.y - p.y;
-      // Feet under the surface, head over it.
-      if (deep < 0.03 || deep > height + 0.5) continue;
-      // Not `vel`: a ridden bull and a strolling villager are moved without it.
-      const vx = (p.x - q.x) * 60, vz = (p.z - q.z) * 60, sink = (q.y - p.y) * 60, speed = Math.hypot(vx, vz);
-      if (speed > 40) continue;
-      const r = e.riding ? MOUNT.rideRadius : Math.max(0.3, e.body!.radius);
-      this.field.move(p.x, p.z, r, Math.min(deep, height * 0.6), vx, vz, ticks / 60);
-      if (q.y >= at.y && sink > 1.5) {
-        const size = Math.min(1, (sink * r) / 3.5);
-        this.field.press(p.x, p.z, r * 1.7, 0.05 + 0.12 * size, 0.7);
-        this.spray.splash(p.x, at.y, p.z, size, vx, vz, density, now);
-      } else if (speed > 2 && (view.now + e.id * 5) % STRIDE < ticks) {
-        const size = Math.min(0.55, (speed * r) / 9);
-        this.field.press(p.x, p.z, r * 1.2, 0.02 + 0.04 * size, 0.3 + 0.5 * size);
-        this.spray.splash(p.x, at.y, p.z, size, vx, vz, density, now);
-      }
-    }
-  }
-
-  /** How tall a body that can stand in water is, or 0. A bull with a rider counts as the rider. */
-  private wades(e: Body): number {
-    if (!e.body || e.offLayer || e.settle || e.brain?.held || (e.mount && e.mount.rider !== null)) return 0;
-    return e.riding ? e.body.height + 1 : e.body.height;
   }
 
   /** What stirs the water by itself: fountains, falls, and now and then a fish. */
@@ -304,6 +320,9 @@ export class WaterEngine {
   }
 
   dispose(): void {
+    this.throwing?.dispose();
+    this.waders.clear();
+    this.gaps.clear();
     this.surface.root.removeFromParent();
     this.surface.dispose();
     this.spray.dispose();
@@ -317,12 +336,16 @@ export class WaterEngine {
 function placePool(p: Pool, at: Placement): Basin {
   const c = Math.cos(at.yaw) * at.scale, n = Math.sin(at.yaw) * at.scale;
   return {
-    x: at.x + p.x * c + p.z * n, y: at.y + p.y * at.scale, z: at.z - p.x * n + p.z * c, r: p.r * at.scale, depth: 0.35 * at.scale,
+    x: at.x + p.x * c + p.z * n, y: at.y + p.y * at.scale, z: at.z - p.x * n + p.z * c, r: p.r * at.scale,
+    depth: Math.min(0.35, Math.max(0.12, p.y * 0.8)) * at.scale,
     shape: { hx: p.hx * at.scale, hz: p.hz * at.scale, square: p.square, yaw: at.yaw },
   };
 }
 
-function placeFall(f: { x: number; z: number; width: number; drop: number }, at: Placement): FallFoot {
+function placeFall(f: ModelFall, at: Placement): FallFoot {
   const c = Math.cos(at.yaw) * at.scale, n = Math.sin(at.yaw) * at.scale;
-  return { x: at.x + f.x * c + f.z * n, y: at.y, z: at.z - f.x * n + f.z * c, width: f.width * at.scale, drop: f.drop * at.scale };
+  return {
+    x: at.x + f.x * c + f.z * n, y: at.y, z: at.z - f.x * n + f.z * c, width: f.width * at.scale, drop: f.drop * at.scale,
+    ax: Math.cos(at.yaw), az: -Math.sin(at.yaw), lean: f.lean.map((z) => z * at.scale),
+  };
 }

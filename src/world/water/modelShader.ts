@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { waterClock } from '../Water';
 import { stemOf } from './features';
-import { FOAM, GRAIN_MEAN, RIPPLE_GLSL, SHALLOW, waterLook } from './look';
+import { FOAM, GAPS_GLSL, GRAIN_MEAN, RIPPLE_GLSL, SHALLOW, waterLook } from './look';
+import { GAPS, leanOf } from './sheet';
 import { readKitWater, readModelWater, type ModelWater } from './modelWater';
 
 /**
@@ -20,12 +21,13 @@ const pieces = new Map<string, Map<string, ModelWater>>();
 const falls = new Map<string, ModelFall>();
 let loaded = 0;
 
-/** The foot of a model's waterfall: its middle, how wide it is, and how far the water has dropped (m). */
+/** The foot of a model's waterfall: its middle, how wide it is, how far the water has dropped (m), and how the sheet hangs. */
 export interface ModelFall {
   x: number;
   z: number;
   width: number;
   drop: number;
+  lean: number[];
 }
 
 /** The pools and streams of a loaded model, for the ripples and the spray. */
@@ -41,8 +43,9 @@ export function modelsWithWater(): number {
 }
 
 function footOf(position: Float32Array): ModelFall {
-  let top = 0, x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  let top = 0;
   for (let i = 1; i < position.length; i += 3) top = Math.max(top, position[i]);
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
   for (let i = 0; i < position.length; i += 3) {
     if (position[i + 1] > top * 0.12) continue;
     x0 = Math.min(x0, position[i]);
@@ -50,7 +53,8 @@ function footOf(position: Float32Array): ModelFall {
     z0 = Math.min(z0, position[i + 2]);
     z1 = Math.max(z1, position[i + 2]);
   }
-  return { x: (x0 + x1) / 2, z: (z0 + z1) / 2, width: Math.min(x1 - x0, 9), drop: top };
+  const x = (x0 + x1) / 2, z = (z0 + z1) / 2, width = Math.min(x1 - x0, 9);
+  return { x, z, width, drop: top, lean: leanOf(position, top, x, z, width) };
 }
 
 const isWater = (m: THREE.Material): boolean => m.name.startsWith('fx_water');
@@ -144,6 +148,10 @@ const FRAGMENT_WATER = `
   if (wetKind == 0.0) {
     float g = wetGrain(vWetAt.xz * 0.31 + wetTime * vec2(0.04, 0.02)) + wetGrain(vWetAt.xz * 0.47 - wetTime * vec2(0.02, 0.06));
     diffuseColor.rgb *= 1.0 + 0.16 * g + 0.14 * wetRipple;
+    // The grid's rings, as on the rivers: shaded on one side, light along the crests, and levelling off slowly.
+    float wetLit = 7.0 * dot(wetRip.xy, vec2(0.83, 0.55));
+    diffuseColor.rgb *= 1.0 + 0.4 * wetLit / (0.5 + abs(wetLit));
+    diffuseColor.rgb = mix(diffuseColor.rgb, ${SHALLOW} * 1.4, 0.5 * smoothstep(0.01, 0.3, wetRip.w));
     if (vWet.w < 2.5) diffuseColor.rgb = mix(diffuseColor.rgb, ${FOAM}, 0.45 * smoothstep(0.45, 1.0, wetRipple));
     float froth = smoothstep(0.12, 0.26, wetRip.z * (0.7 + g));
     diffuseColor.rgb = mix(diffuseColor.rgb, ${FOAM}, froth * 0.8);
@@ -171,6 +179,17 @@ const FRAGMENT_WATER = `
     white = max(white, 1.0 - smoothstep(0.0, 1.6, vWet.w * wetScale + 2.0 * n));
     diffuseColor.rgb = mix(wetBase * (1.0 + 0.5 * n), ${FOAM}, white * 0.85);
     diffuseColor.a *= mix(1.0, 0.5 + 0.5 * smoothstep(-0.16, 0.0, n), loose);
+    // Round a body in the way: a white edge over and beside it, and a gap below that closes again.
+    for (int i = 0; i < ${GAPS}; i++) {
+      float r = uGaps[i].w;
+      if (r < 0.02) continue;
+      vec3 o = vWetAt.xyz - uGaps[i].xyz;
+      float below = -o.y, side = length(o.xz) / r + 0.5 * n;
+      float here = smoothstep(-1.6 * r, -0.5 * r, below) * (1.0 - smoothstep(2.0 * r, 5.0 * r + 2.0, below));
+      float gap = (1.0 - smoothstep(0.7, 1.0, side)) * smoothstep(-0.9 * r, 0.0, below) * here;
+      diffuseColor.rgb = mix(diffuseColor.rgb, ${FOAM}, (1.0 - smoothstep(1.2, 2.0, side)) * here * 0.9);
+      diffuseColor.a = mix(diffuseColor.a, 1.0, (1.0 - smoothstep(1.2, 1.9, side)) * here * 0.6) * (1.0 - 0.92 * gap);
+    }
     // Falling water scatters light through itself, so it is never as dark as the rock beside it.
     totalEmissiveRadiance += diffuseColor.rgb * vec3(0.13, 0.19, 0.22);
   } else if (wetKind == 5.0) {
@@ -198,7 +217,7 @@ function patch(m: THREE.Material): void {
     // The painted shader may have declared the clock already.
     const shared = (source: string) => (source.includes('uniform float uWaterTime;') ? SHARED.replace('uniform float uWaterTime;', '') : SHARED);
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>${shared(shader.vertexShader)}\nattribute vec4 aWater;`)
+      .replace('#include <common>', `#include <common>${shared(shader.vertexShader)}\nattribute vec4 aWater;${GAPS_GLSL}`)
       // After anything the painted shader did to the vertex.
       .replace('#include <morphtarget_vertex>', `
   vWet = aWater;
@@ -213,20 +232,26 @@ function patch(m: THREE.Material): void {
       vec2(sin(aWater.y * 9.0 - uWaterTime * 7.0 + aWater.w * 40.0), cos(aWater.y * 8.0 - uWaterTime * 6.0 + aWater.w * 70.0));
   }
   vec4 wetAt = vec4(transformed, 1.0);
-  float wetScale = 1.0;
+  mat4 wetPlace = modelMatrix;
 #ifdef USE_BATCHING
-  wetAt = batchingMatrix * wetAt;
-  wetScale = length(batchingMatrix[1].xyz);
+  wetPlace = wetPlace * batchingMatrix;
 #endif
 #ifdef USE_INSTANCING
-  wetAt = instanceMatrix * wetAt;
-  wetScale = length(instanceMatrix[1].xyz);
+  wetPlace = wetPlace * instanceMatrix;
 #endif
-  vWetAt = vec4((modelMatrix * wetAt).xyz, wetScale);
+  float wetScale = length(wetPlace[1].xyz);
+  wetAt = wetPlace * wetAt;
+  // A jet flows round what stands in it.
+  if (aWater.x > 0.5 && aWater.x < 1.5) {
+    vec3 by = roundGaps(wetAt.xyz);
+    wetAt.xyz += by;
+    transformed += by * mat3(wetPlace) / (wetScale * wetScale);
+  }
+  vWetAt = vec4(wetAt.xyz, wetScale);
 #include <morphtarget_vertex>`);
     for (const [from, to] of HANDOVER) shader.fragmentShader = shader.fragmentShader.replace(from, to);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>${shared(shader.fragmentShader)}${RIPPLE_GLSL}
+      .replace('#include <common>', `#include <common>${shared(shader.fragmentShader)}\nuniform vec4 uGaps[${GAPS}];${RIPPLE_GLSL}
 float wetGrain(vec2 at) { return texture2D(uGrain, at).r - ${GRAIN_MEAN}; }
 // Seconds to fall d metres, leaving the edge at 2 m/s and never passing 20.
 float fallSeconds(float d) {
@@ -236,6 +261,6 @@ float fallSeconds(float d) {
       .replace('#include <color_fragment>', `#include <color_fragment>${FRAGMENT_START}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>${FRAGMENT_WATER}`);
   };
-  m.customProgramCacheKey = () => `${key}|model-water-v5`;
+  m.customProgramCacheKey = () => `${key}|model-water-v6`;
   m.needsUpdate = true;
 }

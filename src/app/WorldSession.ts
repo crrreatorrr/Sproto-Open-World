@@ -16,6 +16,7 @@ import { TerrainBuilder } from '../world/TerrainBuilder';
 import { textureBytes, type UploadBudget } from '../world/UploadBudget';
 import { WaterLayer, waterClock } from '../world/Water';
 import { waterLook } from '../world/water/look';
+import type { Hand, Stage } from '../world/water/Throwing';
 import type { WaterEngine } from '../world/water/WaterEngine';
 import { lazyImport } from './lazyImport';
 
@@ -40,6 +41,8 @@ export class WorldSession {
   /** Takes over from `water` once play has started: src/world/water/WaterEngine.ts. */
   private waterEngine: WaterEngine | null = null;
   private waterAsked = false;
+  /** What throwing things needs from the app (the arm, sound, a toast). Without it nothing can be thrown. */
+  stage: Stage | null = null;
   /** When to ask for it again (s) after a failed download, and how many have failed. */
   private waterAfter = 0;
   private waterTries = 0;
@@ -221,7 +224,7 @@ export class WorldSession {
    * One frame of streaming around `focus` (the app has already spent this frame's upload budget).
    * What the camera faces is asked for first.
    */
-  frame(focus: { x: number; z: number; vx: number; vz: number }, view: (CellView & Pick<ReadonlySimView, 'now' | 'entities'>) | null): void {
+  frame(focus: { x: number; z: number; vx: number; vz: number }, view: (CellView & Pick<ReadonlySimView, 'now' | 'entities'>) | null, hand: Hand | null = null): void {
     const streamer = this.streamer;
     if (!streamer) return;
     const now = performance.now() / 1000;
@@ -231,7 +234,7 @@ export class WorldSession {
     streamer.update(focus, view, { x: cam.position.x, z: cam.position.z, dx: this.lookDir.x, dz: this.lookDir.z });
     this.water?.update(focus.x, focus.z);
     if (view && this.playing && !this.waterAsked && now >= this.waterAfter && this.region?.manifest.water?.length) this.loadWater(streamer);
-    this.waterEngine?.frame(focus, view, now, this.quality, this.flying);
+    this.waterEngine?.frame(focus, view, now, this.quality, this.flying, hand);
     this.grass?.update(focus.x, focus.z, now, streamer);
     const hideLife = !view || !this.playing || this.flying || this.veilSince !== null || now < this.lifeAfter;
     if (!hideLife && !this.life && !this.lifeLoading) {
@@ -276,17 +279,30 @@ export class WorldSession {
         cells: this.lifeCells,
         cellChanges: () => streamer.counters.loaded + streamer.counters.unloaded * 4096,
         ground: this.lifeGround,
+        obstacles: streamer.obstacles,
         height: () => gl.domElement.height,
         upload: (tex) => gl.initTexture(tex),
       }, laid);
-      await Promise.all(engine.objects.map((o) => this.renderer.compile(o)));
+      await sleep(0);
+      const objects = [...engine.objects, ...(this.stage ? engine.throwables(this.stage).objects : [])];
+      await Promise.all(objects.map((o) => this.renderer.compile(o)));
       if (this.streamer !== streamer) return engine.dispose();
       this.water?.root.removeFromParent();
       this.water?.dispose();
       this.water = null;
       this.waterEngine = engine;
-      streamer.root.add(...engine.objects);
+      streamer.root.add(...objects);
     }).catch((err: unknown) => console.warn('[world] the water engine could not start; the plain water stays', err));
+  }
+
+  /** Whether there is water to throw things into yet. */
+  get canThrow(): boolean {
+    return !this.flying && !!this.waterEngine?.throwing;
+  }
+
+  /** Calls off a throw being aimed: the player is somewhere else now. */
+  dropThrow(): void {
+    this.waterEngine?.throwing?.drop();
   }
 
   private readonly lifeGround = (x: number, z: number): number | null => this.heightAt(x, z);
@@ -306,6 +322,7 @@ export class WorldSession {
     if (!s) return;
     const cam = this.renderer.camera;
     cam.updateMatrixWorld();
+    this.waterEngine?.throwing?.present();
     // Height over the ground only counts in flight: on foot the camera can hang over a cliff's drop.
     const ground = this.flying ? s.heightAt(cam.position.x, cam.position.z) : null;
     const aloft = !this.flying ? 0 : ground === null ? null : cam.position.y - ground;

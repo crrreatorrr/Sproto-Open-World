@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { G, flightTime } from './hydraulics';
+import { GAPS_GLSL, waterLook } from './look';
 import { landing, type Stream } from './modelWater';
 
 /**
@@ -15,6 +16,11 @@ export interface FallFoot {
   z: number;
   width: number;
   drop: number;
+  /** The way the sheet runs across (a unit vector). */
+  ax: number;
+  az: number;
+  /** How far in front of (x, z) it hangs (m), at even heights from its foot to its crest: sheet.ts. */
+  lean: readonly number[];
 }
 
 /** Where to fetch this frame's numbers from: a prop's place in the world. */
@@ -43,7 +49,7 @@ export function placeStream(s: Stream, at: Placement): Stream {
 
 /** Drops at full quality: ones that repeat, then a ring of slots for one-off splashes. */
 const REPEATING = 700;
-const SPLASHES = 160;
+const SPLASHES = 260;
 
 export class Spray {
   readonly mesh: THREE.Mesh;
@@ -82,7 +88,7 @@ export class Spray {
     const m = new THREE.MeshLambertMaterial({ color: 0xe9f8f8, transparent: true, opacity: 0.92, depthWrite: false });
     m.name = 'water_spray';
     m.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, { uSprayTime: this.time, uPixel: this.pixel });
+      Object.assign(shader.uniforms, { uSprayTime: this.time, uPixel: this.pixel, uGaps: waterLook.uGaps });
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', `#include <common>
 uniform float uSprayTime;
@@ -91,7 +97,7 @@ attribute vec4 aFrom;
 attribute vec4 aToss;
 attribute vec4 aDrop;
 varying float vSpray;
-varying vec3 vPuff;`)
+varying vec3 vPuff;${GAPS_GLSL}`)
         .replace('#include <project_vertex>', `
   float age = uSprayTime - aFrom.w, turn = 0.0;
   if (aDrop.z > 0.0) {
@@ -103,6 +109,7 @@ varying vec3 vPuff;`)
   float alive = step(0.0, age) * step(age, aToss.w) * step(0.001, aDrop.x);
   float k = max(0.1, aDrop.y), slip = (1.0 - exp(-k * age)) / k, sink = (age - slip) / k;
   vec3 place = aFrom.xyz + toss * slip - vec3(0.0, ${G.toFixed(2)} * sink, 0.0);
+  place += roundGaps(place);
   vec3 speed = toss * exp(-k * age) - vec3(0.0, ${G.toFixed(2)} * slip, 0.0);
   vec4 mvPosition = viewMatrix * vec4(place, 1.0);
   // A diamond, stretched the way it moves on screen, and never thinner than most of a pixel.
@@ -120,7 +127,7 @@ varying vec3 vPuff;`)
         .replace('#include <common>', '#include <common>\nvarying float vSpray;\nvarying vec3 vPuff;')
         .replace('#include <color_fragment>', '#include <color_fragment>\n  if (vSpray < 0.01) discard;\n  float round = 1.0 - min(1.0, (abs(vPuff.x) + abs(vPuff.y)) * 1.0);\n  diffuseColor.a *= vSpray * mix(1.0, round * round * (3.0 - 2.0 * round), vPuff.z);');
     };
-    m.customProgramCacheKey = () => 'water-spray-v2';
+    m.customProgramCacheKey = () => 'water-spray-v3';
     return m;
   }
 
@@ -169,7 +176,6 @@ varying vec3 vPuff;`)
     for (; i < REPEATING; i++) this.drop.array[i * 4] = 0;
     this.sent();
     this.fed = streams.length + falls.length > 0;
-    if (this.fed) this.mesh.visible = true;
   }
 
   /** Something hits the water at (x, y, z): a crown of drops, `size` from 0 (a step) to 1 (a big landing). */
@@ -177,13 +183,36 @@ varying vec3 vPuff;`)
     for (let n = Math.round((5 + 22 * size) * density); n > 0; n--) {
       const a = this.random() * Math.PI * 2, out = (0.5 + 1.6 * size) * (0.5 + this.random()), up = (1.2 + 3 * size) * (0.55 + 0.6 * this.random());
       const c = Math.cos(a), s = Math.sin(a), r = 0.15 + 0.25 * size;
-      this.write(REPEATING + this.next, x + c * r, y + 0.02, z + s * r, now, c * out + vx * 0.25, up, s * out + vz * 0.25, flightTime(up, 0.6, 0.05), 0.015 + 0.04 * size * this.random() + 0.012 * this.random(), 0.6, 0);
-      this.next = (this.next + 1) % SPLASHES;
+      this.once(x + c * r, y + 0.02, z + s * r, c * out + vx * 0.25, up, s * out + vz * 0.25, 0.05, 0.016 + 0.065 * size * this.random() + 0.012 * this.random(), 0.6, now);
     }
     this.sent();
-    // The longest is in the air for about a second.
-    this.busyUntil = now + 1.5;
-    this.mesh.visible = true;
+  }
+
+  /** Drops thrown straight up out of a closing crater at (x, y, z), `up` m/s at the fastest. */
+  column(x: number, y: number, z: number, up: number, size: number, density: number, now: number): void {
+    for (let n = Math.round((4 + 26 * size) * density); n > 0; n--) {
+      const v = up * (0.35 + 0.65 * this.random()), a = this.random() * Math.PI * 2, out = v * 0.11 * this.random(), r = 0.12 * size * this.random();
+      this.once(x + Math.cos(a) * r, y, z + Math.sin(a) * r, Math.cos(a) * out, v, Math.sin(a) * out, 0.03, 0.02 + 0.075 * size * this.random(), 0.25, now);
+    }
+    // A big one drags mist up with it.
+    if (size > 0.6) for (let n = Math.round(10 * size * density); n > 0; n--) {
+      const a = this.random() * Math.PI * 2, out = 5 * this.random();
+      this.once(x, y + 0.3, z, Math.cos(a) * out, up * (0.5 + 2.2 * this.random()), Math.sin(a) * out, 0, 0.5 + 0.7 * size * this.random(), 6, now);
+    }
+    this.sent();
+  }
+
+  /** One drop off something wet, `high` metres over the water or ground it falls to. */
+  drip(x: number, y: number, z: number, high: number, now: number): void {
+    this.once(x, y, z, 0, 0, 0, high, 0.013 + 0.01 * this.random(), 0.3, now);
+    this.sent();
+  }
+
+  private once(x: number, y: number, z: number, vx: number, vy: number, vz: number, high: number, size: number, drag: number, now: number): void {
+    const life = flightTime(vy, drag, high);
+    this.write(REPEATING + this.next, x, y, z, now, vx, vy, vz, life, size, drag, 0);
+    this.busyUntil = Math.max(this.busyUntil, now + life);
+    this.next = (this.next + 1) % SPLASHES;
   }
 
   private write(i: number, x: number, y: number, z: number, t: number, vx: number, vy: number, vz: number, life: number, size: number, drag: number, period: number): void {

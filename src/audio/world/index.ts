@@ -16,6 +16,7 @@ import { Footsteps, type LegsSource } from './footsteps';
 import { Locomotion } from './locomotion';
 import { dungeonCues, rpgEventCues, type Cue, type RpgContext } from './rpg';
 import { surfaceAt } from './surfaces';
+import { wading } from '../../world/water/wading';
 import { UiSounds } from './ui';
 
 /** How often the player's zone (s) and the ground underfoot (s) are looked up. */
@@ -63,6 +64,8 @@ export const createWorld: PluginFactory<WorldPlugin> = (rt) => {
   let zoneClock = 0;
   let surface: Surface = 'grass';
   let surfaceClock = 0;
+  /** Water over the soles sounds like water, whatever is under it. */
+  const underfoot = (): Surface => (wading.depth > 0.04 ? 'water' : surface);
   let fresh = true;
   /** The player's position last frame (reused: no allocation per frame), valid once `hasLast`. */
   const last = { x: 0, y: 0, z: 0 };
@@ -159,7 +162,7 @@ export const createWorld: PluginFactory<WorldPlugin> = (rt) => {
         const pv = f.playerView;
         legs.phase = pv?.animator?.locomotionPhase() ?? null;
         legs.body = pv?.body;
-        footsteps.frame(p, legs, surface, f.dt, mountSpeed(f, p));
+        footsteps.frame(p, legs, underfoot(), f.dt, mountSpeed(f, p));
         locomotion.frame(p, f.dt);
       }
       ambience.frame(f.dt);
@@ -196,7 +199,7 @@ export const createWorld: PluginFactory<WorldPlugin> = (rt) => {
           return;
         case 'land':
           // The bull's landing is mountFlight's.
-          if (mine && !f.player?.riding && locomotion.land(e.fallSpeed)) footsteps.step(surface, 0.7);
+          if (mine && !f.player?.riding && locomotion.land(e.fallSpeed)) footsteps.step(underfoot(), 0.7);
           return;
         case 'mount':
           if (!mine) return;

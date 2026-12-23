@@ -182,7 +182,7 @@ const rows = [
   ['deferred animal animation (gzip)', jsGz(chunks('animalRig')) || Infinity, 4 * KiB],
   ['deferred crowd and resident motion (gzip)', jsGz(chunks('AmbientCrowd', 'residentMotion')) || Infinity, 9 * KiB],
   ['deferred game menu code (gzip)', jsGz(chunks('gameMenu')), 14 * KiB],
-  ['deferred water engine (gzip)', jsGz(chunks('WaterEngine')) || Infinity, 14 * KiB],
+  ['deferred water engine and the things to throw into it (gzip)', jsGz(chunks('WaterEngine')) || Infinity, 27 * KiB],
   ['deferred world views code (gzip)', jsGz(chunks('lateViews')), 24 * KiB],
   ['deferred hub feedback code (gzip)', jsGz(chunks('feedback', 'modern-screenshot')), 24 * KiB],
   // A build without the chunk would mean the sound runtime went back on the critical path: that fails.

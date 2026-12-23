@@ -14,6 +14,8 @@ export const CAM = {
   /** The pivot rides just above the head, so the character stands centred, a little below the middle of the screen. */
   height: 1.95,
   shoulder: 0,
+  /** The orbit camera steps aside this far while something is thrown by hand: the body would hide where it lands. */
+  asideShoulder: 0.9,
   followSharpness: 16,
   minPitch: -0.75,
   maxPitch: 0.65,
@@ -382,6 +384,9 @@ export class CameraRig {
   private readonly aheadFrom = new THREE.Vector3();
   private hasPivot = false;
 
+  /** Stand off to the player's side (`CAM.asideShoulder`). */
+  aside = false;
+
   constructor(readonly camera: THREE.PerspectiveCamera) {}
 
   /** The camera's distance behind the pivot (m). */
@@ -447,7 +452,7 @@ export class CameraRig {
 
   private targetShoulder(): number {
     switch (this._mode) {
-      case 'orbit': return CAM.shoulder;
+      case 'orbit': return this.aside ? CAM.asideShoulder : CAM.shoulder;
       case 'ots': return CAM.otsShoulder;
       case 'ads': return CAM.adsShoulder;
       case 'scope1':

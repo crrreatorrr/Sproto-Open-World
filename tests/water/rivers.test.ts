@@ -95,7 +95,11 @@ describe('the water at a point', () => {
     map.focus(fall.x, y, fall.z, 12);
     expect(map.at(fall.x, fall.z, p)).toBe(true);
     expect(p.y).toBeCloseTo(y, 3);
-    expect(p.u).toBe(0);
+    // It runs off from under the fall, and has come to rest across the pool.
+    expect(p.u * fall.dx + p.w * fall.dz).toBeGreaterThan(1.2);
+    expect(map.at(fall.x + fall.dx * 25, fall.z + fall.dz * 25, p)).toBe(true);
+    expect(Math.hypot(p.u, p.w)).toBeLessThan(0.1);
+    map.at(fall.x, fall.z, p);
     map.focus(fall.x, y + fall.drop, fall.z, 12);
     const lip = river('veil_main').rows.at(-3)!;
     expect(map.at(lip.x, lip.z, p)).toBe(true);

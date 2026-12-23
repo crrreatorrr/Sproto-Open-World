@@ -18,6 +18,15 @@ const TILE = 256;
 const PIECE_ROWS = 26;
 /** Seconds the streaks run before they start afresh. Two sets take turns, so it never shows. */
 const PERIOD = 2.4;
+/** The slow swell: height (m), waves along x and z (rad/m), and rad/s. */
+const SWELL = [[0.035, 0.42, 0.23, 1.1], [0.03, -0.31, 0.55, 1.45]] as const;
+
+/** Its height at (x, z) in water `depth` metres deep, for what floats there: the shader's own sum. */
+export function swellAt(x: number, z: number, depth: number, seconds: number): number {
+  let y = 0;
+  for (const [h, kx, kz, w] of SWELL) y += h * Math.sin(x * kx + z * kz - seconds * w);
+  return y * smooth(0.1, 0.8, depth);
+}
 const SIZES = { position: 3, aFlow: 4, aShore: 2, aWave: 4 } as const;
 
 /** One vertex: metres along and across, speed, white; depth, how much of this water shows; downstream, standing wave. */
@@ -138,9 +147,7 @@ varying vec3 vWater;`;
   vShore = aShore;
   vWave = aWave;
   // A slow swell that tilts the facets. Nothing here multiplies time by a number that varies along the river: that shears.
-  transformed.y += smoothstep(0.1, 0.8, aShore.x) * (
-    0.035 * sin(position.x * 0.42 + position.z * 0.23 - uWaterTime * 1.1) +
-    0.030 * sin(position.z * 0.55 - position.x * 0.31 - uWaterTime * 1.45));
+  transformed.y += smoothstep(0.1, 0.8, aShore.x) * (${SWELL.map(([h, x, z, w]) => `${h.toFixed(3)} * sin(position.x * ${x.toFixed(2)} + position.z * ${z.toFixed(2)} - uWaterTime * ${w.toFixed(2)})`).join(' + ')});
   vWater = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>${shared}\nuniform vec4 uPhase[2];${RIPPLE_GLSL}
@@ -168,10 +175,10 @@ float streaks(vec2 at) { return texture2D(uGrain, at * vec2(0.07, 0.22)).r; }`)
   wFacet *= sign(wFacet.y);
   wColor *= 1.0 + 0.2 * clamp(dot(wFacet.xz, vec2(0.83, 0.55)) * 14.0, -1.0, 1.0) * (1.0 - smoothstep(60.0, 200.0, wDist));
   // The ripples round the player: light on one side and dark on the other, brighter towards the crest. Both level off
-  // slowly, so a big wave keeps its shape and does not turn into a flat pale patch.
+  // slowly, so a big wave keeps its shape and does not turn into a flat pale patch, and a wader's low wake still shows.
   float wLit = -7.0 * dot(wRip.xy, vec2(0.83, 0.55));
-  wColor *= 1.0 + 0.4 * wLit / (0.5 + abs(wLit));
-  wColor = mix(wColor, ${SHALLOW} * 1.3, 0.45 * smoothstep(0.01, 0.3, wRip.w));
+  wColor *= 1.0 + 0.42 * wLit / (0.2 + abs(wLit));
+  wColor = mix(wColor, ${SHALLOW} * 1.3, 0.25 * smoothstep(0.003, 0.025, wRip.w) + 0.25 * smoothstep(0.025, 0.3, wRip.w));
   // Standing waves, for as long as they are wider than a pixel or two.
   float wHold = vWave.w * (1.0 - smoothstep(0.8, 2.5, fwidth(vWave.z)));
   float wCrest = wHold * max(0.0, cos(vWave.z));
@@ -197,7 +204,7 @@ float streaks(vec2 at) { return texture2D(uGrain, at * vec2(0.07, 0.22)).r; }`)
 #endif
 #include <fog_fragment>`);
   };
-  m.customProgramCacheKey = () => 'water-surface-v5';
+  m.customProgramCacheKey = () => 'water-surface-v6';
   return m;
 }
 

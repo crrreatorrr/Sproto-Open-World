@@ -20,6 +20,7 @@ import { mergeByMaterial } from '../mergeByMaterial';
 import { BodyGlow } from './BodyGlow';
 import type { JetpackModel } from './JetpackModel';
 import { glowStatusOf } from './EnemyViews';
+import { wading } from '../../world/water/wading';
 import { placeEntity } from './interp';
 import { loadPlaceholders } from '../placeholderLoader';
 
@@ -61,6 +62,14 @@ export interface PlayerPoseInput {
   /** The grapple's anchor while the hook is out. */
   grapple: Readonly<{ x: number; y: number; z: number }> | null;
 }
+/**
+ * A throw by hand: the arm waits drawn back over the shoulder, swings, lets go in front and follows through
+ * (radians up from straight ahead). The swing takes as long as world/water/Throwing.ts waits (its `SWING`).
+ */
+const TOSS = { back: 2.15, front: 0.45, through: -0.75, swing: 0.2, done: 0.42, bent: 0.72, rate: 18 };
+/** How quickly the body turns to the throw (1/s), and how far at most while it runs (radians). */
+const TOSS_TURN_RATE = 14;
+const TOSS_TURN_RUNNING = 0.9;
 const NO_INPUT: PlayerPoseInput = { ads: false, oneHanded: false, reloadTicks: 0, reloadTicksLeft: 0, sliding: false, dashing: false, grapple: null };
 /** Into and out of the saddle poses. */
 const RIDE_FADE = 0.1;
@@ -128,6 +137,8 @@ export class PlayerView {
   castShown = false;
   /** On the bull: how far its saddle has moved from its idle height this frame (m). */
   saddleLift = 0;
+  /** How far it is let down into a fountain's water now (m). */
+  private sunk = 0;
   private lean = 0;
   private bank = 0;
   /** The rider's current forward lean (radians), and the saddle's average height (m). */
@@ -154,6 +165,17 @@ export class PlayerView {
   private offhand: ModelInstance | null = null;
   private offhandKey: ModelKey | null = null;
   private offhandRequest = 0;
+  /** Seconds since the arm let go of its wait (-1: no throw), whether it waits drawn back, and where it throws (a yaw). */
+  private tossT = -1;
+  private tossWaits = false;
+  private tossYaw = 0;
+  /** How far the body is turned from the sim's facing, for the throw. */
+  private tossTurn = 0;
+  private tossArm: ArmBones | null | undefined;
+  private tossAngle = 0;
+  private tossWeight = 0;
+  private readonly tossTo = new THREE.Vector3();
+  private readonly elbow = new THREE.Vector3();
   /** The reload on show: the ticks it started with, so its progress is known. */
   private reloadFrom = 0;
   private reloadFromLeft = 0;
@@ -195,6 +217,7 @@ export class PlayerView {
   /** A new body: find its arms again. */
   private forgetGunBones(): void {
     this.grappleArm = undefined;
+    this.tossArm = undefined;
     this.jetpack?.forgetBody();
   }
 
@@ -203,6 +226,75 @@ export class PlayerView {
     this.shotT = 0;
     this.shotHand = hand;
     this.aimHold = AIM_HOLD;
+  }
+
+  /** Throwing something by hand: the arm goes back, swings, or drops again. Only for show, like the thing itself. */
+  toss(pose: 'back' | 'throw' | 'down', yaw: number): void {
+    if (pose === 'down') {
+      if (this.tossWaits) this.tossT = -1;
+      this.tossWaits = false;
+      return;
+    }
+    if (pose === 'throw' || this.tossT < 0) this.tossT = 0;
+    this.tossWaits = pose === 'back';
+    this.tossYaw = yaw;
+  }
+
+  /** The palm that throws, in the world, or where it will be as it lets go (`ahead`). False: the body is still loading. */
+  tossHand(out: THREE.Vector3, ahead = false): boolean {
+    const body = this.model?.root;
+    if (!body) return false;
+    if (this.tossArm === undefined) this.tossArm = armBones(body, 'Left');
+    if (!this.tossArm) return false;
+    const { upper, lower, hand } = this.tossArm, elbow = this.elbow;
+    hand.getWorldPosition(out);
+    lower.getWorldPosition(elbow);
+    // A hand's length on from the wrist.
+    if (!ahead) {
+      out.addScaledVector(elbow.sub(out).normalize(), -0.14);
+      return true;
+    }
+    const lowerArm = out.distanceTo(elbow);
+    upper.getWorldPosition(out);
+    const long = out.distanceTo(elbow) + lowerArm + 0.14;
+    out.addScaledVector(this.tossWay(TOSS.front, this.tossYaw), long);
+    return true;
+  }
+
+  /** The way the arm points at `angle` up from straight ahead, a little out to its own side. */
+  private tossWay(angle: number, yaw: number): THREE.Vector3 {
+    const f = Math.cos(angle), s = Math.sin(yaw), c = Math.cos(yaw);
+    return this.tossTo.set(s * f + c * 0.22, Math.sin(angle), c * f - s * 0.22).normalize();
+  }
+
+  /** The arm that throws, posed over whatever the body plays. */
+  private reachToss(body: THREE.Object3D, dt: number): void {
+    if (this.tossT >= 0 && !this.tossWaits && (this.tossT += dt) > TOSS.done) this.tossT = -1;
+    this.tossWeight = THREE.MathUtils.damp(this.tossWeight, this.tossT >= 0 ? 1 : 0, TOSS.rate, dt);
+    if (this.tossWeight < 0.01) return;
+    if (this.tossArm === undefined) this.tossArm = armBones(body, 'Left');
+    if (!this.tossArm) return;
+    let bend = 0.95;
+    if (this.tossWaits) [this.tossAngle, bend] = [TOSS.back, TOSS.bent];
+    else if (this.tossT >= 0) {
+      const k = Math.min(1, this.tossT / TOSS.swing), on = THREE.MathUtils.smoothstep(this.tossT, TOSS.swing, TOSS.done);
+      this.tossAngle = THREE.MathUtils.lerp(TOSS.back, TOSS.front, k * k) + (TOSS.through - TOSS.front) * on;
+      bend = THREE.MathUtils.lerp(TOSS.bent, 0.97, k);
+    }
+    body.updateWorldMatrix(true, true);
+    this.tossArm.upper.getWorldPosition(this.elbow);
+    reachArm(this.tossArm, this.elbow.add(this.tossWay(this.tossAngle, this.root.rotation.y)), this.tossWeight, bend);
+  }
+
+  /** The body turns to where it throws, all the way while it stands. */
+  private turnToToss(e: Readonly<Entity>, dt: number): void {
+    let to = 0;
+    if (this.tossT >= 0 && !e.combat?.action) {
+      to = Math.atan2(Math.sin(this.tossYaw - this.root.rotation.y), Math.cos(this.tossYaw - this.root.rotation.y));
+      if (e.riding || (e.loco?.speed ?? 0) > 1) to = THREE.MathUtils.clamp(to, -TOSS_TURN_RUNNING, TOSS_TURN_RUNNING);
+    }
+    this.tossTurn = THREE.MathUtils.damp(this.tossTurn, to, TOSS_TURN_RATE, dt);
+    if (Math.abs(this.tossTurn) > 0.002) this.root.rotation.y += this.tossTurn;
   }
 
   /**
@@ -352,9 +444,13 @@ export class PlayerView {
   /** Interpolate between the last two ticks and pose the model from the sim's state. */
   update(e: Readonly<Entity>, alpha: number, dt: number): void {
     placeEntity(this.root, e, alpha);
+    // Down into a fountain's water, whose floor the sim has above it.
+    this.sunk = THREE.MathUtils.damp(this.sunk, wading.sunk, 16, dt);
+    this.root.position.y -= this.sunk;
     if (e.riding?.state === 'riding') this.root.position.y += this.saddleLift;
     this.root.rotation.order = 'YXZ';
     this.root.rotation.x = this.root.rotation.z = 0;
+    this.turnToToss(e, dt);
     this.leanInSaddle(e, dt);
     const anim = this.animator;
     if (!anim) return;
@@ -473,8 +569,9 @@ export class PlayerView {
     if (body) {
       squareGun(body, anim.upperClip);
       this.reachGrapple(body, dt);
+      this.reachToss(body, dt);
       // A hand that holds nothing hangs open; the left one closes on a long gun or its own sidearm.
-      this.leftOpen = THREE.MathUtils.damp(this.leftOpen, leftHandGrips(anim.upperClip) ? 0 : 1, FINGER_RATE, dt);
+      this.leftOpen = THREE.MathUtils.damp(this.leftOpen, this.tossWaits || leftHandGrips(anim.upperClip) ? 0 : 1, FINGER_RATE, dt);
       relaxHand(body, 'Left', this.leftOpen);
     }
     const jet = e.loco?.jet;

@@ -5,8 +5,9 @@ import { TICK_HZ } from '../content/tuning';
 import { WAVES } from '../content/waves';
 import { costText } from './rpgText';
 import { padGlyph, type GamepadInput } from '../input/Gamepad';
-import { GUN_KEYS, GUN_PAD, KEYS, PAD } from '../input/bindings';
+import { GUN_KEYS, GUN_PAD, KEYS, PAD, THROW_PAD } from '../input/bindings';
 import { keyLabel, promptLabel } from '../input/glyphs';
+import { throwOnPad } from '../input/throwing';
 import { ICONS, type IconId } from './icons';
 import type { RevealKey } from './Reveals';
 import { LucidityMeter } from './LucidityMeter';
@@ -296,7 +297,7 @@ export class Hud {
     this.root.classList.toggle('active', v);
   }
 
-  update(pad: GamepadInput, mouseLocked: boolean, gunLayout = false, dualWield = false, canRide = true, mouseRefused = false): void {
+  update(pad: GamepadInput, mouseLocked: boolean, gunLayout = false, dualWield = false, canRide = true, mouseRefused = false, canThrow = false): void {
     const d = pad.device, s = pad.style;
     const p = (keys: readonly string[], padB: readonly string[]) => promptLabel(d, s, keys, padB);
     const move = d === 'gamepad' ? 'Left stick' : `${p(KEYS.forward, [])}${p(KEYS.left, [])}${p(KEYS.back, [])}${p(KEYS.right, [])}`;
@@ -326,16 +327,17 @@ export class Hud {
           [p(KEYS.dodge, PAD.dodge), 'Dodge'],
           [p(KEYS.block, PAD.block), 'Block'],
         ];
-    const items: [string, string][] = [
+    const items: [key: string, does: string, style?: string][] = [
       [move, 'Move'],
       ...fight,
       [p(KEYS.lock, PAD.lock), 'Lock on'],
       [p(KEYS.sprint, PAD.sprint), 'Sprint'],
       [p(KEYS.jump, PAD.jump), 'Jump'],
       ...(canRide ? [[p(KEYS.callMount, PAD.callMount), 'Call bull'] as [string, string]] : []),
+      ...(canThrow && (d === 'kbm' ? KEYS.throw.some(Boolean) : throwOnPad(gunLayout)) ? [[p(KEYS.throw, [THROW_PAD.throw]), 'Throw', ' throw'] as [string, string, string]] : []),
       [p(KEYS.pause, PAD.pause), 'Pause'],
     ];
-    const html = items.map(([k, v]) => `<span class="prompt"><kbd>${k}</kbd>${v}</span>`).join('');
+    const html = items.map(([k, v, style = '']) => `<span class="prompt${style}"><kbd>${k}</kbd>${v}</span>`).join('');
     if (html !== this.last) {
       this.last = html;
       this.prompts.innerHTML = html;

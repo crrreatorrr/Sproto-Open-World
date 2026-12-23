@@ -120,6 +120,8 @@
   .hud .boss-bar { bottom: 8px; }
   .hud:has(.boss-bar.active) .prompts { visibility: hidden; }
 }
+/* The narrowest hold one row of prompts fewer: throwing things is only for fun. */
+@media (max-width: 400px) { .hud .prompt.throw { display: none; } }
 @media (max-width: 560px) {
   /* What the compass leaves of the top row; its width matches compassWidth() in App.ts. */
   .hud .compass { width: clamp(120px, calc(100vw - 200px), 200px); }

@@ -40,6 +40,8 @@ export const ACTION_LABELS: Record<ControlAction, string> = {
   questLog: 'Quest log',
   inventory: 'Gear',
   pause: 'Pause',
+  throw: 'Throw into the water (hold to aim)',
+  nextThrow: 'Next thing to throw',
 };
 
 /**
@@ -77,6 +79,8 @@ export const GUN_ACTION_LABELS: Record<GunAction, string> = {
  * gun-only action may share their key or button (see `bindingClash` for the whole rule).
  */
 const STAFF_ONLY_KEYS: ReadonlySet<string> = new Set(['light', 'heavy', 'block', 'spell1', 'spell2', 'spell3', 'spell4']);
+/** Actions that came after players had saved their controls. */
+const ADDED_LATER: ReadonlySet<string> = new Set(['throw', 'nextThrow']);
 const STAFF_ONLY_PAD: ReadonlySet<string> = new Set(['light', 'heavy', 'block', 'spellModifier']);
 /** Gun pad actions that may have no button (grapple then falls back to modifier + melee). */
 export const GUN_PAD_OPTIONAL: ReadonlySet<GunPadAction> = new Set<GunPadAction>(['grapple', 'slide', 'dash']);
@@ -319,10 +323,12 @@ export function sanitizeControlPrefs(raw: unknown): ControlPrefs {
   if (r.keys && typeof r.keys === 'object') {
     const seen = new Set<string>();
     const saved = r.keys as Record<string, unknown>;
+    // An action newer than the save takes its default key only if the player has not given it to a gun action.
+    const guns = (r.gunKeys && typeof r.gunKeys === 'object' ? Object.values(r.gunKeys) : []).flat();
     for (const a of KEY_ACTIONS) {
       const list = Array.isArray(saved[a]) ? (saved[a] as unknown[]) : null;
       if (!list) {
-        out.keys[a] = slots(DEFAULT_KEYS[a]);
+        out.keys[a] = slots(ADDED_LATER.has(a) ? DEFAULT_KEYS[a].filter((c) => !guns.includes(c)) : DEFAULT_KEYS[a]);
       } else {
         out.keys[a] = slots(list.slice(0, KEY_SLOTS).map((c) => (isKeyCode(c) && !RESERVED_KEYS.has(c) ? c : '')));
       }
@@ -338,7 +344,7 @@ export function sanitizeControlPrefs(raw: unknown): ControlPrefs {
     // Nothing left on an action: its default keys, where nobody took them.
     for (const a of KEY_ACTIONS) {
       if (out.keys[a].some(Boolean)) continue;
-      const free = DEFAULT_KEYS[a].filter((c) => !seen.has(c));
+      const free = DEFAULT_KEYS[a].filter((c) => !seen.has(c) && !(ADDED_LATER.has(a) && guns.includes(c)));
       free.forEach((c) => seen.add(c));
       out.keys[a] = slots(free);
     }

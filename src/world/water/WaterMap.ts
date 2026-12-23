@@ -17,6 +17,8 @@ export interface Basin {
   z: number;
   r: number;
   depth: number;
+  /** What stands in the middle of a fountain: its radius, and the height of its top. */
+  post?: { r: number; top: number };
   /** One that is not round: its shape, and the way its prop is turned. */
   shape?: PoolShape & { yaw: number };
 }
@@ -29,13 +31,36 @@ export function acrossBasin(b: Basin, x: number, z: number): number {
   return outTo(b.shape, dx * c - dz * s, dx * s + dz * c);
 }
 
+/** How far a thing `r` wide at (x, z) has gone into a basin's wall from inside (m; less than 0: not yet), and the way out there. */
+export function pastRim(b: Basin, x: number, z: number, r: number, out: { nx: number; nz: number }): number {
+  const dx = x - b.x, dz = z - b.z;
+  if (!b.shape?.square) {
+    const d = Math.hypot(dx, dz) || 1e-6;
+    out.nx = dx / d;
+    out.nz = dz / d;
+    return d - Math.max(0.05, d / Math.max(1e-6, acrossBasin(b, x, z)) - r);
+  }
+  const { hx, hz, yaw } = b.shape, c = Math.cos(yaw), s = Math.sin(yaw), lx = dx * c - dz * s, lz = dx * s + dz * c;
+  const ex = Math.abs(lx) - Math.max(0.05, hx - r), ez = Math.abs(lz) - Math.max(0.05, hz - r), side = Math.sign(ex > ez ? lx : lz);
+  out.nx = side * (ex > ez ? c : s);
+  out.nz = side * (ex > ez ? -s : c);
+  return Math.max(ex, ez);
+}
+
 export interface WaterPoint extends WaterSample {
   /** Height of the still surface. */
   y: number;
 }
 
-/** Water this far over the player (m) is on a cliff above, not something they stand in. */
-const ABOVE = 3;
+/** Water this far over the level looked from (m) is on a cliff above, not something to stand in. */
+export const ABOVE = 4;
+/** The sim's floor in a basin is at most this far over its water (m). */
+const FLOOR = 0.25;
+/** How deep someone stands in a basin (m), and how far in from its edge that starts. */
+const SHINS = 0.35;
+const RIM = 0.15;
+/** How fast a pool runs away from the foot of a waterfall (m/s). */
+const WASH = 1.8;
 
 export class WaterMap {
   private basins: readonly Basin[] = [];
@@ -92,10 +117,34 @@ export class WaterMap {
       const d = Math.hypot(p.x - x, p.z - z);
       if (d > p.r + p.bank || p.y > top || p.y < out.y) continue;
       const depth = depthAcross(p, d);
-      if (depth > 0) this.set(out, p.y, depth, 0, 0);
+      if (depth <= 0) continue;
+      this.set(out, p.y, depth, 0, 0);
+      for (const i of p.inflows) {
+        if (i.drop === 0) continue;
+        const off = WASH * Math.exp(-((i.x - x) ** 2 + (i.z - z) ** 2) / (1.4 * i.r) ** 2);
+        // The rest of the pool is still.
+        if (off < 0.05) continue;
+        out.u += i.dx * off;
+        out.w += i.dz * off;
+      }
     }
     for (const { river, from, to } of this.nearRivers) this.along(river, from, to, x, z, top, out);
     return out.depth > 0;
+  }
+
+  /**
+   * How far down into a basin a body with its feet at (x, y, z) is to be drawn (m), or 0. The sim stands it
+   * on a floor a little over the water; it is let down to its shins, evenly in from the rim, and comes up out
+   * of the water as it jumps. What it `stands` on higher up is the stone in the middle.
+   */
+  sink(x: number, y: number, z: number, stands: boolean): number {
+    for (const b of this.basins) {
+      const over = y - b.y, inside = b.r * (1 - acrossBasin(b, x, z));
+      if (inside <= RIM || over < -0.05 || over > (stands ? FLOOR : FLOOR + 1)) continue;
+      const deep = Math.min(SHINS, b.depth * 0.8) * Math.min(1, (inside - RIM) / 0.5);
+      return (Math.min(over, FLOOR) + deep) * Math.min(1, 1 + FLOOR - over);
+    }
+    return 0;
   }
 
   /** The same, as the ripple grid asks for it. */

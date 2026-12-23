@@ -28,7 +28,8 @@ import type { Overlay } from '../debug/Overlay';
 import { QA_LOG_ENABLED, qaLog } from '../debug/qaLog';
 import type { FeedbackHost, FeedbackSnapshot } from '../hub/feedback';
 import type { HubLink } from '../hub/link';
-import { GAMEPAD, GUN_KEYS, GUN_PAD, KEYS, PAD, SPELL_WHEEL_PAD } from '../input/bindings';
+import { GAMEPAD, GUN_KEYS, GUN_PAD, KEYS, PAD, SPELL_WHEEL_PAD, THROW_PAD } from '../input/bindings';
+import { readThrow, throwOnPad } from '../input/throwing';
 import { freshDigitChord, godChordPressed } from '../input/godChord';
 import { CommandBuilder } from '../input/CommandBuilder';
 import { applyControlPrefs, loadControlPrefs, muteKeyPressed, retiredBindings, retiredNote, saveControlPrefs, type RetiredBinding } from '../input/controlPrefs';
@@ -45,6 +46,7 @@ import { Renderer } from '../render/Renderer';
 import { ResolutionGovernor } from '../render/resolutionGovernor';
 import { warmModel } from '../render/warm';
 import { UploadBudget } from '../world/UploadBudget';
+import { dryFeet } from '../world/water/wading';
 import { getDungeon, getDungeonById } from '../content/dungeons/catalog';
 import { dungeonFoe } from '../content/dungeons/foes';
 import { ENEMIES } from '../content/enemies';
@@ -244,6 +246,8 @@ export class App {
   readonly mode: GameMode = MODE;
   /** The streamed world (world mode only). */
   readonly stream: WorldSession | null;
+  /** Seconds the camera still stands aside for a throw. */
+  private asideFor = 0;
   /** The player is held behind the loading veil until their cells have colliders (plan §3.2). */
   private groundWait = false;
   /** Saved keys that stopped working because the browser uses them: said once, in play. */
@@ -493,6 +497,17 @@ export class App {
     this.rpgHud.setCompassWidth(compassWidth());
     this.stream = MODE === 'world' ? new WorldSession(this.renderer, this.assets, this.uploads, this.settings.grass) : null;
     this.stream?.setQuality(this.settings.quality);
+    if (this.stream) this.stream.stage = {
+      arm: (pose, yaw) => {
+        this.player?.toss(pose, yaw);
+        // The camera stands aside while something is aimed, and long enough to see it land.
+        this.asideFor = pose === 'down' ? 0 : 1.6;
+      },
+      hand: (out, ahead) => this.player?.tossHand(out, ahead) ?? false,
+      sound: (id, options) => void this.audio.cue(id, options),
+      say: (name) => this.tellThrow(name),
+      thump: (strong) => this.input.pad.rumble({ strong, weak: strong * 0.6, ms: 90 }),
+    };
     if (!this.stream) {
       this.renderer.yardLook();
       this.renderer.buildLevel(DUNGEON_ID ? DUNGEON_SITE : SANDBOX);
@@ -582,6 +597,13 @@ export class App {
     this.hud.toast(retiredNote(this.retiredKeys, prefs));
     this.retiredKeys = [];
     saveControlPrefs(prefs);
+  }
+
+  /** What is in the hand to throw, and the button for the next thing. */
+  private tellThrow(name: string): void {
+    const { device, style } = this.input.pad;
+    const next = device === 'kbm' ? promptLabel(device, style, KEYS.nextThrow, []) : throwOnPad(this.commands.gunLayout) ? `${padGlyph(THROW_PAD.throw, style)}+${padGlyph(THROW_PAD.next, style)}` : '—';
+    this.hud.toast(next === '—' ? name : `${name} (${next}: next)`, { now: true });
   }
 
   /** M: mute or unmute (the same setting as Settings → Audio → Mute, saved with the rest). */
@@ -1256,7 +1278,7 @@ export class App {
     this.hud.holdNotices(this.spellWheel.open || (this.nav.open && this.nav.top !== this.rpgMenus.dialogue));
     this.tellRetiredKeys();
     // Under a menu the cursor is free on purpose: no "click to look around".
-    this.hud.update(pad, this.input.locked || this.nav.open, this.state === 'playing' && this.commands.gunLayout, this.commands.dualWield, MODE !== 'dungeon', this.input.lockRefused);
+    this.hud.update(pad, this.input.locked || this.nav.open, this.state === 'playing' && this.commands.gunLayout, this.commands.dualWield, MODE !== 'dungeon', this.input.lockRefused, !this.blue && !!this.stream?.canThrow);
     const p = this.sim?.playerEntity(LOCAL_PLAYER);
     const fs = this.renderer.frameStats();
     const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
@@ -1323,6 +1345,7 @@ export class App {
     this.gunFx.clear();
     this.numbers.clear();
     this.commands.clear();
+    this.stream?.dropThrow();
     scene.add(this.player!.root, this.world.root, this.fx.root, this.gunFx.root);
     this.target.copy(p.tf.pos);
     this.player!.root.position.copy(this.target);
@@ -1409,6 +1432,12 @@ export class App {
       }
     }
 
+    // Something to throw into the water: hold to aim, let go to throw (world/water/Throwing.ts).
+    const press = readThrow(this.input, this.commands.gunLayout);
+    const ray = this.rig.aimRay();
+    const hand = ray && { ...press, ...ray, free: !menu && !wheelOpen && !this.panels.errorOpen && !me?.combat?.action };
+    this.asideFor = Math.max(0, this.asideFor - dt);
+    this.rig.aside = this.asideFor > 0;
     if (menu) {
       // Gameplay input is suppressed while a menu is up: the ticks get idle moves (plus the
       // menu's queued intents). F / pad Y still advance a dialogue.
@@ -1416,7 +1445,9 @@ export class App {
       if (this.input.wasPressed(KEYS.interact) || pad.wasPressed(PAD.interact)) this.rpgMenus.interactPressed();
     } else this.commands.frame({ locked, mouseDx: m.x, dt });
     // Streaming runs before the ticks, so colliders queued now are built at the top of this frame's ticks.
-    const held = !this.blue && this.streamFrame(simView);
+    // The Blue opens from inside a fountain and has no water of its own: up out of it.
+    if (this.blue) dryFeet();
+    const held = !this.blue && this.streamFrame(simView, hand);
     if (this.godPending && !held) {
       this.godPending = false;
       this.sendUi({ kind: 'godMode', on: true });
@@ -1892,11 +1923,11 @@ export class App {
    * The world's frame while playing: stream around the player, then hold them behind the veil
    * until their cell and its neighbours have colliders (plan §3.2, §2.9). Returns true while held.
    */
-  private streamFrame(view: ReadonlySimView): boolean {
+  private streamFrame(view: ReadonlySimView, hand: Parameters<WorldSession['frame']>[2]): boolean {
     const w = this.stream;
     const p = this.sim?.playerEntity(LOCAL_PLAYER);
     if (!w || !p) return false;
-    w.frame({ x: p.tf.pos.x, z: p.tf.pos.z, vx: p.tf.vel.x, vz: p.tf.vel.z }, view);
+    w.frame({ x: p.tf.pos.x, z: p.tf.pos.z, vx: p.tf.vel.x, vz: p.tf.vel.z }, view, this.groundWait ? null : hand);
     if (this.pendingDrop) this.dropPending();
     const ground = w.ground(view, p.tf.pos);
     if (ground === 'ready') {

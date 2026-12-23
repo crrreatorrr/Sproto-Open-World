@@ -75,9 +75,10 @@ export function armBones(body: THREE.Object3D, side: 'Left' | 'Right'): ArmBones
 /**
  * Sproto Shooter's grapple arm (its `viewmodel/grappleArm.js`): the arm straightens toward the
  * anchor, the elbow kept slightly out. `weight` blends from the posed arm (0) to the full reach (1).
- * Call after the mixer has posed the body this frame.
+ * `reach`: how straight the arm gets, as a share of its length. Call after the mixer has posed the body
+ * this frame.
  */
-export function reachArm(arm: ArmBones, target: THREE.Vector3, weight: number): void {
+export function reachArm(arm: ArmBones, target: THREE.Vector3, weight: number, reach = 0.985): void {
   if (weight <= 0.001) return;
   const { upper, lower, hand } = arm;
   const shoulder = upper.getWorldPosition(new THREE.Vector3());
@@ -86,7 +87,7 @@ export function reachArm(arm: ArmBones, target: THREE.Vector3, weight: number): 
   const a = shoulder.distanceTo(elbow), b = elbow.distanceTo(wrist);
   if (a < 1e-4 || b < 1e-4) return;
   DIR.copy(target).sub(shoulder).normalize();
-  TO.copy(shoulder).addScaledVector(DIR, (a + b) * 0.985);
+  TO.copy(shoulder).addScaledVector(DIR, (a + b) * reach);
   TO.lerpVectors(wrist, TO, weight);
   DIR.subVectors(TO, shoulder);
   const dist = THREE.MathUtils.clamp(DIR.length(), Math.abs(a - b) + 1e-3, a + b - 1e-3);

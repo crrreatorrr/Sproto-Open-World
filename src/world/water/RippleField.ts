@@ -440,6 +440,14 @@ export class RippleField {
     return k < 0 ? 0 : this.eta[k];
   }
 
+  /** The same between the cells' middles, without steps: what floats rides on this. */
+  smoothAt(x: number, z: number): number {
+    const { n, eta } = this, u = (x - this.x0) / CELL - 0.5, v = (z - this.z0) / CELL - 0.5, i = Math.floor(u), j = Math.floor(v);
+    if (i < 1 || j < 1 || i > n - 3 || j > n - 3) return 0;
+    const k = j * n + i, a = u - i, b = v - j;
+    return (eta[k] * (1 - a) + eta[k + 1] * a) * (1 - b) + (eta[k + n] * (1 - a) + eta[k + n + 1] * a) * b;
+  }
+
   /**
    * The field as RGBA bytes: the surface's slope along x and z, the foam, and the height. The slope is
    * worked out here once a cell, not once a pixel.

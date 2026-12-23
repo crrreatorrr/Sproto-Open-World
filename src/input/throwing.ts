@@ -1,0 +1,32 @@
+import { GUN_PAD, KEYS, PAD, THROW_PAD } from './bindings';
+import type { Input } from './Input';
+
+/** The throw buttons this frame. */
+export interface ThrowPress {
+  down: boolean;
+  pressed: boolean;
+  next: boolean;
+}
+
+/** Whether nothing else has the pad's throw button: one the player has bound to it wins. The view toggle does nothing. */
+export function throwOnPad(gunLayout: boolean): boolean {
+  const { toggleView: _, ...gun } = GUN_PAD;
+  // The staff layout reads these four of the gun table as well (CommandBuilder).
+  const staff = { ...PAD, swap: GUN_PAD.swapWeapon, grapple: GUN_PAD.grapple, slide: GUN_PAD.slide, dash: GUN_PAD.dash };
+  return !Object.values(gunLayout ? { ...PAD, ...gun } : staff).some((b) => b.includes(THROW_PAD.throw));
+}
+
+/** Call it before the command builder reads the pad (`GamepadInput.take`). */
+export function readThrow(input: Input, gunLayout: boolean): ThrowPress {
+  const { pad } = input, modifier = gunLayout ? GUN_PAD.spellModifier : PAD.spellModifier;
+  // With the modifier it opens the spell wheel.
+  const free = !pad.isDown(modifier) && throwOnPad(gunLayout), held = free && pad.isDown([THROW_PAD.throw]);
+  const next = held && pad.wasPressed([THROW_PAD.next]);
+  // Not an attack as well.
+  if (next) pad.take(THROW_PAD.next);
+  return {
+    down: input.isDown(KEYS.throw) || held,
+    pressed: input.wasPressed(KEYS.throw) || (free && pad.wasPressed([THROW_PAD.throw])),
+    next: input.wasPressed(KEYS.nextThrow) || next,
+  };
+}

@@ -254,6 +254,13 @@ export class GamepadInput {
     return false;
   }
 
+  /** This press is spoken for: until the button is let go, it reads as up, whatever else it is bound to. */
+  take(button: PadButton): void {
+    const i = INDEX.get(button)!;
+    this.latched[i] = 1;
+    this.down[i] = 0;
+  }
+
   /** Went up this frame. */
   wasReleased(buttons: readonly string[]): boolean {
     for (const b of buttons) {

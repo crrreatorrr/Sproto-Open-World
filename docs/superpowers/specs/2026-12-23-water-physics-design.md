@@ -127,17 +127,68 @@ CPU writes a drop once, when it comes into range, and never touches it again. A 
 where it stands, so they stay on course when something else nearby loads. Cells load far more often than
 fountains do, so the engine works out what is near only when that has really changed.
 
+### Things to throw, and walking in water
+
+Asked for on 2026-12-23: items to throw that ripple and affect all types of water, and walking in water too.
+Only for show, like the rest: the sim never hears of them, so saves, damage and quests are the same with
+or without them, and walking through water is as fast as before.
+
+**The items** (`throwables.ts`, six, no limit on how many you throw, at most 12 out at once): a Skipping
+Stone, a Rubber Duck, a Beach Ball, a Big Rock, a Paper Boat and a Splash Bomb. Hold 6 (D-pad Left) to aim,
+longer for further, and let go to throw; 7 (RB while D-pad Left is held) picks the next. That press of RB
+does nothing else until it is let go. The camera steps to the side while aiming, and the throw is turned to
+land on the middle of the screen. If someone has bound D-pad Left to a gun action, that action keeps it, and
+items are thrown from the keyboard only.
+
+**How they move** (`thrown.ts`, pure, 120 steps a second): a ball of its own density. Buoyancy by the share of
+it under the surface, drag against the current, a push down the slope of every wave. So a duck rides ripples
+and drifts downstream with no rule that says so. A flat stone hitting at a low angle skips, and pays for it in
+speed: seven or eight hops and about 45 m at full strength.
+
+They bounce off the shapes the sim stands on (`solids.ts`), tilted steps and bridges too. Three kinds of shape
+are wrong for water and are left out: a fountain's solid drum (here a rim and a post), the cliff boxes that
+reach over the last metres of a river, and boxes that hardly reach its surface. A river stops short of the edge
+it falls over, so its current is carried on to that edge (`Throwing.brink`), and light things are washed off
+the steps of a cascade and away from its foot. `shipped.test.ts` floats ducks, boats and balls down every river
+that ends in a fall, and compares the shapes with the sim's own.
+
+**What the water does back**, one row per kind of water:
+
+| Water | A thing in it | Someone walking in it |
+|---|---|---|
+| River, pool, spring | crater, crown of drops, the jet as the crater closes, rings, a wake; carried by the current | a bow wave and a wake by speed and depth, splashing steps, drips on the way out |
+| Waterfall | bursts in, is driven down and under, comes up and is washed out; the sheet has a hole that runs down and closes | the sheet opens round them and splashes off their head |
+| Fountain basin | the same as a pool, held in by the rim and the post in the middle | the same: they are drawn standing in it to their shins |
+| Fountain jet | pushed by the momentum of the water that meets it: a ball rides up, a rock does not; the jet parts | the jet breaks on them and splashes back |
+
+Throws land further off than the ripple grid reaches (12 m from the player on high quality, 8 m on low), so a
+second, coarser one (`FarRipples.ts`) wakes where one lands and sleeps when it is calm. It stays with whatever
+splashed last; other things far off drift without rings until they splash.
+
+Low waves are shaded more strongly than their height would give, or a wader's wake of 1 to 2 cm would not show.
+
+The place of a waterfall's sheet is measured from its model at nine heights (`leanOf` in `sheet.ts`), not
+worked out: the kits' sheets lean back towards the rock, which no falling curve would do.
+
+The sim's fountains are solid right across, 3 to 18 cm over their water, so a player in one stood on the
+surface. The sim keeps that; the player, and the bull under them, are only drawn lower (`WaterMap.sink`), and
+come up out of the water towards the rim and in a jump.
+
+On foot, the rocks at the base of the big falls stop the player two or three metres in front of the sheet.
+Things thrown reach it; a player does with a jetpack.
+
 ## Budgets
 
 Measured on an M5 Pro that was busy with other work, so these are on the high side.
 
 | | Budget | Measured |
 |---|---|---|
-| Processor, per frame, high quality | 0.5 ms | 0.40 ms running in a river, 0.29 ms by the big falls, 0.07 ms by a fountain, 0 away from water |
-| The same, low quality | 0.5 ms | 0.19 ms, 0.14 ms, 0.05 ms, 0 |
-| Extra draw calls | 2 | 1 (`main` 178, this branch 179, by the Sproutvale fountain) |
+| Processor, per frame, high quality | 0.5 ms | 0.35 ms running in a river, 0.21 ms in a pond, 0.18 ms in a fountain; standing, 0.5 ms by the Lowveil falls, 0.23 ms by the Sproutvale fountain, 0.1 ms on dry land |
+| The same, low quality | 0.5 ms | 0.22 ms, 0.16 ms, 0.15 ms; 0.29 ms, 0.22 ms, 0.13 ms |
+| Added by twelve things out at once, the most there can be | none set | 0.1 to 0.4 ms, so 0.8 ms in all by the Lowveil falls: over the 0.5 ms above, for as long as they are out |
+| Extra draw calls | 2 | 1 (`main` 178, this branch 179, by the Sproutvale fountain); 1 to 3 more with twelve things out |
 | Frame time at 1280 x 720, high quality | 16.7 ms | 16.7 ms at every place looked at |
-| Deferred code (gzip) | 14 KiB | 13 KiB |
+| Deferred code (gzip), one download with the things to throw | 27 KiB | 26 KiB |
 | Starting up, once, after Play | no long freeze | about 7 ms for the flow and 15 ms for the mesh, in separate frames |
 | Reading a fountain's water, the first time it loads | no long freeze | 1 to 6 ms, up to 15 ms for the first one of all |
 
