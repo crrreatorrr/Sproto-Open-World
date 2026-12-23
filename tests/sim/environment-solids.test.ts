@@ -63,6 +63,13 @@ describe('streamed environment collision', () => {
       expect(feet.y).toBeCloseTo(0.8 * scale, 1);
       expect(feet.z).toBeCloseTo(32 + offset * scale + 0.34, 1);
     });
+  it('lets the player walk under the lake bell but stops them at each stone pier', () => {
+    load('mountains_bellgate');
+    expect(walk(32, 0, 35, 0, -0.05, 120).z).toBeLessThan(30);
+    for (const x of [32 - 2.55, 32 + 2.55]) {
+      expect(walk(x, 0, 35, 0, -0.05, 120).z).toBeCloseTo(32 + 0.79 + 0.34, 1);
+    }
+  });
   it('climbs the curved zen bridge and stops at its handrail', () => {
     load('zen_bridge');
     const rider = walk(27.2, 0, 32, 0.06, 0, 115);
