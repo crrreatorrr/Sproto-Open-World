@@ -192,7 +192,7 @@ class Workshop:
             (z+h*t,r*v,roof[k]) for t,v,k in [(0.01,1.32,0),(.21,.94,2),(.22,1,1),(.5,.6,3),(.51,.65,1),(.74,.34,2),(1,.055,3)]],segments)
         self.finial(x,y,z+h,r*.96)
 
-    def export(self,cap,base=None,far=False):
+    def export(self,cap,base=None,far=False,finish=None):
         mesh=bpy.data.meshes.new(self.name)
         mesh.from_pydata(self.verts,[],self.faces)
         mesh.update()
@@ -221,6 +221,7 @@ class Workshop:
             unwrap(obj, self.name)
             if hasattr(self, 'finish_porcelain'):
                 self.finish_porcelain(mesh)
+        if finish: finish(obj)
         ek.export_prop(obj,'enchanted/lod1' if far else 'enchanted',self.name,cap)
 
     @staticmethod

@@ -47,6 +47,23 @@ describe('mushroom grove atmosphere', () => {
     g.dispose();
   });
 
+  it('pulses the existing cave lamp by the fountain and repeats every four seconds', () => {
+    const s = site('rootdeep_fountain', 4259.15, 176.55);
+    const g = new GroveAtmosphere((x, z) => x === s.cx && z === s.cz ? s : null);
+    const intensity: number[] = [];
+    for (let i = 0; i <= 160; i++) {
+      g.update(4259, 181, true, 'high', false, 1 + i / 20);
+      intensity.push(lamp(g).intensity);
+    }
+    expect(g.root.children.filter(o => o instanceof THREE.PointLight)).toHaveLength(1);
+    expect(lamp(g).position.toArray()).toEqual([4259.15, 12.95, 176.55]);
+    expect(intensity[100]).toBeGreaterThan(2 * intensity[140]);
+    expect(intensity[100]).toBeCloseTo(intensity[20], 1);
+    g.update(4259, 181, false, 'high', false, 10);
+    expect(lamp(g).visible).toBe(false);
+    g.dispose();
+  });
+
   it('does not allocate visuals before a streamed cell, after its removal, or when hidden', () => {
     let s: CellData | null = null;
     const g = new GroveAtmosphere(() => s);

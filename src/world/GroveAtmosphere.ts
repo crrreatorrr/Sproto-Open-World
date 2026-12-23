@@ -8,6 +8,7 @@ interface Ink { name: string; color: THREE.Color; radius: number; height: number
 const kinds: readonly Ink[] = [
   { name: 'thornwood_sunset_parasols', color: new THREE.Color(0xffbd69), radius: 2.15, height: 2.62, cave: false },
   { name: 'thornwood_split_trumpets', color: new THREE.Color(0xff939c), radius: 1.9, height: 2.18, cave: false },
+  { name: 'rootdeep_fountain', color: new THREE.Color(0x9c7cff), radius: 2.52, height: 2.95, cave: true },
   { name: 'rootdeep_chandelier_fungus', color: new THREE.Color(0xbca3ff), radius: 1.95, height: 2.53, cave: true },
   { name: 'rootdeep_bubble_gills', color: new THREE.Color(0x63f2d9), radius: 1.55, height: 2.0, cave: true },
 ];
@@ -177,7 +178,10 @@ export class GroveAtmosphere {
           this.lamp.position.set(found.x, found.y + found.scale * found.type.height, found.z);
           this.lamp.color.copy(found.type.color);
         }
-        target = 19 * (.93 + .07 * Math.sin(now * 1.18 + found.seed * TAU)) * saturate((16 - d) / 5);
+        const pulse = found.type.name === 'rootdeep_fountain'
+          ? 29 + 17 * Math.sin(now * Math.PI / 2 - 1.1)
+          : 19 * (.93 + .07 * Math.sin(now * 1.18 + found.seed * TAU));
+        target = pulse * saturate((16 - d) / 5);
       }
     }
     this.lamp.intensity += (target - this.lamp.intensity) * (1 - Math.exp(-dt * 7));
