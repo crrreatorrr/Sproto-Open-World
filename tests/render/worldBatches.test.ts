@@ -259,6 +259,48 @@ describe('props there are only a few of share one draw', () => {
     expect(disposals).toBe(1);
   });
 
+  it('a whole atlas takes the place of one that loaded halved, for the buildings already up too', async () => {
+    // As after going from Low to High: the mill came in small, the forge whole, then another small one.
+    const sizes: Record<string, number> = { 'mill.glb': 512, 'forge.glb': 1024, 'house.glb': 512 };
+    const image: Record<string, { width: number }> = {}, uploaded: number[] = [], disposed: number[] = [];
+    const width = (t: THREE.Texture) => (t.image as { width: number }).width;
+    const kinds = Object.fromEntries(['mill', 'forge', 'house'].map((k) => [k, { ...KINDS.mill, path: `${k}.glb`, lod1Path: undefined }]));
+    const p = new PropInstancer(kinds, {
+      load: async (path) => {
+        const map = new THREE.Texture((image[path] = { width: sizes[path] }) as never);
+        map.addEventListener('dispose', () => disposed.push(width(map)));
+        return new THREE.Group().add(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ name: 'regional_gouache', map })));
+      },
+      uploadTexture: async (t) => void uploaded.push(width(t)),
+      compile: async () => {},
+      now: () => 0,
+    });
+    p.configure(5, 1);
+    const camera = new THREE.PerspectiveCamera(60, 1, .1, 500);
+    const add = async (cx: number, key: string) => {
+      p.addCell(cx, 0, { cx, cz: 0, props: { [key]: [cx * CELL_SIZE, 0, -12, 0, 1] } });
+      for (let i = 0; i < 5; i++) {
+        p.present(camera, 10, CELL_SIZE);
+        await new Promise((r) => setTimeout(r, 0));
+      }
+    };
+    const atlas = () => (batches(p)[0].material as THREE.MeshStandardMaterial).map!;
+    await add(0, 'mill');
+    const first = atlas();
+    expect(first.image).toBe(image['mill.glb']);
+    await add(1, 'forge');
+    // One batch and one texture still, now with the whole image, sent once more.
+    expect(batches(p)).toHaveLength(1);
+    expect(atlas()).toBe(first);
+    expect(first.image).toBe(image['forge.glb']);
+    expect(uploaded).toEqual([512, 1024]);
+    expect(disposed[0], 'the halved one was freed').toBe(512);
+    await add(2, 'house');
+    expect(first.image, 'a small one never replaces it').toBe(image['forge.glb']);
+    expect(uploaded).toEqual([512, 1024]);
+    p.dispose();
+  });
+
   it('every prop is in it, with its own model\'s triangles', async () => {
     const { p, settle } = setup();
     p.addCell(0, 0, cell());

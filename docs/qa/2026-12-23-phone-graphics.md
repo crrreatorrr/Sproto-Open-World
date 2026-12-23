@@ -111,9 +111,11 @@ It already drew two rings of the world, kept props to 120 m, had no shadows and 
 - **No props are kept for the shadow pass.** Those are drawn even behind the camera, and Low has no shadows.
 - **Grass grows to 60% of the distance** (`src/world/GrassField.ts`), as thick as before near the player.
 - **Models' textures over 512 px load at half size** (`src/assets/halfTextures.ts`). A change of quality in play
-  counts only for models loaded after it: going from Low to High, the ones already loaded stay soft until a
-  reload. The settings screen doesn't say so, because its rows have no place for a note. Going to Low counts
-  once Settings closes, so stepping through Low to another level halves nothing.
+  counts only for models loaded after it. Going from Low to High, the world's props stay soft until the player
+  has left the area and come back, and characters until a reload. The settings screen doesn't say so, because
+  its rows have no place for a note. Going to Low counts once Settings closes, so stepping through Low to
+  another level halves nothing. Sproutvale's buildings share one texture, so there the first building to load
+  whole sharpens them all (`src/world/PropInstancer.ts`).
 - **The shadow map is let go** when Medium turns to Low.
 - **A small window gets a sharper picture** (`src/render/Renderer.ts` `smallScreenCap`): 1.35 pixels per CSS pixel
   at 844 × 390, not 1, which is 1.8 times the pixels. One was blurred on a phone. This spends the GPU time
@@ -133,11 +135,12 @@ Antialiasing stays. It can't change without a reload, and at this resolution edg
 | Touch, short side under 600 CSS pixels (phones) | Low |
 | Touch, 4 GB of memory or less, where the browser says | Low |
 | Any other touch device (tablets) | Medium |
-| Anything with a mouse as its main pointer | High |
+| Computer with 2 GB or less | Low |
+| Computer with 4 GB or less and four cores or fewer | Medium |
+| Any other computer, or one that doesn't say | High |
 
-Safari and Firefox don't report memory, so an old iPad gets Medium. Brave reports a made-up size, new each
-visit, so it is not asked: a tablet there gets Medium. A computer's memory and processor count are not used
-at all, for the same reason, so one with little memory starts on High and its player can pick a lower level.
+Safari and Firefox don't report memory, so an old iPad gets Medium. Brave makes up the memory and the cores,
+anew each visit, so there they count as not said: any tablet gets Medium and any computer High.
 
 A quality saved before Automatic existed is kept, with one exception. Any change to any setting used to save
 the old default, High, with it, so on a touch device a High in a save that old is read as Automatic

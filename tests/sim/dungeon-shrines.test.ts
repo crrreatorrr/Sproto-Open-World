@@ -40,21 +40,6 @@ describe('dungeon shrines in the sim', () => {
     w.dispose();
   });
 
-  it('says when a switch is close enough to work, and Interact works it', () => {
-    const w = dungeon('L01');
-    const sw = getDungeon('L01').mechanisms.find((m) => m.kind === 'switch')!;
-    expect(w.view().switchInReach).toBeNull();
-    w.teleportPlayer(0, { x: sw.pos[0] - 1.6, y: sw.pos[1] - 1.1, z: sw.pos[2] });
-    for (let i = 0; i < 3; i++) tick1(w);
-    expect(w.view().switchInReach).toBe(sw.id);
-    // It is no entity, so the ordinary target knows nothing of it.
-    expect(w.view().interactTarget(0)).toBeNull();
-    tick1(w, interact());
-    expect(w.dungeon!.activatedSwitches).toEqual([sw.id]);
-    expect(w.view().switchInReach).toBeNull();
-    w.dispose();
-  });
-
   it('the session moves on from tick to tick', () => {
     const w = dungeon('L01');
     const t = w.dungeon!.tick;

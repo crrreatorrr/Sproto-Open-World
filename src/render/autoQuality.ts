@@ -11,12 +11,16 @@ export interface DeviceEnv {
   shortSide: number;
   /** Gigabytes, as the browser rounds them. Only Chromium tells: Safari (every iPhone) and Firefox leave it out. */
   memory?: number;
+  /** Processor threads, as far as the browser owns up to them. */
+  cores?: number;
 }
 
 /** A touch screen whose shorter side is under this is a phone: the largest are about 480, and tablets start at 600 (CSS px). */
 const PHONE_SHORT_SIDE = 600;
-/** A tablet with no more memory than this gets Low (GB). */
+/** A computer with this little memory gets Low; one with no more than the second, and few cores, Medium (GB). */
+const TINY_MEMORY = 2;
 const SMALL_MEMORY = 4;
+const FEW_CORES = 4;
 
 /**
  * The quality a choice means on this device. A level means itself. `auto` means:
@@ -24,25 +28,30 @@ const SMALL_MEMORY = 4;
  *   - Low on a phone: its GPU is small, it slows down as it warms up, and the browser closes a page
  *     that holds too much memory;
  *   - Medium on a tablet, or Low on one that says it has little memory;
- *   - High on anything with a mouse, whatever it says of itself. Some browsers make up the memory and
- *     the processor count, anew each visit (Brave) or the same for everyone (Firefox's privacy mode),
- *     and the picture must not change from one visit to the next.
+ *   - High on a computer, unless it says it has little memory. Few cores alone prove nothing:
+ *     Firefox's privacy mode tells every site two.
+ *
+ * Brave makes up both numbers, anew each visit, so there they are left out (`readDevice`): the picture
+ * must not change from one visit to the next.
  */
 export function resolveQuality(choice: QualityChoice, env: DeviceEnv): QualityLevel {
   if (choice !== 'auto') return choice;
-  if (!env.coarsePointer) return 'high';
-  return env.shortSide < PHONE_SHORT_SIDE || (env.memory ?? Infinity) <= SMALL_MEMORY ? 'low' : 'medium';
+  const memory = env.memory ?? Infinity, cores = env.cores ?? Infinity;
+  if (env.coarsePointer) return env.shortSide < PHONE_SHORT_SIDE || memory <= SMALL_MEMORY ? 'low' : 'medium';
+  if (memory <= TINY_MEMORY) return 'low';
+  return memory <= SMALL_MEMORY && cores <= FEW_CORES ? 'medium' : 'high';
 }
 
 /** This device, read from the browser. One that can't tell (or a test's bare page) counts as a computer. */
 function readDevice(): DeviceEnv {
   const nav = globalThis.navigator as (Navigator & { deviceMemory?: number }) | undefined;
   const screen = globalThis.screen as Screen | undefined;
+  const madeUp = !!nav && 'brave' in nav;
   return {
     coarsePointer: globalThis.matchMedia?.('(pointer: coarse)').matches ?? false,
     shortSide: screen ? Math.min(screen.width, screen.height) : Infinity,
-    // Brave's is made up: a tablet there would be Low on one visit and Medium on the next.
-    memory: nav && 'brave' in nav ? undefined : nav?.deviceMemory,
+    memory: madeUp ? undefined : nav?.deviceMemory,
+    cores: madeUp ? undefined : nav?.hardwareConcurrency,
   };
 }
 

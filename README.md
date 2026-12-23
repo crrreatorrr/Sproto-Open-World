@@ -140,7 +140,7 @@ Settings → Look and feel has the touch look speed. The feedback window is the 
 as it has no pad button.
 
 Settings → Graphics → Quality starts at **Automatic**: Low on a phone, Medium on a tablet, and High on a
-computer (`docs/qa/2026-12-23-phone-graphics.md`).
+computer unless it says it has little memory (`docs/qa/2026-12-23-phone-graphics.md`).
 
 **Feedback** works as in Sproto Duel and Sproto Shooter: the hub SDK's window (`vendor/hub-sdk`,
 adapter `src/hub/feedback.ts`) freezes the game, takes a screenshot with the menus and HUD on it,

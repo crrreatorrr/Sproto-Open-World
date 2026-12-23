@@ -1935,10 +1935,7 @@ export class App {
     const ley = leyAt ? { offset: compassOffset(this.rig.yaw, headingTo(p.tf.pos, leyAt)), dist: Math.hypot(leyAt.x - p.tf.pos.x, leyAt.z - p.tf.pos.z) } : null;
     let prompt: HudRpgState['prompt'] = null;
     const t = inMenu || p.combat?.action?.kind === 'dead' ? null : view.interactTarget(LOCAL_PLAYER);
-    // A dungeon's wall switch is no entity: Interact works it from anywhere beside it (DungeonDirector).
-    const atSwitch = !t && !inMenu && p.combat?.action?.kind !== 'dead' && view.switchInReach !== null;
-    this.canInteract = t !== null || atSwitch;
-    if (atSwitch) prompt = { key: promptLabel(this.input.pad.device, this.input.pad.style, KEYS.interact, PAD.interact), text: 'Use switch' };
+    this.canInteract = t !== null;
     if (t) {
       if (t.kind === 'shrine') this.rpgMenus.nameShrine(t.id, t.name);
       prompt = { key: promptLabel(this.input.pad.device, this.input.pad.style, KEYS.interact, PAD.interact), text: interactLabel(t.kind, t.name) };

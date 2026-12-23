@@ -765,6 +765,15 @@ export class PropInstancer {
             this.atlases.set(m.name, m.map);
             this.uploads.set(m.map, this.host.uploadTexture(m.map));
           } else if (m.map !== atlas) {
+            // The first came in halved, on Low (assets/halfTextures.ts), and this one is whole. Its image goes
+            // into the shared texture, so what is drawn with that already sharpens too. `dispose` frees the
+            // old one, and must come first: the image's size can't change on the GPU.
+            if (widthOf(m.map) > widthOf(atlas)) {
+              atlas.dispose();
+              atlas.source = m.map.source;
+              atlas.needsUpdate = true;
+              this.uploads.set(atlas, this.host.uploadTexture(atlas));
+            }
             m.map.dispose();
             m.map = atlas;
           }
@@ -881,6 +890,9 @@ export class PropInstancer {
     this.uploads.clear();
   }
 }
+
+/** How wide a texture's image is (px), or 0 before it has one. */
+const widthOf = (tex: THREE.Texture): number => (tex.image as { width?: number } | null)?.width ?? 0;
 
 /**
  * A geometry for one instanced set: the model's own vertex buffers (shared, not copied) plus the
