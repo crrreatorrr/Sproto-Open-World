@@ -3,13 +3,15 @@
  * below that is the bull's own (its body, the rider's collider, where a call pulls up) is that
  * length at 1 times this; `art/tools/ride_anim.py` poses the rider for the same scale (`BULL_SCALE`).
  */
-export const BULL_SCALE = 2;
+export const BULL_SCALE = 1.3;
 
 /**
  * The Pepe Bull: the hub's default pet, big enough to ride (`art/tools/ride_anim.py` poses the rider
  * for it). Pure data. Ticks match the Blender clips: `mount` is 0.75 s and `dismount` 0.62 s.
  */
 export const MOUNT = {
+  /** Height of the saddle surface above the ground, in metres. */
+  saddleHeight: 1.27 * BULL_SCALE,
   id: 'pepe_bull',
   name: 'Pepe Bull',
   /** How big it is (see `BULL_SCALE`). */

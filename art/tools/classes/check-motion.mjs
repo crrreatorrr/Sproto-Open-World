@@ -129,6 +129,22 @@ for (const id of ['player', 'soldier', 'pepe_player', 'pepe_warrior']) {
     }
     // The planted part of each step, excluding heel/toe roll. A stationary sole in world
     // space should move at the inverse of sim velocity within the in-place animation.
+    if (name === 'ride') {
+      // Measure in the mounted model's local frame, before the saddle bob.
+      const seated = worldOf(rig, first);
+      const hipY = posOf(seated.get(rig.byName.get(id === 'player' ? 'Hips' : 'mixamorig:Hips'))).y;
+      check(hipY > 1.74 && hipY < 1.90, key + ' off saddle ' + hipY.toFixed(3));
+      for (const foot of feet) {
+        const ankle = posOf(seated.get(foot));
+        const side = Math.abs(ankle.x);
+        check(side > 0.35 && side < 0.53 && hipY - ankle.y > 0.42, key + ' leg splay ' + foot.getName());
+      }
+    }
+    if (name.startsWith('strafe')) {
+      const left = feet.findIndex((n) => n.getName().includes('Left'));
+      const widths = frames.map((row) => row[left].x - row[1 - left].x);
+      check(Math.min(...widths) > 0.12 && Math.max(...widths) < 0.77, key + ' crossed or overextended step');
+    }
     if (gait) {
       for (let f = 0; f < 2; f++) {
         const low = Math.min(...frames.map((row) => row[f].y));

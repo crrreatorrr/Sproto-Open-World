@@ -13,26 +13,26 @@ import { editor, JOINT } from './shooter-clips.mjs';
 // Tuck and split are fractions of each leg's actual reach.
 const profiles = {
   player: {
-    run: 0.56, walk: 0.78, dip: 0.10, swing: 0.54, lean: 0.22,
-    heel: -0.108, ball: 0.242, push: 0.38, rise: 0.056, clearance: 0.056, recovery: 0.17,
+    run: 0.585, flank: 0.446, base: 0.221, lift: 0.098, kick: 0.46, incline: 0.17, walk: 0.78, dip: 0.10, swing: 0.54, lean: 0.22,
+    heel: -0.108, ball: 0.242, push: 0.38, rise: 0.056, clearance: 0.056,
     lane: 0.119, knee: 0.11, sway: 0.042, twist: 0.10, strideBias: 0.043,
     tuck: [0.49, 0.26], split: [0.33, -0.37], spread: 0.038, land: 0.16, brace: 0.21,
   },
   soldier: {
-    run: 0.6, walk: 0.79, dip: 0.091, swing: 0.57, lean: 0.2,
-    heel: -0.07, ball: 0.18, push: 0.44, rise: 0.049, clearance: 0.06, recovery: 0.182,
+    run: 0.61, flank: 0.464, base: 0.216, lift: 0.082, kick: 0.435, incline: 0.16, walk: 0.79, dip: 0.091, swing: 0.57, lean: 0.2,
+    heel: -0.07, ball: 0.18, push: 0.44, rise: 0.049, clearance: 0.06,
     lane: 0.076, knee: 0.06, sway: 0.036, twist: 0.075, strideBias: 0.035,
     tuck: [0.32, 0.46], split: [-0.31, 0.24], spread: 0.03, land: 0.143, brace: 0.32,
   },
   pepe_player: {
-    run: 0.48, walk: 0.66, dip: 0.083, swing: 0.68, lean: 0.19,
-    heel: -0.082, ball: 0.26, push: 0.388, rise: 0.067, clearance: 0.084, recovery: 0.178,
+    run: 0.516, flank: 0.403, base: 0.224, lift: 0.112, kick: 0.49, incline: 0.125, walk: 0.66, dip: 0.083, swing: 0.68, lean: 0.19,
+    heel: -0.082, ball: 0.26, push: 0.388, rise: 0.067, clearance: 0.084,
     lane: 0.155, knee: 0.29, sway: 0.062, twist: 0.12, strideBias: 0.034,
     tuck: [0.55, 0.5], split: [0.13, -0.22], spread: 0.115, land: 0.189, brace: 0.22,
   },
   pepe_warrior: {
-    run: 0.51, walk: 0.68, dip: 0.102, swing: 0.46, lean: 0.26,
-    heel: -0.106, ball: 0.284, push: 0.31, rise: 0.046, clearance: 0.045, recovery: 0.12,
+    run: 0.534, flank: 0.414, base: 0.231, lift: 0.076, kick: 0.405, incline: 0.15, walk: 0.68, dip: 0.102, swing: 0.46, lean: 0.26,
+    heel: -0.106, ball: 0.284, push: 0.31, rise: 0.046, clearance: 0.045,
     lane: 0.161, knee: 0.225, sway: 0.037, twist: 0.065, strideBias: 0.03,
     tuck: [0.37, 0.31], split: [0.24, -0.26], spread: 0.069, land: 0.15, brace: 0.35,
   },
@@ -49,7 +49,7 @@ const smooth = (x) => x * x * (3 - 2 * x);
 // Once clear, ease the foot between the rear and front of the stride.
 const cycleSteps = 32;
 const clearance = 1 / cycleSteps;
-const supportSteps = (name) => (name === 'walk' ? 16 : name.startsWith('strafe') ? 6 : 8);
+const supportSteps = (name) => (name === 'walk' ? 16 : name.startsWith('strafe') ? 5 : name === 'run' ? 7 : 8);
 function step(phase, support, stride, height) {
   const offset = (support * 0.5 - phase) * stride;
   if (phase <= support) return [offset, 0, 0];
@@ -61,12 +61,59 @@ function step(phase, support, stride, height) {
   return [travel, height * lift * (1 + 0.24 * Math.sin(tau * u)), lift * lift];
 }
 
+// Piecewise cubic with velocities in metres (or radians) per cycle.
+function curve(t, keys) {
+  for (let i = 1; i < keys.length; i++) {
+    const [end, b, vb = 0] = keys[i];
+    if (t > end) continue;
+    const [start, a, va = 0] = keys[i - 1];
+    const u = (t - start) / (end - start);
+    return a + (b - a) * smooth(u) + (end - start) * u * (1 - u) * ((1 - u) * va - u * vb);
+  }
+  return keys[keys.length - 1][1];
+}
+
+// Keep the airborne leg under its own hip while the other foot is
+// planted. A single arc between extremes crosses the ankles midway.
+function shuffle(t, support, stride, height) {
+  const reach = support * 0.5 + clearance;
+  if (t <= support) return [(support * 0.5 - t) * stride, 0, 0];
+  const u = (t - support) / (1 - support);
+  const swing = Math.sin(Math.PI * u);
+  const travel = curve(t, [
+    [support, -support * 0.5, -1], [support + clearance, -reach],
+    [0.46, 0, 0.12], [0.69, 0, 0.12],
+    [1 - clearance, reach], [1, support * 0.5, -1],
+  ]);
+  return [travel * stride, height * swing ** 0.7, swing * swing];
+}
+
 // Rotate around the heel on arrival and the ball of the foot at push-off.
-// Keep the ankle velocity matched to the ground between those two pivots.
-function forwardStep(t, walk, stride, ankle, profile) {
-  const support = walk ? 0.5 : 7 / 32;
+function forwardStep(t, walk, stride, ankle, profile, length) {
+  const support = supportSteps(walk ? 'walk' : 'run') / cycleSteps;
   const roll = profile.push + (walk ? 0 : 0.08);
   const heel = walk ? -Math.min(0.115, 0.010 / ankle) : 0;
+  // After push-off the heel folds up behind the thigh. Bring the knee
+  // through first, then unfold the shin and sweep back into ground contact.
+  // Match the velocity of the planted foot for the last key before landing.
+  if (!walk && t > support) {
+    const off = forwardStep(support, false, stride, ankle, profile, length);
+    const bias = 0.126 * length;
+    const strike = support * stride / 2;
+    const high = profile.kick * length;
+    return {
+      travel: curve(t, [
+        [support, off.travel, -stride * 0.64], [0.335, bias - 0.68 * length],
+        [0.615, bias - 0.135 * length, 2.98 * length], [0.872, bias + 0.445 * length],
+        [1 - clearance, strike + clearance * stride, -stride], [1, strike, -stride],
+      ]),
+      up: curve(t, [
+        [support, off.up, 1.42 * length], [0.45, high],
+        [0.65, high * 0.64, -0.83 * length], [0.87, 0.135 * length, -0.91 * length], [1, 0, -0.96 * length],
+      ]),
+      pitch: curve(t, [[support, roll], [0.401, 1.04], [0.63, 0.56, -3.1], [0.883, -0.072], [1, 0]]),
+    };
+  }
   const u = Math.max(0, (t - support) / (1 - support));
   // Build pressure before rotating fully off the ball. Place both ends
   // of this first, shallow roll on sample keys, including shorter run clips.
@@ -79,28 +126,15 @@ function forwardStep(t, walk, stride, ankle, profile) {
     ? heel * (1 - ease(t / 0.11))
       + preload * ease((t - release) / (liftOff - release))
       + (roll - preload) * ease((t - liftOff) / (support - liftOff))
-    : roll + (heel - roll) * ease((u - 0.16) / 0.57) + (walk ? 0.1 : 0.44) * lift ** 2;
+    : roll + (heel - roll) * ease((u - 0.16) / 0.57) + 0.1 * lift ** 2;
   const pivot = pitch < 0 ? profile.heel : profile.ball;
   const sin = Math.sin(pitch), cos = Math.cos(pitch);
-  // Decelerate the trailing boot, swing through, then sweep backwards
-  // before landing. A separate front arc keeps the shin from snapping out.
-  const reach = 0.078;
-  const retract = 0.11;
-  const rear = -0.5 * (support + retract);
-  const front = 0.5 * (support + reach + clearance);
-  let travel = 0.5 * support - t;
-  if (walk) travel += ease(u / (1 - 2 * clearance));
-  else if (t > support) {
-    if (t < support + retract) travel += (t - support) ** 2 / (2 * retract);
-    else if (t < 1 - reach) travel = rear + (front - rear) * smooth((t - support - retract) / (1 - reach - support - retract));
-    else if (t < 1 - clearance) travel = front - (t - 1 + reach) ** 2 / (2 * (reach - clearance));
-    else travel += 1;
-  }
+  const travel = 0.5 * support - t + (walk ? ease(u / (1 - 2 * clearance)) : 0);
   return {
     // The sole flexes under load. Transfer the pivot to the toes as
     // the heel comes up, keeping the ankle steady during initial flex.
     travel: travel * stride + (ankle * sin + pivot * (1 - cos)) * (pitch < 0 ? 1 : 0.78 + 0.22 * ease(pitch / 0.19)),
-    up: ankle * (cos - 1) + pivot * sin + (walk ? profile.clearance : profile.recovery) * lift * (1 + 0.27 * Math.sin(tau * u)),
+    up: ankle * (cos - 1) + pivot * sin + profile.clearance * lift * (1 + 0.27 * Math.sin(tau * u)),
     pitch,
   };
 }
@@ -183,12 +217,13 @@ export function bakeLocomotion(doc, id) {
       back = name === 'run_back',
       side = name.startsWith('strafe'),
       jump = name === 'jump';
-    const forward = walk || name === 'run';
+    const run = name === 'run';
+    const forward = walk || run;
     const lateral = name === 'strafe_l' ? 1 : -1;
     const drive = walk ? 0.42 : side ? 0.58 : back ? 0.75 : 1;
     const support = supportSteps(name) / cycleSteps;
     const stride = duration * (walk ? 1.8 : 5.2);
-    const wave = Math.cos(tau * (phase + 0.045));
+    const wave = Math.cos(tau * (phase + (run ? 0.115 : 0.045)));
     const load = 0.5 + 0.5 * Math.cos(2 * tau * (phase - support * 0.5));
     // Jump phases 0..0.75 are ascent, tuck and extension. The last quarter
     // absorbs impact and recovers, sampled only after actual ground contact.
@@ -197,13 +232,19 @@ export function bakeLocomotion(doc, id) {
     const compression = 0.5 + 0.5 * Math.cos(2 * tau * (phase - 0.025));
     const dip = jump ? 0.02 + profile.land * impact
       : walk ? (id === 'pepe_warrior' ? 0.026 : 0.006) + profile.rise * compression
-      : profile.dip * (0.36 + 0.57 * load);
+      : side ? profile.dip * (0.88 + 0.27 * load)
+      : run ? profile.dip * (0.26 + 0.71 * load)
+      : profile.dip * (0.53 + 0.41 * load);
     const yaw = jump ? Math.sign(profile.split[1]) * profile.twist * air
+      : side ? -lateral * 0.09 + 0.032 * wave
       : (back ? 1 : -1) * (walk ? profile.twist : profile.twist + 0.025) * wave;
     const roll = jump ? profile.sway * air
+      : side ? -lateral * 0.027 - profile.sway * 0.32 * wave
       : -profile.sway * (walk ? 1 : 0.78) * Math.sin(tau * (phase + (walk ? 0 : 0.1)));
     const pitch = jump ? profile.lean * air + profile.brace * impact
-      : drive * (back ? profile.lean * 0.19 : profile.lean) + 0.024 * load;
+      : run ? profile.lean + profile.incline + 0.04 * load
+      : side ? profile.lean + 0.014 * load
+      : drive * (back ? profile.lean * 0.53 : profile.lean) + 0.024 * load;
     const pose = new Map();
     for (const [n, e] of rest) {
       if (n === hips || /Spine|Head|neck|Neck|Shoulder|Arm|Hand$|Foot$|Leg$|ToeBase/.test(n.getName()))
@@ -228,21 +269,22 @@ export function bakeLocomotion(doc, id) {
         p.x += sign * profile.spread * air;
         toe = air * (profile.split[k] > 0 ? 0.18 : 0.7);
       } else if (forward) {
-        const boot = forwardStep(t, walk, stride, p.y, profile);
+        const boot = forwardStep(t, walk, stride, p.y, profile, length);
         p.z = base.at(thigh).z - (walk ? profile.strideBias : length * 0.126) + boot.travel;
-        p.x = base.at(hips).x + sign * (profile.lane - (walk ? 0 : 0.01));
+        p.x = base.at(hips).x + sign * (profile.lane * (walk ? 1 : 0.68));
         p.y += boot.up;
         toe = boot.pitch;
       } else if (side) {
-        const [travel, up, swing] = step(t, support, stride, profile.recovery + 0.025);
+        const lead = sign === lateral;
+        const [travel, up, swing] = shuffle(t, support, stride, profile.lift * (lead ? 1 : 0.88));
         // Pass in separate lanes. Keep the trailing foot behind the leading one.
-        p.x = sign * (profile.lane * 0.78 + stride * support * 0.5) + lateral * travel;
-        p.z += sign * lateral * (profile.ball * 0.51);
+        p.x = base.at(hips).x + sign * profile.base + lateral * travel;
+        p.z += sign * lateral * (profile.ball * 0.35);
         p.y += up;
-        toe = swing * 0.15;
+        toe = swing * (lead ? 0.05 : 0.14);
       } else {
-        const [travel, up, swing] = step(t, support, stride, profile.recovery * 1.31);
-        p.z = base.at(thigh).z - profile.strideBias - travel;
+        const [travel, up, swing] = step(t, support, stride, length * 0.225);
+        p.z = base.at(thigh).z - profile.strideBias * 0.46 - travel;
         p.y += up;
         p.x = base.at(hips).x + sign * profile.lane;
         toe = swing * (profile.push * 0.52) * (1 + 0.62 * Math.sin((tau * (t - support)) / (1 - support)));
@@ -259,20 +301,23 @@ export function bakeLocomotion(doc, id) {
     }
     for (const { thigh, shin, foot, p, toe, sign } of targets) {
       ed.reach(thigh, shin, foot, p, new Vector3(sign * (profile.knee + (side ? 0.19 : 0)), 0, 1));
-      ed.setWorldRot(foot, turn(X, toe).multiply(rotOf(standing.get(foot))));
+      const opening = side ? sign * (sign === lateral ? 0.225 : 0.048) : 0;
+      ed.setWorldRot(foot, turn(Y, opening).multiply(turn(X, toe)).multiply(rotOf(standing.get(foot))));
     }
     // Counter-rotate the chest and keep the gaze near horizontal. The gun
     // overlays replace these upper tracks but retain the planted lower body.
     ed.rotateWorld(node('Spine'), turn(X, pitch).multiply(turn(Y, -1.8 * yaw)));
     ed.rotateWorld(node('Head'), turn(Z, -roll * 0.8).multiply(turn(X, -0.75 * pitch)).multiply(turn(Y, 0.65 * yaw)));
     for (const { arm, elbow, hand, sign } of limbs) {
-      const beat = jump ? air : Math.cos(tau * (phase - 0.02)) * (back ? -1 : 1);
+      const beat = jump ? air : Math.cos(tau * (phase + (run ? 0.063 : -0.02))) * (back ? -1 : 1);
       if (sign > 0) {
-        ed.rotateWorld(arm, turn(X, profile.swing * drive * beat).multiply(turn(Z, 0.085 * drive)));
-        ed.rotateWorld(elbow, turn(X, -drive * (0.72 - 0.16 * beat)));
+        ed.rotateWorld(arm, turn(X, side ? -0.19 + 0.11 * beat : profile.swing * drive * beat - (run ? 0.12 : 0))
+          .multiply(turn(Z, side ? 0.28 + 0.08 * wave : 0.085 * drive)));
+        ed.rotateWorld(elbow, turn(X, run ? -1.07 + 0.1 * beat : side ? -0.88 : -drive * (0.72 - 0.16 * beat)));
       } else {
         // Keep the staff clear of the floor and let its tip trail the wrist.
-        const grip = base.at(hand).add(new Vector3(-0.058, 0.045 + drive * 0.035 * beat, drive * 0.14 * beat));
+        const grip = base.at(hand).add(new Vector3(-0.058, 0.045 + drive * 0.035 * beat,
+          side ? 0.085 + 0.025 * beat : run ? 0.095 + 0.108 * beat : drive * 0.14 * beat));
         ed.reach(arm, elbow, hand, grip, new Vector3(-0.65, -1, -0.3));
         ed.setWorldRot(hand, turn(X, drive * (0.38 - 0.14 * beat)).multiply(rotOf(standing.get(hand))));
       }
@@ -286,8 +331,8 @@ export function bakeLocomotion(doc, id) {
     walk: profile.walk,
     run: profile.run,
     run_back: profile.run * 0.9,
-    strafe_l: profile.run * 0.76,
-    strafe_r: profile.run * 0.76,
+    strafe_l: profile.flank,
+    strafe_r: profile.flank,
     jump: 0.8,
   };
   for (const [name, d] of Object.entries(cycles)) {
@@ -300,7 +345,7 @@ export function bakeLocomotion(doc, id) {
     // Sample the heel and toe rotations over the full grid.
     const fullRate = jump || name === 'walk' || name === 'run';
     const half = cycleSteps / 2;
-    const extra = [half - 1, 1, (supportSteps(name) + 1) % half];
+    const extra = [half - 1, 1, supportSteps(name), (supportSteps(name) + 1) % half];
     const phases = Array.from({ length: n + 1 }, (_, i) => i)
       .filter((i) => fullRate || i % 2 === 0 || extra.includes(i % half))
       .map((i) => i / n);

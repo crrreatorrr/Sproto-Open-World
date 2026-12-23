@@ -20,6 +20,7 @@ function rig() {
     strafe_r: 0.4,
     jump: 0.8,
     aim: 0.5,
+    hold: 0.5,
     cast: 1,
     slide: 0.5,
     dash: 0.23,
@@ -68,6 +69,26 @@ describe('playable character motion', () => {
     move(0);
     animator.update(1 / 60);
     expect(hips.quaternion.angleTo(new THREE.Quaternion())).toBeLessThan(1e-5);
+  });
+
+  it('leans into a carried run, releases through the aim fade and never accumulates pitch', () => {
+    const { animator, move, chest } = rig();
+    move(MOVE.runSpeed);
+    animator.upper('hold', 0, 0.1);
+    for (let i = 0; i < 60; i++) animator.update(1 / 60);
+    expect(chest.rotation.x).toBeCloseTo(0.22);
+    animator.upper('aim', 0, 0.1);
+    animator.update(0.05);
+    expect(chest.rotation.x).toBeCloseTo(0.11);
+    animator.update(0.1);
+    expect(chest.rotation.x).toBeCloseTo(0);
+    animator.upper('hold', 0, 0.1);
+    move(MOVE.runSpeed, { strafe: { x: -MOVE.runSpeed, z: 0 } });
+    animator.update(0.2);
+    expect(chest.rotation.x).toBeCloseTo(0.125);
+    move(0);
+    animator.update(0.2);
+    expect(chest.rotation.x).toBeCloseTo(0);
   });
 
   it('keeps the planted foot through turns, overlay changes and different stride lengths', () => {
