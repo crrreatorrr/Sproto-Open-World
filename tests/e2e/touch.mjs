@@ -8,6 +8,7 @@
  *   → a spell → no zoom and no scroll from a double tap or a pinch
  *   Sproutvale: the Soldier fires and aims with one thumb, zooms and reloads; the Wizard takes the well's
  *   emerald, rides the bull, gallops and takes off
+ *   the eight districts: every person and shrine is walked up to with the thumb, and the prompt tapped
  *   the menus, from the title to the settings, every tab, a talk, the shop, the shrine and the Brick Phone:
  *   each opens and closes with taps
  *   with everything unlocked, each button of the staff, the gun and the two guns is pressed and must send
@@ -17,9 +18,9 @@
  * At each screen size it also measures the controls: every one at least 44 px, none over another, none
  * off the screen; and in the menus, that a tap in the middle of each button hits that button.
  *
- *   node tests/e2e/touch.mjs [--shots dir] [--only yard|gun|every|bull|menu|arena] [--gpu]
+ *   node tests/e2e/touch.mjs [--shots dir] [--only yard|gun|every|bull|towns|menu|arena] [--gpu]
  */
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
 
@@ -455,6 +456,73 @@ async function bull() {
   await p.close();
 }
 
+/**
+ * Every person and shrine in the eight districts, walked up to with the thumb and tapped. The props round
+ * them move whenever a district is rearranged, so this finds a stall or a planter left in the way.
+ */
+async function towns() {
+  console.log('The districts');
+  const p = await phone('');
+  await toPlay(p);
+  await p.page.evaluate(() => { window.__qa.app.sim.playerEntity(0).progress.god = true; });
+  const { tiles } = JSON.parse(readFileSync(new URL('../../src/world/districtLight.json', import.meta.url), 'utf8'));
+  for (const [district, x, z, size] of tiles) {
+    await p.page.evaluate(([a, b]) => window.__qa.teleport(a, b), [x, z]);
+    await p.frames(20);
+    await p.until((q) => !q.groundWait && !q.expansion.pending && q.expansion.registered, `the ground in ${district}`, 3000);
+    const places = await p.page.evaluate(async ([a, b, r]) => {
+      const { WORLD_CONTENT } = await import('/src/content/world/worldContent.ts');
+      return [...WORLD_CONTENT.npcs, ...WORLD_CONTENT.shrines]
+        // The condor flies: it has no prompt, and answers a shot (sim/systems/condor.ts).
+        .filter((e) => e.id !== 'condor' && Math.hypot(e.pos[0] - a, e.pos[2] - b) < r && window.__qa.app.sim.view().locate(e.id))
+        .map((e) => ({ id: e.id, yaw: e.yaw ?? 0 }));
+    }, [x, z, size * 0.6]);
+    console.log(`  -- ${district}: ${places.map((e) => e.id).join(', ') || 'nobody to talk to'}`);
+    for (const e of places) {
+      const side = await walkUp(p, e);
+      check(side !== null, `${district}: ${e.id} can be walked up to`, side ?? 'from no side');
+      if (side === null) continue;
+      check(!!(await p.at('interact')), `${district}: and ${e.id}'s prompt is there to tap`);
+      await p.press('interact');
+      const opened = await p.page.waitForFunction(() => document.querySelector('.screen.active'), null, { timeout: 15000 }).then(() => true, () => false);
+      check(opened, `${district}: tapping it opens ${e.id}`, String((await p.state()).screen));
+      await p.shot(`towns-${e.id}`);
+      for (let i = 0; i < 12 && (await p.state()).screen; i++) {
+        if (!(await p.tapBack())) await p.page.evaluate(() => [...document.querySelectorAll('.screen.active button')].filter((b) => b.getClientRects().length).at(-1)?.click());
+        await p.frames(6);
+      }
+      check(!(await p.state()).screen, `${district}: and out again`, String((await p.state()).screen));
+    }
+  }
+  await p.close();
+}
+
+/** Walk to someone from 4.5 m in front of them, or else from another side. The side it worked from, or null. */
+async function walkUp(p, { id, yaw }) {
+  for (const [side, turn] of [['the front', 0], ['the left', Math.PI / 2], ['the right', -Math.PI / 2], ['behind', Math.PI]]) {
+    const to = await p.page.evaluate((i) => window.__qa.app.sim.view().locate(i), id);
+    await p.page.evaluate(([a, b]) => window.__qa.teleport(a, b), [to.x + 4.5 * Math.sin(yaw + turn), to.z + 4.5 * Math.cos(yaw + turn)]);
+    await p.frames(20);
+    await p.until((q) => !q.groundWait, `the ground by ${id}`, 1500);
+    await p.finger.down(1, 120, 280);
+    let there = false;
+    for (let i = 0; i < 60 && !there; i++) {
+      const s = await p.state();
+      there = s.interact?.id === id;
+      const dx = to.x - s.player.pos.x, dz = to.z - s.player.pos.z, d = Math.hypot(dx, dz) || 1;
+      const sin = Math.sin(s.camYaw), cos = Math.cos(s.camYaw);
+      // The way there in the camera's space, as the sim turns it back into the world's (`wishDir`).
+      const right = (sin * dz - cos * dx) / d, forward = (sin * dx + cos * dz) / d;
+      if (!there) await p.finger.move(1, 120 + 46 * right, 280 - 46 * forward);
+      await p.frames(4);
+    }
+    await p.finger.up(1);
+    await p.frames(4);
+    if (there && (await p.state()).interact?.id === id) return side;
+  }
+  return null;
+}
+
 async function menu() {
   console.log('The menu');
   const p = await phone('');
@@ -578,7 +646,7 @@ async function arena() {
 }
 
 try {
-  for (const [name, run] of [['yard', yard], ['gun', gun], ['every', every], ['bull', bull], ['menu', menu], ['arena', arena]]) if (!only || only === name) await run();
+  for (const [name, run] of [['yard', yard], ['gun', gun], ['every', every], ['bull', bull], ['towns', towns], ['menu', menu], ['arena', arena]]) if (!only || only === name) await run();
   check(!errors.length, 'no console errors', errors.slice(0, 5).join(' | '));
 } catch (err) {
   failures++;

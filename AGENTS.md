@@ -65,11 +65,12 @@ frame times: run it by hand with `CAMERA_GPU=1` before a camera PR. It is not in
 `tests/camera/smoothness.test.ts` covers the same in `npm test`, at 60, 120 and 240 Hz.
 
 `npm run test:e2e:touch` plays by touch alone on a phone-sized page, with several fingers at once:
-the yard, the Soldier, the well and the bull in Sproutvale, every button of every weapon, every menu and
-the 1v1 arena. It measures the controls at six screen sizes and hit-tests the menus' buttons at four. The
-six parts are independent, so they can run at the same time. It is not in `test:e2e` or CI: run it by hand
-before a PR that changes the controls, the HUD's layout or a menu
-(`-- --only yard|gun|every|bull|menu|arena`, `-- --gpu` for the machine's own GPU).
+the yard, the Soldier, the well and the bull in Sproutvale, every person and shrine in the eight districts,
+every button of every weapon, every menu and the 1v1 arena. It measures the controls at six screen sizes
+and hit-tests the menus' buttons at four. The seven parts are independent, so they can run at the same time.
+It is not in `test:e2e` or CI: run it by hand before a PR that changes the controls, the HUD's layout, a menu
+or a district's props
+(`-- --only yard|gun|every|bull|towns|menu|arena`, `-- --gpu` for the machine's own GPU).
 
 `node tests/e2e/graphics-cost.mjs` measures what the picture costs on a phone-sized screen, one thing at a
 time, and the three qualities as shipped (`docs/qa/2026-12-23-phone-graphics.md`; `COST_ONLY=qualities` for
