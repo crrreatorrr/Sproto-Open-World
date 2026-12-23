@@ -5,7 +5,7 @@ import { GAMEPAD as G } from './bindings';
  * connect, last-used-device tracking and rumble). The duel's game-specific label and rumble
  * bindings are left out; see input/glyphs.ts and app rumble hooks.
  */
-export type InputDevice = 'kbm' | 'gamepad';
+export type InputDevice = 'kbm' | 'gamepad' | 'touch';
 /** Which face-button glyphs to show. Mapping is positional either way ("a" = bottom face button). */
 export type PadStyle = 'xbox' | 'playstation' | 'nintendo';
 export type PadButton =
@@ -101,6 +101,8 @@ interface Rumble {
  */
 export class GamepadInput {
   device: InputDevice = 'kbm';
+  /** What is in use once a pad goes away: on a phone, the screen (Input sets it). */
+  fallback: InputDevice = 'kbm';
   /** A standard-mapping pad is connected (it may not be the active device). */
   connected = false;
   id = '';
@@ -189,7 +191,7 @@ export class GamepadInput {
         this.connected = false;
         // Listeners still see `device === 'gamepad'` if the lost pad was in use.
         for (const fn of this.connectionListeners) fn(false, this.id);
-        this.setDevice('kbm');
+        this.setDevice(this.fallback);
       }
       return;
     }

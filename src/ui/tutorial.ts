@@ -11,11 +11,14 @@ import { MOMENT_SEC, type Toast } from './notices';
  */
 export type TipId = 'lockOn' | 'unblockable' | 'resisted' | 'weak' | 'noMana' | 'blocked' | 'parried' | 'newSpell';
 
+/** What the player holds: `touch` is the buttons on the screen, which tips call by their labels (ui/touch/touchLayout.ts). */
+export type TipDevice = 'pad' | 'kbm' | 'touch';
+
 /**
  * The buttons a tip names, read from the live bindings (a rebind shows in the next tip). `gun`: a gun
  * is in hand, so the spells sit on the gun layout's keys and one button swings (QA PLAY-03).
  */
-function buttons(device: 'pad' | 'kbm', style: PadStyle, gun: boolean) {
+function buttons(device: Exclude<TipDevice, 'touch'>, style: PadStyle, gun: boolean) {
   const dev = device === 'pad' ? 'gamepad' : 'kbm';
   const label = (a: keyof typeof KEYS & keyof typeof PAD) => promptLabel(dev, style, KEYS[a], PAD[a]);
   const keys = gun ? GUN_KEYS : KEYS;
@@ -48,8 +51,30 @@ export function tipFor(e: SimEvent, me: number | null): TipId | null {
   }
 }
 
-export function tipText(id: TipId, device: 'pad' | 'kbm', style: PadStyle = 'xbox', gun = false): string {
-  const b = buttons(device, style, gun);
+/** The tips that name a button, for a thumb. The rest read the same on every device. */
+function touchTip(id: TipId, gun: boolean): string | null {
+  switch (id) {
+    case 'lockOn':
+      return 'Enemy! Tap Lock to lock on.';
+    case 'unblockable':
+      return "That attack can't be blocked. Tap Dodge!";
+    case 'noMana':
+      return gun ? 'Out of mana. Melee hits refill it.' : null;
+    case 'blocked':
+      return 'Blocked! Tap Block just before a blow lands to parry it. Tap Heavy right after a block to counter.';
+    case 'parried':
+      return "Parried! It's stunned: tap Heavy now to riposte for huge damage.";
+    case 'newSpell':
+      return `New spell! Tap its icon beside ${gun ? 'Fire' : 'Attack'} to cast it.`;
+    default:
+      return null;
+  }
+}
+
+export function tipText(id: TipId, device: TipDevice, style: PadStyle = 'xbox', gun = false): string {
+  const touch = device === 'touch' ? touchTip(id, gun) : null;
+  if (touch) return touch;
+  const b = buttons(device === 'pad' ? 'pad' : 'kbm', style, gun);
   switch (id) {
     case 'lockOn':
       return `Enemy! Press ${b.lock} to lock on.`;
@@ -87,7 +112,7 @@ export class Tutorial {
   private readonly seen = new Set<TipId>();
 
   /** The text to show for this event, once per tip; null otherwise. `gun`: a gun is in hand. */
-  tip(e: SimEvent, me: number | null, device: 'pad' | 'kbm', style: PadStyle = 'xbox', gun = false): string | null {
+  tip(e: SimEvent, me: number | null, device: TipDevice, style: PadStyle = 'xbox', gun = false): string | null {
     return this.toast(e, me, device, style, gun)?.text ?? null;
   }
 
@@ -95,7 +120,7 @@ export class Tutorial {
    * The same as a toast (Notices): a warning about a blow on its way shows at once, a hint about the
    * fight is dropped if it can't show while it still helps, and a new spell's keys wait their turn.
    */
-  toast(e: SimEvent, me: number | null, device: 'pad' | 'kbm', style: PadStyle = 'xbox', gun = false): Toast | null {
+  toast(e: SimEvent, me: number | null, device: TipDevice, style: PadStyle = 'xbox', gun = false): Toast | null {
     const id = tipFor(e, me);
     if (!id || this.seen.has(id)) return null;
     // Nothing to teach about blocking with a gun in hand: it can't. The tip keeps for a staff.

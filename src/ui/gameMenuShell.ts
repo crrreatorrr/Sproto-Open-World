@@ -1,6 +1,6 @@
 import { lazyImport } from '../app/lazyImport';
 import type { GameMenu, GameMenuSource } from './gameMenu';
-import type { MenuNav, Screen } from './MenuNav';
+import { touchBack, type MenuNav, type Screen } from './MenuNav';
 import { MENU_TABS, type MenuTab } from './menuTabs';
 
 /** Seconds between tries while the menu's code can't be fetched (a dropped connection). */
@@ -138,6 +138,6 @@ export class GameMenuShell {
     const body = document.createElement('div');
     body.className = `tab-body tab-${this.wanted}`;
     body.append(...items);
-    this.screen.el.replaceChildren(body);
+    this.screen.el.replaceChildren(body, ...(this.nav.touch ? [touchBack(this.nav)] : []));
   }
 }

@@ -3,6 +3,7 @@ import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { MODELS, type ModelEntry, type ModelKey } from './manifest';
+import { halveTextures } from './halfTextures';
 import { RequestQueue, type Priority } from './RequestQueue';
 import { prepareRig } from './rig';
 import { isCancel, withRetry } from '../world/rings';
@@ -59,6 +60,12 @@ export class AssetLoader {
    * shader programs compiled off the draw) before any view gets a copy of it (render/warm.ts).
    */
   warm: ((scene: THREE.Object3D, body: boolean) => Promise<void>) | null = null;
+
+  /**
+   * Halve the large textures of every model loaded from now on (assets/halfTextures.ts): Low graphics
+   * quality, for the memory. What has loaded already stays as it is until the next visit.
+   */
+  smallTextures = false;
 
   constructor(private readonly base = import.meta.env.BASE_URL + 'assets/') {
     this.gltfLoader.setMeshoptDecoder(MeshoptDecoder);
@@ -118,7 +125,7 @@ export class AssetLoader {
    */
   gltf(path: string, priority: Priority = 'later', persist = false): Promise<GLTF> {
     const attempt = () =>
-      withRetry(() => this.queue.run(() => this.gltfLoader.loadAsync(import.meta.env.BASE_URL + path), priority).promise, sleep);
+      withRetry(() => this.queue.run(() => this.loadGltf(import.meta.env.BASE_URL + path), priority).promise, sleep);
     if (!persist) return attempt();
     const untilLoaded = (): Promise<GLTF> =>
       attempt().catch(async (err: unknown) => {
@@ -128,6 +135,12 @@ export class AssetLoader {
         return untilLoaded();
       });
     return untilLoaded();
+  }
+
+  private async loadGltf(url: string): Promise<GLTF> {
+    const gltf = await this.gltfLoader.loadAsync(url);
+    if (this.smallTextures) await halveTextures(gltf.scene);
+    return gltf;
   }
 
   /** The model, or a stand-in while it keeps retrying in the background (a blip never lasts the session). */
@@ -170,7 +183,7 @@ export class AssetLoader {
 
   private async readTemplate(key: ModelKey): Promise<ModelTemplate> {
     const entry = MODELS[key];
-    const gltf: GLTF = await this.gltfLoader.loadAsync(this.base + entry.path);
+    const gltf: GLTF = await this.loadGltf(this.base + entry.path);
     this.real.add(key);
     const scene = gltf.scene;
     scene.traverse((o) => {

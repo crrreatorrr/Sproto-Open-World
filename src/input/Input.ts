@@ -1,4 +1,5 @@
 import { GamepadInput } from './Gamepad';
+import { TouchInput, touchFirst } from './touch/TouchInput';
 
 /** Keys whose browser default (scrolling, quick-find, focus change) would interrupt play. */
 const BLOCK_DEFAULT = new Set(['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Slash', 'Quote']);
@@ -28,11 +29,23 @@ export class Input {
   mouseNeedsLock = true;
   /** Controller state, polled once per frame; also tracks which device was used last. */
   readonly pad = new GamepadInput();
+  /** Fingers on the screen (touch/TouchSurface.ts writes it). */
+  readonly touch = new TouchInput();
   private readonly lockListeners: ((locked: boolean) => void)[] = [];
   /** A key went down (menus and rebinding listen to this; gameplay polls). */
   private readonly keyListeners: ((code: string, e: KeyboardEvent | MouseEvent) => void)[] = [];
 
   constructor(private readonly element: HTMLElement) {
+    if (touchFirst()) {
+      this.pad.fallback = 'touch';
+      this.pad.setDevice('touch');
+    }
+    for (const type of ['touchstart', 'touchend', 'touchcancel'] as const) {
+      window.addEventListener(type, () => {
+        this.touch.touched();
+        this.pad.setDevice('touch');
+      }, { capture: true, passive: true });
+    }
     window.addEventListener('keydown', (e) => {
       const usedByMenu = e.defaultPrevented;
       if (BLOCK_DEFAULT.has(e.code) && !(e.target instanceof HTMLInputElement)) e.preventDefault();
@@ -48,13 +61,14 @@ export class Input {
     });
     window.addEventListener('blur', () => this.clearHeld());
     element.addEventListener('mousedown', (e) => {
-      if (e.button > 2) return;
+      if (e.button > 2 || this.echo()) return;
       const code = `Mouse${e.button}`;
       if (this.mouseNeedsLock && !this.locked && !this.lockRefused) return;
       this.down.add(code);
       this.pressed.add(code);
     });
     window.addEventListener('mousedown', (e) => {
+      if (this.echo()) return;
       this.pad.useKeyboardMouse();
       // Listeners (rebinding) hear mouse buttons anywhere, including over menus.
       if (e.button <= 2) for (const fn of this.keyListeners) fn(`Mouse${e.button}`, e);
@@ -64,6 +78,7 @@ export class Input {
     });
     element.addEventListener('contextmenu', (e) => e.preventDefault());
     window.addEventListener('mousemove', (e) => {
+      if (this.echo()) return;
       // Deliberate movement only: browsers send zero-delta moves when the layout shifts.
       if (Math.abs(e.movementX) + Math.abs(e.movementY) > 1) this.pad.useKeyboardMouse();
       if (!this.locked && !(this.lockRefused && e.target === this.element)) return;
@@ -78,6 +93,11 @@ export class Input {
       }
       for (const fn of this.lockListeners) fn(this.locked);
     });
+  }
+
+  /** A mouse event that is only the echo of a tap. With the mouse captured it is always the mouse's own. */
+  private echo(): boolean {
+    return !this.locked && this.touch.echo();
   }
 
   onLockChange(fn: (locked: boolean) => void): void {
@@ -98,10 +118,12 @@ export class Input {
     this.pressed.clear();
     this.dx = 0;
     this.dy = 0;
+    this.touch.clear();
   }
 
   requestLock(): void {
-    if (this.locked) return;
+    // A finger has no pointer to capture.
+    if (this.locked || this.pad.device === 'touch') return;
     try {
       const req = this.element.requestPointerLock() as unknown as Promise<void> | undefined;
       req?.catch?.(() => this.refused());
@@ -122,13 +144,13 @@ export class Input {
   isDown(codes: readonly string[]): boolean {
     if (!this.enabled) return false;
     for (const c of codes) if (this.down.has(c)) return true;
-    return false;
+    return this.touch.isDown(codes);
   }
 
   wasPressed(codes: readonly string[]): boolean {
     if (!this.enabled) return false;
     for (const c of codes) if (this.pressed.has(c)) return true;
-    return false;
+    return this.touch.wasPressed(codes);
   }
 
   consumeMouseDelta(): { x: number; y: number } {
@@ -140,6 +162,7 @@ export class Input {
 
   endFrame(): void {
     this.pressed.clear();
+    this.touch.endFrame();
     this.pad.endFrame();
   }
 }

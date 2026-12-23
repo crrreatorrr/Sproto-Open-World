@@ -10,6 +10,8 @@ const KINDS: Record<string, PropKind> = {
   house: { path: 'house.glb', lod1Path: 'house-lod1.glb', collider: { kind: 'none' }, capacity: 400, size: [9.7, 13.8] },
   // A fern: ground clutter, no shadow, gone a short way off.
   fern: { path: 'fern.glb', lod1Path: 'fern-lod1.glb', collider: { kind: 'none' }, capacity: 400, size: [1.6, 0.7] },
+  // A flower bed of the fern's size, one of those with thousands of triangles.
+  mtn_wildflowers: { path: 'mtn_wildflowers.glb', lod1Path: 'mtn_wildflowers-lod1.glb', collider: { kind: 'none' }, capacity: 400, size: [1.6, 0.7] },
 };
 
 function host(): PropHost & { clock: number } {
@@ -196,5 +198,38 @@ describe('the prop instancer draws what the camera can see, at each prop\'s own 
     const { p } = await world();
     await settle(p, camera(32, 1, 32, 400));
     expect(p.stats().overflow).toBe(0);
+  });
+});
+
+describe('Low graphics quality', () => {
+  const RINGS = 2, SCALE = 0.8;
+  async function shown(title: boolean): Promise<PropInstancer> {
+    const p = new PropInstancer(KINDS, host());
+    p.configure(RINGS, SCALE, 0, title);
+    for (let cz = 0; cz < 3; cz++) p.addCell(0, cz, { cx: 0, cz, props: { ...row('house', cz, 4).props, ...row('fern', cz, 2).props, ...row('mtn_wildflowers', cz, 1).props } });
+    await settle(p, camera(32, 1, 32, 400));
+    return p;
+  }
+
+  it('keeps no shadow casters, which are drawn whichever way the camera faces, and fewer detailed ferns', async () => {
+    // The view behind the title streams at Low's distances on every quality: it stays as it was.
+    const low = await shown(false), title = await shown(true);
+    expect(count(low, 'house:near')).toBe(0);
+    expect(count(title, 'house:near')).toBeGreaterThan(0);
+    expect(count(low, 'house:hd')).toBeGreaterThan(0);
+    expect(count(low, 'fern:hd')).toBeGreaterThan(0);
+    expect(count(low, 'fern:hd')).toBeLessThan(count(title, 'fern:hd'));
+    // Nothing is lost: what the detailed model gives up, the simple one shows.
+    const all = new Set([...zs(low, 'fern:hd'), ...zs(low, 'fern:far')]);
+    for (let z = 9; z < 30; z += 2) expect(all.has(z), `fern at z ${z}`).toBe(true);
+  });
+
+  it('keeps the heavy flower beds detailed only close by, and still draws every one', async () => {
+    const low = await shown(false), title = await shown(true);
+    const reach = (p: PropInstancer, kind: string) => Math.max(...zs(p, `${kind}:hd`));
+    expect(reach(low, 'mtn_wildflowers')).toBeLessThan(reach(low, 'fern'));
+    expect(reach(title, 'mtn_wildflowers')).toBeGreaterThan(reach(low, 'mtn_wildflowers'));
+    const all = new Set([...zs(low, 'mtn_wildflowers:hd'), ...zs(low, 'mtn_wildflowers:far')]);
+    for (let z = 5.5; z < 40; z++) expect(all.has(z), `bed at z ${z}`).toBe(true);
   });
 });

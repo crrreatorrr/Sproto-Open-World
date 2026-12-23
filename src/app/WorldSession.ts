@@ -4,6 +4,7 @@ import { TEXTURES } from '../assets/manifest';
 import { cellOf, type CellColliders, type CellData } from '../content/world/format';
 import { regionAt } from '../content/world/regions';
 import { paintedProbe } from '../render/painted';
+import { deviceQuality, type QualityChoice } from '../render/autoQuality';
 import type { Renderer } from '../render/Renderer';
 import type { AmbientCrowd } from '../world/AmbientCrowd';
 import type { AmbientLife } from '../world/AmbientLife';
@@ -54,8 +55,9 @@ export class WorldSession {
   private flying = false;
 
   /** The graphics quality: how many rings of the world are shown, and how far each prop is drawn. */
-  setQuality(quality: ViewQuality): void {
-    this.quality = quality;
+  setQuality(choice: QualityChoice): void {
+    this.quality = deviceQuality(choice);
+    this.grass?.setQuality(this.quality);
     this.applyView();
   }
 
@@ -160,6 +162,7 @@ export class WorldSession {
     void this.renderer.compile(paintedProbe());
     const field = new GrassField(Math.max(0, m.splatLayers.indexOf('grass')), m.props, m.heightRange);
     field.enabled = this.grassOn;
+    field.setQuality(this.quality);
     this.grass = field;
     streamer.root.add(field.root);
     void this.renderer.compile(field.root);

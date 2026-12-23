@@ -105,6 +105,14 @@ describe('the title during a hub sign-in (QA OW-ON-012)', () => {
     expect(nav.top).toBe(menus.title);
   });
 
+  it('offers a phone the game like any other screen: it has touch controls', () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('coarse') }));
+    const { menus, nav } = makeMenus(() => 'device');
+    nav.reset(menus.title);
+    expect(labels(menus.title)[0]).toBe('Play');
+    expect(texts(menus.title)).not.toMatch(/touch|gamepad/i);
+  });
+
   it('the chip reads "Signing in" while the slot is held', () => {
     const chip: HubChip = { status: 'connecting', label: '', error: '', owner: 'pending', sync: 'local' };
     expect(hubChipText(chip)).toBe('Signing in to the hub…');

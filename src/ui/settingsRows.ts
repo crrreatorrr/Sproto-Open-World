@@ -1,4 +1,4 @@
-import type { QualityLevel } from '../render/quality';
+import type { QualityChoice } from '../render/autoQuality';
 import type { MotionLevel, Settings } from './settings';
 
 /** One line of the settings screen: what it shows, and what left / right (or A) does to it. */
@@ -15,7 +15,7 @@ export interface SettingRow {
   step(s: Readonly<Settings>, dir: -1 | 1, wrap: boolean): Settings;
 }
 
-type NumberKey = 'mouseSensitivity' | 'padSensitivity' | 'masterVolume' | 'musicVolume' | 'sfxVolume' | 'ambienceVolume' | 'uiVolume' | 'voiceVolume';
+type NumberKey = 'mouseSensitivity' | 'padSensitivity' | 'touchSensitivity' | 'masterVolume' | 'musicVolume' | 'sfxVolume' | 'ambienceVolume' | 'uiVolume' | 'voiceVolume';
 type ChoiceKey = 'shake' | 'flash' | 'quality';
 
 const sensitivity = (key: NumberKey, label: string): SettingRow => ({
@@ -42,7 +42,7 @@ const toggle = (key: 'invertY' | 'rumble' | 'grass' | 'muted', label: string): S
   step: (s) => ({ ...s, [key]: !s[key] }),
 });
 
-function choice<T extends MotionLevel | QualityLevel>(key: ChoiceKey, label: string, options: readonly (readonly [T, string])[]): SettingRow {
+function choice<T extends MotionLevel | QualityChoice>(key: ChoiceKey, label: string, options: readonly (readonly [T, string])[]): SettingRow {
   const at = (s: Readonly<Settings>) => options.findIndex(([v]) => v === s[key]);
   return {
     key,
@@ -65,13 +65,14 @@ export const SETTING_GROUPS: readonly { title: string; rows: readonly SettingRow
     rows: [
       sensitivity('mouseSensitivity', 'Mouse sensitivity'),
       sensitivity('padSensitivity', 'Stick sensitivity'),
+      sensitivity('touchSensitivity', 'Touch look speed'),
       toggle('invertY', 'Invert look Y'),
       toggle('rumble', 'Rumble'),
     ],
   },
   {
     title: 'Graphics',
-    rows: [choice('quality', 'Graphics quality', [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']] as const), toggle('grass', 'Grass')],
+    rows: [choice('quality', 'Graphics quality', [['auto', 'Automatic'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High']] as const), toggle('grass', 'Grass')],
   },
   {
     title: 'Motion',

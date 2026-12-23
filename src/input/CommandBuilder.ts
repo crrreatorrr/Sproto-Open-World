@@ -2,6 +2,7 @@ import { BTN, type AimRay, type ButtonName, type InputCommand, type UiAction } f
 import { DUAL_TAP, GAMEPAD, GUN_KEYS, GUN_PAD, KEYS, MELEE_HOLD_HEAVY, PAD, SPELL_FACE } from './bindings';
 import { shapeStick } from './Gamepad';
 import type { Input } from './Input';
+import { TOUCH_KEYS } from './touch/TouchInput';
 
 const WEAPON_SLOT_KEYS = ['slot1', 'slot2', 'slot3', 'slot4'] as const;
 
@@ -93,7 +94,9 @@ export class CommandBuilder {
     for (const name of ['reload', 'swapWeapon', 'grapple', 'toggleView', 'slide', 'dash'] as const) {
       btn(name, inp.isDown(GUN_KEYS[name]), inp.wasPressed(GUN_KEYS[name]));
     }
-    // The number keys cast spells here; they pick weapon slots only with a gun in hand (gunFrame).
+    // The number keys cast spells here; they pick weapon slots only with a gun in hand (gunFrame). A
+    // finger taps the slot itself, which is no spell.
+    for (const [i, name] of WEAPON_SLOT_KEYS.entries()) if (inp.touch?.wasPressed(GUN_KEYS[name])) this.weaponSlotLatched = i;
     // Pad: face buttons are spells while the modifier is held, their own action otherwise.
     this.spellMode = pad.isDown(PAD.spellModifier);
     for (const name of ['sprint', 'light', 'heavy', 'block', 'lock', 'potion', 'callMount'] as const) {
@@ -187,6 +190,8 @@ export class CommandBuilder {
       if (fire) pressed |= BTN.reloadLeft;
       [this.bumperR, fire] = tap(pad.isDown(GUN_PAD.melee), this.bumperR, chord);
       if (fire) pressed |= BTN.reloadRight;
+      if (inp.wasPressed(TOUCH_KEYS.reloadLeft)) pressed |= BTN.reloadLeft;
+      if (inp.wasPressed(TOUCH_KEYS.reloadRight)) pressed |= BTN.reloadRight;
     } else this.bumperL = this.bumperR = 0;
     // Melee: the press swings at once; still down after the hold time, the swing goes heavy. With
     // two guns the pad's melee button only swings once it has been held past a tap.
@@ -235,10 +240,14 @@ export class CommandBuilder {
     const sx = pad.move.x, sy = -pad.move.y;
     if (kl > 0 && kl >= Math.hypot(sx, sy)) this.move = { x: kx / kl, y: ky / kl };
     else this.move = { x: sx, y: sy };
+    const t = inp.touch?.move;
+    if (t && Math.hypot(t.x, t.y) > Math.hypot(this.move.x, this.move.y)) this.move = { x: t.x, y: t.y };
   }
 
   /** Latch a lock switch from a mouse flick or a right-stick push (only while locked). */
   private lockSwitch(look: LockLook | undefined): void {
+    const swipe = this.input.touch?.takeSwipe() ?? 0;
+    if (look?.locked && swipe) this.switchLatched = swipe;
     if (!look?.locked) {
       this.mouseArmed = this.stickArmed = true;
       return;

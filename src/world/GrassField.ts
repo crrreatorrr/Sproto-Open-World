@@ -2,13 +2,15 @@ import * as THREE from 'three';
 import { decodeCellBin } from '../content/world/codec';
 import { CELL_SIZE, cellOf, type CellData, type PropKind } from '../content/world/format';
 import { GRASS_CANDIDATES, GRASS_FAR, GRASS_NEAR, GRASS_STEP, GRASS_STRIDE, type GrassTufts, gatherGrass, scatterGrass } from './grassScatter';
-import { distanceToCell } from './rings';
+import { distanceToCell, type ViewQuality } from './rings';
 
 /** The player's 3 × 3 cells: the most the grass radius can touch at once. */
 const SLOTS = 9;
 const SEGMENTS = 5;
 /** A cell keeps its grass this far past the draw distance, so walking along an edge doesn't rebuild it. */
 const KEEP_MARGIN = 8;
+/** Share of the grass's distances (`GRASS_NEAR`, `GRASS_FAR`) per graphics quality. The tufts drawn go with its square. */
+export const GRASS_REACH: Readonly<Record<ViewQuality, number>> = { low: 0.6, medium: 1, high: 1 };
 
 /** Where the grass reads a cell from: its raw payload, once its terrain is showing. */
 export interface GrassSource {
@@ -151,6 +153,7 @@ export class GrassField {
   private readonly batches = [this.batch(true), this.batch(false)];
   private readonly slots: Slot[] = [];
   private readonly centre = new THREE.Vector2(Infinity, Infinity);
+  private reach = 1;
 
   constructor(
     private readonly channel: number,
@@ -195,6 +198,14 @@ export class GrassField {
     this.root.visible = on;
   }
 
+  /** How far the grass grows, by graphics quality: the same meadow, its edge closer to the player. */
+  setQuality(quality: ViewQuality): void {
+    this.reach = GRASS_REACH[quality];
+    this.uniforms.uRange.value.set(GRASS_NEAR, GRASS_FAR).multiplyScalar(this.reach);
+    // Gathered again on the next frame.
+    this.centre.set(Infinity, Infinity);
+  }
+
   /** One frame around (x, z): let go of far cells, scatter the nearest missing one, set the counts. */
   update(x: number, z: number, seconds: number, source: GrassSource): void {
     if (!this.enabled) return;
@@ -210,7 +221,7 @@ export class GrassField {
     if (this.centre.distanceToSquared(this.uniforms.uFocus.value) < GRASS_STEP ** 2) return;
     this.centre.set(x, z);
     for (const b of this.batches) b.count = 0;
-    for (const s of this.slots) if (s.active) gatherGrass(this.batches, s, x, z);
+    for (const s of this.slots) if (s.active) gatherGrass(this.batches, s, x, z, this.reach);
     for (const b of this.batches) {
       b.geometry.instanceCount = b.count;
       if (b.count) {
