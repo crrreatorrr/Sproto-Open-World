@@ -225,6 +225,7 @@
     "mountains_eyrie_camp": {"model": "mountains_eyrie_camp", "collider": {"kind": "box", "half": [1.35, 1.2, 0.85]}, "footprint": 1.8}
   },
   "place": [
+    {"key": "mtn_boulder", "at": [375.1, 1897.26], "yaw": 74, "scale": 1.01, "ground": "min"},
     {"key": "mtn_wildflowers", "at": [352.0, 1734.95], "yaw": 128.46, "scale": 0.9, "ground": "min", "dy": -0.02},
     {"key": "mtn_wildflowers", "at": [360.95, 1744.0], "yaw": -86.17, "scale": 0.87, "ground": "min", "dy": -0.02},
     {"key": "mtn_wildflowers", "at": [399.36, 1941.92], "yaw": -122.02, "scale": 0.9, "ground": "min", "dy": -0.02},

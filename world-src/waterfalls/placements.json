@@ -283,6 +283,9 @@
     "wild_amber_mineral_fans": {"model": "wild_amber_mineral_fans", "collider": {"kind": "box", "half": [0.81, 0.225, 0.59]}, "footprint": 1.15}
   },
   "place": [
+    {"key": "wf_basalt_columns", "at": [1309.0, 1611.08], "yaw": 74, "scale": 1, "ground": "min"},
+    {"key": "wf_basalt_columns", "at": [1408.88, 1639.65], "yaw": 15, "scale": 0.84, "ground": "min"},
+    {"key": "wf_pine", "at": [1300.15, 1587.17], "yaw": 70, "scale": 0.91, "ground": "min"},
     {"key": "wf_oculus_fountain", "at": [1360, 1591], "yaw": 0, "scale": 1, "ground": "center"},
     {
       "_": "Mistwatch (bld_mistwatch_camp, expansion plan §5.6): a camp on the flat west of the Lowveil pool, with three crystal-trimmed tents, two drying racks, a cookfire ring with benches, a cart and a lookout post."

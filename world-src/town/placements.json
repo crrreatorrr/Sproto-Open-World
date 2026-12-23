@@ -8,6 +8,10 @@
     "bellmere_herb_crate": {"model": "bellmere_herb_crate", "collider": {"kind": "none"}, "footprint": 0.56},
     "bellmere_laundry_airer": {"model": "bellmere_laundry_airer", "collider": {"kind": "box", "half": [0.81, 0.62, 0.255]}, "footprint": 0.91}
   },"place":[
+    {"key": "grove_tree", "at": [846.98, 195.11], "yaw": 74, "scale": 0.89, "ground": "min"},
+    {"key": "grove_tree", "at": [995.42, 444.4], "yaw": 15, "scale": 1, "ground": "min"},
+    {"key": "grove_tree", "at": [1101.12, 313.2], "yaw": 70, "scale": 0.94, "ground": "min"},
+    {"key": "grove_tree", "at": [594.18, 317.12], "yaw": -79, "scale": 0.96, "ground": "min"},
 {"key":"town_market_stall","at":[766.6,224],"yaw":-5,"scale":1.34,"ground":"center"},
 {"key":"town_market_stall","at":[780.8,225],"yaw":-22,"scale":1.32,"ground":"center"},
 {"key":"town_market_stall","at":[786.3,226],"yaw":-35,"scale":1.32,"ground":"center"},
