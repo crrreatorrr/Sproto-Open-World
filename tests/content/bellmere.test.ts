@@ -33,16 +33,23 @@ function sources(item: string): string[] {
   return out;
 }
 
-it('keeps Bellmere at 100 houses or fewer, including landmark houses', () => {
+it('keeps Bellmere at 100 houses or fewer and their centres at least 30 m apart, including landmarks', () => {
   const town = JSON.parse(readFileSync('public/world/town/region.json', 'utf8')) as RegionManifest;
-  let houses = 0;
+  const houses: [number, number][] = [];
   for (const cell of town.cells) {
     const { props } = JSON.parse(readFileSync(`public/${cell.json}`, 'utf8')) as CellData;
     for (const [kind, packed] of Object.entries(props)) {
-      if (/^town_(lm_)?house_/.test(kind)) houses += packed.length / 5;
+      if (!/^town_(lm_)?house_/.test(kind)) continue;
+      for (let i = 0; i < packed.length; i += 5) {
+        const x = packed[i], z = packed[i + 2];
+        for (const [x2, z2] of houses) {
+          expect(Math.hypot(x - x2, z - z2), `houses at (${x}, ${z}) and (${x2}, ${z2})`).toBeGreaterThanOrEqual(30);
+        }
+        houses.push([x, z]);
+      }
     }
   }
-  expect(houses).toBeLessThanOrEqual(100);
+  expect(houses.length).toBeLessThanOrEqual(100);
 });
 
 describe('Bellmere: every quest is reachable', () => {
