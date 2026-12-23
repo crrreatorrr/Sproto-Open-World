@@ -118,6 +118,8 @@ export class MenuNav {
   constructor(private readonly input: Input) {
     window.addEventListener('keydown', (e) => {
       if (!this.top || this.top.capturing?.() || this.blocked?.()) return;
+      // A redraw from here on is the key's own: it doesn't wait for a finger's click (`refresh`).
+      this.finger = false;
       // Holding a key repeats moves only: one press is one confirm, one Back, one tab.
       if (e.repeat && ONE_SHOT_KEYS.has(e.code) && (this.top.onTab || (e.code !== 'KeyQ' && e.code !== 'KeyE'))) {
         e.preventDefault();

@@ -267,6 +267,20 @@ describe('a menu by finger', () => {
     expect(render).toHaveBeenCalledTimes(2);
   });
 
+  it('a key pressed just after a finger let go of a slider redraws at once, and only once', () => {
+    vi.useFakeTimers();
+    const { nav, screen, render } = open();
+    screen.onAdjust = () => nav.refresh();
+    render.mockClear();
+    // The browser makes no click of a tap on a slider, so the menu is still waiting for one.
+    send('pointerdown');
+    send('pointerup');
+    on.keydown.forEach((f) => f({ code: 'ArrowLeft', repeat: false, preventDefault() {} }));
+    expect(render).toHaveBeenCalledTimes(1);
+    vi.runAllTimers();
+    expect(render).toHaveBeenCalledTimes(1);
+  });
+
   it('opens a screen at its top and never scrolls it back under the finger', () => {
     const { nav, items, el } = open();
     expect(el.scrollTop).toBe(0);
