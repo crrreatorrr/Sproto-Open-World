@@ -8,6 +8,8 @@ import { enterDataEpoch } from './save/dataEpoch';
 
 // From the first moment: the feedback window, which loads after play starts, reports these too.
 installEarlyErrors();
+// Safari on an iPhone zooms on a pinch whatever index.html's viewport says.
+document.addEventListener('gesturestart', (e) => e.preventDefault());
 
 /**
  * Title shell: tiny on purpose (plan §3.5 budget). It shows a splash at once, then loads the game

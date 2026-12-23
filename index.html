@@ -14,8 +14,6 @@
     </div>
     <!-- Here, not in main.ts: a script that never answers can't say so itself. A slow one still finishes. -->
     <script>
-      // Safari on an iPhone zooms on a pinch whatever the viewport says.
-      document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
       setTimeout(function () {
         var p = document.querySelector('#splash:not(.failed) p');
         if (p) p.textContent = 'Still loading Sproutvale… If nothing happens soon, check your connection and reload the page.';
