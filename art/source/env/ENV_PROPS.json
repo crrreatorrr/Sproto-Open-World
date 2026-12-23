@@ -641,6 +641,10 @@
       "kit": "zen",
       "landmark": false
     },
+    "zen_belfry": {
+      "kit": "enchanted",
+      "landmark": false
+    },
     "zen_bridge": {
       "kit": "enchanted",
       "landmark": true
@@ -663,6 +667,10 @@
     },
     "zen_lantern": {
       "kit": "zen",
+      "landmark": false
+    },
+    "zen_lantern_screen": {
+      "kit": "enchanted",
       "landmark": false
     },
     "zen_maple_orange": {
@@ -692,6 +700,10 @@
     "zen_stepping_stones": {
       "kit": "zen",
       "landmark": false
+    },
+    "zen_teahouse": {
+      "kit": "enchanted",
+      "landmark": true
     },
     "zen_temple": {
       "kit": "enchanted",

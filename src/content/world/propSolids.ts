@@ -40,9 +40,9 @@ function bridge(halfLength: number, halfWidth: number, deck: (x: number) => numb
 }
 
 /** Solid risers below a continuous walking slope, rising toward game -Z in the Blender source. */
-function stairs(width: number, run: number, rise: number, treads: number): LocalShape[] {
+function stairs(width: number, run: number, rise: number, treads: number): Box[] {
   const incline = span(-run / 2 - 0.06, run / 2, -0.025, rise, 0, width, 0.18);
-  const shapes: LocalShape[] = [box([0, incline.pos[1], -incline.pos[0]], incline.half, Math.PI / 2, incline.tilt)];
+  const shapes: Box[] = [box([0, incline.pos[1], -incline.pos[0]], incline.half, Math.PI / 2, incline.tilt)];
   for (let i = 0; i < treads; i++) {
     const h = rise * i / treads;
     if (h > 0.1) shapes.push(box([0, h / 2, run / 2 - (i + 0.5) * run / treads], [width / 2, h / 2, run / treads / 2]));
@@ -73,6 +73,21 @@ const PROFILES: Record<string, LocalShape[]> = {
           [1.31, 0.26, 0.36], a, side * Math.atan2(2.22, 1.39))),
       ];
     }).flat(),
+  ],
+  // Four apron steps lead to the tea veranda and the open bell platform.
+  zen_teahouse: [
+    box([0, 0.4, 0], [4, 0.4, 3.3]), box([0, 2.43, 0], [3.12, 1.63, 2.46]),
+    ...stairs(2.62, 1.36, 0.8, 4).map(s => box([0, s.pos[1], 3.98 + s.pos[2]], s.half, s.yaw, s.tilt)),
+    ...[-1, 1].flatMap(side => [
+      box([side * 3.66, 1.14, 0], [0.09, 0.34, 3]), box([side * 2.53, 1.14, 3], [1.1, 0.34, 0.09]),
+    ]),
+    box([0, 1.14, -3], [3.62, 0.34, 0.09]),
+  ],
+  zen_belfry: [
+    box([0, 0.4, 0], [2.56, 0.4, 2.56]), post(0, 0, 0.97, 1.62, 4.3),
+    ...stairs(2.62, 1.36, 0.8, 4).map(s => box([0, s.pos[1], 3.21 + s.pos[2]], s.half, s.yaw, s.tilt)),
+    ...[-1, 1].flatMap(x => [-1, 1].map(z => post(1.84 * x, 1.84 * z, 0.31, 0.8, 4.3))),
+    box([0, 4.54, 0], [2.86, 0.32, 2.86]),
   ],
   // The shallow reflecting pool is walkable. Only the bronze cube is solid overhead.
   zen_fountain: [
