@@ -316,10 +316,10 @@ export class Renderer {
     await this.renderer.compileAsync(obj, this.camera, this.scene);
   }
 
-  render(): void {
+  render(scene = this.scene): void {
     const info = this.renderer.info;
     const programs = info.programs?.length ?? 0, textures = info.memory.textures;
-    this.renderer.render(this.scene, this.camera);
+    this.renderer.render(scene, this.camera);
     this.keepPrograms();
     if (this.watchFirstDraw) {
       const p = (info.programs?.length ?? 0) - programs, t = info.memory.textures - textures;
