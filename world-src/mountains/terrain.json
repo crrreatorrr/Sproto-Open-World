@@ -6075,6 +6075,8 @@
     },
     {"id": "inn_approach", "points": [[367, 1902], [382, 1907], [398, 1903], [414, 1896], [430.1, 1899.8]], "halfWidth": 1.45, "flatten": 0, "falloff": 3.15, "strength": 0},
     {"id": "tarn_walk", "points": [[370, 1930], [382, 1931], [396, 1933], [408, 1941], [420, 1948], [430, 1953], [437, 1966]], "halfWidth": 1.18, "flatten": 0, "falloff": 2.88, "strength": 0},
+    {"id": "aurora_green", "points": [[413,1922.2],[416,1921],[417.2,1918],[416,1915],[413,1913.8],[410,1915],[408.8,1918],[410,1921],[413,1922.2]], "halfWidth": 1.25, "flatten": 0, "falloff": 2.9, "strength": 0},
+    {"id": "aurora_walk", "points": [[402, 1918.9], [405, 1919.2], [407, 1919], [409.1, 1918]], "halfWidth": 1.13, "flatten": 0, "falloff": 2.8, "strength": 0},
     {"id": "hearth_lane", "points": [[408, 1941], [406, 1929], [401, 1916], [398, 1901]], "halfWidth": 1.24, "flatten": 0, "falloff": 2.94, "strength": 0},
     {"id": "hearth_court", "points": [[394.2, 1900.55], [398, 1903], [397, 1912], [392.7, 1918], [393, 1927], [396, 1933]], "halfWidth": 1.02, "flatten": 0, "falloff": 2.72, "strength": 0},
     {"id": "upper_cottage", "points": [[396, 1933], [396.6, 1937], [394.9, 1941.2], [391.7, 1943.7]], "halfWidth": 1.06, "flatten": 0, "falloff": 2.76, "strength": 0},

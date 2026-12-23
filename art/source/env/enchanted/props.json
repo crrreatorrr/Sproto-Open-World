@@ -28,6 +28,9 @@
     "landmark": false,
     "building": "bld_mistwatch_camp"
   },
+  "mountains_fountain": {
+    "landmark": true
+  },
   "mountains_eyrie_camp": {
     "landmark": false,
     "building": "bld_eyrie_camp"
@@ -64,6 +67,9 @@
   },
   "pacha_floating_tomes": {
     "landmark": false
+  },
+  "pacha_fountain": {
+    "landmark": true
   },
   "pacha_library_shelf": {
     "landmark": false
@@ -219,6 +225,9 @@
   },
   "zen_bridge": {
     "landmark": true
+  },
+  "zen_fountain": {
+    "landmark": false
   },
   "zen_pagoda": {
     "landmark": true

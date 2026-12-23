@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { propProfile } from '../../src/content/world/propSolids';
 import type { RegionManifest } from '../../src/content/world/format';
 import { LATE_OBJECT_MODELS } from '../../src/render/views/lateViewModels';
 
@@ -27,6 +28,23 @@ describe('regional architecture', () => {
     }
     expect([...buildings].sort()).toEqual(kit.filter(k => k !== 'rootdeep_dreamgate').sort());
     expect(LATE_OBJECT_MODELS.has('bld_dreamgate')).toBe(true);
+  });
+
+  it('leaves the gaps between the eight Palace Green pillars clear above the rim', () => {
+    const spring = world('sproutvale').props.fountain;
+    expect(spring.path).toBe('models/props/sprout_fountain.glb');
+    const shapes = propProfile(spring)!;
+    const blocked = (r: number, angle: number, height: number) => shapes.some(s =>
+      s.kind === 'cylinder' && Math.abs(height - s.pos[1]) < s.height / 2 &&
+      Math.hypot(r * Math.sin(angle) - s.pos[0], r * Math.cos(angle) - s.pos[2]) < s.radius,
+    );
+    for (let i = 0; i < 8; i++) {
+      const at = i * Math.PI / 4;
+      expect(blocked(2.96, at + Math.PI / 8, 3)).toBe(true);
+      expect(blocked(2.96, at, 3)).toBe(false);
+      expect(blocked(4.5, at, 1.28)).toBe(true);
+      expect(blocked(5.4, at, 0.1)).toBe(false);
+    }
   });
 
   it('keeps both levels available without a greybox override', () => {

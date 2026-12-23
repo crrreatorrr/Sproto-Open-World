@@ -36,39 +36,39 @@ class Garland(Green):
                 strip(j*tau/n,(j+1)*tau/n,inner,outer,height,color)
 
         if self.far:
-            band(1.4,6.86,.031,'bd6643',32)
-            band(6.86,11.7,.029,STONE,48)
-            band(6.76,7.15,.054,SUN,48)
+            band(1.4,7.42,.031,'bd6643',32)
+            band(7.42,11.7,.029,STONE,48)
+            band(7.32,7.71,.054,SUN,48)
         else:
             band(1.4,11.67,.019,'ab795c')
             for j in range(8):
-                lo = 7.08+j*.56
+                lo = 7.64+j*.49
                 count=56+4*j
                 for i in range(count):
                     a = tau*(i+.5*(j%2))/count
-                    strip(a+.002,a+tau/count-.002,lo+.015,lo+.54,.044,self.random.choice(STONES))
+                    strip(a+.002,a+tau/count-.002,lo+.015,lo+.47,.044,self.random.choice(STONES))
             band(11.55,11.62,.052,SHADE)
             band(11.63,11.76,.049,STONE)
-            band(1.5,6.7,.042,'ad4f35')
+            band(1.5,7.26,.042,'ad4f35')
             for i in range(48):
                 a=i*tau/48
-                strip(a+.003,a+tau/48-.003,4.3,6.64,.054,self.random.choice(('b95a3b','c46240','d8794d')))
-            for r,w,col in [(3.68,.48,'e29654'),(4.16,.14,LEMON),(6.56,.1,BRASS),
-                            (6.66,.13,SUN),(6.79,.22,'934327'),(7.01,.10,CREAM)]:
+                strip(a+.003,a+tau/48-.003,5.47,7.20,.054,self.random.choice(('b95a3b','c46240','d8794d')))
+            for r,w,col in [(4.94,.39,'e29654'),(5.33,.14,LEMON),(7.12,.1,BRASS),
+                            (7.22,.13,SUN),(7.35,.22,'934327'),(7.57,.10,CREAM)]:
                 band(r,r+w,.067,col)
         # Two-tone leaf inlays and little lozenges, alternating like compass points.
         for i in range(16):
             t=i*tau/16
-            a,b=polar(t,4.14,.086),polar(t,6.53,.086)
+            a,b=polar(t,5.36,.086),polar(t,7.09,.086)
             for s,col in ((1,LEMON),(-1,SAFFRON)):
-                mid=[polar(t+s*w,r,.086) for w,r in ((.077,4.52),(.11,5.18),(.072,5.88))]
+                mid=[polar(t+s*w,r,.086) for w,r in ((.066,5.68),(.093,6.13),(.067,6.66))]
                 row=[a,*mid,b] if s<0 else [a,*mid,b][::-1]
                 self.face(row,col)
             if self.far:
                 continue
             t+=pi/16
-            self.face([polar(t,5.58,.083),polar(t-.046,6.08,.083),
-                       polar(t,6.51,.083),polar(t+.046,6.08,.083)],SUN)
+            self.face([polar(t,6.28,.083),polar(t-.046,6.7,.083),
+                       polar(t,7.07,.083),polar(t+.046,6.7,.083)],SUN)
 
     def walk(self):
         # Paving module, centred at ground level. The ends meet at 2.8 m.

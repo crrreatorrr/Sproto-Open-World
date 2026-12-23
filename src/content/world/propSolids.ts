@@ -61,14 +61,50 @@ const rope = (half: number, width: number, sag: number, y: number) =>
 /** Physical subparts at scale one, in GLB coordinates measured from the mesh pivot. Simple
  * props keep the manifest's primitive. The quarry's lock barrier is owned by the quest system. */
 const PROFILES: Record<string, LocalShape[]> = {
-  // The broad basins are low enough to jump onto. Upper bowls have their own narrower solids.
+  // The shallow reflecting pool is walkable. Only the bronze cube is solid overhead.
+  zen_fountain: [
+    box([0, 0.1, 0], [4.4, 0.1, 4.4]),
+    box([0, 3.06, 0], [1.34, 1.34, 1.34]),
+  ],
+  // The cisterns and upper structures have separate collision profiles.
   sprout_fountain: [
-    post(0, 0, 3, 0, 0.815), post(0, 0, 0.49, 0.8, 1.56), post(0, 0, 1.3, 1.56, 2),
-    post(0, 0, 0.62, 2, 3.04), post(0, 0, 0.19, 3.04, 3.65),
+    // Palace Green has two shallow treads outside the raised sitting rim.
+    post(0, 0, 5.32, 0, 0.15), post(0, 0, 5, 0.15, 0.32), post(0, 0, 4.64, 0.32, 1.32),
+    post(0, 0, 1.2, 1.32, 2.22), post(0, 0, 0.78, 2.22, 6.58),
+    ...Array.from({ length: 8 }, (_, i) => {
+      const angle = (i + 0.5) * Math.PI / 4;
+      return post(2.96 * Math.sin(angle), 2.96 * Math.cos(angle), 0.22, 1.32, 6.58);
+    }),
+    post(0, 0, 3.0, 6.58, 7.45), post(0, 0, 2.2, 7.45, 8.45),
+    post(0, 0, 1.1, 8.45, 10.28), post(0, 0, 0.47, 10.28, 13.01),
+  ],
+  // Shallow step, pool and progressively narrower stack of leaning books.
+  pacha_fountain: [
+    post(0, 0, 3.71, 0, 0.14), post(0, 0, 3.34, 0.14, 1.01),
+    box([0.04, 1.52, 0.4], [1.12, 0.51, 0.81]),
+    box([-1.06, 2.23, 0.28], [1.65, 0.25, 1]),
+    box([0.48, 3.3, 0], [1.92, 0.82, 0.99]),
+    box([-0.54, 4.82, -0.5], [2.02, 0.72, 0.94]),
+    box([0.11, 6.8, -1.09], [1.98, 1.26, 1]),
+    post(0.25, -0.62, 0.46, 8.06, 9.61),
   ],
   bellmere_fountain: [
-    post(0, 0, 3.5, 0, 0.815), post(0, 0, 0.54, 0.8, 1.58), post(0, 0, 1.57, 1.58, 2.04),
-    post(0, 0, 0.9, 2.04, 3.27), post(0, 0, 0.47, 3.27, 4.24), post(0, 0, 0.24, 4.24, 5.18),
+    // Pearl Tide. Local +Z faces the star medallion. The conches are off-axis.
+    post(0, 0, 3.49, 0, 0.186), post(0, 0, 3.39, 0.186, 0.815),
+    post(0, -0.44, 0.62, 0.79, 1.64), post(-1.17, -0.45, 0.53, 1.43, 2.31),
+    post(-2.36, 0.68, 0.29, 0.8, 2.16), post(1.63, 0, 0.32, 0.8, 2.29),
+    post(0.2, 0.21, 1.18, 2.03, 2.39), post(0.2, 0.21, 1.76, 2.39, 2.87),
+    post(-1.63, -0.34, 0.47, 2.31, 3.7), post(-0.8, -0.34, 0.51, 3.6, 4.36),
+    post(2.17, 0.21, 0.32, 2.21, 4.28), post(-0.41, 0.04, 1.04, 4.65, 5.23),
+    post(0.96, -0.36, 0.46, 4.37, 5.96), post(-1.71, 0, 0.32, 4.45, 6.19),
+    post(-0.24, -0.31, 0.6, 6.08, 7.72), post(0.245, -0.084, 0.294, 7.72, 8.4),
+  ],
+  // Aurora Lens. A jumpable pool, a narrow stem, then the rounded glass crown.
+  mountains_fountain: [
+    post(0, 0, 3, 0, 1.055), post(0, 0, 1.01, 1.055, 1.61),
+    post(0, 0, .57, 1.61, 2.76), post(0, 0, 1.08, 2.76, 3.4),
+    post(0, 0, 1.65, 3.4, 5.73), post(0, 0, 1.32, 5.73, 6.64),
+    post(0, 0, .83, 6.64, 7.18), post(0, 0, .39, 7.18, 8.34),
   ],
   sprout_palace: [
     box([0, 2.52, 0], [10.57, 2.52, 4.84]),

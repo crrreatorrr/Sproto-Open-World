@@ -39,6 +39,9 @@ def finish(name, normal, height, rgb):
     r, g, b = rgb
     slope = .08 < normal.z < .989
     cool = b > r * 1.19 or g > r * 1.13
+    if name in ('zen_fountain', 'mountains_fountain'):
+        # The bronze plates, glass surround and honed rims use the unpatterned brush swatch.
+        return LIMEWASH
     if name.startswith('sprout_'):
         if slope and g > r*.94 and b < g*.92 and height > 1.4:
             return SLATE
@@ -118,6 +121,9 @@ def unwrap(obj, name):
         for i, x, y in zip(ids, u, v):
             s = start + du * (x-min(u))/max(w,1e-5)
             t = (1-dv)*b + dv * (y-min(v))/max(h,1e-5)
+            if name == 'zen_fountain' and center.z > 1 and abs(n.z) < .01:
+                # Continuous across the subdivided metal plates, no per-quad tiling.
+                s, t = .5 + x*.35, (y-1.64)*.34
             # Inset from quadrant boundaries for mipmapped samples.
             uv.data[i].uv = ((kind % 2)*.5+.009+.482*s, (1-kind//2)*.5+.009+.482*t)
             # Linear compensation for the paper's mid-tone in sRGB.

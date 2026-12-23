@@ -109,6 +109,10 @@
       "kit": "enchanted",
       "landmark": false
     },
+    "mountains_fountain": {
+      "kit": "enchanted",
+      "landmark": true
+    },
     "mountains_tarnhollow_inn": {
       "kit": "enchanted",
       "landmark": false
@@ -204,6 +208,10 @@
     "pacha_floating_tomes": {
       "kit": "enchanted",
       "landmark": false
+    },
+    "pacha_fountain": {
+      "kit": "enchanted",
+      "landmark": true
     },
     "pacha_heartwood_tree": {
       "kit": "trees",
@@ -628,6 +636,10 @@
     "zen_bridge": {
       "kit": "enchanted",
       "landmark": true
+    },
+    "zen_fountain": {
+      "kit": "enchanted",
+      "landmark": false
     },
     "zen_gravel_lines": {
       "kit": "zen",

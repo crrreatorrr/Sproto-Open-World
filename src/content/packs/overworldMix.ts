@@ -463,9 +463,9 @@ export const WEAPON_BOX_SHOPS: readonly WeaponBoxShopDef[] = [
     id: 'weapon_box_sproutvale',
     name: 'Sproutvale Weapon Box',
     region: 'sproutvale',
-    // Stand beyond the fountain rim so the merchant settles on the green (WORLD-0003).
-    pos: [254, 13.5, 83.2],
-    yaw: Math.PI * 0.75,
+    // Beside the western stall, clear of the fountain steps and walking loop.
+    pos: [245.9, 13.5, 81.8],
+    yaw: Math.PI * 0.4,
     currency: 'sprouts',
     guns: [
       { item: 'gun_mg', price: 80, minLevel: 1 },

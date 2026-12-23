@@ -1,6 +1,6 @@
 # Regional architecture
 
-These Blender scripts make 73 models. The world manifests place 72. The quest and portal views draw Rootdeep’s Dreamgate when its layer or unlock state calls for it.
+These Blender scripts make 76 models. The world manifests place 75. The quest and portal views draw Rootdeep’s Dreamgate when its layer or unlock state calls for it.
 
 | Script | Regions | Models | Design details |
 | --- | --- | ---: | --- |
@@ -13,7 +13,10 @@ These Blender scripts make 73 models. The world manifests place 72. The quest an
 | harvest.py | Sproutvale | 2 | Grain silo and raised water tower |
 | village.py | Sproutvale | 1 | Striped produce stall |
 | blossom.py | Sproutvale | 7 | Inlaid plaza, walk, pennant lamp, curved flower bed, two orchard trees and a vegetable plot |
-| springs.py | Sproutvale, Bellmere, Willowrun | 5 | Tiered fountains and roofed wells |
+| springs.py | Sproutvale, Bellmere, Willowrun | 5 | Glass Orchard, Pearl Tide and roofed wells |
+| folios.py | Pacha | 1 | Folded Pages |
+| suspended_rain.py | Maple Terraces | 1 | Suspended Rain |
+| aurora_lens.py | Frostspine | 1 | Aurora Lens |
 
 ## Rebuild
 
@@ -21,7 +24,7 @@ Run from the repository root with dependencies installed. Set BLENDER to the Ble
 
 ```sh
 export BLENDER="${BLENDER:-blender}"
-for kit in bellmere highlands waterways pacha orchard harvest palace village springs blossom; do
+for kit in bellmere highlands waterways pacha orchard harvest palace village springs blossom folios suspended_rain aurora_lens; do
   "$BLENDER" --background --factory-startup --python-exit-code 1 --python "art/tools/env/enchanted/$kit.py" || exit 1
 done
 node tools/build-greybox-props.mjs --list-only
@@ -51,4 +54,16 @@ Run `npm test -- tests/render/enchanted-buildings.test.ts tests/render/worldBatc
 
 ## Fountain and well water
 
-The near meshes use one extra material called `fx_water_spring`. Keep its UVs during compression. The four quarters of U identify the still surface, jets, splash discs and drops. Jet V is the elapsed fraction of a parabolic flight. Droplets share one UV across every vertex of a drop so the shader moves them together. The vertex and fragment patches in `src/world/Water.ts` run on the shared water clock. Distant meshes use painted water without the shader.
+The near meshes use one extra material called `fx_water_spring`. Keep its UVs during compression. The U coordinate selects the effect. Ordinary pools use 0.01–0.23, jets 0.29–0.46, splash discs 0.53–0.73 and spray 0.81–0.99. Palace Green uses the remaining gaps. Its sunlit pools use 0.239–0.247, broad spillways 0.255–0.279, frosted glass 0.755, lamp light 0.764, cut gems 0.772 and polished gold 0.791. Keep all ornaments stationary in the vertex shader. Jet V is the elapsed fraction of a parabolic flight. Droplets share one UV across every vertex of a drop so the shader moves them together. The vertex and fragment patches in `src/world/Water.ts` run on the shared water clock. Distant meshes use painted water without the shader.
+
+### Pearl Tide in Bellmere
+
+Run Blender in background mode with `-P art/tools/env/enchanted/springs.py -- bellmere_fountain` to generate both levels from `pearl.py`. Follow with `node tools/build-env-props.mjs enchanted` and `npm run bake:districts` to update the compressed meshes and market lighting. Use `bellmere_fountain` at the existing market location, facing +Z at scale 1.25.
+
+The asymmetric porcelain scroll supports two offset shell basins. Each dolphin feeds a different level. The upper spill turns on a porcelain shelf before entering the lower shell. The two spills below it fall into the main pool. Gilt and pearl use the existing gold and crystal UV ranges. The high-resolution sculpt uses the same profiles at increased sampling density and is excluded from the runtime assets.
+
+### Folded Pages
+
+Run `blender -b --factory-startup --python-exit-code 1 -P art/tools/env/enchanted/folios.py` from the repository root to rebuild both Pacha fountain meshes. Each spread in `BOOKS` uses points on the 1672 × 941 reference and authored depths in metres. The outer edges anchor the gilded cover panels. The gutter and head control the page slope and the spillway landings. When moving a book, check the overlap with the next volume and the water path in `Folios.fountain`. The gold spiral uses U = 0.512 and the luminous eight-point star uses U = 0.758.
+
+After rebuilding, run `node tools/build-env-props.mjs enchanted`, `npm run bake:world -- pacha`, `node tools/bake-map.mjs pacha` and `npm run bake:districts` in order.
