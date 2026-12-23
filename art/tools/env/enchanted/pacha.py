@@ -665,7 +665,145 @@ def dreamgate():
     for j in range(3):
         box(0,0,.84-j*.39,2.21,.08+j*.06,.39,STONE if j%2 else PALE)
 
+def bookshop():
+    """Ten bays. The door and glowing lancets sit on the flat faces between posts."""
+    with local(yaw=pi/10):
+        skin([[(r*sin(i*tau/10),y,r*cos(i*tau/10)) for i in range(10)]
+              for y,r in [(-.35,3.53),(.35,3.53),(.39,3.42),(.96,3.42),
+                          (1.03,3.45),(1.12,3.45),(1.14,3.36),(3.58,3.36),
+                          (3.61,3.55),(3.8,3.55)]],
+             [BASE,STONE,BASE,WOOD,CUT,WOOD,'e3cddf',BARK,WOOD],grain=.1)
+    for i in range(10):
+        with local(yaw=i*tau/10):
+            if not i:
+                lancet(0,.34,3.32,1.54,3.03,WOOD,True)
+                for j in range(3):
+                    box(0,-.15,4.06-.32*j,2.18,.26+.12*j,.36,STONE if j==0 else PALE)
+                if not far:
+                    arc(.42,1.24,3.57,.135,.052,.055,LIGHT,n=12)
+                    gem(.42,1.3,3.58,.07,.2,GOLD)
+                    for s in (-1,1):
+                        box(s*.82,.34,3.47,.17,2.03,.17,GOLD)
+                        box(s*.82,.34,3.48,.25,.22,.23,LIGHT)
+                        box(s*.82,2.32,3.48,.25,.14,.23,LIGHT)
+            else:
+                # Flat leaded panes sit flush against the plaster.
+                for r,z,col in [(.61,3.21,WOOD),(.53,3.24,GOLD),(.47,3.27,LAMP)]:
+                    if far and col==GOLD: continue
+                    face([(-r,1.43,z),(r,1.43,z),(r,2.52,z),(.68*r,2.52+.56*r,z),
+                          (0,2.52+r,z),(-.68*r,2.52+.56*r,z),(-r,2.52,z)],col)
+                box(0,1.09,3.39,1.29,.34,.44,BARK)
+                if not far:
+                    box(0,1.38,3.42,1.36,.09,.48,CUT)
+                    box(0,2.42,3.29,1,.063,.045,BRASS)
+                    box(0,1.42,3.29,.055,1.57,.045,BRASS)
+                    for k in range(5):
+                        x=(k-2)*.235
+                        y=1.55+rng.uniform(-.09,.08)
+                        face([(x-.19,y,3.65),(x,y-.34,3.7),(x+.19,y,3.65),(x,y+.15,3.58)],
+                             LEAF if k%2 else LIME)
+                        face([(x+.14*cos(j*tau/6),y+.13*sin(j*tau/6),3.68) for j in range(6)],
+                             ('ff84ae','fff4d6','e84a84')[k%3])
+            if not far:
+                box(-1.04,.99,3.19,.17,2.69,.17,BARK)
+                for s in (-1,1):
+                    vine([(s*.99,2.75,3.22),(s*.75,3.2,3.22),(s*.29,3.61,3.22)],.079,BARK,4)
+    # Three scalloped slate courses, each lip jutting past the previous course.
+    n=20 if far else 40
+    profile=[(3.68,4.0),(3.86,4.03),(3.93,3.98),(4.71,2.14),
+             (4.67,2.42),(4.79,2.39),(5.46,1.22),(5.39,1.39),(5.51,1.37),(6.2,.38)]
+    rows=[]
+    for h,r in profile:
+        rows.append([(r*sin(i*tau/n),h+.027*r*cos(10*i*tau/n),r*cos(i*tau/n)) for i in range(n)])
+    skin(rows,[GOLD,LIGHT,'963eac',INDIGO,VIOLET,'b153b4',INDIGO,VIOLET,'c05bba'],grain=.19)
+    revolve(0,0,[(6.18,.45),(6.29,.43),(6.5,.14),(6.96,.07)], [GOLD,LIGHT,GOLD],10)
+    for a in (0,pi/2):
+        with local(yaw=a):
+            star(0,7,0,.52,LIGHT)
+
+
+def moonlamp():
+    """A forged violet stem supports a crescent with a curled tip and a captive jewel."""
+    if far:
+        revolve(0,0,[(-.14,.47),(.25,.47),(1.08,.21),(3.13,.106)],[GOLD,INDIGO,VIOLET],12)
+    else:
+        revolve(0,0,[(-.16,.51),(.13,.5),(.2,.44),(.32,.43),(.36,.39),(.95,.245),
+                     (1,.29),(1.08,.29),(1.17,.19),(1.29,.207),(1.33,.165),
+                     (2.78,.106),(2.81,.149),(2.89,.15),(2.97,.13),(3.11,.13)],
+                [GOLD,LIGHT,BRASS,GOLD,INDIGO,LIGHT,GOLD,NIGHT,GOLD,LIGHT,
+                 VIOLET,LIGHT,GOLD,BRASS,INDIGO],12,grain=.29)
+        for i in range(8):
+            a=i*tau/8
+            vine([(r*sin(a),y,r*cos(a)) for y,r in ((.35,.38),(.97,.24))],.022,NIGHT,4)
+        vine([(.1,3.41,0),(-.13,3.32,0),(-.29,3.37,0),(-.33,3.51,0),
+              (-.24,3.58,0),(-.18,3.54,0)],[.1,.077,.064,.058,.044,.014],GOLD,7)
+    # The brass ferrule reaches the belly of the moon on both detail levels.
+    revolve(0,0,[(3.04,.136),(3.17,.15),(3.27,.092),(3.51,.075)],
+            [GOLD,LIGHT,BRASS],8)
+    path=[(.61,2.98),(.37,3.14),(.21,3.36),(.155,3.61),(.19,3.85),(.32,4.07),
+          (.56,4.24),(.81,4.3),(1.02,4.28),(1.16,4.2),(1.2,4.08),(1.16,3.99),
+          (1.07,3.98),(1.02,4.03),(1.04,4.1),(1.09,4.1)]
+    radii=[.012,.089,.15,.183,.173,.148,.121,.094,.079,.069,.061,.049,.045,.036,.028,.014]
+    vine([(x,y,0) for x,y in path],radii,GOLD,9,.22)
+    post(1.085,3.73,0,.024,.27,BRASS)
+    revolve(1.085,0,[(3.66,.232),(3.71,.232),(3.83,.093),(3.9,.02)],[LIGHT,GOLD,LIGHT],8)
+    gem(1.085,3.08,0,.262,.62,'+64eeff')
+    if not far:
+        post(1.085,3.02,0,.019,.14,GOLD,6,.084)
+        for i in range(6):
+            a=i*tau/6
+            vine([(1.085+r*sin(a),y,r*cos(a)) for r,y in
+                  ((.025,3.09),(.265,3.31),(.232,3.46),(.065,3.66))],.011,'+ebffff',4)
+
+
+def mosaic():
+    """The outer annulus frames the 3.72 m spring. Mortar under the paving hides terrain."""
+    def point(a,r,h):
+        return (r*sin(a),h,r*cos(a))
+
+    def tile(a,b,r,s,h,c):
+        face([point(a,r,h),point(a,s,h),point(b,s,h),point(b,r,h)],c)
+
+    def band(r,s,h,c,n=64):
+        for i in range(n):
+            tile(i*tau/n,(i+1)*tau/n,r,s,h,c)
+
+    if far:
+        band(2.8,7.06,.05,'ebbb94',32)
+        band(5.74,6.68,.065,VIOLET,32)
+    else:
+        band(2.8,7.06,.023,'915e52')
+        for i in range(8):
+            lo=3.04+.45*i
+            n=40+i*6
+            for j in range(n):
+                a=(j+.5*(i%2))*tau/n
+                tile(a+.002,a+tau/n-.002,lo+.014,lo+.437,.056,
+                     rng.choice(('e0ac86','efc598','d69573','efb892','ffdebe')))
+        for i in range(80):
+            a=i*tau/80
+            tile(a+.002,a+tau/80-.002,6.69,7.06,.056,'f3c29c')
+            tile(a+.002,a+tau/80-.002,5.78,6.65,.063,INDIGO if i%2 else '57308a')
+            b=a+tau/80
+            face([point(a,7.06,-.13),point(b,7.06,-.13),point(b,7.06,.056),point(a,7.06,.056)],'d09976')
+        band(5.73,5.82,.078,LIGHT)
+        band(6.59,6.67,.078,GOLD)
+    for i in range(24):
+        with local(yaw=tau*i/24):
+            if i%6==0:
+                post(0,.069,6.21,.88,.026,GOLD,24)
+                post(0,.095,6.21,.805,.011,INDIGO,24)
+                with local(y=.112,z=6.21,tilt=-pi/2):
+                    star(0,0,0,.735,LIGHT)
+            else:
+                face([(-.29,.09,6.2),(0,.09,6.49),(.29,.09,6.2)],GOLD)
+                face([(-.29,.09,6.2),(.29,.09,6.2),(0,.09,5.91)],LIGHT)
+
+
 ASSETS = {
+    'pacha_bookshop':bookshop,
+    'pacha_moonlamp':moonlamp,
+    'pacha_mosaic':mosaic,
     'pacha_wizards_spire':tower,
     'pacha_spellbook_stall':stall,
     'pacha_fennel_workshop':workshop,

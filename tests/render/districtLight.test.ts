@@ -23,14 +23,23 @@ it('projects the same sheet on terrain and raised paving through the prop fade',
   const ground = terrainMaterial(new THREE.Texture(), new THREE.Texture(), ['grass', 'dirt', 'rock', 'path'], undefined, sheet);
   const stones = new THREE.MeshStandardMaterial();
   patchPaving(stones, sheet);
+  const limestone = new THREE.MeshStandardMaterial();
+  patchPaving(limestone, sheet, true);
+  expect(limestone.customProgramCacheKey()).not.toBe(stones.customProgramCacheKey());
   const paving = fadeMaterial(stones, { cam: { value: new THREE.Vector3() }, time: { value: 0 } });
-  for (const material of [ground, paving]) {
+  for (const material of [ground, paving, limestone]) {
     const { vertexShader, fragmentShader } = THREE.ShaderLib.standard;
     const shader = { vertexShader, fragmentShader, uniforms: {} } as THREE.WebGLProgramParametersWithUniforms;
     material.onBeforeCompile(shader, {} as THREE.WebGLRenderer);
     expect(shader.uniforms.tDistrict.value).toBe(sheet);
     expect(shader.fragmentShader).toContain('texture2D(tDistrict');
     expect(shader.vertexShader).toContain('flat varying vec4 vDistrict');
+    expect(shader.vertexShader).not.toMatch(/undefined|NaN/);
+    if (material === ground) {
+      expect(shader.vertexShader.match(/vMeadow = vec3/g)).toHaveLength(tiles.length + 1);
+    } else {
+      expect(shader.vertexShader).not.toContain('vMeadow');
+    }
     if (material === paving) expect(shader.vertexShader).toContain('vPropFade');
     material.dispose();
   }
