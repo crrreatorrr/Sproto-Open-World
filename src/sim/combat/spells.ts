@@ -1,9 +1,11 @@
+import { EMERALD } from '../../content/world/starwell';
+import { rayCapsule } from './ballistics';
 import { STAFFS } from '../../content/combat';
 import { PROTECTION_SPELLS, SKILL_EFFECT, protectionMult } from '../../content/progression';
 import { charmOf, knowsSpell, staffOf } from '../systems/rpg';
 import { ENEMIES } from '../../content/enemies';
 import { staffSpellMult } from '../../content/packs/c2';
-import { SPELL_BASE, SPELLS, WOVEN, type SpellDef, type SpellId } from '../../content/spells';
+import { SPELL_BASE, SPELLS, WOVEN, weaponSpell, type SpellDef, type SpellId } from '../../content/spells';
 import { DT } from '../../content/tuning';
 import { idleInput, type InputCommand } from '../commands';
 import type { Entity } from '../entity';
@@ -44,7 +46,7 @@ function aimPoint(from: Vec3, t: Entity, speed: number): Vec3 {
 
 /** The numbers a cast uses: the spell's, changed by the caster's Pacha staff trait. */
 export function castDef(p: Entity | undefined, id: SpellId): SpellDef {
-  return traitSpellDef(p, SPELLS[id]);
+  return traitSpellDef(p, weaponSpell(p?.progress?.equipment.staff, id));
 }
 
 /** Spell power: SPELL_BASE × the staff's spellPower (and trait) × (1 + 0.04 · Spell Power) × MV, ×1.2 when woven (more with Scholar's Knot). */
@@ -64,7 +66,7 @@ export function startCast(ctx: CombatCtx, p: Entity, id: SpellId): boolean {
   const c = p.combat!;
   const v = p.vitals!;
   const def = SPELLS[id];
-  if (!knowsSpell(p, id)) {
+  if (!knowsSpell(p, id) && !(id === 'bolt' && p.progress?.equipment.staff === EMERALD)) {
     ctx.events.push({ type: 'refused', entity: p.id, action: 'cast', reason: `You haven't learned ${def.name} yet.` });
     return false;
   }
@@ -85,7 +87,7 @@ export function startCast(ctx: CombatCtx, p: Entity, id: SpellId): boolean {
 
 /** Pay for a cast and start it (a staff's, or a gun's trigger in Pacha). */
 export function beginCast(ctx: CombatCtx, p: Entity, id: SpellId, woven: boolean, cost: number): void {
-  const def = SPELLS[id];
+  const def = castDef(p, id);
   p.vitals!.mana -= cost;
   // Weaver: a woven cast is a quarter faster.
   const release = woven ? Math.max(1, Math.round(def.wovenRelease / (classMods(p)?.wovenCastSpeedMult ?? 1))) : def.release;
@@ -187,12 +189,38 @@ export function advanceCast(ctx: CombatCtx, p: Entity, cmd: InputCommand, physic
   if (a.t >= a.release + def.recovery) c.action = null;
 }
 
-function spellInfo(id: SpellId, base: number, from: Vec3, woven: boolean): HitInfo {
-  const def = SPELLS[id];
+function spellInfo(def: SpellDef, base: number, from: Vec3, woven: boolean): HitInfo {
+  const id = def.id;
   return {
     move: id, base, kind: 'arcane', poise: def.poise, hitstun: def.knockdown ? 45 : 20, knockdown: !!def.knockdown, pushback: def.knockdown ? 1.5 : 0.3,
     hitstop: 0, unblockable: true, heavy: id === 'blast', crit: false, mana: 0, from, projectile: true, ...(woven ? { woven: true } : {}),
   };
+}
+
+/** A straight beam from the caster to the nearest body or solid surface.
+ * Use the staff targeting path above, including the camera ray and hard lock. */
+function emeraldRay(ctx: CombatCtx, p: Entity, physics: PhysicsWorld, aim: Vec3, range: number, power: number, woven: boolean): void {
+  const from = toWorld(p.tf.pos, p.tf.yaw, [0, 1.35, 0]);
+  const dir = { x: aim.x - from.x, y: aim.y - from.y, z: aim.z - from.z };
+  const len = Math.hypot(dir.x, dir.y, dir.z);
+  if (len < 1e-5) return;
+  dir.x /= len;
+  dir.y /= len;
+  dir.z /= len;
+  let distance = physics.raycast(from, dir, range)?.distance ?? range;
+  let hit: Entity | undefined;
+  for (const e of ctx.entities) {
+    if (!e.body || !e.vitals || !enemyOf(p, e) || e.boss?.under || e.brain?.held) continue;
+    const { x, y, z } = e.tf.pos;
+    const d = rayCapsule(from, dir, x, z, y, y + e.body.height, e.body.radius);
+    if (d >= 0 && d < distance) {
+      distance = d;
+      hit = e;
+    }
+  }
+  const to = { x: from.x + dir.x * distance, y: from.y + dir.y * distance, z: from.z + dir.z * distance };
+  ctx.events.push({ type: 'emeraldRay', entity: p.id, from, to });
+  if (hit) resolveHit(ctx, p, hit, { ...spellInfo(castDef(p, 'bolt'), power, from, woven), contact: { a: to, b: to, radius: 0.045 } });
 }
 
 /** A spell projectile's look. */
@@ -212,6 +240,11 @@ function fire(ctx: CombatCtx, p: Entity, id: SpellId, woven: boolean, target: En
   if (point && flatDist(p.tf.pos, point) > 1) p.tf.yaw = yawTo(p.tf.pos, point);
   if (echo === undefined && firePower(ctx, p, id, power, physics, spawn)) return false;
   if (def.projectile) {
+    if (id === 'bolt' && p.progress?.equipment.staff === EMERALD) {
+      const aim = point ?? (target ? chest(target) : toWorld(p.tf.pos, p.tf.yaw, [0, 1.35, 10]));
+      emeraldRay(ctx, p, physics, aim, def.projectile.range, power, woven);
+      return true;
+    }
     const from = toWorld(p.tf.pos, p.tf.yaw, [0, 1.35, 0.6]);
     const sp = def.projectile.speed;
     const aim = point ?? (target ? aimPoint(from, target, sp) : toWorld(p.tf.pos, p.tf.yaw, [0, 1.35, 10]));
@@ -244,7 +277,7 @@ function fire(ctx: CombatCtx, p: Entity, id: SpellId, woven: boolean, target: En
       // The ring runs along the ground: it can't reach a flier overhead.
       if (Math.abs(e.tf.pos.y - at.y) > def.nova.radius + (e.body?.height ?? 1.8)) continue;
       if (behindWall(physics, at, e)) continue;
-      const out = resolveHit(ctx, p, e, spellInfo(id, power, at, woven));
+      const out = resolveHit(ctx, p, e, spellInfo(def, power, at, woven));
       if (out !== 'hit') continue;
       if (def.status && e.combat?.action?.kind !== 'dead') applyStatus(ctx, e, def.status.id, def.status.stacks, p.id);
       const dx = e.tf.pos.x - at.x, dz = e.tf.pos.z - at.z;
@@ -263,7 +296,7 @@ function fire(ctx: CombatCtx, p: Entity, id: SpellId, woven: boolean, target: En
     for (let i = 0; cur && i <= def.chain.jumps; i++) {
       points.push(chest(cur));
       hit.push(cur.id);
-      const out = resolveHit(ctx, p, cur, spellInfo(id, power * mult, points[points.length - 2], woven));
+      const out = resolveHit(ctx, p, cur, spellInfo(def, power * mult, points[points.length - 2], woven));
       if (out === 'hit' && def.status && cur.combat?.action?.kind !== 'dead') applyStatus(ctx, cur, def.status.id, def.status.stacks, p.id);
       mult *= def.chain.falloff;
       const from: Entity = cur;

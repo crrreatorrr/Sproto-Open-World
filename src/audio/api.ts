@@ -265,6 +265,7 @@ export const EVENT_OWNER: Record<SimEvent['type'], Owner> = {
   jetPart: 'world', spellLearned: 'world', spellEquipped: 'world', spellAttuned: 'world', skillSpent: 'world',
   skillPoints: 'world', skillsReset: 'world', perk: 'world', masteryRank: 'world',
   // deliberately silent
+  emeraldTaken: 'silent', emeraldRay: 'silent',
   xp: 'silent', godMode: 'silent', trigger: 'silent',
 } as const;
 

@@ -11,7 +11,10 @@ import { SPROUTVALE_CONTENT as C } from '../../src/content/world/sproutvaleConte
 import { accountSaveCloudBody } from '../../src/save/accountSave';
 import { migrate } from '../../src/save/migrations';
 import { signalCondor } from '../../src/sim/systems/condor';
-import { choose } from './m3Helpers';
+import { BTN } from '../../src/sim/commands';
+import { STARWELL } from '../../src/content/world/starwell';
+import { TICK_HZ } from '../../src/content/tuning';
+import { choose, ui } from './m3Helpers';
 import type { SimWorld } from '../../src/sim/SimWorld';
 import { bakedWorld, buy, die, hunt, playQuest, prog, reload, rest, standAt, statusOf, talk, tick, use } from './quests-helpers';
 
@@ -125,6 +128,12 @@ describe('every quest, start to finish, on the baked world', () => {
     buy(w, 'tome_seeker_swarm');
     buy(w, 'staff_nobu');
     buy(w, 'staff_brick_phone');
+    // Visit the well and collect its staff with the same input used to start the hoist.
+    standAt(w, 243.6, 88.15);
+    for (let i = 0; i < 30; i++) tick(w);
+    tick(w, ui([], BTN.light));
+    for (let i = 0; i < STARWELL.seconds * TICK_HZ; i++) tick(w);
+    expect(tick(w, ui([], BTN.light))).toContainEqual({ type: 'emeraldTaken', entity: w.playerEntity(0)!.id });
     const p = prog(w);
     // Pacha's spells are sold only in the Grand Wizard's Spellbook (tests/sim/pacha-spells.test.ts).
     const pacha = new Set<string>(PACHA_SPELL_IDS);

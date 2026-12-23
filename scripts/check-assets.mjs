@@ -128,6 +128,7 @@ for (const file of RESIDENT_ART) {
   }
 }
 const OWN = new Set([
+  'models/interactables/wish_gem.glb',
   ...RESIDENT_ART,
   'textures/environment/districts.webp', 'textures/environment/meadow.webp',
   // Original Moonlit Shrine menu paintings.
