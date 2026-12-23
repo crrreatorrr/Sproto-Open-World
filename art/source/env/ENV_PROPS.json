@@ -105,6 +105,14 @@
       "kit": "enchanted",
       "landmark": false
     },
+    "mountains_beacon": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "mountains_bellgate": {
+      "kit": "enchanted",
+      "landmark": false
+    },
     "mountains_eyrie_camp": {
       "kit": "enchanted",
       "landmark": false
@@ -112,6 +120,10 @@
     "mountains_fountain": {
       "kit": "enchanted",
       "landmark": true
+    },
+    "mountains_starrail": {
+      "kit": "enchanted",
+      "landmark": false
     },
     "mountains_tarnhollow_inn": {
       "kit": "enchanted",
