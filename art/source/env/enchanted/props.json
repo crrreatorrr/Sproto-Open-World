@@ -79,6 +79,9 @@
   "pacha_arena_storm": {
     "landmark": false
   },
+  "pacha_bookshop": {
+    "landmark": false
+  },
   "pacha_fennel_workshop": {
     "landmark": false,
     "building": "bld_fennel_workshop"
@@ -100,6 +103,12 @@
     "landmark": false
   },
   "pacha_moon_gate": {
+    "landmark": false
+  },
+  "pacha_moonlamp": {
+    "landmark": false
+  },
+  "pacha_mosaic": {
     "landmark": false
   },
   "pacha_root_bridge": {

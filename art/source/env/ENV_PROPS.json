@@ -225,6 +225,10 @@
       "kit": "enchanted",
       "landmark": false
     },
+    "pacha_bookshop": {
+      "kit": "enchanted",
+      "landmark": false
+    },
     "pacha_fennel_workshop": {
       "kit": "enchanted",
       "landmark": false
@@ -254,6 +258,14 @@
       "landmark": false
     },
     "pacha_moon_gate": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "pacha_moonlamp": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "pacha_mosaic": {
       "kit": "enchanted",
       "landmark": false
     },
