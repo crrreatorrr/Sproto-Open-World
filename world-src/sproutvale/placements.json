@@ -18,7 +18,7 @@
     "grove_boulder": { "model": "grove_boulder", "collider": { "kind": "cylinder", "radius": 0.9, "height": 1.6 }, "footprint": 1.2 },
     "grove_stones": { "model": "grove_stones", "collider": { "kind": "none" }, "footprint": 1.5 },
     "market_stall": { "model": "sprout_stall", "detailAfterPlay": true, "collider": { "kind": "box", "half": [1.35, 1.2, 0.85] }, "footprint": 1.8 },
-    "fountain": { "model": "sprout_fountain", "detailAfterPlay": true, "collider": { "kind": "cylinder", "radius": 4.64, "height": 0.966 }, "footprint": 5.32 },
+    "fountain": { "model": "sprout_fountain", "detailAfterPlay": true, "collider": { "kind": "cylinder", "radius": 4.64, "height": 1.32 }, "footprint": 5.32 },
     "bench": { "model": "bench", "collider": { "kind": "box", "half": [0.9, 0.55, 0.3] }, "footprint": 1.1 },
     "cart": { "model": "cart", "collider": { "kind": "box", "half": [1.7, 0.7, 0.9] }, "footprint": 2 },
     "lantern_post": { "model": "lantern_post", "collider": { "kind": "cylinder", "radius": 0.18, "height": 3.4 }, "footprint": 0.6 },

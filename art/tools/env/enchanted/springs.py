@@ -318,13 +318,13 @@ class Spring(Green):
 
 
 if __name__ == '__main__':
-    from enchanted.crown import Crown
+    from enchanted.glass_orchard import GlassOrchard
     names = ('sprout_fountain','bellmere_fountain','sprout_well','bellmere_well','river_well')
     for name in ek.only_args() or names:
         assert name in names
         for distant in (False,True):
             ek.reset()
-            model=(Crown if name=='sprout_fountain' else Spring)(name,distant)
+            model=(GlassOrchard if name=='sprout_fountain' else Spring)(name,distant)
             fountain=name.endswith('_fountain')
             if fountain:model.fountain()
             else:model.well()

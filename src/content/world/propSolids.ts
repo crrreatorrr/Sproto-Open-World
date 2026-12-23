@@ -61,13 +61,17 @@ const rope = (half: number, width: number, sag: number, y: number) =>
 /** Physical subparts at scale one, in GLB coordinates measured from the mesh pivot. Simple
  * props keep the manifest's primitive. The quarry's lock barrier is owned by the quest system. */
 const PROFILES: Record<string, LocalShape[]> = {
-  // The broad basins are low enough to jump onto. Upper bowls have their own narrower solids.
+  // The cisterns and upper structures have separate collision profiles.
   sprout_fountain: [
     // Palace Green has two shallow treads outside the raised sitting rim.
-    post(0, 0, 5.32, 0, 0.15), post(0, 0, 5, 0.15, 0.32), post(0, 0, 4.64, 0.32, 0.966),
-    post(0, 0, 0.78, 0.96, 1.88), post(0, 0, 1.65, 1.88, 2.18), post(0, 0, 2.34, 2.18, 2.83),
-    post(0, 0, 0.53, 2.83, 3.18), post(0, 0, 1.26, 3.18, 3.76), post(0, 0, 0.715, 3.76, 4.51),
-    post(0, 0, 0.37, 4.51, 5.94),
+    post(0, 0, 5.32, 0, 0.15), post(0, 0, 5, 0.15, 0.32), post(0, 0, 4.64, 0.32, 1.32),
+    post(0, 0, 1.2, 1.32, 2.22), post(0, 0, 0.78, 2.22, 6.58),
+    ...Array.from({ length: 8 }, (_, i) => {
+      const angle = (i + 0.5) * Math.PI / 4;
+      return post(2.96 * Math.sin(angle), 2.96 * Math.cos(angle), 0.22, 1.32, 6.58);
+    }),
+    post(0, 0, 3.0, 6.58, 7.45), post(0, 0, 2.2, 7.45, 8.45),
+    post(0, 0, 1.1, 8.45, 10.28), post(0, 0, 0.47, 10.28, 13.01),
   ],
   bellmere_fountain: [
     post(0, 0, 3.5, 0, 0.815), post(0, 0, 0.54, 0.8, 1.58), post(0, 0, 1.57, 1.58, 2.04),
