@@ -23,15 +23,19 @@ export interface WorldLook {
 // Colour key for each district in the projection sheet. Warm sunlit
 // surfaces contrast with skylight under the eaves. Fade back to the shared
 // daylight palette before reaching the next settlement.
+// Sun, skylight, reflected colour, then the two intensity scales.
+// A soft fill opens the shaded sides of timber buildings without adding lights.
 const DISTRICT_PALETTE = {
-  sproutvale: [0xffdd91, 0xfff2dc, 0xffbc85],
-  town: [0xffdb98, 0xdce5ff, 0xad7964],
-  river: [0xffe7ac, 0xccefff, 0xa89263],
-  mountains: [0xffdfab, 0xc6dcff, 0x8d91af],
-  waterfalls: [0xffe6b4, 0xbbe9ff, 0x719795],
-  zen: [0xffdaa5, 0xffede4, 0xd28868],
-  pacha: [0xffcd8d, 0xe6ccff, 0xb3799f],
+  sproutvale: [0xffdd91, 0xfff2dc, 0xffbc85, 1.28, 1.12],
+  town: [0xffe4a6, 0xfff3ed, 0xf0ac75, 1.22, 1.17],
+  river: [0xffe6a3, 0xe1f7ff, 0xd5b178, 1.20, 1.11],
+  mountains: [0xffedce, 0xc4deff, 0xabc1e3, 1.12, 1.24],
+  waterfalls: [0xffedbf, 0xc7f2ff, 0x7ac5bc, 1.18, 1.16],
+  zen: [0xffd289, 0xffede5, 0xe98962, 1.16, 1.08],
+  pacha: [0xffcf99, 0xf1d8ff, 0xdba6ee, 1.16, 1.14],
 } as const;
+const hall = districtLight.tiles.find(([id]) => id === 'rootdeep')!;
+const underground = worldLight({ storm: false, cave: true, shadows: false }, { near: 0, far: 0, farPlane: 0 });
 const daylight = worldLight({ storm: false, cave: false, shadows: true }, { near: 0, far: 0, farPlane: 0 });
 /** Daylight sky colours overhead and at the horizon. */
 const SKY_TOP = new THREE.Color(0x4f8fd6);
@@ -338,16 +342,27 @@ export class Renderer {
         const distance = Math.hypot(target.x - Number(x), target.z - Number(z));
         const blend = 1 - THREE.MathUtils.smoothstep(distance, Number(size)*0.48, Number(size)*1.08);
         if (blend <= 0) continue;
-        // Sunlit orchard and warm reflected light from the terracotta court.
-        if (id === 'sproutvale') {
-          this.sun.intensity *= 1 + 0.28 * blend;
-          this.hemi.intensity *= 1 + 0.12 * blend;
-        }
-        const [sun, sky, bounce] = DISTRICT_PALETTE[id as keyof typeof DISTRICT_PALETTE];
+        const [sun, sky, bounce, key, fill] = DISTRICT_PALETTE[id as keyof typeof DISTRICT_PALETTE];
+        this.sun.intensity *= 1 + (key - 1) * blend;
+        this.hemi.intensity *= 1 + (fill - 1) * blend;
         this.sun.color.lerp(this.localTint.setHex(sun), blend);
         this.hemi.color.lerp(this.localTint.setHex(sky), blend);
         this.hemi.groundColor.lerp(this.localTint.setHex(bounce), blend);
       }
+    } else if (this.cave && !this.dream) {
+      // The mushroom canopy lights the hall from above. Return to the
+      // usual cave darkness along its approaches, including during storms.
+      const distance = Math.hypot(target.x - Number(hall[1]), target.z - Number(hall[2]));
+      const glow = 1 - THREE.MathUtils.smoothstep(distance, Number(hall[3]) * 0.23, Number(hall[3]) * 0.56);
+      // Keep the far stalls visible across the fountain without revealing
+      // more of the tunnels when the player leaves Lantern Hall.
+      if (this.scene.fog instanceof THREE.Fog) {
+        this.scene.fog.near = underground.fogNear + 10 * glow;
+        this.scene.fog.far = underground.fogFar + 19 * glow;
+      }
+      this.hemi.intensity = underground.hemiIntensity + 0.41 * glow;
+      this.hemi.color.setHex(underground.hemiColor).lerp(this.localTint.setHex(0xa8ddff), glow);
+      this.hemi.groundColor.setHex(underground.hemiGround).lerp(this.localTint.setHex(0xad76c9), glow);
     }
     const box = this.sun.shadow.camera;
     const at = snapToShadowTexels(target, this.sunOffset, (box.right - box.left) / this.sun.shadow.mapSize.x);
