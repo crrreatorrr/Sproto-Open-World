@@ -357,6 +357,10 @@
       "kit": "giant-groves",
       "landmark": false
     },
+    "rootdeep_cap_shop": {
+      "kit": "enchanted",
+      "landmark": false
+    },
     "rootdeep_chandelier_fungus": {
       "kit": "giant-groves",
       "landmark": false
@@ -377,8 +381,16 @@
       "kit": "sproutvale-details",
       "landmark": false
     },
+    "rootdeep_honeybells": {
+      "kit": "enchanted",
+      "landmark": false
+    },
     "rootdeep_lantern_pods": {
       "kit": "sproutvale-details",
+      "landmark": false
+    },
+    "rootdeep_living_arch": {
+      "kit": "enchanted",
       "landmark": false
     },
     "sprout_apple": {

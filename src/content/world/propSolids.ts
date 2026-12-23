@@ -101,6 +101,19 @@ const PROFILES: Record<string, LocalShape[]> = {
     box([0.11, 6.8, -1.09], [1.98, 1.26, 1]),
     post(0.25, -0.62, 0.46, 8.06, 9.61),
   ],
+  rootdeep_cap_shop: [
+    post(0, 0, 2.28, 0, 2.79), post(0, 0, 2.95, 2.79, 3.34),
+    post(0, 0, 1.67, 3.34, 4.39), post(0, 0, 0.74, 4.39, 4.76),
+    post(0, 2.27, 1.04, 0, 0.13), post(0, 2.19, 0.85, 0.13, 0.254),
+  ],
+  rootdeep_living_arch: [
+    ...[-1, 1].flatMap(side => [
+      post(5.55 * side, 0, 1.21, 0, 1.42), post(4.84 * side, 0, 0.9, 1.42, 3.57),
+      post(4.15 * side, 0, 0.86, 3.57, 4.97),
+      box([2.49 * side, 5.67, 0], [2.06, 0.79, 0.76], 0, -side * 0.48),
+    ]),
+    post(0, 0, 0.91, 5.84, 7.29),
+  ],
   rootdeep_fountain: [
     // Leave the water ribbons and drifting spores passable.
     post(0, 0, 3.15, 0, 0.95), post(0, 0, 0.93, 0.95, 1.37),

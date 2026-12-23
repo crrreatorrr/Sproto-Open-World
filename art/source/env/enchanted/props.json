@@ -141,6 +141,15 @@
   "river_well": {
     "landmark": false
   },
+  "rootdeep_cap_shop": {
+    "landmark": false
+  },
+  "rootdeep_honeybells": {
+    "landmark": false
+  },
+  "rootdeep_living_arch": {
+    "landmark": false
+  },
   "rootdeep_dreamgate": {
     "landmark": false,
     "building": "bld_dreamgate"
