@@ -43,7 +43,7 @@ export function terrainMaterial(grass: THREE.Texture, rock: THREE.Texture, splat
     shader.uniforms.splatRemap = { value: remap };
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec4 splat;\nattribute vec2 wuv;\nuniform mat4 splatRemap;\nvarying vec4 vSplat;\nvarying vec3 vWorldUv;\nflat varying vec4 vDistrict;\nvarying vec4 vSlope;' + finishVaryings)
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSlope = vec4(position.y, normal.y, normal.x, normal.z); vDistrict = vec4(-100.0, -100.0, 1.0, 0.0); vec2 delta;\n' + districtUv + groundFinish + '\nvSplat = splatRemap * splat;\nvWorldUv = vec3(wuv, sin(wuv.x * 0.37 + sin(wuv.y * 0.53)) + sin(wuv.y * 0.29 - wuv.x * 0.19));');
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSlope = vec4(position.y, normal.y, normal.x, normal.z); vDistrict = vec4(-100.0, -100.0, 1.0, 0.0); vec2 delta;\n' + terrainProjection + '\nvSplat = splatRemap * splat;\nvWorldUv = vec3(wuv, sin(wuv.x * 0.37 + sin(wuv.y * 0.53)) + sin(wuv.y * 0.29 - wuv.x * 0.19));');
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform sampler2D tDistrict;\nuniform sampler2D tGrass;\nuniform sampler2D tRock;\nvarying vec4 vSplat;\nvarying vec3 vWorldUv;\nflat varying vec4 vDistrict;\nvarying vec4 vSlope;' + finishVaryings)
       .replace('#include <map_fragment>', SPLAT_GLSL);
@@ -75,16 +75,9 @@ export function terrainMaterial(grass: THREE.Texture, rock: THREE.Texture, splat
         );
     }
   };
-  mat.customProgramCacheKey = () => (mask ? 'terrain-splat-v6-fade' : 'terrain-splat-v6');
+  mat.customProgramCacheKey = () => (mask ? 'terrain-splat-v7-fade' : 'terrain-splat-v7');
   return mat;
 }
-
-// Offset each square in the light sheet. Select at the vertex, never per
-// fragment. The outermost strip is unpainted so adjacent tiles cannot bleed.
-const districtUv = tiles.map(([, x, z, size], i) => /* glsl */ `
-  delta = (wuv - vec2(${Number(x).toFixed(2)}, ${Number(z).toFixed(2)})) / ${Number(size).toFixed(2)};
-  if (max(abs(delta.x), abs(delta.y)) < 0.6)
-    vDistrict = vec4(${Number(x).toFixed(2)}, ${Number(z).toFixed(2)}, ${Number(size).toFixed(2)}, ${i}.0);`).join('\n');
 
 // Linear colour multipliers for the local meadow and road, followed by
 // the length of the paving stones in metres. Assigned once per vertex.
@@ -99,13 +92,24 @@ const finishes: Record<string, readonly [number, number, number, number, number,
   rootdeep:   [0.75, 0.94, 1.56, 0.82, 0.81, 1.28, 1.14],
 };
 const finishVaryings = 'flat varying vec3 vMeadow; flat varying vec4 vRoad;';
-const groundFinish = tiles.map(([name], index) => {
-  const [r, g, b, ...road] = finishes[name];
-  return `${index ? 'else ' : ''}if (vDistrict.w == ${index}.0) {
-    vMeadow = vec3(${r}, ${g}, ${b});
-    vRoad = vec4(${road.join(', ')});
+// Resolve the tile and surface finish together at the vertex. Raised paving
+// only needs the tile coordinates to share the ground's light and shade.
+function districtProjection(terrain: boolean): string {
+  const defaults = terrain ? 'vMeadow = vec3(1.0); vRoad = vec4(1.0);' : '';
+  return defaults + tiles.map(([name, x, z, size], i) => {
+    const [r, g, b, ...road] = finishes[name];
+    const origin = `vec2(${Number(x).toFixed(2)}, ${Number(z).toFixed(2)})`;
+    const width = Number(size).toFixed(2);
+    return /* glsl */ `
+  delta = (wuv - ${origin}) / ${width};
+  if (max(abs(delta.x), abs(delta.y)) < 0.6) {
+    vDistrict = vec4(${origin}, ${width}, ${i}.0);
+    ${terrain ? `vMeadow = vec3(${r}, ${g}, ${b}); vRoad = vec4(${road.join(', ')});` : ''}
   }`;
-}).join('\n');
+  }).join('\n');
+}
+const terrainProjection = districtProjection(true);
+const pavingProjection = districtProjection(false);
 
 const districtSample = /* glsl */ `
   vec2 localUv = (p - vDistrict.xy) / vDistrict.z;
@@ -187,7 +191,7 @@ export function patchPaving(material: THREE.Material, light: THREE.Texture, lime
         vec2 wuv = streetXZ;
         vec2 delta;
         vDistrict = vec4(-100.0, -100.0, 1.0, 0.0);
-        ${districtUv}`);
+        ${pavingProjection}`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform sampler2D tDistrict;\n' + varyings)
       .replace('#include <color_fragment>', `#include <color_fragment>

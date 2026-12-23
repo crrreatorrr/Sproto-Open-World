@@ -59,12 +59,12 @@ for (const [index,[name,X,Z,width]] of tiles.entries()) {
     if (Math.max(Math.abs(cell.cx*64+32-X),Math.abs(cell.cz*64+32-Z)) > width/2+70) continue;
     for (const [key,packed] of Object.entries(read('public/'+cell.json).props)) {
       const {path,size:bounds} = region.props[key];
-      if (!path.endsWith('.glb') || bounds[1] < .16 || /bridge|cobble|bellmere_mosaic|sprout_piazza|sprout_walk|waterfall|terrace_wall|cliff|mist_sheet/.test(key)) continue;
+      if (!path.endsWith('.glb') || bounds[1] < .16 || /bridge|cobble|bellmere_mosaic|wf_moon_rug|sprout_piazza|sprout_walk|waterfall|terrace_wall|cliff|mist_sheet/.test(key)) continue;
       for (let i = 0; i < packed.length; i += 5) {
         const x = packed[i]-X, z = packed[i+2]-Z, yaw = packed[i+3], scale = packed[i+4];
         if (Math.max(Math.abs(x),Math.abs(z)) > width/2 + Math.max(...bounds)*scale) continue;
         const cx = x*ppm+N/2, cz = z*ppm+N/2;
-        if (/lantern|lamp|sprout_standard|glowstone|crystal|fire_ring|brazier/.test(key)) lights.push([cx,cz,ppm*(cave ? 1.62 : 1.6)]);
+        if (/lantern|lamp|mountains_beacon|sprout_standard|glowstone|crystal|fire_ring|brazier/.test(key)) lights.push([cx,cz,ppm*(cave ? 1.62 : 1.6)]);
         const C = Math.cos(yaw)*scale*ppm, S = Math.sin(yaw)*scale*ppm;
         if (key === 'sprout_bed') {
           for (const end of [-2.71, 2.71]) lights.push([cx + end*C + .37*S, cz - end*S + .37*C, ppm*1.4]);

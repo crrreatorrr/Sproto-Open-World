@@ -146,13 +146,21 @@ interface Fill {
 }
 
 const BLACK = new THREE.Color(0);
-const isCourtyard = (path: string) => /(?:bellmere_(?:mosaic|standard|urn)|river_(?:baker_cottage|fruit_cart|flower_rail)|zen_(?:teahouse|belfry|lantern_screen)|sprout_(?:piazza|walk|standard|bed|blossom|apple|produce))\.glb$/.test(path);
-const isFacade = (path: string) => isCourtyard(path) || /_(?:house(?:_\w+)?|cottage|palace|inn|barn|silo|pagoda|temple|tower|workshop|tent|stall|spire|well|fountain|shed)\.glb$/.test(path);
+const COURTYARD = new Set([
+  'sprout_piazza', 'sprout_walk', 'sprout_standard', 'sprout_bed', 'sprout_blossom', 'sprout_apple', 'sprout_produce',
+  'bellmere_mosaic', 'bellmere_standard', 'bellmere_urn',
+  'river_baker_cottage', 'river_fruit_cart', 'river_flower_rail',
+  'zen_teahouse', 'zen_belfry', 'zen_lantern_screen',
+  'mountains_bellgate', 'mountains_beacon', 'mountains_starrail',
+  'wf_telescope', 'wf_moon_rug', 'wf_crystal_lantern',
+].map(name => `models/props/${name}.glb`));
+const isFacade = (path: string) => (COURTYARD.has(path) && path.startsWith('models/props/sprout_')) ||
+  /_(?:mosaic|teahouse|belfry|bellgate|house(?:_\w+)?|cottage|palace|inn|barn|silo|pagoda|temple|tower|workshop|tent|stall|spire|well|fountain|shed)\.glb$/.test(path);
 
 const SCRATCH_A = new THREE.Vector4(), SCRATCH_B = new THREE.Vector4();
 
 /** Kinds that never cast: the quarry's rock walls alone cost 158k shadow triangles. */
-const NO_SHADOW: ReadonlySet<string> = new Set(['quarry_rock', 'bellmere_mosaic', 'sprout_piazza', 'sprout_walk']);
+const NO_SHADOW: ReadonlySet<string> = new Set(['quarry_rock', 'bellmere_mosaic', 'wf_moon_rug', 'sprout_piazza', 'sprout_walk']);
 
 /**
  * The global prop instancer. ONE InstancedMesh per model across every loaded cell and every kind that
@@ -249,10 +257,9 @@ export class PropInstancer {
 
   private rangeOf(key: string, kind: PropKind): PropRange {
     const r = propRanges(kind, this.scale, coverageM(this.rings));
-    // Houses are read across a whole square. Keep painted facades visible
-    // across it without extending the draw distance of background clutter.
-    // Keep the court, avenues and their borders visible as one composition.
-    if (isCourtyard(kind.path)) r.far = Math.max(r.far, Math.min(140 * this.scale, coverageM(this.rings)));
+    // Keep the court visible across the square. Its smaller decorations can
+    // switch to their distant meshes sooner than the buildings behind them.
+    if (COURTYARD.has(kind.path)) r.far = Math.max(r.far, Math.min(140 * this.scale, coverageM(this.rings)));
     if (isFacade(kind.path)) {
       r.hd = Math.max(r.hd, Math.min(96 * this.scale, coverageM(this.rings) * 0.8, r.far - r.edge));
       r.band = 10;
