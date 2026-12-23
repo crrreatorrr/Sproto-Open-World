@@ -217,7 +217,10 @@ class Workshop:
                 layer.data[i].color=color
         if base is not None:obj=ek.join([base,obj],self.name)
         print(self.name,ek.triangles(obj),flush=True)
-        if not far: unwrap(obj, self.name)
+        if not far:
+            unwrap(obj, self.name)
+            if hasattr(self, 'finish_porcelain'):
+                self.finish_porcelain(mesh)
         ek.export_prop(obj,'enchanted/lod1' if far else 'enchanted',self.name,cap)
 
     @staticmethod

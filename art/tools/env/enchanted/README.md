@@ -12,7 +12,7 @@ These Blender scripts make 66 models. The world manifests place 65. The quest an
 | orchard.py | Sproutvale | 2 | Leaf-roofed cottage and timber harvest barn |
 | harvest.py | Sproutvale | 2 | Grain silo and raised water tower |
 | village.py | Sproutvale | 1 | Striped produce stall |
-| springs.py | Sproutvale, Bellmere, Willowrun | 5 | Tiered fountains and roofed wells |
+| springs.py | Sproutvale, Bellmere, Willowrun | 5 | Crown of Petals, Pearl Tide and roofed wells |
 
 ## Rebuild
 
@@ -50,3 +50,9 @@ Run `npm test -- tests/render/enchanted-buildings.test.ts tests/render/worldBatc
 ## Fountain and well water
 
 The near meshes use one extra material called `fx_water_spring`. Keep its UVs during compression. The U coordinate selects the effect. Ordinary pools use 0.01–0.23, jets 0.29–0.46, splash discs 0.53–0.73 and spray 0.81–0.99. Palace Green adds four ranges in the gaps. Its sunlit pools use 0.239–0.247, broad spillways 0.255–0.279, cut gems 0.772 and polished gold 0.791. Keep the last two stationary in the vertex shader. Jet V is the elapsed fraction of a parabolic flight. Droplets share one UV across every vertex of a drop so the shader moves them together. The vertex and fragment patches in `src/world/Water.ts` run on the shared water clock. Distant meshes use painted water without the shader.
+
+### Pearl Tide in Bellmere
+
+Run Blender in background mode with `-P art/tools/env/enchanted/springs.py -- bellmere_fountain` to generate both levels from `pearl.py`. Follow with `node tools/build-env-props.mjs enchanted` and `npm run bake:districts` to update the compressed meshes and market lighting. Use `bellmere_fountain` at the existing market location, facing +Z at scale 1.25.
+
+The asymmetric porcelain scroll supports two offset shell basins. Each dolphin feeds a different level. The upper spill turns on a porcelain shelf before entering the lower shell. The two spills below it fall into the main pool. Gilt and pearl use the existing gold and crystal UV ranges. The high-resolution sculpt uses the same profiles at increased sampling density and is excluded from the runtime assets.

@@ -119,74 +119,6 @@ class Spring(Green):
                 self.blade((0,y-.061,z-r*.37),(s*r*.68,y-.06,z+r*.42),
                            (.123*r*s,0,-.295*r),GOLD,'fff1aa')
 
-    def fountain(self):
-        # A low sitting rim, darker glazed recess and a segmented upper coping.
-        r = 3.5
-        count = 32
-        self.frame()
-        if self.far:
-            self.lathe(0,0,[(0,r,PLINTH),(.23,r,SHADE),(.28,r-.18,LIMESTONE),
-                            (.6,r-.18,self.dark),(.71,r-.09,IVORY),(.76,r-.42,LIMESTONE)],16)
-        else:
-            self.lathe(0,0,[(-.07,r-.15,PLINTH),(.08,r,PLINTH),(.17,r, SHADE),(.22,r-.06,LIMESTONE),
-                            (.22,r-.19,IVORY),(.29,r-.24,SHADE),(.35,r-.22,BRASS),
-                            (.54,r-.22,self.enamel),(.59,r-.19,GOLD),(.63,r-.14,LIMESTONE)],count)
-            self.masonry(r-.48,r-.075,.61,.205,count,0,[IVORY,LIMESTONE,'efd6ad','e5caa3'])
-            self.skin(ring(r-.485,.74,count),ring(r-.485,.55,count),self.dark)
-            for i in range(count):
-                self.frame(angle=(i+.5)*tau/count)
-                if i%4==0:
-                    self.insignia(-r+.11,.455,.215)
-                else:
-                    self.kite(0,-(r-.22)*cos(pi/count)-.008,.446,.085,.081,GOLD)
-        self.pool(r-.435,.769 if self.far else .69,16 if self.far else count)
-
-        # Bellmere’s scalloped bowls on fluted columns with gilded rays.
-        tiers = [
-            (1.56,2.04,2.51,10),(.89,3.27,1.345,7),(.46,4.24,.735,4)]
-        bottom = .645
-        for idx,(size,z,impact,spouts) in enumerate(tiers):
-            self.frame()
-            n = 10 if self.far else spouts*3
-            stem = size*.25
-            if self.far:
-                self.lathe(0,0,[(bottom,stem*1.6,self.enamel),(z-.46,stem,IVORY),
-                               (z-.07,size,LIMESTONE),(z,size,GOLD)],n)
-            else:
-                self.lathe(0,0,[(bottom,stem*1.85,self.dark),(bottom+.1,stem*1.74,BRASS),
-                               (bottom+.165,stem*1.33,GOLD),(bottom+.2,stem*1.25,self.dark),
-                               (z-.57,stem,self.enamel),(z-.52,stem*1.36,GOLD),
-                               (z-.45,size*.53,LIMESTONE),(z-.22,size*.92,IVORY),
-                               (z-.17,size*.98,BRASS),(z-.115,size,self.enamel),
-                               (z-.064,size*1.024,GOLD),(z-.013,size,IVORY),
-                               (z,size*.93,LIMESTONE),(z-.058,size*.88,TEAL)],n)
-                for j in range(spouts*2):
-                    self.frame(angle=tau*(j+.5)/(spouts*2))
-                    self.blade((0,-stem*1.22,z-.56),(0,-size*.974,z-.18),
-                               (size*.139,0,0),self.dark,self.enamel)
-                    self.blade((0,-stem*1.34,bottom+.12),(0,-stem*1.105,z-.535),
-                               (stem*.39,0,0),BRASS,GOLD)
-            self.pool(size*.935,z-.028,12 if self.far else n)
-            if not self.far or idx==0:
-                for j in range(spouts if not self.far else 6):
-                    self.frame(angle=tau*j/(spouts if not self.far else 6)+idx*.41)
-                    if not self.far:
-                        self.rod((0,-size*.89,z-.065),(0,-size*1.036,z+.035),.112 if idx==0 else .076,BRASS,7)
-                    self.jet(size*(1.026 if not self.far else .96),z+.03,impact,bottom+.04,
-                             .265 if idx==0 else .115,.107 if idx==0 else .067,j%2)
-            bottom = z-.03
-
-        self.frame()
-        self.lathe(0,0,[(bottom,.165,BRASS),(bottom+.29,.117,self.dark),
-                        (bottom+.38,.16,GOLD)],8)
-        self.jewel(0,0,bottom+.57,.295,'50c3cf')
-        if not self.far:
-            for j in range(4):
-                self.frame(angle=pi*j/2)
-                self.star(0,-.148,bottom+.86,.334,GOLD)
-        self.frame()
-        self.rod((0,0,bottom+.5),(0,0,bottom+1.05),.036,GOLD,5)
-
     def pulley(self):
         for side in SIDES:
             x = side*1.205
@@ -319,12 +251,14 @@ class Spring(Green):
 
 if __name__ == '__main__':
     from enchanted.crown import Crown
+    from enchanted.pearl import Pearl
+    builders = {"sprout_fountain": Crown, "bellmere_fountain": Pearl}
     names = ('sprout_fountain','bellmere_fountain','sprout_well','bellmere_well','river_well')
     for name in ek.only_args() or names:
         assert name in names
         for distant in (False,True):
             ek.reset()
-            model=(Crown if name=='sprout_fountain' else Spring)(name,distant)
+            model=builders.get(name,Spring)(name,distant)
             fountain=name.endswith('_fountain')
             if fountain:model.fountain()
             else:model.well()
