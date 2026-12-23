@@ -5020,38 +5020,38 @@
   {
    "key": "zen_lantern",
    "at": [
-    237,
-    996
+    239.7,
+    997.8
    ],
    "yaw": 180,
-   "scale": 1
+   "scale": 1.13
   },
   {
    "key": "zen_lantern",
    "at": [
-    255,
-    996
+    252.3,
+    997.8
    ],
    "yaw": 180,
-   "scale": 1
+   "scale": 1.13
   },
   {
    "key": "zen_lantern",
    "at": [
-    278.5,
-    1004
+    279.8,
+    1004.7
    ],
    "yaw": 180,
-   "scale": 0.9
+   "scale": 1.12
   },
   {
    "key": "zen_lantern",
    "at": [
-    289.5,
-    1004
+    288.2,
+    1004.7
    ],
    "yaw": 180,
-   "scale": 0.9
+   "scale": 1.12
   },
   {
    "key": "zen_lantern",
@@ -5110,11 +5110,11 @@
   {
    "key": "zen_maple_orange",
    "at": [
-    222,
-    1019
+    222.4,
+    1018
    ],
    "yaw": -20,
-   "scale": 1.3
+   "scale": 1.52
   },
   {
    "key": "zen_maple_orange",
@@ -5164,56 +5164,56 @@
   {
    "key": "zen_maple_red",
    "at": [
-    268,
-    1052
+    271,
+    1053
    ],
    "yaw": 20,
-   "scale": 1
-  },
-  {
-   "key": "zen_maple_orange",
-   "at": [
-    292,
-    1054
-   ],
-   "yaw": -30,
-   "scale": 0.95
+   "scale": 1.34
   },
   {
    "key": "zen_maple_red",
    "at": [
-    262,
-    1026
+    290,
+    1053.6
+   ],
+   "yaw": -30,
+   "scale": 1.46
+  },
+  {
+   "key": "zen_maple_red",
+   "at": [
+    264.6,
+    1026.1
    ],
    "yaw": 0,
-   "scale": 0.8
+   "scale": 1.32
   },
   {
    "key": "zen_azalea",
    "at": [
-    263,
-    999
+    260.5,
+    1000.1
    ],
    "yaw": 0,
-   "scale": 1.15
+   "scale": 1.41
   },
   {
    "key": "zen_shrub",
    "at": [
-    267,
-    995
+    271.6,
+    998.4
    ],
    "yaw": 0,
-   "scale": 1.1
+   "scale": 1.23
   },
   {
    "key": "zen_shrub",
    "at": [
-    222,
-    997
+    219.5,
+    998.3
    ],
    "yaw": 0,
-   "scale": 1.25
+   "scale": 1.27
   },
   {
    "key": "zen_azalea",
@@ -5281,11 +5281,11 @@
   {
    "key": "zen_shrub",
    "at": [
-    207,
-    978
+    208,
+    979
    ],
    "yaw": 253.75,
-   "scale": 0.89
+   "scale": 1.15
   },
   {
    "key": "zen_azalea",
@@ -5309,19 +5309,19 @@
    "key": "zen_shrub",
    "at": [
     211,
-    986
+    981
    ],
    "yaw": 46.66,
-   "scale": 0.98
+   "scale": 1.4
   },
   {
    "key": "zen_shrub",
    "at": [
-    216,
-    988
+    217.9,
+    987.5
    ],
    "yaw": 64.34,
-   "scale": 0.9
+   "scale": 1.03
   },
   {
    "key": "zen_shrub",
@@ -5444,19 +5444,19 @@
    "key": "zen_azalea",
    "at": [
     267,
-    1000
+    1002.15
    ],
    "yaw": 104.45,
-   "scale": 0.9
+   "scale": 1.32
   },
   {
    "key": "zen_shrub",
    "at": [
     269,
-    1003
+    1001.7
    ],
    "yaw": 286.17,
-   "scale": 0.82
+   "scale": 1.16
   },
   {
    "key": "zen_shrub",
@@ -5506,11 +5506,11 @@
   {
    "key": "zen_azalea",
    "at": [
-    226,
-    1004
+    224.9,
+    1000.5
    ],
    "yaw": 335.15,
-   "scale": 1
+   "scale": 1.31
   },
   {
    "key": "zen_bridge",
@@ -5733,29 +5733,29 @@
   {
    "key": "zen_stepping_stones",
    "at": [
-    219,
-    979
+    220.8,
+    978.2
    ],
-   "yaw": 60,
-   "scale": 1
+   "yaw": -58,
+   "scale": 0.82
   },
   {
    "key": "zen_stepping_stones",
    "at": [
-    224,
-    987
+    225.1,
+    985.6
    ],
-   "yaw": 40,
-   "scale": 1
+   "yaw": -54,
+   "scale": 0.9
   },
   {
    "key": "zen_stepping_stones",
    "at": [
-    230,
-    994
+    232.5,
+    1005.5
    ],
-   "yaw": 70,
-   "scale": 1
+   "yaw": 63,
+   "scale": 0.9
   },
   {
    "key": "zen_stepping_stones",
@@ -6900,13 +6900,13 @@
     {"key": "maple_bamboo_leaf_cluster", "at": [240.55, 1227.63], "yaw": -171.7, "scale": 0.92, "ground": "min", "dy": -0.025},
     {"key": "maple_bamboo_leaf_cluster", "at": [150.08, 931.43], "yaw": 62.9, "scale": 0.83, "ground": "min", "dy": -0.025},
     {"key": "maple_bamboo_leaf_cluster", "at": [210.47, 1138.31], "yaw": -118.6, "scale": 0.95, "ground": "min", "dy": -0.025},
-    {"key": "bench", "at": [214, 979], "yaw": 182, "scale": 1, "ground": "min"},
+    {"key": "bench", "at": [213.3, 981], "yaw": 182, "scale": 1.1, "ground": "min"},
     {"key": "bench", "at": [280, 964], "yaw": -90, "scale": 1, "ground": "min"},
     {"key": "bench", "at": [169, 612], "yaw": 163, "scale": 1, "ground": "min"},
     {"key": "bench", "at": [106, 1351], "yaw": 40, "scale": 1, "ground": "min"},
     {"key": "bench", "at": [407, 1141], "yaw": 14, "scale": 1, "ground": "min"},
-    {"key": "zen_maple_red", "at": [213, 1000], "yaw": 164, "scale": 1.13, "ground": "min"},
-    {"key": "zen_maple_red", "at": [234, 1027], "yaw": -114, "scale": 1.3, "ground": "min"},
+    {"key": "zen_maple_red", "at": [217.6, 999.8], "yaw": 164, "scale": 1.42, "ground": "min"},
+    {"key": "zen_maple_red", "at": [233.5, 1022], "yaw": -114, "scale": 1.51, "ground": "min"},
     {"key": "zen_maple_red", "at": [283, 982], "yaw": -145, "scale": 1.18, "ground": "min"},
     {"key": "zen_maple_red", "at": [206, 986], "yaw": 82, "scale": 0.94, "ground": "min"},
     {"key": "zen_maple_red", "at": [274, 935], "yaw": -45, "scale": 0.96, "ground": "min"},
@@ -6922,10 +6922,10 @@
     {"key": "zen_maple_red", "at": [411, 692], "yaw": -159, "scale": 1.2, "ground": "min"},
     {"key": "zen_maple_red", "at": [242, 1422], "yaw": 180, "scale": 1.12, "ground": "min"},
     {"key": "zen_maple_red", "at": [212, 545], "yaw": -152, "scale": 0.83, "ground": "min"},
-    {"key": "zen_maple_orange", "at": [238, 1018], "yaw": -124, "scale": 0.84, "ground": "min"},
+    {"key": "zen_maple_orange", "at": [237, 1016], "yaw": -124, "scale": 1.14, "ground": "min"},
     {"key": "zen_maple_orange", "at": [282, 944], "yaw": 101, "scale": 1.03, "ground": "min"},
     {"key": "zen_maple_orange", "at": [287, 967], "yaw": 75, "scale": 0.86, "ground": "min"},
-    {"key": "zen_maple_orange", "at": [291, 1027], "yaw": 48, "scale": 0.94, "ground": "min"},
+    {"key": "zen_maple_orange", "at": [291, 1026.6], "yaw": 48, "scale": 1.47, "ground": "min"},
     {"key": "zen_maple_orange", "at": [279, 914], "yaw": 82, "scale": 0.83, "ground": "min"},
     {"key": "zen_maple_orange", "at": [301, 862], "yaw": 1, "scale": 0.97, "ground": "min"},
     {"key": "zen_maple_orange", "at": [355, 850], "yaw": 80, "scale": 1.13, "ground": "min"},
@@ -6942,7 +6942,119 @@
     {"key": "wf_pine", "at": [376, 877], "yaw": -74, "scale": 0.9, "ground": "min"},
     {"key": "wf_pine", "at": [149, 617], "yaw": -153, "scale": 0.81, "ground": "min"},
     {"key": "wf_pine", "at": [247, 1020], "yaw": 176, "scale": 0.75, "ground": "min"},
-    {"key": "wf_pine", "at": [305, 955], "yaw": 92, "scale": 0.72, "ground": "min"}
+    {"key": "wf_pine", "at": [305, 955], "yaw": 92, "scale": 0.72, "ground": "min"},
+    {"key": "zen_rock_moss", "at": [289.3, 1024.0], "yaw": 12, "scale": 1.1},
+    {"key": "zen_azalea", "at": [291.01, 1023.19], "yaw": 116, "scale": 1.45},
+    {"key": "zen_azalea", "at": [289.12, 1022.32], "yaw": -47, "scale": 1.22},
+    {"key": "zen_shrub", "at": [287.74, 1024.85], "yaw": -79, "scale": 1.03},
+    {"key": "zen_rock_moss", "at": [267.2, 1025.0], "yaw": 64, "scale": 1.29},
+    {"key": "zen_azalea", "at": [269.18, 1026.0], "yaw": 168, "scale": 1.7},
+    {"key": "zen_azalea", "at": [268.62, 1023.62], "yaw": 5, "scale": 1.43},
+    {"key": "zen_shrub", "at": [265.29, 1024.18], "yaw": -27, "scale": 1.21},
+    {"key": "zen_rock_moss", "at": [292.0, 1048.0], "yaw": 105, "scale": 1.19},
+    {"key": "zen_azalea", "at": [292.77, 1049.89], "yaw": 209, "scale": 1.57},
+    {"key": "zen_azalea", "at": [293.82, 1047.9], "yaw": 46, "scale": 1.32},
+    {"key": "zen_shrub", "at": [291.17, 1046.27], "yaw": 14, "scale": 1.11},
+    {"key": "zen_rock_moss", "at": [273.4, 1052.0], "yaw": 111, "scale": 1.1},
+    {"key": "zen_azalea", "at": [273.93, 1053.82], "yaw": 215, "scale": 1.45},
+    {"key": "zen_azalea", "at": [275.09, 1052.08], "yaw": 52, "scale": 1.22},
+    {"key": "zen_shrub", "at": [272.8, 1050.33], "yaw": 20, "scale": 1.03},
+    {"key": "zen_rock_moss", "at": [287.9, 1040.0], "yaw": 181, "scale": 0.94},
+    {"key": "zen_azalea", "at": [286.6, 1040.95], "yaw": 285, "scale": 1.23},
+    {"key": "zen_azalea", "at": [288.33, 1041.37], "yaw": 122, "scale": 1.04},
+    {"key": "zen_shrub", "at": [289.06, 1039.04], "yaw": 90, "scale": 0.88},
+    {"key": "zen_maple_red", "at": [264.6, 1034.6], "yaw": -52, "scale": 0.89},
+    {"key": "zen_maple_orange", "at": [274.4, 1040.6], "yaw": -15, "scale": 0.78},
+    {"key": "bench", "at": [289.3, 1049.6], "yaw": 152, "scale": 1.24},
+    {"key": "bench", "at": [277, 1052], "yaw": 180, "scale": 1.24},
+    {"key": "bench", "at": [260.5, 1029], "yaw": 48, "scale": 1.24},
+    {"key": "zen_lantern", "at": [280.2, 1020.1], "yaw": 180, "scale": 1.15},
+    {"key": "zen_lantern", "at": [287.8, 1020.1], "yaw": 180, "scale": 1.15},
+    {"key": "zen_lantern", "at": [292.7, 1036.5], "yaw": 180, "scale": 1.15},
+    {"key": "zen_lantern", "at": [284, 1051.4], "yaw": 180, "scale": 1.15},
+    {"key": "zen_lantern", "at": [269.2, 1044], "yaw": 180, "scale": 1.15},
+    {"key": "zen_lantern", "at": [259, 1032], "yaw": 180, "scale": 1.15},
+    {"key": "zen_bamboo_fence", "at": [259, 1022], "yaw": 90, "scale": 1},
+    {"key": "zen_bamboo_fence", "at": [259, 1026], "yaw": 90, "scale": 1},
+    {"key": "zen_bamboo_fence", "at": [259, 1030], "yaw": 90, "scale": 1},
+    {"key": "zen_bamboo_fence", "at": [264, 1020], "yaw": 0, "scale": 1},
+    {"key": "zen_bamboo_fence", "at": [268, 1020], "yaw": 0, "scale": 1},
+    {"key": "zen_bamboo_fence", "at": [272, 1020], "yaw": 0, "scale": 1},
+    {"key": "zen_bamboo_fence", "at": [276, 1020], "yaw": 0, "scale": 1},
+    {"key": "zen_bamboo_fence", "at": [259, 1055], "yaw": 0, "scale": 1},
+    {"key": "zen_bamboo_fence", "at": [263, 1055], "yaw": 0, "scale": 1},
+    {"key": "zen_bamboo_fence", "at": [267, 1055], "yaw": 0, "scale": 1},
+    {"key": "zen_bamboo_fence", "at": [280, 1056], "yaw": 0, "scale": 1},
+    {"key": "zen_bamboo_fence", "at": [284, 1056], "yaw": 0, "scale": 1},
+    {"key": "zen_bamboo_fence", "at": [288, 1056], "yaw": 0, "scale": 1},
+    {"key": "zen_bamboo_fence", "at": [294, 1051], "yaw": 90, "scale": 1},
+    {"key": "zen_bamboo_fence", "at": [294, 1055], "yaw": 90, "scale": 1},
+    {"key": "zen_bamboo_fence", "at": [294, 1022], "yaw": 90, "scale": 1},
+    {"key": "zen_bamboo_fence", "at": [294, 1026], "yaw": 90, "scale": 1},
+    {"key": "zen_bamboo_fence", "at": [294, 1030], "yaw": 90, "scale": 1},
+    {"key": "zen_bamboo_fence", "at": [289, 1020], "yaw": 0, "scale": 1},
+    {"key": "zen_maple_orange", "at": [265.5, 1001.5], "yaw": -41, "scale": 1.5},
+    {"key": "zen_rock_moss", "at": [264.9, 999.6], "yaw": 27, "scale": 1.41},
+    {"key": "zen_azalea", "at": [267.28, 999.17], "yaw": 131, "scale": 1.86},
+    {"key": "zen_azalea", "at": [265.23, 997.46], "yaw": -32, "scale": 1.56},
+    {"key": "zen_shrub", "at": [262.69, 1000.14], "yaw": -64, "scale": 1.32},
+    {"key": "zen_rock_moss", "at": [293.0, 1008.0], "yaw": 59, "scale": 1.14},
+    {"key": "zen_azalea", "at": [294.83, 1008.73], "yaw": 163, "scale": 1.51},
+    {"key": "zen_azalea", "at": [294.15, 1006.67], "yaw": 0, "scale": 1.27},
+    {"key": "zen_shrub", "at": [291.25, 1007.42], "yaw": -32, "scale": 1.07},
+    {"key": "zen_rock_moss", "at": [267.5, 1011.0], "yaw": 135, "scale": 1.33},
+    {"key": "zen_azalea", "at": [267.19, 1013.27], "yaw": 239, "scale": 1.75},
+    {"key": "zen_azalea", "at": [269.33, 1011.92], "yaw": 76, "scale": 1.48},
+    {"key": "zen_shrub", "at": [267.66, 1008.86], "yaw": 44, "scale": 1.25},
+    {"key": "zen_maple_red", "at": [271, 1012], "yaw": -37, "scale": 1.14},
+    {"key": "bench", "at": [270.9, 1008], "yaw": 180, "scale": 1.42},
+    {"key": "zen_lantern", "at": [258.8, 1006.2], "yaw": 180, "scale": 1.01},
+    {"key": "zen_lantern", "at": [270, 993], "yaw": 180, "scale": 1.01},
+    {"key": "zen_lantern", "at": [274.5, 1001.6], "yaw": 180, "scale": 1.01},
+    {"key": "zen_lantern", "at": [260.5, 997.6], "yaw": 180, "scale": 1.01},
+    {"key": "zen_torii", "at": [228.6, 1005.5], "yaw": -23, "scale": 0.91},
+    {"key": "zen_lantern", "at": [231, 991], "yaw": 180, "scale": 1.06},
+    {"key": "zen_lantern", "at": [224.8, 995], "yaw": 180, "scale": 1.06},
+    {"key": "zen_lantern", "at": [209, 975.8], "yaw": 180, "scale": 1.06},
+    {"key": "zen_lantern", "at": [215.1, 974.6], "yaw": 180, "scale": 1.06},
+    {"key": "zen_lantern", "at": [233.8, 1000.4], "yaw": 180, "scale": 1.06},
+    {"key": "zen_lantern", "at": [220, 1009.5], "yaw": 180, "scale": 1.06},
+    {"key": "zen_rock_moss", "at": [223.0, 999.8], "yaw": -5, "scale": 1.1},
+    {"key": "zen_azalea", "at": [224.4, 998.53], "yaw": 99, "scale": 1.45},
+    {"key": "zen_azalea", "at": [222.33, 998.25], "yaw": -64, "scale": 1.22},
+    {"key": "zen_shrub", "at": [221.76, 1001.07], "yaw": -96, "scale": 1.03},
+    {"key": "zen_rock_moss", "at": [205.8, 975.7], "yaw": 29, "scale": 1.01},
+    {"key": "zen_azalea", "at": [207.52, 975.45], "yaw": 133, "scale": 1.33},
+    {"key": "zen_azalea", "at": [206.09, 974.17], "yaw": -30, "scale": 1.12},
+    {"key": "zen_shrub", "at": [204.2, 976.03], "yaw": -62, "scale": 0.95},
+    {"key": "zen_rock_moss", "at": [234.0, 1013.2], "yaw": 13, "scale": 1.23},
+    {"key": "zen_azalea", "at": [235.93, 1012.33], "yaw": 117, "scale": 1.62},
+    {"key": "zen_azalea", "at": [233.83, 1011.31], "yaw": -46, "scale": 1.37},
+    {"key": "zen_shrub", "at": [232.24, 1014.12], "yaw": -78, "scale": 1.15},
+    {"key": "zen_maple_red", "at": [207.4, 977.1], "yaw": 110, "scale": 1.13},
+    {"key": "zen_maple_red", "at": [213, 1011.2], "yaw": 48, "scale": 1.19},
+    {"key": "zen_maple_orange", "at": [219.1, 941.6], "yaw": -24, "scale": 1.23},
+    {"key": "zen_rock_moss", "at": [216.0, 941.4], "yaw": 135, "scale": 1.0},
+    {"key": "zen_azalea", "at": [215.77, 943.11], "yaw": 239, "scale": 1.32},
+    {"key": "zen_azalea", "at": [217.37, 942.09], "yaw": 76, "scale": 1.11},
+    {"key": "zen_shrub", "at": [216.12, 939.79], "yaw": 44, "scale": 0.94},
+    {"key": "zen_bamboo_fence", "at": [226, 1020], "yaw": 0, "scale": 1},
+    {"key": "zen_bamboo_fence", "at": [230, 1020], "yaw": 0, "scale": 1},
+    {"key": "zen_bamboo_fence", "at": [238, 1013], "yaw": 26, "scale": 1},
+    {"key": "zen_bamboo_fence", "at": [242, 1014], "yaw": 0, "scale": 1},
+    {"key": "zen_bamboo_fence", "at": [246, 1014], "yaw": 0, "scale": 1},
+    {"key": "maple_leaf_drift", "at": [288, 1022], "yaw": 230, "scale": 1.32},
+    {"key": "maple_leaf_drift", "at": [266, 1027], "yaw": 213, "scale": 1.32},
+    {"key": "maple_leaf_drift", "at": [273, 1051], "yaw": 244, "scale": 1.32},
+    {"key": "maple_leaf_drift", "at": [277, 1032], "yaw": 229, "scale": 1.32},
+    {"key": "maple_leaf_drift", "at": [292, 1051], "yaw": 263, "scale": 1.32},
+    {"key": "maple_leaf_drift", "at": [265, 997], "yaw": 182, "scale": 1.32},
+    {"key": "maple_leaf_drift", "at": [212, 1013], "yaw": 145, "scale": 1.32},
+    {"key": "maple_leaf_drift", "at": [215, 999], "yaw": 134, "scale": 1.32},
+    {"key": "maple_leaf_drift", "at": [255, 998], "yaw": 173, "scale": 1.32},
+    {"key": "maple_leaf_drift", "at": [262, 1002], "yaw": 184, "scale": 1.32},
+    {"key": "maple_leaf_drift", "at": [261, 1040], "yaw": 221, "scale": 1.32},
+    {"key": "maple_leaf_drift", "at": [230, 1013], "yaw": 163, "scale": 1.32}
  ],
  "lines": [
   {"key": "zen_bamboo_fence", "from": [197.5, 932], "to": [197.5, 952], "step": 4, "yaw": 90},

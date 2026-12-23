@@ -6076,6 +6076,12 @@
     {"id": "inn_approach", "points": [[367, 1902], [382, 1907], [398, 1903], [414, 1896], [431, 1899]], "halfWidth": 1.45, "flatten": 0, "falloff": 3.15, "strength": 0},
     {"id": "tarn_walk", "points": [[370, 1930], [382, 1931], [396, 1933], [408, 1941], [420, 1948], [430, 1953], [437, 1966]], "halfWidth": 1.18, "flatten": 0, "falloff": 2.88, "strength": 0},
     {"id": "hearth_lane", "points": [[408, 1941], [406, 1929], [401, 1916], [398, 1901]], "halfWidth": 1.24, "flatten": 0, "falloff": 2.94, "strength": 0},
+    {"id": "hearth_court", "points": [[392.5, 1899.4], [398, 1903], [397, 1912], [394, 1917.7], [394, 1927], [396, 1933]], "halfWidth": 1.02, "flatten": 0, "falloff": 2.72, "strength": 0},
+    {"id": "upper_cottage", "points": [[396, 1933], [396.8, 1938], [393.9, 1944.5]], "halfWidth": 1.06, "flatten": 0, "falloff": 2.76, "strength": 0},
+    {"id": "fir_cottage", "points": [[411.8, 1943.7], [410.4, 1948.5], [408.4, 1951.9]], "halfWidth": 1.04, "flatten": 0, "falloff": 2.74, "strength": 0},
+    {"id": "fisher_walk", "points": [[415, 1896], [421.8, 1902.9], [423, 1914], [429, 1925], [435, 1936], [435.4, 1944], [430, 1953]], "halfWidth": 1.32, "flatten": 0, "falloff": 3.02, "strength": 0},
+    {"id": "green_walk", "points": [[408, 1941], [420, 1939], [430, 1941.8], [435, 1942]], "halfWidth": 1.12, "flatten": 0, "falloff": 2.82, "strength": 0},
+    {"id": "pottage_yard", "points": [[431, 1899], [438, 1896], [446, 1896]], "halfWidth": 1.08, "flatten": 0, "falloff": 2.78, "strength": 0},
     {"id": "eyrie_walk", "points": [[324, 2250], [332, 2251], [341, 2254], [351, 2253]], "halfWidth": 1.08, "flatten": 0, "falloff": 2.78, "strength": 0}
   ],
   "carve": [

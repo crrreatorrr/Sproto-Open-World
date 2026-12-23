@@ -1523,7 +1523,13 @@
    "strength": 0
   },
     {"id": "pagoda_walk", "points": [[284, 1018], [284, 1023], [283, 1028], [281.5, 1033]], "halfWidth": 1.15, "flatten": 0, "falloff": 2.85, "strength": 0},
-    {"id": "pagoda_lantern_lane", "points": [[281.5, 1033], [275, 1034], [269, 1036], [265, 1038]], "halfWidth": 0.94, "flatten": 0, "falloff": 2.64, "strength": 0}
+    {"id": "pagoda_lantern_lane", "points": [[281.5, 1033], [275, 1034], [269, 1036], [265, 1038]], "halfWidth": 0.94, "flatten": 0, "falloff": 2.64, "strength": 0},
+    {"id": "maple_pagoda_circuit", "points": [[281.5, 1033], [287, 1033.2], [290, 1036], [290.6, 1040], [288, 1046], [283, 1049], [277, 1049], [273, 1046.5], [271.6, 1041], [269, 1036]], "halfWidth": 1.21, "flatten": 0, "falloff": 2.66, "strength": 0},
+    {"id": "maple_maple_view", "points": [[275, 1034], [271, 1031], [264, 1031], [260.9, 1035], [260.8, 1041], [263, 1043], [269, 1041], [271.6, 1041]], "halfWidth": 0.92, "flatten": 0, "falloff": 2.37, "strength": 0},
+    {"id": "maple_lantern_walk", "points": [[246.3, 994.2], [251, 994.1], [258, 994.3], [265, 995.2], [272, 995.4], [279, 997], [283.5, 1000], [284, 1004.8]], "halfWidth": 1.4, "flatten": 0, "falloff": 2.85, "strength": 0},
+    {"id": "maple_autumn_island", "points": [[254, 994.1], [257, 997.8], [257.7, 1002.5], [261, 1004], [270, 1005], [277, 1003], [281, 1002.5], [284, 1003]], "halfWidth": 1.14, "flatten": 0, "falloff": 2.59, "strength": 0},
+    {"id": "maple_bamboo_gate", "points": [[246.3, 994.2], [239, 994.5], [233, 997.4], [230, 1002], [227, 1009], [220, 1012.5], [211, 1014.5], [202, 1017], [197.5, 1018], [194, 1018]], "halfWidth": 1.24, "flatten": 0, "falloff": 2.69, "strength": 0},
+    {"id": "maple_pond_walk", "points": [[239, 994.5], [231, 993.7], [225, 990.8], [221, 986], [216.8, 980.2], [212.3, 976.6], [212, 974.8]], "halfWidth": 1.11, "flatten": 0, "falloff": 2.56, "strength": 0}
  ],
  "carve": [],
  "bowl": [],
