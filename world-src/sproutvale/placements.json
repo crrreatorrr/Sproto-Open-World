@@ -143,6 +143,8 @@
     { "key": "bench", "at": [269, 151], "yaw": -77, "scale": 1, "ground": "min" },
     { "key": "grove_tree", "at": [347, 102], "yaw": 190, "scale": 0.91, "ground": "min" },
     { "key": "grove_tree", "at": [356, 104], "yaw": 6, "scale": 0.71, "ground": "min" },
+    { "_": "Keep the westernmost tuft with the riverbank reeds so the village can start without loading both reed models." },
+    { "key": "grove_reeds", "at": [385, 81.68], "yaw": 80.25, "scale": 0.9965, "ground": "min" },
     { "key": "grove_tree", "at": [376, 149], "yaw": 245, "scale": 0.96, "ground": "min" },
     { "key": "bench", "at": [374, 143], "yaw": 142, "scale": 1, "ground": "min" },
     { "key": "lantern_post", "at": [390, 145], "yaw": 14, "scale": 1, "ground": "min" },
