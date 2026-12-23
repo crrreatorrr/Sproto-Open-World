@@ -189,16 +189,18 @@ Things thrown reach it; a player does with a jetpack.
 
 ## Budgets
 
-Measured on an M5 Pro that was busy with other work, so these are on the high side.
+Measured in the running game with all of it together (rivers, falls, fountains, wading and throwing), on an M5 Pro
+that was busy with other work, so these are on the high side.
 
 | | Budget | Measured |
 |---|---|---|
-| Processor, per frame, high quality | 0.5 ms | 0.35 ms running in a river, 0.21 ms in a pond, 0.18 ms in a fountain; standing, 0.5 ms by the Lowveil falls, 0.23 ms by the Sproutvale fountain, 0.1 ms on dry land |
-| The same, low quality | 0.5 ms | 0.22 ms, 0.16 ms, 0.15 ms; 0.29 ms, 0.22 ms, 0.13 ms |
-| Added by twelve things out at once, the most there can be | none set | 0.1 to 0.4 ms, so 0.8 ms in all by the Lowveil falls: over the 0.5 ms above, for as long as they are out |
+| Processor, per frame, high quality | 0.5 ms | 0.44 ms running in a river, 0.12 ms in a pond, 0.19 ms in the Sproutvale fountain, 0.14 ms in the mushroom's; standing, 0.5 ms by the Lowveil falls, 0.44 ms by the cascade, 0.08 ms on dry land |
+| The same, low quality | 0.5 ms | 0.26 ms, 0.17 ms, 0.16 ms, 0.12 ms; 0.25 ms, 0.23 ms, 0.07 ms |
+| Added by twelve things out at once, the most there can be | none set | 0.1 to 0.5 ms, so 0.74 ms in all by the Lowveil falls: over the 0.5 ms above, for as long as they are out |
+| Garbage, per frame | none set | 3 to 6 KiB wading, 35 to 70 KiB with twelve things out |
 | Extra draw calls | 2 | 1 (`main` 178, this branch 179, by the Sproutvale fountain); 1 to 3 more with twelve things out |
 | Frame time at 1280 x 720, high quality | 16.7 ms | 16.7 ms at every place looked at |
-| Deferred code (gzip), one download with the things to throw | 27 KiB | 26 KiB |
+| Deferred code (gzip), one download with the things to throw | 27 KiB | 26.8 KiB |
 | Starting up, once, after Play | no long freeze | about 7 ms for the flow and 15 ms for the mesh, in separate frames |
 | Reading a fountain's water, the first time it loads | no long freeze | 1 to 6 ms, up to 15 ms for the first one of all |
 
