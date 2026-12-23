@@ -361,6 +361,10 @@
       "kit": "enchanted",
       "landmark": false
     },
+    "rootdeep_fountain": {
+      "kit": "enchanted",
+      "landmark": true
+    },
     "rootdeep_glowstone": {
       "kit": "sproutvale-details",
       "landmark": false

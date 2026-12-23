@@ -318,6 +318,10 @@ varying vec3 vSpringPoint;`;
       .replace('#include <begin_vertex>', `#include <begin_vertex>
   vSpringUv = uv;
   vSpringPoint = position;
+  // The gills, stem and canopy of each floating mushroom share a phase.
+  if (uv.x > 0.767 && uv.x < 0.769) {
+    transformed.y += 0.055 * sin(1.57 * uWaterTime + 6.2831853 * uv.y);
+  }
   if (uv.x > 0.80) {
     float seed = (uv.x - 0.81) / 0.18;
     float angle = seed * 6.2831853;
@@ -349,6 +353,11 @@ varying vec3 vSpringPoint;`;
       diffuseColor.rgb *= vec3(0.7, 0.82, 0.88);
       diffuseColor.rgb += light * vec3(0.24, 0.37, 0.14);
       glint *= 0.54;
+      if (vSpringUv.x > 0.245) {
+        float halo = 1.0 - smoothstep(0.5, 2.4, radius);
+        totalEmissiveRadiance += vec3(0.19, 0.07, 0.33) * halo
+          + vec3(0.09, 0.31, 0.65) * (light + 0.35 * glint);
+      }
     }
   } else if (vSpringUv.x < 0.285) {
     // Crown of Petals spillways. Across the ribbon, break the falling
@@ -362,6 +371,13 @@ varying vec3 vSpringPoint;`;
           + 0.21 * smoothstep(0.73, 1.0, flash)
           + 0.46 * smoothstep(0.41, 0.50, abs(x - 0.5))
           + 0.32 * smoothstep(0.79, 1.0, v);
+  } else if (vSpringUv.x > 0.465 && vSpringUv.x < 0.5) {
+    // A bright thread of reflected light follows the spiral into the basin.
+    float arc = (vSpringUv.x - 0.47) * 261.8;
+    float flow = vSpringUv.y * 48.0 - 13.0 * t;
+    float crest = sin(arc * 2.0 + flow + 1.5 * sin(flow * 0.45 + arc));
+    glint = 0.12 + 0.62 * smoothstep(0.55, 1.0, crest);
+    totalEmissiveRadiance += diffuseColor.rgb * (0.48 + 0.81 * glint);
   } else if (vSpringUv.x < 0.5) {
     float along = vSpringUv.y;
     float thread = vSpringUv.x * 74.0 + vSpringPoint.y;
@@ -373,12 +389,44 @@ varying vec3 vSpringPoint;`;
     float crest = sin(19.0 * r - 14.0 * t + 0.5 * sin(10.0 * hit.y + t * 4.0));
     glint = (1.0 - smoothstep(0.65, 1.0, r)) * (0.9 - 0.49 * r + 0.34 * crest);
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.056, 0.48, 0.55), smoothstep(0.45, 1.0, r));
+  } else if (vSpringUv.x > 0.755 && vSpringUv.x < 0.759) {
+    // Violet light reflected along the carved obsidian lip.
+    totalEmissiveRadiance += diffuseColor.rgb * 0.19;
+  } else if (vSpringUv.x > 0.76 && vSpringUv.x < 0.77) {
+    // Drifting Spores. The opal cap catches a wash of twilight, while
+    // the gills and the small floating caps pulse with their own light.
+    float edge = 1.0 - abs(dot(normalize(vViewPosition), normal));
+    float sheen = smoothstep(0.58, 0.99, edge);
+    float pulse = 0.5 + 0.5 * sin(1.57 * t + 6.2831853 * vSpringUv.y);
+    float glow = 0.36 + 0.16 * pulse;
+    if (vSpringUv.x < 0.764) {
+      float band = sin(8.0 * vSpringPoint.y + 1.4 * sin(p.x * 3.5 + t) + p.y * 3.0);
+      glow = 0.33 + 0.29 * smoothstep(0.4, 1.0, band);
+      vec2 q = p * 17.0 + sin(9.0 * p.yx);
+      float dust = sin(q.x) * sin(q.y + 1.3 * sin(q.x));
+      totalEmissiveRadiance += vec3(0.28, 0.52, 0.87)
+        * smoothstep(0.82, 1.0, dust) * (0.52 + 0.48 * sin(q.y + t * 2.0));
+    } else if (vSpringUv.x < 0.767) {
+      // Long brush strokes follow the twist. Pick out the gill ridges in silver.
+      float a = atan(p.y, p.x);
+      float h = vSpringPoint.y;
+      float silk = sin(15.0 * (a - 1.28 * h) + sin(6.0 * a + h));
+      float ridge = vSpringUv.y > 0.5 ? cos(32.0 * (a + 0.2 - 0.09 * length(p))) : silk;
+      glow += 0.43 * smoothstep(0.77, 1.0, ridge);
+    } else {
+      glow += 0.25 * pulse;
+    }
+    totalEmissiveRadiance += diffuseColor.rgb * glow + sheen * vec3(0.13, 0.08, 0.24);
   } else if (vSpringUv.x < 0.782) {
     // The stationary cut crystal catches a travelling glint on each facet.
     float facet = dot(normalize(vViewPosition), normal);
     float spark = sin(4.0 * t + 13.0 * facet + 7.0 * vSpringUv.y);
     glint = 0.52 * smoothstep(0.92, 1.0, spark) + 0.32 * pow(max(0.0, 1.0 - abs(facet)), 3.0);
     totalEmissiveRadiance += diffuseColor.rgb * 0.56;
+    if (vSpringUv.x > 0.774 && vSpringUv.x < 0.777) {
+      float pearl = smoothstep(0.84, 1.0, dot(normal, normalize(vec3(-0.4, 0.6, 0.7))));
+      totalEmissiveRadiance += vec3(0.56, 0.74, 1.0) * pearl;
+    }
   } else if (vSpringUv.x < 0.80) {
     // Warm reflected light on bevels and the folded leaves below the finial.
     vec3 reflected = reflect(-normalize(vViewPosition), normal);
@@ -391,6 +439,6 @@ varying vec3 vSpringPoint;`;
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.84, 1.0, 0.98), clamp(glint, 0.0, 1.0));
   totalEmissiveRadiance += diffuseColor.rgb * (0.23 + 0.28 * glint);`);
   };
-  m.customProgramCacheKey = () => 'spring-water-v2';
+  m.customProgramCacheKey = () => 'spring-water-v3';
   m.needsUpdate = true;
 }

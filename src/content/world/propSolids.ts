@@ -69,6 +69,13 @@ const PROFILES: Record<string, LocalShape[]> = {
     post(0, 0, 0.53, 2.83, 3.18), post(0, 0, 1.26, 3.18, 3.76), post(0, 0, 0.715, 3.76, 4.51),
     post(0, 0, 0.37, 4.51, 5.94),
   ],
+  rootdeep_fountain: [
+    // Leave the water ribbons and drifting spores passable.
+    post(0, 0, 3.15, 0, 0.95), post(0, 0, 0.93, 0.95, 1.37),
+    post(0.17, 0, 0.61, 1.37, 2.88), post(-0.14, 0, 0.48, 2.88, 3.85),
+    post(0, 0, 0.29, 3.85, 5.18), post(0, 0, 2.29, 5.18, 5.89),
+    post(0, 0, 1.55, 5.89, 6.47), post(0, 0, 0.88, 6.47, 7.39),
+  ],
   bellmere_fountain: [
     post(0, 0, 3.5, 0, 0.815), post(0, 0, 0.54, 0.8, 1.58), post(0, 0, 1.57, 1.58, 2.04),
     post(0, 0, 0.9, 2.04, 3.27), post(0, 0, 0.47, 3.27, 4.24), post(0, 0, 0.24, 4.24, 5.18),

@@ -52,6 +52,6 @@ export const CROWD_SPOTS: readonly CrowdSpot[] = [
   // The Veilfalls: travellers resting at Mistwatch (world-src/waterfalls), and someone cooking at its fire.
   { id: 'mistwatch_resters', type: 'traveller', path: [[1355, 1599], [1359, 1602]], count: 2, task: 'sit' },
   { id: 'mistwatch_cook', type: 'traveller', path: [[1363.5, 1601.5], [1365, 1601.5]], count: 1, task: 'carry' },
-  // The Rootdeep: two travellers resting at the Lantern Hall shrine.
-  { id: 'rootdeep_lantern_resters', type: 'traveller', path: [[4258, 176], [4262, 181]], count: 2, task: 'sit' },
+  // The Rootdeep: two travellers resting beside the Lantern Hall fountain.
+  { id: 'rootdeep_lantern_resters', type: 'traveller', path: [[4255, 175.3], [4255.2, 179.1]], count: 2, task: 'sit' },
 ];
