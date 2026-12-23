@@ -1100,6 +1100,7 @@ export class App {
     if (!saved) this.saveOnExit();
     this.enteringBlue = false;
     this.fountainGate = new FountainGate();
+    this.stream?.streamer?.props.well?.reset();
     this.leaveBlue();
     this.renderer.setCave(false);
     this.questLead = null;
@@ -1425,6 +1426,7 @@ export class App {
       // Behind the veil the player is frozen by the sim anyway; their input is dropped, not buffered.
       const cmd = this.commands.take(this.rig.yaw, this.rig.aimRay());
       // The game is always third person (owner): the old first-person toggle (B / D-pad Left) does nothing.
+      if (!this.blue) this.stream?.streamer?.props.well?.tick(simView, held || menu || wheelOpen ? undefined : cmd);
       if (this.stream && !this.blue && this.fountainGate.step(simView, held || menu ? undefined : cmd)) {
         void this.visitBlue(sim);
         return;

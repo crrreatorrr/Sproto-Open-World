@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { WishingWell } from './WishingWell';
 import { patchSporeGlaze, sporeHalos } from './SporeLight';
 import { patchFlowingWater, patchSpringWater, patchVertexColorGlow } from './Water';
 import { patchRainWater } from './rainWater';
@@ -176,6 +177,8 @@ const NO_SHADOW: ReadonlySet<string> = new Set(['quarry_rock', 'sprout_piazza', 
  */
 export class PropInstancer {
   readonly root = new THREE.Group();
+  well?: WishingWell;
+  private wellTemplate?: Template;
   private readonly templates = new Map<string, Template>();
   private readonly slots = new Map<string, Slot>();
   /** The shared draws, by look and vertex layout. */
@@ -460,6 +463,9 @@ export class PropInstancer {
       if (sig === slot.sig) continue;
       slot.sig = sig;
       this.write(slot, list, seconds);
+      if (slot.template === this.wellTemplate) {
+        this.well?.place(slot.count ? new THREE.Matrix4().fromArray(slot.matrix.array) : undefined);
+      }
     }
   }
 
@@ -658,6 +664,8 @@ export class PropInstancer {
   /** The batch a part belongs in, or null when it is drawn on its own. */
   private batchFor(t: Template, p: Part): PropBatch | null {
     const most = Math.max(this.capacity.detail.get(t.path) ?? 0, this.capacity.far.get(t.path) ?? 0);
+    // The single moving windlass needs live position/normal buffers.
+    if (t.path.endsWith('/sprout_well.glb') && !Array.isArray(p.source) && p.source.name === 'sprout_gouache') return null;
     if (most > BATCH_MAX_CAPACITY || Array.isArray(p.source)) return null;
     const look = lookKey(p.source, this.atlases.get(p.source.name));
     if (look === null) return null;
@@ -747,6 +755,29 @@ export class PropInstancer {
         for (const v of Object.values(m)) if (v instanceof THREE.Texture) textures.add(v);
       }
     });
+    if (t.path.endsWith('/sprout_well.glb')) {
+      const paint = t.parts.find(p => !Array.isArray(p.source) && p.source.name === 'sprout_gouache');
+      if (paint) {
+        try {
+          const [{ WishingWell }, gem] = await Promise.all([
+            import('./WishingWell'), this.host.load('models/interactables/wish_gem.glb', priority),
+          ]);
+          const well = new WishingWell(paint.geometry, gem);
+          if (t.disposed) {
+            well.dispose();
+            return;
+          }
+          gem.traverse(obj => {
+            if (obj instanceof THREE.Mesh && obj.material.map) textures.add(obj.material.map);
+          });
+          this.wellTemplate = t;
+          this.well = well;
+          this.root.add(well.root);
+        } catch (err) {
+          console.warn('[props] well interaction unavailable', err);
+        }
+      }
+    }
     if (t.path.endsWith('/rootdeep_fountain.glb')) {
       const { geometry, material } = sporeHalos();
       t.parts.push({ geometry, material, source: material, batch: null });
@@ -773,6 +804,7 @@ export class PropInstancer {
       mesh.receiveShadow = true;
       warm.add(mesh);
     }
+    if (this.wellTemplate === t && this.well) compiling.push(this.host.compile(this.well.root));
     compiling.push(this.host.compile(warm));
     // A failed warm-up only means the first draw compiles it.
     await Promise.allSettled(compiling);
@@ -783,6 +815,10 @@ export class PropInstancer {
 
   private disposeTemplate(t: Template): void {
     t.disposed = true;
+    if (t === this.wellTemplate) {
+      this.well?.dispose();
+      this.well = this.wellTemplate = undefined;
+    }
     this.templates.delete(t.path);
     for (const [id, s] of this.slots) {
       if (s.template !== t) continue;
