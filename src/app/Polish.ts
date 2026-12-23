@@ -179,7 +179,7 @@ export class Polish {
   }
 
   /** Once per frame of play, after the world has been drawn into place. */
-  frame(view: ReadonlySimView, p: Readonly<Entity>, dt: number): void {
+  frame(view: ReadonlySimView, p: Readonly<Entity>, dt: number, isolated = false): void {
     this.impact?.update(dt);
     this.moments?.update(dt);
     // The camera's world matrix holds its pose: position, then -Z forward and +Y up.
@@ -190,8 +190,9 @@ export class Polish {
     set(c.up, m[4], m[5], m[6]);
     const { x, z } = p.tf.pos;
     this.d.audio.frame({
-      view, me: p.id, player: p, playerView: this.player, dt, mode: this.d.mode, camera: c,
-      cells: this.d.cells, region: this.d.streamed ? regionAt(x, z).id : null, ground: this.d.ground,
+      view, me: p.id, player: p, playerView: this.player, dt, mode: isolated ? 'dungeon' : this.d.mode, camera: c,
+      cells: isolated ? null : this.d.cells, region: !isolated && this.d.streamed ? regionAt(x, z).id : null,
+      ground: isolated ? () => 0 : this.d.ground,
     });
   }
 

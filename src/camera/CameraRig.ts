@@ -528,7 +528,11 @@ export class CameraRig {
     return this.isFirstPerson ? CAM.fpsMinPitch : CAM.minPitch;
   }
 
+  /** In the dome a player can inspect the rings directly overhead. */
+  overheadLook = false;
+
   private get pitchMax(): number {
+    if (this.overheadLook && !this.isFirstPerson) return 1.4;
     return this.isFirstPerson ? CAM.fpsMaxPitch : CAM.maxPitch;
   }
 
@@ -946,7 +950,12 @@ export class CameraRig {
     // Pulled in close, the centre ray passes beside the player (the shoulder below): no rise.
     const clear = fp ? 0 : this.clearRise(ty, sideLag) * (1 - closeK);
     if (this.clearFresh) this.clear.set(clear);
-    else this.clear.to(clear, clear > this.clear.x ? CAM.clearRiseResponse : CAM.clearFallResponse, dt);
+    else {
+      // The rider's occluder switches to full height before the climb has
+      // finished. Ease the initial rise along with the saddle transition.
+      const rise = this.riding ? CAM.clearRiseResponse * (0.6 + 0.4 * this.ride.x) : CAM.clearRiseResponse;
+      this.clear.to(clear, clear > this.clear.x ? rise : CAM.clearFallResponse, dt);
+    }
     this.clearFresh = false;
     this.pivot.y = this.follow.x + Math.max(0, this.clear.x);
 

@@ -25,7 +25,7 @@ exec(open(os.path.join(_tools, 'melee_anim.py')).read(), globals())
 
 # How big the bull is against the hub pet it was built from: src/content/mounts.ts `BULL_SCALE`.
 # The seat and every key that touches the bull are solved per size, in POSES below.
-BULL_SCALE = 2
+BULL_SCALE = 1.3
 
 # Height of the hips joint when seated on the bull's back (m): 0.19 m over the saddle's top, which is
 # 1.27 m up on the hub-sized bull and rises with its scale.
@@ -73,6 +73,17 @@ POSES = {
         lean_right=((0.40, -0.34, S + 0.02), (0.80, 0.20, S + 0.26), 40),
         spring_left=((-0.30, 0.05, S - 0.96), (-0.55, 0.60, S - 0.50), 35),
         spring_right=((0.42, -0.62, S - 0.28), (0.80, -0.10, S - 0.25), 45),
+    ),
+    # Riding size. Let the thighs slope out and forward, with the heels
+    # under the knees and the toes angled slightly away from the ribs.
+    1.3: dict(
+        seat=((0.447, 0.064, S - 0.632), (0.775, 0.55, S - 0.27), 6, 9),
+        over_left=((-0.62, 0.04, S - 0.60), (-1.0, 0.40, S - 0.20), 22),
+        over_right=((0.65, -0.32, S + 0.02), (0.98, 0.18, S + 0.18), 34),
+        lean_left=((-0.62, 0.08, S - 0.59), (-1.05, 0.4, S - 0.19), 22),
+        lean_right=((0.44, -0.36, S + 0.07), (0.85, 0.18, S + 0.28), 34),
+        spring_left=((-0.32, 0.12, S - 1.09), (-0.52, 0.66, S - 0.58), 31),
+        spring_right=((0.38, -0.55, S - 0.73), (0.71, -0.04, S - 0.58), 38),
     ),
     # Twice the size: its back is too broad to hang legs down the flanks, so the rider sits up on it,
     # thighs spread across the saddle, shins resting on the slope of the back, knees forward and out.

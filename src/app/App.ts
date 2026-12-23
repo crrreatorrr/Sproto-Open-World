@@ -66,6 +66,8 @@ import { BTN, type UiAction } from '../sim/commands';
 import type { Entity, EntityId } from '../sim/entity';
 import type { SimEvent } from '../sim/events';
 import { initPhysics } from '../sim/physics/PhysicsWorld';
+import { FountainGate, enterBlue, returnFromBlue, atBlueExit } from '../sim/infiniteBlue';
+import type { createInfiniteBlue } from '../render/InfiniteBlue';
 import { SimWorld } from '../sim/SimWorld';
 import type { ReadonlySimView } from '../sim/view';
 import { BossHud, INTRO_SEC } from '../ui/BossHud';
@@ -212,6 +214,9 @@ export class App {
   /** Impact and status visuals, music and beds, hit reactions, the death and rest screens (M6). */
   readonly polish: Polish;
   sim: SimWorld | null = null;
+  private fountainGate = new FountainGate();
+  private enteringBlue = false;
+  private blue: { home: SimWorld; room: Awaited<ReturnType<typeof createInfiniteBlue>>; seconds: number } | null = null;
   player: PlayerView | null = null;
   /** The local player's entity id. */
   private playerId: EntityId | null = null;
@@ -1093,6 +1098,9 @@ export class App {
   quitToTitle(saved = false): void {
     // Quit keeps what was earned since the last autosave (kills, loot, buys), as Return to Hub does.
     if (!saved) this.saveOnExit();
+    this.enteringBlue = false;
+    this.fountainGate = new FountainGate();
+    this.leaveBlue();
     this.renderer.setCave(false);
     this.questLead = null;
     this.commands.clearUi();
@@ -1232,11 +1240,15 @@ export class App {
     this.renderer.watchFirstDraw = this.state === 'playing' && !this.groundWait;
     if (this.state === 'playing' && !this.groundWait) this.startLateLoads();
     // The camera is where this frame shows it: the props in its view go into their buffers now.
-    this.stream?.present();
+    if (!this.blue) this.stream?.present();
     // The dream's grade follows the local player's sleep, in any state (render/dreamLook.ts).
     this.renderer.setDream(this.mode === 'world' && !!this.sim?.view().dreaming);
     this.renderer.stepDream(dt);
-    this.renderer.render();
+    if (this.blue) {
+      if (this.state === 'playing') this.blue.seconds += dt;
+      this.blue.room.prepare(this.blue.seconds);
+    }
+    this.renderer.render(this.blue?.room.scene);
     // A full menu (not a talk's box) holds the banner and the toasts until it closes (QA QST-07), and
     // so does the quick spell wheel, which covers their place (QA PLAY-10).
     this.hud.holdNotices(this.spellWheel.open || (this.nav.open && this.nav.top !== this.rpgMenus.dialogue));
@@ -1267,7 +1279,60 @@ export class App {
     this.input.endFrame();
   }
 
+  private async visitBlue(home: SimWorld): Promise<void> {
+    this.enteringBlue = true;
+    this.commands.clear();
+    try {
+      const { createInfiniteBlue } = await import('../render/InfiniteBlue');
+      if (this.sim !== home) return;
+      const room = await createInfiniteBlue(this.renderer.renderer, this.renderer.camera);
+      if (this.sim !== home) {
+        room.dispose();
+        return;
+      }
+      this.sim = enterBlue(home);
+      this.blue = { home, room, seconds: 0 };
+      this.switchRoom(room.scene, true);
+    } catch (error) {
+      console.warn('[chamber] Could not enter', error);
+      if (this.blue?.home === home) this.leaveBlue();
+      if (this.sim === home) this.hud.toast('Could not load the area. Please try again.');
+    } finally {
+      if (this.sim === home || this.blue?.home === home) this.enteringBlue = false;
+    }
+  }
+
+  private leaveBlue(): void {
+    if (!this.blue) return;
+    const { home, room } = this.blue;
+    this.blue = null;
+    this.sim?.dispose();
+    this.sim = home;
+    returnFromBlue(home);
+    this.switchRoom(this.renderer.scene, false);
+    room.dispose();
+  }
+
+  private switchRoom(scene: THREE.Scene, inside: boolean): void {
+    const p = this.sim!.playerEntity(LOCAL_PLAYER)!;
+    this.playerId = p.id;
+    this.world.clear();
+    this.fx.clear();
+    this.gunFx.clear();
+    this.numbers.clear();
+    this.commands.clear();
+    scene.add(this.player!.root, this.world.root, this.fx.root, this.gunFx.root);
+    this.target.copy(p.tf.pos);
+    this.player!.root.position.copy(this.target);
+    this.rig.indoors = inside;
+    this.rig.overheadLook = inside;
+    this.rig.snap(this.target, p.tf.yaw);
+    if (inside) this.rig.pitch = 0.13;
+    this.rig.update(0, this.target, this.sim!.view(), false, null);
+  }
+
   private playFrame(dt: number): void {
+    if (this.enteringBlue) return;
     const sim = this.sim!;
     const view = this.player!;
     const simView = sim.view();
@@ -1349,7 +1414,7 @@ export class App {
       if (this.input.wasPressed(KEYS.interact) || pad.wasPressed(PAD.interact)) this.rpgMenus.interactPressed();
     } else this.commands.frame({ locked, mouseDx: m.x, dt });
     // Streaming runs before the ticks, so colliders queued now are built at the top of this frame's ticks.
-    const held = this.streamFrame(simView);
+    const held = !this.blue && this.streamFrame(simView);
     if (this.godPending && !held) {
       this.godPending = false;
       this.sendUi({ kind: 'godMode', on: true });
@@ -1360,8 +1425,16 @@ export class App {
       // Behind the veil the player is frozen by the sim anyway; their input is dropped, not buffered.
       const cmd = this.commands.take(this.rig.yaw, this.rig.aimRay());
       // The game is always third person (owner): the old first-person toggle (B / D-pad Left) does nothing.
+      if (this.stream && !this.blue && this.fountainGate.step(simView, held || menu ? undefined : cmd)) {
+        void this.visitBlue(sim);
+        return;
+      }
       sim.tick(held ? new Map() : new Map([[LOCAL_PLAYER, cmd]]));
       this.afterTick(simView);
+      if (this.blue && atBlueExit(sim.playerEntity(LOCAL_PLAYER)!)) {
+        this.leaveBlue();
+        return;
+      }
     }
     if (ticks) this.simMs = (performance.now() - t0) / ticks;
 
@@ -1410,7 +1483,7 @@ export class App {
     this.fx.update(dt);
     this.gunFx.update(dt);
     this.settleRecoil(dt, !!((this.commands.gunLayout) && (this.input.isDown(GUN_KEYS.fire) || pad.isDown(GUN_PAD.fire))));
-    this.polish.frame(simView, p, dt);
+    this.polish.frame(simView, p, dt, !!this.blue);
     this.target.copy(view.root.position);
     const riding = p.riding !== undefined && p.riding.state !== 'dismounting';
     const equippedId = p.progress?.equipment.staff ?? '';
@@ -1659,7 +1732,7 @@ export class App {
     this.joinToastShown = false;
     keepJoining({
       load: loadExpansionContent,
-      alive: () => this.sim === sim,
+      alive: () => this.sim === sim || this.blue?.home === sim,
       joined: (content) => {
         this.expansionGaveUp = false;
         sim.addContent(content);
@@ -1690,9 +1763,11 @@ export class App {
 
   /** While paused, queued menu intents (equip, track) get one tick so the menu shows the result. */
   private pausedTick(): void {
-    const sim = this.sim!;
     this.commands.clear();
-    sim.tick(new Map([[LOCAL_PLAYER, this.commands.take(this.rig.yaw)]]));
+    const command = this.commands.take(this.rig.yaw);
+    if (this.blue && command.ui?.some(a => a.kind === 'fastTravel' || a.kind === 'godWarp' || a.kind === 'waystone')) this.leaveBlue();
+    const sim = this.sim!;
+    sim.tick(new Map([[LOCAL_PLAYER, command]]));
     this.afterTick(sim.view());
     // A skill spent or a power swapped while paused is saved now: Quit to title may come next.
     if (this.saveWanted && this.mode === 'world' && sim.playerEntity(LOCAL_PLAYER)?.combat?.action?.kind !== 'dead') {
@@ -1768,6 +1843,11 @@ export class App {
     const pr = p.progress;
     if ((this.mode !== 'world' && this.mode !== 'dungeon') || !pr) return;
     // The lead ends once its quest is taken (it is tracked from then on) or is no longer on offer.
+    if (this.blue) {
+      this.rpgHud.update({ level: pr.level, xp: pr.xp, points: pr.points, sprouts: pr.sprouts, tonics: pr.tonics,
+        tracker: null, compass: { camYaw: this.rig.yaw, marker: null, ley: null }, prompt: null, ride: null }, dt);
+      return;
+    }
     const lead = this.questLead;
     if (lead && !view.questOffers(LOCAL_PLAYER).some((o) => o.quest === lead.quest)) this.questLead = null;
     // Awake on a dream step, the tracker and compass send the player to a shrine to sleep (QA QST-04).
@@ -2471,7 +2551,7 @@ export class App {
    */
   private idleFrame(dt: number): void {
     const w = this.stream;
-    if (w && this.state !== 'playing') {
+    if (w && !this.blue && this.state !== 'playing') {
       const p = this.sim?.playerEntity(LOCAL_PLAYER);
       const start = w.start;
       if (p) w.frame({ x: p.tf.pos.x, z: p.tf.pos.z, vx: 0, vz: 0 }, this.sim!.view());
