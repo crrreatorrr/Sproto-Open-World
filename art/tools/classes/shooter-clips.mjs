@@ -175,7 +175,7 @@ export function editor(T, pose) {
  * kicks from its `ready` pose in `shoot`, and how its gun and support hand travel in `reload`.
  * Returns the report entries.
  */
-export function addGunLayers(doc, shooter, T, al, upper, readyPose, socket, rigKind, idle0, socketL) {
+export function addGunLayers(doc, shooter, T, al, upper, readyPose, socket, rigKind, idle0, socketL, bodyId) {
   const J = JOINT[rigKind];
   const node = (n) => T.rig.byName.get(J(n));
   const arms = Object.fromEntries(['Left', 'Right'].map((s) => [s, ['Arm', 'ForeArm', 'Hand'].map((p) => node(s + p))]));
@@ -339,7 +339,11 @@ export function addGunLayers(doc, shooter, T, al, upper, readyPose, socket, rigK
   /** A held pose: two keys are all it takes. */
   const held = (name) => {
     const times = [0, AIM_SECONDS];
-    const pose = solve(STANCES[name]);
+    // The Soldier's long forearms can cradle the rifle across the vest.
+    // Counter the backward tilt in the source spine while keeping the gaze level.
+    const pose = solve(bodyId === 'soldier' && name === 'hold'
+      ? { at: [0.10, -0.36, 0.35], yaw: 54, pitch: 23, roll: 7, lean: 18, headPitch: -14, headRoll: 0 }
+      : STANCES[name]);
     addClip(doc, name, times, times.map(() => pose), upper);
     return { seconds: AIM_SECONDS, keys: times.length, upperBodyOnly: true };
   };

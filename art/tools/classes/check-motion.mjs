@@ -40,6 +40,22 @@ for (const id of ['player', 'soldier', 'pepe_player', 'pepe_warrior']) {
       steps = Math.ceil(60 * d);
     const key = id + '/' + name;
     check(d > 0 && Number.isFinite(d), key + ' invalid duration');
+    // A stable ankle alone can hide a crouching double bounce. Check the
+    // Soldier rises over each planted boot with a slightly flexed knee.
+    if (id === 'soldier' && name === 'walk') {
+      const hips = rig.byName.get('mixamorig:Hips');
+      for (const foot of feet) {
+        const shin = rig.parent.get(foot), thigh = rig.parent.get(shin);
+        const strike = foot.getName().includes('Left') ? 0 : 0.5;
+        const contact = worldOf(rig, poseAt(clip, strike * d));
+        const middle = worldOf(rig, poseAt(clip, (strike + 0.25) * d));
+        const rise = posOf(middle.get(hips)).y - posOf(contact.get(hips)).y;
+        const knee = posOf(middle.get(shin));
+        const bend = posOf(middle.get(thigh)).sub(knee).angleTo(knee.clone().sub(posOf(middle.get(foot))));
+        check(rise > 0.025 && rise < 0.065, key + ' weight transfer ' + foot.getName());
+        check(bend > 0.15 && bend < 0.6, key + ' mid-stance knee ' + foot.getName());
+      }
+    }
     const tracks = new Set();
     for (const c of clip.listChannels()) {
       const track = c.getTargetNode().getName() + '.' + c.getTargetPath();

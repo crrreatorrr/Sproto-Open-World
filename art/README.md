@@ -12,11 +12,18 @@ gait solve each. The staff motion relative to the hips and attack timing are unc
 | Body | Walk cycle at 1.8 m/s | Run cycle at 5.2 m/s | Motion |
 | --- | ---: | ---: | --- |
 | Wizard Sproto | 0.78 s | 0.56 s | Upright staff carry, opposing free arm |
-| Soldier Sproto | 0.82 s | 0.60 s | Long stride and high heel recovery |
+| Soldier Sproto | 0.79 s | 0.60 s | Heel-to-toe walk and compact two-handed carry |
 | Pepe | 0.66 s | 0.48 s | Shorter steps and quicker turnover |
 | Pepe Warrior | 0.68 s | 0.51 s | Deeper compression and shorter arm swing |
 
-The ankle moves back at ground speed during stance and for a short interval
+The Soldier rolls over the boot heel and pushes off the forefoot. These
+pivots move the ankle while the contact point stays planted. Its forward
+cycles use 32 samples to keep those arcs smooth. The Soldier's rifle hold
+fits the vest separately from the aiming and firing poses. Rebuild it with
+`node art/tools/classes/retarget.mjs soldier` followed by
+`node art/tools/classes/build-class-glbs.mjs soldier`.
+
+In the shared gait, the ankle moves back at ground speed during stance and for a short interval
 on either side of it, so the foot changes direction clear of the ground. Feet are offset by half
 a cycle. The hip drops to keep the two-bone solves inside their reach. Every
 cycle starts on the same foot, so the renderer can carry phase through a turn

@@ -414,7 +414,7 @@ async function build(id) {
   report.socketL = { t: ltL.toArray().map((v) => +v.toFixed(4)), r: lrL.toArray().map((v) => +v.toFixed(4)), aimWorld: gripWorldL.toArray().map((v) => +v.toFixed(4)) };
 
   // The gun layers: stances solved onto the sockets (shooter-clips.mjs).
-  Object.assign(report.clips, addGunLayers(doc, shooter, T, shooterAl, upper, readyPose, socket, 'mixamo', idle0, socketL));
+  Object.assign(report.clips, addGunLayers(doc, shooter, T, shooterAl, upper, readyPose, socket, 'mixamo', idle0, socketL, id));
 
   // socket_staff: same right-fist origin as socket_weapon, oriented so +Y (shaft) and +Z (front)
   // match the wizard's socket_staff across every retargeted wizard clip (R_local = A_hand^-1).

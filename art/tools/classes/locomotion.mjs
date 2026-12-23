@@ -11,7 +11,7 @@ import { editor, JOINT } from './shooter-clips.mjs';
 // arm drive and chest pitch. The short legs take quicker steps than the soldier.
 const profiles = {
   player: { run: 0.56, walk: 0.78, dip: 0.115, heel: 0.33, swing: 0.54, lean: 0.16 },
-  soldier: { run: 0.6, walk: 0.82, dip: 0.123, heel: 0.35, swing: 0.57, lean: 0.2 },
+  soldier: { run: 0.6, walk: 0.79, dip: 0.123, heel: 0.35, swing: 0.57, lean: 0.2 },
   pepe_player: { run: 0.48, walk: 0.66, dip: 0.097, heel: 0.29, swing: 0.68, lean: 0.13 },
   pepe_warrior: { run: 0.51, walk: 0.68, dip: 0.116, heel: 0.25, swing: 0.46, lean: 0.23 },
 };
@@ -37,6 +37,43 @@ function step(phase, support, stride, height) {
   const travel =
     swing <= 0 ? offset : swing >= 1 ? offset + stride : (smooth(swing) - 0.5) * (support + 2 * clearance) * stride;
   return [travel, height * lift * (1 + 0.24 * Math.sin(tau * u)), lift * lift];
+}
+
+// The Soldier's boots extend 7 cm behind the ankle and 18 cm in front.
+// Rotate around the heel on arrival and the ball of the foot at push-off.
+// Keep the ankle velocity matched to the ground between those two pivots.
+function soldierStep(t, walk, stride, ankle) {
+  const support = walk ? 0.5 : 7 / 32;
+  const roll = walk ? 0.44 : 0.52;
+  const heel = walk ? -0.115 : 0;
+  const u = Math.max(0, (t - support) / (1 - support));
+  const release = walk ? 0.33 : 0.13;
+  const ease = (value) => smooth(Math.min(1, Math.max(0, value)));
+  const lift = Math.sin(Math.PI * u);
+  const pitch = t <= support
+    ? heel * (1 - ease(t / 0.09)) + roll * ease((t - release) / (support - release))
+    : roll + (heel - roll) * ease((u - 0.16) / 0.57) + (walk ? 0.1 : 0.44) * lift ** 2;
+  const pivot = pitch < 0 ? -0.07 : 0.18;
+  const sin = Math.sin(pitch), cos = Math.cos(pitch);
+  // Decelerate the trailing boot, swing through, then sweep backwards
+  // before landing. A separate front arc keeps the shin from snapping out.
+  const reach = 0.078;
+  const retract = 0.11;
+  const rear = -0.5 * (support + retract);
+  const front = 0.5 * (support + reach + clearance);
+  let travel = 0.5 * support - t;
+  if (walk) travel += ease(u);
+  else if (t > support) {
+    if (t < support + retract) travel += (t - support) ** 2 / (2 * retract);
+    else if (t < 1 - reach) travel = rear + (front - rear) * smooth((t - support - retract) / (1 - reach - support - retract));
+    else if (t < 1 - clearance) travel = front - (t - 1 + reach) ** 2 / (2 * (reach - clearance));
+    else travel += 1;
+  }
+  return {
+    travel: travel * stride + ankle * sin + pivot * (1 - cos),
+    up: ankle * (cos - 1) + pivot * sin + (walk ? 0.06 : 0.182) * lift * (1 + 0.27 * Math.sin(tau * u)),
+    pitch,
+  };
 }
 
 function removeClip(anim) {
@@ -90,6 +127,7 @@ export function bakeLocomotion(doc, id) {
       back = name === 'run_back',
       side = name.startsWith('strafe'),
       jump = name === 'jump';
+    const soldier = id === 'soldier' && (walk || name === 'run');
     const lateral = name === 'strafe_l' ? 1 : -1;
     const drive = walk ? 0.42 : side ? 0.58 : back ? 0.75 : 1;
     const support = supportSteps(name) / cycleSteps;
@@ -100,8 +138,16 @@ export function bakeLocomotion(doc, id) {
     // absorbs impact and recovers, sampled only after actual ground contact.
     const air = jump ? Math.sin(Math.PI * Math.min(1, phase / 0.75)) ** 2 : 0;
     const impact = jump && phase > 0.75 ? Math.sin(Math.PI * (phase - 0.75) * 4) ** 2 : 0;
-    const dip = jump ? 0.02 + 0.137 * impact : walk ? 0.027 + 0.034 * load : profile.dip * (0.41 + 0.63 * load);
-    const yaw = jump ? -0.11 * air : (back ? 1 : -1) * drive * 0.14 * wave;
+    let dip = jump ? 0.02 + 0.137 * impact : walk ? 0.027 + 0.034 * load : profile.dip * (0.41 + 0.63 * load);
+    let yaw = jump ? -0.11 * air : (back ? 1 : -1) * drive * 0.14 * wave;
+    let roll = jump ? 0.045 * air : -0.032 * drive * wave;
+    if (soldier) {
+      // Rise over the supporting leg. The upper gun layer inherits these
+      // rotations, so transfer weight gently without swinging the barrel.
+      dip = walk ? 0.006 + 0.049 * (0.5 + 0.5 * Math.cos(2 * tau * (phase - 0.025))) : 0.033 + 0.052 * load;
+      yaw = -(walk ? 0.075 : 0.1) * wave;
+      roll = -(walk ? 0.036 : 0.028) * Math.sin(tau * (phase + (walk ? 0 : 0.1)));
+    }
     const pitch = jump ? 0.14 * air + 0.24 * impact : drive * (back ? -0.08 : profile.lean) + 0.024 * load;
     const pose = new Map();
     for (const [n, e] of rest) {
@@ -111,7 +157,7 @@ export function bakeLocomotion(doc, id) {
     const at = base.at(hips).addScaledVector(Y, -sole - dip);
     pose.get(hips).t = at.clone().applyMatrix4(local);
     let ed = editor(T, pose);
-    ed.rotateWorld(hips, turn(Y, yaw).multiply(turn(Z, jump ? 0.045 * air : -0.032 * drive * wave)));
+    ed.rotateWorld(hips, turn(Y, yaw).multiply(turn(Z, roll)));
     const targets = [];
     let drop = 0;
     for (const leg of limbs) {
@@ -126,13 +172,21 @@ export function bakeLocomotion(doc, id) {
         p.z += air * (sign > 0 ? 0.26 : -0.39) * length;
         p.x += sign * 0.044 * air;
         toe = air * (sign > 0 ? 0.18 : 0.7);
+      } else if (soldier) {
+        const boot = soldierStep(t, walk, stride, p.y);
+        p.z = base.at(thigh).z - (walk ? 0.035 : 0.105) + boot.travel;
+        p.x = base.at(hips).x + sign * (walk ? 0.076 : 0.066);
+        p.y += boot.up;
+        toe = boot.pitch;
       } else if (side) {
+        const [travel, up, swing] = step(t, support, stride, 0.197, true);
         // Pass in separate lanes. Keep the trailing foot behind the leading one.
         p.x = sign * (0.074 + stride * support * 0.5) + lateral * travel;
         p.z += sign * lateral * 0.088;
         p.y += up;
         toe = swing * 0.15;
       } else {
+        const [travel, up, swing] = step(t, support, stride, walk ? 0.105 : profile.heel, false);
         p.z = base.at(thigh).z - 0.035 + (back ? -travel : travel);
         p.y += up;
         p.x -= sign * (walk ? 0.012 : 0.043);
@@ -149,7 +203,7 @@ export function bakeLocomotion(doc, id) {
       ed = editor(T, pose);
     }
     for (const { thigh, shin, foot, p, toe, sign } of targets) {
-      ed.reach(thigh, shin, foot, p, new Vector3(sign * (side ? 0.33 : 0.14), 0, 1));
+      ed.reach(thigh, shin, foot, p, new Vector3(sign * (side ? 0.33 : soldier ? 0.06 : 0.14), 0, 1));
       ed.setWorldRot(foot, turn(X, toe).multiply(rotOf(standing.get(foot))));
     }
     // Counter-rotate the chest and keep the gaze near horizontal. The gun
@@ -188,10 +242,12 @@ export function bakeLocomotion(doc, id) {
     // Keep the 16-key base grid. Add keys either side of each heel strike
     // and just after each toe-off, leaving the rest of the swing sparse.
     const n = jump ? 20 : cycleSteps;
+    // Sample the heel and toe rotations over the full grid.
+    const fullRate = jump || (id === 'soldier' && (name === 'walk' || name === 'run'));
     const half = cycleSteps / 2;
     const extra = [half - 1, 1, (supportSteps(name) + 1) % half];
     const phases = Array.from({ length: n + 1 }, (_, i) => i)
-      .filter((i) => jump || i % 2 === 0 || extra.includes(i % half))
+      .filter((i) => fullRate || i % 2 === 0 || extra.includes(i % half))
       .map((i) => i / n);
     const times = phases.map((t) => d * t);
     const frames = phases.map((t) => poseAtPhase(name, t === 1 && !jump ? 0 : t, d));
