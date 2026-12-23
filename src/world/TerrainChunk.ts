@@ -118,6 +118,23 @@ ${districtSample}
   rock = mix(rock, mix(vec3(0.174,0.27,0.26), vec3(0.50,0.59,0.47), clamp(cliff.g + wash,0.0,1.0)), steep);
   vec3 path = mix(vec3(0.49, 0.306, 0.181), vec3(0.84, 0.657, 0.407), smoothstep(-0.46, 0.41, mid + 0.7 * wash));
   path *= 0.94 + 0.31 * fine + 0.39 * (stoneLum - 0.3);
+  // Short, worn courses on the lanes branching off the inlaid court.
+  // Match the module spacing of the two walks and fade out subpixel joints.
+  vec2 course = p / vec2(0.82, 0.56);
+  float footprint = max(fwidth(course.x), fwidth(course.y));
+  if (vDistrict.w == ${tiles.findIndex(([name]) => name === 'sproutvale')}.0 && edge > 0.0) {
+    course += vec2(fine, mid) * 0.14;
+    course.x += 0.5 * mod(floor(course.y), 2.0);
+    vec2 joint = abs(fract(course) - 0.5);
+    float gap = 0.5 - max(joint.x, joint.y);
+    float mortar = (1.0 - smoothstep(0.0, 0.055 + 0.4 * footprint, gap))
+                   * (1.0 - smoothstep(0.09, 0.32, footprint));
+    float tone = fract(dot(floor(course), vec2(0.75488, 0.56984)));
+    float wear = edge * smoothstep(0.12, 0.87, vSplat.a);
+    path *= mix(vec3(1.0), vec3(1.02, 0.83, 0.81) *
+                (0.9 + tone * 0.15 - 0.28 * mortar), wear);
+    grass *= mix(vec3(1.0), vec3(0.84, 0.97, 0.83), edge);
+  }
   vec4 w = max(vSplat, vec4(0.0));
   // Break the ruled path edge with flecks of grass but keep the centre clear.
   float fringe = min(w.a,w.r) * clamp(3.0 * fine + mid, -0.9, 0.9);
@@ -131,7 +148,7 @@ ${districtSample}
   totalEmissiveRadiance += vec3(0.37, 0.158, 0.044) * max(0.0, shade.g - shade.r);
 `;
 
-// Bellmere's paved streets sit above the ground. Project the same light
+// The plaza and paved streets sit above the ground. Project the same light
 // sheet onto the stones or the shadows would end at the kerb.
 export function patchPaving(material: THREE.Material, light: THREE.Texture): void {
   material.onBeforeCompile = (shader) => {

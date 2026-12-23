@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { EMITTERS } from '../../src/audio/world/emitters';
 import { propProfile } from '../../src/content/world/propSolids';
 import type { RegionManifest } from '../../src/content/world/format';
 import { LATE_OBJECT_MODELS } from '../../src/render/views/lateViewModels';
@@ -45,6 +46,23 @@ describe('regional architecture', () => {
       expect(blocked(4.5, at, 1.28)).toBe(true);
       expect(blocked(5.4, at, 0.1)).toBe(false);
     }
+  });
+
+  it('keeps Mistwatch’s pool solid and the spaces between its three forks open', () => {
+    const region = world('waterfalls');
+    const key = 'wf_oculus_fountain';
+    const placements = region.cells.flatMap(c => read('public/' + c.json).props[key] ?? []);
+    expect(placements).toHaveLength(5);
+    expect(EMITTERS[key].sound).toBe('amb_em_fountain');
+    const profile = propProfile(region.props[key])!;
+    const feet = profile.filter(s => s.kind === 'cylinder' && Math.abs(s.pos[1] - 1.7) < s.height / 2);
+    expect(feet).toHaveLength(3);
+    for (const s of feet) {
+      expect(Math.hypot(s.pos[0], s.pos[2])).toBeCloseTo(1.57);
+      expect(s.kind === 'cylinder' && s.radius < 0.6).toBe(true);
+    }
+    expect(profile.filter(s => s.kind === 'box' && Math.abs(s.tilt ?? 0) > 0.9)).toHaveLength(6);
+    expect(profile.some(s => s.kind === 'cylinder' && s.radius === 3.8 && s.height === 0.92)).toBe(true);
   });
 
   it('keeps both levels available without a greybox override', () => {

@@ -145,7 +145,19 @@
     "landmark": false,
     "building": "bld_dreamgate"
   },
+  "rootdeep_fountain": {
+    "landmark": true
+  },
+  "sprout_apple": {
+    "landmark": false
+  },
   "sprout_barn": {
+    "landmark": false
+  },
+  "sprout_bed": {
+    "landmark": false
+  },
+  "sprout_blossom": {
     "landmark": false
   },
   "sprout_cottage": {
@@ -157,10 +169,22 @@
   "sprout_palace": {
     "landmark": true
   },
+  "sprout_piazza": {
+    "landmark": false
+  },
+  "sprout_produce": {
+    "landmark": false
+  },
   "sprout_silo": {
     "landmark": true
   },
   "sprout_stall": {
+    "landmark": false
+  },
+  "sprout_standard": {
+    "landmark": false
+  },
+  "sprout_walk": {
     "landmark": false
   },
   "sprout_water_tower": {
@@ -203,6 +227,9 @@
     "landmark": true
   },
   "zen_bridge": {
+    "landmark": true
+  },
+  "wf_oculus_fountain": {
     "landmark": true
   },
   "zen_fountain": {

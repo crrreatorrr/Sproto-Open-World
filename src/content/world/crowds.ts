@@ -28,8 +28,8 @@ export interface CrowdSpot {
 
 export const CROWD_SPOTS: readonly CrowdSpot[] = [
   // Sproutvale: the village green round the Elder and the merchant (marks: elder_pepe 262,68).
-  { id: 'sproutvale_green_villagers', type: 'villager', path: [[250, 62], [270, 62], [272, 78], [260, 81], [256, 84], [250, 84], [247.5, 79]], count: 3, task: 'walk' },
-  { id: 'sproutvale_green_children', type: 'child', path: [[259.5, 70], [264, 70], [264, 75], [259.5, 75]], count: 2, task: 'walk' },
+  { id: 'sproutvale_green_villagers', type: 'villager', path: [[255, 62], [270.5, 62], [270.5, 78], [261, 79], [258, 83], [254, 84.3], [250, 83], [247.2, 79], [248.1, 74], [251, 71.6], [255, 71]], count: 3, task: 'walk' },
+  { id: 'sproutvale_green_children', type: 'child', path: [[256, 69], [259, 69], [259, 71.6], [256, 71.6]], count: 2, task: 'walk' },
   { id: 'sproutvale_field_hands', type: 'farmhand', path: [[166, 120], [182, 120], [182, 130], [166, 130]], count: 2, task: 'hoe' },
   // Bellmere: the market round the town start (760, 224).
   { id: 'bellmere_market_shoppers', type: 'shopper', path: [[750, 218], [772, 218], [772, 234], [750, 234]], count: 4, task: 'browse' },
@@ -52,6 +52,6 @@ export const CROWD_SPOTS: readonly CrowdSpot[] = [
   // The Veilfalls: travellers resting at Mistwatch (world-src/waterfalls), and someone cooking at its fire.
   { id: 'mistwatch_resters', type: 'traveller', path: [[1355, 1599], [1359, 1602]], count: 2, task: 'sit' },
   { id: 'mistwatch_cook', type: 'traveller', path: [[1363.5, 1601.5], [1365, 1601.5]], count: 1, task: 'carry' },
-  // The Rootdeep: two travellers resting at the Lantern Hall shrine.
-  { id: 'rootdeep_lantern_resters', type: 'traveller', path: [[4258, 176], [4262, 181]], count: 2, task: 'sit' },
+  // The Rootdeep: two travellers resting beside the Lantern Hall fountain.
+  { id: 'rootdeep_lantern_resters', type: 'traveller', path: [[4255, 175.3], [4255.2, 179.1]], count: 2, task: 'sit' },
 ];

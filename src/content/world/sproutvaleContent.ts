@@ -126,11 +126,11 @@ export const SPROUTVALE_CONTENT: RegionContent = {
     { id: 'still_cone', pos: [158, G, 206], yaw: 0.4 },
   ],
   enemies: [
-    { id: 'straw_1', def: 'dummy_straw', pos: [252, V, 96], yaw: Math.PI },
-    { id: 'straw_2', def: 'dummy_straw', pos: [256, V, 98], yaw: Math.PI },
-    { id: 'straw_3', def: 'dummy_straw', pos: [260, V, 96], yaw: Math.PI },
+    { id: 'straw_1', def: 'dummy_straw', pos: [258, V, 98], yaw: Math.PI },
+    { id: 'straw_2', def: 'dummy_straw', pos: [261, V, 97], yaw: Math.PI },
+    { id: 'straw_3', def: 'dummy_straw', pos: [264, V, 96], yaw: Math.PI },
     // M3 "Light the Watchtower" starts with a parry drill against a swinging dummy.
-    { id: 'swing_1', def: 'dummy_swing', pos: [246, V, 100], yaw: Math.PI * 0.75 },
+    { id: 'swing_1', def: 'dummy_swing', pos: [267, V, 97], yaw: Math.PI * 0.75 },
   ],
   camps: [
     // Orchard Fields: Grunts only (neutral profile), the first real fights (plan §6.4). Pumpkin
@@ -184,7 +184,7 @@ export const SPROUTVALE_CONTENT: RegionContent = {
     { id: 'dig_site_quarry_guard', pos: [330, G, 490], members: ring('grunt_vet', 2, 4, 0.6) },
   ],
   triggers: [
-    { id: 'training_yard', pos: [256, V, 92], radius: 7 },
+    { id: 'training_yard', pos: [261, V, 94], radius: 7 },
     { id: 'orchard_fields', pos: [130, G, 150], radius: 30 },
     { id: 'watchtower_hill', pos: [256, 28, 250], radius: 24 },
     { id: 'thornwood_clearing', pos: [222, G, 384], radius: 22 },

@@ -39,6 +39,9 @@ def finish(name, normal, height, rgb):
     r, g, b = rgb
     slope = .08 < normal.z < .989
     cool = b > r * 1.19 or g > r * 1.13
+    if name == 'wf_oculus_fountain':
+        # Vertical shuttering impressed in the cast concrete.
+        return TIMBER if abs(normal.z) < .15 and height > .2 and max(rgb)-min(rgb) < 55 else LIMEWASH
     if name in ('zen_fountain', 'mountains_fountain'):
         # The bronze plates, glass surround and honed rims use the unpatterned brush swatch.
         return LIMEWASH
@@ -98,6 +101,8 @@ def unwrap(obj, name):
             tangent = max(edges, key=lambda edge: edge.length_squared).normalized()
         else:
             tangent = UP.cross(n).normalized()
+        if name == 'wf_oculus_fountain' and kind == TIMBER:
+            tangent = (UP - n*UP.dot(n)).normalized()
         across = n.cross(tangent).normalized()
         u = [p.dot(tangent) for p in points]
         v = [p.dot(across) for p in points]
@@ -116,6 +121,8 @@ def unwrap(obj, name):
             start = floor((9-count)*a)/8
         else:
             sx, sy = ((3.4, 1.05), (4.2, 3.6), (1, 1), (3.7, 3.0))[kind]
+            if name == 'wf_oculus_fountain' and kind == TIMBER:
+                sx, sy = 2.25, .71
             du, dv = min(1,w/sx), min(1,h/sy)
             start = (1-du)*a
         for i, x, y in zip(ids, u, v):

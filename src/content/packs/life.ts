@@ -52,8 +52,8 @@ const BARD_STOP = 'travel.bard_tamberly';
 export const LIFE_NPCS: Record<string, NpcDef> = {
   // Sproutvale.
   // Dill and Bean play tag on opposite sides of the Palace Green fountain.
-  dill: resident('dill', 'Dill', 1.1, 0.3, [[247, 75.5], [247, 72], [249, 72], [248, 75.5]], 'play', 1),
-  bean: resident('bean', 'Bean', 1.1, 0.3, [[262.5, 75], [262.5, 78], [260, 78], [260, 75]], 'play', 1),
+  dill: resident('dill', 'Dill', 1.1, 0.3, [[247, 75.5], [247, 73], [249, 73], [248, 75.5]], 'play', 1),
+  bean: resident('bean', 'Bean', 1.1, 0.3, [[261.5, 77], [261.5, 77.9], [260, 77.9], [260, 77]], 'play', 1),
   // By the honey logs in the Orchard.
   honey_pepe: resident('honey_pepe', 'Honey Pepe', 1.8, 0.4, [[132.2, 224], [129.2, 224]], 'carry', 4),
   // On the green; the bread oven (prop_bread_oven) waits for world-src/sproutvale.
@@ -184,7 +184,7 @@ const stop = (id: string, pos: [number, number, number]) => ({ id, pos, radius: 
 export const LIFE_REGION: Partial<RegionContent> = {
   npcs: [
     at('dill', [248, 13.6, 75.5]),
-    at('bean', [260, 13.6, 75]),
+    at('bean', [260, 13.6, 77]),
     at('honey_pepe', [129.2, 9.6, 224]),
     at('baker_rye', [235.3, 13.6, 85.3]),
     at('fisher_reed', [405.7, 7.1, 152.2]),
@@ -235,7 +235,7 @@ export const LIFE_REGION: Partial<RegionContent> = {
     stop('life_bard_maple', [190, 13.1, 604]),
     stop('life_bard_tarnhollow', [380, 54.2, 1922]),
     stop('life_bard_mistwatch', [1366, 17.2, 1592]),
-    stop('life_bard_sproutvale', [271.8, 13.6, 81]),
+    stop('life_bard_sproutvale', [271.8, 13.6, 76.5]),
   ],
 };
 

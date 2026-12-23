@@ -24,7 +24,7 @@ export interface WorldLook {
 // surfaces contrast with skylight under the eaves. Fade back to the shared
 // daylight palette before reaching the next settlement.
 const DISTRICT_PALETTE = {
-  sproutvale: [0xffe1a5, 0xd7eaff, 0xbb906a],
+  sproutvale: [0xffdd91, 0xfff2dc, 0xffbc85],
   town: [0xffdb98, 0xdce5ff, 0xad7964],
   river: [0xffe7ac, 0xccefff, 0xa89263],
   mountains: [0xffdfab, 0xc6dcff, 0x8d91af],
@@ -326,6 +326,8 @@ export class Renderer {
    */
   follow(target: THREE.Vector3): void {
     if (this.daylight && !this.cave && !this.storm && !this.dream) {
+      this.sun.intensity = daylight.sunIntensity;
+      this.hemi.intensity = daylight.hemiIntensity;
       this.sun.color.setHex(daylight.sunColor);
       this.hemi.color.setHex(daylight.hemiColor);
       this.hemi.groundColor.setHex(daylight.hemiGround);
@@ -334,6 +336,11 @@ export class Renderer {
         const distance = Math.hypot(target.x - Number(x), target.z - Number(z));
         const blend = 1 - THREE.MathUtils.smoothstep(distance, Number(size)*0.48, Number(size)*1.08);
         if (blend <= 0) continue;
+        // Sunlit orchard and warm reflected light from the terracotta court.
+        if (id === 'sproutvale') {
+          this.sun.intensity *= 1 + 0.28 * blend;
+          this.hemi.intensity *= 1 + 0.12 * blend;
+        }
         const [sun, sky, bounce] = DISTRICT_PALETTE[id as keyof typeof DISTRICT_PALETTE];
         this.sun.color.lerp(this.localTint.setHex(sun), blend);
         this.hemi.color.lerp(this.localTint.setHex(sky), blend);

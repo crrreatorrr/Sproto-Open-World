@@ -1,6 +1,6 @@
 # Regional architecture
 
-These Blender scripts make 69 models. The world manifests place 68. The quest and portal views draw Rootdeep’s Dreamgate when its layer or unlock state calls for it.
+These Blender scripts make 78 models. The world manifests place 77. The quest and portal views draw Rootdeep’s Dreamgate when its layer or unlock state calls for it.
 
 | Script | Regions | Models | Design details |
 | --- | --- | ---: | --- |
@@ -12,10 +12,13 @@ These Blender scripts make 69 models. The world manifests place 68. The quest an
 | orchard.py | Sproutvale | 2 | Leaf-roofed cottage and timber harvest barn |
 | harvest.py | Sproutvale | 2 | Grain silo and raised water tower |
 | village.py | Sproutvale | 1 | Striped produce stall |
+| blossom.py | Sproutvale | 7 | Inlaid plaza, walk, pennant lamp, curved flower bed, two orchard trees and a vegetable plot |
 | springs.py | Sproutvale, Bellmere, Willowrun | 5 | Glass Orchard, Pearl Tide and roofed wells |
 | folios.py | Pacha | 1 | Folded Pages with a gilded star and parchment spillways |
 | suspended_rain.py | Maple Terraces | 1 | Suspended Rain with a bronze cube above a square pool |
+| spores.py | Rootdeep | 1 | Drifting Spores with an opal canopy and spiral cascades |
 | aurora_lens.py | Frostspine | 1 | Aurora Lens with running water and moving light under glass |
+| oculus.py | Veilfalls | 1 | Mistwatch’s circular fountain with six spillways and a central jet |
 
 ## Rebuild
 
@@ -23,12 +26,12 @@ Run from the repository root with dependencies installed. Set BLENDER to the Ble
 
 ```sh
 export BLENDER="${BLENDER:-blender}"
-for kit in bellmere highlands waterways pacha orchard harvest palace village springs folios suspended_rain aurora_lens; do
+for kit in bellmere highlands waterways pacha orchard harvest palace village springs blossom folios suspended_rain aurora_lens spores oculus; do
   "$BLENDER" --background --factory-startup --python-exit-code 1 --python "art/tools/env/enchanted/$kit.py" || exit 1
 done
 node tools/build-greybox-props.mjs --list-only
 node tools/build-env-props.mjs enchanted
-for region in town mountains river waterfalls zen pacha sproutvale; do
+for region in town mountains river waterfalls zen pacha sproutvale rootdeep; do
   npm run bake:world -- "$region" && node tools/bake-map.mjs "$region" || exit 1
 done
 npm run bake:districts
@@ -45,7 +48,7 @@ Sproutvale retains the placement keys for the six existing village props and use
 
 Outside Sproutvale, the near meshes share a 512 × 512 greyscale texture, `gouache.jpg`, generated with OpenAI image generation and compressed for the game. Its four quadrants in reading order are wood, plaster, slate and fieldstone. Keep each swatch at the same average brightness if you replace it. The `regional_gouache` material identifies this exact atlas to the instancer. It uploads one copy per world session and allows opaque meshes with the same vertex layout to share a draw.
 
-Sproutvale uses a 1024 × 1024 atlas named `orchard.jpg` with painted wood grain, limewash, leaf shingles and cut stone. It uses the same generation method and a separate `sprout_gouache` material so both atlases can coexist. Each of the eight models has a hand-built distant version. The `detailAfterPlay` flag keeps only that version in the title scene. After Play, normal distance rules apply.
+Sproutvale uses a 1024 × 1024 atlas named `orchard.jpg` with painted wood grain, limewash, leaf shingles and cut stone. It uses the same generation method and a separate `sprout_gouache` material so both atlases can coexist. Each of the fifteen models has a hand-built distant version. The `detailAfterPlay` flag keeps only that version in the title scene. After Play, normal distance rules apply.
 
 The regional scripts paint gradients in the Col layer. Before export, `gouache.py` orients UVs along beams and roof courses, selects the swatch by palette, slope and extent, and compensates for the mid-tone of the paper. Window and crystal glows use their own vertex pigments. Distant meshes carry colour alone. Hand-built distant meshes skip the UV pass, and the automatic simplifier removes the image and its brightness compensation before welding.
 
@@ -56,6 +59,8 @@ Run `npm test -- tests/render/enchanted-buildings.test.ts tests/render/worldBatc
 The near meshes use one extra material called `fx_water_spring`. Keep its UVs during compression. The U coordinate selects the effect. Ordinary pools use 0.01–0.23, jets 0.29–0.46, splash discs 0.53–0.73 and spray 0.81–0.99. Palace Green uses the remaining gaps. Its sunlit pools use 0.239–0.247, broad spillways 0.255–0.279, frosted glass 0.755, lamp light 0.764, cut gems 0.772 and polished gold 0.791. Keep all ornaments stationary in the vertex shader. Jet V is the elapsed fraction of a parabolic flight. Droplets share one UV across every vertex of a drop so the shader moves them together. The vertex and fragment patches in `src/world/Water.ts` run on the shared water clock. Distant meshes use painted water without the shader.
 
 Keep the glass (0.755), star (0.758) and lamp (0.764) UV values distinct when adjusting the shared shader. The instancer selects `rainWater.ts` for `zen_fountain` and `auroraWater.ts` for `mountains_fountain`. Both use the world water clock.
+
+Drifting Spores uses the Rootdeep variant of `patchSpringWater`. Its spiral streams occupy 0.47–0.494. Its lip, gills and floating caps reuse part of the glass and lamp range, so keep the two shader cache keys distinct.
 
 ### Pearl Tide in Bellmere
 
@@ -68,3 +73,9 @@ The asymmetric porcelain scroll supports two offset shell basins. Each dolphin f
 Run `blender -b --factory-startup --python-exit-code 1 -P art/tools/env/enchanted/folios.py` from the repository root to rebuild both Pacha fountain meshes. Each spread in `BOOKS` uses points on the 1672 × 941 reference and authored depths in metres. The outer edges anchor the gilded cover panels. The gutter and head control the page slope and the spillway landings. When moving a book, check the overlap with the next volume and the water path in `Folios.fountain`. The gold spiral uses U = 0.512 and the luminous eight-point star uses U = 0.758.
 
 After rebuilding, run `node tools/build-env-props.mjs enchanted`, `npm run bake:world -- pacha`, `node tools/bake-map.mjs pacha` and `npm run bake:districts` in order.
+
+### The Oculus in Veilfalls
+
+Run `blender -b --factory-startup --python-exit-code 1 -P art/tools/env/enchanted/oculus.py` to rebuild the near and distant meshes, then `node tools/build-env-props.mjs enchanted`. The three concrete forks carry a circular header. Six openings face out at 60° intervals. The near mesh shares the regional atlas and the spring shader. The amber joints use U = 0.765.
+
+Mistwatch’s fountain uses the key `wf_oculus_fountain` at (1360, 1591) with an apron radius of 4.28 m. Move the `mistwatch_spring` terrain circle with it if the location changes. Rebuild the region with `npm run bake:world -- waterfalls`, `node tools/bake-map.mjs waterfalls` and `npm run bake:districts`.

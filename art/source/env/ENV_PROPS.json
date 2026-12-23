@@ -369,6 +369,10 @@
       "kit": "enchanted",
       "landmark": false
     },
+    "rootdeep_fountain": {
+      "kit": "enchanted",
+      "landmark": true
+    },
     "rootdeep_glowstone": {
       "kit": "sproutvale-details",
       "landmark": false
@@ -377,7 +381,19 @@
       "kit": "sproutvale-details",
       "landmark": false
     },
+    "sprout_apple": {
+      "kit": "enchanted",
+      "landmark": false
+    },
     "sprout_barn": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "sprout_bed": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "sprout_blossom": {
       "kit": "enchanted",
       "landmark": false
     },
@@ -393,11 +409,27 @@
       "kit": "enchanted",
       "landmark": true
     },
+    "sprout_piazza": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "sprout_produce": {
+      "kit": "enchanted",
+      "landmark": false
+    },
     "sprout_silo": {
       "kit": "enchanted",
       "landmark": true
     },
     "sprout_stall": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "sprout_standard": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "sprout_walk": {
       "kit": "enchanted",
       "landmark": false
     },
@@ -552,6 +584,10 @@
     "wf_mist": {
       "kit": "waterfalls",
       "landmark": false
+    },
+    "wf_oculus_fountain": {
+      "kit": "enchanted",
+      "landmark": true
     },
     "wf_pine": {
       "kit": "trees",
