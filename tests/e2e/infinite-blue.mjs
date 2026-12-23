@@ -252,6 +252,8 @@ try {
     await page.mouse.click(720, 400);
     await frames(8);
   }
+  // Brace against the column so the attack lunge cannot carry us off the narrow ledge.
+  await move(1);
   for (let i = 0; i < 3; i++) {
     await page.mouse.down();
     await frames(i === 0 ? 11 : 3);
@@ -259,6 +261,7 @@ try {
     await frames(3);
     if (i < 2) check(!(await snapshot()).zone, 'mouse down counts once');
   }
+  await move(0);
   await page.waitForFunction(() => window.__qa.app.sim.level.id === 'infinite-blue', null, { timeout: 8000 });
   await frames(30);
   check((await snapshot()).zone, 'second visit using mouse');
