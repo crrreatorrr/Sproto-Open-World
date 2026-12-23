@@ -85,9 +85,9 @@ export class GunFx {
   }
 
   emerald(from: P3, to: P3): void {
-    this.streak(from, to, 0x08ff52, 0.24, 0.20, 0.48);
-    this.streak(from, to, 0x00fb62, 0.22, 0.10, 1, true);
-    this.streak(from, to, 0x9effd7, 0.19, 0.024, 1, true);
+    this.streak(from, to, 0x08ff52, 0.145, 0.30, 0.52);
+    this.streak(from, to, 0x00fb62, 0.132, 0.145, 1, true);
+    this.streak(from, to, 0x9effd7, 0.115, 0.045, 1, true);
     for (const point of [from, to]) {
       const flash = this.flashes[this.nextFlash++ % FLASH.max];
       flash.position.copy(point);

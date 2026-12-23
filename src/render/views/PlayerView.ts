@@ -9,7 +9,7 @@ import { MOUNT } from '../../content/mounts';
 import { isJetpack } from '../../content/items';
 import { PLAYER_MOVE_TIMING } from '../../content/generated/playerMoveTiming';
 import { BACKSTEP, PLUNGE } from '../../content/packs/m7';
-import { SPELLS, type SpellDef } from '../../content/spells';
+import { weaponSpell, type SpellDef } from '../../content/spells';
 import { MOVE, TICK_HZ } from '../../content/tuning';
 import type { Entity } from '../../sim/entity';
 import { Animator, ENTRY_FADE } from '../anim/Animator';
@@ -374,7 +374,7 @@ export class PlayerView {
     const a = sights ? undefined : e.combat?.action;
     if (a?.kind === 'cast') {
       // A channel holds the hands at the release pose for as long as it lasts.
-      const pose = castPose(SPELLS[a.spell], a.channel ? Math.min(a.t, a.release) : a.t, a.release);
+      const pose = castPose(weaponSpell(e.progress?.equipment.staff, a.spell), a.channel ? Math.min(a.t, a.release) : a.t, a.release);
       this.castShown = anim.upper(pose.clip, pose.time, CAST_IN_FADE);
     } else {
       this.castShown = false;
@@ -547,7 +547,7 @@ export class PlayerView {
       }
       case 'cast': {
         // A channel holds the hands at the release pose for as long as it lasts.
-        const pose = castPose(SPELLS[a.spell], a.channel ? Math.min(a.t, a.release) : a.t, a.release);
+        const pose = castPose(weaponSpell(e.progress?.equipment.staff, a.spell), a.channel ? Math.min(a.t, a.release) : a.t, a.release);
         this.castShown = anim.upper(pose.clip, pose.time, CAST_IN_FADE);
         return;
       }

@@ -1,4 +1,5 @@
 import { it, expect } from 'vitest';
+import { castDef, spellPower } from '../../src/sim/combat/spells';
 import { BTN } from '../../src/sim/commands';
 import { INVENTORY_CAP } from '../../src/content/items';
 import { EMERALD } from '../../src/content/world/starwell';
@@ -55,5 +56,44 @@ it('keeps the emerald in the bucket until there is room, then allows switching b
   tick1(w);
   tick1(w, ui([], BTN.swapWeapon));
   expect(prog().equipment.staff).toBe(EMERALD);
+  w.dispose();
+});
+
+it('fires every nine ticks on repeat taps and leaves regular Bolt timing alone', async () => {
+  const { w, p, prog } = await village({ populate: false });
+  const regular = prog().equipment.staff;
+  const normal = spellPower('bolt', false, p);
+  prog().inventory[EMERALD] = 1;
+  tick1(w, ui([{ kind: 'equip', item: EMERALD }]));
+  expect(spellPower('bolt', false, p)).toBeCloseTo(normal * 12);
+  const shots: number[] = [];
+  for (let t = 0; t < 60; t++) {
+    const events = tick1(w, ui([], t % 9 === 0 ? BTN.light : 0));
+    if (evs(events, 'emeraldRay').length) shots.push(t);
+  }
+  expect(shots).toEqual([5, 14, 23, 32, 41, 50, 59]);
+  for (let i = 0; i < 10; i++) tick1(w);
+  tick1(w, ui([{ kind: 'equip', item: regular }]));
+  expect(spellPower('bolt', false, p)).toBe(normal);
+  expect(castDef(p, 'bolt')).toMatchObject({ release: 10, recovery: 8, cooldown: 8 });
+  w.dispose();
+});
+
+it.each(['grunt', 'grunt_vet', 'scrapjaw'])('delivers a powerful laser hit against %s', async id => {
+  const { w, prog } = await village({ populate: false });
+  prog().inventory[EMERALD] = 1;
+  tick1(w, ui([{ kind: 'equip', item: EMERALD }]));
+  const enemy = w.spawnEnemy(id, { x: 256, y: 13.5, z: 67 }, Math.PI);
+  if (enemy.boss) {
+    for (let i = 0; i < 900 && enemy.boss.state !== 'fight'; i++) tick1(w);
+    expect(enemy.boss.state).toBe('fight');
+  }
+  const events = Array.from({ length: 9 }, (_, t) => tick1(w, ui([], t === 0 ? BTN.light : 0))).flat();
+  const hit = evs(events, 'hit').find(h => h.target === enemy.id);
+  expect(hit?.damage).toBeGreaterThanOrEqual(90);
+  if (enemy.boss) {
+    expect(enemy.vitals!.hp).toBeGreaterThan(0);
+    expect(enemy.combat!.poise).toBeLessThan(enemy.combat!.poiseMax);
+  } else expect(enemy.combat!.action?.kind).toBe('dead');
   w.dispose();
 });

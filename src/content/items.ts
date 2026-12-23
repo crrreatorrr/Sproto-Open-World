@@ -71,7 +71,7 @@ export interface ItemDef {
 export const ITEMS: Record<string, ItemDef> = {
   // Staffs.
   staff_starwell: { id: 'staff_starwell', name: 'Starwell Emerald', kind: 'staff', rarity: 'epic', anyClass: true,
-    blurb: 'Light attack fires a green laser. Uses Arcane Bolt mana.', staff: { damage: 20, spellPower: 1.1, model: 'staff_starwell' } },
+    blurb: 'Tap Light Attack to fire rapid green lasers. Each shot costs 6 mana.', staff: { damage: 20, spellPower: 1.5, model: 'staff_starwell' } },
   staff_sproto: { id: 'staff_sproto', name: 'Sprout Staff', kind: 'staff', rarity: 'common', blurb: 'Your first staff. Balanced.', staff: { damage: 20, spellPower: 1.0, model: 'staff_sproto' } },
   staff_momentum: { id: 'staff_momentum', name: 'Momentum', kind: 'staff', rarity: 'rare', blurb: 'Quick in the hand.', staff: { damage: 22, spellPower: 0.9, model: 'staff_momentum' } },
   staff_nobu: { id: 'staff_nobu', name: 'Nobu', kind: 'staff', rarity: 'rare', blurb: 'Heavy, honest wood.', staff: { damage: 26, spellPower: 1.0, model: 'staff_nobu' }, price: 120 },
