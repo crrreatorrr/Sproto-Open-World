@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { G, flightTime } from './hydraulics';
 import { GAPS_GLSL, waterLook } from './look';
 import { landing, type Stream } from './modelWater';
+import { acrossBasin, type Basin } from './WaterMap';
 
 /**
  * Every drop in the air: jets, splashes, and the spray under waterfalls, in one draw. A drop's path is a
@@ -59,6 +60,8 @@ export class Spray {
   private readonly drop: THREE.InstancedBufferAttribute;
   private readonly time = { value: 0 };
   private readonly pixel = { value: 0.001 };
+  /** Pools whose water shines by itself: what splashes out of them does too. */
+  glowing: readonly Basin[] = [];
   private next = 0;
   /** Whether anything in reach throws drops, and when the last splash will have come down. */
   private fed = false;
@@ -214,7 +217,9 @@ varying vec3 vPuff;${GAPS_GLSL}`)
 
   private once(x: number, y: number, z: number, vx: number, vy: number, vz: number, high: number, size: number, drag: number, now: number): void {
     const life = flightTime(vy, drag, high);
-    this.write(REPEATING + this.next, x, y, z, now, vx, vy, vz, life, size, drag, 0);
+    let shine = 1;
+    for (const b of this.glowing) if (Math.abs(y - b.y) < 1.5 && acrossBasin(b, x, z) < 1) shine = -1;
+    this.write(REPEATING + this.next, x, y, z, now, vx, vy, vz, life, size, drag * shine, 0);
     this.busyUntil = Math.max(this.busyUntil, now + life);
     this.next = (this.next + 1) % SPLASHES;
   }

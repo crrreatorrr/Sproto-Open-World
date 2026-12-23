@@ -100,6 +100,32 @@ export function reachArm(arm: ArmBones, target: THREE.Vector3, weight: number, r
   aimBone(lower, hand.getWorldPosition(wrist), TO.copy(shoulder).addScaledVector(DIR, dist));
 }
 
+/**
+ * Undoes `reachArm`: keep the pose the clips gave the arm before it is bent, and put it back before they
+ * play on. Three.js writes a joint only when its clip moves it, so in a pose that stands still (a gun held)
+ * the arm would otherwise stay bent.
+ */
+export class ArmRest {
+  private readonly upper = new THREE.Quaternion();
+  private readonly lower = new THREE.Quaternion();
+  private arm: ArmBones | null = null;
+
+  /** Before the first reach of the frame. */
+  keep(arm: ArmBones): void {
+    if (this.arm) return;
+    this.arm = arm;
+    this.upper.copy(arm.upper.quaternion);
+    this.lower.copy(arm.lower.quaternion);
+  }
+
+  /** Before the clips move on. */
+  restore(): void {
+    this.arm?.upper.quaternion.copy(this.upper);
+    this.arm?.lower.quaternion.copy(this.lower);
+    this.arm = null;
+  }
+}
+
 /** The upper layers in which the left hand holds a gun (its own, or the other end of a long one). */
 const LEFT_HAND_GRIPS = new Set(['aim', 'hold', 'shoot', 'reload', 'reload_1h', 'dual', 'dual_shoot_r', 'dual_shoot_l', 'dual_reload', 'dual_reload_r', 'dual_reload_l']);
 

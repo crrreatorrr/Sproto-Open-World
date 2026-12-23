@@ -229,6 +229,27 @@ describe('in a fountain', () => {
     expect(wading.sunk).toBe(0);
   });
 
+  it('leaves the bull where it stands while someone climbs on or off', () => {
+    const w = fountain(), bull = { id: 9, tf: { pos: { x: 60, y: LEVEL, z: 60 } }, mount: { rider: 3 } };
+    const see = () => w.waders.frame({ now: 1, entities: [w.e, bull] } as never, w.field, [], [], 1, 200, 1);
+    // The rider is in the basin, the bull on dry ground beside it; then the other way round.
+    Object.assign(w.e, { riding: { state: 'mounting', mount: 9 } });
+    see();
+    expect(wading.sunk).toBeGreaterThan(0.3);
+    expect(wading.bull).toBe(0);
+    [w.e.tf.pos, bull.tf.pos] = [bull.tf.pos, w.e.tf.pos];
+    w.e.tf.prevPos = w.e.tf.pos;
+    see();
+    expect(wading.sunk).toBe(0);
+    expect(wading.bull).toBeGreaterThan(0.3);
+    // Off again: the bull has no rider from the first moment, and speaks for itself.
+    Object.assign(w.e, { riding: { state: 'dismounting', mount: 9 } });
+    Object.assign(bull, { mount: { rider: null }, body: undefined });
+    Object.assign(bull.tf, { prevPos: bull.tf.pos });
+    see();
+    expect(wading.bull).toBeGreaterThan(0.3);
+  });
+
   it('parts a jet a long way from where it leaves the stone', () => {
     const w = fountain(), streams = Array.from({ length: 80 }, (_, i) => ({ ...JET, x: 32 + 40 * Math.sin(i), z: 32 + 40 * Math.cos(i), vx: -8 * Math.sin(i), vz: -8 * Math.cos(i), time: 5, vy: 24.5 }));
     w.run(0.2, 0, 0, [], 0, streams);

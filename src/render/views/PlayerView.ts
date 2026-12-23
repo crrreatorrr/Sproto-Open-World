@@ -13,7 +13,7 @@ import { weaponSpell, type SpellDef } from '../../content/spells';
 import { MOVE, TICK_HZ } from '../../content/tuning';
 import type { Entity } from '../../sim/entity';
 import { Animator, ENTRY_FADE } from '../anim/Animator';
-import { armBones, leftHandGrips, reachArm, relaxHand, squareGun, type ArmBones } from '../anim/gunPose';
+import { ArmRest, armBones, leftHandGrips, reachArm, relaxHand, squareGun, type ArmBones } from '../anim/gunPose';
 import { CAST_PEAKS, castClipTime } from '../anim/castTiming';
 import { HitReaction } from '../fx/HitReaction';
 import { mergeByMaterial } from '../mergeByMaterial';
@@ -175,6 +175,8 @@ export class PlayerView {
   private tossAngle = 0;
   private tossWeight = 0;
   private readonly tossTo = new THREE.Vector3();
+  /** The left arm as the clips have it, under the grapple's reach and the throw's. */
+  private readonly armRest = new ArmRest();
   private readonly elbow = new THREE.Vector3();
   /** The reload on show: the ticks it started with, so its progress is known. */
   private reloadFrom = 0;
@@ -218,6 +220,7 @@ export class PlayerView {
   private forgetGunBones(): void {
     this.grappleArm = undefined;
     this.tossArm = undefined;
+    this.armRest.restore();
     this.jetpack?.forgetBody();
   }
 
@@ -271,6 +274,8 @@ export class PlayerView {
   private reachToss(body: THREE.Object3D, dt: number): void {
     if (this.tossT >= 0 && !this.tossWaits && (this.tossT += dt) > TOSS.done) this.tossT = -1;
     this.tossWeight = THREE.MathUtils.damp(this.tossWeight, this.tossT >= 0 ? 1 : 0, TOSS.rate, dt);
+    // The hand that throws puts its own gun away meanwhile.
+    if (this.offhand) this.offhand.root.visible = this.tossT < 0;
     if (this.tossWeight < 0.01) return;
     if (this.tossArm === undefined) this.tossArm = armBones(body, 'Left');
     if (!this.tossArm) return;
@@ -281,6 +286,7 @@ export class PlayerView {
       this.tossAngle = THREE.MathUtils.lerp(TOSS.back, TOSS.front, k * k) + (TOSS.through - TOSS.front) * on;
       bend = THREE.MathUtils.lerp(TOSS.bent, 0.97, k);
     }
+    this.armRest.keep(this.tossArm);
     body.updateWorldMatrix(true, true);
     this.tossArm.upper.getWorldPosition(this.elbow);
     reachArm(this.tossArm, this.elbow.add(this.tossWay(this.tossAngle, this.root.rotation.y)), this.tossWeight, bend);
@@ -564,6 +570,7 @@ export class PlayerView {
 
   /** Advance the clips, then the flinch and the status glow on top of them. */
   private finishFrame(e: Readonly<Entity>, anim: Animator, dt: number): void {
+    this.armRest.restore();
     anim.update(dt);
     const body = this.model?.root;
     if (body) {
@@ -601,6 +608,7 @@ export class PlayerView {
     if (this.grappleWeight < 0.01) return;
     if (this.grappleArm === undefined) this.grappleArm = armBones(body, 'Left');
     if (!this.grappleArm) return;
+    this.armRest.keep(this.grappleArm);
     body.updateWorldMatrix(true, true);
     reachArm(this.grappleArm, this.grappleAt, this.grappleWeight);
   }

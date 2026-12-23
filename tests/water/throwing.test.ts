@@ -168,7 +168,7 @@ describe('throwing', () => {
     expect(said.at(-1)).toBe(THROWABLES[0].name);
   });
 
-  it('keeps nothing out in a cave or in flight, nor in the scene when it goes', async () => {
+  it('keeps nothing out in flight, nor in the scene when it goes', async () => {
     const w = await setup();
     w.toss(0.5);
     w.away(true);

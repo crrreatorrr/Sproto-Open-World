@@ -285,9 +285,9 @@ export class WorldSession {
       }, laid);
       await sleep(0);
       const thrown = this.stage ? engine.throwables(this.stage).objects : [], objects = [...engine.objects, ...thrown];
-      // Drops and thrown things may first show above ground or in the cave. One place after the other: three.js
-      // waits on a material's newest program only.
-      for (const cave of [true, false]) await Promise.all([engine.spray.mesh, ...thrown].map((o) => this.renderer.compileFor(o, cave)));
+      // Any of it may first show in the cave, or above ground with the sun's shadows or (once the graphics are set
+      // to Low) without. One after the other: three.js waits on a material's newest program only.
+      for (const [cave, shadows] of [[true, false], [false, false], [false, true]]) await Promise.all(objects.map((o) => this.renderer.compileFor(o, cave, shadows)));
       await Promise.all(objects.map((o) => this.renderer.compile(o)));
       if (this.streamer !== streamer) return engine.dispose();
       this.water?.root.removeFromParent();
@@ -326,6 +326,7 @@ export class WorldSession {
     const cam = this.renderer.camera;
     cam.updateMatrixWorld();
     this.waterEngine?.throwing?.present();
+    this.renderer.dive(this.waterEngine?.under ?? false);
     // Height over the ground only counts in flight: on foot the camera can hang over a cliff's drop.
     const ground = this.flying ? s.heightAt(cam.position.x, cam.position.z) : null;
     const aloft = !this.flying ? 0 : ground === null ? null : cam.position.y - ground;
@@ -449,6 +450,7 @@ export class WorldSession {
     this.water = null;
     this.waterEngine?.dispose();
     this.waterEngine = null;
+    this.renderer.dive(false);
     this.grass = null;
     this.streamer?.dispose();
     this.streamer = null;

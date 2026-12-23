@@ -130,7 +130,7 @@ function pondPiece(p: Pond, rivers: readonly River[], ponds: readonly Pond[]): T
 }
 
 function surfaceMaterial(): THREE.MeshStandardMaterial {
-  const m = new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.26, metalness: 0, flatShading: true, depthWrite: false });
+  const m = new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.26, metalness: 0, flatShading: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true });
   m.name = 'world_water_physics';
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, waterLook, { uWaterTime: waterClock, uPhase: phase });
@@ -188,7 +188,9 @@ float streaks(vec2 at) { return texture2D(uGrain, at * vec2(0.07, 0.22)).r; }`)
   // A lace of foam where it runs out on the bank.
   wFoam = max(wFoam, (1.0 - smoothstep(0.05, 0.13, wDepth - 0.3 * wN)) * mix(0.45, 0.95, wNear));
   diffuseColor.rgb = mix(wColor, ${FOAM}, max(wFoam, 0.75 * wGlint));
-  diffuseColor.a = mix(mix(0.6, 0.9, wDeep), 0.97, wFoam) * vShore.y * smoothstep(-0.03, 0.03, wDepth);`)
+  diffuseColor.a = mix(mix(0.6, 0.9, wDeep), 0.97, wFoam) * vShore.y * smoothstep(-0.03, 0.03, wDepth);
+  // From below only deep pools have a surface: a low camera in a ford looks along it, and would see nothing else.
+  if (!gl_FrontFacing) diffuseColor.a *= smoothstep(0.9, 1.6, vShore.x);`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
   roughnessFactor = mix(mix(0.26, 0.55, smoothstep(25.0, 160.0, wDist)), 0.95, wFoam);`)
       .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
@@ -196,6 +198,8 @@ float streaks(vec2 at) { return texture2D(uGrain, at * vec2(0.07, 0.22)).r; }`)
   wTilt.xz += vWave.xy * 0.28 * wHold * sin(vWave.z);
   wTilt.xz += wNear * smoothstep(0.05, 0.4, vShore.x) * 0.22 * (wChop - ${GRAIN_MEAN});
   normal = normalize(mix(normal, normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), 0.75 * smoothstep(40.0, 220.0, wDist)) + (viewMatrix * vec4(wTilt, 0.0)).xyz);
+  // The light comes through it from above.
+  if (!gl_FrontFacing) normal = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
   nonPerturbedNormal = normal;`)
       // The sky in the water, taken from the fog: it follows the storm, the dream and the caves by itself.
       .replace('#include <fog_fragment>', `#ifdef USE_FOG
@@ -204,7 +208,7 @@ float streaks(vec2 at) { return texture2D(uGrain, at * vec2(0.07, 0.22)).r; }`)
 #endif
 #include <fog_fragment>`);
   };
-  m.customProgramCacheKey = () => 'water-surface-v6';
+  m.customProgramCacheKey = () => 'water-surface-v7';
   return m;
 }
 

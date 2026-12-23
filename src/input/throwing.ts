@@ -6,7 +6,11 @@ export interface ThrowPress {
   down: boolean;
   pressed: boolean;
   next: boolean;
+  /** The pad's throw button is down, and the spell modifier with it: that is a spell now, and no letting go. */
+  off: boolean;
 }
+/** Where nothing can be thrown. */
+export const NO_THROW: ThrowPress = { down: false, pressed: false, next: false, off: true };
 
 /** Whether nothing else has the pad's throw button: one the player has bound to it wins. The view toggle does nothing. */
 export function throwOnPad(gunLayout: boolean): boolean {
@@ -20,7 +24,7 @@ export function throwOnPad(gunLayout: boolean): boolean {
 export function readThrow(input: Input, gunLayout: boolean): ThrowPress {
   const { pad } = input, modifier = gunLayout ? GUN_PAD.spellModifier : PAD.spellModifier;
   // With the modifier it opens the spell wheel.
-  const free = !pad.isDown(modifier) && throwOnPad(gunLayout), held = free && pad.isDown([THROW_PAD.throw]);
+  const casts = pad.isDown(modifier), free = !casts && throwOnPad(gunLayout), held = free && pad.isDown([THROW_PAD.throw]);
   const next = held && pad.wasPressed([THROW_PAD.next]);
   // Not an attack as well.
   if (next) pad.take(THROW_PAD.next);
@@ -28,5 +32,6 @@ export function readThrow(input: Input, gunLayout: boolean): ThrowPress {
     down: input.isDown(KEYS.throw) || held,
     pressed: input.wasPressed(KEYS.throw) || (free && pad.wasPressed([THROW_PAD.throw])),
     next: input.wasPressed(KEYS.nextThrow) || next,
+    off: casts && pad.isDown([THROW_PAD.throw]),
   };
 }

@@ -49,6 +49,10 @@ const WALKED = 6;
 const MAX_STREAMS = 96;
 /** The figure in the middle of a fountain is about this wide, as a share of its basin. */
 const POST = 0.2;
+/** Water deeper than this (m) hides what is far off from a camera under its surface. */
+const MURKY = 1.2;
+/** What sinks in a well goes down this far (m), out of sight. Its ripples are those of a shallow pool. */
+const WELL = 2.5;
 
 export { layWater };
 
@@ -117,6 +121,12 @@ export class WaterEngine {
     this.surface = new WaterSurface(rivers, ponds, host.range);
     this.objects = [this.surface.root, this.spray.mesh];
     this.waders = new Waders(this.map, this.spray, this.gaps);
+  }
+
+  /** The camera is in deep water, below its surface. In a ford it only skims it, and the view stays clear. */
+  get under(): boolean {
+    const c = this.host.camera.position, p = this.point;
+    return this.map.at(c.x, c.z, p) && p.depth > MURKY && c.y < p.y && c.y > p.y - p.depth - 1;
   }
 
   /** Adds the things to throw. */
@@ -293,11 +303,13 @@ export class WaterEngine {
     for (const { water, at } of sources) {
       if (!water) continue;
       const top = at.y + at.scale * water.streams.reduce((y, s) => Math.max(y, s.y), -Infinity);
+      const glows = water.streams.some((s) => s.glows), well = water.streams.length === 0;
       // The widest pool is the one that ripples; the bowls above it only glint.
       const widest = water.pools.reduce<Pool | null>((w, p) => (!w || p.r > w.r ? p : w), null);
       for (const p of water.pools) {
         const o = placePool(p, at);
-        bowls.push(o);
+        o.glows = glows;
+        bowls.push(well ? { ...o, depth: WELL * at.scale } : o);
         if (p !== widest) continue;
         basins.push(o);
         if (top > o.y) o.post = { r: o.r * POST, top };
@@ -309,6 +321,7 @@ export class WaterEngine {
     this.landings = this.streams.map((s) => ({ ...landing(s), width: s.width })).filter((l) => basins.some((b) => Math.abs(b.y - l.y) < 0.4 && acrossBasin(b, l.x, l.z) < 1));
     this.map.setBasins(basins);
     this.spray.setSources(this.streams, this.falls, QUALITY[quality].particles);
+    this.spray.glowing = bowls.filter((b) => b.glows);
     this.stale = true;
   }
 

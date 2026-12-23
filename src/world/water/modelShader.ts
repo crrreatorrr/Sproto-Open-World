@@ -198,7 +198,7 @@ const FRAGMENT_WATER = `
     float g = wetGrain(vWetAt.xz * 0.31 + wetTime * vec2(0.04, 0.02)) + wetGrain(vWetAt.xz * 0.47 - wetTime * vec2(0.02, 0.06));
     diffuseColor.rgb *= 1.0 + 0.16 * g + 0.14 * wetRipple;
     // The grid's rings, as on the rivers: shaded on one side, light along the crests, and levelling off slowly.
-    float wetLit = 7.0 * dot(wetRip.xy, vec2(0.83, 0.55));
+    float wetLit = -7.0 * dot(wetRip.xy, vec2(0.83, 0.55));
     diffuseColor.rgb *= 1.0 + 0.4 * wetLit / (0.5 + abs(wetLit));
     diffuseColor.rgb = mix(diffuseColor.rgb, ${SHALLOW} * 1.4, 0.5 * smoothstep(0.01, 0.3, wetRip.w));
     if (vWet.w < 2.5 && !wetRings) diffuseColor.rgb = mix(diffuseColor.rgb, ${FOAM}, 0.45 * smoothstep(0.45, 1.0, wetRipple));
@@ -336,8 +336,8 @@ function patch(m: THREE.Material, glows = false, rings: readonly Landing[] = [])
 #endif
   float wetScale = length(wetPlace[1].xyz);
   wetAt = wetPlace * wetAt;
-  // A jet flows round what stands in it.
-  if (aWater.x > 0.5 && aWater.x < 1.5) {
+  // Falling water flows round what stands in it, a jet or a thread that winds down.
+  if ((aWater.x > 0.5 && aWater.x < 1.5) || (aWater.x > 6.5 && aWater.x < 7.5)) {
     vec3 by = roundGaps(wetAt.xyz);
     wetAt.xyz += by;
     transformed += by * mat3(wetPlace) / (wetScale * wetScale);
@@ -362,6 +362,6 @@ float fallSeconds(float d) {
   };
   // The rings are written into the shader, so a fountain that has them has a program of its own.
   const rung = rings.length > 0 ? `|${ringsAt(rings)}` : '';
-  m.customProgramCacheKey = () => `${key}|model-water-v10${rung}`;
+  m.customProgramCacheKey = () => `${key}|model-water-v11${rung}`;
   m.needsUpdate = true;
 }

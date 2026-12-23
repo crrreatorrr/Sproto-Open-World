@@ -229,11 +229,10 @@ export class RippleField {
       for (let k = j * n + from[j], last = j * n + to[j]; k <= last; k++) {
         if (depth[k] === 0) continue;
         const p = phi[k];
-        let h = (eta[k] - hu[k + 1] * (phi[k + 1] - p) + hu[k] * (p - phi[k - 1]) - hw[k + n] * (phi[k + n] - p) + hw[k] * (p - phi[k - n])) * keep[k];
-        if (h > MAX_WAVE) h = MAX_WAVE;
-        else if (h < -MAX_WAVE) h = -MAX_WAVE;
-        eta[k] = h;
-        const a = h < 0 ? -h : h;
+        const h = (eta[k] - hu[k + 1] * (phi[k + 1] - p) + hu[k] * (p - phi[k - 1]) - hw[k + n] * (phi[k + n] - p) + hw[k] * (p - phi[k - n])) * keep[k];
+        // Not with two ifs: written so, V8 made a new number for every cell, 200 KiB a frame.
+        eta[k] = Math.max(-MAX_WAVE, Math.min(MAX_WAVE, h));
+        const a = Math.min(MAX_WAVE, h < 0 ? -h : h);
         if (a > peak) peak = a;
       }
     }
@@ -353,14 +352,14 @@ export class RippleField {
     const du = vx - this.cu[k], dw = vz - this.cw[k];
     if (du * du + dw * dw < 0.01) return;
     const scale = (2 * PILES_UP * waveDepth(draft) * dt) / (r * r);
-    const foam = Math.min(TRAIL, Math.max(0, Math.hypot(du, dw) - 1.2) * TRAIL * 0.4) * dt;
-    this.brush(x, z, r, (dx, dz, bell) => scale * (du * dx + dw * dz) * bell, foam);
+    const foam = Math.min(TRAIL, Math.max(0, Math.sqrt(du * du + dw * dw) - 1.2) * TRAIL * 0.4) * dt;
+    this.brush(x, z, r, scale * du, scale * dw, 0, foam);
   }
 
   /** Something drops in at (x, z): a hollow of `depth` metres with a rim that holds the water it threw out. */
   press(x: number, z: number, r: number, depth: number, foam = 0): void {
     if (this.cellAt(x, z) < 0) return;
-    this.brush(x, z, r, (dx, dz, bell) => -depth * (1 - (dx * dx + dz * dz) / (r * r)) * bell, foam);
+    this.brush(x, z, r, 0, 0, depth, foam);
   }
 
   /** Falling water beats on the surface over radius `r`: small random blows, `height` metres in size, and foam. */
@@ -396,9 +395,12 @@ export class RippleField {
     return this.depth[j * this.n + i] > 0 ? j * this.n + i : -1;
   }
 
-  /** Raise the wet cells round (x, z) by `shape`, whose sum over them is made exactly zero, and add foam. */
-  private brush(x: number, z: number, r: number, shape: (dx: number, dz: number, bell: number) => number, foam: number): void {
-    const { n, eta, depth } = this;
+  /**
+   * Tilt the wet cells round (x, z) by (`tx`, `tz`), press a hollow of `depth` metres into them, and add foam.
+   * What that adds to them is made exactly zero in all.
+   */
+  private brush(x: number, z: number, r: number, tx: number, tz: number, depth: number, foam: number): void {
+    const { n, eta, depth: wet } = this;
     const reach = r * 2.4;
     const i0 = first(x - reach - this.x0), i1 = last(x + reach - this.x0, n), j0 = first(z - reach - this.z0), j1 = last(z + reach - this.z0, n);
     let sum = 0, weight = 0;
@@ -406,10 +408,10 @@ export class RippleField {
       const even = weight > 0 ? sum / weight : 0;
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
         const k = j * n + i;
-        if (depth[k] === 0) continue;
+        if (wet[k] === 0) continue;
         const dx = this.x0 + (i + 0.5) * CELL - x, dz = this.z0 + (j + 0.5) * CELL - z;
-        const bell = Math.exp(-(dx * dx + dz * dz) / (r * r));
-        const d = shape(dx, dz, bell);
+        const out = (dx * dx + dz * dz) / (r * r), bell = Math.exp(-out);
+        const d = (tx * dx + tz * dz - depth * (1 - out)) * bell;
         if (pass === 0) {
           sum += d;
           weight += bell;
@@ -463,13 +465,14 @@ export class RippleField {
           continue;
         }
         const e = eta[k];
+        // Rounded (the half): cut off, the last faint ripples would all lean one way.
         // A dry neighbour stands at this cell's height: no false edge along the bank.
         const x = (depth[k + 1] > 0 ? eta[k + 1] : e) - (depth[k - 1] > 0 ? eta[k - 1] : e);
         const z = (depth[k + n] > 0 ? eta[k + n] : e) - (depth[k - n] > 0 ? eta[k - n] : e);
-        out[o] = clampByte(128 + x * s);
-        out[o + 1] = clampByte(128 + z * s);
+        out[o] = clampByte(128.5 + x * s);
+        out[o + 1] = clampByte(128.5 + z * s);
         out[o + 2] = foam[k] >= 1 ? 255 : foam[k] * 255;
-        out[o + 3] = clampByte(128 + e * h);
+        out[o + 3] = clampByte(128.5 + e * h);
       }
     }
   }

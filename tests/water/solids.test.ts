@@ -121,5 +121,63 @@ describe('what a thrown thing hits', () => {
       const base: ColliderShape = { kind: 'box', pos: [30, 0.14, 30], half: [4.4, 0.14, 4.4], yaw: 0 };
       expect(setup([base], [{ x: 30, y: 0.2, z: 30, r: 4.1, depth: 0.16 }])([32, 1, 30], [0, -0.9, 0])).toBeNull();
     });
+
+    it('puts nothing in the pool out of it, close to the edge of a square one too', () => {
+      const base: ColliderShape = { kind: 'box', pos: [30, 0.1, 30], half: [4.4, 0.1, 4.4], yaw: 0 };
+      const pool: Basin = { x: 30, y: 0.2, z: 30, r: 4.1, depth: 0.16, shape: { hx: 4.1, hz: 4.1, square: true, yaw: 0 } };
+      const hit = setup([base], [pool]);
+      for (const x of [33.9, 34, 34.05]) expect(hit([x, 0.25, 30], [0.01, 0, 0], 0.3)).toBeNull();
+    });
+
+    it('has a rim to land on, all the way round and no further', () => {
+      const hit = setup([drum], [basin]), down = (x: number) => hit([x, 2, 30], [0, -1.5, 0], 0.1);
+      const on = down(33.9)!;
+      expect(on.ny).toBe(1);
+      expect(2 - 1.5 * on.t).toBeCloseTo(1.01 + 0.1, 5);
+      expect(down(33.6)).toBeNull();
+      expect(down(34.2)).toBeNull();
+    });
+
+    it('keeps what stands over its water: a stem, a cap, a crown', () => {
+      const cap: ColliderShape = { kind: 'cylinder', pos: [30, 5.5, 30], radius: 2.4, height: 0.7 };
+      const h = setup([drum, cap], [basin])([32, 7, 30], [0, -2, 0], 0.1)!;
+      expect(h.ny).toBe(1);
+      expect(7 - 2 * h.t).toBeCloseTo(5.95, 5);
+      // Thrown up against it from below.
+      const under = setup([drum, cap], [basin])([32, 4, 30], [0, 2, 0], 0.1)!;
+      expect(under.ny).toBe(-1);
+      expect(4 + 2 * under.t).toBeCloseTo(5.05, 5);
+    });
+  });
+
+  it('a well has a stone rim, a gable roof, and nothing between them', () => {
+    const drum: ColliderShape = { kind: 'cylinder', pos: [30, 1.5, 30], radius: 1.5, height: 3 };
+    const hit = setup([drum], [{ x: 30, y: 0.9, z: 30, r: 1.06, depth: 2.5 }]);
+    // Down through the open side: into the water, or on the stone.
+    expect(hit([30, 2, 30], [0, -1, 0], 0.1)).toBeNull();
+    expect(hit([31.3, 2, 30], [0, -1, 0], 0.1)!.ny).toBe(1);
+    expect(hit([28, 2, 30], [2, 0, 0], 0.1)).toBeNull();
+    expect(hit([28, 0.6, 30], [2, 0, 0], 0.1)!.nx).toBeCloseTo(-1, 5);
+    // The stone is 1.1 m high: a ball that clears it goes in.
+    expect(hit([28.2, 1.3, 30], [1, 0, 0], 0.1)).toBeNull();
+    expect(hit([28.2, 1, 30], [1, 0, 0], 0.1)).not.toBeNull();
+    // The roof sheds it to its own side.
+    const left = hit([29.3, 5, 30], [0, -4, 0], 0.1)!, right = hit([30.7, 5, 30], [0, -4, 0], 0.1)!;
+    expect(left.nx).toBeLessThan(-0.3);
+    expect(right.nx).toBeGreaterThan(0.3);
+    expect(5 - 4 * left.t).toBeGreaterThan(2.5);
+  });
+
+  it('looks the shapes up once for things that lie apart, not again for each of them', () => {
+    let asked = 0;
+    const s = new Solids(() => (asked++, [wall]), () => [], () => null), hit: Hit = { t: 0, nx: 0, ny: 0, nz: 0, deep: 0 };
+    const round = () => { for (let i = 0; i < 12; i++) s.hit(5 + i * 5, 1, 30, 0.1, 0, 0, 0.2, hit); };
+    round();
+    const first = asked;
+    round();
+    expect(asked).toBe(first);
+    s.forget();
+    round();
+    expect(asked).toBe(first * 2);
   });
 });

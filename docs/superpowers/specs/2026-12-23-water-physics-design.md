@@ -120,7 +120,8 @@ own shader gives it.
 
 The widest pool of a fountain is part of the ripple grid, to its corners if it is square. A basin with
 streams all round its middle also gets rings that run outward together, a bowl has the rings of its own
-stream, and a well has a slow drip.
+stream, and a well has a slow drip. When its bucket goes in, the well splashes and rings by the same clock that
+moves the bucket. Water that glows by itself (the Rootdeep mushroom) keeps its glow in every drop knocked out of it.
 
 ### Spray: closed-form trajectories
 
@@ -147,9 +148,10 @@ it under the surface, drag against the current, a push down the slope of every w
 and drifts downstream with no rule that says so. A flat stone hitting at a low angle skips, and pays for it in
 speed: seven or eight hops and about 45 m at full strength.
 
-They bounce off the shapes the sim stands on (`solids.ts`), tilted steps and bridges too. Three kinds of shape
-are wrong for water and are left out: a fountain's solid drum (here a rim and a post), the cliff boxes that
-reach over the last metres of a river, and boxes that hardly reach its surface. A river stops short of the edge
+They bounce off the shapes the sim stands on (`solids.ts`), tilted steps and bridges too, and off a steep bank.
+Three kinds of shape are wrong for water and are replaced: a fountain's solid drum (here a rim to land on and a
+post), the cliff boxes that reach over the last metres of a river, and boxes that hardly reach its surface. The
+wells are one cylinder up to the roof in the sim: here they are a stone rim, a gable roof, and water 2.5 m deep. A river stops short of the edge
 it falls over, so its current is carried on to that edge (`Throwing.brink`), and light things are washed off
 the steps of a cascade and away from its foot. `shipped.test.ts` floats ducks, boats and balls down every river
 that ends in a fall, and compares the shapes with the sim's own.
@@ -164,8 +166,10 @@ that ends in a fall, and compares the shapes with the sim's own.
 | Fountain jet | pushed by the momentum of the water that meets it: a ball rides up, a rock does not; the jet parts | the jet breaks on them and splashes back |
 
 Throws land further off than the ripple grid reaches (12 m from the player on high quality, 8 m on low), so a
-second, coarser one (`FarRipples.ts`) wakes where one lands and sleeps when it is calm. It stays with whatever
+second one, 16 m a side with the same cells (`FarRipples.ts`), wakes where one lands and sleeps when it is calm. It stays with whatever
 splashed last; other things far off drift without rings until they splash.
+
+A skipping stone splashes more than so small a stone would, or its hops could not be seen from where it was thrown.
 
 Low waves are shaded more strongly than their height would give, or a wader's wake of 1 to 2 cm would not show.
 
@@ -175,6 +179,10 @@ worked out: the kits' sheets lean back towards the rock, which no falling curve 
 The sim's fountains are solid right across, 3 to 18 cm over their water, so a player in one stood on the
 surface. The sim keeps that; the player, and the bull under them, are only drawn lower (`WaterMap.sink`), and
 come up out of the water towards the rim and in a jump.
+
+In a pool deeper than the player, a low camera goes under. The surface is then drawn from below as well (the same
+draw), and the fog turns to deep water (`Renderer.dive`). In water under 1.2 m the camera only skims the surface,
+and the view stays clear.
 
 On foot, the rocks at the base of the big falls stop the player two or three metres in front of the sheet.
 Things thrown reach it; a player does with a jetpack.

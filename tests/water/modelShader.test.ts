@@ -5,6 +5,8 @@ import { patchRainWater } from '../../src/world/rainWater';
 import { patchFlowingWater, patchSpringWater } from '../../src/world/Water';
 import { HANDOVER, fallIn, modelsWithWater, takeOverWater, waterIn } from '../../src/world/water/modelShader';
 import { KIND } from '../../src/world/water/modelWater';
+import { layWater } from '../../src/world/water/rivers';
+import { WaterSurface } from '../../src/world/water/WaterSurface';
 import { Mesh } from './mesh';
 
 const basin = () => {
@@ -158,6 +160,16 @@ describe('water that comes with a model', () => {
     expect(fragmentShader).not.toContain('streak');
     expect(fragmentShader).toContain('fallSeconds(d)');
     expect([m.transparent, m.depthWrite]).toEqual([true, false]);
+  });
+
+  it('lights a ring from the same side as the rivers do', () => {
+    const m = material('fx_water_spring');
+    takeOverWater(m, basin(), 'models/props/lit_fountain.glb');
+    const side = (text: string) => /float w(?:et)?Lit = (-?)[\d.]+ \* dot\(w(?:et)?Rip\.xy, (vec2\([^)]*\))\)/.exec(text)!.slice(1);
+    const { rivers, ponds } = layWater([{ id: 'test_pond', kind: 'pool', center: [32, 32], radius: 14, y: 5 }]);
+    const river: THREE.Material[] = [];
+    new WaterSurface(rivers, ponds, 500).root.traverse((o) => { if (o instanceof THREE.Mesh) river.push(o.material as THREE.Material); });
+    expect(side(compile(m).fragmentShader)).toEqual(side(compile(river[0]).fragmentShader));
   });
 
   it('is taught once, and a far model does not replace what the near one knows', () => {

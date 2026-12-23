@@ -21,6 +21,8 @@ export interface Basin {
   post?: { r: number; top: number };
   /** One that is not round: its shape, and the way its prop is turned. */
   shape?: PoolShape & { yaw: number };
+  /** Its water shines by itself, and so does what splashes out of it. */
+  glows?: boolean;
 }
 
 /** How far out (x, z) is in a basin: 0 in the middle, 1 at the wall. */
@@ -65,7 +67,7 @@ const WASH = 1.8;
 export class WaterMap {
   private basins: readonly Basin[] = [];
   private readonly nearRivers: { river: River; from: number; to: number }[] = [];
-  private nearPonds: Pond[] = [];
+  private readonly nearPonds: Pond[] = [];
   /** The height the player is at: the ground, or the water over it. */
   level = 0;
   private readonly point: WaterPoint = { depth: 0, u: 0, w: 0, y: 0 };
@@ -80,15 +82,21 @@ export class WaterMap {
   /** Look only at what lies within `reach` metres of (x, z), where the ground is at `y`. */
   focus(x: number, y: number, z: number, reach: number): void {
     this.level = y;
-    this.nearPonds = this.ponds.filter((p) => Math.hypot(p.x - x, p.z - z) < reach * 1.5 + p.r + p.bank);
-    // Someone in a deep pool is at its surface, not on its bed 3.5 m down.
-    for (const p of this.nearPonds) if (p.y > this.level && p.y - depthAcross(p, Math.hypot(p.x - x, p.z - z)) < y + 1) this.level = p.y;
+    this.nearPonds.length = 0;
+    // An aimed throw comes here several times a frame, so nothing in these loops may make garbage: Math.hypot does.
+    for (const p of this.ponds) {
+      const d = Math.sqrt((p.x - x) * (p.x - x) + (p.z - z) * (p.z - z));
+      if (d >= reach * 1.5 + p.r + p.bank) continue;
+      this.nearPonds.push(p);
+      // Someone in a deep pool is at its surface, not on its bed 3.5 m down.
+      if (p.y > this.level && p.y - depthAcross(p, d) < y + 1) this.level = p.y;
+    }
     this.nearRivers.length = 0;
     for (const river of this.rivers) {
       const far = reach * 1.5 + river.half + river.bank + 3;
       let from = -1;
       for (let i = 0; i < river.rows.length; i++) {
-        const near = Math.hypot(river.rows[i].x - x, river.rows[i].z - z) < far;
+        const dx = river.rows[i].x - x, dz = river.rows[i].z - z, near = dx * dx + dz * dz < far * far;
         if (near && from < 0) from = i;
         if (from >= 0 && (!near || i === river.rows.length - 1)) {
           this.nearRivers.push({ river, from: Math.max(0, from - 1), to: i });
@@ -114,7 +122,7 @@ export class WaterMap {
       if (d < 1) this.set(out, b.y, b.depth * (1 - 0.3 * d * d), 0, 0);
     }
     for (const p of this.nearPonds) {
-      const d = Math.hypot(p.x - x, p.z - z);
+      const d = Math.sqrt((p.x - x) * (p.x - x) + (p.z - z) * (p.z - z));
       if (d > p.r + p.bank || p.y > top || p.y < out.y) continue;
       const depth = depthAcross(p, d);
       if (depth <= 0) continue;

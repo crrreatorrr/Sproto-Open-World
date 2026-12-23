@@ -29,7 +29,7 @@ import { QA_LOG_ENABLED, qaLog } from '../debug/qaLog';
 import type { FeedbackHost, FeedbackSnapshot } from '../hub/feedback';
 import type { HubLink } from '../hub/link';
 import { GAMEPAD, GUN_KEYS, GUN_PAD, KEYS, PAD, SPELL_WHEEL_PAD, THROW_PAD } from '../input/bindings';
-import { readThrow, throwOnPad } from '../input/throwing';
+import { NO_THROW, readThrow, throwOnPad } from '../input/throwing';
 import { freshDigitChord, godChordPressed } from '../input/godChord';
 import { CommandBuilder } from '../input/CommandBuilder';
 import { applyControlPrefs, loadControlPrefs, muteKeyPressed, retiredBindings, retiredNote, saveControlPrefs, type RetiredBinding } from '../input/controlPrefs';
@@ -993,7 +993,7 @@ export class App {
       this.audio.preload(COMBAT_SOUNDS);
       this.polish.begin(view);
       this.target.set(entity.tf.pos.x, entity.tf.pos.y, entity.tf.pos.z);
-      this.rig.snap(this.target, entity.tf.yaw);
+      this.snapCamera(entity.tf.yaw);
       if (this.stream) this.renderer.setCave(isRootdeep(entity.tf.pos.x));
       this.loop.reset();
       this.commands.clear();
@@ -1337,6 +1337,13 @@ export class App {
     room.dispose();
   }
 
+  /** The player is somewhere else: the camera is behind them at once, and no longer aside for a throw. */
+  private snapCamera(yaw: number): void {
+    this.asideFor = 0;
+    this.rig.aside = false;
+    this.rig.snap(this.target, yaw);
+  }
+
   private switchRoom(scene: THREE.Scene, inside: boolean): void {
     const p = this.sim!.playerEntity(LOCAL_PLAYER)!;
     this.playerId = p.id;
@@ -1351,7 +1358,7 @@ export class App {
     this.player!.root.position.copy(this.target);
     this.rig.indoors = inside;
     this.rig.overheadLook = inside;
-    this.rig.snap(this.target, p.tf.yaw);
+    this.snapCamera(p.tf.yaw);
     if (inside) this.rig.pitch = 0.13;
     this.rig.update(0, this.target, this.sim!.view(), false, null);
   }
@@ -1433,9 +1440,9 @@ export class App {
     }
 
     // Something to throw into the water: hold to aim, let go to throw (world/water/Throwing.ts).
-    const press = readThrow(this.input, this.commands.gunLayout);
+    const press = !this.blue && !this.groundWait && this.stream?.canThrow ? readThrow(this.input, this.commands.gunLayout) : NO_THROW;
     const ray = this.rig.aimRay();
-    const hand = ray && { ...press, ...ray, free: !menu && !wheelOpen && !this.panels.errorOpen && !me?.combat?.action };
+    const hand = ray && { ...press, ...ray, free: !press.off && !menu && !wheelOpen && !this.panels.errorOpen && !me?.combat?.action };
     this.asideFor = Math.max(0, this.asideFor - dt);
     this.rig.aside = this.asideFor > 0;
     if (menu) {
@@ -2102,7 +2109,7 @@ export class App {
           const p = view.get(e.entity);
           if (p) {
             this.target.set(p.tf.pos.x, p.tf.pos.y, p.tf.pos.z);
-            this.rig.snap(this.target, p.tf.yaw);
+            this.snapCamera(p.tf.yaw);
           }
         }
         return;
@@ -2141,7 +2148,7 @@ export class App {
         if (!who) return;
         this.target.set(who.tf.pos.x, who.tf.pos.y, who.tf.pos.z);
         this.player?.root.position.copy(this.target);
-        this.rig.snap(this.target, this.rig.yaw);
+        this.snapCamera(this.rig.yaw);
         if (this.mode === 'world') this.renderer.setCave(isRootdeep(who.tf.pos.x));
         if (this.stream) {
           this.groundWait = true;
@@ -2335,7 +2342,7 @@ export class App {
         if (who) {
           this.target.set(who.tf.pos.x, who.tf.pos.y, who.tf.pos.z);
           this.player?.root.position.copy(this.target);
-          this.rig.snap(this.target, this.rig.yaw);
+          this.snapCamera(this.rig.yaw);
           if (this.stream) {
             this.groundWait = true;
             this.hud.visible = false;
@@ -2651,7 +2658,7 @@ export class App {
     this.sim!.teleportPlayer(LOCAL_PLAYER, pos);
     this.target.set(pos.x, pos.y, pos.z);
     this.player?.root.position.copy(this.target);
-    this.rig.snap(this.target, this.rig.yaw);
+    this.snapCamera(this.rig.yaw);
   }
 
   // --- Hub visit (src/hub/link.ts): the account, its cloud save and the way back ----------------------

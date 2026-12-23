@@ -140,6 +140,16 @@ describe('waves near the player', () => {
     for (let i = 0; i < out.length; i += 4) expect([out[i], out[i + 1], out[i + 2], out[i + 3]]).toEqual([128, 128, 0, 128]);
   });
 
+  it('does not lean the last faint ripples one way', () => {
+    const f = field(water(1), 32), out = new Uint8Array(32 * 32 * 4);
+    // Slopes of a tenth of a step, up and down in turn.
+    f.eta.forEach((_, k) => { f.eta[k] = 1e-4 * Math.sin(k % 32) * Math.sin(k / 32); });
+    f.write(out);
+    let sum = 0;
+    for (let i = 0; i < out.length; i += 4) sum += out[i] - 128 + (out[i + 1] - 128);
+    expect(Math.abs(sum) / (32 * 32)).toBeLessThan(0.1);
+  });
+
   it('leaves a trail of foam behind a runner, and none behind a stroller', () => {
     const trail = (speed: number) => {
       const f = new RippleField(64);

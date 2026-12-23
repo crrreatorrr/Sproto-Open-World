@@ -66,8 +66,12 @@ export class Waders {
       for (const f of falls) if (inSheet(f, p.x, p.y + tall * 0.75, p.z, r) >= 0) this.shower(e, f, tall, r, vx, vz, now, density);
       const sunk = this.map.sink(p.x, p.y, p.z, stands), foot = p.y - sunk;
       if (e.progress) wading.sunk = sunk;
-      // The two go down together, or the rider would be in its back.
-      if (e.riding || e.mount) wading.bull = sunk;
+      // The two go down together, or the rider would be in its back. While one climbs on, each stands where it stands.
+      if (e.mount || e.riding?.state === 'riding') wading.bull = sunk;
+      else if (e.riding?.state === 'mounting') {
+        const bull = view.entities.find((o) => o.id === e.riding!.mount)?.tf.pos;
+        if (bull) wading.bull = this.map.sink(bull.x, bull.y, bull.z, true);
+      }
       if (Math.hypot(p.x - this.jetting.x, p.z - this.jetting.z) < this.jetting.r + r) this.jets(e, streams, foot, tall, r, vx, vz, now, density);
       const at = this.point;
       if (!field || !field.covers(p.x, p.z) || !this.map.at(p.x, p.z, at)) {

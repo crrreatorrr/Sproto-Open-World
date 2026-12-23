@@ -131,9 +131,9 @@ describe('a thrown thing', () => {
       const it = w.thrown.throw(kind('stone'), 0, 1, 0, vx, vy, 0);
       w.run(6);
       expect(it.wet).toBe(true);
-      // Each hop only skims it. The plunge comes once, at the end.
+      // Each hop only skims it, and throws up a little water. The plunge comes once, at the end.
       expect(w.sounds.filter((s) => s !== 'skip')).toEqual(['plop']);
-      expect(w.columns.length).toBeLessThanOrEqual(1);
+      expect(w.columns.length - it.skips).toBeLessThanOrEqual(1);
       return { n: it.skips, sounds: w.sounds.filter((s) => s === 'skip').length };
     };
     const fast = skips(18, 0.5), slow = skips(11, 0);
@@ -335,5 +335,33 @@ describe('a thrown thing', () => {
     expect(n).toBeGreaterThan(5);
     expect(out[(n - 1) * 3 + 1]).toBe(0);
     expect(Math.abs(out[(n - 1) * 3] - x)).toBeLessThan(0.6);
+  });
+
+  it('bounces off a steep wall of the land, and does not hop up on to it', () => {
+    // Flat, then a wall 4 m high within 30 cm; from either side.
+    for (const side of [1, -1]) {
+      const w = pool({ dry: true });
+      w.around.ground = (x) => Math.min(4, Math.max(0, (x * side - 3) * 13));
+      const it = w.thrown.throw(kind('rock'), 0, 1.5, 0, 12 * side, 1, 0);
+      let jump = 0, y = it.y, furthest = 0;
+      w.run(3, () => {
+        jump = Math.max(jump, it.y - y);
+        y = it.y;
+        furthest = Math.max(furthest, it.x * side);
+      });
+      expect(jump).toBeLessThan(0.08);
+      expect(furthest).toBeLessThan(3.2);
+      expect(it.x * side).toBeLessThan(3);
+      expect(it.y).toBeLessThan(0.5);
+    }
+  });
+
+  it('rolls up a gentle bank as it did', () => {
+    const w = pool({ dry: true });
+    w.around.ground = (x) => Math.max(0, (x - 1) * 0.4);
+    const it = w.thrown.throw(kind('ball'), 0, 0.4, 0, 7, 0, 0);
+    let highest = 0;
+    w.run(2, () => { highest = Math.max(highest, it.y); });
+    expect(highest).toBeGreaterThan(0.7);
   });
 });

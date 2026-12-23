@@ -116,6 +116,14 @@ const THIN = 0.4;
 export const RUNS = 1.8;
 /** Falling water never passes this (m/s): hydraulics.ts. */
 const TERMINAL = 20;
+/** Land that rises this much for each metre ahead is a wall, once it stands this far (m) over a thing's foot. */
+const STEEP = 1.2;
+const HOP = 0.1;
+/** The land's slope is read this far to each side (m). */
+const SIDE = 0.3;
+
+/** Math.hypot makes garbage, and this runs for every thing at every step. */
+const len = (x: number, y: number, z = 0): number => Math.sqrt(x * x + y * y + z * z);
 
 export class Thrown {
   readonly items: Item[] = Array.from({ length: MOST }, (_, slot) => blank(slot));
@@ -136,7 +144,7 @@ export class Thrown {
     let it = this.items.find((i) => !i.live);
     it ??= this.items.reduce((a, b) => (b.age > a.age ? b : a));
     Object.assign(it, blank(it.slot), { kind, live: true, x, y, z, vx, vy, vz, left: FLOATS });
-    const yaw = Math.atan2(vx, vz), v = Math.hypot(vx, vz) || 1;
+    const yaw = Math.atan2(vx, vz), v = len(vx, vz) || 1;
     it.qy = Math.sin(yaw / 2);
     it.qw = Math.cos(yaw / 2);
     // A stone spins flat, and the rest tumble forwards.
@@ -182,7 +190,7 @@ export class Thrown {
     for (const it of this.items) {
       // Not as it leaves the thrower's hand.
       if (!it.live || it.age < 0.35 || it.y + it.kind.r < y || it.y - it.kind.r > y + h) continue;
-      const dx = it.x - x, dz = it.z - z, d = Math.hypot(dx, dz), reach = r + it.kind.r;
+      const dx = it.x - x, dz = it.z - z, d = len(dx, dz), reach = r + it.kind.r;
       if (d >= reach) continue;
       const nx = d > 1e-4 ? dx / d : 1, nz = d > 1e-4 ? dz / d : 0;
       this.nudge(it, nx * (reach - d), 0, nz * (reach - d));
@@ -236,7 +244,7 @@ export class Thrown {
     if (found && it.lies && k.density < 1 && it.y - k.r - p.y < THIN) this.wash(it, p.u, p.w);
     if (under < 1) {
       // Afloat, the air hardly counts: the water has eight hundred times its weight.
-      const slow = 1 / (1 + k.air * (1 - under) * (it.wet ? 0.1 : 1) * Math.hypot(it.vx, it.vy, it.vz) * DT);
+      const slow = 1 / (1 + k.air * (1 - under) * (it.wet ? 0.1 : 1) * len(it.vx, it.vy, it.vz) * DT);
       it.vx *= slow;
       it.vy *= slow;
       it.vz *= slow;
@@ -273,7 +281,7 @@ export class Thrown {
     const k = it.kind, dx = it.vx - p.u, dz = it.vz - p.w;
     const c = ((3 / 8) * k.water * under) / (k.r * heft);
     // A steady part as well: small motions die by making waves, not by turbulence, and bobbing makes the most.
-    const rough = c * Math.hypot(dx, it.vy, dz), calm = under / heft, slow = 1 / (1 + (rough + 1.1 * calm) * DT);
+    const rough = c * len(dx, it.vy, dz), calm = under / heft, slow = 1 / (1 + (rough + 1.1 * calm) * DT);
     it.vx = p.u + dx * slow;
     it.vz = p.w + dz * slow;
     it.vy /= 1 + (rough + 2.5 * calm) * DT;
@@ -290,7 +298,7 @@ export class Thrown {
 
   /** A flat stone that comes in low and fast lifts off again, a little slower each time. */
   private skip(it: Item, p: WaterPoint): boolean {
-    const dx = it.vx - p.u, dz = it.vz - p.w, fast = Math.hypot(dx, dz);
+    const dx = it.vx - p.u, dz = it.vz - p.w, fast = len(dx, dz);
     if (!it.kind.skips || fast < SKIP_SPEED || -it.vy > fast * SKIP_SLOPE || it.vy > 0) return false;
     const left = Math.sqrt(Math.max(0, fast * fast - SKIP_COST));
     if (left < 1.5) return false;
@@ -301,15 +309,17 @@ export class Thrown {
     it.y = Math.max(it.y, p.y + it.kind.r * 0.6);
     it.skips++;
     it.touched = Math.max(0, it.touched);
-    this.stirs.dent(it.x, p.y, it.z, 0.3, 0.03 + 0.0015 * fast, 0.12);
-    this.stirs.splash(it.x, p.y, it.z, 0.1 + 0.012 * fast, it.vx, it.vz);
+    // More than so small a stone would really raise: it has to be seen from where it was thrown, some 20 m off.
+    this.stirs.dent(it.x, p.y, it.z, 0.45, 0.07 + 0.005 * fast, 0.6);
+    this.stirs.splash(it.x, p.y, it.z, 0.2 + 0.025 * fast, it.vx, it.vz);
+    this.stirs.column(it.x, p.y, it.z, 2 + 0.12 * fast, 0.35);
     this.stirs.sound('skip', it.x, p.y, it.z, 0.4 + 0.03 * fast);
     return true;
   }
 
   /** Into the water: its energy digs a crater, a crown of drops flies up, and the crater closes on a jet. */
   private enter(it: Item, p: WaterPoint): void {
-    const k = it.kind, dx = it.vx - p.u, dz = it.vz - p.w, v = Math.hypot(dx, it.vy, dz);
+    const k = it.kind, dx = it.vx - p.u, dz = it.vz - p.w, v = len(dx, it.vy, dz);
     it.wet = true;
     it.level = p.y;
     it.calm = 0;
@@ -362,7 +372,7 @@ export class Thrown {
         if (it.lies && !it.wet && it.kind.density < 1 && it.y > f.y && it.y < f.y + f.drop && Math.abs(fromSheet(f, it.x, it.y, it.z) + 2) < 2) this.wash(it, -f.az * RUNS, f.ax * RUNS);
         continue;
       }
-      const k = it.kind, down = -fallSpeed(d, TERMINAL), rel = Math.hypot(it.vx, it.vy - down, it.vz);
+      const k = it.kind, down = -fallSpeed(d, TERMINAL), rel = len(it.vx, it.vy - down, it.vz);
       const take = 1 - Math.exp((-0.5 * 0.6 * 1000 * SHEET * Math.PI * k.r * k.r * rel * DT) / k.mass);
       if (!was && it.y > f.y + 1) this.burstIn(it, f, rel);
       // It falls straight down; but off a ledge, and from the foot, the water runs outwards.
@@ -384,7 +394,7 @@ export class Thrown {
 
   /** Thin water takes it along at (u, w), over ground that would hold it. */
   private wash(it: Item, u: number, w: number): void {
-    if (Math.hypot(u, w) < 0.3) return;
+    if (len(u, w) < 0.3) return;
     const take = Math.min(1, 12 * DT);
     it.vx += (u - it.vx) * take;
     it.vz += (w - it.vz) * take;
@@ -403,7 +413,7 @@ export class Thrown {
   private jets(it: Item): void {
     const k = it.kind;
     for (const s of this.around.streams) {
-      const far = 1.5 + Math.hypot(s.vx, s.vz) * s.time;
+      const far = 1.5 + len(s.vx, s.vz) * s.time;
       if (Math.abs(it.x - s.x) > far || Math.abs(it.z - s.z) > far || it.y > s.y + (s.vy * s.vy) / (2 * G) + 1) continue;
       // The nearest point of its path, piece by piece. Going up it is whole; coming down it has broken up.
       let best = Infinity, at = 0, px = s.x, py = s.y, pz = s.z;
@@ -411,14 +421,14 @@ export class Thrown {
         const t = (s.time * i) / PIECES, x = s.x + s.vx * t, y = s.y + s.vy * t - 0.5 * G * t * t, z = s.z + s.vz * t;
         const ex = x - px, ey = y - py, ez = z - pz, long = ex * ex + ey * ey + ez * ez || 1;
         const share = Math.min(1, Math.max(0, ((it.x - px) * ex + (it.y - py) * ey + (it.z - pz) * ez) / long));
-        const d = Math.hypot(px + ex * share - it.x, py + ey * share - it.y, pz + ez * share - it.z) + (ey < 0 ? 0.05 : 0);
+        const d = len(px + ex * share - it.x, py + ey * share - it.y, pz + ez * share - it.z) + (ey < 0 ? 0.05 : 0);
         if (d < best) [best, at] = [d, (s.time * (i - 1 + share)) / PIECES];
         px = x;
         py = y;
         pz = z;
       }
       if (best > k.r + s.width / 2 + 0.05) continue;
-      const jx = s.vx, jy = s.vy - G * at, jz = s.vz, rel = Math.hypot(jx - it.vx, jy - it.vy, jz - it.vz);
+      const jx = s.vx, jy = s.vy - G * at, jz = s.vz, rel = len(jx - it.vx, jy - it.vy, jz - it.vz);
       const take = 1 - Math.exp((-1000 * 0.785 * s.width * s.width * rel * DT) / k.mass);
       it.vx += (jx - it.vx) * take;
       it.vy += (jy - it.vy) * take;
@@ -436,7 +446,7 @@ export class Thrown {
 
   private advance(it: Item, water: WaterPoint | null): void {
     const { r, bounce, grip } = it.kind;
-    const dx = it.vx * DT, dy = it.vy * DT, dz = it.vz * DT, h = this.hit;
+    const dx = it.vx * DT, dy = it.vy * DT, dz = it.vz * DT, h = this.hit, x0 = it.x, z0 = it.z;
     let touching = false;
     if (Math.abs(dx) + Math.abs(dy) + Math.abs(dz) > 1e-5 && this.around.solid(it.x, it.y, it.z, dx, dy, dz, r, h)) {
       const off = h.deep + 0.004;
@@ -472,25 +482,33 @@ export class Thrown {
     const land = this.around.ground(it.x, it.z), bed = water ? water.y - water.depth : -Infinity;
     const floor = b ? bed : Math.max(land ?? -Infinity, land === null ? bed : -Infinity);
     if (floor > -Infinity && it.y - low < floor) {
-      it.y = floor + low;
-      let nx = 0, nz = 0;
-      if (!b && land !== null) {
-        nx = -((this.around.ground(it.x + 0.3, it.z) ?? land) - land) / 0.3;
-        nz = -((this.around.ground(it.x, it.z + 0.3) ?? land) - land) / 0.3;
-      }
-      const l = Math.hypot(nx, 1, nz);
+      const before = b || land === null ? null : this.around.ground(x0, z0);
+      if (before !== null && land !== null && land - before > STEEP * len(it.x - x0, it.z - z0) && floor - (it.y - low) > HOP) {
+        // Into a wall of the land: it stays in front of it, and does not hop up on to it.
+        it.x = x0;
+        it.z = z0;
+        it.y = Math.max(it.y, before + low);
+      } else it.y = floor + low;
+      const nx = b || land === null ? 0 : this.slope(it.x, it.z, SIDE, 0), nz = b || land === null ? 0 : this.slope(it.x, it.z, 0, SIDE);
+      const l = len(nx, 1, nz);
       this.bump(it, nx / l, 1 / l, nz / l, bounce, water !== null);
       touching = true;
     }
     it.lies = touching;
     if (touching) {
       // Rolling dies away; a gentle slope holds it.
-      const slow = Math.exp(-grip * DT), speed = Math.hypot(it.vx, it.vz), stop = speed > 0 ? Math.max(0, speed * slow - 0.35 * DT) / speed : 0;
+      const slow = Math.exp(-grip * DT), speed = len(it.vx, it.vz), stop = speed > 0 ? Math.max(0, speed * slow - 0.35 * DT) / speed : 0;
       it.vx *= stop;
       it.vz *= stop;
-      it.calm = Math.hypot(it.vx, it.vy, it.vz) < 0.25 ? it.calm + DT : 0;
+      it.calm = len(it.vx, it.vy, it.vz) < 0.25 ? it.calm + DT : 0;
       if (it.calm > 0.5 && it.left > LIES && (!it.wet || it.kind.density > 1)) it.left = LIES;
     } else it.calm = 0;
+  }
+
+  /** How steeply the land falls along (dx, dz), from one side of (x, z) to the other. */
+  private slope(x: number, z: number, dx: number, dz: number): number {
+    const a = this.around.ground(x - dx, z - dz), b = this.around.ground(x + dx, z + dz);
+    return a === null || b === null ? 0 : (a - b) / (2 * SIDE);
   }
 
   private bump(it: Item, nx: number, ny: number, nz: number, bounce: number, wet: boolean): void {
@@ -555,7 +573,7 @@ export class Thrown {
     this.stirs.splash(x, level, z, 1, 0, 0);
     for (const o of this.items) {
       if (!o.live) continue;
-      const dx = o.x - x, dy = o.y - y + 0.4, dz = o.z - z, d = Math.hypot(dx, dy, dz);
+      const dx = o.x - x, dy = o.y - y + 0.4, dz = o.z - z, d = len(dx, dy, dz);
       if (d > 5) continue;
       const kick = ((1 - d / 5) * 11) / Math.pow(1 + o.kind.mass, 0.6) / Math.max(0.3, d);
       o.vx += dx * kick;
@@ -575,7 +593,7 @@ export class Thrown {
       it.wy *= slow;
       it.wz *= slow;
     }
-    const lying = it.touched >= 0 && under === 0 && Math.hypot(it.vx, it.vz) < 1.5;
+    const lying = it.touched >= 0 && under === 0 && len(it.vx, it.vz) < 1.5;
     if ((k.upright || k.skips) && (under > 0 || lying)) {
       // Lean back to the surface it sits on: the axis from its own up to the water's.
       const ux = 2 * (it.qx * it.qy - it.qw * it.qz), uy = 1 - 2 * (it.qx * it.qx + it.qz * it.qz), uz = 2 * (it.qy * it.qz + it.qw * it.qx);
@@ -584,7 +602,7 @@ export class Thrown {
       it.wz = (it.wz + (ux - uy * sx) * stiff) * damp;
       // A boat turns to the way it is going.
       if (under > 0 && k.upright) {
-        const fast = Math.hypot(it.vx, it.vz), fx = 2 * (it.qx * it.qz + it.qw * it.qy), fz = 1 - 2 * (it.qx * it.qx + it.qy * it.qy);
+        const fast = len(it.vx, it.vz), fx = 2 * (it.qx * it.qz + it.qw * it.qy), fz = 1 - 2 * (it.qx * it.qx + it.qy * it.qy);
         if (fast > 0.15) it.wy += ((fz * it.vx - fx * it.vz) / fast) * 1.6 * DT;
       }
     }
@@ -594,7 +612,7 @@ export class Thrown {
     it.qy += h * (wy * qw + wz * qx - wx * qz);
     it.qz += h * (wz * qw + wx * qy - wy * qx);
     it.qw += h * (-wx * qx - wy * qy - wz * qz);
-    const l = 1 / Math.hypot(it.qx, it.qy, it.qz, it.qw);
+    const l = 1 / Math.sqrt(it.qx * it.qx + it.qy * it.qy + it.qz * it.qz + it.qw * it.qw);
     it.qx *= l;
     it.qy *= l;
     it.qz *= l;
@@ -621,7 +639,7 @@ export function foresee(kind: Throwable, around: Surroundings, from: { x: number
     const x0 = x, y0 = y, z0 = z;
     for (let n = 0; n < sub; n++) {
       vy -= G * dt;
-      const slow = 1 / (1 + kind.air * Math.hypot(vx, vy, vz) * dt);
+      const slow = 1 / (1 + kind.air * len(vx, vy, vz) * dt);
       vx *= slow;
       vy *= slow;
       vz *= slow;

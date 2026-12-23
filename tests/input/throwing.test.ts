@@ -22,9 +22,9 @@ afterEach(() => {
 
 describe('the throw buttons', () => {
   it('are 6 and 7, and D-pad Left with RB', () => {
-    expect(readThrow(input(['Digit6'], []), false)).toEqual({ down: true, pressed: true, next: false });
+    expect(readThrow(input(['Digit6'], []), false)).toEqual({ down: true, pressed: true, next: false, off: false });
     expect(readThrow(input(['Digit7'], []), false).next).toBe(true);
-    expect(readThrow(input([], ['left', 'rb']), false)).toEqual({ down: true, pressed: true, next: true });
+    expect(readThrow(input([], ['left', 'rb']), false)).toEqual({ down: true, pressed: true, next: true, off: false });
     expect(readThrow(input([], ['rb']), false).next).toBe(false);
   });
 
@@ -57,6 +57,9 @@ describe('the throw buttons', () => {
   it('leave D-pad Left to the spell wheel while the modifier is held', () => {
     expect(readThrow(input([], ['lt', 'left']), false).down).toBe(false);
     expect(readThrow(input([], ['lb', 'left']), true).down).toBe(false);
+    // Pressed while something is aimed, it calls the throw off. Letting go of D-pad Left would throw.
+    expect(readThrow(input([], ['lt', 'left']), false).off).toBe(true);
+    expect(readThrow(input([], ['lt']), false).off).toBe(false);
   });
 
   it('give way to what the player has put on D-pad Left', () => {

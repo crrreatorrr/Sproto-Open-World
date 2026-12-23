@@ -30,13 +30,20 @@ thread.name = 'fx_water_spring';
 patchSpringWater(thread, true);
 takeOverWater(thread, dripping.geometry(), 'models/props/drip_fountain.glb');
 
+/** A pool nothing runs into. */
+const well = new Mesh();
+well.disc(0, 0.9, 0, 1.2, 0.1);
+const still = new THREE.MeshStandardMaterial();
+still.name = 'fx_water_spring';
+takeOverWater(still, well.geometry(), 'models/props/test_well.glb');
+
 function setup({ bodies = [POND], ground = (x: number) => (x > 200 ? 10 : 4.4) }: { bodies?: WaterBody[]; ground?: (x: number, z: number) => number } = {}) {
   const cells = new Map<string, CellData>();
   let changes = 0;
   const engine = new WaterEngine({
     bodies,
     range: 500,
-    props: { fountain: { path: 'models/props/test_fountain.glb' }, drip_fountain: { path: 'models/props/drip_fountain.glb' }, barrel: { path: 'models/props/barrel.glb' } } as unknown as Record<string, PropKind>,
+    props: { fountain: { path: 'models/props/test_fountain.glb' }, drip_fountain: { path: 'models/props/drip_fountain.glb' }, well: { path: 'models/props/test_well.glb' }, barrel: { path: 'models/props/barrel.glb' } } as unknown as Record<string, PropKind>,
     camera: new THREE.PerspectiveCamera(),
     cells: (x, z) => cells.get(`${x},${z}`) ?? null,
     cellChanges: () => changes,
@@ -92,6 +99,23 @@ describe('the water engine', () => {
   });
 
   const drops = (w: ReturnType<typeof start>) => ['aFrom', 'aToss', 'aDrop'].map((n) => w.engine.spray.mesh.geometry.getAttribute(n) as THREE.BufferAttribute);
+
+  it('says when the camera is under the surface of deep water, and not in a ford', () => {
+    const camera = (w: ReturnType<typeof start>) => (w.engine as unknown as { host: { camera: THREE.Camera } }).host.camera.position;
+    // The pool under the Veilfalls is 3 m deep and more. Most water is 0.8 m.
+    const deep = start({ bodies: [{ ...POND, id: 'veilfalls_pool' }] }), ford = start({ bodies: [{ id: 'ford', kind: 'river', points: [[0, 5, 32], [32, 5, 32], [64, 5, 32]], halfWidth: 4, flow: 1 }] });
+    deep.run(3, { x: 32, z: 32 });
+    camera(deep).set(32, 5.5, 32);
+    expect(deep.engine.under).toBe(false);
+    camera(deep).y = 4;
+    expect(deep.engine.under).toBe(true);
+    // On the bank, however low.
+    camera(deep).set(60, 4, 32);
+    expect(deep.engine.under).toBe(false);
+    ford.run(3, { x: 32, z: 32 });
+    camera(ford).set(32, 4.8, 32);
+    expect(ford.engine.under).toBe(false);
+  });
 
   it('takes no notice of far cells, and drops in the air stay on course when something near changes', () => {
     const w = start(), at = { x: 302, z: 300 };
@@ -270,6 +294,31 @@ describe('the water engine', () => {
     w.engine.dispose();
     expect(waterHit.splash).toBeNull();
     expect(hit.w).toBe(0);
+  });
+
+  it('throws up drops that shine where the water does, and only there', () => {
+    const w = start(), at = { x: 302, z: 300 }, shining = () => (drops(w)[2].array as Float32Array).filter((v, i) => i % 4 === 1 && v < 0).length;
+    w.load(4, 4, { fountain: FOUNTAIN, drip_fountain: [320, 10, 300, 0, 1] });
+    w.run(5, at);
+    const before = shining();
+    w.engine.spray.splash(300, 10.9, 300, 0.8, 0, 0, 1, 1001);
+    expect(shining()).toBe(before);
+    w.engine.spray.splash(321, 10.7, 300, 0.8, 0, 0, 1, 1001);
+    expect(shining()).toBeGreaterThan(before + 10);
+    // Over it, and a moment later down in the air beside it.
+    const now = shining();
+    w.engine.spray.splash(324, 10.7, 300, 0.8, 0, 0, 1, 1001);
+    expect(shining()).toBe(now);
+  });
+
+  it('is deep in a well, for what is thrown into it, and ripples there as before', () => {
+    const w = start(), at = { x: 302, z: 300 };
+    w.load(4, 4, { fountain: FOUNTAIN, well: [310, 10, 300, 0, 1] });
+    w.run(5, at);
+    const deep = (all: readonly { x: number; depth: number }[], x: number) => all.find((b) => b.x === x)!.depth;
+    expect(deep(w.engine.bowls, 310)).toBeGreaterThan(1.5);
+    expect(deep(w.engine.basins, 310)).toBeLessThan(0.5);
+    expect(deep(w.engine.bowls, 300)).toBeLessThan(0.5);
   });
 
   it('gives back what the shared materials borrowed', () => {
