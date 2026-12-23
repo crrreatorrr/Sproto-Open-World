@@ -34,6 +34,8 @@ export interface TouchFrame {
   tech?: Readonly<{ slide: boolean; dash: boolean; grapple: boolean }>;
   /** A totem is worn: Interact held with nothing in reach plants it. */
   totem?: boolean;
+  /** There is water here to throw things into (src/world/water/Throwing.ts). */
+  throws?: boolean;
   /** A spell is attuned: with none (all let go at a shrine) the wheel has nothing to open on. Absent: there is one. */
   spells?: boolean;
 }
@@ -55,8 +57,6 @@ interface ButtonDef {
 const both = (held: Held | null) => () => held;
 const spell = (n: 1 | 2 | 3 | 4): ButtonDef => ({ label: `Spell ${n}`, held: (l) => (l === 'gun' ? GUN_KEYS : KEYS)[`spell${n}`], look: true, hud: true });
 const weapon = (n: 1 | 2 | 3 | 4): ButtonDef => ({ label: `Weapon ${n}`, held: both(GUN_KEYS[`slot${n}`]), hud: true });
-/** Throwing comes with the water branch: until its bindings exist, there are no buttons for it. */
-const later = (name: string): Action | null => (KEYS as Record<string, string[] | undefined>)[name] ?? null;
 
 export const BUTTONS = {
   // The staff.
@@ -83,8 +83,8 @@ export const BUTTONS = {
   grapple: { label: 'Hook', held: both(GUN_KEYS.grapple), look: true },
   callMount: { label: 'Bull', held: both(KEYS.callMount) },
   totem: { label: 'Totem', held: both(KEYS.interact) },
-  throw: { label: 'Throw', held: () => later('throw'), look: true },
-  nextThrow: { label: 'Next', held: () => later('nextThrow') },
+  throw: { label: 'Throw', held: both(KEYS.throw), look: true },
+  nextThrow: { label: 'Next', held: both(KEYS.nextThrow) },
   // The bull: a dodge in the saddle is its charge, and sprint is the gallop.
   charge: { label: 'Charge', held: both(KEYS.dodge) },
   gallop: { label: 'Gallop', held: both(KEYS.sprint) },
@@ -160,7 +160,8 @@ export function moreButtons(f: TouchFrame): ButtonName[] {
   const foot = !f.riding;
   if (foot && f.hasMenu) for (const t of ['dash', 'slide', 'grapple'] as const) if (f.tech?.[t] ?? true) out.push(t);
   if (f.gun && f.dual) out.push('fireLeft', 'fireRight', 'reloadLeft', 'reloadRight');
-  for (const t of ['throw', 'nextThrow'] as const) if (heldBy(t, f.gun)) out.push(t);
+  // Two guns fill the arc, and both hands: put one away to throw.
+  if (f.throws && !f.dual) out.push('throw', 'nextThrow');
   if (foot && f.totem && !f.interact) out.push('totem');
   if (f.hasMenu && (f.spells ?? true)) out.push('wheel');
   return out;

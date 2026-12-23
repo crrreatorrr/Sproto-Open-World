@@ -70,7 +70,8 @@ export class TouchSurface {
     root.addEventListener('pointerdown', (e) => this.down(e));
     root.addEventListener('pointermove', (e) => this.moved(e));
     // On the window as well: a finger must be let go even if the page changed under it.
-    for (const type of ['pointerup', 'pointercancel'] as const) window.addEventListener(type, (e) => this.up(e.pointerId), true);
+    window.addEventListener('pointerup', (e) => this.up(e.pointerId), true);
+    window.addEventListener('pointercancel', (e) => this.up(e.pointerId, true), true);
     root.addEventListener('lostpointercapture', (e) => this.up(e.pointerId));
     // No scroll, zoom or late click from a touch on the controls: a menu a button opens would get that click.
     root.addEventListener('touchstart', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
@@ -180,15 +181,15 @@ export class TouchSurface {
     this.opts.onStick?.({ x: f.ox, y: f.oy, dx, dy, sprint: f.sprint !== null });
   }
 
-  private up(id: number): void {
-    if (this.fingers.has(id)) this.end(id, null);
+  private up(id: number, cancelled = false): void {
+    if (this.fingers.has(id)) this.end(id, null, cancelled);
   }
 
-  /** The finger's job is over: undo what it held, and forget it or (still on the glass) leave it spent. */
-  private end(id: number, next: Finger | null): void {
+  /** The finger's job is over: undo what it held, and forget it or (still on the glass) leave it spent. `cut`: it did not lift. */
+  private end(id: number, next: Finger | null, cut = next !== null): void {
     const f = this.fingers.get(id)!;
     if (f.kind === 'button') {
-      for (const a of each(f.action)) this.touch.release(a);
+      for (const a of each(f.action)) if (cut) this.touch.cutOff(a); else this.touch.release(a);
       f.el.classList.remove('touch-down');
     } else if (f.kind === 'stick') {
       if (f.sprint) this.touch.release(f.sprint);

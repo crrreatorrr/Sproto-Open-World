@@ -74,7 +74,7 @@ export class TouchControls {
     const wheel = !!this.wheel?.classList.contains('open');
     const t = f.tech;
     let now = 0;
-    for (const on of [touch, f.active, f.gun, f.dual, f.zoomed, f.riding, f.flying, f.gallop, f.interact, f.locked, f.canRide, f.hasMenu, f.totem, f.spells, !t, t?.slide, t?.dash, t?.grapple, this.more, wheel]) now = now * 2 + (on ? 1 : 0);
+    for (const on of [touch, f.active, f.gun, f.dual, f.zoomed, f.riding, f.flying, f.gallop, f.interact, f.locked, f.canRide, f.hasMenu, f.totem, f.throws, f.spells, !t, t?.slide, t?.dash, t?.grapple, this.more, wheel]) now = now * 2 + (on ? 1 : 0);
     if (f.tonics !== this.lastTonics) {
       this.lastTonics = f.tonics;
       this.label('potion');

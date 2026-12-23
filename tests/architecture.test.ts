@@ -87,6 +87,10 @@ const DEFERRED = [
   'app/PvpArenaMode.ts', 'render/dungeon/DungeonView.ts', 'debug/qa.ts', 'debug/placementEditor.ts', 'debug/Overlay.ts', 'debug/frameData.ts',
   // Wildlife and crowds (WorldSession).
   'world/AmbientLife.ts', 'world/AmbientCrowd.ts', 'world/populationMesh.ts', 'content/world/crowds.ts',
+  // The water engine (WorldSession). Models' own water (water/modelShader.ts) is on the boot path.
+  'world/water/WaterEngine.ts', 'world/water/WaterSurface.ts', 'world/water/WaterMap.ts', 'world/water/RippleField.ts', 'world/water/rivers.ts', 'world/water/Spray.ts', 'world/water/Waders.ts',
+  // The things to throw into it (part of its chunk).
+  'world/water/Throwing.ts', 'world/water/ThrownView.ts', 'world/water/FarRipples.ts', 'world/water/thrown.ts', 'world/water/solids.ts',
   'render/fx/portrait.ts', 'render/views/wardenGaze.ts', 'render/views/footing.ts',
   // The tabbed menu and what only it draws (ui/gameMenuShell.ts).
   'ui/gameMenu.ts', 'ui/mapTab.ts', 'ui/relicsTab.ts',
@@ -185,7 +189,7 @@ describe('architecture', () => {
       expect(boot.has(d), `${d} is imported statically from the boot path`).toBe(false);
     }
     // Each deferred chunk's entry is fetched somewhere by import().
-    for (const d of ['app/PvpArenaMode.ts', 'render/dungeon/DungeonView.ts', 'world/AmbientLife.ts', 'world/AmbientCrowd.ts', 'ui/gameMenu.ts', 'render/views/lateViews.ts', 'hub/feedback.ts', 'debug/frameData.ts', 'debug/Overlay.ts', 'audio/SoundRuntime.ts']) {
+    for (const d of ['app/PvpArenaMode.ts', 'render/dungeon/DungeonView.ts', 'world/AmbientLife.ts', 'world/AmbientCrowd.ts', 'world/water/WaterEngine.ts', 'ui/gameMenu.ts', 'render/views/lateViews.ts', 'hub/feedback.ts', 'debug/frameData.ts', 'debug/Overlay.ts', 'audio/SoundRuntime.ts']) {
       expect(dynamic.has(d), `${d} is loaded by import()`).toBe(true);
     }
   });

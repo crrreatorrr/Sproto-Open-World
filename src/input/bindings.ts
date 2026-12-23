@@ -34,6 +34,9 @@ export const KEYS = {
   questLog: ['KeyJ'],
   inventory: ['KeyI'],
   pause: ['Escape'],
+  /** Hold to aim, let go to throw (src/world/water/Throwing.ts); and the next thing to throw. */
+  throw: ['Digit6'],
+  nextThrow: ['Digit7'],
 };
 
 /** While the spell modifier is held, these face buttons cast spells 1–4 (in both layouts). */
@@ -65,6 +68,14 @@ export const PAD = {
  */
 /** With the spell modifier held, this opens the quick spell wheel (it stays open while the modifier is held). */
 export const SPELL_WHEEL_PAD = 'left';
+
+/**
+ * Without the modifier, the same button throws: hold to aim, let go to throw, and RB meanwhile takes the
+ * next thing (a finger is free for it: the thumb on the D-pad can press only one side at a time). The
+ * throw gives way to anything the player has bound to D-pad Left (`throwOnPad`), so it is not a binding
+ * of its own, and RB does nothing else while it is held.
+ */
+export const THROW_PAD = { throw: 'left', next: 'rb' } as const;
 
 export const GUN_KEYS = {
   /**

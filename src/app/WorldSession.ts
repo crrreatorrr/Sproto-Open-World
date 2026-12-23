@@ -6,6 +6,7 @@ import { regionAt } from '../content/world/regions';
 import { paintedProbe } from '../render/painted';
 import { deviceQuality, type QualityChoice } from '../render/autoQuality';
 import type { Renderer } from '../render/Renderer';
+import type { ReadonlySimView } from '../sim/view';
 import type { AmbientCrowd } from '../world/AmbientCrowd';
 import type { AmbientLife } from '../world/AmbientLife';
 import { CellStreamer, type CellSink, type CellView } from '../world/CellStreamer';
@@ -15,6 +16,10 @@ import { VEIL_TIMEOUT_MS, viewRings, viewScale, withRetry, type ViewQuality } fr
 import { TerrainBuilder } from '../world/TerrainBuilder';
 import { textureBytes, type UploadBudget } from '../world/UploadBudget';
 import { WaterLayer, waterClock } from '../world/Water';
+import { waterLook } from '../world/water/look';
+import type { Hand, Stage } from '../world/water/Throwing';
+import type { WaterEngine } from '../world/water/WaterEngine';
+import { lazyImport } from './lazyImport';
 
 export type GroundState = 'ready' | 'loading' | 'timeout';
 
@@ -34,6 +39,14 @@ export class WorldSession {
   private brushGrain: THREE.Texture | null = null;
   private grass: GrassField | null = null;
   private water: WaterLayer | null = null;
+  /** Takes over from `water` once play has started: src/world/water/WaterEngine.ts. */
+  private waterEngine: WaterEngine | null = null;
+  private waterAsked = false;
+  /** What throwing things needs from the app (the arm, sound, a toast). Without it nothing can be thrown. */
+  stage: Stage | null = null;
+  /** When to ask for it again (s) after a failed download, and how many have failed. */
+  private waterAfter = 0;
+  private waterTries = 0;
   private life: AmbientLife | null = null;
   private crowd: AmbientCrowd | null = null;
   private crowdAt = 0;
@@ -125,6 +138,7 @@ export class WorldSession {
     const grain = this.assets.texture(TEXTURES.brushGrain, false);
     grain.wrapS = grain.wrapT = THREE.RepeatWrapping;
     this.brushGrain = grain;
+    waterLook.uGrain.value = grain;
     const streamer = new CellStreamer(region, {
       queue: this.assets.queue,
       builder: this.builder,
@@ -213,7 +227,7 @@ export class WorldSession {
    * One frame of streaming around `focus` (the app has already spent this frame's upload budget).
    * What the camera faces is asked for first.
    */
-  frame(focus: { x: number; z: number; vx: number; vz: number }, view: CellView | null): void {
+  frame(focus: { x: number; z: number; vx: number; vz: number }, view: (CellView & Pick<ReadonlySimView, 'now' | 'entities'>) | null, hand: Hand | null = null): void {
     const streamer = this.streamer;
     if (!streamer) return;
     const now = performance.now() / 1000;
@@ -222,6 +236,8 @@ export class WorldSession {
     cam.getWorldDirection(this.lookDir);
     streamer.update(focus, view, { x: cam.position.x, z: cam.position.z, dx: this.lookDir.x, dz: this.lookDir.z });
     this.water?.update(focus.x, focus.z);
+    if (view && this.playing && !this.waterAsked && now >= this.waterAfter && this.region?.manifest.water?.length) this.loadWater(streamer);
+    this.waterEngine?.frame(focus, view, now, this.quality, this.flying, hand);
     this.grass?.update(focus.x, focus.z, now, streamer);
     const hideLife = !view || !this.playing || this.flying || this.veilSince !== null || now < this.lifeAfter;
     if (!hideLife && !this.life && !this.lifeLoading) {
@@ -242,6 +258,59 @@ export class WorldSession {
     this.crowdAt = now;
   }
 
+  /** The water engine comes after Play, and the plain water stays until it is ready to draw. */
+  private loadWater(streamer: CellStreamer): void {
+    this.waterAsked = true;
+    const m = streamer.region.manifest, gl = this.renderer.renderer;
+    void lazyImport(() => import('../world/water/WaterEngine'), { label: 'the water', stem: 'WaterEngine', offerReload: false }).catch((err: unknown) => {
+      // The connection dropped: ask again later. Not for ever, since a new deploy may have replaced the file.
+      if (++this.waterTries < 5) {
+        this.waterAsked = false;
+        this.waterAfter = performance.now() / 1000 + 30;
+      }
+      throw err;
+    }).then(async ({ WaterEngine, layWater }) => {
+      // Working out the flow and building the mesh are some 25 ms each, so a frame goes between them.
+      const laid = layWater(m.water ?? []);
+      await sleep(0);
+      if (this.streamer !== streamer) return;
+      const engine = new WaterEngine({
+        bodies: m.water ?? [],
+        range: m.fog.far,
+        props: m.props,
+        camera: this.renderer.camera,
+        cells: this.lifeCells,
+        cellChanges: () => streamer.counters.loaded + streamer.counters.unloaded * 4096 + streamer.counters.collidersLoaded * 4096 ** 2,
+        ground: this.lifeGround,
+        obstacles: streamer.obstacles,
+        height: () => gl.domElement.height,
+        upload: (tex) => gl.initTexture(tex),
+      }, laid);
+      await sleep(0);
+      const thrown = this.stage ? engine.throwables(this.stage).objects : [], objects = [...engine.objects, ...thrown];
+      // Any of it may first show in the cave, or above ground with the sun's shadows or (once the graphics are set
+      // to Low) without. One after the other: three.js waits on a material's newest program only.
+      for (const [cave, shadows] of [[true, false], [false, false], [false, true]]) await Promise.all(objects.map((o) => this.renderer.compileFor(o, cave, shadows)));
+      await Promise.all(objects.map((o) => this.renderer.compile(o)));
+      if (this.streamer !== streamer) return engine.dispose();
+      this.water?.root.removeFromParent();
+      this.water?.dispose();
+      this.water = null;
+      this.waterEngine = engine;
+      streamer.root.add(...objects);
+    }).catch((err: unknown) => console.warn('[world] the water engine could not start; the plain water stays', err));
+  }
+
+  /** Whether there is water to throw things into yet. */
+  get canThrow(): boolean {
+    return !this.flying && !!this.waterEngine?.throwing;
+  }
+
+  /** Calls off a throw being aimed: the player is somewhere else now. */
+  dropThrow(): void {
+    this.waterEngine?.throwing?.drop();
+  }
+
   private readonly lifeGround = (x: number, z: number): number | null => this.heightAt(x, z);
   /** A crowd figure is drawn only where its cell's terrain is showing. */
   private readonly crowdLoaded = (x: number, z: number): boolean => {
@@ -259,6 +328,8 @@ export class WorldSession {
     if (!s) return;
     const cam = this.renderer.camera;
     cam.updateMatrixWorld();
+    this.waterEngine?.throwing?.present();
+    this.renderer.dive(this.waterEngine?.under ?? false);
     // Height over the ground only counts in flight: on foot the camera can hang over a cliff's drop.
     const ground = this.flying ? s.heightAt(cam.position.x, cam.position.z) : null;
     const aloft = !this.flying ? 0 : ground === null ? null : cam.position.y - ground;
@@ -380,6 +451,9 @@ export class WorldSession {
     this.grass?.dispose();
     this.water?.dispose();
     this.water = null;
+    this.waterEngine?.dispose();
+    this.waterEngine = null;
+    this.renderer.dive(false);
     this.grass = null;
     this.streamer?.dispose();
     this.streamer = null;

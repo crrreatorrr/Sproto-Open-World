@@ -1102,6 +1102,10 @@
     "pitchJitter": 0.06,
     "minGapMs": 50,
     "scope": "play",
+    "spatial": {
+      "ref": 4,
+      "max": 60
+    },
     "triggers": [
       "anim.footstep.water"
     ],
@@ -1271,6 +1275,10 @@
     "gainDb": 0,
     "pitchJitter": 0.06,
     "scope": "play",
+    "spatial": {
+      "ref": 4,
+      "max": 60
+    },
     "fallback": {
       "legacy": "pillarHit",
       "rate": 1.5,
@@ -2828,6 +2836,13 @@
     "gainDb": 0,
     "pitchJitter": 0.03,
     "scope": "dungeon",
+    "scopes": [
+      "late"
+    ],
+    "spatial": {
+      "ref": 4,
+      "max": 60
+    },
     "triggers": [
       "dungeon.geyserBoost"
     ],

@@ -12,7 +12,7 @@
  *   the menus, from the title to the settings, every tab, a talk, the shop, the shrine and the Brick Phone:
  *   each opens and closes with taps
  *   with everything unlocked, each button of the staff, the gun and the two guns is pressed and must send
- *   its action, and the spell wheel moves a spell
+ *   its action, a thing is aimed and thrown with one thumb, and the spell wheel moves a spell
  *   the 1v1 arena (`?pvp=1`): move, fire, switch guns, leave
  *
  * At each screen size it also measures the controls: every one at least 44 px, none over another, none
@@ -375,12 +375,14 @@ async function every() {
     await p.frames(4);
     // The bull last: once it stands there, Interact is its prompt.
     if (weapon === 'two guns') check(!!(await p.at('fireLeft')) && !!(await p.at('fireRight')), 'two guns: each has its own Fire button');
-    const names = (await shown()).filter((n) => SENDS[n]).sort((a, b) => (a === 'callMount') - (b === 'callMount'));
+    // Not whoever walks up meanwhile: their prompt opens a talk. The other parts tap those.
+    const names = (await shown()).filter((n) => SENDS[n] && n !== 'interact').sort((a, b) => (a === 'callMount') - (b === 'callMount'));
     const silent = [];
     for (const n of names) {
       if (!(await p.at(n))) await p.press('more');
       await p.frames(2);
       await p.page.evaluate(() => { window.__sent = 0; });
+      if (n === 'totem' && (await p.at('interact'))) continue;
       if (!(await p.at(n))) { silent.push(`${n} is gone`); continue; }
       await p.press(n);
       let ok = false;
@@ -389,7 +391,37 @@ async function every() {
     }
     check(names.length > 12 && !silent.length, `${weapon}: each of the ${names.length} buttons sends its action`, silent.join(', '));
   }
-  // The spell wheel: pick, put, done.
+  // Something to throw into the water: no command of the sim's, so it is asked of the water itself.
+  const hand = () => p.page.evaluate(() => { const t = window.__qa.app.stream?.waterEngine?.throwing; return t ? { out: t.thrown.count, kind: t.kind.id } : null; });
+  const wet = await p.page.waitForFunction(() => window.__qa.app.stream?.waterEngine?.throwing, null, { timeout: 60000 }).then(() => true, () => false);
+  check(wet, 'there is water to throw things into');
+  await p.frames(4);
+  if (!(await p.at('throw'))) await p.press('more');
+  await p.frames(4);
+  const had = await hand();
+  await p.press('nextThrow');
+  await p.frames(6);
+  check((await hand()).kind !== had.kind, 'Next takes the next thing in hand', `${had.kind} → ${(await hand()).kind}`);
+  const thumb = await p.button('throw'), yaw = (await p.state()).camYaw;
+  await p.finger.down(6, thumb.x, thumb.y);
+  await p.frames(20);
+  for (let x = 0; x <= 60; x += 12) await p.finger.move(6, thumb.x - x, thumb.y);
+  await p.frames(10);
+  await p.shot('throw-aim');
+  check((await hand()).out === had.out && Math.abs((await p.state()).camYaw - yaw) > 0.1, 'holding Throw aims, and dragging it turns');
+  await p.finger.up(6);
+  let gone = false;
+  for (let i = 0; i < 60 && !gone; i++) { gone = (await hand()).out > had.out; if (!gone) await p.frames(2); }
+  check(gone, 'letting go throws it');
+  await p.shot('throw-gone');
+  const out = (await hand()).out;
+  await p.finger.down(6, thumb.x, thumb.y);
+  await p.frames(20);
+  await p.press('more', 8);
+  await p.frames(40);
+  check(!(await p.at('throw')) && (await hand()).out <= out, 'shutting More under the thumb calls the throw off');
+  await p.finger.up(6);
+  // The spell wheel: pick, put, done. What was picked to throw is still up over it: its slots must stay in reach.
   const loadout = () => p.page.evaluate(() => window.__qa.app.sim.playerEntity(0).progress.loadout.join());
   const was = await loadout();
   if (!(await p.at('wheel'))) await p.press('more');

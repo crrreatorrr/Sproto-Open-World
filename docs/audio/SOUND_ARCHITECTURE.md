@@ -601,7 +601,8 @@ death plays where it was last seen. A dungeon boss has no position: its sounds a
   1.2 m/s.
 - **Surface** (`world/surfaces.ts`): the zone's ground, or wood on a bridge or dock deck of the
   loaded cells (`WOOD_DECKS`). Checked every 0.15 s. The id is `sfx_fs_<surface>` (sand uses dirt).
-  Nothing returns `water` yet.
+  In water over 4 cm deep it is `water` instead: `wading.depth` (`world/water/wading.ts`), which the water
+  engine sets.
 - **Gait:** walk 0.6, run 0.8, sprint 1.0 gain; walk below 3.5 m/s.
 - **Riding:** the rider's feet are silent. The bull's hooves play by gait: walk below 3 m/s (1.6 m
   per 4 beats), trot below 7 (2.4 m per 2), gallop (3.6 m per 3). A stop from above 4 m/s within
@@ -961,7 +962,6 @@ e749069:
 
 **World:**
 
-- **Water footsteps:** there is no water query, so `sfx_fs_water` never plays.
 - **Animals:** no `sfx_animal_*` entries, and no positions of visible animals to place them.
 - **Pacha land beds and dungeon beds** (`amb_dungeon`) have no files; dungeons use the Rootdeep's.
 - **Movement tech** is read from the player view, not sim events; the grapple's attach and zip are

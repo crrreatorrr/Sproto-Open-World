@@ -5,6 +5,7 @@ import { Animator } from '../anim/Animator';
 import type { EntityView } from './EnemyViews';
 import { placeEntity } from './interp';
 import { MOUNT } from '../../content/mounts';
+import { wading } from '../../world/water/wading';
 
 /** The saddle sits this far behind the model's origin: moved so the rider's origin is on it (m). */
 const SADDLE_BACK = 0.15 * MOUNT.scale;
@@ -105,6 +106,7 @@ export class MountView implements EntityView {
   private readonly last = new THREE.Vector3();
   private lastYaw = 0;
   private placed = false;
+  private sunk = 0;
 
   constructor(assets: AssetLoader) {
     void assets.instance('pepe_bull').then((m) => {
@@ -130,6 +132,8 @@ export class MountView implements EntityView {
 
   update(e: Readonly<Entity>, alpha: number, dt: number): void {
     placeEntity(this.root, e, alpha);
+    // Down into a fountain's water, just as its rider goes (PlayerView).
+    this.sunk = THREE.MathUtils.damp(this.sunk, wading.bull, 16, dt);
     const speed = e.mount?.speed ?? 0;
     this.tiltBody(speed, dt, e.mount?.fly);
     const a = this.animator;
@@ -160,6 +164,7 @@ export class MountView implements EntityView {
     this.root.rotation.order = 'YXZ';
     this.root.rotation.x = -this.tilt.pitch;
     this.root.rotation.z = this.tilt.roll;
+    this.root.position.y -= this.sunk;
   }
 
   /** Walk each gait's loop once at load, so the saddle's path is known without posing the bull twice. */

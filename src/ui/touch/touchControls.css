@@ -136,6 +136,8 @@
 .hud.touch:not(#_).tc-more :is(.interact-prompt, .counter-prompt) { right: calc(var(--reach-x) + 58px * var(--k)); }
 /* More takes the weapons' room, so they have two rows there. */
 @media (max-height: 500px) { .hud.touch:not(#_).tc-more :is(.interact-prompt, .counter-prompt) { bottom: calc(var(--ib) + 148px); } }
+/* And clear of the seventh button, which is further out. */
+@media (max-height: 500px) and (min-width: 601px) { .hud.touch:not(#_).tc-more:has([data-spot='more7']:not([hidden])) :is(.interact-prompt, .counter-prompt) { right: calc(var(--reach-x) + 76px * var(--k)); } }
 .hud.touch:not(#_) .counter-prompt { font-size: 17px; border-color: #ffe27a; padding-bottom: 8px; }
 .hud.touch:not(#_) :is(.interact-prompt, .counter-prompt) kbd { font-size: 13px; margin-right: 6px; }
 .hud.touch:not(#_) .counter-prompt .time { margin-top: 4px; }
@@ -185,6 +187,9 @@
 
 /* The spell wheel has the screen to itself, but for the stick. */
 .hud.touch:not(#_):has(.spell-wheel.open) :is(.spell-bar, .wbh-cluster, .interact-prompt, .counter-prompt) { visibility: hidden; }
+/* The spells and the slots are buttons here: a message goes over them, to the top, and never takes their place (spellWheel.css). */
+.hud.touch:not(#_):has(.spell-wheel.open) .toast { top: var(--top); bottom: auto; }
+.hud.touch:not(#_):has(.spell-wheel.open) .wheel-foot { visibility: visible; }
 
 /* A small phone on its side. */
 @media (max-width: 700px) and (orientation: landscape) {
@@ -232,6 +237,7 @@
 @media (orientation: portrait) {
   .hud.touch:not(#_) { --fan: 0px; --msg-l: 10px; --msg-r: 10px; --msg-t: calc(var(--top) + 170px); }
   .hud.touch:not(#_):has(.boss-bar.active) { --msg-t: calc(var(--top) + 212px); }
+  .hud.touch:not(#_):has(.spell-wheel.open) .toast { top: calc(var(--top) + 50px); }
   .hud.touch:not(#_).tc-more { --fan: calc(66px * var(--k)); }
   .hud.touch:not(#_).tc-more:has([data-spot='more7']:not([hidden])) { --fan: calc(119px * var(--k)); }
   .hud.touch:not(#_) .wbh-cluster, .hud.touch:not(#_).tc-more .wbh-cluster { left: var(--left); right: auto; width: 128px; bottom: calc(var(--ib) + 142px); }

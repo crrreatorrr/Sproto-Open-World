@@ -55,7 +55,7 @@ const shell = gz(path.join(DIST, 'index.html')) + entry.reduce((n, f) => n + gz(
 // load only once a finger is in use.
 // A chunk by its exact name stem: `<stem>-<8-char hash>.js`, so `feedback` isn't also `feedbackFoo`.
 const chunks = (...stems) => new RegExp(`^(?:${stems.join('|')})-[A-Za-z0-9_-]{8}\\.js$`);
-const optional = chunks('PvpArenaMode', 'DungeonView', 'AmbientLife', 'animalRig', 'AmbientCrowd', 'residentMotion', 'gameMenu', 'lateViews', 'feedback', 'modern-screenshot', 'JetpackModel', 'ExpansionContent', 'ExpansionPlaceholders', 'SoundRuntime', 'TouchControls', 'arenaTouch', 'TouchSurface');
+const optional = chunks('PvpArenaMode', 'DungeonView', 'AmbientLife', 'animalRig', 'AmbientCrowd', 'residentMotion', 'gameMenu', 'lateViews', 'feedback', 'modern-screenshot', 'JetpackModel', 'ExpansionContent', 'ExpansionPlaceholders', 'SoundRuntime', 'WaterEngine', 'TouchControls', 'arenaTouch', 'TouchSurface');
 const jsGz = (re) => files.filter((f) => f.endsWith('.js') && re.test(f)).reduce((n, f) => n + gz(path.join(build, f)), 0);
 const allJs = files.filter((f) => f.endsWith('.js') && !optional.test(f)).reduce((n, f) => n + gz(path.join(build, f)), 0);
 const lifeJs = jsGz(chunks('AmbientLife'));
@@ -183,6 +183,7 @@ const rows = [
   ['deferred animal animation (gzip)', jsGz(chunks('animalRig')) || Infinity, 4 * KiB],
   ['deferred crowd and resident motion (gzip)', jsGz(chunks('AmbientCrowd', 'residentMotion')) || Infinity, 9 * KiB],
   ['deferred game menu code (gzip)', jsGz(chunks('gameMenu')), 14 * KiB],
+  ['deferred water engine and the things to throw into it (gzip)', jsGz(chunks('WaterEngine')) || Infinity, 27 * KiB],
   ['deferred world views code (gzip)', jsGz(chunks('lateViews')), 24 * KiB],
   ['deferred hub feedback code (gzip)', jsGz(chunks('feedback', 'modern-screenshot')), 24 * KiB],
   // A build without the chunk would mean the sound runtime went back on the critical path: that fails.

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { polishEmerald } from './emerald';
 import { TICK_HZ } from '../content/tuning';
 import type { ReadonlySimView } from '../sim/view';
+import { splashBucket } from './water/wellSplash';
 import { END, WellRig, wellPose, FLOOR, ROPE_Z } from './WellRig';
 
 const DURATION = END * TICK_HZ;
@@ -69,6 +70,7 @@ export class WishingWell {
     }
     const ticks = Math.min(DURATION, view.now - start);
     if (ticks === this.ticks && (ticks < DURATION || this.root.visible)) return;
+    splashBucket(this.ticks, ticks, this.root);
     this.ticks = ticks;
     this.pose(ticks / TICK_HZ);
   }

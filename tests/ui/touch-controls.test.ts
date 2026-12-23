@@ -7,7 +7,7 @@ import { tipText, type TipId } from '../../src/ui/tutorial';
 
 const foot: TouchFrame = {
   active: true, gun: false, dual: false, zoomed: false, riding: false, flying: false, gallop: false, interact: true, locked: false,
-  canRide: true, hasMenu: true, tonics: 3, tech: { slide: true, dash: true, grapple: true }, totem: true,
+  canRide: true, hasMenu: true, tonics: 3, tech: { slide: true, dash: true, grapple: true }, totem: true, throws: true,
 };
 const MODES: Record<string, TouchFrame> = {};
 for (const [weapon, w] of [['staff', {}], ['gun', { gun: true }], ['dual', { gun: true, dual: true }]] as const) {
@@ -52,7 +52,7 @@ describe('the touch buttons', () => {
       expect(new Set(all.map((b) => b.spot)).size).toBe(all.length);
       expect(new Set(all.map((b) => b.name)).size).toBe(all.length);
       // touchControls.css has nine places in the arc.
-      expect(moreButtons(f).length).toBeLessThanOrEqual(9);
+      for (const interact of [true, false]) expect(moreButtons({ ...f, interact }).length).toBeLessThanOrEqual(9);
     });
   }
 
@@ -94,7 +94,7 @@ describe('the touch buttons', () => {
   });
 
   it('what is of no use here has no button', () => {
-    const yard = names({ ...foot, canRide: false, hasMenu: false, tech: undefined, totem: false });
+    const yard = names({ ...foot, canRide: false, hasMenu: false, tech: undefined, totem: false, throws: false });
     for (const n of ['menu', 'potion', 'callMount', 'wheel', 'more', 'slide', 'dash', 'grapple'] as const) expect(yard).not.toContain(n);
     expect(yard).toEqual(expect.arrayContaining(['light', 'block', 'jump', 'pause', 'spell1']));
     const saddle = names(MODES['gun riding']);
@@ -103,7 +103,7 @@ describe('the touch buttons', () => {
   });
 
   it('tech not learned yet has no button, and one rare button needs no More', () => {
-    const fresh = { ...foot, tech: { slide: false, dash: false, grapple: false }, totem: false };
+    const fresh = { ...foot, tech: { slide: false, dash: false, grapple: false }, totem: false, throws: false };
     expect(moreButtons(fresh)).toEqual(['wheel']);
     expect(buttonsFor(fresh)).toContainEqual({ name: 'wheel', spot: 'top2' });
     expect(buttonsFor(fresh).some((b) => b.name === 'more')).toBe(false);
@@ -115,7 +115,7 @@ describe('the touch buttons', () => {
   it('with no spell attuned the wheel would shut at once, so it has no button', () => {
     expect(moreButtons({ ...foot, spells: false })).not.toContain('wheel');
     expect(moreButtons({ ...foot, spells: true })).toContain('wheel');
-    expect(buttonsFor({ ...foot, tech: { slide: false, dash: false, grapple: false }, totem: false, spells: false }).some((b) => b.spot === 'top2')).toBe(false);
+    expect(buttonsFor({ ...foot, tech: { slide: false, dash: false, grapple: false }, totem: false, throws: false, spells: false }).some((b) => b.spot === 'top2')).toBe(false);
   });
 
   it('a totem has a button only while nothing is in reach', () => {
@@ -123,21 +123,15 @@ describe('the touch buttons', () => {
     expect(moreButtons(foot)).not.toContain('totem');
   });
 
-  it('throwing shows once its bindings exist', () => {
-    const keys = KEYS as Record<string, string[] | undefined>;
-    const was = { throw: keys.throw, nextThrow: keys.nextThrow };
-    try {
-      delete keys.throw;
-      delete keys.nextThrow;
-      expect(moreButtons(foot)).not.toContain('throw');
-      keys.throw = ['Digit6'];
-      keys.nextThrow = ['Digit7'];
-      expect(moreButtons(foot)).toEqual(expect.arrayContaining(['throw', 'nextThrow']));
-      expect(heldBy('throw', false)).toBe(keys.throw);
-      expect(BUTTONS.throw.look).toBe(true);
-    } finally {
-      for (const [k, v] of Object.entries(was)) if (v) keys[k] = v; else delete keys[k];
+  it('throwing has its buttons where there is water, and not with a gun in each hand', () => {
+    for (const [mode, f] of Object.entries(MODES)) {
+      expect(moreButtons({ ...f, throws: false }), mode).not.toContain('throw');
+      for (const t of ['throw', 'nextThrow'] as const) expect(moreButtons(f).includes(t), `${mode}: ${t}`).toBe(!f.dual);
     }
+    expect(heldBy('throw', false)).toBe(KEYS.throw);
+    expect(heldBy('nextThrow', true)).toBe(KEYS.nextThrow);
+    // The thumb that holds it aims.
+    expect(BUTTONS.throw.look).toBe(true);
   });
 
   it('the wheel leaves only its own button and the pause', () => {

@@ -40,6 +40,8 @@ const daylight = worldLight({ storm: false, cave: false, shadows: true }, { near
 /** Daylight sky colours overhead and at the horizon. */
 const SKY_TOP = new THREE.Color(0x4f8fd6);
 const SKY_HAZE = new THREE.Color(DAY_HAZE);
+/** What fills the view under water, near and far. */
+const UNDER_WATER = new THREE.Color(0x1d6f78);
 
 /**
  * The WebGL2 renderer, scene, lights and the level's greybox meshes. One directional "sun" whose
@@ -61,6 +63,7 @@ export class Renderer {
   private storm = false;
   /** Sun shadows as the graphics quality asks (`applyQuality`). The cave can only turn them off. */
   private shadowsWanted = true;
+  private under = false;
   /** True after `worldLook`. The training yard keeps its own sky and only takes a storm tint. */
   private daylight = false;
   /** Fog band from the last `worldLook`, put back when the player leaves the cave. */
@@ -210,6 +213,14 @@ export class Renderer {
     else this.applyStormTint();
   }
 
+  /** The camera went under the surface of a deep pool, or came up. */
+  dive(under: boolean): void {
+    if (under === this.under) return;
+    this.under = under;
+    // Not the lights: `follow` has tinted them for this frame already.
+    if (this.daylight || this.cave) this.applySky(this.composed());
+  }
+
   /** The dream grade now: 0 awake, 1 dreaming (QA reads it). */
   get dreamGrade(): number {
     return this.dream;
@@ -227,13 +238,17 @@ export class Renderer {
     if (this.daylight || this.cave) this.applyComposed();
   }
 
-  /** Sun, hemisphere, fog and torch from the storm, the cave, the quality and the dream, together. */
-  private applyComposed(): void {
+  /** The storm, the cave, the quality and the dream, together. */
+  private composed(): ReturnType<typeof dreamGrade> {
     const fog = this.surfaceFog;
-    const light = dreamGrade(worldLight(
+    return dreamGrade(worldLight(
       { storm: this.storm, cave: this.cave, shadows: this.shadowsWanted },
       { near: fog.near * this.fogReach[0], far: fog.far * this.fogReach[1], farPlane: fog.farPlane },
     ), this.dream);
+  }
+
+  /** The sky and the fog, or what stands for them under water. */
+  private applySky(light: ReturnType<typeof dreamGrade>): void {
     if (light.background === 'cave') this.scene.background = this.caveSky;
     else if (light.background === 'dream') {
       this.dreamSky ??= dreamSkyTexture();
@@ -244,8 +259,18 @@ export class Renderer {
     }
     // A shallow veil over the distant bare ground, well beyond combat
     // range. Keep the supplied far plane and the enclosed cave band.
-    const haze = !this.cave && fog.far >= 400;
+    const haze = !this.cave && this.surfaceFog.far >= 400;
     this.scene.fog = new THREE.Fog(light.fogColor, haze ? light.fogNear * 0.36 : light.fogNear, haze ? light.fogFar * 0.48 : light.fogFar);
+    if (this.under) {
+      this.scene.background = UNDER_WATER;
+      this.scene.fog = new THREE.Fog(UNDER_WATER.getHex(), 0, 16);
+    }
+  }
+
+  /** Sky, sun, hemisphere, fog and torch. */
+  private applyComposed(): void {
+    const light = this.composed();
+    this.applySky(light);
     this.camera.far = light.farPlane;
     this.camera.updateProjectionMatrix();
     this.hemi.color.set(light.hemiColor);
@@ -356,7 +381,7 @@ export class Renderer {
       const glow = 1 - THREE.MathUtils.smoothstep(distance, Number(hall[3]) * 0.23, Number(hall[3]) * 0.56);
       // Keep the far stalls visible across the fountain without revealing
       // more of the tunnels when the player leaves Lantern Hall.
-      if (this.scene.fog instanceof THREE.Fog) {
+      if (this.scene.fog instanceof THREE.Fog && !this.under) {
         this.scene.fog.near = underground.fogNear + 10 * glow;
         this.scene.fog.far = underground.fogFar + 19 * glow;
       }
@@ -374,6 +399,20 @@ export class Renderer {
   /** Compile an object's programs against this scene's lights and fog without stalling a frame. */
   async compile(obj: THREE.Object3D): Promise<void> {
     await this.renderer.compileAsync(obj, this.camera, this.scene);
+  }
+
+  /**
+   * The same against the lights of the surface or the cave, wherever the player is now: for what may first
+   * show in either. Other lights make another program, and in the cave the sun casts no shadow and a grove
+   * lamp is lit besides the torch (world/GroveAtmosphere.ts). `shadows`: with the sun's, or as on Low without.
+   */
+  async compileFor(obj: THREE.Object3D, cave: boolean, shadows: boolean): Promise<void> {
+    const place = new THREE.Scene(), sun = new THREE.DirectionalLight();
+    sun.castShadow = sunCastsShadow(shadows, cave);
+    place.fog = new THREE.Fog(0);
+    place.add(new THREE.HemisphereLight(), sun, new THREE.PointLight());
+    if (cave) place.add(new THREE.PointLight());
+    await this.renderer.compileAsync(obj, this.camera, place);
   }
 
   render(scene = this.scene): void {

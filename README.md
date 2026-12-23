@@ -109,6 +109,8 @@ production build has no such endpoint, so it saves in the browser only.
 | Gallop on the Pepe Bull: press once and it keeps going, at no stamina cost, until you press again or stop (holding works too) | Left Shift | Left stick click |
 | Call the Pepe Bull: it runs to you, or appears nearby and runs in if it is too far away | V | D-pad ↓ |
 | Fast travel: with the Brick Phone in hand (Trader Pepe sells it; wield it from Gear), Light attack opens it. Call any shrine you have touched or rested at; the others show as locked. Not in combat | Left mouse | RB |
+| Throw something into the water (a skipping stone, a duck, a beach ball, a rock, a paper boat, a splash bomb): hold to aim, let go to throw. It is only for show and never runs out | 6 | D-pad ← |
+| The next thing to throw | 7 | RB while D-pad ← is held |
 | Drink a Sprout Tonic | H | D-pad ↑ |
 | Pause / resume | Esc | Menu (Start) |
 | Open the menu on Quests | J | View (Back) |
@@ -134,6 +136,7 @@ what you are doing. Touching the screen switches to them; a key, a mouse or a pa
 | Everything else | Its own button. Hold Heavy to charge, Block to keep the guard up, Jump for the Jetpack |
 | Spells, weapon slots, talk and open | Tap the spell, the weapon or the prompt itself |
 | Bull | Gallop, Charge, Jump (three quick taps take off) and Get off replace the fight's buttons |
+| Throw something into the water | More, then Throw: hold to aim, drag to turn, let go. Next takes the next thing. Not with two guns in hand |
 | Sproutvale's well | Attack at the rim (Fire with a gun): once for the bucket, again for the emerald |
 
 Settings → Look and feel has the touch look speed. The feedback window is the one thing with no touch button,
