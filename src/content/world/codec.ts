@@ -1,3 +1,4 @@
+import { BLUE_FOUNTAIN as fountain } from './fountain';
 import { placeProfile, propProfile } from './propSolids';
 import { CELL_RES, CELL_SIZE, type CellColliders, type CellData, type RegionManifest } from './format';
 
@@ -54,7 +55,12 @@ export function cellColliders(data: CellData, heights: Float32Array, manifest: P
     for (let i = 0; i + 5 <= packed.length; i += 5) {
       const [x, y, z, yaw, s] = packed.slice(i, i + 5);
       const c = kind.collider;
-      if (profile) placeProfile(shapes, profile, x, y, z, yaw, s);
+      if (key === 'fountain' && x === fountain.x && z === fountain.z) {
+        // A normal jump reaches the rim, then the smaller upper bowl.
+        for (const [radius, height] of [[fountain.radius, fountain.rim], [fountain.capRadius, fountain.cap]]) {
+          shapes.push({ kind: 'cylinder', pos: [x, y + height / 2, z], radius, height });
+        }
+      } else if (profile) placeProfile(shapes, profile, x, y, z, yaw, s);
       else if (c.kind === 'cylinder') shapes.push({ kind: 'cylinder', pos: [x, y + (c.height * s) / 2, z], radius: c.radius * s, height: c.height * s });
       else if (c.kind === 'box') shapes.push({ kind: 'box', pos: [x, y + c.half[1] * s, z], half: [c.half[0] * s, c.half[1] * s, c.half[2] * s], yaw });
     }
