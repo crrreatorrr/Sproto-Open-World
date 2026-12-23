@@ -324,7 +324,6 @@ export class NpcView implements EntityView {
   update(e: Readonly<Entity>, alpha: number, dt: number): void {
     placeEntity(this.root, e, alpha);
     this.bob += dt;
-    this.gaze?.restore();
     if (this.animator) {
       if (e.npc?.flight && this.holder) {
         this.updateTrails?.(e);
@@ -353,7 +352,8 @@ export class NpcView implements EntityView {
         this.animator.loop(moving ? 'walk' : 'idle', moving ? rate : this.idleRate,
           this.animator.currentClip === 'greet' ? 0.3 : undefined);
       }
-      this.animator.update(dt);
+      // The warden picks a gait before advancing its mixer and planting the hooves.
+      if (!this.gaze) this.animator.update(dt);
     } else if (this.breathe && this.holder) this.holder.scale.y = this.holder.scale.x * (1 + 0.012 * Math.sin(this.bob * 1.9));
     // The greybox's slow idle sway, so it reads as alive.
     else this.greybox.rotation.x = Math.sin(this.bob * 1.3) * 0.02;
@@ -383,9 +383,9 @@ export class NpcView implements EntityView {
     if (this.holder) (this.footing ??= new Plane()).align(this.root, this.holder, view, dt);
   }
 
-  demonstrate(e: Readonly<Entity>, me: Readonly<Entity>, dt: number, gaze?: typeof WardenGaze): void {
+  demonstrate(e: Readonly<Entity>, me: Readonly<Entity>, dt: number, gaze?: typeof WardenGaze, view?: ReadonlySimView): void {
     if (this.gaze === undefined && gaze && this.holder) this.gaze = gaze.fromModel(this.holder);
-    if (this.animator) this.gaze?.update(this.root, this.animator, e, me, dt, this.idleRate);
+    if (this.animator) this.gaze?.update(this.root, this.animator, e, me, dt, this.idleRate, view);
   }
 
   dispose(): void {

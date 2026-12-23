@@ -38,7 +38,7 @@ export default defineConfig({
         codeSplitting: {
           groups: [
             // Shared by the deferred crowd, wildlife and NPC views after Play.
-            { name: 'residentMotion', includeDependenciesRecursively: false, test: /[\\/](portrait|portraitLayout|wardenGaze|footing|populationMesh)\.(ts|json)$/ },
+            { name: 'residentMotion', includeDependenciesRecursively: false, test: /[\\/](portrait|portraitLayout|wardenGaze|hoofContacts|footing|populationMesh)\.(ts|json)$/ },
             // Keep the base game's shared definitions together across the world and NPC views.
             { name: 'baseContent', test: /[\\/]src[\\/]content[\\/](npcs|enemies|objects|creatureModels|quests|items|spells|packs[\\/]c3|world[\\/](areas|regions|ambient|format))\.ts$/ },
             { name: 'rapier', test: /@dimforge/ },

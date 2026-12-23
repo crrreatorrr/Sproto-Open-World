@@ -2,6 +2,8 @@ import { MathUtils, Quaternion, Vector3, type Object3D } from 'three';
 import { PLAYER_BODY, TICK_HZ } from '../../content/tuning';
 import type { Animator } from '../anim/Animator';
 import type { Entity } from '../../sim/entity';
+import type { ReadonlySimView } from '../../sim/view';
+import { HoofContacts } from './hoofContacts';
 import { lerpAngle } from './interp';
 
 /** Add a small look toward a visitor on top of the animated neck pose.
@@ -9,7 +11,7 @@ import { lerpAngle } from './interp';
 export class WardenGaze {
   static fromModel(model: Object3D): WardenGaze | null {
     const head = model.getObjectByName('mixamorigHead');
-    return head ? new WardenGaze(head, head.getObjectByName('mixamorigPony')) : null;
+    return head ? new WardenGaze(head, head.getObjectByName('mixamorigPony'), new HoofContacts(model)) : null;
   }
 
   private readonly rest = new Quaternion();
@@ -17,13 +19,14 @@ export class WardenGaze {
   private readonly direction = new Vector3();
   private readonly position = new Vector3();
   private requested = false;
-  private practiceYaw = 0;
-  private practiceWeight = 0;
+  private readonly last = new Vector3();
+  private facing?: number;
+  private walking = 0;
   private yaw = 0;
   private pitch = 0;
   private applied = false;
 
-  constructor(private readonly head: Object3D, private readonly pony?: Object3D) {}
+  constructor(private readonly head: Object3D, private readonly pony?: Object3D, private readonly feet?: HoofContacts) {}
 
   /** Restore before the mixer runs. It can skip writing unchanged keyframes. */
   restore(): void {
@@ -33,30 +36,40 @@ export class WardenGaze {
     this.applied = false;
   }
 
-  /** Show the drill once, in profile, with the weapon pointed past the visitor. */
-  update(root: Object3D, anim: Animator, e: Readonly<Entity>, me: Readonly<Entity>, dt: number, idleRate: number): void {
+  update(root: Object3D, anim: Animator, e: Readonly<Entity>, me: Readonly<Entity>, dt: number, idleRate: number, view?: ReadonlySimView): void {
+    this.restore();
+    this.feet?.restore();
     const talk = me.progress?.dialogue;
     if (talk && talk.npc === e.npc?.id) this.requested = talk.node === 'drill';
     if (!talk && this.requested && e.tf.yaw === e.npc?.walk?.face) {
       this.requested = false;
-      const bearing = Math.atan2(me.tf.pos.x - e.tf.pos.x, me.tf.pos.z - e.tf.pos.z);
-      this.practiceYaw = bearing + (Math.sin(e.tf.yaw - bearing) > 0 ? 1 : -1) * Math.PI / 2;
       anim.playOnce('attack');
     }
-    if (!anim.overridden) this.move(e, anim, idleRate);
-    this.practiceWeight = MathUtils.clamp(this.practiceWeight + (anim.overridden ? 3 : -3) * dt, 0, 1);
-    root.rotation.y = lerpAngle(root.rotation.y, this.practiceYaw, this.practiceWeight);
-    this.look(root, me.tf.pos, me.body?.height ?? PLAYER_BODY.height, dt, anim.overridden || this.practiceWeight > 0);
-  }
 
-  /** Match the planted hooves to the distance or angle covered in one tick.
-   * Each cycle in warden_motion.py covers 1.08 metres or 0.81 radians. */
-  private move({ tf }: Readonly<Entity>, anim: Animator, idleRate: number): void {
-    const step = Math.hypot(tf.pos.x - tf.prevPos.x, tf.pos.z - tf.prevPos.z);
-    const yaw = lerpAngle(tf.prevYaw, tf.yaw, 1) - tf.prevYaw;
-    if (step > 1e-4) anim.loop('walk', step * TICK_HZ / 1.08, 0.14);
-    else if (Math.abs(yaw) > 1e-4) anim.loop(yaw > 0 ? 'turnLeft' : 'turnRight', Math.abs(yaw) * TICK_HZ / 0.81, 0.14);
-    else anim.loop('idle', idleRate, 0.2);
+    // Follow the interpolated body, including frames that span several sim ticks.
+    const first = this.facing === undefined;
+    const from = first ? e.tf.prevPos : this.last;
+    const angle = this.facing ?? e.tf.prevYaw;
+    const distance = Math.hypot(root.position.x - from.x, root.position.z - from.z);
+    const turn = lerpAngle(angle, root.rotation.y, 1) - angle;
+    const hz = first ? TICK_HZ : 1 / Math.max(dt, 0.001);
+    if (!anim.overridden) {
+      if (distance > 1e-5) {
+        // Short gathering steps start ahead of the body as it accelerates.
+        this.walking += dt;
+        const rate = this.walking < 0.55 ? 1.08 : MathUtils.clamp(distance * hz / 1.08, 0.75, 1.15);
+        anim.loop('walk', rate, 0.18);
+      } else {
+        this.walking = 0;
+        if (Math.abs(turn) > 1e-5) anim.loop(turn > 0 ? 'turnLeft' : 'turnRight', MathUtils.clamp(Math.abs(turn) * hz / 0.81, 0.65, 1.35), 0.2);
+        else anim.loop('idle', idleRate, 0.24);
+      }
+    }
+    this.last.copy(root.position);
+    this.facing = root.rotation.y;
+    anim.update(dt);
+    this.feet?.apply(root, view, dt, anim.currentClip === 'idle');
+    this.look(root, me.tf.pos, me.body?.height ?? PLAYER_BODY.height, dt, anim.overridden);
   }
 
   look(root: Object3D, visitor: Entity['tf']['pos'], height: number, dt: number, busy: boolean): void {

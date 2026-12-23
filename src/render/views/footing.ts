@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { ReadonlySimView } from '../../sim/view';
 
 /**
- * Slope alignment for the centaurs and the Akita. Cache the ground normal
+ * Slope alignment for the Akita. Cache the ground normal
  * through turns in place. Only the model tilts, keeping name tags upright.
  */
 export class Footing {
