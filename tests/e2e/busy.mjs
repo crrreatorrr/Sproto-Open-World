@@ -5,7 +5,7 @@
  * market on the left stick while the right stick turns the camera. The QA cheats are the teleport and
  * god mode, so nothing in the market ends the run.
  *
- * The market alone fills no cap (7 crowd figures, 5 pigeons, 3 swifts), so the run adds render-only
+ * The market alone fills no cap (7 crowd figures, 2 pigeons, 2 swifts), so the run adds render-only
  * life round it before measuring, through the dev server's own modules (nothing in the game changes):
  *   - crowd spots of all ten types, two figures each, before the crowd is built (it reads its spots once);
  *   - swift, owl and heron flights over the plaza, before the wildlife is built;

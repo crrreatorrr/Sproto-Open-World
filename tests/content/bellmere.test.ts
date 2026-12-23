@@ -7,6 +7,7 @@ import { ITEMS } from '../../src/content/items';
 import { DROPS } from '../../src/content/loot';
 import { NPCS } from '../../src/content/npcs';
 import { OBJECTS } from '../../src/content/objects';
+import type { CellData, RegionManifest } from '../../src/content/world/format';
 import { BELL_DIALOGUE, BELL_DROPS, BELL_ENEMIES, BELL_NPCS, BELL_QUESTS, BELL_REGION } from '../../src/content/packs/bellmere';
 import { checkAll } from '../../src/sim/systems/rpg';
 import type { Condition, Effect, QuestDef } from '../../src/content/quests';
@@ -31,6 +32,18 @@ function sources(item: string): string[] {
   for (const [id, d] of Object.entries(DROPS)) if (d.items?.some((i) => i.item === item && i.chance > 0)) out.push(`drop:${id}`);
   return out;
 }
+
+it('keeps Bellmere at 100 houses or fewer, including landmark houses', () => {
+  const town = JSON.parse(readFileSync('public/world/town/region.json', 'utf8')) as RegionManifest;
+  let houses = 0;
+  for (const cell of town.cells) {
+    const { props } = JSON.parse(readFileSync(`public/${cell.json}`, 'utf8')) as CellData;
+    for (const [kind, packed] of Object.entries(props)) {
+      if (/^town_(lm_)?house_/.test(kind)) houses += packed.length / 5;
+    }
+  }
+  expect(houses).toBeLessThanOrEqual(100);
+});
 
 describe('Bellmere: every quest is reachable', () => {
   it('its prerequisites can be met in story order, and every giver offers it', () => {

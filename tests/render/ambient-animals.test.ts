@@ -2,10 +2,13 @@ import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { describe, expect, it, vi } from 'vitest';
+import { LIFE_ANIMALS } from '../../src/content/packs/life';
+import { regionAt } from '../../src/content/world/regions';
+import { BIRD_HABITATS } from '../../src/world/BirdFlight';
 import type { WaterBody } from '../../src/content/world/format';
 import { waterPieces } from '../../src/world/Water';
 import { ANIMAL_SHAPES, ANIMAL_SPECIES, animalGeometry } from '../../src/world/animalShapes';
-import { ANIMAL_COUNTS, ANIMAL_HABITATS, FLEE_RADIUS, AmbientLife, type AnimalHabitat } from '../../src/world/AmbientLife';
+import { ANIMAL_COUNTS, ANIMAL_HABITATS, INSECT_HABITATS, INSECTS_PER_HABITAT, FLEE_RADIUS, AmbientLife, type AnimalHabitat } from '../../src/world/AmbientLife';
 
 const ground = () => 13.5;
 const settle = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); };
@@ -32,6 +35,14 @@ const mesh = (l: AmbientLife, species: string) => {
 };
 
 describe('ambient animals', () => {
+  it('keeps all Bellmere wildlife within 30 animals, including flocks and insects', () => {
+    const inTown = (site: { x: number; z: number }) => regionAt(site.x, site.z).id === 'town';
+    const habitats = [...ANIMAL_HABITATS, ...LIFE_ANIMALS.habitats, ...BIRD_HABITATS];
+    const animals = habitats.filter(inTown).reduce((sum, site) => sum + site.count, 0);
+    const insects = INSECT_HABITATS.filter(inTown).length * INSECTS_PER_HABITAT;
+    expect(animals + insects).toBeLessThanOrEqual(30);
+  });
+
   it('animals never pass the cap per quality', () => {
     expect(ANIMAL_COUNTS).toEqual({ low: 8, medium: 14, high: 20 });
     const crowded: AnimalHabitat[] = [
