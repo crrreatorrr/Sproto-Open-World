@@ -142,63 +142,66 @@ varying vec4 vWave;
 varying vec3 vWater;`;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>${shared}\nattribute vec4 aFlow;\nattribute vec2 aShore;\nattribute vec4 aWave;`)
+      // A slow swell tilts the facets. Nothing here multiplies time by a number that varies along the river: that shears.
       .replace('#include <begin_vertex>', `#include <begin_vertex>
   vFlow = aFlow;
   vShore = aShore;
   vWave = aWave;
-  // A slow swell that tilts the facets. Nothing here multiplies time by a number that varies along the river: that shears.
   transformed.y += smoothstep(0.1, 0.8, aShore.x) * (${SWELL.map(([h, x, z, w]) => `${h.toFixed(3)} * sin(position.x * ${x.toFixed(2)} + position.z * ${z.toFixed(2)} - uWaterTime * ${w.toFixed(2)})`).join(' + ')});
   vWater = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>${shared}\nuniform vec4 uPhase[2];${RIPPLE_GLSL}
 float streaks(vec2 at) { return texture2D(uGrain, at * vec2(0.07, 0.22)).r; }`)
+      // The notes on the shader stand here, because comments inside it would be downloaded too. In its order:
+      // - wA, wB: the streaks ride the current. Each set runs for a while and starts afresh while the other shows.
+      // - wRun: brush strokes, light on the crests, darker between, longer and stronger where it runs fast.
+      // - wChop, wGlint: two layers of grain drifting apart. Their slopes make the chop, and where both peak the sun sparkles.
+      // - wFacet: facets and ripples catch the light from one side, as in the painted art.
+      // - wLit: the ripples round the player, light on one side and dark on the other, brighter towards the crest. Both
+      //   level off slowly, so a big wave keeps its shape and does not turn into a flat pale patch, and a wader's low wake
+      //   still shows.
+      // - wHold: standing waves, for as long as they are wider than a pixel or two.
+      // - wFoam, the second time: a lace of foam where it runs out on the bank.
+      // - gl_FrontFacing: from below only deep pools have a surface. A low camera in a ford looks along it, and would see
+      //   nothing else.
       .replace('#include <color_fragment>', `#include <color_fragment>
   float wDist = length(vViewPosition);
   float wNear = 1.0 - smoothstep(0.5, 1.6, max(length(dFdx(vFlow.xy)), length(dFdy(vFlow.xy))));
   vec4 wRip = rippleAt(vWater);
-  // The streaks ride the current. Each set runs for a while and starts afresh while the other shows.
   float wA = streaks(vec2(vFlow.x - vFlow.z * uPhase[0].x, vFlow.y) + uPhase[0].zw) - ${GRAIN_MEAN};
   float wB = streaks(vec2(vFlow.x - vFlow.z * uPhase[1].x, vFlow.y) + uPhase[1].zw) - ${GRAIN_MEAN};
   float wN = (wA * uPhase[0].y + wB * uPhase[1].y) * inversesqrt(uPhase[0].y * uPhase[0].y + uPhase[1].y * uPhase[1].y);
   float wDepth = vShore.x + 0.025 * sin(uWaterTime * 1.3 + vFlow.x * 0.5 + vFlow.y * 0.3);
   float wDeep = 1.0 - exp(-1.7 * max(0.0, vShore.x));
   vec3 wColor = mix(${SHALLOW}, ${DEEP} * 0.82, wDeep * wDeep);
-  // Brush strokes: light on the crests, darker between, longer and stronger where it runs fast.
   float wRun = 0.45 + 0.55 * smoothstep(0.3, 2.0, vFlow.z);
   wColor *= 1.0 + wNear * wRun * 0.45 * min(wN, 0.0);
   wColor = mix(wColor, ${SHALLOW} * 1.25, wNear * wRun * 0.55 * smoothstep(0.06, 0.24, wN));
-  // Two layers of grain drifting apart: their slopes make the chop, and where both peak the sun sparkles.
   vec2 wChop = vec2(texture2D(uGrain, vWater.xz * 0.37 + uWaterTime * vec2(0.021, 0.013)).r, texture2D(uGrain, vWater.zx * 0.43 - uWaterTime * vec2(0.017, 0.024)).r);
   float wGlint = smoothstep(0.30, 0.42, wChop.x * wChop.y) * wNear * smoothstep(0.08, 0.3, vShore.x);
-  // Facets and ripples catch the light from one side, as in the painted art.
   vec3 wFacet = normalize(cross(dFdx(vWater), dFdy(vWater)));
   wFacet *= sign(wFacet.y);
   wColor *= 1.0 + 0.2 * clamp(dot(wFacet.xz, vec2(0.83, 0.55)) * 14.0, -1.0, 1.0) * (1.0 - smoothstep(60.0, 200.0, wDist));
-  // The ripples round the player: light on one side and dark on the other, brighter towards the crest. Both level off
-  // slowly, so a big wave keeps its shape and does not turn into a flat pale patch, and a wader's low wake still shows.
   float wLit = -7.0 * dot(wRip.xy, vec2(0.83, 0.55));
   wColor *= 1.0 + 0.42 * wLit / (0.2 + abs(wLit));
   wColor = mix(wColor, ${SHALLOW} * 1.3, 0.25 * smoothstep(0.003, 0.025, wRip.w) + 0.25 * smoothstep(0.025, 0.3, wRip.w));
-  // Standing waves, for as long as they are wider than a pixel or two.
   float wHold = vWave.w * (1.0 - smoothstep(0.8, 2.5, fwidth(vWave.z)));
   float wCrest = wHold * max(0.0, cos(vWave.z));
   float wCover = clamp(vFlow.w + 1.15 * wRip.z + 0.4 * wCrest, 0.0, 1.0);
   float wT = mix(0.40, -0.06, wCover), wE = max(0.035, 0.7 * fwidth(wN));
   float wFoam = mix(wCover * 0.45, smoothstep(wT - wE, wT + wE, wN) * step(0.02, wCover), wNear);
-  // A lace of foam where it runs out on the bank.
   wFoam = max(wFoam, (1.0 - smoothstep(0.05, 0.13, wDepth - 0.3 * wN)) * mix(0.45, 0.95, wNear));
   diffuseColor.rgb = mix(wColor, ${FOAM}, max(wFoam, 0.75 * wGlint));
   diffuseColor.a = mix(mix(0.6, 0.9, wDeep), 0.97, wFoam) * vShore.y * smoothstep(-0.03, 0.03, wDepth);
-  // From below only deep pools have a surface: a low camera in a ford looks along it, and would see nothing else.
   if (!gl_FrontFacing) diffuseColor.a *= smoothstep(0.9, 1.6, vShore.x);`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
   roughnessFactor = mix(mix(0.26, 0.55, smoothstep(25.0, 160.0, wDist)), 0.95, wFoam);`)
+      // Seen from below, the light comes through the surface from above.
       .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
   vec3 wTilt = vec3(-wRip.x, 0.0, -wRip.y) * 1.4;
   wTilt.xz += vWave.xy * 0.28 * wHold * sin(vWave.z);
   wTilt.xz += wNear * smoothstep(0.05, 0.4, vShore.x) * 0.22 * (wChop - ${GRAIN_MEAN});
   normal = normalize(mix(normal, normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), 0.75 * smoothstep(40.0, 220.0, wDist)) + (viewMatrix * vec4(wTilt, 0.0)).xyz);
-  // The light comes through it from above.
   if (!gl_FrontFacing) normal = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
   nonPerturbedNormal = normal;`)
       // The sky in the water, taken from the fog: it follows the storm, the dream and the caves by itself.

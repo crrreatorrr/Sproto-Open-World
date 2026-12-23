@@ -368,7 +368,7 @@ export class Renderer {
       const glow = 1 - THREE.MathUtils.smoothstep(distance, Number(hall[3]) * 0.23, Number(hall[3]) * 0.56);
       // Keep the far stalls visible across the fountain without revealing
       // more of the tunnels when the player leaves Lantern Hall.
-      if (this.scene.fog instanceof THREE.Fog) {
+      if (this.scene.fog instanceof THREE.Fog && !this.under) {
         this.scene.fog.near = underground.fogNear + 10 * glow;
         this.scene.fog.far = underground.fogFar + 19 * glow;
       }

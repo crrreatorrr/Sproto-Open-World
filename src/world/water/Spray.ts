@@ -103,6 +103,8 @@ attribute vec4 aDrop;
 varying float vSpray;
 varying float vShine;
 varying vec3 vPuff;${GAPS_GLSL}`)
+        // A diamond, stretched the way it moves on screen, and never thinner than most of a pixel. The big ones are puffs of
+        // mist: round, soft, and they grow.
         .replace('#include <project_vertex>', `
   float age = uSprayTime - aFrom.w, turn = 0.0;
   if (aDrop.z > 0.0) {
@@ -118,11 +120,9 @@ varying vec3 vPuff;${GAPS_GLSL}`)
   place += roundGaps(place);
   vec3 speed = toss * exp(-k * age) - vec3(0.0, ${G.toFixed(2)} * slip, 0.0);
   vec4 mvPosition = viewMatrix * vec4(place, 1.0);
-  // A diamond, stretched the way it moves on screen, and never thinner than most of a pixel.
   vec2 way = (viewMatrix * vec4(speed, 0.0)).xy;
   float fast = length(way), thin = 0.75 * uPixel * max(0.1, -mvPosition.z), size = max(aDrop.x, thin);
   way = fast > 0.01 ? way / fast : vec2(0.0, 1.0);
-  // The big ones are puffs of mist: round, soft, and they grow.
   float puff = step(0.3, aDrop.x), left = clamp(age / aToss.w, 0.0, 1.0);
   size *= mix(1.0, 0.5 + left, puff);
   mvPosition.xy += alive * (way * position.y * (size + (1.0 - puff) * fast * 0.022) + vec2(way.y, -way.x) * position.x * size);
