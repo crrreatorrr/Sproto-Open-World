@@ -109,6 +109,10 @@
       "kit": "enchanted",
       "landmark": false
     },
+    "mountains_fountain": {
+      "kit": "enchanted",
+      "landmark": true
+    },
     "mountains_tarnhollow_inn": {
       "kit": "enchanted",
       "landmark": false

@@ -39,6 +39,8 @@ def finish(name, normal, height, rgb):
     r, g, b = rgb
     slope = .08 < normal.z < .989
     cool = b > r * 1.19 or g > r * 1.13
+    if name == 'mountains_fountain':
+        return LIMEWASH
     if name.startswith('sprout_'):
         if slope and g > r*.94 and b < g*.92 and height > 1.4:
             return SLATE

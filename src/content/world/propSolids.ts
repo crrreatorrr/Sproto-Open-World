@@ -70,6 +70,13 @@ const PROFILES: Record<string, LocalShape[]> = {
     post(0, 0, 3.5, 0, 0.815), post(0, 0, 0.54, 0.8, 1.58), post(0, 0, 1.57, 1.58, 2.04),
     post(0, 0, 0.9, 2.04, 3.27), post(0, 0, 0.47, 3.27, 4.24), post(0, 0, 0.24, 4.24, 5.18),
   ],
+  // Aurora Lens. A jumpable pool, a narrow stem, then the rounded glass crown.
+  mountains_fountain: [
+    post(0, 0, 3, 0, 1.055), post(0, 0, 1.01, 1.055, 1.61),
+    post(0, 0, .57, 1.61, 2.76), post(0, 0, 1.08, 2.76, 3.4),
+    post(0, 0, 1.65, 3.4, 5.73), post(0, 0, 1.32, 5.73, 6.64),
+    post(0, 0, .83, 6.64, 7.18), post(0, 0, .39, 7.18, 8.34),
+  ],
   sprout_palace: [
     box([0, 2.52, 0], [10.57, 2.52, 4.84]),
     box([0, 4.14, 0.74], [4.16, 4.14, 5.46]),
