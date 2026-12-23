@@ -26,8 +26,6 @@ const DEFERRED = new Set([
   'render/fx/expansionFx.ts',
   'render/views/expansionViews.ts',
   'world/placeholderProps.ts',
-  'world/AmbientCrowd.ts',
-  'content/world/crowds.ts',
   'audio/expansionSounds.ts',
   'assets/expansionFiles.ts',
 ]);

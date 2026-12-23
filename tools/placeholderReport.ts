@@ -541,11 +541,6 @@ function totemRows(): Row[] {
  */
 const OLDER: readonly Row[] = [
   {
-    id: 'npc_nobu', kind: 'character', usedIn: 'base game; Nobu, the mechanical hound (story.ts)',
-    placeholder: 'the Trader\'s Pepe (`models/npcs/pepe.glb`) at 1.15 m, tinted #d5dde6', status: 'placeholder', file: '',
-    brief: 'Nobu, a talking mechanical hound. Clips: idle', hd: '', source: 'src/assets/manifest.ts npc_nobu ("No hound mesh yet")',
-  },
-  {
     id: 'still_cone', kind: 'prop', usedIn: 'base game; "A cone, standing too still in the rows" (story.ts)',
     placeholder: 'the lever mesh (LeverView)', status: 'placeholder', file: '',
     brief: 'A too-still cone in the crop rows; Nobu bristles once he has seen it', hd: '', source: 'src/content/objects.ts still_cone ("The lever mesh is a stand-in")',

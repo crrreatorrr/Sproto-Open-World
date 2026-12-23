@@ -20,15 +20,15 @@ Where each row comes from:
 |---|---:|---:|---|
 | [Creatures](#creatures) | 0 | 0 | [making-assets.md](making-assets.md#creatures-and-bosses) |
 | [Bosses](#bosses) | 0 | 0 | [making-assets.md](making-assets.md#creatures-and-bosses) |
-| [Characters](#characters) | 20 | 0 | [making-assets.md](making-assets.md#characters) |
+| [Characters](#characters) | 0 | 0 | [making-assets.md](making-assets.md#characters) |
 | [Buildings and structures](#buildings-and-structures) | 13 | 15 | [making-assets.md](making-assets.md#buildings-and-world-props) |
-| [Props and interactables](#props-and-interactables) | 62 | 0 | [making-assets.md](making-assets.md#buildings-and-world-props) |
+| [Props and interactables](#props-and-interactables) | 61 | 1 | [making-assets.md](making-assets.md#buildings-and-world-props) |
 | [Held and worn items](#held-and-worn-items) | 23 | 0 | [making-assets.md](making-assets.md#held-and-worn-items) |
 | [Item icons](#item-icons) | 94 | 0 | [making-assets.md](making-assets.md#item-icons) |
 | [Visual effects](#visual-effects) | 28 | 0 | [making-assets.md](making-assets.md#visual-effects) |
 | [Sounds and music](#sounds-and-music) | 44 | 0 | [making-assets.md](making-assets.md#sounds-and-music) |
 | [Interface](#interface) | 1 | 0 | [making-assets.md](making-assets.md#interface) |
-| **Total** | **285** | **15** | |
+| **Total** | **264** | **16** | |
 
 Built by another workstream, so not placeholders here: `ui_lucidity_meter` (pacha-dream), `ui_bark_bubble` (pacha-npc-routes), `ui_mastery_ranks` (pacha-growth), `ui_ley_compass` (pacha-growth).
 
@@ -48,28 +48,7 @@ None.
 
 How to make one: [making-assets.md](making-assets.md#characters).
 
-| Id | Used in | Placeholder now | Status | Brief | HD id |
-|---|---|---|---|---|---|
-| `npc_brother_rake` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Brother Rake. Clips: idle, walk (it walks a route). HD size: 1.8 m | `npc_brother_rake` |
-| `npc_brushwell` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Brushwell. Clips: idle, walk (it walks a route). HD size: 1.7 m, elderly | `npc_brushwell` |
-| `npc_dock_kid_a` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.1 m | placeholder | Dock Kid. Clips: idle, walk (it walks a route). HD size: 1.1 m | `npc_dock_kid_a` |
-| `npc_dock_kid_b` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.1 m | placeholder | Dock Kid. Clips: idle, walk (it walks a route). HD size: 1.1 m | `npc_dock_kid_b` |
-| `npc_ferro_boatman` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Ferro. Clips: idle, walk (it walks a route). HD size: 1.9 m, lanky | `npc_ferro_boatman` |
-| `npc_fisher_reed` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Fisher Reed. Clips: idle, walk (it walks a route). HD size: 1.8 m, thin | `npc_fisher_reed` |
-| `npc_herder_brindle` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Herder Brindle. Clips: idle, walk (it walks a route). HD size: 1.8 m | `npc_herder_brindle` |
-| `npc_honey_pepe` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Honey Pepe. Clips: idle, walk (it walks a route). HD size: 1.8 m | `npc_honey_pepe` |
-| `npc_ice_fisher_a` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Tall Ice Fisher. Clips: idle, walk (it walks a route). HD size: 1.9 m, tall | `npc_ice_fisher_a` |
-| `npc_ice_fisher_b` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Round Ice Fisher. Clips: idle, walk (it walks a route). HD size: 1.6 m, round | `npc_ice_fisher_b` |
-| `npc_knotwell` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Knotwell. Clips: idle, walk (it walks a route). HD size: 1.7 m | `npc_knotwell` |
-| `npc_miss_quill` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Miss Quill. Clips: idle, walk (it walks a route). HD size: 1.9 m, tall | `npc_miss_quill` |
-| `npc_nobu` | base game; Nobu, the mechanical hound (story.ts) | the Trader's Pepe (`models/npcs/pepe.glb`) at 1.15 m, tinted #d5dde6 | placeholder | Nobu, a talking mechanical hound. Clips: idle | — |
-| `npc_old_murmur` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.5 m | placeholder | Old Murmur. Clips: idle, walk (it walks a route). HD size: 1.5 m | `npc_old_murmur` |
-| `npc_old_rook` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.6 m | placeholder | Old Rook. Clips: idle, walk (it walks a route). HD size: 1.6 m, hunched | `npc_old_rook` |
-| `npc_pilgrim_sage` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Pilgrim Sage. Clips: idle, walk (it walks a route). HD size: 1.6 m, old | `npc_pilgrim_sage` |
-| `npc_suds` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.8 m | placeholder | Suds. Clips: idle, walk (it walks a route). HD size: 1.8 m, strong | `npc_suds` |
-| `npc_talking_mushrooms` | pack pacha | NpcView's greybox villager (a robed capsule and a head), 0.7 m | placeholder | The Talking Mushrooms. Clips: idle. HD size: a ring 2.4 m across: five mushrooms 0.4–1.1 m tall | `npc_talking_mushrooms` |
-| `npc_truffle` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.3 m | placeholder | Truffle. Clips: idle, walk (it walks a route). HD size: 1.3 m, round | `npc_truffle` |
-| `npc_tuck` | pack life | NpcView's greybox villager (a robed capsule and a head), 1.4 m | placeholder | Tuck. Clips: idle, walk (it walks a route). HD size: 1.4 m, scrawny | `npc_tuck` |
+None.
 
 ## Buildings and structures
 
@@ -142,7 +121,7 @@ How to make one: [making-assets.md](making-assets.md#buildings-and-world-props).
 | `prop_koi_chest` | §10.5 The Maple Terraces: "Lanterns of the Long Night" | the chest re-tinted #c0402e | placeholder | a lacquered koi-keeper's chest | `prop_koi_chest` |
 | `prop_laundry_line` | §10.8 Life in every region | `models/props/bellmere_laundry_airer.glb` re-tinted #f8f0e0 | placeholder | laundry strung between Bellmere balconies and on the Willowrun bank | `prop_laundry_line` |
 | `prop_ley_stone` | §10.7 Pacha; pack pacha | box 0.8 × 2.2 × 0.6 m, #6a6a7a, glow #9fe0ff | placeholder | a Ley Stone: a standing stone with a glowing blue vein | `prop_ley_stone` |
-| `prop_lost_lamb` | §10.4 The Willowrun: "The Stormless Mill" | box 0.35 × 0.45 × 0.7 m, #f0ece0 | placeholder | a little lamb, frightened, among the knolls | `prop_lost_lamb` |
+| `prop_lost_lamb` | §10.4 The Willowrun: "The Stormless Mill"; pack willowrun | box 0.35 × 0.45 × 0.7 m, #f0ece0 | real: `models/life/lost_lamb.glb` | a little lamb, frightened, among the knolls | `prop_lost_lamb` |
 | `prop_lute` | §10.8 Life in every region | box 0.35 × 0.9 × 0.12 m, #b07040 | placeholder | Tamberly's lute | `prop_lute` |
 | `prop_moon_low` | §10.2 Act One: The Dreamer's Path; pack dreamersPath; quests "The First Dream" | sphere 6 × 6 × 6 m, #f0f0ff, glow #c8d0ff | placeholder | a dream sign: the moon hanging low | `prop_moon_low` |
 | `prop_pacha_caches` | §10.7 Pacha; pack pacha | the chest re-tinted #6a5aa8 | placeholder | Wizard's Caches, Grove caches and Dream Caches | `prop_pacha_caches` |
@@ -405,5 +384,5 @@ How to make one: [making-assets.md](making-assets.md#interface).
 These ids have a row in the HD brief's CSV but nothing in the game draws them yet, not even a placeholder: the content that uses them has not landed. They join the tables above once it does.
 
 - **Buildings** (13): `bld_bell_frame`, `bld_mill_rod`, `bld_ferry`, `bld_terrace_lanterns`, `bld_great_lantern`, `bld_scroll_altar`, `world_pacha`, `bld_pacha_shrine`, `bld_ley_stone`, `bld_dream_secrets`, `bld_rooks_hollow`, `bld_ice_holes`, `bld_mushroom_ring`
-- **Characters** (49): `npc_granny_nod`, `npc_voice_in_dream`, `npc_mayor_gilda`, `npc_pip`, `npc_wren`, `npc_old_tolly`, `npc_sergeant_brass`, `npc_hazel`, `npc_granny_fern`, `npc_doctor_sprig`, `npc_shepherd_bo`, `npc_ferryman_lute`, `npc_keeper_juniper`, `npc_lamplighter_ember`, `npc_gardener_bonsai`, `npc_master_still`, `npc_guide_hollis`, `npc_innkeeper_marrow`, `npc_climber_juno`, `npc_old_flint`, `npc_cook_pottage`, `npc_grand_wizard`, `npc_fennel`, `npc_echo_of_pip`, `npc_dill`, `npc_bean`, `npc_baker_rye`, `npc_postie_clover`, `npc_lark_busker`, `npc_coral_fishmonger`, `npc_sweeper_tib`, `npc_easel`, `npc_splash`, `npc_wick`, `npc_fizz`, `npc_mira`, `npc_spud`, `npc_bard_tamberly`, `npc_mags_pedlar`, `crowd_villager`, `crowd_farmhand`, `crowd_shopper`, `crowd_child`, `crowd_guard`, `crowd_monk`, `crowd_pilgrim`, `crowd_porter`, `crowd_traveller`, `crowd_lantern_spirit`
+- **Characters** (68): `npc_granny_nod`, `npc_voice_in_dream`, `npc_mayor_gilda`, `npc_pip`, `npc_wren`, `npc_old_tolly`, `npc_sergeant_brass`, `npc_hazel`, `npc_granny_fern`, `npc_doctor_sprig`, `npc_shepherd_bo`, `npc_ferryman_lute`, `npc_keeper_juniper`, `npc_lamplighter_ember`, `npc_gardener_bonsai`, `npc_master_still`, `npc_guide_hollis`, `npc_innkeeper_marrow`, `npc_climber_juno`, `npc_old_flint`, `npc_cook_pottage`, `npc_grand_wizard`, `npc_fennel`, `npc_echo_of_pip`, `npc_dill`, `npc_bean`, `npc_baker_rye`, `npc_fisher_reed`, `npc_postie_clover`, `npc_honey_pepe`, `npc_lark_busker`, `npc_coral_fishmonger`, `npc_ferro_boatman`, `npc_miss_quill`, `npc_sweeper_tib`, `npc_tuck`, `npc_suds`, `npc_dock_kid_a`, `npc_dock_kid_b`, `npc_brushwell`, `npc_brother_rake`, `npc_pilgrim_sage`, `npc_herder_brindle`, `npc_old_rook`, `npc_ice_fisher_a`, `npc_ice_fisher_b`, `npc_easel`, `npc_splash`, `npc_knotwell`, `npc_old_murmur`, `npc_truffle`, `npc_wick`, `npc_fizz`, `npc_mira`, `npc_spud`, `npc_talking_mushrooms`, `npc_bard_tamberly`, `npc_mags_pedlar`, `crowd_villager`, `crowd_farmhand`, `crowd_shopper`, `crowd_child`, `crowd_guard`, `crowd_monk`, `crowd_pilgrim`, `crowd_porter`, `crowd_traveller`, `crowd_lantern_spirit`
 - **Creatures** (82): `mon_fadeling`, `mon_great_fadeling`, `mon_sleepwalker_grub`, `mon_pilfer_jay`, `mon_jay_matriarch`, `mon_canal_lurker`, `mon_cobblewalker`, `mon_old_mortar`, `mon_hush_moth`, `mon_hush_queen`, `mon_blight_beetle`, `mon_scarecrow_husk`, `mon_hollow_scarecrow`, `mon_mudback`, `mon_old_mudgut`, `mon_spark_hare`, `mon_hare_king`, `mon_lantern_moth`, `mon_wick_eater`, `mon_bamboo_stalker`, `mon_shadow_in_bamboo`, `mon_stone_koi`, `mon_shrine_lion`, `mon_snowburrow`, `mon_rime_hawk`, `mon_whisper_wraith`, `mon_choir_wraith`, `mon_old_hoarfrost`, `mon_mote`, `mon_sigil_construct`, `mon_puffcap`, `mon_cinderling`, `mon_ashbloom`, `mon_kiln_toad`, `mon_frostmoth`, `mon_bog_sleeper`, `mon_glacier_shell`, `mon_thistle_imp`, `mon_static_kite`, `mon_conductor_totem`, `mon_inkling`, `mon_glass_moth`, `mon_page_wraith`, `mon_nightmare_sprout`, `mon_thrice_burnt`, `mon_old_winterbloom`, `mon_stormherd`, `mon_unwritten`, `mon_unsung`, `mon_nightcap`, `mon_ink_tyrant`, `mon_spark_of_the_herd`, `amb_hen`, `amb_rabbit`, `amb_cow`, `amb_crow`, `amb_frog`, `amb_pigeon`, `amb_cat`, `amb_gull`, `amb_canal_fish`, `amb_sheep`, `amb_duck`, `amb_deer`, `amb_jump_fish`, `amb_bee`, `amb_koi`, `amb_egret`, `amb_squirrel`, `amb_goat`, `amb_marmot`, `amb_snow_hare`, `amb_eagle`, `amb_otter`, `amb_salmon`, `amb_bat`, `amb_glow_snail`, `amb_cave_fish`, `amb_dream_fish`, `amb_sky_whale`, `amb_mote_sprite`, `amb_mule`

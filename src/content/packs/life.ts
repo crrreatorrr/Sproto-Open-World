@@ -36,9 +36,14 @@ export const LIFE_DROPS: Record<string, DropTable> = {};
 // ---------------------------------------------------------------- residents and travellers
 
 type Task = NonNullable<NpcDef['route']>['task'];
-/** A resident: an `npc_<id>` greybox villager of its own height, on its loop, with one bark. */
-const resident = (id: string, name: string, height: number, radius: number, points: [number, number][], task: Task, pause: number, extra: Partial<NpcDef> = {}): NpcDef => ({
-  id, name, model: `npc_${id}`, dialogue: id, body: { radius, height }, route: { points, pause, ...(task ? { task } : {}) }, bark: 'bark', ...extra,
+/** A resident: an `npc_<id>` villager of its own height, on its loop, with one bark. */
+const resident = (
+  id: string, name: string, height: number, radius: number, points: [number, number][], task: Task,
+  timing: number | { pause: number; speed: number }, extra: Partial<NpcDef> = {},
+): NpcDef => ({
+  id, name, model: `npc_${id}`, dialogue: id, body: { radius, height },
+  route: { points, ...(typeof timing === 'number' ? { pause: timing } : timing), ...(task ? { task } : {}) },
+  bark: 'bark', ...extra,
 });
 
 /** The world flag of Bard Tamberly's stop (content/life.ts `travelFlag`). */
@@ -82,6 +87,13 @@ export const LIFE_NPCS: Record<string, NpcDef> = {
   // On a landing of the temple stair.
   pilgrim_sage: resident('pilgrim_sage', 'Pilgrim Sage', 1.8, 0.4, [[261, 912], [258, 912]], 'sit', 6),
   // The Frostspine.
+  // Two short circuits on opposite sides of the mountain clearing above West Ridge Shrine.
+  rowan: resident('rowan', 'Rowan', 2.25, 0.75, [
+    [118, 2066], [119.6, 2064.4], [119.3, 2068], [117.2, 2069.1],
+  ], undefined, { pause: 8, speed: 1.08 }),
+  alder: resident('alder', 'Alder', 2.4, 0.8, [
+    [108, 2066], [106, 2064.2], [105.6, 2067], [107.6, 2068.6],
+  ], undefined, { pause: 11, speed: 1.03 }),
   // The Lowpine Meadow.
   herder_brindle: resident('herder_brindle', 'Herder Brindle', 1.8, 0.4, [[346, 1712], [346, 1718], [340, 1718], [340, 1712]], undefined, 3),
   // A ledge below the Eyrie.
@@ -188,6 +200,8 @@ export const LIFE_REGION: Partial<RegionContent> = {
     at('brushwell', [189.5, 28.1, 959]),
     at('brother_rake', [247, 31.1, 966]),
     at('pilgrim_sage', [258, 28.1, 912]),
+    at('rowan', [118, 135.83, 2066], -Math.PI * 0.9),
+    at('alder', [108, 134.41, 2066], Math.PI * 0.9),
     at('herder_brindle', [340, 44.8, 1712]),
     at('old_rook', [322, 112.1, 2220]),
     at('ice_fisher_a', [440, 54.5, 1942]),
@@ -357,6 +371,52 @@ export const LIFE_DIALOGUE: Record<string, DialogueGraph> = {
       tip: {
         speaker: 'Honey Pepe',
         text: 'And if a stone ever hums at you louder than my hives do, put your hand on it. Humming means it wants company.',
+      },
+    },
+  },
+  rowan: {
+    id: 'rowan',
+    entry: [{ node: 'hello' }],
+    nodes: {
+      bark: { speaker: 'Rowan', text: 'Step lightly, friend. There are fresh tracks here.' },
+      hello: {
+        speaker: 'Rowan',
+        text: 'I’m Rowan, trail warden. See those prints in the grass? A hare crossed the ridge before dawn.',
+        choices: [
+          { text: 'How can you tell?', next: 'tracks' },
+          { text: 'Can I see you shoot?', next: 'drill' },
+        ],
+      },
+      drill: {
+        speaker: 'Rowan',
+        text: 'Stand clear of the bow. Watch my fingers as I let the string go.',
+      },
+      tracks: {
+        speaker: 'Rowan',
+        text: 'The long prints land ahead of the little ones. She stopped under that pine, then doubled back downhill.',
+      },
+    },
+  },
+  alder: {
+    id: 'alder',
+    entry: [{ node: 'hello' }],
+    nodes: {
+      bark: { speaker: 'Alder', text: 'Hold a moment. Listen for the crows.' },
+      hello: {
+        speaker: 'Alder',
+        text: 'I’m Alder. We rarely get visitors this high above West Ridge Shrine. The crows told me you were coming.',
+        choices: [
+          { text: 'How did they tell you?', next: 'watch' },
+          { text: 'Show me your spear drill.', next: 'drill' },
+        ],
+      },
+      drill: {
+        speaker: 'Alder',
+        text: 'Give me room. Watch how quickly the tip comes back to guard.',
+      },
+      watch: {
+        speaker: 'Alder',
+        text: 'One took flight, then another, all the way up the slope. A hawk would have sent them all up at once.',
       },
     },
   },

@@ -34,8 +34,10 @@ export interface WanderCtx {
 
 /** Near enough to a route point to stand at it (m). */
 const ARRIVE = 0.02;
-/** Each step leans this far down, so the walk follows the ground down a slope (m per tick). */
-const DOWN = WALK_SPEED * DT * 2;
+// Eleven stops shifts the pattern each lap on both the five- and six-stop
+// routes. Ordinary pauses give each new distraction room to read.
+const NOBU_RESTS = ['sniff', null, 'look', null, null, 'sniff', null, 'look', null, 'look', null] as const;
+const REST_SECONDS = { sniff: 2.75, look: 3 };
 /** Blocked this long (someone standing in the way), a walker gives up on the point and goes on (ticks). */
 const STUCK_TICKS = 3 * TICK_HZ;
 /** A player this far above or below doesn't count as passing by (m). */
@@ -61,14 +63,56 @@ export function wander(ctx: WanderCtx): void {
     const def = NPCS[e.npc.id];
     if (!def) continue;
     if (def.route || def.travel) {
-      const walk = (e.npc.walk ??= { leg: 0, wait: 0, origin: def.travel ? [e.tf.pos.x, e.tf.pos.z] : [0, 0], stop: 0, face: e.tf.yaw, stuck: 0 });
+      const walk: NpcWalk = (e.npc.walk ??= { leg: 0, wait: 0, origin: def.travel ? [e.tf.pos.x, e.tf.pos.z] : [0, 0], stop: 0, face: e.tf.yaw, stuck: 0 });
       // A traveller sent to its next stop has moved (its marker too), wherever the walk leaves it.
       if (def.travel && travel(ctx, e, def, walk, rested)) ctx.moved(e.npc.id, e.tf.pos);
       // Talking to it, or at its stall: it stops and faces you.
       const talker = players.find((p) => p.progress!.dialogue?.npc === e.npc!.id || (!!def.merchant && p.progress!.shop === def.merchant));
       const { x, y, z } = e.tf.pos;
-      if (talker) turn(e, Math.atan2(talker.tf.pos.x - e.tf.pos.x, talker.tf.pos.z - e.tf.pos.z));
-      else if (def.route?.points.length && !e.settle && !ctx.still.has(e.id)) walkRoute(ctx, e, def, walk);
+      let visitor = talker;
+      const greet = def.route?.greet;
+      if (greet) {
+        // Keep the same leg and pause timer while a visitor is nearby. A
+        // conversation takes priority over a closer passer-by in co-op.
+        if (!talker && !e.offLayer) {
+          let nearest = walk.greeting ? greet.leave : greet.enter;
+          for (const player of players) {
+            if (player.combat?.action?.kind === 'dead') continue;
+            const p = player.tf.pos;
+            const distance = Math.hypot(p.x - x, p.y - y, p.z - z);
+            if (distance <= nearest) {
+              visitor = player;
+              nearest = distance;
+            }
+          }
+        }
+        walk.greeting = !!visitor;
+        if (visitor && walk.rest) {
+          // The visitor replaces the distraction. Never return to a
+          // half-finished nose dip when the player walks away.
+          delete walk.rest;
+          walk.wait = Math.min(walk.wait, Math.round(0.25 * TICK_HZ));
+        }
+      }
+      if (visitor) {
+        const dx = visitor.tf.pos.x - x, dz = visitor.tf.pos.z - z;
+        const bearing = Math.atan2(dx, dz);
+        if (warden(e)) {
+          walk.pace = 0;
+          if (talker?.progress?.dialogue?.node === 'drill') {
+            // Step into profile before the strike, keeping the weapon clear of the player.
+            if (!walk.drillUntil) walk.face = bearing + Math.sign(Math.sin(e.tf.yaw - bearing) || 1) * Math.PI / 2;
+            walk.drillUntil = ctx.now + 4 * TICK_HZ;
+          } else delete walk.drillUntil;
+        }
+        if (!greet || dx * dx + dz * dz >= 0.04) turn(e, walk.drillUntil ? walk.face : bearing);
+      } else if (walk.drillUntil && ctx.now < walk.drillUntil) {
+        turn(e, walk.face);
+        if (e.tf.yaw !== walk.face) walk.drillUntil++;
+      } else if (def.route?.points.length && !e.settle && !ctx.still.has(e.id)) {
+        if (walk.drillUntil) delete walk.drillUntil;
+        walkRoute(ctx, e, def, walk);
+      }
       if (e.tf.pos.x !== x || e.tf.pos.y !== y || e.tf.pos.z !== z) ctx.moved(e.npc.id, e.tf.pos);
     }
     // Out of the layer showing (a waking villager while you dream, sim/systems/dream.ts): it walks on, unheard.
@@ -103,7 +147,10 @@ function walkRoute(ctx: WanderCtx, e: Entity, def: NpcDef, walk: NpcWalk): void 
   const points = route.points;
   if (walk.wait > 0) {
     turn(e, walk.face);
-    if (--walk.wait === 0) walk.leg = (walk.leg + 1) % points.length;
+    if (--walk.wait === 0) {
+      delete walk.rest;
+      walk.leg = (walk.leg + 1) % points.length;
+    }
     return;
   }
   const leg = walk.leg % points.length;
@@ -114,13 +161,29 @@ function walkRoute(ctx: WanderCtx, e: Entity, def: NpcDef, walk: NpcWalk): void 
   if (dist <= ARRIVE || walk.stuck >= STUCK_TICKS) {
     // At the point: stand there facing the task, the way it walked in.
     walk.stuck = 0;
-    walk.wait = Math.max(1, Math.round((route.pause ?? DEFAULT_PAUSE_S) * TICK_HZ));
+    if (def.model === 'npc_nobu' && dist <= ARRIVE) {
+      const index = walk.nextRest ?? (def.id === 'nobu_pass' ? 2 : 0);
+      const rest = NOBU_RESTS[index];
+      walk.nextRest = (index + 1) % NOBU_RESTS.length;
+      if (rest) walk.rest = rest;
+    }
+    if (warden(e)) walk.pace = 0;
+    const seconds = walk.rest ? REST_SECONDS[walk.rest] : route.pause ?? DEFAULT_PAUSE_S;
+    walk.wait = Math.max(1, Math.round(seconds * TICK_HZ));
     return;
   }
   walk.face = Math.atan2(dx, dz);
   turn(e, walk.face);
-  const step = Math.min(dist, WALK_SPEED * DT);
-  const { moved } = ctx.physics.moveCharacter(e.id, e.tf.pos, { x: (dx / dist) * step, y: -DOWN, z: (dz / dist) * step });
+  if (route.greet && Math.cos(walk.face - e.tf.yaw) < 0.99) return;
+  let speed = route.speed ?? WALK_SPEED;
+  if (warden(e)) {
+    // Plant through the pivot. Ease into the first stride and shorten the last.
+    if (Math.cos(walk.face - e.tf.yaw) < 0.999) return;
+    speed = walk.pace = Math.min(speed, (walk.pace ?? 0) + 2.7 * DT, Math.sqrt(5.4 * dist));
+  }
+  const stride = speed * DT;
+  const step = Math.min(dist, stride);
+  const { moved } = ctx.physics.moveCharacter(e.id, e.tf.pos, { x: (dx / dist) * step, y: -2 * stride, z: (dz / dist) * step });
   // The controller can add a little along the seams of the ground: never faster than a walk.
   const along = Math.hypot(moved.x, moved.z);
   const k = along > step ? step / along : 1;
@@ -131,10 +194,20 @@ function walkRoute(ctx: WanderCtx, e: Entity, def: NpcDef, walk: NpcWalk): void 
   walk.stuck = along < step * 0.25 ? walk.stuck + 1 : 0;
 }
 
-/** Turn toward a heading at TURN_SPEED. */
+function warden(e: Entity): boolean {
+  return e.npc?.id === 'rowan' || e.npc?.id === 'alder';
+}
+
+/** Give a centaur time to step its hindquarters around. */
 function turn(e: Entity, yaw: number): void {
   const diff = Math.atan2(Math.sin(yaw - e.tf.yaw), Math.cos(yaw - e.tf.yaw));
-  const max = TURN_SPEED * DT;
+  let speed = TURN_SPEED;
+  const walk = e.npc?.walk;
+  if (walk && warden(e)) {
+    speed = Math.min(1, (walk.turnRate ?? 0) + 4 * DT, Math.sqrt(6 * Math.abs(diff)));
+    walk.turnRate = Math.abs(diff) <= speed * DT ? 0 : speed;
+  }
+  const max = speed * DT;
   e.tf.yaw = Math.abs(diff) <= max ? yaw : e.tf.yaw + Math.sign(diff) * max;
 }
 

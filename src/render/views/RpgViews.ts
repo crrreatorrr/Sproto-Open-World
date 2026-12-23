@@ -7,13 +7,17 @@ import { ITEMS } from '../../content/items';
 import { NPCS } from '../../content/npcs';
 import { TICK_HZ } from '../../content/tuning';
 import type { Entity } from '../../sim/entity';
+import type { ReadonlySimView } from '../../sim/view';
 import { Animator } from '../anim/Animator';
+import type * as Portrait from '../fx/portrait';
 import { glowTexture } from '../fx/textures';
 import { PaintedMaterial, paintedGeometry } from '../painted';
 import type { PortalDraw } from '../portalShown';
 import type { EntityView } from './EnemyViews';
 import { bindCondorTrails } from './condorTrails';
 import { placeEntity } from './interp';
+import type { Footing } from './footing';
+import type { WardenGaze } from './wardenGaze';
 
 /**
  * Views for the world objects (plan §5, M4): villagers, shrines, chests, pickups and one-use
@@ -183,7 +187,7 @@ function ownMaterials(root: THREE.Object3D, pick: (m: THREE.Material) => boolean
 /** Robe colours for the placeholder villagers, picked per NPC id so each reads apart. */
 const NPC_ROBES = [0x8a5a3a, 0x3d6b3a, 0x5a4a8a, 0x8a3a4a, 0x3a5a7a];
 /** Model tints by key (an entity's `view.tint` wins): the Miller is the Trader's Pepe, flour-dusted. */
-export const NPC_TINTS: Record<string, number> = { npc_miller: 0xe0b070, npc_watch: 0xa8b8d8, npc_ranger: 0x9fc27a, npc_weaver: 0xd8a8c8, npc_miner: 0xb8a48c, npc_nobu: 0xd5dde6, npc_echo_of_pip: 0xd08a4a };
+export const NPC_TINTS: Record<string, number> = { npc_miller: 0xe0b070, npc_watch: 0xa8b8d8, npc_ranger: 0x9fc27a, npc_weaver: 0xd8a8c8, npc_miner: 0xb8a48c, npc_echo_of_pip: 0xd08a4a };
 
 /** How far a villager's bounds reach past its posed mesh: a scale, then metres (model units). */
 const VILLAGER_BOUNDS_SCALE = 1.3;
@@ -240,10 +244,13 @@ export class NpcView implements EntityView {
   private idleRate = 1;
   /** The gorilla greets new arrivals, then beats its chest occasionally on the green. */
   private nextDisplay = Infinity;
+  private gaze?: WardenGaze | null;
   private walks = false;
+  private footing?: Footing;
   /** The model's holder (scaled to the body), breathing when there is no idle clip. */
   private holder: THREE.Object3D | null = null;
   private breathe = false;
+  private portrait?: { pose: THREE.Vector3; seed: number; time: number } | null;
   private updateTrails?: (e: Readonly<Entity>) => void;
 
   constructor(e: Readonly<Entity>, assets: AssetLoader | null = null) {
@@ -266,7 +273,7 @@ export class NpcView implements EntityView {
     this.mats.push(mat);
     this.greybox = mesh(this.body, mat);
     this.tag = nameTag(def?.name ?? id);
-    this.tag.position.y = h + 0.32;
+    this.tag.position.y = (id === 'talking_mushrooms' ? 1.1 : h) + 0.32;
     this.root.add(this.greybox, this.tag);
     if (e.npc?.flight) this.greybox.visible = this.tag.visible = false;
 
@@ -275,6 +282,9 @@ export class NpcView implements EntityView {
     this.slot = new ModelSlot(assets, key, (m) => {
       const fit = (MODELS[key as ModelKey] as ModelEntry).fitHeight;
       if (fit) m.root.scale.multiplyScalar(h / fit);
+      // Nobu's rig pivots at his hips. Centre the greeting turn on the
+      // midpoint between his nose and rump inside the collision capsule.
+      if (key === 'npc_nobu') m.root.position.z -= 0.13;
       if (tint !== undefined) {
         const t = new THREE.Color(tint);
         for (const mat of ownMaterials(m.root)) {
@@ -298,7 +308,7 @@ export class NpcView implements EntityView {
           this.tag.position.y = h * 1.2 + 0.32;
           this.nextDisplay = this.bob + 2.5;
         }
-        this.walks = anim.has('walk');
+        this.walks = anim.has('walk') && !anim.has('turnLeft');
         anim.loop('idle', this.idleRate, 0);
         // Out of step with the other villagers.
         anim.update(Math.random() * anim.duration('idle'));
@@ -328,14 +338,54 @@ export class NpcView implements EntityView {
         } else if (!this.animator.overridden) this.animator.loop('idle', this.idleRate);
       }
       // A resident on its route walks while the sim moves it (Pacha L1), and idles at its points.
-      if (this.walks) {
-        const moving = Math.hypot(e.tf.pos.x - e.tf.prevPos.x, e.tf.pos.z - e.tf.prevPos.z) > 1e-4;
-        this.animator.loop(moving ? 'walk' : 'idle', moving ? 1 : this.idleRate);
+      const walk = e.npc?.walk;
+      if (walk?.greeting && this.animator.has('greet')) {
+        this.animator.loop('greet', 1, this.animator.currentClip === 'sniff' ? 0.5 : 0.28);
+      } else if (walk?.rest && this.animator.has(walk.rest)) {
+        // Follow the stop timer even if the model loaded halfway through it.
+        this.animator.scrub(walk.rest, this.animator.duration(walk.rest) - walk.wait / TICK_HZ, 0.16);
+      } else if (this.walks) {
+        const step = Math.hypot(e.tf.pos.x - e.tf.prevPos.x, e.tf.pos.z - e.tf.prevPos.z);
+        const moving = step > 1e-4;
+        // At export scale the Akita's one-second walk covers 55.74 cm.
+        const rate = e.view.model === 'npc_nobu' ? step * TICK_HZ / 0.55744 : 1;
+        this.animator.loop(moving ? 'walk' : 'idle', moving ? rate : this.idleRate,
+          this.animator.currentClip === 'greet' ? 0.3 : undefined);
       }
-      this.animator.update(dt);
+      // The warden picks a gait before advancing its mixer and planting the hooves.
+      if (!this.gaze) this.animator.update(dt);
     } else if (this.breathe && this.holder) this.holder.scale.y = this.holder.scale.x * (1 + 0.012 * Math.sin(this.bob * 1.9));
     // The greybox's slow idle sway, so it reads as alive.
     else this.greybox.rotation.x = Math.sin(this.bob * 1.3) * 0.02;
+  }
+
+  /** The model and the shared expression shader can finish loading in either order. */
+  animateFace(e: Readonly<Entity>, dt: number, fx: typeof Portrait): void {
+    if (this.portrait === undefined && this.holder) {
+      this.portrait = null;
+      const key = e.view.model;
+      if (fx.isPortrait(key)) {
+        // Portrait GLBs have a single painted material. Leave the template untouched.
+        for (const mat of ownMaterials(this.holder)) {
+          this.mats.push(mat);
+          if (mat.map) this.portrait = { pose: fx.bindPortrait(mat, key), seed: fx.portraitSeed(e.npc?.id || key), time: 0 };
+        }
+      }
+    }
+    const face = this.portrait;
+    if (face) {
+      face.time += dt;
+      fx.posePortrait(face.pose, face.time, face.seed);
+    }
+  }
+
+  alignFeet(view: ReadonlySimView, dt: number, Plane: typeof Footing): void {
+    if (this.holder) (this.footing ??= new Plane()).align(this.root, this.holder, view, dt);
+  }
+
+  demonstrate(e: Readonly<Entity>, me: Readonly<Entity>, dt: number, gaze?: typeof WardenGaze, view?: ReadonlySimView): void {
+    if (this.gaze === undefined && gaze && this.holder) this.gaze = gaze.fromModel(this.holder);
+    if (this.animator) this.gaze?.update(this.root, this.animator, e, me, dt, this.idleRate, view);
   }
 
   dispose(): void {

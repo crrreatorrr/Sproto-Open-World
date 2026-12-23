@@ -1,5 +1,8 @@
 import * as THREE from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import type { Obstacles } from './animalSpace';
+import type { AnimalPose } from './animalRig';
+import { dressBatch } from './populationMesh';
 import type { ViewQuality } from './rings';
 import { BIRD_HABITATS, BIRD_SPECIES, BIRD_STYLES, sampleBirdFlight, type BirdHabitat, type BirdPose } from './BirdFlight';
 import { GroveAtmosphere, type GroveCells } from './GroveAtmosphere';
@@ -103,6 +106,7 @@ interface Actor {
   model: THREE.Group;
   meshes: readonly THREE.Mesh[];
   mixer: THREE.AnimationMixer;
+  action: THREE.AnimationAction;
 }
 interface Population {
   batch: THREE.Group;
@@ -119,12 +123,15 @@ interface AnimalSlot {
   x: number;
   z: number;
   heading: number;
+  pitch?: number;
+  roll?: number;
   state: AnimalState;
   dist2: number;
   /** A flyer's orbit, built once. */
   flight?: BirdHabitat;
 }
 interface AnimalBatch {
+  pose?: AnimalPose;
   mesh: THREE.InstancedMesh;
   count: number;
 }
@@ -185,7 +192,7 @@ export class AmbientLife {
   private animalDraws = 0;
 
   /** Built with no habitats of its own, it shows the game's and, once registered, the expansion's. */
-  constructor(private readonly load: Loader, private readonly warm: Warm, cells?: GroveCells, habitatsOfAnimals?: readonly AnimalHabitat[]) {
+  constructor(private readonly load: Loader, private readonly warm: Warm, cells?: GroveCells, habitatsOfAnimals?: readonly AnimalHabitat[], private readonly obstacles?: Obstacles) {
     this.root.name = 'Ambient wildlife';
     this.animalRoot.name = 'Ambient animals';
     if (habitatsOfAnimals) this.extraAnimals = -1;
@@ -258,7 +265,11 @@ export class AmbientLife {
         o.model.position.set(pose.x, Math.max(y + style.clear, home + (h.altitude === undefined ? h.height : 0) + pose.dy), pose.z);
         o.model.rotation.set(pose.pitch, pose.heading, pose.roll, 'YXZ');
         o.model.scale.setScalar(0.87 + s.index * 0.08);
-        this.pose(p, o, n, dt * pose.flapSpeed);
+        // Glide on spread wings. Slow motion alone leaves the bird
+        // suspended halfway through a downstroke.
+        const effort = pose.flapSpeed / style.flap;
+        o.action.setEffectiveWeight(.12 + .88 * THREE.MathUtils.smoothstep(effort, .28, 1));
+        this.pose(p, o, n, dt * style.flap * (.79 + .21 * effort));
         continue;
       }
       const pace = FLIGHT_PACE[h.species] * (0.84 + s.index * 0.11);
@@ -272,7 +283,8 @@ export class AmbientLife {
       const n = p.count++;
       const o = p.actors[n];
       o.model.position.set(wx, y + h.height + Math.sin(a * 2.8 + s.index) * 0.25, wz);
-      o.model.rotation.set(0.14 * Math.sin(a * 2), Math.atan2(-Math.sin(a), 0.64 * Math.cos(a)), 0.2 * Math.sin(a * 1.44));
+      const dx = -Math.sin(a) * drift + .2592 * Math.cos(a) * Math.cos(2.16 * a + s.seed);
+      o.model.rotation.set(-.13 * Math.cos(a * 2.8 + s.index), Math.atan2(dx, .64 * Math.cos(a)), .17 * Math.sin(a * 1.44), 'YXZ');
       o.model.scale.setScalar(0.84 + s.index * 0.12);
       this.pose(p, o, n, dt * (0.88 + s.index * 0.12));
     }
@@ -288,7 +300,7 @@ export class AmbientLife {
   }
 
   /**
-   * Ground, water and cave animals: primitive shapes drawn instanced, their own cap, never in the
+   * Ground, water and cave animals: one painted mesh per visible species, their own cap, never in the
    * insect and bird populations. A ground animal grazes, and bolts from a player who runs within
    * `FLEE_RADIUS`; fish swim under their water surface; cave habitats show only in the Rootdeep.
    */
@@ -319,7 +331,7 @@ export class AmbientLife {
     choices.sort(byAnimalDistance);
 
     for (const b of this.animalBatches.values()) b.count = 0;
-    this.animalsShown = 0;
+    this.lastAnimals.length = this.animalsShown = 0;
     const o = this.dummy;
     for (const s of choices) {
       if (this.animalsShown >= ANIMAL_COUNTS[quality]) break;
@@ -329,15 +341,17 @@ export class AmbientLife {
       if (homeY === null) continue;
       const batch = this.animalBatch(h.species);
       if (batch.count >= ANIMAL_MAX) continue;
-      let y: number, pitch = 0, roll = 0, scale = sp.size * (0.9 + 0.2 * ((s.index * 0.37) % 1));
+      let y: number, pitch = 0, roll: number, cruise = 0, scale = sp.size * (0.9 + 0.2 * ((s.index * 0.37) % 1));
       if (sp.shape === 'fish') {
         // Swim a slow ring under the surface, never above it.
-        const a = now * (0.35 + 0.05 * s.index) + s.seed, r = h.radius * (0.55 + 0.4 * ((s.index * 0.31) % 1));
+        const t = now * .31 + s.seed;
+        const a = t + .115 * Math.sin(2 * t + s.seed), r = h.radius * (.55 + .4 * ((s.index * .31) % 1));
         const nx = h.x + r * Math.cos(a), nz = h.z + r * Math.sin(a);
         s.heading = Math.atan2(-Math.sin(a), Math.cos(a));
         s.x = nx; s.z = nz;
         y = (h.surface ?? homeY) - 0.3 - 0.12 * (1 + Math.sin(a * 2 + s.index));
         roll = 0.1 * Math.sin(a * 5);
+        cruise = 1.03 + .15 * Math.cos(2 * t + s.seed) + .035 * s.index;
       } else if (sp.shape === 'flyer') {
         s.flight ??= { species: 'bellmere-swift', x: h.x, z: h.z, radius: h.radius, height: h.height ?? 3, turn: s.seed, count: h.count };
         const pose = sampleBirdFlight(s.flight, now, s.seed, s.index, this.birdPose);
@@ -346,15 +360,19 @@ export class AmbientLife {
         s.x = pose.x; s.z = pose.z; s.heading = pose.heading;
         y = gy + (h.height ?? 3) + pose.dy;
         pitch = pose.pitch; roll = pose.roll;
-        scale *= 0.75 + 0.5 * Math.abs(Math.sin(now * 14 * pose.flapSpeed + s.index));
+        cruise = pose.flapSpeed;
+        if (!batch.pose) scale *= 0.75 + 0.5 * Math.abs(Math.sin(now * 14 * pose.flapSpeed + s.index));
       } else {
-        this.stepGround(s, sp.shape, x, z, running, dt, now);
-        const gy = ground(s.x, s.z);
+        this.stepGround(s, sp.shape, x, z, running, dt, now, scale, batch.pose);
+        const gy = batch.pose ? batch.pose.settle(s, scale, x, z, this.lastAnimals, ground, this.obstacles) : ground(s.x, s.z);
+        pitch = s.pitch ?? 0;
+        roll = s.roll ?? 0;
         if (gy === null) continue;
         y = gy;
         // Graze: dip the head and rise. A bolting animal holds itself level and stretches out.
-        pitch = s.state === 'graze' ? 0.35 * Math.max(0, Math.sin(now * 0.9 + s.seed * 3)) : -0.08;
+        if (!batch.pose) pitch = s.state === 'graze' ? 0.35 * Math.max(0, Math.sin(now * 0.9 + s.seed * 3)) : -0.08;
       }
+      batch.pose?.(batch.count, s, now, dt, scale, cruise);
       o.position.set(s.x, y, s.z);
       o.rotation.set(pitch, s.heading, roll, 'YXZ');
       o.scale.setScalar(scale);
@@ -363,7 +381,6 @@ export class AmbientLife {
       this.animalsShown++;
       this.lastAnimals[this.animalsShown - 1] = s;
     }
-    this.lastAnimals.length = this.animalsShown;
     this.animalDraws = 0;
     for (const b of this.animalBatches.values()) {
       b.mesh.count = b.count;
@@ -373,27 +390,26 @@ export class AmbientLife {
   }
 
   /** One step of a ground animal: bolt from a running player within `FLEE_RADIUS`, else graze near home. */
-  private stepGround(s: AnimalSlot, shape: keyof typeof FLEE_SPEED, px: number, pz: number, running: boolean, dt: number, now: number): void {
+  private stepGround(s: AnimalSlot, shape: keyof typeof FLEE_SPEED, px: number, pz: number, running: boolean, dt: number, now: number, size: number, pose?: AnimalPose): void {
     const h = s.habitat;
     const dx = s.x - px, dz = s.z - pz, d = Math.hypot(dx, dz);
     if (s.state === 'graze' && running && d < FLEE_RADIUS) s.state = 'flee';
     else if (s.state === 'flee' && d > CALM_RADIUS) s.state = 'graze';
-    if (s.state === 'flee') {
-      const away = d > 1e-4 ? Math.atan2(dx, dz) : s.seed;
-      s.heading = away;
-      s.x += Math.sin(away) * FLEE_SPEED[shape] * dt;
-      s.z += Math.cos(away) * FLEE_SPEED[shape] * dt;
-    } else {
-      // Drift slowly about the home point; after a scare, walk back to it.
-      const a = now * 0.07 + s.seed * 2, r = h.radius * 0.6;
-      const tx = h.x + r * Math.cos(a + s.index), tz = h.z + r * Math.sin(a + s.index);
-      const gx = tx - s.x, gz = tz - s.z, gd = Math.hypot(gx, gz);
-      if (gd > 0.05) {
-        const step = Math.min(gd, 0.45 * dt);
-        s.heading = Math.atan2(gx, gz);
-        s.x += (gx / gd) * step;
-        s.z += (gz / gd) * step;
-      }
+    const fleeing = s.state === 'flee';
+    const a = now * (size < .2 ? .014 : .07) + s.seed * 2 + s.index;
+    const r = h.radius * .6;
+    const gx = fleeing ? dx : h.x + r * Math.cos(a) - s.x;
+    const gz = fleeing ? dz : h.z + r * Math.sin(a) - s.z;
+    const gd = Math.hypot(gx, gz);
+    const heading = gd > .0001 ? Math.atan2(gx, gz) : s.seed;
+    const walk = fleeing || (gd > .05 && Math.sin(now * .74 + s.seed) < (gd > 1 ? .84 : .32));
+    if (pose) {
+      pose.step(s, heading, walk ? (fleeing ? 1 : gd) : 0, dt, size, now);
+    } else if (walk) {
+      const step = fleeing ? FLEE_SPEED[shape] * dt : Math.min(gd, .45 * dt);
+      s.heading = heading;
+      s.x += Math.sin(heading) * step;
+      s.z += Math.cos(heading) * step;
     }
     // Never range far from home, even bolting: slide back onto the circle.
     const hx = s.x - h.x, hz = s.z - h.z, hd = Math.hypot(hx, hz), max = h.radius * 3 + 4;
@@ -413,7 +429,7 @@ export class AmbientLife {
   }
 
   private animalBatch(species: string): AnimalBatch {
-    let b = this.animalBatches.get(species);
+    const b = this.animalBatches.get(species);
     if (!b) {
       const sp = speciesOf(species)!;
       const mesh = new THREE.InstancedMesh(animalGeometry(sp.shape, sp.body, sp.accent), this.animalMaterial, ANIMAL_MAX);
@@ -422,10 +438,12 @@ export class AmbientLife {
       mesh.name = `animal:${species}`;
       mesh.count = 0;
       this.animalRoot.add(mesh);
+      const batch: AnimalBatch = { mesh, count: 0 };
+      void dressBatch(mesh, species, this.load).then(pose => { batch.pose = pose; });
       // Keep the animals last in the root, after the insect and bird batches.
       this.root.add(this.animalRoot);
-      b = { mesh, count: 0 };
-      this.animalBatches.set(species, b);
+      this.animalBatches.set(species, batch);
+      return batch;
     }
     return b;
   }
@@ -464,7 +482,7 @@ export class AmbientLife {
         const action = mixer.clipAction(clip);
         action.play();
         action.time = clip.duration * i / LIFE_MAX;
-        return { model, meshes: meshNodes(model), mixer };
+        return { model, meshes: meshNodes(model), mixer, action };
       });
       try { if (this.active) await this.warm(batch); } catch { /* first draw can compile */ }
       if (!this.active) {
@@ -498,6 +516,7 @@ export class AmbientLife {
     this.atmosphere?.dispose();
     for (const b of this.animalBatches.values()) { b.mesh.geometry.dispose(); b.mesh.dispose(); }
     this.animalBatches.clear();
+    this.animalRoot.clear();
     this.animalMaterial.dispose();
     this.root.removeFromParent();
     for (const p of this.populations.values()) {

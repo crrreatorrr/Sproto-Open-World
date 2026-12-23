@@ -21,6 +21,9 @@ import { BeaconView, LeverView } from './SwitchViews';
 
 export { DrakeFlyover } from './DrakeViews';
 export { BruteView, HumanoidEnemyView } from './EnemyBodies';
+export * as portrait from '../fx/portrait';
+export { Footing } from './footing';
+export { WardenGaze } from './wardenGaze';
 export { placeholderViewFor } from './PlaceholderMonsterView';
 export { ImpactFx } from '../fx/ImpactFx';
 export { MomentFx } from '../fx/MomentFx';

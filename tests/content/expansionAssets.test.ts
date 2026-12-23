@@ -25,8 +25,13 @@ describe('Pacha expansion placeholder assets (plan §9, §10)', () => {
     }
   });
 
-  it('nothing ships real art yet, so every registry id is a placeholder in the game', () => {
-    for (const a of EXPANSION_ASSETS) expect(resolveExpansionAsset(a.id, EXPANSION_FILES)?.source, a.id).toBe('placeholder');
+  it('ships the lost lamb and uses placeholders only for unmapped assets', () => {
+    expect(EXPANSION_FILES.prop_lost_lamb).toBe('models/life/lost_lamb.glb');
+    for (const a of EXPANSION_ASSETS) {
+      const file = EXPANSION_FILES[a.id];
+      expect(resolveExpansionAsset(a.id, EXPANSION_FILES)?.source, a.id).toBe(file ? 'file' : 'placeholder');
+      if (file) expect(fs.existsSync(path.join(ASSETS, file)), file).toBe(true);
+    }
   });
 
   it('a real file entry overrides its placeholder, one id at a time', () => {
