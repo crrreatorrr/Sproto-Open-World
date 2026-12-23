@@ -1,6 +1,7 @@
 import { CELL_SIZE, type ColliderShape } from '../../content/world/format';
+import { len } from './hydraulics';
 import type { Hit } from './thrown';
-import { acrossBasin, type Basin } from './WaterMap';
+import { pastRim, type Basin } from './WaterMap';
 
 /**
  * What a thrown thing bounces off: the same shapes the sim stands on, asked as plain sums. Some of them are
@@ -19,6 +20,8 @@ const STUCK = 0.35;
 /** What stands near is looked up once for each square of the ground, this wide (m); things meet what is REACH from it. */
 const SQUARE = 4;
 const REACH = 8;
+/** The widest cliff in the world reaches this far from its middle (m), and is listed under the cell its middle is in. */
+const WIDEST = 58;
 /** So many squares are kept. A thing drifts through one in seconds. */
 const KEPT = 64;
 /** A fountain's rim stands this far over its water, and is this thick (m), where the sim has no drum to go by. */
@@ -30,6 +33,8 @@ const LIP = 0.5;
 const ROOFED = 1;
 /** A well, in shares of the height the sim gives it: the top of its stone, and its gable roof from eaves to ridge. */
 const WELL = { stone: 0.37, eaves: 0.83, ridge: 1.22, half: 0.57, long: 0.4, thick: 0.03 };
+/** A round roof, a cone, in the same shares. */
+const ROUND = { ...WELL, eaves: 0.89, ridge: 1.265, half: 0.64 };
 
 type Box = Extract<ColliderShape, { kind: 'box' }>;
 interface Rim {
@@ -38,6 +43,8 @@ interface Rim {
   low: number;
   top: number;
   wide: number;
+  /** A round roof, as one slab that is turned to face whatever comes: there it is the cone. */
+  round?: Box;
 }
 /** What stands near one square of the ground. */
 interface Place {
@@ -76,10 +83,9 @@ export class Solids {
   }
 
   private gather(x: number, z: number): Place {
-    const shapes: ColliderShape[] = [], rims: Rim[] = [], reach = REACH + SQUARE / 2;
+    const shapes: ColliderShape[] = [], rims: Rim[] = [], reach = REACH + SQUARE / 2, far = WIDEST + reach;
     const c = (v: number) => Math.floor(v / CELL_SIZE);
-    // A wide shape may stand in the next cell.
-    for (let cz = c(z - 30); cz <= c(z + 30); cz++) for (let cx = c(x - 30); cx <= c(x + 30); cx++) {
+    for (let cz = c(z - far); cz <= c(z + far); cz++) for (let cx = c(x - far); cx <= c(x + far); cx++) {
       for (const s of this.obstacles(cx, cz) ?? []) {
         const wide = s.kind === 'cylinder' ? s.radius : Math.hypot(s.half[0], s.half[2]);
         if (Math.hypot(s.pos[0] - x, s.pos[2] - z) < wide + reach) shapes.push(s);
@@ -98,7 +104,8 @@ export class Solids {
         if (lowest) rim.low = Math.min(rim.low, base);
         rim.top = well ? base + WELL.stone * (top - base) : Math.max(b.y, top);
         rim.wide = Math.max(THICK, s.kind === 'cylinder' ? s.radius - b.r : s.half[0] - (b.shape?.hx ?? b.r));
-        if (well) roofs.push(...gable(b, base, top - base));
+        if (well && b.roof?.round) rim.round = slab(ROUND, b, base, top - base, 1);
+        else if (well) roofs.push(slab(WELL, b, base, top - base, 1), slab(WELL, b, base, top - base, -1));
       }
       rims.push(rim);
     }
@@ -120,7 +127,11 @@ export class Solids {
       }
     }
     for (const rim of place.rims) {
-      const { b, low } = rim;
+      const { b, low, round: roof } = rim;
+      if (roof) {
+        face(roof, b, Math.atan2(b.z - z, x - b.x));
+        box(roof, x, y, z, dx, dy, dz, r, out);
+      }
       if (y > low) this.rim(rim, x, y, z, dx, dy, dz, r, out);
       if (b.post && y < b.post.top && y > low) wall(b.x, b.z, b.post.r, x, z, dx, dz, r, out);
     }
@@ -135,25 +146,36 @@ export class Solids {
     return level !== null && ((cliff && y - level < CLIFF) || top - level < SILL);
   }
 
-  /** A ring of stone round the water: from outside a wall, from above a ledge. From the water it lets things go. */
+  /** A ring of stone round the water: a wall from outside and from the water, and from above a ledge. */
   private rim({ b, top, wide }: Rim, x: number, y: number, z: number, dx: number, dy: number, dz: number, r: number, out: Hit): void {
-    const from = this.beyond(b, x, z), over = top + r - y;
+    // How far it is out from the water, less than 0 over it, and the way out there.
+    const way = this.was, from = pastRim(b, x, z, 0, way), over = top + r - y;
     if (from > 0 && from < wide + r && over > 0) {
       const side = wide + r - from;
-      // On its edge, or a little way into its outer face: out by the shortest way.
-      if (over <= Math.max(0.6 * r, 0.06) && over <= side) set(out, 0, over, 0, 1, 0);
-      else if (from > wide && out.t > 0) this.outward(b, x, z, side, out);
+      // Over the stone it has come across the top, and lands there. On the outer edge it goes out by the shortest way.
+      if (over <= (from <= wide ? r : Math.max(0.6 * r, 0.06)) && over <= side) set(out, 0, over, 0, 1, 0);
+      else if (from > wide && out.t > 0) set(out, 0, side, way.nx, 0, way.nz);
       return;
     }
     if (over <= 0 && dy < 0) {
       const t = over / dy;
       if (t <= 1 && t < out.t) {
-        const then = this.beyond(b, x + dx * t, z + dz * t);
+        const then = pastRim(b, x + dx * t, z + dz * t, 0, way);
         if (then > 0 && then < wide + r) set(out, t, 0, 0, 1, 0);
       }
       return;
     }
-    if (from < 0 || y - r * 0.4 >= top) return;
+    if (y - r * 0.4 >= top) return;
+    if (from <= 0) {
+      // Over the water, or in it. Not under an upper bowl.
+      const then = pastRim(b, x + dx, z + dz, 0, way);
+      if (then <= -r || then <= from || y < b.y - b.depth - r) return;
+      const t = from >= -r ? 0 : (-r - from) / (then - from);
+      if (t >= out.t) return;
+      pastRim(b, x + dx * t, z + dz * t, 0, way);
+      set(out, t, 0, -way.nx, 0, -way.nz);
+      return;
+    }
     if (b.shape?.square) {
       const q = this.square;
       q.pos[0] = b.x;
@@ -165,29 +187,6 @@ export class Solids {
       q.yaw = b.shape.yaw;
       box(q, x, y, z, dx, dy, dz, r, out);
     } else wall(b.x, b.z, b.r + wide, x, z, dx, dz, r, out);
-  }
-
-  /** How far (x, z) is out from a bowl's water (m), below 0 over it. */
-  private beyond(b: Basin, x: number, z: number): number {
-    const dx = x - b.x, dz = z - b.z;
-    if (b.shape?.square) {
-      const c = Math.cos(b.shape.yaw), n = Math.sin(b.shape.yaw);
-      return Math.max(Math.abs(dx * c - dz * n) - b.shape.hx, Math.abs(dx * n + dz * c) - b.shape.hz);
-    }
-    const d = Math.sqrt(dx * dx + dz * dz);
-    return d < 1e-6 ? -b.r : d - d / Math.max(1e-6, acrossBasin(b, x, z));
-  }
-
-  private outward(b: Basin, x: number, z: number, deep: number, out: Hit): void {
-    const dx = x - b.x, dz = z - b.z;
-    if (b.shape?.square) {
-      const c = Math.cos(b.shape.yaw), n = Math.sin(b.shape.yaw), lx = dx * c - dz * n, lz = dx * n + dz * c;
-      if (Math.abs(lx) - b.shape.hx > Math.abs(lz) - b.shape.hz) set(out, 0, deep, Math.sign(lx) * c, 0, -Math.sign(lx) * n);
-      else set(out, 0, deep, Math.sign(lz) * n, 0, Math.sign(lz) * c);
-      return;
-    }
-    const d = Math.sqrt(dx * dx + dz * dz) || 1;
-    set(out, 0, deep, dx / d, 0, dz / d);
   }
 }
 
@@ -201,16 +200,23 @@ function set(out: Hit, t: number, deep: number, nx: number, ny: number, nz: numb
 
 const copy = (from: Hit, to: Hit): void => set(to, from.t, from.deep, from.nx, from.ny, from.nz);
 
-/** A well's roof: two slabs that lean together over its middle, the ridge along its own z. */
-function gable(b: Basin, base: number, height: number): Box[] {
-  const yaw = b.shape?.yaw ?? 0, half = WELL.half * height, rise = (WELL.ridge - WELL.eaves) * height, tilt = Math.atan2(rise, half);
-  return [-1, 1].map((side) => ({
-    kind: 'box',
-    pos: [b.x + (side * half * Math.cos(yaw)) / 2, base + WELL.eaves * height + rise / 2, b.z - (side * half * Math.sin(yaw)) / 2],
-    half: [Math.sqrt(half * half + rise * rise) / 2, WELL.thick * height, WELL.long * height],
-    yaw,
-    tilt: -side * tilt,
-  }));
+/** A well's roof is two slabs that lean together over its middle, the ridge along its own z. This is one of them. */
+function slab(as: typeof WELL, b: Basin, base: number, height: number, side: number): Box {
+  const half = as.half * height, rise = (as.ridge - as.eaves) * height;
+  const s: Box = {
+    kind: 'box', pos: [0, base + as.eaves * height + rise / 2, 0], half: [len(half, rise) / 2, as.thick * height, as.long * height],
+    yaw: 0, tilt: -side * Math.atan2(rise, half),
+  };
+  face(s, b, b.roof?.yaw ?? 0, side);
+  return s;
+}
+
+/** Puts a slab on its side of the well's middle, turned by `yaw`. */
+function face(s: Box, b: Basin, yaw: number, side = 1): void {
+  const out = side * s.half[0] * Math.cos(s.tilt ?? 0);
+  s.pos[0] = b.x + out * Math.cos(yaw);
+  s.pos[2] = b.z - out * Math.sin(yaw);
+  s.yaw = yaw;
 }
 
 const tall = (s: ColliderShape): number => (s.kind === 'box' ? s.half[1] : s.height / 2);
@@ -236,7 +242,7 @@ function wall(cx: number, cz: number, radius: number, x: number, z: number, dx: 
 }
 
 function cylinder(cx: number, y0: number, y1: number, cz: number, radius: number, x: number, y: number, z: number, dx: number, dy: number, dz: number, r: number, out: Hit): void {
-  const R = radius + r, from = Math.sqrt((x - cx) * (x - cx) + (z - cz) * (z - cz));
+  const R = radius + r, from = len(x - cx, z - cz);
   if (from > R + Math.abs(dx) + Math.abs(dz)) return;
   if (from < R && y > y0 - r && y < y1 + r) {
     // In it already: out by the shortest way.

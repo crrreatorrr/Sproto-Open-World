@@ -47,7 +47,8 @@ Good to know:
 - Things thrown at a fountain meet the shapes the sim already has for it. A cylinder or box that stands under the
   pool and reaches its water becomes a rim to land on, with the water open inside it. Other shapes stay solid.
 - A shape that reaches more than 1 m over the water counts as a whole well: a stone rim, an open middle and a gable
-  roof, in the proportions of the three wells the game has. For a well of another shape, change `WELL` in `solids.ts`.
+  roof, in the proportions of the wells the game has. If the roof is a cone, as in Bellmere, add the model's name to
+  `ROUND_ROOFS` in `features.ts`. For a well of another shape, change `WELL` or `ROUND` in `solids.ts`.
 - A far model (`-lod1`) needs no water material. If it has one, it moves the same way.
 - A new painted shader works if it goes on before `takeOverWater` in `PropInstancer.ts`. If it moves its own
   ripples, add the line to `HANDOVER` in `modelShader.ts` and a case to `tests/water/modelShader.test.ts`.

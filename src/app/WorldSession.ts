@@ -277,7 +277,7 @@ export class WorldSession {
         props: m.props,
         camera: this.renderer.camera,
         cells: this.lifeCells,
-        cellChanges: () => streamer.counters.loaded + streamer.counters.unloaded * 4096,
+        cellChanges: () => streamer.counters.loaded + streamer.counters.unloaded * 4096 + streamer.counters.collidersLoaded * 4096 ** 2,
         ground: this.lifeGround,
         obstacles: streamer.obstacles,
         height: () => gl.domElement.height,

@@ -39,6 +39,9 @@ export function bedOf(id: string): Bed {
 }
 export const KNOWN_BEDS: readonly string[] = Object.keys(BEDS);
 
+/** The wells whose roof is a cone. The others have a gable. */
+export const ROUND_ROOFS: ReadonlySet<string> = new Set(['bellmere_well']);
+
 /** The ripple grid's texture: a slope of ±SLOPE_RANGE fills a byte. */
 export const SLOPE_RANGE = 0.5;
 

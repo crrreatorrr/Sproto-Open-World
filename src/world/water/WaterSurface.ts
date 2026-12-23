@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { GeometryBatch } from '../GeometryBatch';
 import { waterClock } from '../Water';
-import { acrossSpeed } from './hydraulics';
+import { acrossSpeed, smooth } from './hydraulics';
 import { DEEP, FOAM, GRAIN_MEAN, RIPPLE_GLSL, SHALLOW, waterLook } from './look';
-import { depthAcross, smooth, type Pond, type River, type RiverRow } from './rivers';
+import { depthAcross, type Pond, type River, type RiverRow } from './rivers';
 
 /**
  * The surface of every river and pool, in one draw. The mesh holds what the water does there (how fast it

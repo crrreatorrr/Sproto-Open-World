@@ -1,4 +1,4 @@
-import { G, fallSpeed } from './hydraulics';
+import { G, fallSpeed, len } from './hydraulics';
 import type { Stream } from './modelWater';
 import { fromSheet, inSheet } from './sheet';
 import type { FallFoot } from './Spray';
@@ -87,6 +87,11 @@ export interface Item {
   /** On the ground, the bed or a ledge; and seconds it has hardly moved. */
   lies: boolean;
   calm: number;
+  /** Where it was last seen to get anywhere, and the seconds since. */
+  sx: number;
+  sy: number;
+  sz: number;
+  stays: number;
   /** In a waterfall now, and seconds until it may throw spray again. */
   inFall: boolean;
   misted: number;
@@ -100,6 +105,9 @@ const DT = 1 / RATE;
 /** Seconds a thing lasts: lying on land or on the bed, and afloat. */
 const LIES = 14;
 const FLOATS = 75;
+/** What touches something and has not gone this far (m) in this long (s) is at rest, whatever pulls at it. */
+const NOWHERE = 0.1;
+const WEDGED = 1;
 /** Seconds it takes to shrink away at the end. */
 export const SHRINKS = 0.5;
 /** A stone skips below this angle to the water and above this speed (m/s), and pays this much speed squared each time. */
@@ -122,8 +130,8 @@ const HOP = 0.1;
 /** The land's slope is read this far to each side (m). */
 const SIDE = 0.3;
 
-/** Math.hypot makes garbage, and this runs for every thing at every step. */
-const len = (x: number, y: number, z = 0): number => Math.sqrt(x * x + y * y + z * z);
+/** The solids know only balls. A flat stone's ball stands on its underside, this share of `r` over its middle. */
+const lift = (k: Throwable): number => (k.skips ? 0.65 * k.r : 0);
 
 export class Thrown {
   readonly items: Item[] = Array.from({ length: MOST }, (_, slot) => blank(slot));
@@ -216,7 +224,10 @@ export class Thrown {
     }
     if (k.fuse !== undefined && it.touched >= k.fuse) return this.burst(it);
     // At rest on dry land or on the bed: nothing more to work out.
-    if (it.calm > 0.6 && it.under === (it.wet ? 1 : 0)) return;
+    if (it.calm > 0.6 && it.under === (it.wet ? 1 : 0)) {
+      it.stays = 0;
+      return;
+    }
 
     const p = this.pool, s = this.wave;
     const found = this.look(it, p);
@@ -368,8 +379,8 @@ export class Thrown {
     for (const f of this.around.falls) {
       const d = inSheet(f, it.x, it.y, it.z, it.kind.r);
       if (d < 0) {
-        // On a step of a cascade, behind the water that leaps off it.
-        if (it.lies && !it.wet && it.kind.density < 1 && it.y > f.y && it.y < f.y + f.drop && Math.abs(fromSheet(f, it.x, it.y, it.z) + 2) < 2) this.wash(it, -f.az * RUNS, f.ax * RUNS);
+        // On a step of a cascade: behind the water that leaps off it, or where that has just come down and runs on.
+        if (it.lies && !it.wet && it.kind.density < 1 && it.y > f.y && it.y < f.y + f.drop && Math.abs(fromSheet(f, it.x, it.y, it.z) + 1) < 3) this.wash(it, -f.az * RUNS, f.ax * RUNS);
         continue;
       }
       const k = it.kind, down = -fallSpeed(d, TERMINAL), rel = len(it.vx, it.vy - down, it.vz);
@@ -447,14 +458,16 @@ export class Thrown {
   private advance(it: Item, water: WaterPoint | null): void {
     const { r, bounce, grip } = it.kind;
     const dx = it.vx * DT, dy = it.vy * DT, dz = it.vz * DT, h = this.hit, x0 = it.x, z0 = it.z;
-    let touching = false;
-    if (Math.abs(dx) + Math.abs(dy) + Math.abs(dz) > 1e-5 && this.around.solid(it.x, it.y, it.z, dx, dy, dz, r, h)) {
-      const off = h.deep + 0.004;
+    let touching = false, pushed = false;
+    if (Math.abs(dx) + Math.abs(dy) + Math.abs(dz) > 1e-5 && this.around.solid(it.x, it.y + lift(it.kind), it.z, dx, dy, dz, r, h)) {
+      // So close to what it stands on that its weight brings it back at the very next step: then it lies there.
+      const off = h.deep + (h.ny > 0.5 ? 0.0005 : 0.004);
       it.x += dx * h.t + h.nx * off;
       it.y += dy * h.t + h.ny * off;
       it.z += dz * h.t + h.nz * off;
       this.bump(it, h.nx, h.ny, h.nz, bounce, water !== null);
       touching = h.ny > 0.5;
+      pushed = h.deep > 0;
       // The rest of the way it slides along what it hit.
       const left = 1 - h.t, into = Math.min(0, dx * h.nx + dy * h.ny + dz * h.nz);
       this.nudge(it, (dx - into * h.nx) * left, (dy - into * h.ny) * left, (dz - into * h.nz) * left);
@@ -483,8 +496,16 @@ export class Thrown {
     const floor = b ? bed : Math.max(land ?? -Infinity, land === null ? bed : -Infinity);
     if (floor > -Infinity && it.y - low < floor) {
       const before = b || land === null ? null : this.around.ground(x0, z0);
-      if (before !== null && land !== null && land - before > STEEP * len(it.x - x0, it.z - z0) && floor - (it.y - low) > HOP) {
-        // Into a wall of the land: it stays in front of it, and does not hop up on to it.
+      // Put out of something solid, it stands on what is there: back is into it again.
+      if (!pushed && before !== null && land !== null && land - before > STEEP * len(it.x - x0, it.z - z0) && floor - (it.y - low) > HOP) {
+        // Into a wall of the land: it stays in front of it, turned away from it, and does not hop up on to it.
+        let wx = this.slope(it.x, it.z, SIDE, 0), wz = this.slope(it.x, it.z, 0, SIDE);
+        if (it.vx * wx + it.vz * wz >= 0) {
+          wx = x0 - it.x;
+          wz = z0 - it.z;
+        }
+        const w = len(wx, wz) || 1;
+        this.bump(it, wx / w, 0, wz / w, bounce, water !== null);
         it.x = x0;
         it.z = z0;
         it.y = Math.max(it.y, before + low);
@@ -495,12 +516,24 @@ export class Thrown {
       touching = true;
     }
     it.lies = touching;
+    it.stays += DT;
+    if (len(it.x - it.sx, it.y - it.sy, it.z - it.sz) > NOWHERE) {
+      it.sx = it.x;
+      it.sy = it.y;
+      it.sz = it.z;
+      it.stays = 0;
+    }
     if (touching) {
       // Rolling dies away; a gentle slope holds it.
       const slow = Math.exp(-grip * DT), speed = len(it.vx, it.vz), stop = speed > 0 ? Math.max(0, speed * slow - 0.35 * DT) / speed : 0;
       it.vx *= stop;
       it.vz *= stop;
       it.calm = len(it.vx, it.vy, it.vz) < 0.25 ? it.calm + DT : 0;
+      // Wedged between a cliff and a bank it shakes, and gets nowhere: that is rest as well.
+      if (it.stays > WEDGED && (!it.wet || it.kind.density > 1)) {
+        it.vx = it.vy = it.vz = it.stays = 0;
+        it.calm = 1;
+      }
       if (it.calm > 0.5 && it.left > LIES && (!it.wet || it.kind.density > 1)) it.left = LIES;
     } else it.calm = 0;
   }
@@ -529,7 +562,7 @@ export class Thrown {
 
   /** Moves it aside, but not into a wall. */
   private nudge(it: Item, dx: number, dy: number, dz: number): void {
-    const t = this.around.solid(it.x, it.y, it.z, dx, dy, dz, it.kind.r, this.hit) ? this.hit.t : 1;
+    const t = this.around.solid(it.x, it.y + lift(it.kind), it.z, dx, dy, dz, it.kind.r, this.hit) ? this.hit.t : 1;
     it.x += dx * t;
     it.y += dy * t;
     it.z += dz * t;
@@ -623,7 +656,7 @@ export class Thrown {
 function blank(slot: number): Item {
   return {
     slot, kind: THROWABLES[0], live: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, qx: 0, qy: 0, qz: 0, qw: 1, wx: 0, wy: 0, wz: 0,
-    age: 0, left: 0, wet: false, level: 0, under: 0, skips: 0, touched: -1, lies: false, calm: 0, inFall: false, misted: 0,
+    age: 0, left: 0, wet: false, level: 0, under: 0, skips: 0, touched: -1, lies: false, calm: 0, sx: Infinity, sy: 0, sz: 0, stays: 0, inFall: false, misted: 0,
   };
 }
 
@@ -648,7 +681,7 @@ export function foresee(kind: Throwable, around: Surroundings, from: { x: number
       z += vz * dt;
     }
     // The first of a wall, the ground, a bowl's water and a river's, along this stretch.
-    let t = around.solid(x0, y0, z0, x - x0, y - y0, z - z0, kind.r, hit) ? hit.t : 2;
+    let t = around.solid(x0, y0 + lift(kind), z0, x - x0, y - y0, z - z0, kind.r, hit) ? hit.t : 2;
     const cross = (level: number): void => {
       if (y < level && y0 >= level - 0.05) t = Math.min(t, Math.max(0, (y0 - level) / (y0 - y || 1)));
     };

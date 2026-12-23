@@ -94,6 +94,7 @@ export class Throwing {
   private owed = 0;
   private now = 0;
   private seen = -1;
+  private cells = -1;
   private lead = 0;
   /** How far off the throw being aimed comes down (m). */
   private range = 12;
@@ -129,6 +130,12 @@ export class Throwing {
   frame(view: View, hand: Hand | null, me: View['entities'][number] | null, now: number, dt: number, live: boolean, quality: QualityLevel): void {
     this.now = now;
     this.density = QUALITY[quality].particles;
+    // The shapes of a cell come after its ground, when the player is near.
+    const cells = this.host.cellChanges();
+    if (cells !== this.cells) {
+      this.cells = cells;
+      this.solids.forget();
+    }
     if (this.engine.gathered !== this.seen) {
       this.seen = this.engine.gathered;
       this.solids.forget();

@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { CELL_SIZE, type CellData, type ColliderShape, type PropKind, type WaterBody } from '../../content/world/format';
 import { QUALITY, type QualityLevel } from '../../render/quality';
 import type { ReadonlySimView } from '../../sim/view';
-import { stemOf } from './features';
+import { ROUND_ROOFS, stemOf } from './features';
+import { len } from './hydraulics';
 import { STILL, waterHit, waterLook } from './look';
 import { fallIn, modelsWithWater, waterIn, type ModelFall } from './modelShader';
 import { landing, type Drip, type ModelWater, type Pool, type Stream } from './modelWater';
@@ -28,7 +29,7 @@ export interface WaterHost {
   props: Readonly<Record<string, PropKind>>;
   camera: THREE.PerspectiveCamera;
   cells(cx: number, cz: number): CellData | null;
-  /** Changes whenever a cell loads or unloads. */
+  /** Changes whenever a cell loads or unloads, or gets its solid shapes. */
   cellChanges(): number;
   ground(x: number, z: number): number | null;
   /** The solid shapes of a loaded cell. */
@@ -63,6 +64,7 @@ interface Source {
   at: Placement;
   water?: ModelWater;
   fall?: ModelFall;
+  stem: string;
   d: number;
 }
 
@@ -131,7 +133,7 @@ export class WaterEngine {
     const c = this.host.camera.position;
     for (const p of this.ponds) {
       if (p.depth <= MURKY || c.y >= p.y || c.y < p.y - p.depth - 1) continue;
-      if (depthAcross(p, Math.sqrt((p.x - c.x) ** 2 + (p.z - c.z) ** 2)) > 0) return true;
+      if (depthAcross(p, len(p.x - c.x, p.z - c.z)) > 0) return true;
     }
     return false;
   }
@@ -285,7 +287,7 @@ export class WaterEngine {
         for (let i = 0; i + 4 < a.length; i += 5) {
           const d = Math.hypot(a[i] - focus.x, a[i + 2] - focus.z);
           if (d > (fall ? NEAR_FALL : NEAR)) continue;
-          sources.push({ at: { x: a[i], y: a[i + 1], z: a[i + 2], yaw: a[i + 3], scale: a[i + 4] }, water, fall, d });
+          sources.push({ at: { x: a[i], y: a[i + 1], z: a[i + 2], yaw: a[i + 3], scale: a[i + 4] }, water, fall, stem, d });
         }
       }
     }
@@ -307,7 +309,7 @@ export class WaterEngine {
     this.falls = sources.flatMap(({ fall, at }) => (fall ? [placeFall(fall, at)] : []));
     this.drips = sources.flatMap(({ water, at }) => water?.drips.map((d) => ({ ...d, ...turned(d, at), landed: -1 })) ?? []);
     const basins: Basin[] = [], bowls: Basin[] = [];
-    for (const { water, at } of sources) {
+    for (const { water, at, stem } of sources) {
       if (!water) continue;
       const top = at.y + at.scale * water.streams.reduce((y, s) => Math.max(y, s.y), -Infinity);
       const glows = water.streams.some((s) => s.glows), well = water.streams.length === 0;
@@ -316,7 +318,7 @@ export class WaterEngine {
       for (const p of water.pools) {
         const o = placePool(p, at);
         o.glows = glows;
-        bowls.push(well ? { ...o, depth: WELL * at.scale } : o);
+        bowls.push(well ? { ...o, depth: WELL * at.scale, roof: { yaw: at.yaw, round: ROUND_ROOFS.has(stem) } } : o);
         if (p !== widest) continue;
         basins.push(o);
         if (top > o.y) o.post = { r: o.r * POST, top };

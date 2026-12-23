@@ -1,4 +1,4 @@
-import { acrossSpeed } from './hydraulics';
+import { acrossSpeed, len } from './hydraulics';
 import { outTo, type PoolShape } from './modelWater';
 import type { SampleWater, WaterSample } from './RippleField';
 import { depthAcross, type Pond, type River } from './rivers';
@@ -21,6 +21,8 @@ export interface Basin {
   post?: { r: number; top: number };
   /** One that is not round: its shape, and the way its prop is turned. */
   shape?: PoolShape & { yaw: number };
+  /** A well's roof: the way its prop is turned, and whether it is a cone. */
+  roof?: { yaw: number; round: boolean };
   /** Its water shines by itself, and so does what splashes out of it. */
   glows?: boolean;
 }
@@ -85,7 +87,7 @@ export class WaterMap {
     this.nearPonds.length = 0;
     // An aimed throw comes here several times a frame, so nothing in these loops may make garbage: Math.hypot does.
     for (const p of this.ponds) {
-      const d = Math.sqrt((p.x - x) * (p.x - x) + (p.z - z) * (p.z - z));
+      const d = len(p.x - x, p.z - z);
       if (d >= reach * 1.5 + p.r + p.bank) continue;
       this.nearPonds.push(p);
       // Someone in a deep pool is at its surface, not on its bed 3.5 m down.
@@ -122,7 +124,7 @@ export class WaterMap {
       if (d < 1) this.set(out, b.y, b.depth * (1 - 0.3 * d * d), 0, 0);
     }
     for (const p of this.nearPonds) {
-      const d = Math.sqrt((p.x - x) * (p.x - x) + (p.z - z) * (p.z - z));
+      const d = len(p.x - x, p.z - z);
       if (d > p.r + p.bank || p.y > top || p.y < out.y) continue;
       const depth = depthAcross(p, d);
       if (depth <= 0) continue;

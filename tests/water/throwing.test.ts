@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { WaterBody } from '../../src/content/world/format';
+import type { ColliderShape, WaterBody } from '../../src/content/world/format';
 import { STILL, waterLook } from '../../src/world/water/look';
 import { THROWABLES } from '../../src/world/water/throwables';
 import type { Hand, Stage, Throwing } from '../../src/world/water/Throwing';
@@ -11,9 +11,10 @@ const open: { engine: WaterEngine }[] = [];
 afterEach(() => open.splice(0).forEach((o) => o.engine.dispose()));
 
 async function setup() {
+  const cell: { shapes?: ColliderShape[]; changes: number } = { changes: 0 };
   const engine = new WaterEngine({
-    bodies: [POND], range: 500, props: {}, camera: new THREE.PerspectiveCamera(), cells: () => null, cellChanges: () => 0,
-    ground: () => 4.4, obstacles: () => undefined, height: () => 900, upload: () => {},
+    bodies: [POND], range: 500, props: {}, camera: new THREE.PerspectiveCamera(), cells: () => null, cellChanges: () => cell.changes,
+    ground: () => 4.4, obstacles: (cx, cz) => (cx === 0 && cz === 0 ? cell.shapes : undefined), height: () => 900, upload: () => {},
   });
   open.push({ engine });
   const stage = { arm: vi.fn(), hand: vi.fn(() => false), sound: vi.fn(), say: vi.fn(), thump: vi.fn() } satisfies Stage;
@@ -32,7 +33,7 @@ async function setup() {
   // The first frame of all has no length.
   run(0.05);
   return {
-    engine, stage, toys, hand, me, run,
+    engine, stage, toys, hand, me, run, cell,
     out: () => toys.thrown.items.filter((i) => i.live),
     away: (on: boolean) => { away = on; },
     skip: (seconds: number) => { clock += seconds; },
@@ -216,6 +217,20 @@ describe('throwing', () => {
     r.hand.free = true;
     r.run(0.5);
     expect(r.out()).toHaveLength(1);
+  });
+
+  it('meets the walls of a cell that got its shapes after something flew there', async () => {
+    const w = await setup();
+    const land = () => { const { x, z } = w.out().at(-1)!; return [x, z]; };
+    w.toss(0.3);
+    w.run(0.6);
+    expect(land()[1]).toBeGreaterThan(17);
+    w.toys.thrown.clear();
+    w.cell.shapes = [{ kind: 'box', pos: [32, 6, 17], half: [6, 4, 0.5], yaw: 0 }];
+    w.cell.changes++;
+    w.toss(0.3);
+    w.run(0.6);
+    expect(land()[1]).toBeLessThan(16.5);
   });
 
   it('goes through all six things, and says which', async () => {

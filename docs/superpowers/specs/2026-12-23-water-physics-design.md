@@ -149,9 +149,11 @@ and drifts downstream with no rule that says so. A flat stone hitting at a low a
 speed: seven or eight hops and about 45 m at full strength.
 
 They bounce off the shapes the sim stands on (`solids.ts`), tilted steps and bridges too, and off a steep bank.
+What is wedged between a cliff and a bank, and gets nowhere for a second, counts as lying still.
 Three kinds of shape are wrong for water and are replaced: a fountain's solid drum (here a rim to land on and a
 post), the cliff boxes that reach over the last metres of a river, and boxes that hardly reach its surface. The
-wells are one cylinder up to the roof in the sim: here they are a stone rim, a gable roof, and water 2.5 m deep. A river stops short of the edge
+wells are one cylinder up to the roof in the sim: here they are a stone rim that also holds things in, a gable roof
+(in Bellmere a cone), and water 2.5 m deep. A river stops short of the edge
 it falls over, so its current is carried on to that edge (`Throwing.brink`), and light things are washed off
 the steps of a cascade and away from its foot. `shipped.test.ts` floats ducks, boats and balls down every river
 that ends in a fall, and compares the shapes with the sim's own.

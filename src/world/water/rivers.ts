@@ -1,6 +1,6 @@
 import type { WaterBody } from '../../content/world/format';
 import { bedOf } from './features';
-import { G, solveChannel, whiteness } from './hydraulics';
+import { G, smooth, solveChannel, whiteness } from './hydraulics';
 
 /**
  * Lays out the world's rivers and pools once, at load: how fast each stretch runs, where it turns
@@ -67,11 +67,6 @@ const ROW = 2.5;
 const JOIN = 4;
 /** The bake widens what it writes by this share of the bank. */
 const WIDENED = 0.35;
-
-export const smooth = (a: number, b: number, x: number): number => {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
 
 export function layWater(bodies: readonly WaterBody[]): { rivers: River[]; ponds: Pond[] } {
   const rivers: River[] = [], ponds: Pond[] = [];

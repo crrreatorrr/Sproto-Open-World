@@ -55,14 +55,17 @@ describe('what a thrown thing hits', () => {
     expect(setup([slab])([33, 1, 30], [-0.5, 0, 0], 0.1)).toBeNull();
   });
 
-  it('the rim of a square basin from outside, turned as it is, and not from inside or above', () => {
+  it('the rim of a square basin from outside and from its water, turned as it is, and not from above', () => {
     const yaw = 0.5, hit = setup([], [{ x: 30, y: 1, z: 30, r: 4, depth: 0.2, shape: { hx: 4, hz: 2, square: true, yaw } }]);
     const c = Math.cos(yaw), n = Math.sin(yaw), out = (d: number) => [30 + d * n, 1, 30 + d * c];
     const h = hit(out(4), [-3 * n, 0, -3 * c])!;
     expect(h.t).toBeCloseTo((4 - 2.16 - 0.2) / 3, 5);
     expect(h.nx).toBeCloseTo(n, 5);
     expect(h.nz).toBeCloseTo(c, 5);
-    expect(hit(out(0), [3 * n, 0, 3 * c])).toBeNull();
+    const inner = hit(out(0), [3 * n, 0, 3 * c])!;
+    expect(inner.t).toBeCloseTo((2 - 0.2) / 3, 5);
+    expect(inner.nx).toBeCloseTo(-n, 5);
+    expect(inner.nz).toBeCloseTo(-c, 5);
     expect(hit([30, 3, 30], [0, -2.5, 0])).toBeNull();
   });
 
@@ -96,10 +99,13 @@ describe('what a thrown thing hits', () => {
       expect(setup([drum], [basin])([32, 2, 30], [0, -1.2, 0])).toBeNull();
     });
 
-    it('stops what comes in under the rim, and lets out what is inside', () => {
+    it('stops what comes against its stone from outside, and from inside, but not over the top', () => {
       const hit = setup([drum], [basin]);
       expect(hit([25, 0.4, 30], [2, 0, 0])!.nx).toBeCloseTo(-1, 5);
-      expect(hit([32.5, 0.9, 30], [2, 0, 0])).toBeNull();
+      const inner = hit([32.5, 0.9, 30], [2, 0, 0])!;
+      expect(inner.nx).toBeCloseTo(-1, 5);
+      expect(32.5 + 2 * inner.t).toBeCloseTo(30 + 3.8 - 0.2, 5);
+      expect(hit([32.5, 1.3, 30], [2, 0, 0])).toBeNull();
     });
 
     it('has a figure in the middle, as high as its highest stream', () => {
@@ -126,7 +132,12 @@ describe('what a thrown thing hits', () => {
       const base: ColliderShape = { kind: 'box', pos: [30, 0.1, 30], half: [4.4, 0.1, 4.4], yaw: 0 };
       const pool: Basin = { x: 30, y: 0.2, z: 30, r: 4.1, depth: 0.16, shape: { hx: 4.1, hz: 4.1, square: true, yaw: 0 } };
       const hit = setup([base], [pool]);
-      for (const x of [33.9, 34, 34.05]) expect(hit([x, 0.25, 30], [0.01, 0, 0], 0.3)).toBeNull();
+      for (const x of [33.9, 34, 34.05]) {
+        const h = hit([x, 0.25, 30], [0.01, 0, 0], 0.3)!;
+        expect([h.t, h.deep, h.nx]).toEqual([0, 0, -1]);
+        // And it may always go back in.
+        expect(hit([x, 0.25, 30], [-0.01, 0, 0], 0.3)).toBeNull();
+      }
     });
 
     it('has a rim to land on, all the way round and no further', () => {
@@ -166,6 +177,40 @@ describe('what a thrown thing hits', () => {
     expect(left.nx).toBeLessThan(-0.3);
     expect(right.nx).toBeGreaterThan(0.3);
     expect(5 - 4 * left.t).toBeGreaterThan(2.5);
+  });
+
+  it('a round roof from any side, above and below (the Bellmere well)', () => {
+    const drum: ColliderShape = { kind: 'cylinder', pos: [30, 1.5, 30], radius: 1.65, height: 3 };
+    const well: Basin = { x: 30, y: 1, z: 30, r: 1.17, depth: 2.5, roof: { yaw: 0, round: true } }, hit = setup([drum], [well]);
+    const height = (d: number, a: number) => { const h = hit([30 + d * Math.cos(a), 5, 30 + d * Math.sin(a)], [0, -4, 0], 0.01); return h ? 5 - 4 * h.t : null; };
+    for (const a of [0, 0.8, 1.57, 2.5, 4]) {
+      // As its model stands: 3.28 a metre out, 2.93 at 1.6, and nothing past 1.95.
+      expect(Math.abs(height(1, a)! - 3.3)).toBeLessThan(0.1);
+      expect(Math.abs(height(1.6, a)! - 2.95)).toBeLessThan(0.1);
+      expect(height(2, a)).toBeNull();
+    }
+    const over = hit([31, 5, 30], [0, -4, 0], 0.1)!, below = hit([31, 2, 30], [0, 3, 0], 0.1)!;
+    expect(over.nx).toBeGreaterThan(0.3);
+    expect(over.ny).toBeGreaterThan(0.7);
+    expect(below.ny).toBeLessThan(-0.7);
+  });
+
+  it('a gable roof the way its well is turned', () => {
+    const drum: ColliderShape = { kind: 'cylinder', pos: [30, 1.5, 30], radius: 1.65, height: 3 };
+    const at = (yaw: number) => setup([drum], [{ x: 30, y: 1, z: 30, r: 1.17, depth: 2.5, roof: { yaw, round: false } }]);
+    const down = (hit: ReturnType<typeof setup>, x: number, z: number) => hit([30 + x, 5, 30 + z], [0, -3, 0], 0.01);
+    // Its slopes run out 1.7 m to each side, and only 1.2 m along the ridge.
+    expect(down(at(0), 1.5, 0)).not.toBeNull();
+    expect(down(at(0), 0, 1.5)).toBeNull();
+    expect(down(at(Math.PI / 2), 1.5, 0)).toBeNull();
+    expect(down(at(Math.PI / 2), 0, 1.5)).not.toBeNull();
+  });
+
+  it('the face of a cliff whose middle is far off, in another cell', () => {
+    const cliff: ColliderShape = { kind: 'box', pos: [30, 10, 46], half: [10, 31, 50], yaw: 0 };
+    const s = new Solids((cx, cz) => (cx === 0 && cz === 0 ? [cliff] : []), () => [], () => null), hit: Hit = { t: 0, nx: 0, ny: 0, nz: 0, deep: 0 };
+    expect(s.hit(30, 5, 98, 0, 0, -4, 0.2, hit)).toBe(true);
+    expect(hit.nz).toBeCloseTo(1, 5);
   });
 
   it('looks the shapes up once for things that lie apart, not again for each of them', () => {

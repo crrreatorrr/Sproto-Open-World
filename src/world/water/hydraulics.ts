@@ -120,7 +120,10 @@ export function standingWavelength(v: number): number {
   return (2 * Math.PI * v * v) / G;
 }
 
-const smooth = (a: number, b: number, x: number): number => {
+/** Math.hypot makes garbage, and this runs for every thing at every step. */
+export const len = (x: number, y: number, z = 0): number => Math.sqrt(x * x + y * y + z * z);
+
+export const smooth = (a: number, b: number, x: number): number => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };

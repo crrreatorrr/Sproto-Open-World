@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import type { ColliderShape } from '../../src/content/world/format';
 import type { Stream } from '../../src/world/water/modelWater';
 import type { FallFoot } from '../../src/world/water/Spray';
+import { Solids } from '../../src/world/water/solids';
 import { THROWABLES, throwVelocity } from '../../src/world/water/throwables';
 import { MOST, RATE, Thrown, foresee, type Item, type Stirs, type Surroundings } from '../../src/world/water/thrown';
 import type { Basin } from '../../src/world/water/WaterMap';
@@ -353,6 +355,89 @@ describe('a thrown thing', () => {
       expect(furthest).toBeLessThan(3.2);
       expect(it.x * side).toBeLessThan(3);
       expect(it.y).toBeLessThan(0.5);
+    }
+  });
+
+  /** On land, among solid shapes and fountains, as in the world. */
+  function place(ground: (x: number, z: number) => number, shapes: ColliderShape[] = [], bowls: Basin[] = []) {
+    const s = new Solids((cx, cz) => (cx === 0 && cz === 0 ? shapes : []), () => bowls, () => null), w = pool({ dry: true, bowls });
+    w.around.ground = ground;
+    w.around.solid = (x, y, z, dx, dy, dz, r, out) => s.hit(x, y, z, dx, dy, dz, r, out);
+    return w;
+  }
+  /** The most steps in a row in which it did not move, though it says it is fast. */
+  function frozen(w: ReturnType<typeof pool>, it: Item, seconds: number): number {
+    let most = 0, now = 0;
+    for (let i = 0; i < seconds * RATE; i++) {
+      const { x, y, z } = it;
+      w.thrown.update(1 / RATE + 1e-9);
+      now = Math.hypot(it.x - x, it.y - y, it.z - z) < 1e-4 && Math.hypot(it.vx, it.vy, it.vz) > 1 ? now + 1 : 0;
+      most = Math.max(most, now);
+    }
+    return most;
+  }
+
+  it('never hangs at the foot of a cave wall, whichever way it comes', () => {
+    // A corner of the Rootdeep as it ships: heights a metre apart, straight in between, from x = 4254 and z = 443.
+    const CAVE = [
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0.22, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [12.6, 7.81, 3.1, 0.23, 0, 0, 0, 0, 0, 0, 0],
+      [16, 16, 15.67, 12.63, 7.85, 3.53, 0.66, 0, 0, 0, 0], [16, 16, 16, 16, 16, 15.86, 13.74, 9.96, 5.65, 1.97, 0.07],
+      [16, 16, 16, 16, 16, 16, 16, 16, 16, 15.16, 12.13], [16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16],
+    ];
+    const at = (i: number, k: number) => CAVE[Math.min(6, Math.max(0, k))][Math.min(10, Math.max(0, i))];
+    const ground = (x: number, z: number) => {
+      const i = Math.floor(x), k = Math.floor(z), u = x - i, v = z - k;
+      return (at(i, k) * (1 - u) + at(i + 1, k) * u) * (1 - v) + (at(i, k + 1) * (1 - u) + at(i + 1, k + 1) * u) * v;
+    };
+    let most = 0;
+    for (const id of ['ball', 'rock', 'stone', 'duck']) for (let n = 0; n < 60; n++) {
+      const w = place(ground), a = 1.7 + (n % 12) * 0.12;
+      most = Math.max(most, frozen(w, w.thrown.throw({ ...kind(id), fuse: undefined }, 7 + (n % 5) * 0.83, 1.7, 1 + (n % 7) * 0.17, 11 * Math.cos(a), 0.27, 11 * Math.sin(a)), 3));
+    }
+    expect(most).toBeLessThan(6);
+  });
+
+  it('comes to rest where it is wedged between a cliff and a steep bank, and then goes', () => {
+    const cliff: ColliderShape = { kind: 'box', pos: [30, 5, 20], half: [6, 9, 5], yaw: 0 };
+    const w = place((_x, z) => Math.min(8, Math.max(0, (z - 25.1) * 19)), [cliff]), it = w.thrown.throw(kind('rock'), 29.2, 9.5, 25.7, 0, -1, -1);
+    w.run(8);
+    expect(Math.hypot(it.vx, it.vy, it.vz)).toBeLessThan(0.3);
+    expect(it.left).toBeLessThan(14);
+    // And what then knocks against it still sets it going, along the cliff.
+    const x = it.x;
+    it.vx = 1.5;
+    it.calm = 0;
+    w.run(0.5);
+    expect(it.x - x).toBeGreaterThan(0.2);
+  });
+
+  const drum: ColliderShape = { kind: 'cylinder', pos: [30, 1.5, 30], radius: 1.65, height: 3 };
+  const WELL: Basin = { x: 30, y: 0.99, z: 30, r: 1.17, depth: 2.5, roof: { yaw: 0, round: true } };
+
+  it('goes into a well over its stone, and not out through it', () => {
+    for (const k of THROWABLES) for (let n = 0; n < 24; n++) {
+      const w = place(() => 0, [drum], [WELL]), a = (n / 24) * 2 * Math.PI, far = 3.4 + (n % 4) * 0.6, fast = k.speed * (0.5 + (n % 3) * 0.25), t = far / fast;
+      const it = w.thrown.throw({ ...k, fuse: undefined }, 30 + far * Math.cos(a), 1.7, 30 + far * Math.sin(a), -fast * Math.cos(a), (0.99 - 1.7) / t + 4.905 * t, -fast * Math.sin(a));
+      let inside = false;
+      for (let i = 0; i < 3 * RATE; i++) {
+        w.thrown.update(1 / RATE + 1e-9);
+        const d = Math.hypot(it.x - 30, it.z - 30);
+        // Off its water a stone may still leap out over the top.
+        if (it.y > 1.11) inside = false;
+        else if (d < 1.17) inside = true;
+        // In the stone, well below its top.
+        if (inside && it.y < 1.0) expect(d).toBeLessThan(1.2);
+      }
+    }
+  });
+
+  it('lies on a rim of stone as on the ground: at rest, flat, and not for longer', () => {
+    for (const id of ['boat', 'rock', 'stone', 'duck']) {
+      const w = place(() => 0, [drum], [WELL]), k = kind(id), it = w.thrown.throw(k, 31.41, 1.5, 30, 0, 0, 0);
+      w.run(3);
+      expect(it.lies, id).toBe(true);
+      expect(it.y - 1.11, id).toBeCloseTo(k.skips ? 0.35 * k.r : k.r, 2);
+      expect(it.left, id).toBeLessThan(14);
     }
   });
 
