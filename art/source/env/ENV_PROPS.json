@@ -597,6 +597,10 @@
       "kit": "waterfalls",
       "landmark": true
     },
+    "wf_crystal_lantern": {
+      "kit": "enchanted",
+      "landmark": false
+    },
     "wf_crystals": {
       "kit": "waterfalls",
       "landmark": false
@@ -621,6 +625,10 @@
       "kit": "waterfalls",
       "landmark": false
     },
+    "wf_moon_rug": {
+      "kit": "enchanted",
+      "landmark": false
+    },
     "wf_oculus_fountain": {
       "kit": "enchanted",
       "landmark": true
@@ -643,6 +651,10 @@
     },
     "wf_stone_steps": {
       "kit": "waterfalls",
+      "landmark": false
+    },
+    "wf_telescope": {
+      "kit": "enchanted",
       "landmark": false
     },
     "wf_vines": {

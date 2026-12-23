@@ -250,6 +250,15 @@
   "town_stairs": {
     "landmark": false
   },
+  "wf_crystal_lantern": {
+    "landmark": false
+  },
+  "wf_moon_rug": {
+    "landmark": false
+  },
+  "wf_telescope": {
+    "landmark": false
+  },
   "wf_rope_bridge": {
     "landmark": true
   },
