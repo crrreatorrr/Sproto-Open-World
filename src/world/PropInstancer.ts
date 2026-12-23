@@ -273,6 +273,12 @@ export class PropInstancer {
       r.far = Math.max(r.far, Math.min(120 * this.scale, coverageM(this.rings)));
       r.edge = 17;
     }
+    // These beds have thousands of triangles per clump. Retain the painted
+    // petals up close and use the matching silhouettes across the square.
+    if (kind.lod1Path && /^(mtn_wildflowers|frostspine_snowberry|wet_iris_clump|wet_fiddlehead_patch|wet_buttercup_bank|zen_azalea)$/.test(key)) {
+      r.hd = Math.min(r.hd, 22 * this.scale);
+      r.band = Math.min(r.band, 5 * this.scale);
+    }
     return NO_SHADOW.has(key) ? { ...r, casts: false } : r;
   }
 
