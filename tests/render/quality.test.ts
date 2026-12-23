@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import type { HitFx } from '../../src/render/fx/HitFx';
-import { QUALITY, applyQuality } from '../../src/render/quality';
+import { QUALITY, applyQuality, smallTextures } from '../../src/render/quality';
 import { smallScreenCap, type Renderer } from '../../src/render/Renderer';
 
 describe('what a graphics quality costs', () => {
@@ -21,6 +21,21 @@ describe('what a graphics quality costs', () => {
     apply('low');
     expect(dispose).toHaveBeenCalledTimes(1);
     expect(r.sun.shadow.map).toBeNull();
+  });
+
+  it('halves textures only on Low, and not when the settings row steps through it', () => {
+    // Every level the row shows, then Settings closing on the last one: what is loaded small on the way.
+    const steps = (start: boolean, ...levels: ('low' | 'medium' | 'high')[]) => {
+      const seen: boolean[] = [];
+      let small = start;
+      for (const level of levels) seen.push((small = smallTextures(small, level, false)));
+      return [...seen, smallTextures(small, levels.at(-1)!, true)];
+    };
+    expect(steps(false, 'low', 'medium', 'high'), 'a computer, from Automatic to High').toEqual([false, false, false, false]);
+    expect(steps(false, 'low'), 'and to Low').toEqual([false, true]);
+    // Leaving Low, the higher quality asks for more models at once: they load whole.
+    expect(steps(true, 'low', 'medium', 'high'), 'a phone, from Automatic to High').toEqual([true, false, false, false]);
+    expect(steps(true, 'medium', 'low'), 'and back to Low').toEqual([false, false, true]);
   });
 
   it('gives a phone\'s small window a sharper picture than one pixel per CSS pixel, and no other window', () => {

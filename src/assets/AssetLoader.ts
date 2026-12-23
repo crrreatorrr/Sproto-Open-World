@@ -63,8 +63,8 @@ export class AssetLoader {
 
   /**
    * Halve the large textures of every model loaded from now on (assets/halfTextures.ts): Low graphics
-   * quality, for the memory. What has loaded already stays as it is until the next visit, so App sets
-   * this only once Settings closes, not for a level the player steps through on the way to another.
+   * quality, for the memory. What has loaded already stays as it is until the next visit, so App is
+   * careful when it turns this on (render/quality.ts `smallTextures`).
    */
   smallTextures = false;
 

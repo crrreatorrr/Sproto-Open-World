@@ -124,9 +124,9 @@ function pointInBox(
   );
 }
 
-/** An unused switch, with the player close enough to work it. */
+/** An unused switch, with the player close enough to work it, and the dungeon not yet cleared. */
 function canWork(state: DungeonSessionState, mech: DungeonMechanismDef, playerPos: Vec3Tuple): boolean {
-  return mech.kind === 'switch' && !state.activatedSwitches.includes(mech.id) && pointInBox(playerPos, mech.pos, mech.size, 1.5);
+  return !state.cleared && mech.kind === 'switch' && !state.activatedSwitches.includes(mech.id) && pointInBox(playerPos, mech.pos, mech.size, 1.5);
 }
 
 /** The switch that pressing Interact here would work (`stepDungeon`), for the prompt; null when there is none. */

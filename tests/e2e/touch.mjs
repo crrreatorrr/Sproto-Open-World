@@ -622,7 +622,7 @@ async function menu() {
   await p.close();
 }
 
-/** The quality row steps through Low. Only the level Settings closes on may decide the size textures load at. */
+/** The quality row steps through Low. Textures load small only once Settings closes on it, and whole as soon as it is left. */
 async function qualitySteps(p) {
   const small = () => p.page.evaluate(() => window.__qa.app.assets.smallTextures);
   const visit = async (taps, what, during, after) => {
@@ -638,11 +638,11 @@ async function qualitySteps(p) {
     await p.tapText('Back');
     await p.tapText('Resume');
     await p.frames(6);
-    check(seen.length === taps && seen.every((s) => s.endsWith(String(during))) && (await small()) === after, what, `${seen.join(', ')}, then ${await small()}`);
+    check(seen.join(', ') === during && (await small()) === after, what, `${seen.join(', ')}, then ${await small()}`);
   };
-  await visit(3, 'a phone set to High loads whole textures once Settings closes', true, false);
-  await visit(3, 'and Low on the way from High to Medium halves none', false, false);
-  await visit(2, 'and back on Automatic a phone loads small ones again', false, true);
+  await visit(3, 'a phone loads whole textures as soon as it leaves Low for High', 'low true, medium false, high false', false);
+  await visit(3, 'and Low on the way from High to Medium halves none', 'auto false, low false, medium false', false);
+  await visit(2, 'and back on Automatic a phone loads small ones again', 'high false, auto false', true);
 }
 
 /** Each dungeon with a wall switch: beside it the prompt shows, and a tap works it. */

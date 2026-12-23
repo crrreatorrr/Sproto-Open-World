@@ -310,6 +310,8 @@ describe('DungeonDirector (pure simulation state machine)', () => {
         const after = stepDungeon(s, at, false, 0, true).state;
         expect(after.activatedSwitches.includes(m.id), `${m.id} pressed ${dx} m off`).toBe(near);
         expect(switchInReach(after, at)).toBeNull();
+        expect(switchInReach({ ...s, cleared: true }, at), 'a cleared dungeon takes no more presses').toBeNull();
+        expect(stepDungeon({ ...s, cleared: true }, at, false, 0, true).state.activatedSwitches).toEqual([]);
       }
     }
 

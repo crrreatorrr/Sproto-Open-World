@@ -42,6 +42,7 @@ import { HitFx, type SparkStyle } from '../render/fx/HitFx';
 import { isSoftPowerHit, powerSpark } from '../render/fx/powerSpark';
 import { deviceQuality } from '../render/autoQuality';
 import type { PortraitStudio } from '../render/PortraitStudio';
+import { smallTextures } from '../render/quality';
 import { Renderer } from '../render/Renderer';
 import { ResolutionGovernor } from '../render/resolutionGovernor';
 import { warmModel } from '../render/warm';
@@ -383,7 +384,7 @@ export class App {
       cells: MODE === 'world' ? (cx, cz) => this.stream?.streamer?.grassSource(cx, cz)?.json ?? null : null,
     });
     this.applySettings(this.settings);
-    this.settleTextures();
+    this.pickTextures(true);
     this.nav = new MenuNav(this.input);
     this.menus = new Menus(ui, this.nav, this.input, {
       play: (cls) => {
@@ -423,7 +424,7 @@ export class App {
         this.applySettings(s);
         saveSettings(s);
       },
-      settingsClosed: () => this.settleTextures(),
+      settingsClosed: () => this.pickTextures(true),
       controlsChanged: (p) => {
         applyControlPrefs(p);
         saveControlPrefs(p);
@@ -601,6 +602,8 @@ export class App {
   }
 
   private applySettings(s: Settings): void {
+    // Before the view widens and asks for more models.
+    this.pickTextures(false);
     this.rig.mouseScale = s.mouseSensitivity;
     this.rig.padScale = s.padSensitivity;
     this.rig.invertY = s.invertY;
@@ -612,12 +615,9 @@ export class App {
     this.input.touch.lookGain = (TOUCH_LOOK_GAIN * s.touchSensitivity) / s.mouseSensitivity;
   }
 
-  /**
-   * What size textures load at from now on. Low halves the large ones, and a model keeps what it loaded
-   * with. So this waits for Settings to close: from Automatic to High the row steps through Low.
-   */
-  private settleTextures(): void {
-    this.assets.smallTextures = deviceQuality(this.settings.quality) === 'low';
+  /** `settled`: at start-up and when Settings closes, not at each step through its rows. */
+  private pickTextures(settled: boolean): void {
+    this.assets.smallTextures = smallTextures(this.assets.smallTextures, deviceQuality(this.settings.quality), settled);
   }
 
   /**

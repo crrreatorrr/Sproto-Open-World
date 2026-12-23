@@ -112,7 +112,8 @@ It already drew two rings of the world, kept props to 120 m, had no shadows and 
 - **Grass grows to 60% of the distance** (`src/world/GrassField.ts`), as thick as before near the player.
 - **Models' textures over 512 px load at half size** (`src/assets/halfTextures.ts`). A change of quality in play
   counts only for models loaded after it: going from Low to High, the ones already loaded stay soft until a
-  reload. The settings screen doesn't say so, because its rows have no place for a note.
+  reload. The settings screen doesn't say so, because its rows have no place for a note. Going to Low counts
+  once Settings closes, so stepping through Low to another level halves nothing.
 - **The shadow map is let go** when Medium turns to Low.
 - **A small window gets a sharper picture** (`src/render/Renderer.ts` `smallScreenCap`): 1.35 pixels per CSS pixel
   at 844 × 390, not 1, which is 1.8 times the pixels. One was blurred on a phone. This spends the GPU time

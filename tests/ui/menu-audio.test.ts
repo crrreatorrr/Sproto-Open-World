@@ -128,7 +128,7 @@ describe('M through the menus', () => {
     const quality = { dataset: { setting: 'quality' } } as unknown as HTMLElement;
     for (let i = 0; i < 3; i++) menus.settings.onAdjust!(quality, 1);
     expect(applied.map((s) => s.quality)).toEqual(['low', 'medium', 'high']);
-    // App picks the size textures load at only now, so Low on the way through halves none.
+    // App waits for this before it loads small textures for Low (render/quality.ts `smallTextures`).
     expect(closed).not.toHaveBeenCalled();
     menus.settings.onClose!();
     expect(closed).toHaveBeenCalledTimes(1);
