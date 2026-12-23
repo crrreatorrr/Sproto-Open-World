@@ -59,6 +59,8 @@ The near meshes use one extra material called `fx_water_spring`. Keep its UVs du
 
 Keep the glass (0.755), star (0.758) and lamp (0.764) UV values distinct when adjusting the shared shader. The instancer selects `rainWater.ts` for `zen_fountain` and `auroraWater.ts` for `mountains_fountain`. Both use the world water clock.
 
+Drifting Spores uses the Rootdeep variant of `patchSpringWater`. Its spiral streams occupy 0.47–0.494. Its lip, gills and floating caps reuse part of the glass and lamp range, so keep the two shader cache keys distinct.
+
 ### Pearl Tide in Bellmere
 
 Run Blender in background mode with `-P art/tools/env/enchanted/springs.py -- bellmere_fountain` to generate both levels from `pearl.py`. Follow with `node tools/build-env-props.mjs enchanted` and `npm run bake:districts` to update the compressed meshes and market lighting. Use `bellmere_fountain` at the existing market location, facing +Z at scale 1.25.
