@@ -136,7 +136,7 @@
 {"_":"Pearl Tide court. The east standard sits between the shopper and villager paths at z234 and z238."},
 {"key":"bellmere_mosaic","at":[752.5,243],"yaw":0,"scale":1,"ground":"center"},
 {"key":"bellmere_standard","at":[744.8,234.64],"yaw":18,"scale":1.24,"ground":"center"},
-{"key":"bellmere_standard","at":[763.25,236],"yaw":-14,"scale":1.24,"ground":"center"},
+{"key":"bellmere_standard","at":[760.2,234.64],"yaw":-14,"scale":1.24,"ground":"center"},
 {"key":"bellmere_standard","at":[735,227.4],"yaw":52,"scale":1,"ground":"center"},
 {"key":"bellmere_standard","at":[788.75,230],"yaw":-60,"scale":1,"ground":"center"},
 {"key":"bellmere_standard","at":[739.15,252.52],"yaw":140,"scale":0.94,"ground":"center"},
