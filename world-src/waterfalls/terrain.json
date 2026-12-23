@@ -7231,6 +7231,7 @@
       "height": 64,
       "strength": 1
     },
+    {"id": "mistwatch_spring", "shape": {"circle": [1360, 1591, 5.75]}, "falloff": 3.8, "height": 17.08, "strength": 1},
     {"id": "mistwatch_shelf", "shape": {"rect": [1349, 1604, 1375, 1614]}, "falloff": 9, "height": 17.12, "strength": 1}
   ],
   "paths": [

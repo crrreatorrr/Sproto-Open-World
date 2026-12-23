@@ -549,6 +549,10 @@
       "kit": "waterfalls",
       "landmark": false
     },
+    "wf_oculus_fountain": {
+      "kit": "enchanted",
+      "landmark": true
+    },
     "wf_pine": {
       "kit": "trees",
       "landmark": false

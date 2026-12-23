@@ -43,6 +43,7 @@ export const EMITTERS: Readonly<Record<string, EmitterDef>> = {
   pacha_fountain: em('amb_em_fountain', 3, 25),
   bellmere_fountain: em('amb_em_fountain', 3, 25),
   fountain: em('amb_em_fountain', 3, 25),
+  wf_oculus_fountain: em('amb_em_fountain', 3, 23),
   zen_fountain: em('amb_em_fountain', 3, 19),
   zen_koi: em('amb_em_fountain', 3, 18, 10),
   frost_beacon: em('amb_em_campfire', 2, 20, 0, (f) => (f['beacon.lit'] ?? 0) !== 0),
