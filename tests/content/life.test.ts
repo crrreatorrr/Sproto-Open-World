@@ -304,11 +304,13 @@ describe('life: every region but Pacha', () => {
   });
 
   it('every crowd this pack adds walks dry ground clear of props', () => {
-    // L2's first five (the Sproutvale green and fields, the Bellmere market and plaza) brush props, theirs to settle.
+    // Include the older Palace Green loops now that they skirt the fountain steps.
+    const green = CROWD_SPOTS.filter((c) => c.id.startsWith('sproutvale_green_'));
+    expect(green).toHaveLength(2);
     const LIFE_CROWDS = CROWD_SPOTS.slice(CROWD_SPOTS.findIndex((c) => c.id === 'sproutvale_orchard_hands'));
     expect(LIFE_CROWDS).toHaveLength(13);
     const problems: string[] = [];
-    for (const c of LIFE_CROWDS) {
+    for (const c of [...green, ...LIFE_CROWDS]) {
       const pts = c.path.length > 2 ? [...c.path, c.path[0]] : c.path;
       for (let i = 0; i + 1 < pts.length; i++) {
         const [ax, az] = pts[i], [bx, bz] = pts[i + 1];

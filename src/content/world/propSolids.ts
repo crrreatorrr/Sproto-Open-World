@@ -63,8 +63,11 @@ const rope = (half: number, width: number, sag: number, y: number) =>
 const PROFILES: Record<string, LocalShape[]> = {
   // The broad basins are low enough to jump onto. Upper bowls have their own narrower solids.
   sprout_fountain: [
-    post(0, 0, 3, 0, 0.815), post(0, 0, 0.49, 0.8, 1.56), post(0, 0, 1.3, 1.56, 2),
-    post(0, 0, 0.62, 2, 3.04), post(0, 0, 0.19, 3.04, 3.65),
+    // Palace Green has two shallow treads outside the raised sitting rim.
+    post(0, 0, 5.32, 0, 0.15), post(0, 0, 5, 0.15, 0.32), post(0, 0, 4.64, 0.32, 0.966),
+    post(0, 0, 0.78, 0.96, 1.88), post(0, 0, 1.65, 1.88, 2.18), post(0, 0, 2.34, 2.18, 2.83),
+    post(0, 0, 0.53, 2.83, 3.18), post(0, 0, 1.26, 3.18, 3.76), post(0, 0, 0.715, 3.76, 4.51),
+    post(0, 0, 0.37, 4.51, 5.94),
   ],
   bellmere_fountain: [
     post(0, 0, 3.5, 0, 0.815), post(0, 0, 0.54, 0.8, 1.58), post(0, 0, 1.57, 1.58, 2.04),

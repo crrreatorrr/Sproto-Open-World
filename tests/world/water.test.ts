@@ -105,6 +105,9 @@ describe('WaterLayer', () => {
     expect(shader.uniforms).toHaveProperty('uWaterTime', waterClock);
     expect(shader.vertexShader).toContain('transformed.y +=');
     expect(shader.fragmentShader).toContain('vSpringUv');
+    expect(shader.fragmentShader.indexOf('#include <normal_fragment_begin>')).toBeLessThan(
+      shader.fragmentShader.indexOf('float facet ='),
+    );
   });
 
   it('tints a kit glow material by its vertex colours, once', () => {

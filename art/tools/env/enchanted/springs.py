@@ -67,7 +67,7 @@ class Spring(Green):
     def jet(self, r0, z0, r1, z1, rise, width, phase):
         # A ballistic trajectory with the apex fixed by the initial vertical speed.
         # The widening velocity at the foot of the arc narrows its cross section.
-        steps, sides = (4,3) if self.far else (11,6)
+        steps, sides = (4,3) if self.far else ((10,4) if self.vale else (11,6))
         vz = sqrt(2*9.81*rise)
         duration = (vz+sqrt(vz*vz+2*9.81*(z0-z1)))/9.81
         speed = (r1-r0)/duration
@@ -87,7 +87,7 @@ class Spring(Green):
                              (FOAM,'73e0e6',AQUA,'3ba9c8','8ce4e2','c3f5ec')[(k+phase)%6],
                              [(u,a),(v,a),(v,b),(u,b)])
             last = row
-        self.splash(0,-r1,z1,.31 if width>.08 else .215)
+        self.splash(0,-r1,z1,.31 if width>.08 else .215,small=self.vale)
 
     def masonry(self, inner, outer, z, h, count, stagger, palette):
         # Cut stone blocks with a bevel, a shaded reveal and a solid mortar backing.
@@ -121,8 +121,8 @@ class Spring(Green):
 
     def fountain(self):
         # A low sitting rim, darker glazed recess and a segmented upper coping.
-        r = 3 if self.vale else 3.5
-        count = 24 if self.vale else 32
+        r = 3.5
+        count = 32
         self.frame()
         if self.far:
             self.lathe(0,0,[(0,r,PLINTH),(.23,r,SHADE),(.28,r-.18,LIMESTONE),
@@ -135,14 +135,14 @@ class Spring(Green):
             self.skin(ring(r-.485,.74,count),ring(r-.485,.55,count),self.dark)
             for i in range(count):
                 self.frame(angle=(i+.5)*tau/count)
-                if i%3==0 and self.vale or not self.vale and i%4==0:
+                if i%4==0:
                     self.insignia(-r+.11,.455,.215)
                 else:
                     self.kite(0,-(r-.22)*cos(pi/count)-.008,.446,.085,.081,GOLD)
         self.pool(r-.435,.769 if self.far else .69,16 if self.far else count)
 
-        # Scalloped bowls on fluted columns. Sproutvale uses leaves and Bellmere uses gilded rays.
-        tiers = [(1.29,2.00,2.05,8),(.62,3.04,1.005,5)] if self.vale else [
+        # Bellmere’s scalloped bowls on fluted columns with gilded rays.
+        tiers = [
             (1.56,2.04,2.51,10),(.89,3.27,1.345,7),(.46,4.24,.735,4)]
         bottom = .645
         for idx,(size,z,impact,spouts) in enumerate(tiers):
@@ -179,22 +179,13 @@ class Spring(Green):
         self.frame()
         self.lathe(0,0,[(bottom,.165,BRASS),(bottom+.29,.117,self.dark),
                         (bottom+.38,.16,GOLD)],8)
-        if self.vale:
-            for j in range(5):
-                self.frame(angle=tau*j/5)
-                self.blade((0,0,bottom+.18),(0,-.445,bottom+.77),
-                           (.163,0,0),JADE,LIME)
-            self.frame()
-            self.crest(bottom+.54,2.55)
-        else:
-            self.jewel(0,0,bottom+.57,.295,'50c3cf')
-            if not self.far:
-                for j in range(4):
-                    self.frame(angle=pi*j/2)
-                    self.star(0,-.148,bottom+.86,.334,GOLD)
-            self.frame()
-            self.rod((0,0,bottom+.5),(0,0,bottom+1.05),.036,GOLD,5)
-
+        self.jewel(0,0,bottom+.57,.295,'50c3cf')
+        if not self.far:
+            for j in range(4):
+                self.frame(angle=pi*j/2)
+                self.star(0,-.148,bottom+.86,.334,GOLD)
+        self.frame()
+        self.rod((0,0,bottom+.5),(0,0,bottom+1.05),.036,GOLD,5)
 
     def pulley(self):
         for side in SIDES:
@@ -327,12 +318,13 @@ class Spring(Green):
 
 
 if __name__ == '__main__':
+    from enchanted.crown import Crown
     names = ('sprout_fountain','bellmere_fountain','sprout_well','bellmere_well','river_well')
     for name in ek.only_args() or names:
         assert name in names
         for distant in (False,True):
             ek.reset()
-            model=Spring(name,distant)
+            model=(Crown if name=='sprout_fountain' else Spring)(name,distant)
             fountain=name.endswith('_fountain')
             if fountain:model.fountain()
             else:model.well()

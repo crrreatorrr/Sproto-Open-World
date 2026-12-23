@@ -295,8 +295,8 @@ export function patchVertexColorGlow(m: THREE.Material): void {
 }
 
 /**
- * Animated water in the village basins. springs.py packs pools, jets, splash patches and
- * individual droplets into four U bands of a single opaque primitive. Jet V is normalized
+ * Animated water in the village basins. springs.py and crown.py pack pools, jets, splash
+ * patches, ornaments and drops into UV bands of one opaque primitive. Jet V is normalized
  * flight time. The existing world clock drives every instance without particle updates.
  */
 export function patchSpringWater(m: THREE.Material): void {
@@ -314,7 +314,7 @@ varying vec3 vSpringPoint;`;
       .replace('#include <begin_vertex>', `#include <begin_vertex>
   vSpringUv = uv;
   vSpringPoint = position;
-  if (uv.x > 0.75) {
+  if (uv.x > 0.80) {
     float seed = (uv.x - 0.81) / 0.18;
     float angle = seed * 6.2831853;
     float duration = 0.28 + 0.32 * uv.y;
@@ -324,7 +324,7 @@ varying vec3 vSpringPoint;`;
   }`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>' + parameters)
-      .replace('#include <color_fragment>', `#include <color_fragment>
+      .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
   float t = uWaterTime;
   float glint = 0.0;
   vec2 p = vSpringPoint.xz;
@@ -337,6 +337,27 @@ varying vec3 vSpringPoint;`;
     glint = 0.32 * smoothstep(1.18, 2.0, wave + 0.35 * ripple);
     diffuseColor.rgb *= 0.97 + 0.085 * ripple + 0.075 * wave;
     glint += 0.32 * smoothstep(0.90, 1.0, ripple) * (1.0 - smoothstep(0.22, 0.98, radius));
+    if (vSpringUv.x > 0.235) {
+      // Two moving interference patterns paint the golden caustics.
+      vec2 q = p * 6.0 + 0.45 * vec2(sin(2.0*p.y + t), cos(3.0*p.x - t));
+      float line = abs(sin(q.x + wave * 0.72) + cos(q.y + ripple * 0.17));
+      float light = 1.0 - smoothstep(0.01, 0.146, line);
+      diffuseColor.rgb *= vec3(0.7, 0.82, 0.88);
+      diffuseColor.rgb += light * vec3(0.24, 0.37, 0.14);
+      glint *= 0.54;
+    }
+  } else if (vSpringUv.x < 0.285) {
+    // Crown of Petals spillways. Across the ribbon, break the falling
+    // highlights into narrow streaks with different speeds and phases.
+    float x = (vSpringUv.x - 0.255) / 0.024;
+    float v = vSpringUv.y;
+    float stripe = x * 31.0 + sin(x * 16.0 + v * 4.0 - t * 3.0);
+    float stream = sin(stripe) + sin(1.71 * stripe + v * 3.0);
+    float flash = sin(24.0 * v - 33.0 * t + 2.3 * stream);
+    glint = 0.01 + 0.35 * smoothstep(0.68, 1.86, stream)
+          + 0.21 * smoothstep(0.73, 1.0, flash)
+          + 0.46 * smoothstep(0.41, 0.50, abs(x - 0.5))
+          + 0.32 * smoothstep(0.79, 1.0, v);
   } else if (vSpringUv.x < 0.5) {
     float along = vSpringUv.y;
     float thread = vSpringUv.x * 74.0 + vSpringPoint.y;
@@ -348,12 +369,24 @@ varying vec3 vSpringPoint;`;
     float crest = sin(19.0 * r - 14.0 * t + 0.5 * sin(10.0 * hit.y + t * 4.0));
     glint = (1.0 - smoothstep(0.65, 1.0, r)) * (0.9 - 0.49 * r + 0.34 * crest);
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.056, 0.48, 0.55), smoothstep(0.45, 1.0, r));
+  } else if (vSpringUv.x < 0.782) {
+    // The stationary cut crystal catches a travelling glint on each facet.
+    float facet = dot(normalize(vViewPosition), normal);
+    float spark = sin(4.0 * t + 13.0 * facet + 7.0 * vSpringUv.y);
+    glint = 0.52 * smoothstep(0.92, 1.0, spark) + 0.32 * pow(max(0.0, 1.0 - abs(facet)), 3.0);
+    totalEmissiveRadiance += diffuseColor.rgb * 0.56;
+  } else if (vSpringUv.x < 0.80) {
+    // Warm reflected light on bevels and the folded leaves below the finial.
+    vec3 reflected = reflect(-normalize(vViewPosition), normal);
+    float shine = smoothstep(0.68, 0.99, cos(9.0 * reflected.y + 2.0 * reflected.x));
+    totalEmissiveRadiance += diffuseColor.rgb * (0.12 + 0.29 * shine)
+                           + vec3(0.3, 0.142, 0.019) * shine;
   } else {
     glint = 0.74;
   }
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.84, 1.0, 0.98), clamp(glint, 0.0, 1.0));
   totalEmissiveRadiance += diffuseColor.rgb * (0.23 + 0.28 * glint);`);
   };
-  m.customProgramCacheKey = () => 'spring-water-v1';
+  m.customProgramCacheKey = () => 'spring-water-v2';
   m.needsUpdate = true;
 }
