@@ -1,6 +1,12 @@
 {
  "seed": 20261208,
  "kinds": {
+  "pacha_fountain": {
+   "model": "pacha_fountain",
+   "collider": { "kind": "cylinder", "radius": 3.44, "height": 1.01 },
+   "footprint": 3.72,
+   "landmark": true
+  },
   "pacha_wizards_spire": {
    "model": "pacha_wizards_spire",
    "collider": {
@@ -290,6 +296,7 @@
   }
  },
  "place": [
+  {"key": "pacha_fountain", "at": [5527, 136.7], "yaw": -73, "scale": 1, "ground": "min"},
   {
    "key": "pacha_moon_gate",
    "at": [

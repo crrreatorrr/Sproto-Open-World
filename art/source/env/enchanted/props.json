@@ -65,6 +65,9 @@
   "pacha_floating_tomes": {
     "landmark": false
   },
+  "pacha_fountain": {
+    "landmark": true
+  },
   "pacha_library_shelf": {
     "landmark": false
   },

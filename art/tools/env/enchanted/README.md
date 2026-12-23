@@ -50,3 +50,9 @@ Run `npm test -- tests/render/enchanted-buildings.test.ts tests/render/worldBatc
 ## Fountain and well water
 
 The near meshes use one extra material called `fx_water_spring`. Keep its UVs during compression. The U coordinate selects the effect. Ordinary pools use 0.01–0.23, jets 0.29–0.46, splash discs 0.53–0.73 and spray 0.81–0.99. Palace Green adds four ranges in the gaps. Its sunlit pools use 0.239–0.247, broad spillways 0.255–0.279, cut gems 0.772 and polished gold 0.791. Keep the last two stationary in the vertex shader. Jet V is the elapsed fraction of a parabolic flight. Droplets share one UV across every vertex of a drop so the shader moves them together. The vertex and fragment patches in `src/world/Water.ts` run on the shared water clock. Distant meshes use painted water without the shader.
+
+### Folded Pages
+
+Run `blender -b --factory-startup --python-exit-code 1 -P art/tools/env/enchanted/folios.py` from the repository root to rebuild both Pacha fountain meshes. Each row in `BOOKS` sets the front of the gutter and the dimensions and tilt of its leaves. When moving a book, check the spillway landing points in `Folios.fountain` against the receiving page. The gold spiral uses U = 0.512 and the luminous eight-point star uses U = 0.758.
+
+After rebuilding, run `node tools/build-env-props.mjs enchanted`, `npm run bake:world -- pacha`, `node tools/bake-map.mjs pacha` and `npm run bake:districts` in order.

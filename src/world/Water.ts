@@ -351,7 +351,7 @@ varying vec3 vSpringPoint;`;
       glint *= 0.54;
     }
   } else if (vSpringUv.x < 0.285) {
-    // Crown of Petals spillways. Across the ribbon, break the falling
+    // Petal and parchment spillways. Across the ribbon, break the falling
     // highlights into narrow streaks with different speeds and phases.
     float x = (vSpringUv.x - 0.255) / 0.024;
     float v = vSpringUv.y;
@@ -367,6 +367,12 @@ varying vec3 vSpringPoint;`;
     float thread = vSpringUv.x * 74.0 + vSpringPoint.y;
     float flow = 21.0 * along - 25.0 * t + sin(thread);
     glint = 0.09 + 0.55 * smoothstep(0.48, 1.0, sin(flow)) + 0.28 * smoothstep(0.78,1.0,along);
+  } else if (vSpringUv.x < 0.525) {
+    // Pacha's orbiting ink. V measures distance along the helix.
+    float phase = 17.0 * vSpringUv.y - 2.7 * t;
+    float pulse = smoothstep(-0.8, 1.0, cos(phase));
+    totalEmissiveRadiance += vec3(1.0, 0.58, 0.24) * (0.34 + 1.8 * pulse);
+    glint = 0.37 * pulse;
   } else if (vSpringUv.x < 0.75) {
     vec2 hit = (vSpringUv - vec2(0.63, 0.5)) * vec2(10.0, 2.0);
     float r = length(hit);
@@ -379,6 +385,9 @@ varying vec3 vSpringPoint;`;
     float spark = sin(4.0 * t + 13.0 * facet + 7.0 * vSpringUv.y);
     glint = 0.52 * smoothstep(0.92, 1.0, spark) + 0.32 * pow(max(0.0, 1.0 - abs(facet)), 3.0);
     totalEmissiveRadiance += diffuseColor.rgb * 0.56;
+    if (vSpringUv.x < 0.765) {
+      totalEmissiveRadiance += vec3(1.0, 0.52, 0.05) * (0.69 + 0.35 * spark);
+    }
   } else if (vSpringUv.x < 0.80) {
     // Warm reflected light on bevels and the folded leaves below the finial.
     vec3 reflected = reflect(-normalize(vViewPosition), normal);
@@ -391,6 +400,6 @@ varying vec3 vSpringPoint;`;
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.84, 1.0, 0.98), clamp(glint, 0.0, 1.0));
   totalEmissiveRadiance += diffuseColor.rgb * (0.23 + 0.28 * glint);`);
   };
-  m.customProgramCacheKey = () => 'spring-water-v2';
+  m.customProgramCacheKey = () => 'spring-water-v3';
   m.needsUpdate = true;
 }
