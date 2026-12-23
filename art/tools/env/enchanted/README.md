@@ -1,6 +1,6 @@
 # Regional architecture
 
-These Blender scripts make 66 models. The world manifests place 65. The quest and portal views draw Rootdeep’s Dreamgate when its layer or unlock state calls for it.
+These Blender scripts make 73 models. The world manifests place 72. The quest and portal views draw Rootdeep’s Dreamgate when its layer or unlock state calls for it.
 
 | Script | Regions | Models | Design details |
 | --- | --- | ---: | --- |
@@ -12,6 +12,7 @@ These Blender scripts make 66 models. The world manifests place 65. The quest an
 | orchard.py | Sproutvale | 2 | Leaf-roofed cottage and timber harvest barn |
 | harvest.py | Sproutvale | 2 | Grain silo and raised water tower |
 | village.py | Sproutvale | 1 | Striped produce stall |
+| blossom.py | Sproutvale | 7 | Inlaid plaza, walk, pennant lamp, curved flower bed, two orchard trees and a vegetable plot |
 | springs.py | Sproutvale, Bellmere, Willowrun | 5 | Tiered fountains and roofed wells |
 
 ## Rebuild
@@ -20,7 +21,7 @@ Run from the repository root with dependencies installed. Set BLENDER to the Ble
 
 ```sh
 export BLENDER="${BLENDER:-blender}"
-for kit in bellmere highlands waterways pacha orchard harvest palace village springs; do
+for kit in bellmere highlands waterways pacha orchard harvest palace village springs blossom; do
   "$BLENDER" --background --factory-startup --python-exit-code 1 --python "art/tools/env/enchanted/$kit.py" || exit 1
 done
 node tools/build-greybox-props.mjs --list-only
@@ -28,6 +29,7 @@ node tools/build-env-props.mjs enchanted
 for region in town mountains river waterfalls zen pacha sproutvale; do
   npm run bake:world -- "$region" && node tools/bake-map.mjs "$region" || exit 1
 done
+npm run bake:districts
 npm run assets:placeholders
 npm run check:assets
 npm test -- tests/render/enchanted-buildings.test.ts tests/render/portalShown.test.ts
@@ -41,7 +43,7 @@ Sproutvale retains the placement keys for the six existing village props and use
 
 Outside Sproutvale, the near meshes share a 512 × 512 greyscale texture, `gouache.jpg`, generated with OpenAI image generation and compressed for the game. Its four quadrants in reading order are wood, plaster, slate and fieldstone. Keep each swatch at the same average brightness if you replace it. The `regional_gouache` material identifies this exact atlas to the instancer. It uploads one copy per world session and allows opaque meshes with the same vertex layout to share a draw.
 
-Sproutvale uses a 1024 × 1024 atlas named `orchard.jpg` with painted wood grain, limewash, leaf shingles and cut stone. It uses the same generation method and a separate `sprout_gouache` material so both atlases can coexist. Each of the eight models has a hand-built distant version. The `detailAfterPlay` flag keeps only that version in the title scene. After Play, normal distance rules apply.
+Sproutvale uses a 1024 × 1024 atlas named `orchard.jpg` with painted wood grain, limewash, leaf shingles and cut stone. It uses the same generation method and a separate `sprout_gouache` material so both atlases can coexist. Each of the fifteen models has a hand-built distant version. The `detailAfterPlay` flag keeps only that version in the title scene. After Play, normal distance rules apply.
 
 The regional scripts paint gradients in the Col layer. Before export, `gouache.py` orients UVs along beams and roof courses, selects the swatch by palette, slope and extent, and compensates for the mid-tone of the paper. Window and crystal glows use their own vertex pigments. Distant meshes carry colour alone. Hand-built distant meshes skip the UV pass, and the automatic simplifier removes the image and its brightness compensation before welding.
 

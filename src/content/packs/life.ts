@@ -51,9 +51,9 @@ const BARD_STOP = 'travel.bard_tamberly';
 
 export const LIFE_NPCS: Record<string, NpcDef> = {
   // Sproutvale.
-  // Round the village well, playing tag with Bean (the training yard keeps them off the well itself).
-  dill: resident('dill', 'Dill', 1.1, 0.3, [[248, 75.5], [248, 72.5], [251, 72.5], [251, 75.5]], 'play', 1),
-  bean: resident('bean', 'Bean', 1.1, 0.3, [[260, 75], [260, 78], [257.8, 78], [257.8, 75]], 'play', 1),
+  // Playing tag along opposite sides of the village fountain.
+  dill: resident('dill', 'Dill', 1.1, 0.3, [[248, 75.5], [248, 72.5], [249.9, 72.5], [249.9, 75.5]], 'play', 1),
+  bean: resident('bean', 'Bean', 1.1, 0.3, [[260, 75], [260, 78], [258.8, 78], [258.8, 75]], 'play', 1),
   // By the honey logs in the Orchard.
   honey_pepe: resident('honey_pepe', 'Honey Pepe', 1.8, 0.4, [[132.2, 224], [129.2, 224]], 'carry', 4),
   // On the green; the bread oven (prop_bread_oven) waits for world-src/sproutvale.
@@ -183,8 +183,8 @@ const stop = (id: string, pos: [number, number, number]) => ({ id, pos, radius: 
 
 export const LIFE_REGION: Partial<RegionContent> = {
   npcs: [
-    at('dill', [251, 13.6, 75.5]),
-    at('bean', [257.8, 13.6, 75]),
+    at('dill', [249.9, 13.6, 75.5]),
+    at('bean', [258.8, 13.6, 75]),
     at('honey_pepe', [129.2, 9.6, 224]),
     at('baker_rye', [235.3, 13.6, 85.3]),
     at('fisher_reed', [405.7, 7.1, 152.2]),
@@ -235,7 +235,7 @@ export const LIFE_REGION: Partial<RegionContent> = {
     stop('life_bard_maple', [190, 13.1, 604]),
     stop('life_bard_tarnhollow', [380, 54.2, 1922]),
     stop('life_bard_mistwatch', [1366, 17.2, 1592]),
-    stop('life_bard_sproutvale', [271.8, 13.6, 81]),
+    stop('life_bard_sproutvale', [271.8, 13.6, 76.5]),
   ],
 };
 
