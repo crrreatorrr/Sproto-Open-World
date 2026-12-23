@@ -18,11 +18,12 @@ export function applyQuality(r: Renderer, fx: HitFx, level: QualityLevel): void 
   r.setFogReach(fogReach(level));
   const sun = r.sun;
   r.setShadows(q.shadows);
-  if (sun.shadow.mapSize.x !== q.shadowMap) {
+  if (sun.shadow.mapSize.x !== q.shadowMap || !q.shadows) {
     sun.shadow.mapSize.set(q.shadowMap, q.shadowMap);
-    // The shadow pass makes a new map at the new size when it finds none.
+    // The shadow pass makes a new map at the new size when it finds none. Without shadows none is kept.
     sun.shadow.map?.dispose();
     sun.shadow.map = null;
   }
   fx.density = q.particles;
+  r.assets.smallTextures = level === 'low';
 }

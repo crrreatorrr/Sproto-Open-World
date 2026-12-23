@@ -85,6 +85,62 @@ describe('audio settings', () => {
     expect(loadSettings().flash).toBe('reduced');
   });
 
+  it('the graphics quality starts at Automatic, and a level already saved is kept', () => {
+    expect(loadSettings().quality).toBe('auto');
+    for (const quality of ['low', 'medium', 'high'] as const) {
+      store.set(SETTINGS_KEY, JSON.stringify({ quality }));
+      expect(loadSettings().quality).toBe(quality);
+    }
+    saveSettings({ ...DEFAULT_SETTINGS });
+    expect(loadSettings().quality).toBe('auto');
+    expect(sanitizeSettings({ quality: 'ultra' }).quality).toBe('auto');
+  });
+
+  it('on a touch device a High saved before Automatic is read as Automatic; any other saved level stays', () => {
+    const m = globalThis as { matchMedia?: unknown };
+    const hadMedia = m.matchMedia;
+    const stored = (save: object, coarse: boolean) => {
+      m.matchMedia = (q: string) => ({ matches: coarse && q === '(pointer: coarse)' });
+      store.set(SETTINGS_KEY, JSON.stringify(save));
+      return loadSettings().quality;
+    };
+    const { touchSensitivity: _new, ...old } = DEFAULT_SETTINGS;
+    try {
+      expect(stored({ ...old, quality: 'high' }, true)).toBe('auto');
+      // Lower ones were chosen, and so was a High saved since; a computer keeps its High.
+      expect(stored({ ...old, quality: 'medium' }, true)).toBe('medium');
+      expect(stored({ ...old, quality: 'low' }, true)).toBe('low');
+      expect(stored({ ...DEFAULT_SETTINGS, quality: 'high' }, true)).toBe('high');
+      expect(stored({ ...old, quality: 'high' }, false)).toBe('high');
+    } finally {
+      m.matchMedia = hadMedia;
+    }
+  });
+
+  it('the Graphics quality row goes from Automatic through Low, Medium and High, and round with A', () => {
+    const row = settingRow('quality')!;
+    let s = { ...DEFAULT_SETTINGS };
+    const seen = [row.text(s)];
+    for (let i = 0; i < 4; i++) seen.push(row.text((s = row.step(s, 1, true))));
+    expect(seen).toEqual(['Automatic', 'Low', 'Medium', 'High', 'Automatic']);
+    expect(row.step(DEFAULT_SETTINGS, -1, false).quality).toBe('auto');
+  });
+
+  it('has a look speed each for the mouse, the stick and a finger, on the same scale', () => {
+    const look = SETTING_GROUPS.find((x) => x.title === 'Look and feel')!;
+    expect(look.rows.map((r) => r.label)).toEqual(['Mouse sensitivity', 'Stick sensitivity', 'Touch look speed', 'Invert look Y', 'Rumble']);
+    const touch = settingRow('touchSensitivity')!;
+    expect(touch.range).toEqual({ ...settingRow('mouseSensitivity')!.range, key: 'touchSensitivity' });
+    expect(touch.text(DEFAULT_SETTINGS)).toBe('1.0×');
+    expect(touch.step(DEFAULT_SETTINGS, 1, false)).toEqual({ ...DEFAULT_SETTINGS, touchSensitivity: 1.1 });
+    expect(touch.step({ ...DEFAULT_SETTINGS, touchSensitivity: 3 }, 1, false).touchSensitivity).toBe(3);
+    // An older save has none; one out of range comes back inside it.
+    expect(sanitizeSettings({ mouseSensitivity: 2 }).touchSensitivity).toBe(1);
+    expect(sanitizeSettings({ touchSensitivity: 9 }).touchSensitivity).toBe(3);
+    saveSettings({ ...DEFAULT_SETTINGS, touchSensitivity: 1.6 });
+    expect(loadSettings().touchSensitivity).toBe(1.6);
+  });
+
   // QA EDGE-11: the system's reduced-motion setting changed neither.
   it("starts shake and flashes at Reduced where the system asks for less motion; a saved choice wins", () => {
     const m = globalThis as { matchMedia?: unknown };

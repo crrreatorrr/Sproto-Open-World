@@ -86,7 +86,7 @@ export class Renderer {
   private dream = 0;
   private dreamTarget = 0;
 
-  constructor(readonly canvas: HTMLCanvasElement, private readonly assets: AssetLoader) {
+  constructor(readonly canvas: HTMLCanvasElement, readonly assets: AssetLoader) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -171,7 +171,8 @@ export class Renderer {
   }
 
   private applyPixels(): void {
-    const ratio = Math.min(window.devicePixelRatio, this.pixelCap) * this.resolution;
+    const cap = Math.max(this.pixelCap, smallScreenCap(window.innerWidth, window.innerHeight));
+    const ratio = Math.min(window.devicePixelRatio, cap) * this.resolution;
     if (Math.abs(this.renderer.getPixelRatio() - ratio) > 1e-3) this.renderer.setPixelRatio(ratio);
   }
 
@@ -269,6 +270,7 @@ export class Renderer {
     const aspect = resizeAspect(w, h);
     if (aspect === null) return;
     this.renderer.setSize(w, h, false);
+    this.applyPixels();
     this.camera.aspect = aspect;
     this.camera.updateProjectionMatrix();
   }
@@ -452,6 +454,17 @@ function dreamSkyTexture(): THREE.Texture {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.mapping = THREE.EquirectangularReflectionMapping;
   return tex;
+}
+
+/** A picture of fewer pixels than this is blurred past what it saves. */
+const MIN_PIXELS = 600_000;
+
+/**
+ * The pixel ratio cap a small window may use whatever the graphics quality: Low's one device pixel per
+ * CSS pixel is a third of a million on a phone, whose screen has nine times that. Never above Medium's.
+ */
+export function smallScreenCap(w: number, h: number): number {
+  return Math.min(1.5, Math.sqrt(MIN_PIXELS / Math.max(1, w * h)));
 }
 
 /** The camera aspect for a window of w × h, or null when it has no area to draw into. */

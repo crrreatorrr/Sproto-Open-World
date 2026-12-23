@@ -2,7 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- viewport-fit: draw under the notch; the page keeps clear of it with env(safe-area-inset-*). No zoom: a second thumb is not a pinch. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>Sproto Open World</title>
     <link rel="preload" as="image" href="%BASE_URL%assets/menus/shrine.webp" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23f0c548%22/%3E%3Cpath d=%22M16 5v22%22 stroke=%22%232a2008%22 stroke-width=%223%22/%3E%3C/svg%3E" />
@@ -13,6 +14,8 @@
     </div>
     <!-- Here, not in main.ts: a script that never answers can't say so itself. A slow one still finishes. -->
     <script>
+      // Safari on an iPhone zooms on a pinch whatever the viewport says.
+      document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
       setTimeout(function () {
         var p = document.querySelector('#splash:not(.failed) p');
         if (p) p.textContent = 'Still loading Sproutvale… If nothing happens soon, check your connection and reload the page.';

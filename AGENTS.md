@@ -20,6 +20,9 @@ single player first with co-op planned. Three.js, Rapier, TypeScript and Vite. T
 - Gamepad support is first-class (owner): every menu works with a pad only, and the smoke test
   proves it. The one exception, by the owner's call, is the hub feedback window: keyboard only
   (N twice; no menu button, the pad does nothing while it is open).
+- The whole game is playable by touch too. A new action needs a button in `src/ui/touch` (it holds the
+  action's binding from `src/input/bindings.ts`), at least 44 px and clear of the notch, and a new menu
+  must work with taps alone. `npm run test:e2e:touch` proves it (below).
 - `vendor/hub-sdk` comes from `metaverse-hub`. Follow `vendor/hub-sdk/VENDOR.md` to update it, and
   never edit its files by hand. The game imports only the lean `/feedback`, `/core` and `/progress`
   entries (`/progress` is `createProgressStore`, for the hub account's save in `src/save/slot.ts`),
@@ -60,6 +63,17 @@ it after adding or replacing a sound file.
 any frame where the camera pops (feedback WORLD-0005). It measures frame to frame, so it needs even
 frame times: run it by hand with `CAMERA_GPU=1` before a camera PR. It is not in `test:e2e` or CI.
 `tests/camera/smoothness.test.ts` covers the same in `npm test`, at 60, 120 and 240 Hz.
+
+`npm run test:e2e:touch` plays by touch alone on a phone-sized page, with several fingers at once:
+the yard, the Soldier, the well and the bull in Sproutvale, every button of every weapon, every menu and
+the 1v1 arena. It measures the controls at six screen sizes and hit-tests the menus' buttons at four. The
+six parts are independent, so they can run at the same time. It is not in `test:e2e` or CI: run it by hand
+before a PR that changes the controls, the HUD's layout or a menu
+(`-- --only yard|gun|every|bull|menu|arena`, `-- --gpu` for the machine's own GPU).
+
+`node tests/e2e/graphics-cost.mjs` measures what the picture costs on a phone-sized screen, one thing at a
+time, and the three qualities as shipped (`docs/qa/2026-12-23-phone-graphics.md`; `COST_ONLY=qualities` for
+those alone). By hand: it needs a real GPU, and it measures rather than asserts.
 
 Two performance runs are by hand, not in `test:e2e` or CI (`docs/qa/2026-12-11-pacha-perf.md`).
 `npm run test:e2e:busy` stands in the Bellmere market with every crowd and animal cap filled, on

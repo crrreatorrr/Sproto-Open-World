@@ -34,6 +34,41 @@ export type NavKind = 'move' | 'tab' | 'adjust';
 const REPEAT_DELAY = 0.38;
 const REPEAT_RATE = 0.09;
 const ONE_SHOT_KEYS: ReadonlySet<string> = new Set(['Enter', 'NumpadEnter', 'Space', 'Escape', 'KeyQ', 'KeyE']);
+/** Lists that scroll inside a screen and are built anew with it. */
+const LISTS = '.book-index, .book-page, .controls-table, .phone-list';
+
+/** How long a finger's click may take after it lifts (a busy phone); a swipe or a long press sends none. */
+const CLICK_WAIT_MS = 350;
+
+/** How far (px) a finger may slip and still tap. */
+const TAP_SLOP = 12;
+/** A second finger down: what it is on, where, and what `downOn` and `tappedBefore` are for it. */
+interface SecondTap { id: number; el: Element; x: number; y: number; on: Screen | undefined; before: string }
+/** What a finger on `target` would press, in a menu or a panel over the game (null: neither). */
+function pressable(target: EventTarget | null): Element | null {
+  const el = target as Element | null;
+  return el?.closest('.screen.active, .error-panel, .lazy-reload') ? (el.closest('button, .tab') ?? el) : null;
+}
+
+/** The same item after a re-render: what it stands for, not its element. */
+const itemKey = (item: HTMLElement): string => JSON.stringify(item.dataset);
+
+/**
+ * A way back for a finger, which has no Esc and no B: a cross in the screen's corner. smallScreen.css
+ * shows it on a touch screen only, and it is no `data-nav` item, so the pad and the keys never meet it.
+ */
+export function touchBack(nav: MenuNav, before?: () => void): HTMLButtonElement {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'touch-back';
+  b.textContent = '✕';
+  b.ariaLabel = 'Go back';
+  b.addEventListener('click', () => {
+    before?.();
+    nav.back();
+  });
+  return b;
+}
 
 /**
  * Menu navigation for keyboard, mouse and gamepad (owner: pad support from the start). Items are
@@ -41,6 +76,9 @@ const ONE_SHOT_KEYS: ReadonlySet<string> = new Set(['Enter', 'NumpadEnter', 'Spa
  * left stick, arrows, W/S) move with key repeat, left/right adjust, A/Enter/Space confirm, B/Esc
  * go back. Hovering with the mouse focuses too. A tabbed screen switches tabs with LB/RB (Q/E),
  * remembering the focus per tab; a grid screen moves in four directions (`Screen.grid`).
+ *
+ * A finger has no hover, so its tap moves the focus too. An item that spends something says so in
+ * `data-tap` ("Tap again to buy"): the first tap only shows it, the next one does it.
  */
 export class MenuNav {
   private readonly stack: Screen[] = [];
@@ -51,6 +89,20 @@ export class MenuNav {
   private swallow = false;
   private holdDir: NavDir | null = null;
   private holdTime = 0;
+  /** The item (`itemKey`) a finger last chose, and the same as the finger now down found it. */
+  private tapped = '';
+  private tappedBefore = '';
+  /** The screen on top as the finger went down. */
+  private downOn: Screen | undefined;
+  /** A finger is down on a menu, or its click is still to come. */
+  private finger = false;
+  /** A redraw was asked for meanwhile (`refresh`). */
+  private owed = false;
+  private liftTimer: ReturnType<typeof setTimeout> | undefined;
+  /** A second finger's press, while the first rests on the stick, say: browsers make no click of it (`secondUp`). */
+  private second: SecondTap | null = null;
+  /** The last tap made of one: should a browser send its own click for it after all, that one is dropped. */
+  private made: { id: number; at: number } | null = null;
   /** Focused index per `Screen.focusKey` (tabs). */
   private readonly keyMemory = new Map<string, number>();
   /**
@@ -108,6 +160,94 @@ export class MenuNav {
       // The press is used by the menu: gameplay must not also see it (Input skips handled keys).
       e.preventDefault();
     }, { capture: true });
+    window.addEventListener('pointerdown', (e) => {
+      this.made = null;
+      this.second = null;
+      if (e.pointerType === 'touch' && !e.isPrimary) {
+        const el = pressable(e.target);
+        if (el) this.second = { id: e.pointerId, el, x: e.clientX, y: e.clientY, on: this.top, before: this.tapped };
+        return;
+      }
+      this.tappedBefore = this.tapped;
+      this.downOn = this.top;
+      if (!this.top || e.pointerType === 'mouse') return;
+      clearTimeout(this.liftTimer);
+      this.finger = true;
+    }, { capture: true });
+    const lift = (e: PointerEvent, wait: number) => {
+      if (this.second && this.second.id === e.pointerId) this.secondUp(this.second, e, wait > 0);
+      else if (this.finger && e.isPrimary && e.pointerType !== 'mouse') this.lifted(wait);
+    };
+    window.addEventListener('pointerup', (e) => lift(e, CLICK_WAIT_MS), { capture: true });
+    // The browser took the finger for a scroll: no click comes.
+    window.addEventListener('pointercancel', (e) => lift(e, 0), { capture: true });
+    window.addEventListener('click', (e) => {
+      const made = this.made;
+      if (made && e.isTrusted && ((e as PointerEvent).pointerId ?? made.id) === made.id && e.timeStamp - made.at < CLICK_WAIT_MS) {
+        e.preventDefault();
+        return e.stopPropagation();
+      }
+      if (this.finger) {
+        // From here on a redraw is the tap's own, and is drawn at once.
+        this.finger = false;
+        this.lifted(0);
+      }
+      this.onTap(e);
+    }, { capture: true });
+  }
+
+  /** The player is using the touch screen (a key, a mouse or a pad takes over again when used). */
+  get touch(): boolean {
+    return this.input.pad?.device === 'touch';
+  }
+
+  /** The finger is gone: after `wait` ms, what was asked for under it is drawn (unless the tap drew the menu itself). */
+  private lifted(wait: number): void {
+    clearTimeout(this.liftTimer);
+    this.liftTimer = setTimeout(() => {
+      this.finger = false;
+      if (this.owed) this.refresh();
+    }, wait);
+  }
+
+  /** A second finger lifted: over what it pressed, that is a tap, and goes the way of any other as a click. */
+  private secondUp(tap: SecondTap, e: PointerEvent, up: boolean): void {
+    this.second = null;
+    const { clientX, clientY } = e;
+    const still = up && Math.hypot(clientX - tap.x, clientY - tap.y) <= TAP_SLOP;
+    if (still && pressable(document.elementFromPoint(clientX, clientY)) === tap.el && !(tap.el as HTMLButtonElement).disabled) {
+      this.made = { id: tap.id, at: e.timeStamp };
+      const { downOn, tappedBefore } = this;
+      this.downOn = tap.on;
+      this.tappedBefore = tap.before;
+      tap.el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX, clientY }));
+      this.downOn = downOn;
+      this.tappedBefore = tappedBefore;
+    }
+    if (this.owed) setTimeout(() => this.owed && this.refresh(), 0);
+  }
+
+  /** A tap, before the item's own click: Safari gives a tapped button no focus, so it is moved here. */
+  private onTap(e: MouseEvent): void {
+    if (!this.top || !this.touch || this.blocked?.()) return;
+    // The finger that opened this screen lifts over it: that is no tap on what is there now (a script's click has no `detail`).
+    if (e.detail && this.downOn !== this.top) {
+      e.preventDefault();
+      return e.stopPropagation();
+    }
+    const item = (e.target as Element).closest<HTMLElement>('[data-nav]');
+    const i = item ? this.items().indexOf(item) : -1;
+    if (!item || i < 0) return;
+    const key = itemKey(item);
+    const again = this.tappedBefore === key;
+    this.tapped = key;
+    this.focus(i);
+    // Not connected: the focus redrew the screen, and that is all this tap does.
+    if ((item.dataset.tap && !again) || !item.isConnected) {
+      e.preventDefault();
+      e.stopPropagation();
+      this.onMove?.('move');
+    } else if (item.tagName === 'BUTTON') this.onConfirm?.();
   }
 
   get top(): Screen | undefined {
@@ -183,14 +323,29 @@ export class MenuNav {
     if (this.top) this.show(this.top, this.focusMemory[this.stack.length - 1] ?? 0);
   }
 
-  /** Re-render the top screen, keeping focus where it was. */
+  /**
+   * Re-render the top screen, keeping focus where it was (and, for a finger, the lists where it left them).
+   * Not while a finger is down on it: with its button replaced the tap would be lost. That waits for the lift.
+   */
   refresh(): void {
-    if (this.top) this.show(this.top, this.index);
+    const s = this.top;
+    if (!s) return;
+    if (this.touch && ((this.finger && this.downOn === s) || this.second?.on === s)) {
+      this.owed = true;
+      return;
+    }
+    const at = this.touch ? [...s.el.querySelectorAll(LISTS)].map((e) => e.scrollTop) : [];
+    this.show(s, this.index, false);
+    if (at.length) s.el.querySelectorAll(LISTS).forEach((e, i) => (e.scrollTop = at[i] ?? 0));
   }
 
-  private show(screen: Screen, focus: number): void {
+  private show(screen: Screen, focus: number, fresh = true): void {
+    if (fresh) this.tapped = '';
+    this.owed = false;
     screen.render?.();
     screen.el.classList.add('active');
+    // For a finger a screen opens at its top, and only a finger scrolls what is open.
+    if (fresh && this.touch) screen.el.scrollTop = 0;
     for (const item of this.items()) {
       // A rerender can put a fresh node under a stationary pointer. Only deliberate motion
       // switches back to the mouse after a keyboard/pad adjustment or a nested screen.
@@ -202,10 +357,12 @@ export class MenuNav {
       // Tab, screen readers and scripted DOM focus share the same active item as the pad.
       item.onfocus = () => {
         const index = this.items().indexOf(item);
-        if (index >= 0 && index !== this.index) this.focus(index);
+        if (index < 0 || index === this.index) return;
+        if (this.touch) this.tapped = itemKey(item);
+        this.focus(index);
       };
     }
-    this.focus(focus);
+    this.focus(focus, !this.touch || (fresh && focus > 0));
   }
 
   items(): HTMLElement[] {
@@ -222,15 +379,18 @@ export class MenuNav {
     if (i >= 0) this.focus(i);
   }
 
-  focus(i: number): void {
+  focus(i: number, scroll = true): void {
     const items = this.items();
     if (!items.length) return;
     this.index = Math.max(0, Math.min(items.length - 1, i));
-    for (const it of items) it.classList.remove('focused');
+    for (const it of items) it.classList.remove('focused', 'tapped');
     const el = items[this.index];
     el.classList.add('focused');
+    // Anything else in focus, or another device: what a finger chose must be tapped twice again.
+    if (!this.touch || this.tapped !== itemKey(el)) this.tapped = '';
+    if (this.tapped) el.classList.add('tapped');
     el.focus({ preventScroll: true });
-    el.scrollIntoView({ block: 'nearest' });
+    if (scroll) el.scrollIntoView({ block: 'nearest' });
   }
 
   move(dir: number): void {

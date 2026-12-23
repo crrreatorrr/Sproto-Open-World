@@ -252,7 +252,7 @@ export class PropInstancer {
   }
 
   private rangeOf(key: string, kind: PropKind): PropRange {
-    const r = propRanges(kind, this.scale, coverageM(this.rings));
+    const r = propRanges(kind, this.scale, coverageM(this.rings), this.title);
     // Houses are read across a whole square. Keep painted facades visible
     // across it without extending the draw distance of background clutter.
     // Keep the court, avenues and their borders visible as one composition.

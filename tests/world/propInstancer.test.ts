@@ -198,3 +198,27 @@ describe('the prop instancer draws what the camera can see, at each prop\'s own 
     expect(p.stats().overflow).toBe(0);
   });
 });
+
+describe('Low graphics quality', () => {
+  const RINGS = 2, SCALE = 0.8;
+  async function shown(title: boolean): Promise<PropInstancer> {
+    const p = new PropInstancer(KINDS, host());
+    p.configure(RINGS, SCALE, 0, title);
+    for (let cz = 0; cz < 3; cz++) p.addCell(0, cz, { cx: 0, cz, props: { ...row('house', cz, 4).props, ...row('fern', cz, 2).props } });
+    await settle(p, camera(32, 1, 32, 400));
+    return p;
+  }
+
+  it('keeps no shadow casters, which are drawn whichever way the camera faces, and fewer detailed ferns', async () => {
+    // The view behind the title streams at Low's distances on every quality: it stays as it was.
+    const low = await shown(false), title = await shown(true);
+    expect(count(low, 'house:near')).toBe(0);
+    expect(count(title, 'house:near')).toBeGreaterThan(0);
+    expect(count(low, 'house:hd')).toBeGreaterThan(0);
+    expect(count(low, 'fern:hd')).toBeGreaterThan(0);
+    expect(count(low, 'fern:hd')).toBeLessThan(count(title, 'fern:hd'));
+    // Nothing is lost: what the detailed model gives up, the simple one shows.
+    const all = new Set([...zs(low, 'fern:hd'), ...zs(low, 'fern:far')]);
+    for (let z = 9; z < 30; z += 2) expect(all.has(z), `fern at z ${z}`).toBe(true);
+  });
+});

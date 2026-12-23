@@ -6,6 +6,7 @@ import type { HitFx, SparkStyle } from '../render/fx/HitFx';
 import { loadPlaceholders, placeholders } from '../render/placeholderLoader';
 import type { ImpactFx } from '../render/fx/ImpactFx';
 import type { MomentFx } from '../render/fx/MomentFx';
+import { deviceQuality } from '../render/autoQuality';
 import { applyQuality } from '../render/quality';
 import type { Renderer } from '../render/Renderer';
 import { BodyGlow } from '../render/views/BodyGlow';
@@ -66,7 +67,7 @@ export class Polish {
   /** Apply the player's settings (at boot, and on every change). */
   apply(s: Settings): void {
     const { audio, fx, renderer } = this.d;
-    applyQuality(renderer, fx, s.quality);
+    applyQuality(renderer, fx, deviceQuality(s.quality));
     const flash = motionScale(s.flash);
     fx.flashScale = flash;
     BodyGlow.flashScale = flash;

@@ -45,10 +45,15 @@ export interface WheelFrame {
  * press D-pad Left (pad; it stays open while the modifier is held): the attuned spells sit in a
  * ring, the mouse or right stick picks one, and a cast button puts it on that button. The game keeps
  * running. It only queues equipSpell intents; the sim applies the swap rules.
+ *
+ * On touch the Spells button opens it and shuts it, a tap on a spell in the ring picks it, and a tap
+ * on one of the four slots under the ring puts it there.
  */
 export class SpellWheel {
   private readonly root: HTMLElement;
-  private by: 'keys' | 'pad' | null = null;
+  private by: 'keys' | 'pad' | 'touch' | null = null;
+  /** The slot a finger tapped since the last frame. */
+  private tapped: number | null = null;
   private pointer = { x: 0, y: 0 };
   private index = 0;
   private sig = '';
@@ -58,6 +63,13 @@ export class SpellWheel {
     this.root.className = 'spell-wheel';
     this.root.setAttribute('aria-hidden', 'true');
     host.appendChild(this.root);
+    // As the finger lands: with another one on the stick the page sends no click.
+    this.root.addEventListener('pointerdown', (e) => {
+      const el = (e.target as Element).closest<HTMLElement>('[data-pick], [data-put]');
+      if (this.by !== 'touch' || !el) return;
+      if (el.dataset.pick) this.index = Number(el.dataset.pick);
+      else this.tapped = Number(el.dataset.put);
+    });
   }
 
   get open(): boolean {
@@ -77,14 +89,34 @@ export class SpellWheel {
     const pad = input.pad;
     const mod = f.gunLayout ? GUN_PAD.spellModifier : PAD.spellModifier;
     if (f.blocked || !p || p.attuned.length === 0) return this.close();
+    const touch = pad.device === 'touch';
+    if (this.by === 'touch' && (!touch || input.wasPressed(KEYS.spellWheel))) return this.close();
     if (!this.by) {
-      if (input.isDown(KEYS.spellWheel)) this.start('keys', p);
+      if (touch && input.wasPressed(KEYS.spellWheel)) this.start('touch', p);
+      else if (!touch && input.isDown(KEYS.spellWheel)) this.start('keys', p);
       else if (pad.isDown(mod) && pad.wasPressed([SPELL_WHEEL_PAD])) this.start('pad', p);
       else return false;
-    } else if (this.by === 'keys' ? !input.isDown(KEYS.spellWheel) : !pad.isDown(mod)) return this.close();
+    } else if (this.by !== 'touch' && (this.by === 'keys' ? !input.isDown(KEYS.spellWheel) : !pad.isDown(mod))) return this.close();
     this.spells = p.attuned;
     const n = this.spells.length;
-    // Point: the mouse (kept within a ring, so turning back is quick), else the right stick.
+    if (this.by !== 'touch') this.point(f, n);
+    this.index = Math.min(this.index, n - 1);
+    // Place: a cast button puts the picked spell on that button; a finger taps the slot itself.
+    const keys = f.gunLayout ? GUN_KEYS : KEYS;
+    const spell = this.spells[this.index];
+    for (let slot = 0; slot < 4; slot++) {
+      const key = keys[`spell${slot + 1}` as 'spell1'];
+      const hit = this.tapped === slot || input.wasPressed(key) || (this.by === 'pad' && pad.wasPressed([SPELL_FACE[`spell${slot + 1}` as keyof typeof SPELL_FACE]]));
+      if (hit && spell && p.loadout[slot] !== spell) this.send({ kind: 'equipSpell', slot, spell });
+    }
+    this.tapped = null;
+    this.render(p, f);
+    return true;
+  }
+
+  /** Point: the mouse (kept within a ring, so turning back is quick), else the right stick. */
+  private point(f: WheelFrame, n: number): void {
+    const { pad } = f.input;
     this.pointer.x += f.mouse.x;
     this.pointer.y += f.mouse.y;
     const len = Math.hypot(this.pointer.x, this.pointer.y);
@@ -96,22 +128,12 @@ export class SpellWheel {
     const mouse = wheelIndex(this.pointer.x, this.pointer.y, n, MOUSE_PICK);
     if (stick !== null) this.index = stick;
     else if (mouse !== null && (f.mouse.x || f.mouse.y)) this.index = mouse;
-    this.index = Math.min(this.index, n - 1);
-    // Place: a cast button puts the picked spell on that button.
-    const keys = f.gunLayout ? GUN_KEYS : KEYS;
-    const spell = this.spells[this.index];
-    for (let slot = 0; slot < 4; slot++) {
-      const key = keys[`spell${slot + 1}` as 'spell1'];
-      const hit = input.wasPressed(key) || (this.by === 'pad' && pad.wasPressed([SPELL_FACE[`spell${slot + 1}` as keyof typeof SPELL_FACE]]));
-      if (hit && spell && p.loadout[slot] !== spell) this.send({ kind: 'equipSpell', slot, spell });
-    }
-    this.render(p, f);
-    return true;
   }
 
-  private start(by: 'keys' | 'pad', p: Readonly<Progress>): void {
+  private start(by: 'keys' | 'pad' | 'touch', p: Readonly<Progress>): void {
     this.by = by;
     this.pointer = { x: 0, y: 0 };
+    this.tapped = null;
     // Start on a spell that isn't on a button yet: that's what you came to put on.
     const free = p.attuned.findIndex((s) => !p.loadout.includes(s));
     this.index = Math.max(0, free);
@@ -131,6 +153,7 @@ export class SpellWheel {
 
   private glyph(slot: number, f: WheelFrame): string {
     const gunLayout = f.gunLayout;
+    if (this.by === 'touch') return String(slot + 1);
     if (this.by === 'pad') return padGlyph(SPELL_FACE[`spell${slot + 1}` as keyof typeof SPELL_FACE], f.input.pad.style);
     const keys = gunLayout ? GUN_KEYS : KEYS;
     return keyLabel(keys[`spell${slot + 1}` as 'spell1'][0] ?? '');
@@ -143,20 +166,24 @@ export class SpellWheel {
     if (sig === this.sig) return;
     this.sig = sig;
     const n = this.spells.length;
+    // `data-touch` keeps the finger on it from being the stick's or the camera's (input/touch/TouchSurface.ts).
+    const touch = this.by === 'touch';
+    const pick = (i: number) => (touch ? ` data-touch="wheelPick${i + 1}" data-pick="${i}"` : '');
+    const put = (i: number) => (touch ? ` data-touch="wheelPut${i + 1}" data-put="${i}"` : '');
     const ring = this.spells
       .map((id, i) => {
         const a = (i / n) * Math.PI * 2;
         // Where on the ring, −1 to 1 each way: its size is the stylesheet's (spellWheel.css).
         const on = p.loadout.indexOf(id);
         const cd = Math.ceil((f.cooldowns[id] ?? 0) / 60);
-        return `<div class="wheel-item${i === this.index ? ' picked' : ''}${on >= 0 ? ' on' : ''}" style="--x:${Math.sin(a).toFixed(4)};--y:${(-Math.cos(a)).toFixed(4)}">${spellIcon(id)}<span class="name">${SPELLS[id].name}</span>${on >= 0 ? `<span class="tag">${this.glyph(on, f)}</span>` : ''}${cd > 0 ? `<span class="cd">${cd}s</span>` : ''}</div>`;
+        return `<div class="wheel-item${i === this.index ? ' picked' : ''}${on >= 0 ? ' on' : ''}"${pick(i)} style="--x:${Math.sin(a).toFixed(4)};--y:${(-Math.cos(a)).toFixed(4)}">${spellIcon(id)}<span class="name">${SPELLS[id].name}</span>${on >= 0 ? `<span class="tag">${this.glyph(on, f)}</span>` : ''}${cd > 0 ? `<span class="cd">${cd}s</span>` : ''}</div>`;
       })
       .join('');
     const picked = this.spells[this.index];
     const slots = p.loadout
-      .map((id, i) => `<div class="wheel-slot${id === picked ? ' picked' : ''}"><kbd>${this.glyph(i, f)}</kbd>${spellIcon(id)}<span>${id ? SPELLS[id].name : 'Empty'}</span></div>`)
+      .map((id, i) => `<div class="wheel-slot${id === picked ? ' picked' : ''}"${put(i)}><kbd>${this.glyph(i, f)}</kbd>${spellIcon(id)}<span>${id ? SPELLS[id].name : 'Empty'}</span></div>`)
       .join('');
-    const hint = this.by === 'pad' ? 'Right stick to pick · a face button puts it there · let go to close' : 'Mouse to pick · a cast key puts it there · let go of L to close';
+    const hint = touch ? 'Tap a spell, then the slot to put it in' : this.by === 'pad' ? 'Right stick to pick · a face button puts it there · let go to close' : 'Mouse to pick · a cast key puts it there · let go of L to close';
     this.root.innerHTML =
       `<div class="wheel-main"><div class="wheel-ring">${ring}<div class="wheel-hub">${picked ? SPELLS[picked].name : ''}</div></div>` +
       `<div class="spell-card wheel-card">${picked ? spellCardHtml(picked, f.costMult) : ''}</div></div>` +

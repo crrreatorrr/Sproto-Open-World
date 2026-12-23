@@ -73,11 +73,6 @@ const SYNC_TEXT: Record<HubChip['sync'], string> = {
   error: "cloud save failed (kept on this browser)",
 };
 
-/** A phone or tablet with nothing but its screen to play with. */
-function touchOnly(): boolean {
-  return typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
-}
-
 /** The chip's text: who is signed in and where the save lives. */
 export function hubChipText(h: HubChip): string {
   if (h.status === 'connecting' || h.owner === 'pending') return 'Signing in to the hub…';
@@ -86,7 +81,7 @@ export function hubChipText(h: HubChip): string {
   return where ? `${account} · ${where}` : account;
 }
 
-function button(label: string, onClick: () => void, cls = 'btn'): HTMLButtonElement {
+function button(label: string, onClick: (e: MouseEvent) => void, cls = 'btn'): HTMLButtonElement {
   const b = el('button', cls, label);
   b.dataset.nav = '';
   b.type = 'button';
@@ -188,8 +183,6 @@ export class Menus {
       s.replaceChildren(logo);
       const { canContinue, notice, diskPath } = this.titleSave;
       if (notice) s.append(el('p', 'note save-notice', notice));
-      // No touch controls: a phone or tablet is told before a game is started on it (QA EDGE-04).
-      if (touchOnly() && this.input.pad.device !== 'gamepad') s.append(el('p', 'note save-notice', 'This game has no touch controls yet. Connect a gamepad, or a keyboard and mouse, to play.'));
       s.append(this.hubChip());
       const list = el('div', 'list');
       // While a hub visit signs in, whose save this is isn't known yet: no Play over it.
@@ -371,9 +364,14 @@ export class Menus {
           paint(); line.append(el('span', '', row.label), value, input); right.append(line);
           continue;
         }
-        const b = button('', () => this.adjustSetting(b, 1, true), 'btn setting-row');
-        b.dataset.setting = row.key;
         const value = el('span', 'value', row.text(this.settingsValue));
+        // A tap on the value's ‹ goes back a step; anywhere else goes on to the next, as confirm does.
+        const back = (e: MouseEvent) => {
+          const r = value.getBoundingClientRect();
+          return this.nav.touch && e.clientX > r.left - 12 && e.clientX < r.left + r.width / 2;
+        };
+        const b = button('', (e) => this.adjustSetting(b, back(e) ? -1 : 1, true), 'btn setting-row');
+        b.dataset.setting = row.key;
         b.append(el('span', 'label', row.label), value);
         right.append(b);
       }
@@ -453,12 +451,17 @@ export class Menus {
         }),
         button('Back', () => this.nav.pop()),
       );
-      s.append(table, el('p', 'note', this.note || 'Select a slot, then press the key or button. Esc cancels; Delete clears a key.'), foot);
+      const how = this.nav.touch
+        ? 'These are for a keyboard or a gamepad. Connect one, and use it to change them.'
+        : 'Select a slot, then press the key or button. Esc cancels; Delete clears a key.';
+      s.append(table, el('p', 'note', this.note || how), foot);
     };
     return { el: s, render, capturing: () => this.captureState !== null || this.captureJustEnded };
   }
 
   private startCapture(c: NonNullable<Menus['captureState']>): void {
+    // A finger has no key to press for it: the keyboard or the pad that has one starts it.
+    if (this.nav.touch) return;
     this.captureState = c;
     this.captureTimer = 0;
     this.captureStarting = true;

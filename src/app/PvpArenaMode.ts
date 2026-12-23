@@ -2,7 +2,7 @@
  * Lightweight Free 1v1 PvP Arena runner (`?pvp=1` or Title Screen "Free 1v1 Arena").
  *
  * Drives the pure deterministic 30 Hz zero-Rapier PvP sim (`src/sim/pvp/sim.ts`, Sim v3 — no
- * Second Wind) with Seat 0 controlled by keyboard/mouse or gamepad and Seat 1 driven by a
+ * Second Wind) with Seat 0 controlled by keyboard/mouse, gamepad or touch and Seat 1 driven by a
  * deterministic sparring bot.
  */
 import * as THREE from 'three';
@@ -11,6 +11,13 @@ import { ARENA_R, ARENA_SOLIDS, ARENA_WALL_H } from '../sim/pvp/arena';
 import { DT, MATCH_TICKS, PVP_SIM_VERSION, PVP_TUNING, STOCK_GUNS } from '../sim/pvp/rules';
 import { createMatch, stepMatch, type PartialPvpWish, type PvpShotEvent } from '../sim/pvp/sim';
 import { createSparringBot } from './pvpBot';
+import { lazyImport } from './lazyImport';
+import { touchFirst } from '../input/touch/TouchInput';
+import { deviceQuality } from '../render/autoQuality';
+import { QUALITY } from '../render/quality';
+import { smallScreenCap } from '../render/Renderer';
+import { loadSettings } from '../ui/settings';
+import type { ArenaTouch } from '../ui/touch/arenaTouch';
 
 /** Online, the server counts as gone after this long without a word from it (it answers pings every 0.5 s). */
 const QUIET_SECONDS = 10;
@@ -83,7 +90,8 @@ const TAP_BUTTONS: [number, TapAction][] = [[0, 'jump'], [1, 'dash'], [2, 'reloa
 
 export function startPvpArena(host: HTMLElement): () => void {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const cap = QUALITY[deviceQuality(loadSettings().quality)].pixelRatio;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Math.max(cap, smallScreenCap(window.innerWidth, window.innerHeight))));
   renderer.setSize(window.innerWidth, window.innerHeight);
   host.replaceChildren(renderer.domElement);
 
@@ -130,9 +138,11 @@ export function startPvpArena(host: HTMLElement): () => void {
   const hud = document.createElement('div');
   hud.style.cssText = 'position:fixed;inset:0;pointer-events:none;font:600 14px/1.4 system-ui,sans-serif;color:#eef3ff;text-shadow:0 1px 3px #000';
   const topBar = document.createElement('div');
-  topBar.style.cssText = 'position:absolute;top:14px;left:50%;transform:translateX(-50%);background:rgba(12,16,28,.75);padding:6px 14px;border-radius:8px;white-space:nowrap';
+  topBar.className = 'arena-top';
+  topBar.style.cssText = 'position:absolute;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:rgba(12,16,28,.75);padding:6px 14px;border-radius:8px;white-space:nowrap';
   const botBar = document.createElement('div');
-  botBar.style.cssText = 'position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:rgba(12,16,28,.75);padding:8px 16px;border-radius:8px;white-space:nowrap';
+  botBar.className = 'arena-status'; // arenaTouch.css moves both clear of the thumbs.
+  botBar.style.cssText = 'position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:rgba(12,16,28,.75);padding:8px 16px;border-radius:8px;white-space:nowrap';
   const cross = document.createElement('div');
   cross.textContent = '+';
   cross.style.cssText = 'position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:20px;opacity:.85';
@@ -167,10 +177,28 @@ export function startPvpArena(host: HTMLElement): () => void {
   let slot = 0;
   let firing = false;
   let zooming = false;
+  /** Zoomed by a tap on the screen's button, until the next tap or a sprint. */
+  let touchZoom = false;
   let hitFlash = 0;
   const keys = new Set<string>();
   /** Pressed since the last sim tick, so a tap shorter than a tick still counts. */
   const taps = new Set<TapAction>();
+  /** The stick and buttons on the screen (ui/touch/arenaTouch.ts): fetched once a finger is in use. */
+  let fingers: ArenaTouch | null = null;
+  let actions: typeof import('../ui/touch/arenaTouch').ARENA | null = null;
+  let left = false;
+  let touchLoad: Promise<void> | null = null;
+  const startTouch = () => {
+    touchLoad ??= lazyImport(() => import('../ui/touch/arenaTouch'), { label: 'the arena controls', stem: 'arenaTouch' }).then((m) => {
+      if (left) return;
+      actions = m.ARENA;
+      fingers = m.createArenaTouch(host, hud);
+    }, (err: unknown) => {
+      console.warn('[touch] arena controls not loaded', err);
+    });
+  };
+  if (touchFirst()) startTouch();
+  window.addEventListener('touchstart', startTouch, { passive: true });
   /** The failure on the banner now, if any. */
   let shownProblem: string | null = null;
 
@@ -201,8 +229,9 @@ export function startPvpArena(host: HTMLElement): () => void {
     h.textContent = title;
     h.style.fontSize = '24px';
     const back = document.createElement('button');
-    back.textContent = 'Back to Title (Esc / B)';
+    back.textContent = fingers ? 'Back to Title' : 'Back to Title (Esc / B)';
     back.onclick = exitToTitle;
+    if (fingers) for (const b of [...buttons, back]) b.style.cssText = 'font:inherit;font-size:16px;min-height:44px;padding:8px 20px';
     banner.replaceChildren(h, ...buttons, back);
     banner.style.display = 'flex';
   };
@@ -214,6 +243,7 @@ export function startPvpArena(host: HTMLElement): () => void {
     yaw = state.players[0].yaw;
     pitch = 0;
     slot = 0;
+    touchZoom = false;
     taps.clear();
     banner.style.display = 'none';
   };
@@ -231,6 +261,7 @@ export function startPvpArena(host: HTMLElement): () => void {
   };
   const onKeyUp = (e: KeyboardEvent) => keys.delete(e.code);
   const onMouseDown = (e: MouseEvent) => {
+    if (fingers?.input.echo()) return; // What a tap leaves behind, not a mouse.
     const isLive = onlineClient ? onlineClient.phase() === 'live' : state.phase === 'live';
     if (document.pointerLockElement !== renderer.domElement && isLive) {
       renderer.domElement.requestPointerLock?.();
@@ -310,6 +341,27 @@ export function startPvpArena(host: HTMLElement): () => void {
       if (pressed(9) || (pressed(1) && !fighting)) exitToTitle();
     }
 
+    if (fingers && actions) {
+      const t = fingers.input;
+      fingers.show(banner.style.display === 'none');
+      moveX = Math.max(-1, Math.min(1, moveX + t.move.x));
+      moveZ = Math.max(-1, Math.min(1, moveZ + t.move.y));
+      const look = t.takeLook();
+      const sens = touchZoom ? 0.0014 : 0.0024;
+      yaw -= look.x * sens;
+      pitch = Math.max(-1.35, Math.min(1.35, pitch - look.y * sens));
+      for (const tap of ['fire', 'jump', 'dash', 'reload', 'slide'] as const) if (t.wasPressed(actions[tap])) taps.add(tap);
+      // A thumb can't hold the zoom and fire: one tap zooms, the next lets go. So does a sprint: the sim
+      // drops the zoom then, and takes it up again only once it has been let go of.
+      if (t.wasPressed(actions.zoom)) touchZoom = !touchZoom;
+      if (t.isDown(actions.sprint)) touchZoom = false;
+      for (const [i, gun] of [actions.gun1, actions.gun2, actions.gun3].entries()) if (t.wasPressed(gun)) slot = i;
+      fingers.gun(slot);
+      if (t.wasPressed(actions.exit)) exitToTitle();
+      t.endFrame();
+    }
+    const held = (name: 'fire' | 'sprint' | 'slide') => !!fingers && !!actions && fingers.input.isDown(actions[name]);
+
     /** This tick's input. It takes the taps, so each acts on one tick only. */
     const takeWish = (): PartialPvpWish => {
       const wish = {
@@ -317,13 +369,13 @@ export function startPvpArena(host: HTMLElement): () => void {
         pitch,
         moveX,
         moveZ,
-        fire: firing || padFire || taps.has('fire'),
-        zoom: zooming || padZoom,
-        sprint: keys.has('ShiftLeft'),
+        fire: firing || padFire || held('fire') || taps.has('fire'),
+        zoom: zooming || touchZoom || padZoom,
+        sprint: keys.has('ShiftLeft') || held('sprint'),
         jump: taps.has('jump'), // The press, not the held key: the sim jumps again on every tick it is set.
         dash: keys.has('KeyQ') || padDash || taps.has('dash'),
         reload: keys.has('KeyR') || padReload || taps.has('reload'),
-        slide: keys.has('KeyC') || padSlide || taps.has('slide'),
+        slide: keys.has('KeyC') || padSlide || held('slide') || taps.has('slide'),
         slot,
       };
       taps.clear();
@@ -345,7 +397,7 @@ export function startPvpArena(host: HTMLElement): () => void {
       const p0 = pred ?? snap?.players[seat] ?? state.players[0];
       const p1 = snap?.players[oppSeat] ?? state.players[1];
 
-      const isZoom = pred ? pred.zooming : (zooming || padZoom);
+      const isZoom = pred ? pred.zooming : (zooming || touchZoom || padZoom);
       camera.fov = isZoom ? (p0.slot === 2 ? 32 : 55) : 75;
       camera.updateProjectionMatrix();
       const off = pred ? onlineClient.renderOffset() : { x: 0, y: 0, z: 0 }; // eases out corrections
@@ -362,7 +414,7 @@ export function startPvpArena(host: HTMLElement): () => void {
       const gun = STOCK_GUNS[p0.slot]!;
       const refused = onlineClient.rejectReason(); // with the match still up, it may be one message only
       topBar.textContent = `FREE 1v1 ARENA · ONLINE (${onlineClient.phase().toUpperCase()}) · ${secsLeft}s · RTT ${rtt !== null ? Math.round(rtt) : '--'}ms · OPP HP ${Math.ceil(p1.hp / 1000)}${refused !== null ? ` · Server refused: ${refused}` : ''}`;
-      botBar.textContent = `HP ${Math.ceil(p0.hp / 1000)}  SH ${Math.ceil(p0.shield / 1000)}  ·  [${p0.slot + 1}] ${gun.name} · 1/2/3 Guns · Esc / Start Exit`;
+      botBar.textContent = `HP ${Math.ceil(p0.hp / 1000)}  SH ${Math.ceil(p0.shield / 1000)}  ·  [${p0.slot + 1}] ${gun.name}${fingers ? '' : ' · 1/2/3 Guns · Esc / Start Exit'}`;
 
       const problem = onlineProblem();
       if (problem !== shownProblem) {
@@ -406,12 +458,12 @@ export function startPvpArena(host: HTMLElement): () => void {
     const secsLeft = Math.max(0, Math.ceil((MATCH_TICKS - state.tick) * DT));
     const gun = STOCK_GUNS[p0.slot]!;
     topBar.textContent = `FREE 1v1 ARENA (SIM v${PVP_SIM_VERSION})  ·  ${secsLeft}s  ·  BOT HP ${Math.ceil(p1.hp / 1000)} / SH ${Math.ceil(p1.shield / 1000)}`;
-    botBar.textContent = `HP ${Math.ceil(p0.hp / 1000)}  SH ${Math.ceil(p0.shield / 1000)}  ·  [${p0.slot + 1}] ${gun.name} ${p0.mag[p0.slot]}/${gun.stats.magSize}  ·  Click to aim · 1/2/3 Guns · Esc / Start Exit`;
+    botBar.textContent = `HP ${Math.ceil(p0.hp / 1000)}  SH ${Math.ceil(p0.shield / 1000)}  ·  [${p0.slot + 1}] ${gun.name} ${p0.mag[p0.slot]}/${gun.stats.magSize}${fingers ? '' : '  ·  Click to aim · 1/2/3 Guns · Esc / Start Exit'}`;
 
     if (state.phase === 'done' && banner.style.display === 'none') {
       const title = state.winner === 0 ? 'VICTORY' : state.winner === 1 ? 'DEFEAT' : 'DRAW';
       const again = document.createElement('button');
-      again.textContent = 'Rematch (R / A)';
+      again.textContent = fingers ? 'Rematch' : 'Rematch (R / A)';
       again.onclick = resetMatch;
       showBanner(`${title} (${state.reason ?? state.outcome ?? 'end'})`, again);
     }
@@ -422,6 +474,9 @@ export function startPvpArena(host: HTMLElement): () => void {
 
   return () => {
     cancelAnimationFrame(raf);
+    left = true;
+    fingers?.dispose();
+    window.removeEventListener('touchstart', startTouch);
     wsHandle?.close();
     window.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('keyup', onKeyUp);

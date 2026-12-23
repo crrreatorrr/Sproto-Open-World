@@ -1,0 +1,35 @@
+/* The 1v1 arena's touch controls (arenaTouch.ts). */
+.arena-touch { position: fixed; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; font: 700 13px/1 system-ui, sans-serif; color: #eef3ff;
+  --r: max(18px, env(safe-area-inset-right)); --b: max(16px, env(safe-area-inset-bottom)); }
+.arena-touch[hidden] { display: none; }
+.arena-btn { position: absolute; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: rgba(12, 16, 28, 0.55); border: 2px solid rgba(238, 243, 255, 0.35); text-shadow: 0 1px 2px #000; }
+.arena-btn.touch-down { background: rgba(240, 197, 72, 0.6); border-color: #fff3c4; }
+.arena-btn.fire { width: 78px; height: 78px; right: calc(var(--r) + 8px); bottom: calc(var(--b) + 8px); font-size: 16px; border-color: rgba(240, 197, 72, 0.8); }
+.arena-btn.jump { right: calc(var(--r) + 20px); bottom: calc(var(--b) + 100px); }
+.arena-btn.zoom { right: calc(var(--r) + 86px); bottom: calc(var(--b) + 76px); }
+.arena-btn.dash { right: calc(var(--r) + 100px); bottom: calc(var(--b) + 6px); }
+.arena-btn.slide { right: calc(var(--r) + 164px); bottom: calc(var(--b) + 6px); }
+.arena-btn.reload { right: calc(var(--r) + 152px); bottom: calc(var(--b) + 72px); }
+.arena-btn:is(.gun1, .gun2, .gun3) { width: 48px; height: 44px; border-radius: 10px; font-size: 16px; top: calc(max(12px, env(safe-area-inset-top)) + 44px); }
+.arena-btn.gun1 { right: calc(var(--r) + 112px); }
+.arena-btn.gun2 { right: calc(var(--r) + 56px); }
+.arena-btn.gun3 { right: var(--r); }
+.arena-btn.on { border-color: #f0c548; }
+.arena-btn.exit { width: 64px; height: 44px; border-radius: 10px; left: max(14px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top)); }
+/* The stick: a faint ring where the thumb rests, and under the thumb once it lands. */
+.arena-stick { position: absolute; left: 0; top: 0; width: 0; height: 0; transform: translate(calc(max(18px, env(safe-area-inset-left)) + 74px), calc(100vh - max(16px, env(safe-area-inset-bottom)) - 78px)); transform: translate(calc(max(18px, env(safe-area-inset-left)) + 74px), calc(100dvh - max(16px, env(safe-area-inset-bottom)) - 78px)); opacity: 0.5; }
+.arena-stick::before, .arena-stick i { content: ''; position: absolute; border-radius: 50%; }
+.arena-stick::before { width: 104px; height: 104px; left: -52px; top: -52px; border: 2px solid rgba(238, 243, 255, 0.45); background: rgba(12, 16, 28, 0.3); }
+.arena-stick i { width: 48px; height: 48px; left: -24px; top: -24px; background: rgba(238, 243, 255, 0.45); }
+.arena-stick.held { opacity: 1; }
+.arena-stick.sprint::before { border-color: #f0c548; }
+.arena-stick.sprint i { background: #f0c548; }
+/* The arena's own two bars (styled inline, hence the !important): out from between the thumbs. */
+.arena-touch ~ * .arena-status { top: calc(max(10px, env(safe-area-inset-top)) + 52px) !important; bottom: auto !important; left: max(14px, env(safe-area-inset-left)) !important; transform: none !important; font-size: 13px; }
+@media (max-width: 640px) {
+  .arena-touch ~ * .arena-top { top: max(10px, env(safe-area-inset-top)) !important; left: calc(max(14px, env(safe-area-inset-left)) + 72px) !important; transform: none !important; white-space: normal !important; font-size: 13px; line-height: 1.3 !important; }
+}
+@media (orientation: portrait) {
+  .arena-touch ~ * .arena-status { top: calc(max(10px, env(safe-area-inset-top)) + 64px) !important; }
+  .arena-btn:is(.gun1, .gun2, .gun3) { top: calc(max(12px, env(safe-area-inset-top)) + 112px); }
+}

@@ -121,6 +121,27 @@ production build has no such endpoint, so it saves in the browser only.
 Everything is remappable in Settings → Controls (N stays the feedback key and M the mute key), and the prompts switch to
 your pad's glyphs when you use it.
 
+### Touch
+
+On a phone or tablet the controls are on the screen (landscape suits them best), and they change with
+what you are doing. Touching the screen switches to them; a key, a mouse or a pad switches back.
+
+| Action | Touch |
+|---|---|
+| Move, sprint | Put the left thumb down anywhere on the left and push; past the ring's rim you sprint |
+| Look, aim | Drag anywhere else. Dragging on Fire aims while you shoot |
+| Switch the locked target | Swipe sideways |
+| Everything else | Its own button. Hold Heavy to charge, Block to keep the guard up, Jump for the Jetpack |
+| Spells, weapon slots, talk and open | Tap the spell, the weapon or the prompt itself |
+| Bull | Gallop, Charge, Jump (three quick taps take off) and Get off replace the fight's buttons |
+| Sproutvale's well | Attack at the rim (Fire with a gun): once for the bucket, again for the emerald |
+
+Settings → Look and feel has the touch look speed. The feedback window is the one thing with no touch button,
+as it has no pad button.
+
+Settings → Graphics → Quality starts at **Automatic**: Low on a phone, Medium on a tablet, and High on a
+computer unless it says it has little memory (`docs/qa/2026-12-23-phone-graphics.md`).
+
 **Feedback** works as in Sproto Duel and Sproto Shooter: the hub SDK's window (`vendor/hub-sdk`,
 adapter `src/hub/feedback.ts`) freezes the game, takes a screenshot with the menus and HUD on it,
 and sends the note with where you are, your state and the last few milestones (deaths, quest steps,
@@ -160,7 +181,7 @@ clips.
 | `src/sim` | The pure gameplay simulation (fixed 60 Hz). `physics/` is the only Rapier user |
 | `src/content` | Tuning and level data; `generated/` comes from `npm run gen:moves` |
 | `src/app` | The game shell: loop, states, wiring |
-| `src/input`, `src/camera`, `src/render`, `src/ui`, `src/audio` | Presentation and devices |
+| `src/input` (`touch/`: fingers), `src/ui/touch` (what they press), `src/camera`, `src/render`, `src/ui`, `src/audio` | Presentation and devices |
 | `src/hub`, `vendor/hub-sdk` | The hub visit (account, Return to Hub), the feedback window's adapter and the vendored `@metaverse/hub-sdk` |
 | `src/save` | The save file, its migrations, the browser slot and the hub account's cloud slot |
 | `art/` | Blender sources and the player's melee clip pipeline (`art/README.md`) |

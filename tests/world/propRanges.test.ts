@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  CELL_SIZE_M, NEAR_SHADOW_M, RING_ACTIVE, coverageM, planRings, prefetchSeconds, propClass, propRanges, propTiers, terrainRes, viewRings,
+  CELL_SIZE_M, NEAR_SHADOW_M, RING_ACTIVE, coverageM, planRings, prefetchSeconds, propClass, propRanges, propTiers, terrainRes, viewRings, viewScale,
   type CellLevel,
 } from '../../src/world/rings';
 
@@ -57,6 +57,22 @@ describe('a draw distance for each prop kind, by its size (San Andreas: one per 
       expect(propTiers(500, 590, r).far).toBe(true);
       expect(r.hd).toBeGreaterThan(0);
       expect(Number.isFinite(r.hd)).toBe(true);
+    }
+  });
+
+  it('Low swaps small things to the simple model at half the distance and casts nothing, but draws nothing less far', () => {
+    const flowers = { size: [3, 0.6] } as const, house = { size: [9.7, 13.8] } as const, cover = coverageM(2);
+    // Behind the title the same distances are in use on every quality, and stay as they were.
+    const ranges = (kind: typeof flowers | typeof house, title: boolean) => propRanges(kind, viewScale('low'), cover, title);
+    expect(ranges(flowers, false).hd).toBeCloseTo(ranges(flowers, true).hd / 2);
+    expect(ranges(house, false).hd).toBe(ranges(house, true).hd);
+    for (const kind of [flowers, house]) {
+      expect(ranges(kind, false).far).toBe(ranges(kind, true).far);
+      expect(ranges(kind, false).hd - ranges(kind, false).band).toBeGreaterThan(0);
+    }
+    expect([ranges(house, false).casts, ranges(house, true).casts]).toEqual([false, true]);
+    for (const q of ['medium', 'high'] as const) {
+      for (const kind of [flowers, house]) expect(propRanges(kind, viewScale(q), cover), q).toEqual(propRanges(kind, viewScale(q), cover, true));
     }
   });
 

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { encodeCellBin } from '../../src/content/world/codec';
 import { CELL_RES } from '../../src/content/world/format';
-import { GrassField } from '../../src/world/GrassField';
+import { GRASS_REACH, GrassField } from '../../src/world/GrassField';
 import {
   GRASS_CANDIDATES, GRASS_FAR, GRASS_STEP, GRASS_STRIDE, gatherGrass, grassDensity, scatterGrass,
 } from '../../src/world/grassScatter';
@@ -59,6 +59,24 @@ describe('meadow grass', () => {
       const rank = source.tufts[i + 3];
       if (rank < grassDensity(d)) expect(ranks.has(rank)).toBe(true);
     }
+  });
+
+  it('keeps the same meadow to a shorter distance on Low, and all of it on the other qualities', () => {
+    const source = field();
+    const gather = (reach?: number) => {
+      const batches = [batch(), batch()];
+      gatherGrass(batches, source, 0, 0, reach);
+      const far = batches.flatMap(({ count, tufts }) => Array.from({ length: count }, (_, i) => Math.hypot(tufts[i * GRASS_STRIDE], tufts[i * GRASS_STRIDE + 2])));
+      return { count: far.length, far: Math.max(...far) };
+    };
+    const low = gather(GRASS_REACH.low), full = gather();
+    expect(low.far).toBeLessThan(GRASS_FAR * GRASS_REACH.low + GRASS_STEP);
+    expect(low.count).toBeLessThan(full.count * 0.6);
+    expect(low.count).toBeGreaterThan(0);
+    // Close to the player nothing is thinner.
+    expect(grassDensity(4, GRASS_REACH.low)).toBe(1);
+    expect(gather(GRASS_REACH.medium)).toEqual(full);
+    expect(gather(GRASS_REACH.high)).toEqual(full);
   });
 
   it('refreshes both levels when a neighbouring cell arrives and clears them on teleport', () => {

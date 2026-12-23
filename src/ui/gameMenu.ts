@@ -15,7 +15,7 @@ import { spellIcon } from './Hud';
 import { spellCard } from './spellCard';
 import { spellStats } from '../content/spellStats';
 import { mapSignature, renderMap, shrineLabel } from './mapTab';
-import type { MenuNav, Screen } from './MenuNav';
+import { touchBack, type MenuNav, type Screen } from './MenuNav';
 import { loadRelicCopy, pressCard, relicKey, relicPad, relicsModel, renderRelics } from './relicsTab';
 import { itemIconHtml } from './icons';
 import { MENU_TABS, type MenuTab } from './menuTabs';
@@ -211,7 +211,11 @@ export class GameMenu {
   private render(): void {
     this.sig = this.signature();
     const bar = el('div', 'tabs');
-    bar.append(el('kbd', 'tab-key', this.src.prompt(['KeyQ'], ['lb'])));
+    // A finger taps the tabs themselves.
+    const key = (k: string, b: string) => {
+      if (!this.nav.touch) bar.append(el('kbd', 'tab-key', this.src.prompt([k], [b])));
+    };
+    key('KeyQ', 'lb');
     for (const t of MENU_TABS) {
       const d = el('div', `tab${t.id === this.tab ? ' active' : ''}`, t.label);
       d.dataset.tab = t.id;
@@ -225,7 +229,8 @@ export class GameMenu {
       });
       bar.append(d);
     }
-    bar.append(el('kbd', 'tab-key', this.src.prompt(['KeyE'], ['rb'])));
+    key('KeyE', 'rb');
+    bar.append(touchBack(this.nav, () => (this.pick = null)));
     const body = el('div', `tab-body tab-${this.tab}`);
     const refusal = el('p', 'refusal', this.refusal?.text);
     refusal.setAttribute('role', 'status');
@@ -274,8 +279,7 @@ export class GameMenu {
     if (this.tab !== 'relics') return false;
     const act = relicKey(input) ?? relicPad(input);
     if (act === 'compare') {
-      this.relicCompare = !this.relicCompare;
-      this.nav.refresh();
+      this.compareRelic();
       return true;
     }
     if (act === 'jump') {
@@ -286,12 +290,17 @@ export class GameMenu {
     return false;
   }
 
+  private compareRelic(): void {
+    this.relicCompare = !this.relicCompare;
+    this.nav.refresh();
+  }
+
   private relicActivate(id: string): void {
     const p = this.progress();
     if (!p) return;
     this.relicSelected = id;
     const result = pressCard(p, id, this.src.gearLocked(), null);
-    this.relicMessage = result.message;
+    this.relicMessage = result.replace && this.nav.touch ? 'Your sockets are full. Tap the relic to replace.' : result.message;
     this.relicReplace = result.replace;
     if (result.action) this.src.send(result.action);
     if (result.replace) this.nav.focusWhere((e) => e.dataset.socket !== undefined);
@@ -324,10 +333,13 @@ export class GameMenu {
       (id) => {
         if (id === this.relicSelected) return;
         this.relicSelected = id;
+        // The browser focused a tapped card before the menu did: take it over, or the redraw puts the focus back.
+        if (this.nav.touch) this.nav.focusWhere((e) => e.dataset.id === id);
         this.nav.refresh();
       },
       (id) => this.relicActivate(id),
       (socket) => this.relicSocket(socket),
+      () => this.compareRelic(),
     );
   }
 
@@ -374,7 +386,7 @@ export class GameMenu {
       ? 'slot' in pick
         ? `Choose a spell for button ${pick.slot + 1}.`
         : `Choose a button for ${pick.spell ? SPELLS[pick.spell].name : 'clearing'}.`
-      : `Pick a button, then a spell (or a spell, then a button). Away from here, hold ${this.src.wheelPrompt()} for the quick wheel.`;
+      : `Pick a button, then a spell (or a spell, then a button).${this.nav.touch ? '' : ` Away from here, hold ${this.src.wheelPrompt()} for the quick wheel.`}`;
     main.append(el('p', 'note rule', p.atShrine ? 'You are at a shrine: swaps are free, and you can attune spells below.' : SWAP_RULE), el('p', 'note pick', casting ? 'Finish casting to change powers.' : hint));
     main.append(el('h3', '', `Attuned · ${p.attuned.length} / ${ATTUNE_SLOTS}`));
     const grid = el('div', 'power-grid');
@@ -405,11 +417,14 @@ export class GameMenu {
       const on = p.attuned.includes(id);
       const def = SPELLS[id];
       const st = spellStats(id);
-      const press = this.src.prompt(['Enter'], ['a']);
-      const state = p.atShrine ? (on ? `Attuned · ${press} to let go` : p.attuned.length >= ATTUNE_SLOTS ? 'Not attuned · set full' : `Not attuned · ${press} to attune`) : on ? 'Attuned' : 'Not attuned';
+      const full = !on && p.attuned.length >= ATTUNE_SLOTS;
+      // By touch the first tap shows the spell's card, and the second does it (`data-tap`, MenuNav).
+      const press = this.nav.touch ? '' : ` · ${this.src.prompt(['Enter'], ['a'])} to ${on ? 'let go' : 'attune'}`;
+      const state = `${on ? 'Attuned' : 'Not attuned'}${!p.atShrine ? '' : full ? ' · set full' : press}`;
       const html = `${spellIcon(id)}<span class="name">${def.name}</span><span class="cost">${st.categoryName}${st.elementName ? ` · ${st.elementName}` : ''}</span><span class="state">${state}</span>`;
       const b = cell(button(html, () => this.bookPressed(id), `btn power-card${on ? ' attuned-mark' : ' unattuned'}`), k % POWER_COLS, rows + Math.floor(k / POWER_COLS));
       b.dataset.book = id;
+      if (p.atShrine && !full) b.dataset.tap = on ? 'Tap again to let go' : 'Tap again to attune';
       book.append(b);
     });
     main.append(book);
@@ -471,8 +486,10 @@ export class GameMenu {
         const pips = Array.from({ length: SKILL_MAX_RANK }, (_, i) => `<i class="${i < r ? 'on' : ''}"></i>`).join('');
         const nextLine = max ? 'Highest rank' : def.signature ? `${def.text}` : `Next rank: ${skillGain(id)}`;
         const html = `<span class="name">${def.name}</span><span class="rank">${r} / ${SKILL_MAX_RANK}</span><span class="pips">${pips}</span><span class="blurb">${nextLine}</span>`;
-        const b = cell(button(html, () => this.src.send({ kind: 'spendSkill', skill: id }), `btn skill${max ? ' max' : ''}${pts + (br === 'magic' ? mastery.points : 0) <= 0 ? ' poor' : ''}`), x, y);
+        const poor = pts + (br === 'magic' ? mastery.points : 0) <= 0;
+        const b = cell(button(html, () => this.src.send({ kind: 'spendSkill', skill: id }), `btn skill${max ? ' max' : ''}${poor ? ' poor' : ''}`), x, y);
         b.dataset.skill = id;
+        if (!max && !poor) b.dataset.tap = 'Tap again to spend a point';
         col.append(b);
       });
       for (const k of PERK_IDS.filter((k) => PERKS[k].branch === br)) {
@@ -489,6 +506,7 @@ export class GameMenu {
     if (p.atShrine) {
       const cost = RESPEC_SPROUTS_PER_LEVEL * p.level;
       const b = cell(button(`<span class="name">Reset skills</span><span class="price">${cost} Sprouts</span><span class="blurb">Every rank back as points (you have ${p.sprouts}).</span>`, () => this.src.send({ kind: 'respecSkills' }), 'btn item-row respec'), 0, BRANCHES.magic.skills.length);
+      b.dataset.tap = `Tap again to pay ${cost} Sprouts`;
       body.append(b);
     } else body.append(el('p', 'hint', 'Spend points anywhere. Reset them at a shrine.'));
   }
@@ -547,6 +565,7 @@ export class GameMenu {
         if (canPress) {
           const b = button(html, () => this.src.send(part ? { kind: 'installPart', item: part.id } : { kind: 'equip', item: it.item.id }), `btn item-row ${it.item.rarity}${locked ? ' locked' : ''}${it.equipped ? ' equipped' : ''}`);
           b.dataset.item = it.item.id;
+          if (installable) b.dataset.tap = 'Tap again to install it';
           gear.append(b);
         } else {
           const d = el('div', `item-row static ${it.item.rarity}${it.equipped ? ' equipped' : ''}`);
@@ -623,7 +642,7 @@ export class GameMenu {
       button('Settings', () => this.src.openSettings()),
       button('Quit to title', () => this.src.quitToTitle()),
     );
-    body.append(list, el('p', 'hint', 'The game saves itself at shrines, on quest steps and level-ups. Press N twice to send feedback.'));
+    body.append(list, el('p', 'hint', `The game saves itself at shrines, on quest steps and level-ups.${this.nav.touch ? '' : ' Press N twice to send feedback.'}`));
     if (this.src.godAllowed()) this.god(body);
   }
 
@@ -648,10 +667,11 @@ export class GameMenu {
     if (!god) {
       const held = p.equipment.staff === TRAVEL_DEVICE;
       const owned = held || !!p.inventory[TRAVEL_DEVICE];
+      const [press, attack] = this.nav.touch ? ['Tap', 'Attack'] : ['Press', 'Light attack'];
       body.append(el('p', 'hint', held
-        ? 'Press Light attack with the Brick Phone in hand to call a shrine you have used.'
+        ? `${press} ${attack} with the Brick Phone in hand to call a shrine you have used.`
         : owned
-          ? 'Wield the Brick Phone (Gear) and press Light attack to call a shrine you have used.'
+          ? `Wield the Brick Phone (Gear) and ${press.toLowerCase()} ${attack} to call a shrine you have used.`
           : 'Trader Pepe sells a Brick Phone: wield it to call any shrine you have used, and go there.'));
       return;
     }

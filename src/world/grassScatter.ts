@@ -20,9 +20,9 @@ const MARK_CLEAR = 1.6;
 /** Tufts sit this far into the ground, so a slope never shows their roots (m). */
 const SINK = 0.065;
 
-/** The share of tufts drawn at a distance: 1 near the player, easing to 0 at GRASS_FAR. */
-export function grassDensity(dist: number): number {
-  const t = Math.min(1, Math.max(0, (dist - GRASS_NEAR) / (GRASS_FAR - GRASS_NEAR)));
+/** The share of tufts drawn at a distance: 1 near the player, easing to 0 at GRASS_FAR, both times `reach`. */
+export function grassDensity(dist: number, reach = 1): number {
+  const t = Math.min(1, Math.max(0, (dist / reach - GRASS_NEAR) / (GRASS_FAR - GRASS_NEAR)));
   return 1 - t * t * (3 - 2 * t);
 }
 
@@ -115,15 +115,15 @@ export interface GrassTufts {
 export const GRASS_STEP = 2;
 
 /** Reserve a step beyond the visible radius so the next upload never reveals a missing tuft.
- * Changing detail only changes the number of segments along each blade. */
-export function gatherGrass(batches: GrassTufts[], source: GrassTufts, x: number, z: number): void {
+ * Changing detail only changes the number of segments along each blade. `reach` scales every distance. */
+export function gatherGrass(batches: GrassTufts[], source: GrassTufts, x: number, z: number, reach = 1): void {
   const { tufts, count } = source;
   for (let i = 0; i < count * GRASS_STRIDE; i += GRASS_STRIDE) {
     const dx = tufts[i] - x, dz = tufts[i + 2] - z;
     const d = Math.sqrt(dx * dx + dz * dz);
-    if (tufts[i + 3] >= grassDensity(d - GRASS_STEP)) continue;
+    if (tufts[i + 3] >= grassDensity(d - GRASS_STEP, reach)) continue;
     // Stagger the switch so the entire ring never changes silhouette at once.
-    const batch = batches[d < GRASS_NEAR - 4 * tufts[i + 7] ? 0 : 1];
+    const batch = batches[d < (GRASS_NEAR - 4 * tufts[i + 7]) * reach ? 0 : 1];
     const k = batch.count++ * GRASS_STRIDE;
     for (let j = 0; j < GRASS_STRIDE; j++) batch.tufts[k + j] = tufts[i + j];
   }

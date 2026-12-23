@@ -169,6 +169,7 @@ export function renderRelics(
   onSelect: (id: string) => void,
   onActivate: (id: string) => void,
   onReplace: (socket: number) => void,
+  onCompare: () => void,
 ): void {
   const root = el('div', 'relics');
   const head = el('div', 'relic-head');
@@ -192,15 +193,34 @@ export function renderRelics(
   model.cards.forEach((c, i) => {
     const b = btn(`relic-card ${c.rarity}${c.equipped ? ' equipped' : ''}${c.locked ? ' locked' : ''}${c.dim ? ' dim' : ''}`, i % 5, 1 + Math.floor(i / 5));
     b.dataset.id = c.id;
+    // By touch the first tap shows the card (MenuNav); no cue is written on one this small.
+    b.dataset.tap = 'Tap again';
     b.append(art(c.id, c.locked));
     b.disabled = model.locked && !c.locked;
     b.addEventListener('click', () => onActivate(c.id));
     const pick = () => onSelect(c.id);
     b.addEventListener('focus', pick);
-    b.addEventListener('mouseenter', pick);
+    // A mouse only: a tap also sends a mouseenter, and the redraw would lose the tap.
+    b.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && pick());
     grid.append(b);
   });
-  root.append(head, sockets, grid, detailOf(model, selected, compare));
+  const detail = detailOf(model, selected, compare);
+  const card = model.cards.find((c) => c.id === selected);
+  if (card && !card.locked) {
+    // For a finger (smallScreen.css hides them elsewhere): what confirm, and C or pad X, do to the card.
+    const acts = el('div', 'touch-acts');
+    const act = (label: string, run: () => void) => {
+      const b = el('button', 'btn', label) as HTMLButtonElement;
+      b.type = 'button';
+      b.disabled = model.locked;
+      b.addEventListener('click', run);
+      acts.append(b);
+    };
+    act(card.equipped ? 'Remove' : 'Equip', () => onActivate(card.id));
+    act(compare ? 'Hide compare' : 'Compare', onCompare);
+    detail.append(acts);
+  }
+  root.append(head, sockets, grid, detail);
   body.replaceChildren(root);
 }
 
