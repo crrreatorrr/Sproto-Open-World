@@ -251,6 +251,14 @@
     "maple_bamboo_leaf_cluster": {"model": "maple_bamboo_leaf_cluster", "collider": {"kind": "none"}, "footprint": 0.91}
   },
  "place": [
+    {"key": "zen_shrub", "at": [213.06, 1006.26], "yaw": -108, "scale": 0.79},
+    {"key": "zen_azalea", "at": [222.05, 1005.69], "yaw": -30, "scale": 0.74},
+    {"key": "zen_azalea", "at": [239.3, 1032.05], "yaw": 123, "scale": 1.0},
+    {"key": "zen_azalea", "at": [299.49, 991.32], "yaw": -57, "scale": 0.76},
+    {"key": "zen_azalea", "at": [287.07, 980.72], "yaw": 220, "scale": 0.96},
+    {"key": "zen_azalea", "at": [226.79, 1024.15], "yaw": -22, "scale": 0.71},
+    {"key": "zen_azalea", "at": [285.83, 1029.28], "yaw": 285, "scale": 0.93},
+    {"key": "zen_azalea", "at": [237.68, 1000.63], "yaw": 69, "scale": 1.1},
   {"key": "zen_teahouse", "at": [215, 998.5], "yaw": 106, "scale": 1.05},
   {"key": "zen_teahouse", "at": [245, 1025], "yaw": 210, "scale": 1.15},
   {"key": "zen_teahouse", "at": [218, 1021], "yaw": 142, "scale": 0.96},
