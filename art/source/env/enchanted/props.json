@@ -139,6 +139,27 @@
     "landmark": false,
     "building": "bld_dreamgate"
   },
+  "sprout_barn": {
+    "landmark": false
+  },
+  "sprout_cottage": {
+    "landmark": false
+  },
+  "sprout_palace": {
+    "landmark": true
+  },
+  "sprout_silo": {
+    "landmark": true
+  },
+  "sprout_stall": {
+    "landmark": false
+  },
+  "sprout_water_tower": {
+    "landmark": true
+  },
+  "sprout_well": {
+    "landmark": false
+  },
   "town_bridge": {
     "landmark": true
   },

@@ -177,7 +177,9 @@ export class PropInstancer {
   private readonly shared: PropFadeShared = { cam: { value: new THREE.Vector3() }, time: { value: 0 } };
   // Near buildings carry the same atlas in their standalone GLBs. Share its upload,
   // material batches and lifetime across streaming cells, like the global brush grain.
-  private gouache?: { map: THREE.Texture; ready: Promise<void> };
+  private readonly atlases = new Map<string, THREE.Texture>();
+  private readonly uploads = new Map<THREE.Texture, Promise<void>>();
+  private title = false;
   private readonly frustum = new THREE.Frustum();
   private readonly projView = new THREE.Matrix4();
   private readonly box = new THREE.Box3();
@@ -215,8 +217,9 @@ export class PropInstancer {
    * How far the world is shown: rings of cells loaded, the draw-distance scale (world/rings.ts), and
    * how far ahead of need models are asked for (0 behind the title, which has a download budget).
    */
-  configure(rings: number, scale: number, ahead = STREAM_AHEAD_M): void {
-    if (rings === this.rings && scale === this.scale && ahead === this.ahead) return;
+  configure(rings: number, scale: number, ahead = STREAM_AHEAD_M, title = false): void {
+    if (rings === this.rings && scale === this.scale && ahead === this.ahead && title === this.title) return;
+    this.title = title;
     this.rings = rings;
     this.scale = scale;
     this.ahead = ahead;
@@ -362,8 +365,9 @@ export class PropInstancer {
         if (ck.tiers.far && ck.bornFar < 0) ck.bornFar = seconds;
         // Ask for each model a little before it is first drawn (SA5), the close ones first.
         // (From the air the detailed models stay wanted: landing needs them at once.)
-        const wantHd = dmin < r.hd + this.ahead;
-        const wantFar = dmin < r.far + this.ahead && (this.aloft || dmax > r.hd - r.band - this.ahead || state.farPath === state.hdPath);
+        const defer = this.title && !!state.kind.detailAfterPlay && !!state.kind.lod1Path;
+        const wantHd = !defer && dmin < r.hd + this.ahead;
+        const wantFar = dmin < r.far + this.ahead && (defer || this.aloft || dmax > r.hd - r.band - this.ahead || state.farPath === state.hdPath);
         this.want(ck, state, wantHd, wantFar, dmin < NEAR_SHADOW_M ? 'now' : 'later');
       }
       this.setFades(state);
@@ -631,7 +635,7 @@ export class PropInstancer {
   private batchFor(t: Template, p: Part): PropBatch | null {
     const most = Math.max(this.capacity.detail.get(t.path) ?? 0, this.capacity.far.get(t.path) ?? 0);
     if (most > BATCH_MAX_CAPACITY || Array.isArray(p.source)) return null;
-    const look = lookKey(p.source, this.gouache?.map);
+    const look = lookKey(p.source, this.atlases.get(p.source.name));
     if (look === null) return null;
     const key = `${look}|${isGrained(p.source) ? 'grain' : ''}|${layoutKey(p.geometry)}`;
     let batch = this.batches.get(key);
@@ -693,20 +697,23 @@ export class PropInstancer {
         if (m.name === 'fx_water') patchFlowingWater(m);
         // Their glow follows the vertex colours (glTF exports it as flat white).
         if (m.name === 'fx_glow') patchVertexColorGlow(m);
-        if (m.name === 'regional_gouache' && m instanceof THREE.MeshStandardMaterial && m.map) {
-          this.gouache ??= { map: m.map, ready: this.host.uploadTexture(m.map) };
-          if (m.map !== this.gouache.map) {
+        if ((m.name === 'regional_gouache' || m.name === 'sprout_gouache') && m instanceof THREE.MeshStandardMaterial && m.map) {
+          const atlas = this.atlases.get(m.name);
+          if (!atlas) {
+            this.atlases.set(m.name, m.map);
+            this.uploads.set(m.map, this.host.uploadTexture(m.map));
+          } else if (m.map !== atlas) {
             m.map.dispose();
-            m.map = this.gouache.map;
+            m.map = atlas;
           }
         }
         for (const v of Object.values(m)) if (v instanceof THREE.Texture) textures.add(v);
       }
     });
-    await Promise.all([...textures].map((tex) => tex === this.gouache?.map ? this.gouache.ready : this.host.uploadTexture(tex)));
+    await Promise.all([...textures].map((tex) => this.uploads.get(tex) ?? this.host.uploadTexture(tex)));
     if (t.disposed) {
       // Disposed while its uploads were queued: they have just put the textures back on the GPU.
-      for (const tex of textures) if (tex !== this.gouache?.map) tex.dispose();
+      for (const tex of textures) if (!this.uploads.has(tex)) tex.dispose();
       return;
     }
     // Compile the programs the sets will draw with (instanced or batched, with the fade), not on first draw.
@@ -760,7 +767,7 @@ export class PropInstancer {
       for (const m of [p.source, p.material].flat()) mats.add(m);
     }
     for (const m of mats) {
-      for (const v of Object.values(m)) if (v instanceof THREE.Texture && v !== this.gouache?.map) v.dispose();
+      for (const v of Object.values(m)) if (v instanceof THREE.Texture && !this.uploads.has(v)) v.dispose();
       m.dispose();
     }
     this.dirty = true;
@@ -775,8 +782,9 @@ export class PropInstancer {
   dispose(): void {
     for (const c of [...this.cells.values()]) this.removeCell(c.cx, c.cz);
     for (const t of [...this.templates.values()]) this.disposeTemplate(t);
-    this.gouache?.map.dispose();
-    this.gouache = undefined;
+    for (const map of this.atlases.values()) map.dispose();
+    this.atlases.clear();
+    this.uploads.clear();
   }
 }
 

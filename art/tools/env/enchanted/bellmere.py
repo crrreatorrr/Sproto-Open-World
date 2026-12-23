@@ -192,7 +192,7 @@ class Workshop:
             (z+h*t,r*v,roof[k]) for t,v,k in [(0.01,1.32,0),(.21,.94,2),(.22,1,1),(.5,.6,3),(.51,.65,1),(.74,.34,2),(1,.055,3)]],segments)
         self.finial(x,y,z+h,r*.96)
 
-    def export(self,cap):
+    def export(self,cap,base=None,far=False):
         mesh=bpy.data.meshes.new(self.name)
         mesh.from_pydata(self.verts,[],self.faces)
         mesh.update()
@@ -208,8 +208,8 @@ class Workshop:
                 layer.data[i].color=color
         if base is not None:obj=ek.join([base,obj],self.name)
         print(self.name,ek.triangles(obj),flush=True)
-        unwrap(obj, self.name)
-        ek.export_prop(obj,'enchanted',self.name,cap)
+        if not far: unwrap(obj, self.name)
+        ek.export_prop(obj,'enchanted/lod1' if far else 'enchanted',self.name,cap)
 
     @staticmethod
     def paint_face(points,c):
@@ -650,8 +650,9 @@ jobs={**dict.fromkeys(buildings,'house'),'town_keep':'keep','town_clock_tower':'
       'town_market_stall':'stall','bellmere_bazaar':'stall','bellmere_barn':'farm',
       'bellmere_shed':'farm','bellmere_silo':'farm','bellmere_well':'square','bellmere_fountain':'square',
       'town_bridge':'civic','town_canal_wall':'civic','town_stairs':'civic'}
-for name in ek.only_args() or jobs:
-    ek.reset()
-    model=Workshop(name)
-    base=getattr(model,jobs[name])(*buildings.get(name,()))
-    model.export(10000 if name in ('town_keep','town_clock_tower','town_bridge','bellmere_silo') else 4000)
+if __name__ == '__main__':
+    for name in ek.only_args() or jobs:
+        ek.reset()
+        model=Workshop(name)
+        base=getattr(model,jobs[name])(*buildings.get(name,()))
+        model.export(10000 if name in ('town_keep','town_clock_tower','town_bridge','bellmere_silo') else 4000,base)

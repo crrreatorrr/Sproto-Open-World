@@ -260,6 +260,29 @@ describe('the baked Sproutvale at a gallop', () => {
     }
   }, 120_000);
 
+  it('walks up the palace steps and stops at the doors', async () => {
+    await initPhysics();
+    const yaw = Math.PI - Math.PI / 12;
+    const x = 274 - 12 * Math.sin(yaw);
+    const z = 36 - 12 * Math.cos(yaw);
+    const [cx, cz] = cellOf(x, z);
+    const cell = bakedCell(cx, cz);
+    const y = sampleHeight(cell.heights, cx, cz, x, z);
+    const w = new SimWorld(worldLevel({ id: 'palace', playerStart: { pos: [x, y + 0.1, z], yaw } }), 1);
+    try {
+      const p = w.spawnPlayer(0);
+      w.loadCell(cell.colliders);
+      while (!w.cellReady(cx, cz)) w.tick(new Map([[0, idleInput(yaw)]]));
+      for (let i = 0; i < 160; i++) w.tick(new Map([[0, go(yaw)]]));
+      const at = p.tf.pos;
+      expect(at.y - y).toBeCloseTo(1.08, 1);
+      expect(Math.hypot(at.x - 274, at.z - 36)).toBeGreaterThan(6.2);
+      expect(Math.hypot(at.x - 274, at.z - 36)).toBeLessThan(6.9);
+    } finally {
+      w.dispose();
+    }
+  });
+
   it('crosses the map through the woods without sinking into the ground', async () => {
     for (const [x, z, yaw] of [[30, 30, Math.PI / 4], [480, 40, -Math.PI / 4], [100, 470, (3 * Math.PI) / 4], [256, 20, 0]] as const) {
       const r = await run(x, z, yaw, 1800);

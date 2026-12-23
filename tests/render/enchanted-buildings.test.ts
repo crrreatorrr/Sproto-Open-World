@@ -17,7 +17,8 @@ describe('regional architecture', () => {
         // RegionManifest keeps the first model it sees for a shared key.
         if (kit.includes(name) || (keys.has(key) && kit.includes(keys.get(key)!))) {
           expect(keys.get(key) ?? name, key).toBe(name);
-          expect(region, key).not.toBe('sproutvale');
+          expect(name.startsWith('sprout_'), key).toBe(region === 'sproutvale');
+          expect(!!prop.detailAfterPlay, key).toBe(region === 'sproutvale');
           expect(prop.lod1Path).toBe(`models/props/${name}-lod1.glb`);
           buildings.add(name);
         }
@@ -29,7 +30,8 @@ describe('regional architecture', () => {
   });
 
   it('keeps both levels available without a greybox override', () => {
-    const atlas = fs.readFileSync('art/tools/env/enchanted/gouache.jpg');
+    const paint = (file: string) => fs.readFileSync('art/tools/env/enchanted/' + file + '.jpg');
+    const orchard = paint('orchard'), regional = paint('gouache');
     const env = read('art/source/env/ENV_PROPS.json').props;
     const grey = read('art/source/greybox/GREYBOX_PROPS.json').props;
     for (const name of kit) {
@@ -42,7 +44,9 @@ describe('regional architecture', () => {
         expect(doc.asset.version, file).toBe('2.0');
         if (!suffix) {
           // All near buildings batch with the same atlas, including its UV transform.
-          const material = doc.materials.findIndex((m: { name: string }) => m.name === 'regional_gouache');
+          const sprout = name.startsWith('sprout_');
+          const atlas = sprout ? orchard : regional;
+          const material = doc.materials.findIndex((m: { name: string }) => m.name === (sprout ? 'sprout_gouache' : 'regional_gouache'));
           expect(material, name).toBeGreaterThanOrEqual(0);
           expect(doc.materials[material].pbrMetallicRoughness.baseColorTexture).toEqual({ index: 0 });
           const view = doc.bufferViews[doc.images[doc.textures[0].source].bufferView];

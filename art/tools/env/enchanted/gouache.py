@@ -10,17 +10,18 @@ TIMBER, LIMEWASH, SLATE, FIELDSTONE = range(4)
 UP = Vector((0, 0, 1))
 
 
-def pigment(base):
-    mat = bpy.data.materials.get('regional_gouache')
+def pigment(base, orchard):
+    key = 'sprout_gouache' if orchard else 'regional_gouache'
+    mat = bpy.data.materials.get(key)
     if mat:
         return mat
     mat = base.copy()
-    mat.name = 'regional_gouache'
+    mat.name = key
     tree = mat.node_tree
     shader = next(n for n in tree.nodes if n.type == 'BSDF_PRINCIPLED')
     col = next(n for n in tree.nodes if n.type == 'VERTEX_COLOR')
     image = tree.nodes.new('ShaderNodeTexImage')
-    image.image = bpy.data.images.load(str(Path(__file__).with_name('gouache.jpg')), check_existing=True)
+    image.image = bpy.data.images.load(str(Path(__file__).with_name('orchard.jpg' if orchard else 'gouache.jpg')), check_existing=True)
     image.location = (-810, 520)
     col.location = (-810, 150)
     multiply = tree.nodes.new('ShaderNodeMixRGB')
@@ -38,6 +39,16 @@ def finish(name, normal, height, rgb):
     r, g, b = rgb
     slope = .08 < normal.z < .989
     cool = b > r * 1.19 or g > r * 1.13
+    if name.startswith('sprout_'):
+        if slope and g > r*.94 and b < g*.92 and height > 1.4:
+            return SLATE
+        if name == 'sprout_barn' and slope and height > 3 and r > 143 and g > 98 and b < g*.71:
+            return TIMBER
+        if r > g > b and r < g*1.22 and b > g*.65:
+            return FIELDSTONE
+        if r > g*1.22 and r < 212 and g > b*1.08:
+            return TIMBER
+        return LIMEWASH
     if name.startswith(('pacha_', 'rootdeep_')):
         # Glazed fungi and silk keep a brushed surface, never coursed masonry.
         if r > g * 1.23 and b < g and r < 215:
@@ -66,7 +77,7 @@ def unwrap(obj, name):
     assert any(opaque), name
     for j, keep in enumerate(opaque):
         if keep:
-            mesh.materials[j] = pigment(mesh.materials[j])
+            mesh.materials[j] = pigment(mesh.materials[j], name.startswith('sprout_'))
     uv = mesh.uv_layers.active or mesh.uv_layers.new(name='Gouache')
     colors = mesh.color_attributes['Col'].data
     for face in mesh.polygons:

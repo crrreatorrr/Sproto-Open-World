@@ -369,6 +369,34 @@
       "kit": "sproutvale-details",
       "landmark": false
     },
+    "sprout_barn": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "sprout_cottage": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "sprout_palace": {
+      "kit": "enchanted",
+      "landmark": true
+    },
+    "sprout_silo": {
+      "kit": "enchanted",
+      "landmark": true
+    },
+    "sprout_stall": {
+      "kit": "enchanted",
+      "landmark": false
+    },
+    "sprout_water_tower": {
+      "kit": "enchanted",
+      "landmark": true
+    },
+    "sprout_well": {
+      "kit": "enchanted",
+      "landmark": false
+    },
     "sproutvale_waystone": {
       "kit": "sproutvale-details",
       "landmark": false

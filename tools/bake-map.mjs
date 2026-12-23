@@ -29,7 +29,7 @@ const WATER = [92, 142, 170];
 const TREE = [58, 92, 50];
 const BUILT = [96, 74, 54];
 const TREES = new Set(['grove_tree', 'grove_pines']);
-const BUILDINGS = new Set(['market_stall', 'fountain', 'grove_shed', 'grove_barn_roof', 'grove_silo', 'grove_water_tower', 'grove_tower', 'well', 'grove_bridge']);
+const BUILDINGS = new Set(['sprout_palace', 'market_stall', 'fountain', 'grove_shed', 'grove_barn_roof', 'grove_silo', 'grove_water_tower', 'grove_tower', 'well', 'grove_bridge']);
 /** The environment kits' props by name (art/tools/env). */
 const KIT_TREE = /_(pine|pine_small|maple_red|maple_orange|willow|birch|birch_pair|bamboo)$/;
 const KIT_BUILT = /_(house_[a-z]+|house|cottage|foundry|tarnhollow_inn|eyrie_camp|tent|lookout|barn|shed|silo|bazaar|fountain|well|sprig_hut|weir_sluice|clock_tower|keep|mill|temple|pagoda|torii|bridge|market_stall|watchtower_ruin|dock|rope_bridge)$/;
