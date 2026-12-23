@@ -145,6 +145,9 @@
     "landmark": false,
     "building": "bld_dreamgate"
   },
+  "rootdeep_fountain": {
+    "landmark": true
+  },
   "sprout_apple": {
     "landmark": false
   },

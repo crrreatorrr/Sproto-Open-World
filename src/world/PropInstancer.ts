@@ -721,7 +721,7 @@ export class PropInstancer {
         if (m.name === 'fx_water_spring') {
           if (t.path.endsWith('/zen_fountain.glb')) patchRainWater(m);
           else if (t.path.endsWith('/mountains_fountain.glb')) patchAuroraWater(m);
-          else patchSpringWater(m);
+          else patchSpringWater(m, t.path.endsWith('/rootdeep_fountain.glb'));
         }
         // Their glow follows the vertex colours (glTF exports it as flat white).
         if (m.name === 'fx_glow') patchVertexColorGlow(m);

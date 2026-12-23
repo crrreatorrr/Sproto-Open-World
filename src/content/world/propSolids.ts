@@ -89,6 +89,13 @@ const PROFILES: Record<string, LocalShape[]> = {
     box([0.11, 6.8, -1.09], [1.98, 1.26, 1]),
     post(0.25, -0.62, 0.46, 8.06, 9.61),
   ],
+  rootdeep_fountain: [
+    // Leave the water ribbons and drifting spores passable.
+    post(0, 0, 3.15, 0, 0.95), post(0, 0, 0.93, 0.95, 1.37),
+    post(0.17, 0, 0.61, 1.37, 2.88), post(-0.14, 0, 0.48, 2.88, 3.85),
+    post(0, 0, 0.29, 3.85, 5.18), post(0, 0, 2.29, 5.18, 5.89),
+    post(0, 0, 1.55, 5.89, 6.47), post(0, 0, 0.88, 6.47, 7.39),
+  ],
   bellmere_fountain: [
     // Pearl Tide. Local +Z faces the star medallion. The conches are off-axis.
     post(0, 0, 3.49, 0, 0.186), post(0, 0, 3.39, 0.186, 0.815),

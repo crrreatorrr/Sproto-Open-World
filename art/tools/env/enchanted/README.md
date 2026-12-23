@@ -1,6 +1,6 @@
 # Regional architecture
 
-These Blender scripts make 76 models. The world manifests place 75. The quest and portal views draw Rootdeep’s Dreamgate when its layer or unlock state calls for it.
+These Blender scripts make 77 models. The world manifests place 76. The quest and portal views draw Rootdeep’s Dreamgate when its layer or unlock state calls for it.
 
 | Script | Regions | Models | Design details |
 | --- | --- | ---: | --- |
@@ -16,6 +16,7 @@ These Blender scripts make 76 models. The world manifests place 75. The quest an
 | springs.py | Sproutvale, Bellmere, Willowrun | 5 | Glass Orchard, Pearl Tide and roofed wells |
 | folios.py | Pacha | 1 | Folded Pages with a gilded star and parchment spillways |
 | suspended_rain.py | Maple Terraces | 1 | Suspended Rain with a bronze cube above a square pool |
+| spores.py | Rootdeep | 1 | Drifting Spores with an opal canopy and spiral cascades |
 | aurora_lens.py | Frostspine | 1 | Aurora Lens with running water and moving light under glass |
 
 ## Rebuild
@@ -24,12 +25,12 @@ Run from the repository root with dependencies installed. Set BLENDER to the Ble
 
 ```sh
 export BLENDER="${BLENDER:-blender}"
-for kit in bellmere highlands waterways pacha orchard harvest palace village springs blossom folios suspended_rain aurora_lens; do
+for kit in bellmere highlands waterways pacha orchard harvest palace village springs blossom folios suspended_rain aurora_lens spores; do
   "$BLENDER" --background --factory-startup --python-exit-code 1 --python "art/tools/env/enchanted/$kit.py" || exit 1
 done
 node tools/build-greybox-props.mjs --list-only
 node tools/build-env-props.mjs enchanted
-for region in town mountains river waterfalls zen pacha sproutvale; do
+for region in town mountains river waterfalls zen pacha sproutvale rootdeep; do
   npm run bake:world -- "$region" && node tools/bake-map.mjs "$region" || exit 1
 done
 npm run bake:districts
