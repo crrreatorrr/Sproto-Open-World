@@ -576,9 +576,11 @@ async function menu() {
   await p.frames(4);
   check(!(await p.at('light')) && !(await p.at('jump')) && !(await p.at('interact')), 'and the controls make way for the answers');
   await menuTaps(p, 'a talk');
+  // While a line types out, a tap only finishes it.
+  await p.until((q) => !q.typing, 'the end of the line', 1500);
   await p.tapText('Show me your wares.');
   await p.frames(6);
-  check(await p.page.evaluate(() => !!document.querySelector('#screen-shop.active')), 'a second finger answers while the first is still on the stick');
+  check((await p.state()).screen === 'screen-shop', 'a second finger answers while the first is still on the stick', String((await p.state()).screen));
   await p.finger.up(1);
   await menuTaps(p, 'the shop');
   await p.tapBack();
