@@ -93,7 +93,7 @@ critical.push(
   ...['pepe_general', 'pepe', 'pepe_tux', 'broccoli', 'agent'].map((id) => `assets/models/npcs/${id}.glb`),
   'assets/models/interactables/shrine.glb', 'assets/models/interactables/chest.glb',
   ...['gem', 'heart', 'potion'].map((id) => `assets/models/pickups/${id}.glb`),
-  ...['fountain', 'bench', 'cart', 'lantern_post'].flatMap((id) => [`assets/models/props/${id}.glb`, `assets/models/props/${id}-lod1.glb`]),
+  ...['bench', 'cart', 'lantern_post'].flatMap((id) => [`assets/models/props/${id}.glb`, `assets/models/props/${id}-lod1.glb`]),
 );
 
 // Sproutvale: the village cells and their ring load before Playing (plan §3.2), with their props and the horizon.

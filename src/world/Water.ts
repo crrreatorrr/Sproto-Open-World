@@ -293,3 +293,67 @@ export function patchVertexColorGlow(m: THREE.Material): void {
   m.customProgramCacheKey = () => 'vertex-color-glow-v1';
   m.needsUpdate = true;
 }
+
+/**
+ * Animated water in the village basins. springs.py packs pools, jets, splash patches and
+ * individual droplets into four U bands of a single opaque primitive. Jet V is normalized
+ * flight time. The existing world clock drives every instance without particle updates.
+ */
+export function patchSpringWater(m: THREE.Material): void {
+  if (m.userData.springWater) return;
+  m.userData.springWater = true;
+  if (m instanceof THREE.MeshStandardMaterial) m.roughness = 0.31;
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms.uWaterTime = waterClock;
+    const parameters = `
+uniform float uWaterTime;
+varying vec2 vSpringUv;
+varying vec3 vSpringPoint;`;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>' + parameters)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+  vSpringUv = uv;
+  vSpringPoint = position;
+  if (uv.x > 0.75) {
+    float seed = (uv.x - 0.81) / 0.18;
+    float angle = seed * 6.2831853;
+    float duration = 0.28 + 0.32 * uv.y;
+    float t = fract(uWaterTime / duration + seed * 17.0);
+    transformed.xz += vec2(cos(angle), sin(angle)) * (0.12 + uv.y * 0.18) * t;
+    transformed.y += 4.905 * duration * duration * t * (1.0 - t) - 0.028;
+  }`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>' + parameters)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+  float t = uWaterTime;
+  float glint = 0.0;
+  vec2 p = vSpringPoint.xz;
+  if (vSpringUv.x < 0.25) {
+    // Fine interlocking light on the surface and a quiet ripple below the bucket.
+    float radius = length(p);
+    float ripple = sin(28.0 * radius - 4.7 * t + sin(p.x * 7.0 + t));
+    float wave = sin(p.x * 8.7 + 1.2 * t + sin(5.0 * p.y - t)) +
+                 cos(p.y * 11.2 - 1.4 * t + cos(p.x * 6.2 + t));
+    glint = 0.32 * smoothstep(1.18, 2.0, wave + 0.35 * ripple);
+    diffuseColor.rgb *= 0.97 + 0.085 * ripple + 0.075 * wave;
+    glint += 0.32 * smoothstep(0.90, 1.0, ripple) * (1.0 - smoothstep(0.22, 0.98, radius));
+  } else if (vSpringUv.x < 0.5) {
+    float along = vSpringUv.y;
+    float thread = vSpringUv.x * 74.0 + vSpringPoint.y;
+    float flow = 21.0 * along - 25.0 * t + sin(thread);
+    glint = 0.09 + 0.55 * smoothstep(0.48, 1.0, sin(flow)) + 0.28 * smoothstep(0.78,1.0,along);
+  } else if (vSpringUv.x < 0.75) {
+    vec2 hit = (vSpringUv - vec2(0.63, 0.5)) * vec2(10.0, 2.0);
+    float r = length(hit);
+    float crest = sin(19.0 * r - 14.0 * t + 0.5 * sin(10.0 * hit.y + t * 4.0));
+    glint = (1.0 - smoothstep(0.65, 1.0, r)) * (0.9 - 0.49 * r + 0.34 * crest);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.056, 0.48, 0.55), smoothstep(0.45, 1.0, r));
+  } else {
+    glint = 0.74;
+  }
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.84, 1.0, 0.98), clamp(glint, 0.0, 1.0));
+  totalEmissiveRadiance += diffuseColor.rgb * (0.23 + 0.28 * glint);`);
+  };
+  m.customProgramCacheKey = () => 'spring-water-v1';
+  m.needsUpdate = true;
+}

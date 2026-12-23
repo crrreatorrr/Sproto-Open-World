@@ -79,7 +79,7 @@ const weldByPosition = () => (doc) => {
 const dropUnusedUvs = () => (doc) => {
   for (const mesh of doc.getRoot().listMeshes()) {
     for (const prim of mesh.listPrimitives()) {
-      if (!prim.getMaterial()?.getBaseColorTexture() && prim.getMaterial()?.getName() !== 'fx_water') prim.setAttribute('TEXCOORD_0', null);
+      if (!prim.getMaterial()?.getBaseColorTexture() && !['fx_water', 'fx_water_spring'].includes(prim.getMaterial()?.getName())) prim.setAttribute('TEXCOORD_0', null);
     }
   }
 };

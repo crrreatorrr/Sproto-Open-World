@@ -28,7 +28,7 @@ export interface CrowdSpot {
 
 export const CROWD_SPOTS: readonly CrowdSpot[] = [
   // Sproutvale: the village green round the Elder and the merchant (marks: elder_pepe 262,68).
-  { id: 'sproutvale_green_villagers', type: 'villager', path: [[250, 62], [270, 62], [272, 78], [252, 80]], count: 3, task: 'walk' },
+  { id: 'sproutvale_green_villagers', type: 'villager', path: [[250, 62], [270, 62], [272, 78], [260, 82], [250, 82]], count: 3, task: 'walk' },
   { id: 'sproutvale_green_children', type: 'child', path: [[256, 70], [264, 70], [264, 76], [256, 76]], count: 2, task: 'walk' },
   { id: 'sproutvale_field_hands', type: 'farmhand', path: [[166, 120], [182, 120], [182, 130], [166, 130]], count: 2, task: 'hoe' },
   // Bellmere: the market round the town start (760, 224).

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import type { WaterBody } from '../../src/content/world/format';
-import { WaterLayer, patchFlowingWater, patchVertexColorGlow, waterPieces } from '../../src/world/Water';
+import { WaterLayer, patchFlowingWater, patchSpringWater, waterClock, patchVertexColorGlow, waterPieces } from '../../src/world/Water';
 
 /**
  * The world's water (src/world/Water.ts): rivers become ribbons cut into ~64 m pieces that follow
@@ -91,6 +91,20 @@ describe('WaterLayer', () => {
     patchFlowingWater(m);
     expect(m.onBeforeCompile).toBe(hook);
     expect(m.transparent).toBe(true);
+  });
+
+  it('animates the spring mesh on the world clock without a transparent pass', () => {
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true });
+    patchSpringWater(m);
+    const hook = m.onBeforeCompile;
+    patchSpringWater(m);
+    expect(m.onBeforeCompile).toBe(hook);
+    expect(m.transparent).toBe(false);
+    const shader = { vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader, uniforms: {} };
+    hook.call(m, shader as unknown as THREE.WebGLProgramParametersWithUniforms, undefined as unknown as THREE.WebGLRenderer);
+    expect(shader.uniforms).toHaveProperty('uWaterTime', waterClock);
+    expect(shader.vertexShader).toContain('transformed.y +=');
+    expect(shader.fragmentShader).toContain('vSpringUv');
   });
 
   it('tints a kit glow material by its vertex colours, once', () => {

@@ -1,4 +1,4 @@
-"""Sprout Hollow's harvest stall and spring well. Blender metres, front -Y."""
+"""Sprout Hollow's harvest stall and shared leaf canopy. Blender metres, front -Y."""
 import sys
 from math import pi, sin, cos, tau
 from pathlib import Path
@@ -185,84 +185,6 @@ class Green(Workshop):
                 self.rod((x+.253*cos(t),-.444+.253*sin(t),1.046),
                          (x+.301*cos(t),-.444+.301*sin(t),1.205),.012,HONEY)
 
-    def well(self):
-        if self.far:
-            def ring(radius,z):
-                return [(radius*cos(tau*i/10),radius*sin(tau*i/10),z) for i in range(10)]
-            self.skin(ring(1.392,0),ring(1.392,.947),STONES[0])
-            self.skin(ring(1.486,.942),ring(1.486,1.117),STONES[1])
-            self.skin(ring(1.486,1.117),ring(1.033,1.117),STONES[3])
-            self.skin(ring(1.033,1.117),ring(1.033,.844),STONES[0])
-            self.face(ring(1.033,.844),'389d96')
-        else:
-            # Splayed stones, wider at the foot. The open shaft shows the inner wall.
-            for j in range(4):
-                count = 12 if j!=3 else 16
-                z0 = (0,.276,.562,.848)[j]
-                z1 = (.274,.56,.846,1.104)[j]
-                for k in range(count):
-                    a = tau*(k+.5*(j%2))/count
-                    b = a+tau/count
-                    outer=(1.477,1.39,1.36,1.478)[j]+self.random.uniform(-.021,.021)
-                    paint=self.random.choice(STONES if j<3 else ('d2bba0','dfc8ac','ebd5b4'))
-                    def course(z,d,r,inner=1.072):
-                        return [(w*cos(t),w*sin(t),z) for w,t in
-                                [(inner,a+d),(r,a+d),(r,b-d),(inner,b-d)]]
-                    rings=[course(z0,.006,outer-.012),course(z1-.04,.003,outer),
-                           course(z1,.015,outer-.043,1.114)]
-                    self.face(rings[0][::-1],paint)
-                    self.skin(rings[0],rings[1],paint)
-                    self.skin(rings[1],rings[2],paint)
-                    self.face(rings[2],paint)
-            self.lathe(0,0,[(.076,1.13,'1e676c'),(.793,1.12,'32878c'),(.814,.976,'5ac5bc')],20)
-            for i in range(9):
-                a=i*.841
-                r=.29+i*.078
-                self.face([(d*cos(t),d*sin(t),.816)
-                           for d,t in [(r,a),(r+.027,a+.43),(r,a+.79),(r-.022,a+.37)]],'aaf0ce')
-            for s in SIGNS:
-                self.daisies(s*.859,-1.157,.273,.476,4)
-                for j in range(7):
-                    t=j*pi/6
-                    self.blade((s*1.18,-.89,.024),
-                               (s*(1.29+.3*cos(t)),-1.097,.168+.324*sin(t)),
-                               (.051,.052,.009),GREEN,'809a38')
-                    self.jewel(s*(1.048+.071*j),-.947,.093,.093,STONES[j%5])
-        for s in SIGNS:
-            self.box((s*1.189,0,1.851),(.247,.261,1.646),OAK)
-            if not self.far:
-                self.box((s*1.189,0,1.172),(.315,.311,.13),MAPLE)
-                self.box((s*1.189,0,1.262),(.283,.284,.046),BRASS)
-                self.box((s*1.189,0,2.51),(.342,.349,.163),MAPLE)
-                self.disk(s*1.189,-.182,2.501,.044,.023,GOLD,6)
-                for t in SIGNS:
-                    self.rod((s*1.189,0,2.147),(s*1.189,t*.611,2.611),.111,CEDAR)
-            self.box((s*1.189,0,2.632),(.172,1.748,.14),CEDAR)
-        self.rod((-1.404,0,1.946),(1.458,0,1.946),.109,CEDAR,5 if self.far else 10)
-        if not self.far:
-            for s in SIGNS:
-                self.rod((s*1.313,0,1.946),(s*1.408,0,1.946),.152,BRASS,8)
-                self.rod((s*.273,0,1.946),(s*.318,0,1.946),.177,MAPLE,10)
-            self.rod((1.426,0,1.946),(1.426,.06,1.564),.071,BRASS)
-            self.rod((1.399,.06,1.564),(1.661,.06,1.564),.064,OAK,8)
-            # Closely wound hemp wraps, each tilted slightly along the windlass.
-            for j in range(8):
-                x=(j-3.5)*.071
-                self.rod((x-.036,-.003,1.933),(x+.036,.003,1.959),.156,
-                         ('d89950','f5c474')[j%2],10)
-        self.rod((0,-.092,1.955),(0,-.128,1.479 if self.far else 1.634),.028,'d89f57')
-        if self.far:
-            self.rod((0,-.128,1.127),(0,-.128,1.499),.186,MAPLE,6,.236)
-        else:
-            for s in SIGNS:
-                self.rod((0,-.128,1.641),(s*.205,-.128,1.386),.02,BARK)
-            self.lathe(0,-.128,[(1.062,.172,BARK),(1.091,.171,GOLD),(1.323,.206,MAPLE),
-                                 (1.334,.218,BRASS),(1.395,.216,GOLD),(1.399,.176,BARK),
-                                 (1.348,.169,OAK)],10)
-            self.face([(.172*cos(i*tau/10),-.128+.172*sin(i*tau/10),1.352) for i in range(10)],'4dacae')
-        self.canopy()
-        self.crest(3.512,1.48)
-
     def canopy(self):
         for side in SIGNS:
             def point(t,v,raise_by=0):
@@ -323,9 +245,9 @@ class Green(Workshop):
 
 
 if __name__ == '__main__':
-    for key in ek.only_args() or ('sprout_stall','sprout_well'):
+    for key in ek.only_args() or ('sprout_stall',):
         for distant in (False,True):
             ek.reset()
             design=Green(key,distant)
-            {'sprout_stall':design.stall, 'sprout_well':design.well}[key]()
+            design.stall()
             design.export(4000,far=distant)

@@ -27,7 +27,7 @@
     },
     "bellmere_fountain": {
       "kit": "enchanted",
-      "landmark": false
+      "landmark": true
     },
     "bellmere_herb_crate": {
       "kit": "sproutvale-details",
@@ -376,6 +376,10 @@
     "sprout_cottage": {
       "kit": "enchanted",
       "landmark": false
+    },
+    "sprout_fountain": {
+      "kit": "enchanted",
+      "landmark": true
     },
     "sprout_palace": {
       "kit": "enchanted",

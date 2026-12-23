@@ -61,6 +61,15 @@ const rope = (half: number, width: number, sag: number, y: number) =>
 /** Physical subparts at scale one, in GLB coordinates measured from the mesh pivot. Simple
  * props keep the manifest's primitive. The quarry's lock barrier is owned by the quest system. */
 const PROFILES: Record<string, LocalShape[]> = {
+  // The broad basins are low enough to jump onto. Upper bowls have their own narrower solids.
+  sprout_fountain: [
+    post(0, 0, 3, 0, 0.815), post(0, 0, 0.49, 0.8, 1.56), post(0, 0, 1.3, 1.56, 2),
+    post(0, 0, 0.62, 2, 3.04), post(0, 0, 0.19, 3.04, 3.65),
+  ],
+  bellmere_fountain: [
+    post(0, 0, 3.5, 0, 0.815), post(0, 0, 0.54, 0.8, 1.58), post(0, 0, 1.57, 1.58, 2.04),
+    post(0, 0, 0.9, 2.04, 3.27), post(0, 0, 0.47, 3.27, 4.24), post(0, 0, 0.24, 4.24, 5.18),
+  ],
   sprout_palace: [
     box([0, 2.52, 0], [10.57, 2.52, 4.84]),
     box([0, 4.14, 0.74], [4.16, 4.14, 5.46]),

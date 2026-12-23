@@ -1,17 +1,18 @@
 # Regional architecture
 
-These Blender scripts make 65 models. The world manifests place 64. The quest and portal views draw Rootdeep’s Dreamgate when its layer or unlock state calls for it.
+These Blender scripts make 66 models. The world manifests place 65. The quest and portal views draw Rootdeep’s Dreamgate when its layer or unlock state calls for it.
 
 | Script | Regions | Models | Design details |
 | --- | --- | ---: | --- |
-| bellmere.py | Bellmere | 17 | Star windows, brass trim, peaked roofs and timber frames |
+| bellmere.py | Bellmere | 15 | Star windows, brass trim, peaked roofs and timber frames |
 | highlands.py | Maple Terraces, Frostspine | 10 | Crescent finials and lanterns in the terraces, snowy eaves and carved beams in the mountains |
-| waterways.py | Willowrun, Veilfalls | 15 | Mill wheels and waterside cottages, raised lookouts and rope spans |
+| waterways.py | Willowrun, Veilfalls | 14 | Mill wheels and waterside cottages, raised lookouts and rope spans |
 | pacha.py | Pacha, Rootdeep | 16 | Twisting spires, mushroom roofs and a root arch with luminous crystals |
 | palace.py | Sproutvale | 1 | Bell cupola, twin turrets, sprout crest and glazed gallery |
 | orchard.py | Sproutvale | 2 | Leaf-roofed cottage and timber harvest barn |
 | harvest.py | Sproutvale | 2 | Grain silo and raised water tower |
-| village.py | Sproutvale | 2 | Covered well and striped produce stall |
+| village.py | Sproutvale | 1 | Striped produce stall |
+| springs.py | Sproutvale, Bellmere, Willowrun | 5 | Tiered fountains and roofed wells |
 
 ## Rebuild
 
@@ -19,7 +20,7 @@ Run from the repository root with dependencies installed. Set BLENDER to the Ble
 
 ```sh
 export BLENDER="${BLENDER:-blender}"
-for kit in bellmere highlands waterways pacha orchard harvest palace village; do
+for kit in bellmere highlands waterways pacha orchard harvest palace village springs; do
   "$BLENDER" --background --factory-startup --python-exit-code 1 --python "art/tools/env/enchanted/$kit.py" || exit 1
 done
 node tools/build-greybox-props.mjs --list-only
@@ -40,8 +41,12 @@ Sproutvale retains the placement keys for the six existing village props and use
 
 Outside Sproutvale, the near meshes share a 512 × 512 greyscale texture, `gouache.jpg`, generated with OpenAI image generation and compressed for the game. Its four quadrants in reading order are wood, plaster, slate and fieldstone. Keep each swatch at the same average brightness if you replace it. The `regional_gouache` material identifies this exact atlas to the instancer. It uploads one copy per world session and allows opaque meshes with the same vertex layout to share a draw.
 
-Sproutvale uses a 1024 × 1024 atlas named `orchard.jpg` with painted wood grain, limewash, leaf shingles and cut stone. It uses the same generation method and a separate `sprout_gouache` material so both atlases can coexist. Each of the seven models has a hand-built distant version. The `detailAfterPlay` flag keeps only that version in the title scene. After Play, normal distance rules apply.
+Sproutvale uses a 1024 × 1024 atlas named `orchard.jpg` with painted wood grain, limewash, leaf shingles and cut stone. It uses the same generation method and a separate `sprout_gouache` material so both atlases can coexist. Each of the eight models has a hand-built distant version. The `detailAfterPlay` flag keeps only that version in the title scene. After Play, normal distance rules apply.
 
 The regional scripts paint gradients in the Col layer. Before export, `gouache.py` orients UVs along beams and roof courses, selects the swatch by palette, slope and extent, and compensates for the mid-tone of the paper. Window and crystal glows use their own vertex pigments. Distant meshes carry colour alone. Hand-built distant meshes skip the UV pass, and the automatic simplifier removes the image and its brightness compensation before welding.
 
 Run `npm test -- tests/render/enchanted-buildings.test.ts tests/render/worldBatches.test.ts` to check the embedded map, distant files, shared upload and disposal.
+
+## Fountain and well water
+
+The near meshes use one extra material called `fx_water_spring`. Keep its UVs during compression. The four quarters of U identify the still surface, jets, splash discs and drops. Jet V is the elapsed fraction of a parabolic flight. Droplets share one UV across every vertex of a drop so the shader moves them together. The vertex and fragment patches in `src/world/Water.ts` run on the shared water clock. Distant meshes use painted water without the shader.

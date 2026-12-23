@@ -42,6 +42,14 @@ describe('regional architecture', () => {
         const data = fs.readFileSync(file);
         const doc = JSON.parse(data.toString('utf8', 20, 20 + data.readUInt32LE(12)));
         expect(doc.asset.version, file).toBe('2.0');
+        if (/(fountain|well)$/.test(name)) {
+          const index = doc.materials.findIndex((m: { name: string }) => m.name === 'fx_water_spring');
+          if (suffix) expect(index, file).toBe(-1);
+          else {
+            const water = doc.meshes[0].primitives.find((part: { material: number }) => part.material === index);
+            expect(water?.attributes.TEXCOORD_0, file).toBeDefined();
+          }
+        }
         if (!suffix) {
           // All near buildings batch with the same atlas, including its UV transform.
           const sprout = name.startsWith('sprout_');

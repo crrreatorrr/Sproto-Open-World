@@ -200,9 +200,18 @@ class Workshop:
         bpy.context.collection.objects.link(obj)
         mesh.materials.append(ek.mat_kit())
         if EMISSIVE.intersection(self.paints):mesh.materials.append(ek.mat_glow())
+        flow = getattr(self, 'flow', None)
+        if flow:
+            water_slot = len(mesh.materials)
+            mesh.materials.append(ek.mat_spring())
+            uv = mesh.uv_layers.new(name='Gouache')
         layer=mesh.color_attributes.new('Col','FLOAT_COLOR','CORNER')
         for f,c in zip(mesh.polygons,self.paints):
             f.material_index=int(c in EMISSIVE)
+            if flow and f.index in flow:
+                f.material_index=water_slot
+                for i,(u,v) in zip(f.loop_indices,flow[f.index]):
+                    uv.data[i].uv=(u,1-v)  # glTF has its origin at the top.
             points=[mesh.vertices[j].co for j in f.vertices]
             for i,color in zip(f.loop_indices,self.paint_face(points,c)):
                 layer.data[i].color=color
@@ -591,31 +600,6 @@ class Workshop:
                 for s in (-1,1):
                     self.flowers(s*1.63,-d,.55,1.12,4)
 
-    def square(self):
-        self.frame()
-        if self.name=='bellmere_fountain':
-            self.lathe(0,0,[(0,1.92,SLATE),(.22,1.98,CAP),(.38,1.85,STONE),(.61,1.94,CAP),(.69,1.86,MILK),
-                       (.69,1.72,GOLD),(.57,1.63,TEAL)],24)
-            self.lathe(0,0,[(.57,1.72,'57b5c4'),(.64,1.68,'6ed1cf')],24)
-            self.lathe(0,0,[(.6,.52,STONE),(.95,.31,CAP),(1.27,.84,STONE),(1.39,.91,CAP),(1.44,.86,GOLD),
-                       (1.47,.78,'66c3d5')],18)
-            for i in range(8):
-                self.frame(angle=i*pi/4)
-                self.rod((0,-.82,1.46),(0,-.95,1.35),.065,'abf6f6',5)
-                self.rod((0,-.95,1.35),(0,-1.16,.63),.065,'6cdade',5)
-                self.star(0,-1.97,.39,.24)
-            self.jewel(0,0,1.85,.46,GLOW)
-        else:
-            self.lathe(0,0,[(0,1.4,SLATE),(.19,1.43,STONE),(.85,1.31,CAP),(.93,1.41,HONEY),(.96,1.09,CAP),(.3,.98,TEAL)])
-            for s in (-1,1):
-                self.box((s*1.23,0,1.55),(.21,.22,2.54),OAK)
-                self.lantern(s*1.18,-.62,1.65,.62)
-            self.roof(0,0,2.28,1.62,1.38,1.18,0,4,5)
-            self.rod((-1.35,0,1.85),(1.32,0,1.85),.095,CEDAR,8)
-            self.rod((0,0,.82),(0,0,1.95),.043,HONEY)
-            self.lathe(0,0,[(.59,.24,INK),(.87,.32,CEDAR),(.94,.34,BRASS)],8)
-            self.star(0,-1.43,2.64,.43)
-
     def civic(self):
         # Retain the original load-bearing arch, treads and precisely tiling walls.
         import town
@@ -648,7 +632,7 @@ buildings={
     'bellmere_foundry':(4.29,4.66,6.52,4.07,1)}
 jobs={**dict.fromkeys(buildings,'house'),'town_keep':'keep','town_clock_tower':'clock',
       'town_market_stall':'stall','bellmere_bazaar':'stall','bellmere_barn':'farm',
-      'bellmere_shed':'farm','bellmere_silo':'farm','bellmere_well':'square','bellmere_fountain':'square',
+      'bellmere_shed':'farm','bellmere_silo':'farm',
       'town_bridge':'civic','town_canal_wall':'civic','town_stairs':'civic'}
 if __name__ == '__main__':
     for name in ek.only_args() or jobs:

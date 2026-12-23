@@ -663,32 +663,6 @@ def sluice():
     return m
 
 
-def well():
-    m=MB()
-    pole(m,(0,0,0),(0,0,.82),1.02,MORTAR,12)
-    pole(m,(0,0,.821),(0,0,.837),.926,'39878b',12)
-    for s in (-1,1):
-        box(m,(s,0,.61),(.18,.2,1.646),WALNUT)
-        for k in (-1,1): rod(m,(s,0,1.872),(s,.53*k,2.246),.113,OAK)
-    for k in range(3):
-        for j in range(12):
-            a=tau*(j+.5*(k%2))/12
-            box(m,(cos(a),sin(a),k*.313),(.35,.523,.301),rng.choice(STONE),rz=a)
-    pole(m,(-1.07,0,1.834),(1.29,0,1.834),.098,OAK,8)
-    pole(m,(-.16,0,1.834),(.16,0,1.834),.171,HONEY,8)
-    rod(m,(1.286,0,1.834),(1.286,.23,1.54),.081,WALNUT)
-    pole(m,(1.28,.23,1.54),(1.48,.23,1.54),.061,OAK)
-    rod(m,(0,-.16,1.85),(0,-.16,.75),.052,HONEY)
-    small=MB()
-    roof(small,4.44,3.98,.04,1.6,WILLOW,False,6)
-    place(m,small,(0,0,2.176),0,(.67,.65,.62))
-    for s in (-1,1):
-        p=V(1.28*s,-1.18,2.42)
-        pole(m,p,p-Z*.44,.015,BRASS,4)
-        point(m,p-Z*.54,.09,.31,'62f7d7',True)
-    return m
-
-
 def farm_bridge():
     m=MB()
     for y in (-1.68,0,1.68):
@@ -791,7 +765,6 @@ BUILDERS={
     'river_sluice':sluice,
     'mistwatch_tent':tent,
     'mistwatch_lookout':lookout,
-    'river_well':well,
     'river_dock':dock,
     'river_bridge':arch_bridge,
     'river_farm_bridge':farm_bridge,

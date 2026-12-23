@@ -10,7 +10,7 @@
     "building": "bld_foundry"
   },
   "bellmere_fountain": {
-    "landmark": false
+    "landmark": true
   },
   "bellmere_shed": {
     "landmark": false
@@ -144,6 +144,9 @@
   },
   "sprout_cottage": {
     "landmark": false
+  },
+  "sprout_fountain": {
+    "landmark": true
   },
   "sprout_palace": {
     "landmark": true
