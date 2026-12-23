@@ -1,7 +1,7 @@
 import { MOUNT } from '../../content/mounts';
 import type { ReadonlySimView } from '../../sim/view';
 import type { RippleField } from './RippleField';
-import { G } from './hydraulics';
+import { G, len } from './hydraulics';
 import type { Stream } from './modelWater';
 import { inSheet, meetsJet, type Gaps } from './sheet';
 import type { FallFoot, Spray } from './Spray';
@@ -60,7 +60,7 @@ export class Waders {
       const tall = wades(e);
       if (tall === 0) continue;
       // Not `vel`: a ridden bull and a strolling villager are moved without it.
-      const vx = (p.x - q.x) * 60, vz = (p.z - q.z) * 60, sink = (q.y - p.y) * 60, speed = Math.hypot(vx, vz);
+      const vx = (p.x - q.x) * 60, vz = (p.z - q.z) * 60, sink = (q.y - p.y) * 60, speed = len(vx, vz);
       if (speed > 40) continue;
       const r = Math.max(0.3, girth(e));
       for (const f of falls) if (inSheet(f, p.x, p.y + tall * 0.75, p.z, r) >= 0) this.shower(e, f, tall, r, vx, vz, now, density);
@@ -72,7 +72,7 @@ export class Waders {
         const bull = view.entities.find((o) => o.id === e.riding!.mount)?.tf.pos;
         if (bull) wading.bull = this.map.sink(bull.x, bull.y, bull.z, true);
       }
-      if (Math.hypot(p.x - this.jetting.x, p.z - this.jetting.z) < this.jetting.r + r) this.jets(e, streams, foot, tall, r, vx, vz, now, density);
+      if (len(p.x - this.jetting.x, p.z - this.jetting.z) < this.jetting.r + r) this.jets(e, streams, foot, tall, r, vx, vz, now, density);
       const at = this.point;
       if (!field || !field.covers(p.x, p.z) || !this.map.at(p.x, p.z, at)) {
         this.drip(e, r, null, now);
@@ -191,7 +191,7 @@ export class Waders {
     c.of = streams;
     c.x = streams.reduce((sum, s) => sum + s.x, 0) / n;
     c.z = streams.reduce((sum, s) => sum + s.z, 0) / n;
-    c.r = streams.reduce((r, s) => Math.max(r, Math.hypot(s.x - c.x, s.z - c.z) + Math.hypot(s.vx, s.vz) * s.time + s.width), -100);
+    c.r = streams.reduce((r, s) => Math.max(r, len(s.x - c.x, s.z - c.z) + len(s.vx, s.vz) * s.time + s.width), -100);
   }
 
   private random(): number {

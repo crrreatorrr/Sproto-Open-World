@@ -34,7 +34,7 @@ import { freshDigitChord, godChordPressed } from '../input/godChord';
 import { CommandBuilder } from '../input/CommandBuilder';
 import { applyControlPrefs, loadControlPrefs, muteKeyPressed, retiredBindings, retiredNote, saveControlPrefs, type RetiredBinding } from '../input/controlPrefs';
 import { padGlyph } from '../input/Gamepad';
-import { keyLabel, promptLabel } from '../input/glyphs';
+import { deviceLabel, keyLabel, promptLabel } from '../input/glyphs';
 import { aimAssist, assistTargetsFromView } from '../input/aimAssist';
 import { Input } from '../input/Input';
 import { CAMERA_KICK, HIT_FEEL, RUMBLE, TRAUMA, hitTier, kickScale } from '../render/fx/feedback';
@@ -89,6 +89,8 @@ import { RpgHud, type HudRpgState } from '../ui/RpgHud';
 import { RpgMenus, menuStepSound } from '../ui/rpgMenus';
 import { compassOffset, dreamDetour, gallopLabel, gunBlockHint, headingTo, interactLabel, leadLine, trackedQuest } from '../ui/rpgText';
 import { BarkBubbles } from '../ui/barkBubble';
+import type { TouchControls } from '../ui/touch/TouchControls';
+import { TOUCH_LOOK_GAIN } from '../input/touch/TouchInput';
 import { loadSettings, motionScale, saveSettings, type Settings } from '../ui/settings';
 import { GUNS, gunDef, isDualWieldGun, gunRange, hasInfiniteReserve, zoomLevelsOf, type FixedGunDef } from '../content/guns';
 import { SpellWheel } from '../ui/SpellWheel';
@@ -194,6 +196,11 @@ export class App {
   readonly hud: Hud;
   readonly surgeMeter: SurgeMeter;
   readonly spellWheel: SpellWheel;
+  /** The buttons and stick on the screen: fetched once a finger is in use (ui/touch). */
+  private touchControls: TouchControls | null = null;
+  private touchLoad: Promise<void> | null = null;
+  /** The interact button does something now (rpgFrame): someone in reach, or the saddle to get off. */
+  private canInteract = false;
   /** The debug overlay (backquote) and its frame-data lines (debug/frameData.ts): dev and QA builds only. */
   private overlay: Overlay | null = null;
   private frameData: typeof import('../debug/frameData') | null = null;
@@ -599,10 +606,15 @@ export class App {
     saveControlPrefs(prefs);
   }
 
-  /** What is in the hand to throw, and the button for the next thing. */
+  /** There is water here to throw things into. */
+  private get canThrow(): boolean {
+    return !this.blue && !this.groundWait && !!this.stream?.canThrow;
+  }
+
+  /** What is in the hand to throw, and the button for the next thing. On the screen that has its own name on it. */
   private tellThrow(name: string): void {
     const { device, style } = this.input.pad;
-    const next = device === 'kbm' ? promptLabel(device, style, KEYS.nextThrow, []) : throwOnPad(this.commands.gunLayout) ? `${padGlyph(THROW_PAD.throw, style)}+${padGlyph(THROW_PAD.next, style)}` : '—';
+    const next = device === 'touch' ? '—' : device === 'kbm' ? promptLabel(device, style, KEYS.nextThrow, []) : throwOnPad(this.commands.gunLayout) ? `${padGlyph(THROW_PAD.throw, style)}+${padGlyph(THROW_PAD.next, style)}` : '—';
     this.hud.toast(next === '—' ? name : `${name} (${next}: next)`, { now: true });
   }
 
@@ -620,6 +632,53 @@ export class App {
     this.stream?.setGrass(s.grass);
     this.stream?.setQuality(s.quality);
     this.polish.apply(s);
+    // The camera takes the drag as mouse movement: the mouse's own setting comes back out of it.
+    this.input.touch.lookGain = (TOUCH_LOOK_GAIN * s.touchSensitivity) / s.mouseSensitivity;
+  }
+
+  /**
+   * The on-screen controls, once per frame: what the player can do now decides which buttons show. They
+   * go, and let go of everything, under a menu, the veil or the death screen, or once a pad or a key is used.
+   */
+  private touchFrame(p: Readonly<Entity> | undefined): void {
+    const touch = this.input.pad.device === 'touch';
+    if (!this.touchControls) {
+      if (touch) this.loadTouchControls();
+      return;
+    }
+    const active = touch && !!p && this.state === 'playing' && !this.nav.open && !this.groundWait && !this.enteringBlue
+      && !this.panels.errorOpen && p.combat?.action?.kind !== 'dead';
+    const riding = p?.riding?.state === 'riding';
+    const rpg = this.mode === 'world' || this.mode === 'dungeon';
+    this.touchControls.frame({
+      active,
+      gun: this.commands.gunLayout,
+      dual: this.commands.dualWield,
+      zoomed: (this.sim?.gunRuntime(LOCAL_PLAYER)?.runtime.scopeZoom ?? 0) > 0,
+      riding,
+      flying: riding && !!p?.riding?.flight,
+      gallop: riding && !!p?.riding?.gallop,
+      interact: this.canInteract || riding,
+      locked: p?.combat?.lock != null,
+      canRide: this.mode === 'world',
+      hasMenu: rpg,
+      tonics: p?.progress?.tonics.charges ?? 0,
+      tech: p?.progress?.abilities,
+      // Holding Interact with nothing in reach plants it, so it needs a button then too.
+      totem: !!p?.progress?.relics?.totem,
+      throws: this.canThrow,
+      // A player may let go of every spell at a shrine: the wheel has nothing to show then.
+      spells: (p?.progress?.attuned.length ?? 0) > 0,
+    });
+  }
+
+  private loadTouchControls(): void {
+    this.touchLoad ??= lazyImport(() => import('../ui/touch/TouchControls'), { label: 'the touch controls', stem: 'TouchControls' }).then(
+      (m) => {
+        this.touchControls = new m.TouchControls(this.hud.root, this.input);
+      },
+      (err: unknown) => console.warn('[touch] controls not loaded', err),
+    );
   }
 
   private bindWindowEvents(canvas: HTMLCanvasElement): void {
@@ -1280,6 +1339,7 @@ export class App {
     // Under a menu the cursor is free on purpose: no "click to look around".
     this.hud.update(pad, this.input.locked || this.nav.open, this.state === 'playing' && this.commands.gunLayout, this.commands.dualWield, MODE !== 'dungeon', this.input.lockRefused, !this.blue && !!this.stream?.canThrow);
     const p = this.sim?.playerEntity(LOCAL_PLAYER);
+    this.touchFrame(p);
     const fs = this.renderer.frameStats();
     const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
     const overlay = this.overlay;
@@ -1289,7 +1349,7 @@ export class App {
       ticks: this.sim?.now ?? 0,
       // Called only while the overlay is open: hashing the whole sim takes tens of ms in a full world.
       hash: () => this.sim?.hash() ?? 0,
-      device: pad.device === 'gamepad' ? `pad (${pad.style})` : 'keyboard + mouse',
+      device: deviceLabel(pad),
       pos: p ? p.tf.pos : null,
       grounded: p?.loco?.grounded ?? false,
       speed: p?.loco?.speed ?? 0,
@@ -1390,6 +1450,7 @@ export class App {
     // In a menu the sticks drive the menu and the camera frames the speaker.
     const locked = this.lockPoint(simView, sim.playerEntity(LOCAL_PLAYER)) !== null;
     const m = this.input.consumeMouseDelta();
+    const drag = this.input.touch.takeLook();
     // A gun in hand switches the controls to the gun layout (fire, aim, one melee button).
     this.commands.gunLayout = !!gunDef(sim.playerEntity(LOCAL_PLAYER)?.progress?.equipment.staff);
     // Block pressed with a gun in hand while a quest waits on a parry: say once why nothing blocks (QA QST-10).
@@ -1417,9 +1478,11 @@ export class App {
     this.commands.wheelOpen = wheelOpen;
     if (!menu && !wheelOpen) {
       if (m.x || m.y) this.rig.rotateMouse(locked ? 0 : m.x, m.y);
+      // A finger is as rough a pointer as a stick: with a gun in hand both get the aim assist.
+      let dragSlow = 1;
       const curP = sim.playerEntity(LOCAL_PLAYER);
       const curGun = curP?.progress ? gunDef(curP.progress.equipment.staff) ?? null : null;
-      if (pad.device === 'gamepad' && !locked && curGun && curP) {
+      if (pad.device !== 'kbm' && !locked && curGun && curP) {
         const camPos = this.renderer.camera.position;
         const assist = aimAssist({
           eye: { x: camPos.x, y: camPos.y, z: camPos.z },
@@ -1427,20 +1490,22 @@ export class App {
           pitch: this.rig.pitch,
           targets: assistTargetsFromView(simView),
           aiming: (sim.gunRuntime(LOCAL_PLAYER)?.runtime.scopeZoom ?? 0) > 0,
-          input: Math.max(Math.hypot(pad.look.x, pad.look.y), Math.hypot(pad.move.x, pad.move.y)),
+          input: Math.max(Math.hypot(pad.look.x, pad.look.y), Math.hypot(pad.move.x, pad.move.y), Math.hypot(this.input.touch.move.x, this.input.touch.move.y), drag.x || drag.y ? 1 : 0),
           dt,
           device: 'gamepad',
           range: gunRange(curGun.id).max,
         });
         if (pad.look.x || pad.look.y) this.rig.rotatePad(pad.look.x * assist.slow, pad.look.y * assist.slow, dt);
         if (assist.dYaw || assist.dPitch) this.rig.nudge(assist.dYaw, assist.dPitch);
+        dragSlow = assist.slow;
       } else if (pad.look.x || pad.look.y) {
         this.rig.rotatePad(locked ? 0 : pad.look.x, pad.look.y, dt);
       }
+      if (drag.x || drag.y) this.rig.rotateMouse(locked ? 0 : drag.x * dragSlow, drag.y * dragSlow);
     }
 
     // Something to throw into the water: hold to aim, let go to throw (world/water/Throwing.ts).
-    const press = !this.blue && !this.groundWait && this.stream?.canThrow ? readThrow(this.input, this.commands.gunLayout) : NO_THROW;
+    const press = this.canThrow ? readThrow(this.input, this.commands.gunLayout) : NO_THROW;
     const ray = this.rig.aimRay();
     const shut = menu || wheelOpen || this.panels.errorOpen;
     const hand = ray && { ...press, ...ray, pressed: press.pressed && !shut, free: !press.off && !shut && !me?.combat?.action };
@@ -1884,6 +1949,7 @@ export class App {
   /** The RPG HUD: level, Sprouts, tonics, tracker, compass and the interact prompt (the world and the dungeons). */
   private rpgFrame(view: ReadonlySimView, p: Readonly<Entity>, dt: number, inMenu: boolean): void {
     const pr = p.progress;
+    this.canInteract = false;
     if ((this.mode !== 'world' && this.mode !== 'dungeon') || !pr) return;
     // The lead ends once its quest is taken (it is tracked from then on) or is no longer on offer.
     if (this.blue) {
@@ -1903,11 +1969,13 @@ export class App {
     const ley = leyAt ? { offset: compassOffset(this.rig.yaw, headingTo(p.tf.pos, leyAt)), dist: Math.hypot(leyAt.x - p.tf.pos.x, leyAt.z - p.tf.pos.z) } : null;
     let prompt: HudRpgState['prompt'] = null;
     const t = inMenu || p.combat?.action?.kind === 'dead' ? null : view.interactTarget(LOCAL_PLAYER);
+    this.canInteract = t !== null;
     if (t) {
       if (t.kind === 'shrine') this.rpgMenus.nameShrine(t.id, t.name);
       prompt = { key: promptLabel(this.input.pad.device, this.input.pad.style, KEYS.interact, PAD.interact), text: interactLabel(t.kind, t.name) };
     }
-    const ride: HudRpgState['ride'] = !inMenu && p.riding?.state === 'riding'
+    // By touch the gallop is a button that names itself.
+    const ride: HudRpgState['ride'] = !inMenu && p.riding?.state === 'riding' && this.input.pad.device !== 'touch'
       // Flying, the same button is the throttle.
       ? { key: promptLabel(this.input.pad.device, this.input.pad.style, KEYS.sprint, PAD.sprint), text: p.riding.flight ? (p.riding.gallop ? 'Cruise' : 'Boost') : gallopLabel(p.riding.gallop) }
       : null;
@@ -1971,7 +2039,7 @@ export class App {
       this.polish.event(view, e, this.playerId);
       // First-time hints teach the world's rules as they come up (not in the yard or the sandbox).
       if (this.mode === 'world') {
-        const tip = this.tutorial.toast(e, this.playerId, this.input.pad.device === 'gamepad' ? 'pad' : 'kbm', this.input.pad.style, this.commands.gunLayout);
+        const tip = this.tutorial.toast(e, this.playerId, this.input.pad.device === 'gamepad' ? 'pad' : this.input.pad.device, this.input.pad.style, this.commands.gunLayout);
         if (tip) this.hud.toast(tip.text, tip);
       }
     }
@@ -2938,7 +3006,7 @@ export class App {
         tick: sim?.now ?? 0,
         hash: sim?.hash() ?? 0,
         groundWait: this.groundWait,
-        device: this.input.pad.device === 'gamepad' ? `pad (${this.input.pad.style})` : 'keyboard + mouse',
+        device: deviceLabel(this.input.pad),
       },
     };
   }

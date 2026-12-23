@@ -4,6 +4,7 @@ import { QUALITY, type QualityLevel } from '../../render/quality';
 import type { ReadonlySimView } from '../../sim/view';
 import { waterClock } from '../Water';
 import { FarRipples } from './FarRipples';
+import { len } from './hydraulics';
 import { STEP, type RippleField } from './RippleField';
 import { fromSheet } from './sheet';
 import { Solids } from './solids';
@@ -65,11 +66,11 @@ const GONE = 90;
 /** Share of the thrower's own speed that goes into the throw. */
 const RUN_UP = 0.6;
 
-export class Throwing {
+/** It is also what the thrown things find round them (`Surroundings`). */
+export class Throwing implements Surroundings {
   readonly view = new ThrownView();
   readonly thrown: Thrown;
   readonly far: FarRipples;
-  private readonly around: Surroundings;
   private readonly solids: Solids;
   /** One look-out a slot, and one for the aim: each looks round its own thing. */
   private readonly maps: { map: WaterMap; x: number; y: number; z: number }[];
@@ -109,16 +110,17 @@ export class Throwing {
       host.obstacles ?? (() => undefined), () => engine.bowls,
       (x, z, top) => (this.water(MOST, x, z, top, this.probe) ? this.probe.y : null),
     );
-    this.around = {
-      water: (slot, x, z, top, out) => this.water(slot, x, z, top, out),
-      waves: (x, y, z, out) => this.waves(x, y, z, out),
-      ground: (x, z) => this.ground(x, z),
-      solid: (x, y, z, dx, dy, dz, r, out) => this.solids.hit(x, y, z, dx, dy, dz, r, out),
-      get bowls() { return engine.bowls; },
-      get streams() { return engine.streams; },
-      get falls() { return engine.falls; },
-    };
-    this.thrown = new Thrown(this.around, this.stirs());
+    this.thrown = new Thrown(this, this.stirs());
+  }
+
+  get bowls(): Surroundings['bowls'] {
+    return this.engine.bowls;
+  }
+  get streams(): Surroundings['streams'] {
+    return this.engine.streams;
+  }
+  get falls(): Surroundings['falls'] {
+    return this.engine.falls;
   }
 
   /** What to compile, and then add to the scene. */
@@ -150,7 +152,7 @@ export class Throwing {
     if (live) {
       if (this.thrown.count > 0) this.shoves(view);
       this.thrown.update(dt);
-      for (const it of this.thrown.items) if (it.live && me && Math.hypot(it.x - me.tf.pos.x, it.z - me.tf.pos.z) > GONE) it.left = 0;
+      for (const it of this.thrown.items) if (it.live && me && len(it.x - me.tf.pos.x, it.z - me.tf.pos.z) > GONE) it.left = 0;
       // At its own pace, whatever the screen's. After a hitch it runs slow for a moment, like the engine's.
       this.owed = Math.min(this.owed + dt, 2.5 * STEP);
       for (; this.owed >= STEP; this.owed -= STEP) this.far.field.step();
@@ -196,8 +198,8 @@ export class Throwing {
       if (hand.down) {
         this.stage.arm('back', yaw);
         const v = this.velocity(this.held);
-        const n = foresee(this.kind, this.around, this.from, v, this.path, ThrownView.DOTS), end = (n - 1) * 3;
-        this.range = Math.max(3, Math.hypot(this.path[end] - this.from.x, this.path[end + 2] - this.from.z));
+        const n = foresee(this.kind, this, this.from, v, this.path, ThrownView.DOTS), end = (n - 1) * 3;
+        this.range = Math.max(3, len(this.path[end] - this.from.x, this.path[end + 2] - this.from.z));
         this.view.aim(this.path, n);
         this.held += dt;
         return;
@@ -230,7 +232,7 @@ export class Throwing {
    * the thrower goes. The camera looks past the thrower: the throw is turned to come down on the middle of the screen.
    */
   private reach(me: View['entities'][number], { from: eye, dir }: Hand): void {
-    const p = me.tf.pos, q = me.tf.prevPos, l = Math.hypot(dir.x, dir.z) || 1, fx = dir.x / l, fz = dir.z / l;
+    const p = me.tf.pos, q = me.tf.prevPos, l = len(dir.x, dir.z) || 1, fx = dir.x / l, fz = dir.z / l;
     if (!this.stage.hand(this.from, true)) this.from.set(p.x + fx * 0.6, p.y + 1.7, p.z + fz * 0.6);
     const aside = (eye.x - this.from.x) * fz - (eye.z - this.from.z) * fx, a = Math.atan2(aside, this.range), c = Math.cos(a), s = Math.sin(a);
     this.dir.x = (fx * c + fz * s) * l;
@@ -268,7 +270,7 @@ export class Throwing {
 
   // ------------------------------------------------------------------ the water
 
-  private water(slot: number, x: number, z: number, top: number, out: WaterPoint): boolean {
+  water(slot: number, x: number, z: number, top: number, out: WaterPoint): boolean {
     const m = this.maps[slot];
     if (Math.abs(x - m.x) > 3 || Math.abs(z - m.z) > 3) {
       m.x = x;
@@ -303,7 +305,11 @@ export class Throwing {
     return false;
   }
 
-  private ground(x: number, z: number): number | null {
+  solid(x: number, y: number, z: number, dx: number, dy: number, dz: number, r: number, out: Hit): boolean {
+    return this.solids.hit(x, y, z, dx, dy, dz, r, out);
+  }
+
+  ground(x: number, z: number): number | null {
     const land = this.host.ground(x, z);
     return land !== null && this.brink(x, z, this.edge) ? Math.min(land, this.edge.y - SHALLOW) : land;
   }
@@ -314,7 +320,7 @@ export class Throwing {
   }
 
   /** The slow swell of the surface, and the ripples on it. */
-  private waves(x: number, y: number, z: number, out: { h: number; sx: number; sz: number }): void {
+  waves(x: number, y: number, z: number, out: { h: number; sx: number; sz: number }): void {
     const bowl = this.engine.bowls.some((b) => Math.abs(b.y - y) < 0.05 && acrossBasin(b, x, z) < 1);
     out.h = bowl ? 0 : swellAt(x, z, 0.8, waterClock.value);
     out.sx = out.sz = 0;

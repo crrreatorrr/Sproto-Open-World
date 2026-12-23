@@ -215,7 +215,7 @@ export function renderMap(body: HTMLElement, view: ReadonlySimView | null, e: Re
   // Regions are not all square: the frame takes the region's shape and keeps the square's longer side.
   if (bounds.size !== bounds.sizeZ) {
     frame.style.aspectRatio = `${bounds.size} / ${bounds.sizeZ}`;
-    if (bounds.sizeZ > bounds.size) frame.style.width = `calc(min(66vh, 92vw, 560px) * ${bounds.size / bounds.sizeZ})`;
+    if (bounds.sizeZ > bounds.size) frame.style.setProperty('--narrow', String(bounds.size / bounds.sizeZ));
   }
   const img = el('img', 'map-image');
   img.src = publicUrl(bounds.image);
@@ -245,6 +245,21 @@ export function renderMap(body: HTMLElement, view: ReadonlySimView | null, e: Re
     marks.set(pin.key, mark);
     frame.append(mark);
   }
+  // The chosen pin's name on the map itself (smallScreen.css: a finger can choose it there).
+  const named = el('span', 'map-named');
+  frame.append(named);
+  const rows = new Map<string, HTMLElement>();
+  // A finger on the map takes the pin nearest to it, as that pin's row does.
+  frame.addEventListener('pointerup', (ev) => {
+    if (ev.pointerType === 'mouse') return;
+    let best = 32, key = '';
+    for (const [k, m] of marks) {
+      const r = m.getBoundingClientRect();
+      const d = Math.hypot(r.left + r.width / 2 - ev.clientX, r.top + r.height / 2 - ev.clientY);
+      if (d < best) [best, key] = [d, k];
+    }
+    rows.get(key)?.focus({ preventScroll: true });
+  });
   const list = el('div', 'list map-legend');
   pins.forEach((pin, i) => {
     // The quest's steps sit under you, above the places they send you.
@@ -253,12 +268,17 @@ export function renderMap(body: HTMLElement, view: ReadonlySimView | null, e: Re
     row.type = 'button';
     row.dataset.nav = '';
     row.dataset.pin = pin.key;
+    rows.set(pin.key, row);
     row.append(el('span', 'name', pin.title), el('span', 'blurb', pin.detail));
     row.addEventListener('focus', () => {
       for (const m of marks.values()) m.classList.remove('lit');
       marks.get(pin.key)?.classList.add('lit');
+      named.textContent = marks.has(pin.key) ? pin.title : '';
     });
-    if (pin.kind === 'quest') row.addEventListener('click', openQuests);
+    if (pin.kind === 'quest') {
+      row.dataset.tap = 'Tap again to open its quest';
+      row.addEventListener('click', openQuests);
+    }
     list.append(row);
   });
   if (quest && pins.length === 1) list.append(stepList(quest));

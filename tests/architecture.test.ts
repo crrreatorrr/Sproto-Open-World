@@ -81,6 +81,8 @@ function staticGraph(roots: string[]): Set<string> {
  * `import()` only.
  */
 const DEFERRED = [
+  // The controls on the screen, fetched once a finger is in use (App, PvpArenaMode).
+  'ui/touch/TouchControls.ts', 'ui/touch/arenaTouch.ts', 'input/touch/TouchSurface.ts',
   // Other modes and dev tools (main.ts, App's dungeon mode).
   'app/PvpArenaMode.ts', 'render/dungeon/DungeonView.ts', 'debug/qa.ts', 'debug/placementEditor.ts', 'debug/Overlay.ts', 'debug/frameData.ts',
   // Wildlife and crowds (WorldSession).

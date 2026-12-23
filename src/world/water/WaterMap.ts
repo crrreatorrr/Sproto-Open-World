@@ -30,7 +30,7 @@ export interface Basin {
 /** How far out (x, z) is in a basin: 0 in the middle, 1 at the wall. */
 export function acrossBasin(b: Basin, x: number, z: number): number {
   const dx = x - b.x, dz = z - b.z;
-  if (!b.shape) return Math.hypot(dx, dz) / b.r;
+  if (!b.shape) return len(dx, dz) / b.r;
   const c = Math.cos(b.shape.yaw), s = Math.sin(b.shape.yaw);
   return outTo(b.shape, dx * c - dz * s, dx * s + dz * c);
 }
@@ -39,7 +39,7 @@ export function acrossBasin(b: Basin, x: number, z: number): number {
 export function pastRim(b: Basin, x: number, z: number, r: number, out: { nx: number; nz: number }): number {
   const dx = x - b.x, dz = z - b.z;
   if (!b.shape?.square) {
-    const d = Math.hypot(dx, dz) || 1e-6;
+    const d = len(dx, dz) || 1e-6;
     out.nx = dx / d;
     out.nz = dz / d;
     return d - Math.max(0.05, d / Math.max(1e-6, acrossBasin(b, x, z)) - r);

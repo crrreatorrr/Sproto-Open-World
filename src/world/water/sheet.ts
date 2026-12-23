@@ -1,4 +1,4 @@
-import { fallSpeed, G } from './hydraulics';
+import { fallSpeed, G, len } from './hydraulics';
 import type { Stream } from './modelWater';
 import type { FallFoot } from './Spray';
 
@@ -62,13 +62,13 @@ const PIECES = 10;
  * seconds its water has been in the air, or -1 if it misses.
  */
 export function meetsJet(s: Stream, x: number, y: number, z: number, r: number, tall: number): number {
-  const wide = r + s.width / 2, far = wide + Math.hypot(s.vx, s.vz) * s.time;
+  const wide = r + s.width / 2, far = wide + len(s.vx, s.vz) * s.time;
   if (Math.abs(x - s.x) > far || Math.abs(z - s.z) > far) return -1;
   for (let i = 0; i < PIECES; i++) {
     const t0 = (s.time * i) / PIECES, dt = s.time / PIECES, ex = s.vx * dt, ez = s.vz * dt;
     const px = s.x + s.vx * t0, pz = s.z + s.vz * t0;
     const k = Math.min(1, Math.max(0, ((x - px) * ex + (z - pz) * ez) / (ex * ex + ez * ez || 1)));
-    if (Math.hypot(px + ex * k - x, pz + ez * k - z) > wide) continue;
+    if (len(px + ex * k - x, pz + ez * k - z) > wide) continue;
     const t = t0 + dt * k, at = s.y + s.vy * t - 0.5 * G * t * t;
     if (at > y && at < y + tall) return t;
   }

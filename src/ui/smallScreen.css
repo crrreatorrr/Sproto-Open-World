@@ -1,0 +1,186 @@
+/*
+ * The page and the menus on a phone or a tablet: nothing zooms, bounces or selects, targets are the size
+ * of a finger (44 px), and the notch and the home bar stay clear. All of it is under `(pointer: coarse)`,
+ * so a computer sees the menus as they were. The play HUD has its own: hudCompact.css and src/ui/touch.
+ *
+ * Ids in front of most rules on purpose: the menus' own CSS loads after this file.
+ */
+.touch-back, .touch-acts, .map-named { display: none; }
+/*
+ * The second tap does it: the line under what the first one chose (MenuNav `data-tap`). On any screen:
+ * only a finger sets `.tapped`, and a laptop with a touch screen has a fine pointer too.
+ */
+.screen :is(.item-row, .skill, .power-card).tapped[data-tap]::after { content: attr(data-tap); grid-column: 1 / -1; font-size: 14px; font-weight: 800; }
+
+@media (pointer: coarse) {
+  :root { --notch-t: env(safe-area-inset-top, 0px); --notch-r: env(safe-area-inset-right, 0px); --notch-b: env(safe-area-inset-bottom, 0px); --notch-l: env(safe-area-inset-left, 0px); }
+
+  /* ---- The page ---- */
+  html, body {
+    touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+  }
+  /* Safari still pulls a body that has nothing to scroll. */
+  body { position: fixed; inset: 0; }
+  /* Safari zooms to a field with text under 16px. */
+  input, textarea, select { font-size: max(16px, 1em); -webkit-user-select: text; user-select: text; }
+  /* What scrolls does so up and down only, and never hands the rest of the swipe to the page. */
+  .screen, .book-index, .book-page, .controls-table, .phone-list, .quest-inscription, .error-panel { touch-action: pan-y; overscroll-behavior: contain; }
+
+  /* ---- Every menu ---- */
+  .screen { overflow-x: hidden; }
+  .screen .btn, .error-panel .btn, .lazy-reload .btn { min-height: 44px; touch-action: manipulation; }
+  /* The focus's nudge to the right would make the screen scroll sideways. */
+  .screen .btn.focused { transform: none; }
+  .touch-back {
+    display: grid; place-items: center; position: fixed; z-index: 4; top: calc(var(--notch-t) + 4px); right: max(8px, var(--notch-r)); width: 44px; height: 44px;
+    padding: 0; border: 1px solid #a7c7d4; border-radius: 4px; background: #242432e8; color: #e2efff; font: 20px/1 Georgia, serif;
+  }
+  .error-panel { justify-content: flex-start; overflow-y: auto; padding: max(16px, var(--notch-t)) max(16px, var(--notch-r)) max(16px, var(--notch-b)) max(16px, var(--notch-l)); }
+  /* Centred while it fits, and never cut off at the top when it doesn't. */
+  .error-panel > :first-child, #screen-end-card > :first-child { margin-top: auto; }
+  .error-panel > :last-child, #screen-end-card > :last-child { margin-bottom: auto; }
+  .error-panel p { margin: 0; max-width: 620px; }
+  .lazy-reload { bottom: max(12px, var(--notch-b)); width: max-content; max-width: calc(100% - 24px); }
+  #screen-end-card { justify-content: flex-start; gap: 14px; }
+  .death-screen .death-band { padding: 20px max(16px, var(--notch-r)) 18px max(16px, var(--notch-l)); }
+
+  /* ---- Title, class, pause, settings (shrine.css) ---- */
+  :is(#screen-title, #screen-classes, #screen-pause, #screen-settings, #screen-replace) .btn, #screen-title .list .btn { min-height: 44px; }
+  #screen-settings .shrine-slider { gap: 0 10px; }
+  /* The slider's touch box reaches up over its label's line; what shows of it stays below. */
+  #screen-settings .shrine-slider input { height: 44px; margin-top: -8px; outline-offset: -8px; touch-action: pan-y; }
+  .shrine-slider input::-webkit-slider-thumb { width: 18px; height: 18px; transform: translateY(-7px) rotate(45deg); }
+  .shrine-slider input::-moz-range-thumb { width: 18px; height: 18px; }
+  /* Back stays in reach while the rows scroll under it; one that is scrolled into view (a pad's focus) stops above it. */
+  #screen-settings .book-page { scroll-padding-bottom: 50px; }
+  #screen-settings .book-page > .btn:last-child { position: sticky; bottom: -5px; z-index: 1; flex-shrink: 0; background: #e3d0b3; }
+  #screen-replace { padding: 12px; }
+
+  /* Controls: the table scrolls, its title and its buttons stay. */
+  #screen-controls { justify-content: flex-start; gap: 8px; padding: max(10px, var(--notch-t)) max(12px, var(--notch-r)) max(10px, var(--notch-b)) max(12px, var(--notch-l)); }
+  #screen-controls h2 { font-size: 24px; margin: 0; }
+  #screen-controls .controls-table { flex: 1 1 0; min-height: 0; max-height: none; width: 100%; max-width: 860px; }
+  #screen-controls .note { font-size: 14px; text-align: center; }
+  #screen-controls .list.row { min-width: 0; }
+
+  /* ---- The menus over play: shop, shrine, talk, the tabbed menu ---- */
+  .screen.rpg { padding: calc(var(--notch-t) + 10px) max(12px, var(--notch-r)) max(14px, var(--notch-b)) max(12px, var(--notch-l)); gap: 10px; }
+  .screen.rpg > h2 { font-size: 26px; padding: 0 48px; text-align: center; }
+  .screen.rpg .list { min-width: 0; }
+  .screen.rpg .list.wide { width: min(620px, 100%); }
+  .screen.rpg .btn.item-row { padding: 8px 14px; font-size: 17px; }
+  #screen-shrine .list { width: min(440px, 100%); }
+
+  #screen-dialogue { padding: max(10px, var(--notch-t)) max(10px, var(--notch-r)) max(12px, var(--notch-b)) max(10px, var(--notch-l)); }
+  #screen-dialogue .dialogue-panel { position: relative; width: min(760px, 100%); max-height: 100%; overflow-y: auto; touch-action: pan-y; }
+  #screen-dialogue .speaker { padding-right: 48px; }
+  #screen-dialogue .touch-back { position: absolute; top: 6px; right: 6px; }
+
+  #screen-menu { padding-top: 0; scroll-padding: calc(var(--notch-t) + 62px) 0 14px; }
+  #screen-menu .tabs {
+    position: sticky; top: 0; z-index: 3; align-self: stretch; flex-shrink: 0; flex-wrap: nowrap; gap: 4px; padding: calc(var(--notch-t) + 4px) 50px 4px 0;
+    background: #191927; box-shadow: 0 6px 8px -4px #0008;
+  }
+  #screen-menu .tab { flex: 1 1 0; display: grid; place-items: center; min-width: 0; min-height: 44px; padding: 0 2px; font-size: 15px; }
+  #screen-menu .refusal:empty { display: none; }
+  #screen-menu .refusal { position: sticky; top: calc(var(--notch-t) + 56px); z-index: 3; min-height: 0; padding: 4px 12px; border-radius: 6px; background: #191927; }
+  #screen-menu .tab-body { width: min(980px, 100%); }
+  #screen-menu .columns { width: 100%; }
+
+  /* Relics: the card's own buttons, as confirm and C / X are to a keyboard and a pad. */
+  #screen-menu .relics { width: 100%; }
+  #screen-menu .relic-detail .relic-art { width: 72px; height: 72px; }
+  .touch-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+
+  /* The map keeps its place while the list beside or under it scrolls, and names the pin you chose. */
+  #screen-menu .map-frame { position: sticky; top: calc(var(--notch-t) + 58px); z-index: 1; }
+  .map-named:not(:empty) { display: block; position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); max-width: 92%; padding: 3px 10px; border-radius: 6px; background: rgba(16, 22, 12, 0.88); font-size: 14px; font-weight: 700; }
+
+  /* The Brick Phone. */
+  #screen-phone { padding: max(8px, var(--notch-t)) max(10px, var(--notch-r)) max(8px, var(--notch-b)) max(10px, var(--notch-l)); }
+  #screen-phone .phone-handset { width: min(420px, 100%); max-height: 100%; min-height: 0; }
+  #screen-phone .phone-lcd { min-height: 0; }
+  #screen-phone .phone-list { flex: 0 1 auto; min-height: 0; max-height: none; }
+  #screen-phone button.phone-row { min-height: 44px; }
+  #screen-phone .phone-end { text-align: center; }
+}
+
+/* ---- A phone on its side: some 320 to 430 px high ---- */
+@media (pointer: coarse) and (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  #screen-title .list { top: auto; bottom: max(8px, var(--notch-b)); right: max(3.7%, var(--notch-r)); width: max(27.4%, 176px); gap: 3px; }
+  #screen-title .hub-chip, #screen-title .build, #screen-title .save-notice { left: max(12px, var(--notch-l)); }
+  /*
+   * The cards stand at 59% of the height, as in shrine.css, while there is room: the space above them
+   * shrinks first, so the words of the class (3 or 4 lines on a small phone) never cover them.
+   */
+  #screen-classes.active { justify-content: flex-start; align-items: stretch; gap: 0; padding: 0 max(1.6%, var(--notch-r)) max(2vh, var(--notch-b)) max(1.6%, var(--notch-l)); }
+  #screen-classes::before { content: ''; flex: 0 1 59vh; }
+  #screen-classes > h2 { left: 0; }
+  #screen-classes .class-list { position: static; flex: none; width: 80%; margin: 0 auto; padding-bottom: 8px; }
+  #screen-classes .class-card { min-height: 44px; padding: .4em .3em; }
+  #screen-classes .path-footer { position: static; flex: none; margin-top: auto; padding: 6px 10px; }
+  .book-index, .book-page { top: 9%; max-height: 82%; }
+  .book-index h2 { font-size: 22px; }
+
+  #screen-shrine .list { display: grid; grid-template-columns: 1fr 1fr; width: min(560px, 100%); }
+  #screen-shrine .list .btn { text-align: center; }
+
+  /* A talk: what is said on the left, the answers on the right. */
+  #screen-dialogue .dialogue-panel { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 16px; padding: 12px 14px; min-height: 0; }
+  #screen-dialogue .dialogue-panel.with-portrait { padding-left: 98px; min-height: 96px; }
+  #screen-dialogue .portrait { left: 12px; top: 12px; width: 72px; height: 72px; }
+  #screen-dialogue .speaker, #screen-dialogue .dialogue-panel .line { grid-column: 1; }
+  #screen-dialogue .dialogue-panel .line { font-size: 17px; margin: 4px 0 0; }
+  #screen-dialogue .choices { grid-column: 2; grid-row: 1 / 3; align-self: end; margin-top: 46px; }
+
+  /* The map as tall as the screen allows. */
+  #screen-menu .map-tab { flex-wrap: nowrap; gap: 12px; }
+  #screen-menu .map-frame { width: calc(min(100vh - 72px, 52vw) * var(--narrow, 1)); width: calc(min(100dvh - 72px, 52vw) * var(--narrow, 1)); }
+  #screen-menu .map-legend { flex: 1 1 0; max-width: none; }
+
+  #screen-menu .powers-layout { grid-template-columns: minmax(0, 1fr) 224px; gap: 12px; }
+  #screen-menu .spell-card { top: calc(var(--notch-t) + 58px); min-width: 0; padding: 10px; }
+  #screen-menu .skill-tree { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  #screen-menu .columns { flex-wrap: nowrap; gap: 14px; }
+  #screen-menu .columns .stats { width: 210px; flex: none; }
+  #screen-menu .columns .gear { min-width: 0; }
+
+  #screen-menu .relics { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 16px; align-items: start; }
+  #screen-menu .relics > .note { grid-column: 1 / -1; margin: 0; }
+  #screen-menu .relics > :is(.relic-head, .relic-sockets, .relic-grid) { grid-column: 1; }
+  #screen-menu .relic-sockets, #screen-menu .relic-grid { grid-template-columns: repeat(5, 58px); gap: 6px; }
+  #screen-menu :is(.relic-socket, .relic-card) { width: 58px; height: 58px; }
+  #screen-menu .relic-detail { grid-column: 2; grid-row: 1 / span 6; position: sticky; top: calc(var(--notch-t) + 58px); }
+
+  /* The handset on its side: the list, and Hang up beside it. */
+  #screen-phone .phone-handset { flex-direction: row; align-items: stretch; width: min(620px, 100%); height: 100%; padding: 10px; border-radius: 20px; }
+  #screen-phone .phone-ear { display: none; }
+  #screen-phone .phone-lcd { flex: 1; min-width: 0; padding: 8px 10px; gap: 4px; }
+  #screen-phone .phone-lcd h2 { font-size: 15px; }
+  #screen-phone .phone-list { flex: 1 1 0; }
+  #screen-phone .phone-end { align-self: center; min-width: 0; width: 88px; padding: 10px 6px; font-size: 16px; }
+}
+
+/* ---- A phone held upright ---- */
+@media (pointer: coarse) and (max-width: 560px) and (max-aspect-ratio: 1/1) {
+  :is(#screen-title, #screen-classes, #screen-pause, #screen-settings).active { padding: max(14px, var(--notch-t)) 16px max(15px, var(--notch-b)); }
+  #screen-title .hub-chip { bottom: calc(var(--notch-b) + 44px); }
+  #screen-title .build { bottom: calc(var(--notch-b) + 10px); }
+  #screen-title .list { margin-bottom: 84px; }
+
+  #screen-menu { scroll-padding-top: calc(var(--notch-t) + 106px); }
+  #screen-menu .tabs { flex-wrap: wrap; }
+  #screen-menu .tab { flex-basis: 22%; min-height: 42px; }
+  #screen-menu .refusal { top: calc(var(--notch-t) + 100px); }
+  #screen-menu .map-frame { top: calc(var(--notch-t) + 102px); width: calc(min(100%, 46vh) * var(--narrow, 1)); }
+  #screen-menu .map-legend { flex-basis: 100%; max-width: none; }
+  #screen-menu .columns .stats, #screen-menu .columns .gear { width: 100%; min-width: 0; flex: none; }
+
+  /* The card of the spell or relic you chose stays in view at the bottom. */
+  #screen-menu .spell-card, #screen-menu .relic-detail { position: sticky; top: auto; bottom: -14px; z-index: 2; background: #191927; }
+  #screen-menu .relic-detail { min-height: 0; padding: 10px; border: 1px solid #918377; border-radius: 6px; }
+  #screen-menu .relic-sockets, #screen-menu .relic-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  #screen-menu :is(.relic-socket, .relic-card) { width: auto; height: auto; aspect-ratio: 1; }
+  #screen-phone .phone-handset { padding: 14px 12px; }
+}

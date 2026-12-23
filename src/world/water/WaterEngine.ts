@@ -1,7 +1,8 @@
-import * as THREE from 'three';
+import type * as THREE from 'three';
 import { CELL_SIZE, type CellData, type ColliderShape, type PropKind, type WaterBody } from '../../content/world/format';
 import { QUALITY, type QualityLevel } from '../../render/quality';
 import type { ReadonlySimView } from '../../sim/view';
+import { gridTexture, sendGrid } from './FarRipples';
 import { ROUND_ROOFS, stemOf } from './features';
 import { len } from './hydraulics';
 import { STILL, waterHit, waterLook } from './look';
@@ -207,19 +208,13 @@ export class WaterEngine {
     this.lookAt.x = this.scanned.x = Infinity;
     this.scanned.found = '';
     this.texture?.dispose();
-    const n = GRID[quality], t = new THREE.DataTexture(new Uint8Array(n * n * 4), n, n);
-    t.minFilter = t.magFilter = THREE.LinearFilter;
-    this.texture = t;
-    this.field.write(t.image.data as Uint8Array);
-    t.needsUpdate = true;
-    this.host.upload(t);
-    waterLook.uRipple.value = t;
+    waterLook.uRipple.value = this.texture = gridTexture(this.field, (t) => this.host.upload(t));
     waterLook.uRippleBox.value.set(0, 0, 0, -1e6);
   }
 
   /** Keep the grid round the player. False when there is no water in reach, and nothing more to do. */
   private follow(focus: { x: number; z: number }): boolean {
-    const { x, z } = focus, at = this.lookAt, walked = Math.hypot(x - at.x, z - at.z) > 1;
+    const { x, z } = focus, at = this.lookAt, walked = len(x - at.x, z - at.z) > 1;
     if (walked || at.ground === null) {
       const ground = this.host.ground(x, z);
       if (walked || ground !== null) {
@@ -251,10 +246,7 @@ export class WaterEngine {
   /** Send the grid to the graphics card. */
   private show(): void {
     this.unsent = false;
-    const t = this.texture!, f = this.field;
-    f.write(t.image.data as Uint8Array);
-    t.needsUpdate = true;
-    waterLook.uRippleBox.value.set(f.x0, f.z0, 1 / f.size, this.map.level);
+    sendGrid(this.field, this.texture!, waterLook.uRippleBox.value, this.map.level);
   }
 
   private calm(): void {
@@ -273,7 +265,7 @@ export class WaterEngine {
    */
   private scan(focus: { x: number; z: number }, quality: QualityLevel): void {
     const last = this.scanned, cells = this.host.cellChanges(), models = modelsWithWater();
-    if (cells === last.cells && models === last.models && Math.hypot(focus.x - last.x, focus.z - last.z) < WALKED) return;
+    if (cells === last.cells && models === last.models && len(focus.x - last.x, focus.z - last.z) < WALKED) return;
     const sources: Source[] = [];
     let found = `${models}`;
     const cx = Math.floor(focus.x / CELL_SIZE), cz = Math.floor(focus.z / CELL_SIZE), reach = Math.ceil(NEAR_FALL / CELL_SIZE);
@@ -285,7 +277,7 @@ export class WaterEngine {
         const a = props[key], water = waterIn(stem), fall = fallIn(stem);
         if (!water && !fall) continue;
         for (let i = 0; i + 4 < a.length; i += 5) {
-          const d = Math.hypot(a[i] - focus.x, a[i + 2] - focus.z);
+          const d = len(a[i] - focus.x, a[i + 2] - focus.z);
           if (d > (fall ? NEAR_FALL : NEAR)) continue;
           sources.push({ at: { x: a[i], y: a[i + 1], z: a[i + 2], yaw: a[i + 3], scale: a[i + 4] }, water, fall, stem, d });
         }

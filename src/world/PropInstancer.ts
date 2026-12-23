@@ -263,7 +263,7 @@ export class PropInstancer {
   }
 
   private rangeOf(key: string, kind: PropKind): PropRange {
-    const r = propRanges(kind, this.scale, coverageM(this.rings));
+    const r = propRanges(kind, this.scale, coverageM(this.rings), this.title);
     // Keep the court visible across the square. Its smaller decorations can
     // switch to their distant meshes sooner than the buildings behind them.
     if (COURTYARD.has(kind.path)) r.far = Math.max(r.far, Math.min(140 * this.scale, coverageM(this.rings)));
@@ -281,6 +281,8 @@ export class PropInstancer {
     // petals up close and use the matching silhouettes across the square.
     if (kind.lod1Path && /^(mtn_wildflowers|frostspine_snowberry|wet_iris_clump|wet_fiddlehead_patch|wet_buttercup_bank|zen_azalea)$/.test(key)) {
       r.hd = Math.min(r.hd, 22 * this.scale);
+      // Low: in Tarnhollow these beds alone were half of all it drew.
+      if (this.scale < 1 && !this.title) r.hd *= 0.7;
       r.band = Math.min(r.band, 5 * this.scale);
     }
     return NO_SHADOW.has(key) ? { ...r, casts: false } : r;

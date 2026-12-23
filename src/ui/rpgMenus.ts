@@ -9,7 +9,7 @@ import type { UiAction } from '../sim/commands';
 import type { Entity, Progress } from '../sim/entity';
 import type { SimEvent } from '../sim/events';
 import type { ReadonlySimView } from '../sim/view';
-import type { MenuNav, Screen } from './MenuNav';
+import { touchBack, type MenuNav, type Screen } from './MenuNav';
 import type { MenuTab } from './menuTabs';
 import { itemIconHtml } from './icons';
 import { dungeonShrineGroups, itemStats, shopStock, shrineGroups, shrineLabel, waystoneLabel } from './rpgText';
@@ -190,6 +190,10 @@ export class RpgMenus {
 
   private makeDialogue(): Screen {
     const s = this.screen('screen-dialogue', 'dialogue');
+    // By touch a tap anywhere moves the talk on, as the interact key does.
+    s.addEventListener('click', (e) => {
+      if (this.nav.touch && !(e.target as Element).closest('button')) this.interactPressed();
+    });
     const render = () => {
       const n = this.node();
       const panel = el('div', 'dialogue-panel');
@@ -216,7 +220,7 @@ export class RpgMenus {
         const last = !n?.node?.next;
         list.append(button(last ? 'Farewell' : 'Continue', () => (this.talk.typing ? this.finishTyping() : this.choose(0)), 'btn choice continue'));
       }
-      panel.append(list, el('p', 'hint', `${this.src.interactGlyph()} or confirm to continue · back to leave`));
+      panel.append(list, this.nav.touch ? touchBack(this.nav) : el('p', 'hint', `${this.src.interactGlyph()} or confirm to continue · back to leave`));
       s.replaceChildren(panel);
     };
     return { el: s, render, onBack: () => this.src.send({ kind: 'closeMenu' }) };
@@ -249,7 +253,7 @@ export class RpgMenus {
       const p = this.progress();
       const merchant = p?.shop ?? '';
       const flags = this.src.view()?.world.flags ?? {};
-      s.replaceChildren(el('h2', '', NPCS[merchant]?.name ?? 'Merchant'), el('p', 'note sprout-count', `Your Sprouts: ${p?.sprouts ?? 0}`));
+      s.replaceChildren(touchBack(this.nav), el('h2', '', NPCS[merchant]?.name ?? 'Merchant'), el('p', 'note sprout-count', `Your Sprouts: ${p?.sprouts ?? 0}`));
       const list = el('div', 'list wide');
       for (const line of shopStock(merchant, flags)) {
         const stats = itemStats(line.item);
@@ -258,6 +262,7 @@ export class RpgMenus {
         const b = button('', () => this.src.send({ kind: 'buy', merchant, item: line.item.id }), `btn item-row ${line.item.rarity}${poor ? ' poor' : ''}`);
         b.innerHTML = `<span class="name">${itemIconHtml(line.item.id) ?? ''}${line.item.name}</span><span class="price">${sold ? 'Sold out' : `${line.price} Sprouts`}</span><span class="blurb">${line.item.blurb}${stats ? ` · ${stats}` : ''}</span>`;
         b.dataset.item = line.item.id;
+        b.dataset.tap = 'Tap again to buy';
         if (sold) b.disabled = true;
         list.append(b);
       }
@@ -274,7 +279,7 @@ export class RpgMenus {
     const render = () => {
       const p = this.progress();
       const id = p?.atShrine ?? '';
-      s.replaceChildren(el('h2', '', this.shrineNames.get(id) ?? shrineLabel(id)));
+      s.replaceChildren(touchBack(this.nav), el('h2', '', this.shrineNames.get(id) ?? shrineLabel(id)));
       if (this.shrineNote) s.append(el('p', 'note', this.shrineNote));
       const list = el('div', 'list');
       const points = (p?.points ?? 0) + (p?.mastery?.points ?? 0);

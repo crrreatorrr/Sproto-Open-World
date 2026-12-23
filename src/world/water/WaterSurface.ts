@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { GeometryBatch } from '../GeometryBatch';
 import { waterClock } from '../Water';
-import { acrossSpeed, smooth } from './hydraulics';
+import { acrossSpeed, len, smooth } from './hydraulics';
 import { DEEP, FOAM, GRAIN_MEAN, RIPPLE_GLSL, SHALLOW, waterLook } from './look';
 import { depthAcross, type Pond, type River, type RiverRow } from './rivers';
 
@@ -100,14 +100,14 @@ function discPiece(x0: number, y: number, z0: number, radius: number, rings: num
 
 function pondPiece(p: Pond, rivers: readonly River[], ponds: readonly Pond[]): THREE.BufferGeometry {
   const radius = p.r + p.bank;
-  const joined = rivers.filter((r) => r.rows.some((row) => row.fade < 1 && Math.hypot(row.x - p.x, row.z - p.z) < radius))
-    .map((r) => ({ r, rows: r.rows.filter((row) => Math.hypot(row.x - p.x, row.z - p.z) < radius + 2 * (r.half + r.bank)) }));
-  const beside = ponds.filter((o) => o !== p && Math.abs(o.y - p.y) < 1 && Math.hypot(o.x - p.x, o.z - p.z) < radius + o.r + o.bank);
+  const joined = rivers.filter((r) => r.rows.some((row) => row.fade < 1 && len(row.x - p.x, row.z - p.z) < radius))
+    .map((r) => ({ r, rows: r.rows.filter((row) => len(row.x - p.x, row.z - p.z) < radius + 2 * (r.half + r.bank)) }));
+  const beside = ponds.filter((o) => o !== p && Math.abs(o.y - p.y) < 1 && len(o.x - p.x, o.z - p.z) < radius + o.r + o.bank);
   return discPiece(p.x, p.y, p.z, radius, Math.max(4, Math.round(radius / 2.2)), Math.max(18, Math.round(radius * 2)), (x, z, d) => {
     let depth = depthAcross(p, d), white = 0, shown = 1;
     // A river has cut its own bed through the bank: no line of foam across its mouth.
     for (const { r, rows } of joined) for (const row of rows) {
-      const near = Math.hypot(row.x - x, row.z - z);
+      const near = len(row.x - x, row.z - z);
       // Where a river runs off downhill the ground drops away, and the pool's rim would hang in the air.
       if (d > p.r + p.bank * 0.5 && row.y < p.y - 0.1 && near < 2 * (r.half + r.bank)) shown = 0;
       if (Math.abs(row.y - p.y) > 1) continue;
@@ -116,13 +116,13 @@ function pondPiece(p: Pond, rivers: readonly River[], ponds: readonly Pond[]): T
     // Nor where another pool runs into this one: the first of the two fades out at its rim, over the second.
     const own = depth;
     for (const o of beside) {
-      const other = depthAcross(o, Math.hypot(o.x - x, o.z - z));
+      const other = depthAcross(o, len(o.x - x, o.z - z));
       if (other > own && ponds.indexOf(p) < ponds.indexOf(o)) shown = Math.min(shown, smooth(0, 0.3, own));
       else if (ponds.indexOf(p) > ponds.indexOf(o)) shown = Math.min(shown, 1 - smooth(0.3, 0.6, other));
       depth = Math.max(depth, other);
     }
     for (const i of p.inflows) {
-      const near = Math.hypot(i.x - x, i.z - z);
+      const near = len(i.x - x, i.z - z);
       white = Math.max(white, i.drop > 0 ? 1 - smooth(i.r * 0.5, i.r * 2.4, near) : 0.5 * (1 - smooth(0, i.r * 1.8, near)));
     }
     return { depth, white, shown };
@@ -267,7 +267,7 @@ export class WaterSurface {
 
   /** Show only what reaches within `range` of the focus: the rest is lost in the fog. */
   update(x: number, z: number): void {
-    for (const t of this.tiles) this.mesh.setVisibleAt(t.instance, Math.hypot(t.x - x, t.z - z) - t.r <= this.range);
+    for (const t of this.tiles) this.mesh.setVisibleAt(t.instance, len(t.x - x, t.z - z) - t.r <= this.range);
   }
 
   dispose(): void {

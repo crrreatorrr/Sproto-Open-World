@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { PaintedMaterial, paintedGeometry, type PaintedPart } from '../../render/painted';
 import { GeometryBatch } from '../GeometryBatch';
+import { len } from './hydraulics';
 import { THROWABLES, type Throwable } from './throwables';
 import { MOST, SHRINKS, type Item } from './thrown';
 
@@ -14,16 +14,18 @@ const DOTS = 40;
 /** Dots in the ring round the place it comes down. */
 const RING = 16;
 
-const at = (x: number, y: number, z: number, sx = 1, sy = sx, sz = sx, rx = 0, ry = 0, rz = 0): THREE.Matrix4 =>
-  new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz));
-
 /** Every part without an index, so that they merge. */
 const loose = (g: THREE.BufferGeometry): THREE.BufferGeometry => {
   const out = g.index ? g.toNonIndexed() : g;
   if (!out.getAttribute('uv')) out.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(out.getAttribute('position').count * 2), 2));
   return out;
 };
-const ball = (w = 14, h = 10): THREE.BufferGeometry => loose(new THREE.SphereGeometry(1, w, h));
+/** A part of a model: its paint, its shape, and where that goes, how large and which way up. */
+const part = (color: number, roughness: number, shape: THREE.BufferGeometry, x = 0, y = 0, z = 0, sx = 1, sy = sx, sz = sx, rx = 0, rz = 0): PaintedPart => ({
+  geometry: loose(shape), color, roughness,
+  at: new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, 0, rz)), new THREE.Vector3(sx, sy, sz)),
+});
+const ball = (w = 14, h = 10): THREE.BufferGeometry => new THREE.SphereGeometry(1, w, h);
 
 /** A lump of stone: a ball of flat faces, each corner pushed in or out. The same corner moves the same way on every face. */
 function lump(detail: number, rough: number, seed: number): THREE.BufferGeometry {
@@ -42,7 +44,7 @@ function triangles(points: number[]): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
   g.computeVertexNormals();
-  return loose(g);
+  return g;
 }
 
 /** A folded paper boat: a hull pinched at both ends, with the point of the hat standing up in the middle. Bow at +z. */
@@ -55,46 +57,41 @@ function paperBoat(): PaintedPart[] {
     ...both(bow, keelF, right), ...both(right, keelF, keelB), ...both(right, keelB, stern),
   ];
   const hat = [...both(top, inF, [0.3, 0.2, 0]), ...both(top, [0.3, 0.2, 0], inB), ...both(top, [-0.3, 0.2, 0], inF), ...both(top, inB, [-0.3, 0.2, 0])];
-  return [{ geometry: triangles(hull), color: 0xf4f1e6, roughness: 0.9 }, { geometry: triangles(hat), color: 0xff8f6b, roughness: 0.9 }];
+  return [part(0xf4f1e6, 0.9, triangles(hull)), part(0xff8f6b, 0.9, triangles(hat))];
 }
 
 function parts(kind: Throwable): PaintedPart[] {
   switch (kind.id) {
     case 'stone':
-      return [{ geometry: lump(1, 0.14, 3), at: at(0, 0, 0, 1.15, 0.4, 0.95), color: 0x8ea3b4, roughness: 0.7 }];
+      return [part(0x8ea3b4, 0.7, lump(1, 0.14, 3), 0, 0, 0, 1.15, 0.4, 0.95)];
     case 'rock':
-      return [
-        { geometry: lump(1, 0.24, 8), color: 0x8b8a86, roughness: 0.95 },
-        { geometry: lump(1, 0.3, 21), at: at(0.08, 0.38, 0.05, 0.78, 0.6, 0.74), color: 0x7fae4e, roughness: 1 },
-      ];
+      return [part(0x8b8a86, 0.95, lump(1, 0.24, 8)), part(0x7fae4e, 1, lump(1, 0.3, 21), 0.08, 0.38, 0.05, 0.78, 0.6, 0.74)];
     case 'duck':
       return [
-        { geometry: ball(), at: at(0, -0.12, -0.06, 0.8, 0.66, 1), color: 0xffd23a, roughness: 0.35 },
-        { geometry: loose(new THREE.ConeGeometry(0.34, 0.6, 8)), at: at(0, 0.26, -0.92, 1, 1, 0.8, -0.95), color: 0xffd23a, roughness: 0.35 },
-        { geometry: ball(), at: at(0, 0.68, 0.4, 0.52), color: 0xffd23a, roughness: 0.35 },
-        { geometry: ball(8, 6), at: at(0, 0.58, 0.95, 0.26, 0.1, 0.24), color: 0xff7a1f, roughness: 0.4 },
-        { geometry: ball(8, 6), at: at(0.27, 0.84, 0.77, 0.09), color: 0x1b1b22, roughness: 0.2 },
-        { geometry: ball(8, 6), at: at(-0.27, 0.84, 0.77, 0.09), color: 0x1b1b22, roughness: 0.2 },
-        { geometry: ball(8, 6), at: at(0.74, -0.02, -0.12, 0.16, 0.32, 0.52), color: 0xffc01f, roughness: 0.35 },
-        { geometry: ball(8, 6), at: at(-0.74, -0.02, -0.12, 0.16, 0.32, 0.52), color: 0xffc01f, roughness: 0.35 },
+        part(0xffd23a, 0.35, ball(), 0, -0.12, -0.06, 0.8, 0.66, 1),
+        part(0xffd23a, 0.35, new THREE.ConeGeometry(0.34, 0.6, 8), 0, 0.26, -0.92, 1, 1, 0.8, -0.95),
+        part(0xffd23a, 0.35, ball(), 0, 0.68, 0.4, 0.52),
+        part(0xff7a1f, 0.4, ball(8, 6), 0, 0.58, 0.95, 0.26, 0.1, 0.24),
+        part(0x1b1b22, 0.2, ball(8, 6), 0.27, 0.84, 0.77, 0.09),
+        part(0x1b1b22, 0.2, ball(8, 6), -0.27, 0.84, 0.77, 0.09),
+        part(0xffc01f, 0.35, ball(8, 6), 0.74, -0.02, -0.12, 0.16, 0.32, 0.52),
+        part(0xffc01f, 0.35, ball(8, 6), -0.74, -0.02, -0.12, 0.16, 0.32, 0.52),
       ];
     case 'ball':
       return [
-        ...[0xff5a4f, 0xffffff, 0x3aa7f0, 0xffffff, 0xffcf33, 0xffffff].map((color, i) => ({
-          geometry: loose(new THREE.SphereGeometry(1, 4, 14, (i * Math.PI) / 3, Math.PI / 3)), color, roughness: 0.3,
-        })),
-        { geometry: ball(10, 5), at: at(0, 0.97, 0, 0.2, 0.06, 0.2), color: 0x3aa7f0, roughness: 0.3 },
-        { geometry: ball(10, 5), at: at(0, -0.97, 0, 0.2, 0.06, 0.2), color: 0x3aa7f0, roughness: 0.3 },
+        ...[0xff5a4f, 0xffffff, 0x3aa7f0, 0xffffff, 0xffcf33, 0xffffff].map((color, i) => part(color, 0.3, new THREE.SphereGeometry(1, 4, 14, (i * Math.PI) / 3, Math.PI / 3))),
+        part(0x3aa7f0, 0.3, ball(10, 5), 0, 0.97, 0, 0.2, 0.06, 0.2),
+        part(0x3aa7f0, 0.3, ball(10, 5), 0, -0.97, 0, 0.2, 0.06, 0.2),
       ];
     case 'boat':
       return paperBoat();
     default:
       return [
-        { geometry: ball(), color: 0x1f8fd6, roughness: 0.25 },
-        { geometry: loose(new THREE.TorusGeometry(0.98, 0.09, 6, 20)), at: at(0, 0, 0, 1, 1, 1, Math.PI / 2), color: 0xbff4ff, roughness: 0.3, emissive: 0x7fe9ff },
-        { geometry: loose(new THREE.CylinderGeometry(0.3, 0.34, 0.3, 10)), at: at(0, 1.02, 0), color: 0xe9d3a6, roughness: 0.9 },
-        { geometry: loose(new THREE.CylinderGeometry(0.05, 0.05, 0.42, 5)), at: at(0.06, 1.32, 0, 1, 1, 1, 0, 0, -0.35), color: 0xf7f3e8, roughness: 1 },
-        { geometry: ball(6, 5), at: at(0.14, 1.53, 0, 0.12), color: 0xffc14a, roughness: 0.5, emissive: 0xff9d2e },
+        part(0x1f8fd6, 0.25, ball()),
+        { ...part(0xbff4ff, 0.3, new THREE.TorusGeometry(0.98, 0.09, 6, 20), 0, 0, 0, 1, 1, 1, Math.PI / 2), emissive: 0x7fe9ff },
+        part(0xe9d3a6, 0.9, new THREE.CylinderGeometry(0.3, 0.34, 0.3, 10), 0, 1.02),
+        part(0xf7f3e8, 1, new THREE.CylinderGeometry(0.05, 0.05, 0.42, 5), 0.06, 1.32, 0, 1, 1, 1, 0, -0.35),
+        { ...part(0xffc14a, 0.5, ball(6, 5), 0.14, 1.53, 0, 0.12), emissive: 0xff9d2e },
       ];
   }
 }
@@ -127,8 +124,7 @@ export class ThrownView {
     // A dozen at most: sorting and culling them would cost more than it saves.
     things.sortObjects = things.perObjectFrustumCulled = false;
     this.things = things;
-    const dot = mergeGeometries([new THREE.SphereGeometry(1, 8, 6)])!;
-    this.dots = new THREE.InstancedMesh(dot, new THREE.MeshBasicMaterial({ color: 0xffe9a3, transparent: true, opacity: 0.9, depthWrite: false, depthTest: false }), DOTS + RING);
+    this.dots = new THREE.InstancedMesh(ball(8, 6), new THREE.MeshBasicMaterial({ color: 0xffe9a3, transparent: true, opacity: 0.9, depthWrite: false, depthTest: false }), DOTS + RING);
     this.dots.name = 'thrown_aim';
     // Over the water, which is drawn at 1.5, and over the thrower. The path ends at the first thing in its way.
     this.dots.renderOrder = 1.8;
@@ -176,9 +172,9 @@ export class ThrownView {
     this.dots.visible = n > 0;
     if (n === 0) return;
     this.q.identity();
-    const end = (n - 1) * 3, far = Math.hypot(points[end] - points[0], points[end + 2] - points[2]);
+    const end = (n - 1) * 3, far = len(points[end] - points[0], points[end + 2] - points[2]);
     // The first ones would sit in the thrower's face.
-    for (let i = 2; i < n; i++) this.dot(points[i * 3], points[i * 3 + 1], points[i * 3 + 2], 0.03 + 0.006 * Math.hypot(points[i * 3] - points[0], points[i * 3 + 2] - points[2]));
+    for (let i = 2; i < n; i++) this.dot(points[i * 3], points[i * 3 + 1], points[i * 3 + 2], 0.03 + 0.006 * len(points[i * 3] - points[0], points[i * 3 + 2] - points[2]));
     const wide = 0.45 + 0.018 * far;
     for (let i = 0; i < RING; i++) {
       const a = (i / RING) * Math.PI * 2;

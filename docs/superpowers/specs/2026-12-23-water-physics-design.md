@@ -141,7 +141,9 @@ Stone, a Rubber Duck, a Beach Ball, a Big Rock, a Paper Boat and a Splash Bomb. 
 longer for further, and let go to throw; 7 (RB while D-pad Left is held) picks the next. That press of RB
 does nothing else until it is let go. The camera steps to the side while aiming, and the throw is turned to
 land on the middle of the screen. If someone has bound D-pad Left to a gun action, that action keeps it, and
-items are thrown from the keyboard only.
+items are thrown from the keyboard only. By touch, Throw and Next are under More wherever there is water: hold
+Throw to aim, drag that thumb to turn, and lift it to throw. With two guns in hand neither button is there,
+because the guns' own fill the arc.
 
 **How they move** (`thrown.ts`, pure, 120 steps a second): a ball of its own density. Buoyancy by the share of
 it under the surface, drag against the current, a push down the slope of every wave. So a duck rides ripples

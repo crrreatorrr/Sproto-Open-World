@@ -3,9 +3,17 @@ import type * as Three from 'three';
 import { startPvpArena } from '../../src/app/PvpArenaMode';
 import { decodeInput, OP } from '../../src/net/pvpProtocol';
 import { createMatch, snapshot } from '../../src/sim/pvp/sim';
+import { TouchInput } from '../../src/input/touch/TouchInput';
+import { ARENA } from '../../src/ui/touch/arenaTouch';
 
-/** The camera the arena last drew with: where the player's eyes are. */
-const view = vi.hoisted(() => ({ y: 0 }));
+/** The camera the arena last drew with: where the player's eyes are, and how wide they see. */
+const view = vi.hoisted(() => ({ y: 0, fov: 0 }));
+/** The fingers on the arena's buttons, without the buttons. */
+let fingers: TouchInput;
+vi.mock('../../src/ui/touch/arenaTouch', async (load) => ({
+  ...(await load<object>()),
+  createArenaTouch: () => ({ input: fingers, show() {}, gun() {}, dispose() {} }),
+}));
 vi.mock('three', async (load) => ({
   ...(await load<typeof Three>()),
   WebGLRenderer: class {
@@ -13,7 +21,7 @@ vi.mock('three', async (load) => ({
     setPixelRatio() {}
     setSize() {}
     dispose() {}
-    render(_: unknown, camera: Three.Camera) { view.y = camera.position.y; }
+    render(_: unknown, camera: Three.PerspectiveCamera) { view.y = camera.position.y; view.fov = camera.fov; }
   },
 }));
 
@@ -157,6 +165,51 @@ describe('arena jump (APP-07)', () => {
     run(5, 5);
     pad();
     expect(apex(300, 5)).toBeGreaterThan(0.8);
+  });
+});
+
+describe('zoom by touch', () => {
+  const tap = () => {
+    fingers.press(ARENA.zoom);
+    run(20);
+    fingers.release(ARENA.zoom);
+    run(100);
+  };
+  beforeEach(async () => {
+    fingers = new TouchInput();
+    start('?pvp=1');
+    fire('touchstart', {});
+    // The buttons are a chunk of their own.
+    await vi.waitFor(() => {
+      fingers.press(ARENA.gun1);
+      run(20);
+      fingers.release(ARENA.gun1);
+      expect(fingers.wasPressed(ARENA.gun1)).toBe(false);
+    });
+  });
+
+  it('one tap zooms, the next lets go', () => {
+    run(100);
+    const wide = view.fov;
+    tap();
+    expect(view.fov).toBeLessThan(wide);
+    tap();
+    expect(view.fov).toBe(wide);
+  });
+
+  it('a sprint lets go of it, and the first tap after that zooms again', () => {
+    run(100);
+    const wide = view.fov;
+    tap();
+    fingers.move.y = 1;
+    fingers.press(ARENA.sprint);
+    run(300);
+    fingers.release(ARENA.sprint);
+    fingers.move.y = 0;
+    run(200);
+    expect(view.fov).toBe(wide);
+    tap();
+    expect(view.fov).toBeLessThan(wide);
   });
 });
 

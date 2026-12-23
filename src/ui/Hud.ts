@@ -114,8 +114,9 @@ const SPELL_FACE = ['x', 'y', 'b', 'a'] as const;
 
 const icon = (id: IconId, cls: string, extra = '') => `<span class="ico ${cls}">${ICONS[id]}${extra}</span>`;
 
-/** A spell slot's button glyph on the active device: keys 1–4, or the modifier plus a face button (LT + X…). */
+/** A spell slot's button glyph on the active device: keys 1–4, the modifier plus a face button (LT + X…), or on touch its number (the slot is the button). */
 export function spellSlotGlyph(slot: number, device: GamepadInput['device'], style: GamepadInput['style'], gunLayout = false): string {
+  if (device === 'touch') return String(SLOTS[slot]);
   const mod = gunLayout ? (GUN_PAD.spellModifier[0] ?? 'lb') : (PAD.spellModifier[0] ?? 'lt');
   const keys = gunLayout ? GUN_KEYS : KEYS;
   return device === 'gamepad' ? `${padGlyph(mod, style)}+${padGlyph(SPELL_FACE[slot], style)}` : keyLabel(keys[`spell${SLOTS[slot]}`][0] ?? '');

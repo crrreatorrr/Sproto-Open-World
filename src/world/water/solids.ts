@@ -87,8 +87,8 @@ export class Solids {
     const c = (v: number) => Math.floor(v / CELL_SIZE);
     for (let cz = c(z - far); cz <= c(z + far); cz++) for (let cx = c(x - far); cx <= c(x + far); cx++) {
       for (const s of this.obstacles(cx, cz) ?? []) {
-        const wide = s.kind === 'cylinder' ? s.radius : Math.hypot(s.half[0], s.half[2]);
-        if (Math.hypot(s.pos[0] - x, s.pos[2] - z) < wide + reach) shapes.push(s);
+        const wide = s.kind === 'cylinder' ? s.radius : len(s.half[0], s.half[2]);
+        if (len(s.pos[0] - x, s.pos[2] - z) < wide + reach) shapes.push(s);
       }
     }
     const drums = new Set<ColliderShape>(), roofs: ColliderShape[] = [], bowls = this.bowls();

@@ -350,11 +350,21 @@ function detailClass(kind: PropSized): PropClass {
  * horizon mesh carries a stand-in box for each, and it is hidden under loaded cells; a landmark with
  * a far distance would vanish between that distance and the edge of the loaded square. It dithers in
  * with its cell instead, as the box dithers out.
+ *
+ * Low (the only scale under 1) swaps clutter and small things to their simple model at half the
+ * distance: flower beds, azaleas and paving are thousands of triangles each, and in their detailed form
+ * they were half of all the triangles in Bellmere's market. Trees and houses keep their detail: they
+ * cost little and it shows. Low has no shadows either, so nothing is a caster: casters are drawn
+ * whichever way the camera faces. The view behind the `title` streams at Low's distances on every
+ * quality, and keeps both.
  */
-export function propRanges(kind: PropSized, scale: number, coverage: number): PropRange {
+export function propRanges(kind: PropSized, scale: number, coverage: number, title = false): PropRange {
+  const low = scale < 1 && !title;
   const far = kind.landmark ? Infinity : Math.max(1, Math.min(CLASS_RANGE[propClass(kind)][1] * scale, coverage));
-  const hd = Math.min(CLASS_RANGE[detailClass(kind)][0] * scale, Math.min(far, coverage) * 0.6);
-  return { hd, far, band: Math.min(10, hd * 0.2), edge: Math.min(20, far * 0.25), casts: kind.size ? kind.size[1] >= CAST_MIN_HEIGHT_M : true };
+  const detail = detailClass(kind);
+  const share = low && (detail === 'clutter' || detail === 'small') ? 0.5 : 1;
+  const hd = Math.min(CLASS_RANGE[detail][0] * scale, Math.min(far, coverage) * 0.6) * share;
+  return { hd, far, band: Math.min(10, hd * 0.2), edge: Math.min(20, far * 0.25), casts: !low && (kind.size ? kind.size[1] >= CAST_MIN_HEIGHT_M : true) };
 }
 
 /** Props within this distance of the camera are in the shadow-casting set (the shadow box is ±35 m). */

@@ -1,0 +1,257 @@
+/*
+ * The play HUD under two thumbs (TouchControls.ts, touchLayout.ts). All of it is under `.hud.touch`, a
+ * class only the touch controls set, so no other device sees any of it. `:not(#_)` matches everything:
+ * it is there for its weight, as hudCompact.css and each part's own CSS have rules of up to six classes
+ * for the same parts, and some of them load after this file.
+ *
+ * The left thumb has the stick, the right one the buttons in the corner. What the HUD shows goes
+ * between them and above them: the vitals, the quest and the messages of the feed down the left edge,
+ * the compass and a boss along the top, the weapons at the bottom between the thumbs.
+ */
+.hud.touch:not(#_) {
+  /* The notch and the home bar. */
+  --it: env(safe-area-inset-top, 0px); --ir: env(safe-area-inset-right, 0px); --ib: env(safe-area-inset-bottom, 0px); --il: env(safe-area-inset-left, 0px);
+  /* The buttons' scale; how far the cluster reaches in from the corner; the left column's edge. */
+  --k: 1; --reach-x: calc(var(--ir) + 252px * var(--k)); --reach-y: calc(var(--ib) + 256px * var(--k)); --left: max(14px, var(--il)); --top: max(8px, var(--it));
+  /* The row at the top right: four buttons of 44 and their gaps. */
+  --row: calc(max(8px, var(--ir)) + 200px);
+  --msg-l: calc(var(--left) + 230px); --msg-r: var(--row); --msg-t: calc(var(--top) + 38px); --msg-h: 60px;
+}
+.hud.touch:not(#_):has(.boss-bar.active) { --msg-t: calc(var(--top) + 78px); }
+@media (min-width: 900px) and (min-height: 600px), (min-width: 600px) and (min-height: 900px) { .hud.touch:not(#_) { --k: 1.15; } }
+@media (max-width: 600px) and (max-height: 340px) { .hud.touch:not(#_) { --k: 0.96; } }
+
+/* ---- The fingers ---- */
+.tc-ground { display: none; position: absolute; inset: 0; }
+.hud.touch.tc-on .tc-ground { display: block; pointer-events: auto; }
+.hud.touch, .hud.touch * { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+/* Over the weapon bar (18), under the spell wheel (30) but for its own button. */
+.tc { display: none; position: absolute; inset: 0; z-index: 19; pointer-events: none; }
+.hud.touch.tc-on .tc { display: block; }
+.hud.touch:has(.spell-wheel.open) .tc { z-index: 31; }
+
+.tc-stick { position: absolute; left: calc(var(--left) + 78px); top: calc(100% - var(--ib) - 84px); opacity: 0.45; }
+.tc-stick.held { left: 0; top: 0; opacity: 1; }
+.tc-stick::before { content: ''; position: absolute; left: -53px; top: -53px; width: 106px; height: 106px; box-sizing: border-box; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.35); background: rgba(10, 14, 20, 0.22); }
+.tc-stick .knob { position: absolute; left: -23px; top: -23px; width: 46px; height: 46px; box-sizing: border-box; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.55); background: rgba(230, 238, 246, 0.28); }
+.tc-stick.sprint::before { border-color: var(--accent); box-shadow: 0 0 14px rgba(240, 197, 72, 0.55); }
+.tc-stick.sprint .knob { border-color: #fff0a0; background: rgba(240, 197, 72, 0.6); }
+.tc-stick .sprint-word { display: none; position: absolute; left: -40px; top: 58px; width: 80px; text-align: center; font-size: 12px; font-weight: 800; color: var(--accent); text-shadow: 0 1px 3px #000; }
+.tc-stick.sprint .sprint-word { display: block; }
+
+/* ---- The buttons: a round one with its centre --x and --y in from the bottom right corner, --d across ---- */
+.hud.touch:not(#_) [data-spot] {
+  position: absolute; box-sizing: border-box; width: calc(var(--d) * var(--k) * 1px); height: calc(var(--d) * var(--k) * 1px); min-height: 0; margin: 0;
+  right: calc(var(--ir) + (var(--x) - var(--d) / 2) * var(--k) * 1px); bottom: calc(var(--ib) + (var(--y) - var(--d) / 2) * var(--k) * 1px);
+  left: auto; top: auto; border-radius: 50%; pointer-events: auto;
+  /* The HUD's own too: over a gun's scope, which darkens the rest of the screen. */
+  z-index: 19;
+}
+.tc-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; color: var(--ink); background: rgba(12, 16, 24, 0.5); border: 1px solid rgba(255, 255, 255, 0.3); text-shadow: 0 1px 2px #000; }
+.tc-btn[hidden] { display: none; }
+.tc-btn svg { flex: none; width: 21px; height: 21px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.7)); }
+.tc-btn .word { font-size: 12px; line-height: 12px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+.tc-btn .count { position: absolute; top: -3px; right: -3px; min-width: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: rgba(12, 16, 24, 0.9); border: 1px solid rgba(255, 255, 255, 0.35); font-size: 12px; line-height: 16px; font-weight: 800; text-align: center; }
+.tc-btn .count:empty { display: none; }
+.tc-btn.none { opacity: 0.5; }
+.tc-btn.on { color: var(--accent); border-color: var(--accent); background: rgba(60, 48, 14, 0.62); }
+/* A pressed one shows round the thumb on it. */
+.hud.touch:not(#_) .touch-down { border-color: #fff0a0; background-color: rgba(240, 197, 72, 0.42); box-shadow: 0 0 0 5px rgba(240, 197, 72, 0.3); }
+
+.hud.touch [data-spot='main'] { --x: 58; --y: 60; --d: 74; }
+.tc-btn[data-spot='main'] { border-width: 2px; border-color: rgba(240, 197, 72, 0.65); }
+.tc-btn[data-spot='main'] svg { width: 32px; height: 32px; }
+/* The inner arc, 96 out from the main one. */
+.hud.touch [data-spot^='in'] { --d: 53; }
+.hud.touch [data-spot='in1'] { --x: 154; --y: 44; }
+.hud.touch [data-spot='in2'] { --x: 145; --y: 105; }
+.hud.touch [data-spot='in3'] { --x: 102; --y: 148; }
+.hud.touch [data-spot='in4'] { --x: 41; --y: 156; }
+.tc-btn[data-spot^='in'] svg { width: 24px; height: 24px; }
+/* The outer arc, 166 out: the spells first. */
+.hud.touch [data-spot^='out'] { --d: 46; }
+.hud.touch [data-spot='out1'] { --x: 222; --y: 34; }
+.hud.touch [data-spot='out2'] { --x: 222; --y: 86; }
+.hud.touch [data-spot='out3'] { --x: 206; --y: 136; }
+.hud.touch [data-spot='out4'] { --x: 175; --y: 178; }
+.hud.touch [data-spot='out5'] { --x: 133; --y: 208; }
+.hud.touch [data-spot='out6'] { --x: 84; --y: 225; }
+.hud.touch [data-spot='out7'] { --x: 32; --y: 225; }
+/* What More opens: a third arc, 225 out, and three behind it at the top (two guns with everything learned). */
+.hud.touch [data-spot^='more'] { --d: 46; }
+.hud.touch [data-spot='more1'] { --x: 280; --y: 34; }
+.hud.touch [data-spot='more2'] { --x: 280; --y: 86; }
+.hud.touch [data-spot='more3'] { --x: 268; --y: 137; }
+.hud.touch [data-spot='more4'] { --x: 245; --y: 184; }
+.hud.touch [data-spot='more5'] { --x: 211; --y: 224; }
+.hud.touch [data-spot='more6'] { --x: 169; --y: 256; }
+.hud.touch [data-spot='more7'] { --x: 301; --y: 197; }
+.hud.touch [data-spot='more8'] { --x: 273; --y: 241; }
+.hud.touch [data-spot='more9'] { --x: 234; --y: 277; }
+.tc-btn[data-spot^='more'] { border-color: rgba(240, 197, 72, 0.5); background: rgba(12, 16, 24, 0.66); }
+/* The row at the top right. */
+.hud.touch:not(#_) [data-spot^='top'] { --d: 44; width: 44px; height: 44px; top: var(--top); bottom: auto; right: calc(max(8px, var(--ir)) + var(--i) * 50px); border-radius: 12px; font-size: 20px; }
+.hud.touch [data-spot='top4'] { --i: 0; }
+.hud.touch [data-spot='top3'] { --i: 1; }
+.hud.touch [data-spot='top2'] { --i: 2; }
+.hud.touch [data-spot='top1'] { --i: 3; }
+.hud.touch:not(#_) .shrine-touch-pause { display: block; background-color: rgba(12, 16, 24, 0.5); border: 1px solid rgba(255, 255, 255, 0.3); color: var(--ink); }
+.hud.touch:not(.tc-on):not(#_) :is(.shrine-touch-pause, .spell-bar, .wbh-cluster, .interact-prompt, .counter-prompt) { visibility: hidden; }
+
+/* ---- The HUD's own parts, as buttons ---- */
+.hud.touch:not(#_) .spell-bar.active { display: contents; }
+.hud.touch:not(#_) .spell { display: flex; align-items: center; justify-content: center; padding: 0 0 9px; background-color: rgba(10, 18, 30, 0.55); }
+.hud.touch:not(#_) .spell :is(.name, .key) { display: none; }
+.hud.touch:not(#_) .spell .spell-ico { width: 23px; height: 23px; visibility: inherit; }
+.hud.touch:not(#_) .spell .cost { position: absolute; top: auto; left: 0; right: 0; bottom: 3px; justify-self: auto; text-align: center; font-size: 12px; line-height: 12px; }
+/* Nothing to cast there: nothing to press. The others keep their places. */
+.hud.touch:not(#_) .spell:is(.empty, .locked) { visibility: hidden; pointer-events: none; }
+.hud.touch .spell-bar.woven .spell { box-shadow: 0 0 0 2px rgba(127, 244, 255, 0.8), 0 0 14px rgba(127, 244, 255, 0.55); }
+
+/* The weapons: between the thumbs, one row where there is room for it and two where there isn't. */
+.hud.touch:not(#_) .wbh-cluster { container-type: inline-size; left: max(36%, calc(var(--left) + 150px)); right: var(--reach-x); bottom: calc(max(8px, var(--ib))); align-items: stretch; flex-direction: column; gap: 5px; }
+.hud.touch:not(#_).tc-more .wbh-cluster { right: calc(var(--reach-x) + 58px * var(--k)); }
+.hud.touch:not(#_) .wbh-swap-hint { display: none; }
+.hud.touch:not(#_) .wbh-bar { display: flex; justify-content: center; gap: 6px; }
+.hud.touch:not(#_) .wbh-slot { flex: 0 1 72px; min-width: 44px; width: auto; height: 48px; box-sizing: border-box; min-height: 0; padding: 2px; justify-content: center; align-items: center; gap: 1px; pointer-events: auto; backdrop-filter: none; }
+.hud.touch:not(#_) .wbh-slot.active { transform: none; }
+.hud.touch:not(#_) .wbh-slot.empty { display: none; }
+.hud.touch:not(#_) .wbh-slot .hint { display: none; }
+.hud.touch:not(#_) .wbh-slot .top { opacity: 1; }
+.hud.touch:not(#_) .wbh-slot .name { max-width: 100%; line-height: 12px; text-align: center; overflow-wrap: normal; }
+@container (max-width: 193px) { .hud.touch:not(#_) .wbh-bar { display: grid; grid-template-columns: repeat(2, minmax(44px, 72px)); } }
+.hud.touch:not(#_) :is(.wbh-ammo, .wbh-reload) { align-self: center; margin: 0; width: auto; padding: 2px 10px; backdrop-filter: none; }
+.hud.touch:not(#_) .wbh-reload { width: 104px; padding: 7px 0; align-items: center; }
+.hud.touch:not(#_) .wbh-ammo .mag { font-size: 19px; line-height: 23px; }
+
+/* The reload shows where the scope's label was. */
+.hud.touch:not(#_) .wbh-scope .badge { top: calc(var(--top) + 40px); }
+
+/* What is in reach, and a counter on offer: beside the cluster, where the right thumb gets to it. */
+.hud.touch:not(#_) :is(.interact-prompt, .counter-prompt) {
+  left: auto; right: var(--reach-x); top: auto; bottom: calc(var(--ib) + 98px); transform: none; animation: none; z-index: 19;
+  box-sizing: border-box; min-width: 88px; min-height: 48px; max-width: min(300px, 100vw - var(--reach-x) - var(--left) - 120px); padding: 6px 14px; align-content: center; text-align: center; white-space: normal;
+  font-size: 15px; line-height: 18px; border-color: rgba(240, 197, 72, 0.7); pointer-events: auto;
+}
+.hud.touch:not(#_).tc-more :is(.interact-prompt, .counter-prompt) { right: calc(var(--reach-x) + 58px * var(--k)); }
+/* More takes the weapons' room, so they have two rows there. */
+@media (max-height: 500px) { .hud.touch:not(#_).tc-more :is(.interact-prompt, .counter-prompt) { bottom: calc(var(--ib) + 148px); } }
+.hud.touch:not(#_) .counter-prompt { font-size: 17px; border-color: #ffe27a; padding-bottom: 8px; }
+.hud.touch:not(#_) :is(.interact-prompt, .counter-prompt) kbd { font-size: 13px; margin-right: 6px; }
+.hud.touch:not(#_) .counter-prompt .time { margin-top: 4px; }
+/* The gallop has a button of its own; keys mean nothing here. */
+.hud.touch:not(#_) :is(.ride-hint, .prompts, .click-hint) { display: none; }
+
+/* ---- What only shows something ---- */
+.hud.touch:not(#_) .vitals { top: var(--top); left: var(--left); gap: 4px; }
+.hud.touch:not(#_) .vitals .bar { height: 10px; max-width: none; }
+.hud.touch:not(#_) .vitals .bar.hp { width: 172px; height: 13px; }
+.hud.touch:not(#_) .vitals .bar.stamina { width: 146px; }
+.hud.touch:not(#_) .vitals .bar.mana { width: 126px; }
+.hud.touch:not(#_) .vitals .bar.jet { left: 130px; width: 42px; height: 14px; bottom: -2px; }
+.hud.touch:not(#_) .rpg-level { top: calc(var(--top) + 46px); left: var(--left); }
+.hud.touch:not(#_) .rpg-level .xp { flex: 0 1 100px; }
+.hud.touch:not(#_) .rpg-counters { top: calc(var(--top) + 64px); left: var(--left); font-size: 14px; }
+/* The Tonic button has the count. */
+.hud.touch:not(#_) .rpg-counters .tonics { display: none; }
+.hud.touch:not(#_) .lucidity-meter { top: calc(var(--top) + 84px); left: var(--left); letter-spacing: 0; }
+.hud.touch:not(#_) .lucidity-meter .bar { width: 80px; }
+.hud.touch:not(#_) .surge-meter { left: calc(var(--left) + 82px); right: auto; bottom: auto; top: calc(var(--top) + 62px); width: 108px; transform: none; }
+.hud.touch:not(#_) .surge-meter .label { margin-bottom: 1px; letter-spacing: 0; }
+.hud.touch:not(#_) .surge-meter .track { height: 6px; }
+.hud.touch:not(#_) .tracker { top: calc(var(--top) + 86px); left: var(--left); right: auto; width: min(220px, 30vw); max-height: 80px; box-sizing: border-box; padding: 4px 10px; font-size: 12px; }
+.hud.touch:not(#_) .tracker .title { font-size: 13px; }
+.hud.touch:not(#_) .tracker .step { font-size: 12px; margin-top: 1px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.hud.touch:not(#_) .tracker .obj { font-size: 12px; margin-top: 1px; }
+.hud.touch:not(#_) .feed { top: calc(var(--top) + 168px); bottom: auto; left: var(--left); right: auto; align-items: flex-start; max-width: min(230px, 30vw); max-height: none; gap: 3px; }
+.hud.touch:not(#_):not(:has(.tracker.active)) .feed { top: calc(var(--top) + 104px); }
+.hud.touch:not(#_) .feed .line { font-size: 12px; padding: 2px 8px; }
+.hud.touch:not(#_):has(.lucidity-meter.active) .tracker { top: calc(var(--top) + 104px); max-height: 62px; }
+/* Between the vitals and the row at the top right; its width is compassWidth()'s in App.ts. */
+.hud.touch:not(#_) .compass { top: var(--top); left: calc((var(--left) + 180px + 100vw - var(--row)) / 2); right: auto; transform: translateX(-50%); }
+.hud.touch:not(#_) .wave-info { top: var(--top); left: calc((var(--left) + 180px + 100vw - var(--row)) / 2); right: auto; transform: translateX(-50%); font-size: 16px; }
+.hud.touch:not(#_) .saved { top: calc(var(--top) + 50px); right: max(12px, var(--ir)); }
+.hud.touch:not(#_) .boss-bar { top: calc(var(--top) + 34px); bottom: auto; left: calc((var(--msg-l) + 100vw - var(--msg-r)) / 2); width: calc(100vw - var(--msg-l) - var(--msg-r)); }
+.hud.touch:not(#_) .boss-bar .name { font-size: 15px; }
+.hud.touch:not(#_) .boss-bar .title { font-size: 12px; margin-left: 6px; }
+.hud.touch:not(#_) .boss-bar .track { height: 10px; margin-top: 2px; }
+.hud.touch:not(#_) :is(.toast, .wave-banner, .boss-intro) { left: calc((100vw + var(--msg-l) - var(--msg-r)) / 2); width: max-content; max-width: calc(100vw - var(--msg-l) - var(--msg-r)); }
+.hud.touch:not(#_) .toast { top: var(--msg-t); font-size: 13px; line-height: 1.25; padding: 6px 12px; }
+.hud.touch:not(#_) :is(.wave-banner, .boss-intro) { top: calc(var(--msg-t) + var(--msg-h) / 2); white-space: normal; }
+.hud.touch:not(#_) .wave-banner .title { font-size: 28px; line-height: 1.1; }
+.hud.touch:not(#_) .wave-banner .sub { font-size: 14px; }
+.hud.touch:not(#_) .boss-intro .name { font-size: 30px; line-height: 1.15; }
+.hud.touch:not(#_) .boss-intro .title { font-size: 12px; letter-spacing: 0.1em; }
+
+/* The spell wheel has the screen to itself, but for the stick. */
+.hud.touch:not(#_):has(.spell-wheel.open) :is(.spell-bar, .wbh-cluster, .interact-prompt, .counter-prompt) { visibility: hidden; }
+/* The slots under it are buttons here: a message keeps its own place at the top, and never takes theirs (spellWheel.css). */
+.hud.touch:not(#_):has(.spell-wheel.open) .toast { bottom: auto; }
+.hud.touch:not(#_):has(.spell-wheel.open) .wheel-foot { visibility: visible; }
+
+/* A small phone on its side. */
+@media (max-width: 700px) and (orientation: landscape) {
+  .hud.touch:not(#_) { --msg-l: calc(var(--left) + 30vw + 8px); }
+  .hud.touch:not(#_) .vitals .bar.hp { width: 146px; }
+  .hud.touch:not(#_) .vitals .bar.stamina { width: 126px; }
+  .hud.touch:not(#_) .vitals .bar.mana { width: 106px; }
+  .hud.touch:not(#_) .vitals .bar.jet { left: 108px; width: 38px; }
+  .hud.touch:not(#_) :is(.compass, .wave-info) { left: calc((var(--left) + 150px + 100vw - var(--row)) / 2); }
+  .hud.touch:not(#_) .surge-meter { left: calc(var(--left) + 66px); width: 84px; }
+  .hud.touch:not(#_) :is(.interact-prompt, .counter-prompt) { bottom: calc(var(--ib) + 148px); }
+  /* A boss takes the compass's place: nobody looks for the way in a fight. */
+  .hud.touch:not(#_):has(.boss-bar.active) { --msg-t: calc(var(--top) + 38px); }
+  .hud.touch:not(#_):has(.boss-bar.active) .compass { visibility: hidden; }
+  .hud.touch:not(#_) .boss-bar { top: calc(var(--top) - 2px); left: calc((var(--left) + 150px + 100vw - var(--row)) / 2); width: calc(100vw - var(--row) - var(--left) - 164px); }
+  .hud.touch:not(#_) .boss-bar .title { display: none; }
+  .hud.touch:not(#_) .boss-intro .name { font-size: 24px; }
+  /* The messages of the feed take the quest's place while More is open: the prompt moves over to them. */
+  .hud.touch:not(#_).tc-more .tracker { visibility: hidden; }
+  .hud.touch:not(#_).tc-more .feed { top: calc(var(--top) + 86px); max-width: 130px; }
+}
+@media (max-width: 600px) and (orientation: landscape) {
+  /* Under the row at the top right, between the level and the cluster's topmost buttons. */
+  .hud.touch:not(#_), .hud.touch:not(#_):has(.boss-bar.active) { --msg-l: calc(var(--left) + 150px); --msg-r: calc(var(--ir) + 152px); --msg-t: calc(var(--top) + 48px); }
+  .hud.touch:not(#_) .toast { font-size: 12px; line-height: 1.2; padding: 4px 8px; }
+  .hud.touch:not(#_) .rpg-level { max-width: 142px; }
+  .hud.touch:not(#_) .wbh-ammo { padding: 2px 6px; gap: 4px; white-space: nowrap; }
+  .hud.touch:not(#_) .wbh-ammo .mag { font-size: 16px; line-height: 18px; }
+  .hud.touch:not(#_) .tracker { max-height: 64px; }
+  .hud.touch:not(#_) .tracker .title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hud.touch:not(#_) .feed { top: calc(var(--top) + 154px); }
+  .hud.touch:not(#_).tc-more .feed { max-width: 116px; }
+  .hud.touch:not(#_).tc-more .wbh-cluster { visibility: hidden; }
+  /* Two lines beside the quest. */
+  .hud.touch:not(#_) :is(.interact-prompt, .counter-prompt) { max-width: calc(100vw - var(--reach-x) - var(--left) - 30vw - 6px); min-width: 0; padding: 4px 8px; font-size: 14px; line-height: 17px; }
+  .hud.touch:not(#_):has(.boss-intro.go) .interact-prompt { visibility: hidden; }
+  /* No room over the arc: the last three go behind it, where the weapons were. */
+  .hud.touch [data-spot='more6'] { --x: 171; --y: 253; }
+  .hud.touch [data-spot='more7'] { --x: 332; --y: 34; }
+  .hud.touch [data-spot='more8'] { --x: 332; --y: 86; }
+  .hud.touch [data-spot='more9'] { --x: 322; --y: 138; }
+}
+
+/* Upright: the weapons over the stick, so the middle stays clear; the messages under the top rows. */
+@media (orientation: portrait) {
+  .hud.touch:not(#_) { --fan: 0px; --msg-l: 10px; --msg-r: 10px; --msg-t: calc(var(--top) + 170px); }
+  .hud.touch:not(#_):has(.boss-bar.active) { --msg-t: calc(var(--top) + 212px); }
+  .hud.touch:not(#_).tc-more { --fan: calc(66px * var(--k)); }
+  .hud.touch:not(#_).tc-more:has([data-spot='more7']:not([hidden])) { --fan: calc(119px * var(--k)); }
+  .hud.touch:not(#_) .wbh-cluster, .hud.touch:not(#_).tc-more .wbh-cluster { left: var(--left); right: auto; width: 128px; bottom: calc(var(--ib) + 142px); }
+  .hud.touch:not(#_) .wbh-ammo { padding: 2px 6px; gap: 4px; white-space: nowrap; }
+  .hud.touch:not(#_) .wbh-ammo .mag { font-size: 16px; line-height: 18px; }
+  .hud.touch:not(#_) :is(.interact-prompt, .counter-prompt), .hud.touch:not(#_).tc-more :is(.interact-prompt, .counter-prompt) { right: max(10px, var(--ir)); bottom: calc(var(--reach-y) + var(--fan) + 4px); max-width: calc(100vw - 20px); }
+  .hud.touch:not(#_) .compass { top: calc(var(--top) + 50px); left: auto; right: max(10px, var(--ir)); transform: none; }
+  .hud.touch:not(#_) .wave-info { top: calc(var(--top) + 50px); left: auto; right: max(10px, var(--ir)); transform: none; }
+  .hud.touch:not(#_) .saved { top: calc(var(--top) + 86px); }
+  .hud.touch:not(#_) .vitals .bar.hp { width: min(172px, 100vw - var(--row) - var(--left) - 8px); }
+  .hud.touch:not(#_) .surge-meter { left: calc(var(--left) + 66px); width: 92px; }
+  .hud.touch:not(#_) .tracker { width: min(300px, 55vw); }
+  .hud.touch:not(#_) .feed, .hud.touch:not(#_):not(:has(.tracker.active)) .feed { top: calc(var(--top) + 104px); left: auto; right: max(10px, var(--ir)); align-items: flex-end; max-width: 37vw; }
+  .hud.touch:not(#_) .boss-bar { top: calc(var(--top) + 170px); width: calc(100vw - 24px); }
+  /* Two rows over the cluster, from the right. */
+  .hud.touch [data-spot^='more'] { --y: 296; }
+  .hud.touch [data-spot='more1'] { --x: 32; } .hud.touch [data-spot='more2'] { --x: 85; } .hud.touch [data-spot='more3'] { --x: 138; }
+  .hud.touch [data-spot='more4'] { --x: 191; } .hud.touch [data-spot='more5'] { --x: 244; } .hud.touch [data-spot='more6'] { --x: 297; }
+  .hud.touch [data-spot='more7'] { --x: 32; --y: 349; } .hud.touch [data-spot='more8'] { --x: 85; --y: 349; } .hud.touch [data-spot='more9'] { --x: 138; --y: 349; }
+}
