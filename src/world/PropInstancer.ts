@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { patchFlowingWater, patchSpringWater, patchVertexColorGlow } from './Water';
+import { patchRainWater } from './rainWater';
 import { patchPaving } from './TerrainChunk';
 import { patchTreeCanopy } from './treeCanopy';
 import type { Priority } from '../assets/RequestQueue';
@@ -713,7 +714,10 @@ export class PropInstancer {
       for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
         // The environment kits' flowing water (waterfall sheets, mist, foam) runs on the world's water clock.
         if (m.name === 'fx_water') patchFlowingWater(m);
-        if (m.name === 'fx_water_spring') patchSpringWater(m);
+        if (m.name === 'fx_water_spring') {
+          if (t.path.endsWith('/zen_fountain.glb')) patchRainWater(m);
+          else patchSpringWater(m);
+        }
         // Their glow follows the vertex colours (glTF exports it as flat white).
         if (m.name === 'fx_glow') patchVertexColorGlow(m);
         // The lantern pods, gills and crystal insets are self-lit. Their

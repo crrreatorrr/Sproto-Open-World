@@ -199,6 +199,9 @@
   "zen_bridge": {
     "landmark": true
   },
+  "zen_fountain": {
+    "landmark": false
+  },
   "zen_pagoda": {
     "landmark": true
   },
