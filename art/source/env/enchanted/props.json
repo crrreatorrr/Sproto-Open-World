@@ -37,6 +37,15 @@
     "landmark": false,
     "building": "bld_mistwatch_camp"
   },
+  "mountains_beacon": {
+    "landmark": false
+  },
+  "mountains_bellgate": {
+    "landmark": false
+  },
+  "mountains_starrail": {
+    "landmark": false
+  },
   "mountains_fountain": {
     "landmark": true
   },
