@@ -28,3 +28,16 @@ npm run check:assets
 npm run build && npm run budgets
 npm run test:world
 ```
+
+## Regional foliage
+
+[Regional colour studies](../../../docs/concepts/regional-trees.webp) use the existing Blender
+lineup as the shape reference. The Mistwatch study covers the Veilfalls region. The game applies
+the colours in `src/world/treeCanopy.ts`, so a GLB viewed on its own shows the original palette.
+
+Keep the `canopy_` material prefix, vertex colours and atlas split on both detail levels. Leaf
+vertices have U below 0.75. Wood, apples and the Heartwood's moonstones sit above that split.
+The renderer uses the trunk position for a stable colour variation and the region bounds in
+`src/content/world/regions.ts` to choose a palette. Frostspine uses height, the direction of
+each spray and the needle texture to settle snow on branch tops. Rootdeep and Pacha have
+emissive foliage. The trees retain the same mesh, texture and instance batch across boundaries.

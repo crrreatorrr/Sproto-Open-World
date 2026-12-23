@@ -2727,10 +2727,10 @@
   {
    "key": "grove_shed",
    "at": [
-    588,
-    590
+    582,
+    584
    ],
-   "yaw": 90,
+   "yaw": 36,
    "scale": 1
   },
   {
@@ -2799,10 +2799,10 @@
   {
    "key": "town_props_cluster",
    "at": [
-    604,
-    600
+    609,
+    606
    ],
-   "yaw": 90,
+   "yaw": 103,
    "scale": 1
   },
   {
@@ -2838,28 +2838,28 @@
   {
    "key": "town_house_corner",
    "at": [
-    727,
-    628
+    720,
+    617
    ],
-   "yaw": -90,
+   "yaw": 21,
    "scale": 1
   },
   {
    "key": "town_house_blue",
    "at": [
-    768,
-    668
+    776,
+    678
    ],
-   "yaw": 0,
+   "yaw": -49,
    "scale": 1
   },
   {
    "key": "grove_shed",
    "at": [
-    792,
-    640
+    801,
+    631
    ],
-   "yaw": 180,
+   "yaw": -59,
    "scale": 1
   },
   {
@@ -2874,37 +2874,37 @@
   {
    "key": "town_props_cluster",
    "at": [
-    752,
-    646
+    790,
+    639
    ],
-   "yaw": 180,
+   "yaw": -57,
    "scale": 1
   },
   {
    "key": "bench",
    "at": [
-    730,
-    668
+    728,
+    664
    ],
-   "yaw": 0,
+   "yaw": 77,
    "scale": 1
   },
   {
    "key": "town_planter",
    "at": [
-    721.5,
-    640
+    719,
+    625
    ],
-   "yaw": -90,
+   "yaw": 21,
    "scale": 1
   },
   {
    "key": "town_planter",
    "at": [
-    721.5,
-    617
+    769,
+    681
    ],
-   "yaw": -90,
+   "yaw": -49,
    "scale": 1
   },
   {
@@ -2967,10 +2967,10 @@
   {
    "key": "grove_shed",
    "at": [
-    1212,
-    858
+    1204,
+    853
    ],
-   "yaw": 0,
+   "yaw": 139,
    "scale": 1
   },
   {
@@ -3303,19 +3303,19 @@
   {
    "key": "grove_shed",
    "at": [
-    1278,
-    1138
+    1279,
+    1136
    ],
-   "yaw": 180,
+   "yaw": -121,
    "scale": 1
   },
   {
    "key": "cart",
    "at": [
-    1262,
-    1132
+    1266,
+    1128
    ],
-   "yaw": 100,
+   "yaw": -112,
    "scale": 1
   },
   {
@@ -3324,10 +3324,10 @@
   {
    "key": "grove_shed",
    "at": [
-    1009.56,
-    1439.24
+    1009,
+    1442
    ],
-   "yaw": -51.67,
+   "yaw": -45,
    "scale": 1
   },
   {
@@ -3342,10 +3342,10 @@
   {
    "key": "bench",
    "at": [
-    991.56,
-    1430.44
+    993,
+    1426
    ],
-   "yaw": -51.38,
+   "yaw": -57,
    "scale": 1
   },
   {
@@ -3697,6 +3697,80 @@
     {"key": "wild_mist_bromeliad", "at": [954.13, 968.06], "yaw": -68, "scale": 1.14, "ground": "min", "groundRadius": 0.77, "dy": -0.055},
     {"key": "wild_mist_bromeliad", "at": [967.77, 977.08], "yaw": -68, "scale": 0.86, "ground": "min", "groundRadius": 0.58, "dy": -0.055},
     {"key": "wild_amber_mineral_fans", "at": [971.68, 977.74], "yaw": -86, "scale": 0.79, "ground": "min", "groundRadius": 0.64, "dy": -0.045},
+  {"_": "Willowford. Two shade gardens frame the green and keep the crossroads open."},
+  {"key": "grove_tree", "at": [720, 659], "yaw": -128, "scale": 1.04},
+  {"key": "river_birch", "at": [713, 654], "yaw": 103, "scale": 0.89},
+  {"key": "zen_shrub", "at": [726, 659], "yaw": 94, "scale": 0.87},
+  {"key": "grove_tree", "at": [739, 616], "yaw": -9, "scale": 0.8},
+  {"key": "river_birch", "at": [730, 609], "yaw": -103, "scale": 0.77},
+  {"key": "zen_azalea", "at": [733, 617], "yaw": -68, "scale": 1},
+  {"key": "river_birch", "at": [751, 638], "yaw": 61, "scale": 0.95},
+  {"key": "grove_tree", "at": [782, 668], "yaw": 121, "scale": 0.94},
+  {"key": "river_birch_pair", "at": [791, 674], "yaw": 129, "scale": 1.08},
+  {"key": "zen_azalea", "at": [786, 663], "yaw": -69, "scale": 0.98},
+  {"key": "river_willow", "at": [799, 647], "yaw": -176, "scale": 0.87},
+  {"key": "river_birch", "at": [808, 645], "yaw": -109, "scale": 0.78},
+  {"key": "grove_tree", "at": [766, 611], "yaw": -125, "scale": 0.83},
+  {"key": "river_birch_pair", "at": [755, 679], "yaw": 118, "scale": 0.92},
+  {"key": "river_birch", "at": [745, 674], "yaw": 110, "scale": 0.72},
+  {"key": "grove_tree", "at": [662, 628], "yaw": -82, "scale": 1.15},
+  {"key": "river_birch", "at": [668, 622], "yaw": 122, "scale": 0.91},
+  {"key": "river_birch_pair", "at": [593, 609], "yaw": 88, "scale": 1.02},
+  {"key": "grove_tree", "at": [579, 575], "yaw": -86, "scale": 1.03},
+  {"key": "grove_tree", "at": [677, 603], "yaw": 178, "scale": 0.85},
+  {"key": "river_birch", "at": [680, 610], "yaw": 170, "scale": 1.02},
+  {"key": "river_birch_pair", "at": [718, 578], "yaw": 100, "scale": 0.92},
+  {"key": "river_birch", "at": [722, 571], "yaw": -73, "scale": 0.76},
+  {"_": "Road to the crossing. Spaced birch copses punctuate the long open meadows."},
+  {"key": "river_birch_pair", "at": [802, 697], "yaw": -135, "scale": 0.93},
+  {"key": "grove_tree", "at": [814, 702], "yaw": -76, "scale": 1.11},
+  {"key": "river_birch", "at": [810, 692], "yaw": 146, "scale": 0.84},
+  {"key": "river_birch_pair", "at": [858, 771], "yaw": 39, "scale": 0.88},
+  {"key": "river_birch", "at": [851, 777], "yaw": 178, "scale": 1.16},
+  {"key": "grove_tree", "at": [919, 785], "yaw": -122, "scale": 1.09},
+  {"key": "river_birch_pair", "at": [928, 786], "yaw": 57, "scale": 0.93},
+  {"key": "river_birch", "at": [921, 777], "yaw": -29, "scale": 0.85},
+  {"key": "river_birch", "at": [978, 851], "yaw": 119, "scale": 0.8},
+  {"key": "river_birch", "at": [1023, 882], "yaw": 6, "scale": 0.83},
+  {"key": "river_willow", "at": [1057, 868], "yaw": 32, "scale": 1.04},
+  {"key": "river_birch", "at": [1103, 838], "yaw": -115, "scale": 0.8},
+  {"_": "Millrace. Shaded moorings, open sightlines over the water and a lantern at each approach."},
+  {"key": "river_willow", "at": [1091, 960], "yaw": -113, "scale": 1.1},
+  {"key": "river_birch_pair", "at": [1083, 963], "yaw": -120, "scale": 0.91},
+  {"key": "river_birch", "at": [1087, 950], "yaw": 109, "scale": 0.82},
+  {"key": "lantern_post", "at": [1097, 960], "yaw": -115, "scale": 1},
+  {"key": "river_willow", "at": [1101, 925], "yaw": -9, "scale": 0.9},
+  {"key": "river_birch", "at": [1152, 1025], "yaw": -52, "scale": 0.89},
+  {"key": "river_birch_pair", "at": [1144, 979], "yaw": -41, "scale": 0.88},
+  {"key": "lantern_post", "at": [1139, 988], "yaw": -150, "scale": 1},
+  {"key": "river_birch_pair", "at": [1161, 928], "yaw": 112, "scale": 0.93},
+  {"key": "river_birch", "at": [1156, 923], "yaw": -153, "scale": 1.08},
+  {"key": "grove_tree", "at": [1184, 890], "yaw": -102, "scale": 0.97},
+  {"key": "river_birch_pair", "at": [1192, 892], "yaw": 120, "scale": 0.83},
+  {"_": "Hollins farm and the northern lanes. Tree groups beside the gates, footbridges and fishing hut."},
+  {"key": "grove_tree", "at": [1195, 856], "yaw": 80, "scale": 0.94},
+  {"key": "river_birch_pair", "at": [1194, 843], "yaw": 79, "scale": 0.8},
+  {"key": "river_birch_pair", "at": [1240, 862], "yaw": 6, "scale": 0.89},
+  {"key": "grove_tree", "at": [1280, 859], "yaw": -163, "scale": 1.06},
+  {"key": "river_birch", "at": [1274, 852], "yaw": 154, "scale": 0.91},
+  {"key": "river_birch", "at": [1241, 796], "yaw": 14, "scale": 0.89},
+  {"key": "grove_tree", "at": [1262, 776], "yaw": -78, "scale": 0.99},
+  {"key": "river_birch_pair", "at": [1270, 779], "yaw": -173, "scale": 0.93},
+  {"key": "river_birch_pair", "at": [1191, 1127], "yaw": 128, "scale": 0.86},
+  {"key": "grove_tree", "at": [1269, 1142], "yaw": -61, "scale": 0.96},
+  {"key": "river_birch", "at": [1281, 1124], "yaw": 89, "scale": 0.87},
+  {"key": "river_birch_pair", "at": [1249, 1081], "yaw": -144, "scale": 0.87},
+  {"key": "grove_tree", "at": [1256, 1077], "yaw": -85, "scale": 1.04},
+  {"key": "river_birch", "at": [975, 991], "yaw": 97, "scale": 0.8},
+  {"key": "river_birch_pair", "at": [1015, 1068], "yaw": -1, "scale": 0.94},
+  {"key": "river_willow", "at": [1004, 1104], "yaw": 14, "scale": 0.87},
+  {"key": "river_birch", "at": [966, 1107], "yaw": 123, "scale": 1.13},
+  {"key": "river_birch_pair", "at": [959, 1111], "yaw": 176, "scale": 0.88},
+  {"key": "grove_tree", "at": [899, 1182], "yaw": 49, "scale": 1.03},
+  {"key": "river_birch", "at": [906, 1178], "yaw": -4, "scale": 0.89},
+  {"key": "river_birch", "at": [850, 1309], "yaw": -55, "scale": 0.8},
+  {"key": "river_birch", "at": [902, 1366], "yaw": 74, "scale": 0.79},
+  {"key": "river_birch", "at": [1011, 1433], "yaw": 146, "scale": 0.95},
   {"_": "Willowrun questline greyboxes (WS-C3): the herbalist hut, the storm stone on the hilltop, the weir sluice."},
   {"key": "willow_sprig_hut", "at": [758, 632], "yaw": 0, "scale": 0.75, "ground": "center"},
   {"key": "willow_storm_stone", "at": [700, 1092], "yaw": 0, "scale": 1.5, "ground": "center"},
@@ -4225,6 +4299,20 @@
    "key": "town_fence",
    "from": [
     574,
+    648
+   ],
+   "to": [
+    613,
+    648
+   ],
+   "step": 3,
+   "yaw": 0,
+   "scale": 1
+  },
+  {
+   "key": "town_fence",
+   "from": [
+    625,
     648
    ],
    "to": [
@@ -5712,6 +5800,20 @@
     640
    ],
    "to": [
+    614,
+    640
+   ],
+   "step": 2,
+   "yaw": 0,
+   "scale": 1
+  },
+  {
+   "key": "grove_hedge",
+   "from": [
+    626,
+    640
+   ],
+   "to": [
     690,
     640
    ],
@@ -5838,6 +5940,20 @@
     1090
    ],
    "to": [
+    1257,
+    1090
+   ],
+   "step": 3,
+   "yaw": 0,
+   "scale": 1
+  },
+  {
+   "key": "town_fence",
+   "from": [
+    1272,
+    1090
+   ],
+   "to": [
     1290,
     1090
    ],
@@ -5849,6 +5965,20 @@
    "key": "town_fence",
    "from": [
     1200,
+    1150
+   ],
+   "to": [
+    1212,
+    1150
+   ],
+   "step": 3,
+   "yaw": 0,
+   "scale": 1
+  },
+  {
+   "key": "town_fence",
+   "from": [
+    1227,
     1150
    ],
    "to": [
@@ -5864,6 +5994,20 @@
    "from": [
     1200,
     1090
+   ],
+   "to": [
+    1200,
+    1108
+   ],
+   "step": 3,
+   "yaw": -90,
+   "scale": 1
+  },
+  {
+   "key": "town_fence",
+   "from": [
+    1200,
+    1123
    ],
    "to": [
     1200,
