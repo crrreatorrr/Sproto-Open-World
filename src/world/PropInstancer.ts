@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { patchSporeGlaze, sporeHalos } from './SporeLight';
 import { patchFlowingWater, patchSpringWater, patchVertexColorGlow } from './Water';
 import { patchRainWater } from './rainWater';
 import { patchPaving } from './TerrainChunk';
@@ -730,6 +731,7 @@ export class PropInstancer {
           else if (t.path.endsWith('/mountains_fountain.glb')) patchAuroraWater(m);
           else patchSpringWater(m, t.path.endsWith('/rootdeep_fountain.glb'));
         }
+        if (m.name === 'spore_glow') patchSporeGlaze(m);
         // Their glow follows the vertex colours (glTF exports it as flat white).
         if (m.name === 'fx_glow') patchVertexColorGlow(m);
         // The lantern pods, gills and crystal insets are self-lit. Their
@@ -752,6 +754,10 @@ export class PropInstancer {
         for (const v of Object.values(m)) if (v instanceof THREE.Texture) textures.add(v);
       }
     });
+    if (t.path.endsWith('/rootdeep_fountain.glb')) {
+      const { geometry, material } = sporeHalos();
+      t.parts.push({ geometry, material, source: material, batch: null });
+    }
     await Promise.all([...textures].map((tex) => this.uploads.get(tex) ?? this.host.uploadTexture(tex)));
     if (t.disposed) {
       // Disposed while its uploads were queued: they have just put the textures back on the GPU.
