@@ -4,6 +4,7 @@ import { patchAuroraWater } from '../../src/world/auroraWater';
 import { patchRainWater } from '../../src/world/rainWater';
 import { patchFlowingWater, patchSpringWater } from '../../src/world/Water';
 import { HANDOVER, fallIn, modelsWithWater, takeOverWater, waterIn } from '../../src/world/water/modelShader';
+import { KIND } from '../../src/world/water/modelWater';
 import { Mesh } from './mesh';
 
 const basin = () => {
@@ -26,6 +27,7 @@ const times = (text: string, bit: string) => text.split(bit).length - 1;
 describe('water that comes with a model', () => {
   it.each([
     ['spring', patchSpringWater, HANDOVER[0][1], 'spring-water'],
+    ['spore', (m: THREE.Material) => patchSpringWater(m, true), HANDOVER[0][1], 'spring-water-spores'],
     ['aurora', patchAuroraWater, HANDOVER[0][1], 'aurora-lens'],
     ['rain', patchRainWater, HANDOVER[1][1], 'maple-suspended-rain'],
   ])('the %s fountains keep their light, and the physics makes the ripples', (_name, paint, ripple, key) => {
@@ -45,7 +47,80 @@ describe('water that comes with a model', () => {
     // The droplets the model brings are folded away after its own shader has moved them.
     expect(vertexShader.indexOf('transformed.y +=')).toBeLessThan(vertexShader.indexOf('transformed = vec3(0.0)'));
     for (const text of [vertexShader, fragmentShader]) for (const name of ['uniform float uWaterTime;', 'varying vec4 vWet;']) expect(times(text, name), name).toBe(1);
+    // Nothing asks for the clock above the line that declares it.
+    for (const text of [vertexShader, fragmentShader]) expect(text.indexOf('uWaterTime')).toBe(text.indexOf('uniform float uWaterTime;') + 'uniform float '.length);
     expect(uniforms).toHaveProperty('uRipple');
+  });
+
+  it('the mushroom’s water glows, its light runs with the water, and its pool has a ring for each landing', () => {
+    const wound = () => {
+      const m = new Mesh();
+      m.disc(0, 0.7, 0, 2.5, 0.1);
+      m.helix(1.6, 5, 0.7, 0.48);
+      return m.geometry();
+    };
+    const spore = material('fx_water_spring'), plain = material('fx_water_spring');
+    patchSpringWater(spore, true);
+    patchSpringWater(plain);
+    takeOverWater(spore, wound(), 'models/props/spore_fountain.glb');
+    takeOverWater(plain, wound(), 'models/props/plain_fountain.glb');
+    const lit = compile(spore).fragmentShader, dull = compile(plain).fragmentShader;
+    expect(lit).toContain(HANDOVER[2][1]);
+    expect(lit).toContain('const bool wetRings = true;');
+    // The clock the engine dimples the pool by (WaterEngine.ts).
+    expect(compile(spore).vertexShader).toContain('fract(uWaterTime / aWater.w + aWater.z)');
+    expect(times(lit, 'crest += weight')).toBe(1);
+    expect(dull).toContain('const bool wetRings = false;');
+    expect(times(dull, 'crest += weight')).toBe(0);
+    expect([waterIn('spore_fountain')!, waterIn('plain_fountain')!].map((w) => w.streams.every((s) => s.glows))).toEqual([true, false]);
+    // The rings are part of the shader, so the two must never share a program.
+    expect(spore.customProgramCacheKey()).toContain('crest += weight');
+  });
+
+  it('a mushroom that loads again with its cell is as round, and glows as much', () => {
+    const load = () => {
+      const m = new Mesh();
+      m.disc(0, 0.7, 0, 2.5, 0.1);
+      m.helix(1.6, 5, 0.7, 0.48);
+      const g = m.geometry().toNonIndexed(), spore = material('fx_water_spring');
+      g.computeVertexNormals();
+      patchSpringWater(spore, true);
+      takeOverWater(spore, g, 'models/props/again_fountain.glb');
+      return { normal: [...g.getAttribute('normal').array], water: [...g.getAttribute('aWater').array], key: spore.customProgramCacheKey() };
+    };
+    const first = load(), known = waterIn('again_fountain')!, count = modelsWithWater(), again = load();
+    expect(first.key).toContain('crest += weight');
+    expect(again).toEqual(first);
+    expect(waterIn('again_fountain')).toBe(known);
+    expect(known.streams.length).toBeGreaterThan(0);
+    expect(known.streams.every((s) => s.glows)).toBe(true);
+    expect(modelsWithWater()).toBe(count);
+  });
+
+  it('rounds off a thread that has flat sides, so that it can swell without coming apart, and nothing else', () => {
+    const m = new Mesh();
+    m.disc(0, 0.7, 0, 2.5, 0.1);
+    m.helix(1.6, 5, 0.7, 0.48);
+    const g = m.geometry().toNonIndexed();
+    g.computeVertexNormals();
+    const normal = g.getAttribute('normal'), position = g.getAttribute('position'), before = normal.array.slice();
+    takeOverWater(material('fx_water_spring'), g, 'models/props/flat_fountain.glb');
+    const corners = new Map<string, THREE.Vector3[]>(), water = g.getAttribute('aWater'), v = new THREE.Vector3();
+    let sharp = 0;
+    for (let i = 0; i < normal.count; i++) {
+      const now = v.fromBufferAttribute(normal, i).clone(), old = new THREE.Vector3().fromArray(before, i * 3);
+      if (water.getX(i) !== KIND.run) expect(now).toEqual(old);
+      else {
+        if (now.dot(old) < 0.95) sharp++;
+        const at = v.fromBufferAttribute(position, i).toArray().join();
+        corners.set(at, [...(corners.get(at) ?? []), now]);
+      }
+    }
+    expect(sharp).toBeGreaterThan(100);
+    for (const all of corners.values()) for (const n of all) {
+      expect(n.length()).toBeCloseTo(1, 3);
+      expect(n.distanceTo(all[0])).toBe(0);
+    }
   });
 
   it('knows where the foot of a waterfall is', () => {

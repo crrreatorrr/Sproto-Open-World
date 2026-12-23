@@ -60,7 +60,7 @@ describe('the fountains and wells that ship', () => {
       for (const t of [0.1, 0.5, 0.9].map((k) => k * s.time)) {
         const x = s.x + s.vx * t, y = s.y + s.vy * t - (G * t * t) / 2, z = s.z + s.vz * t;
         let near = Infinity;
-        for (let i = 0; i < m.position.length; i += 3) if (m.attribute[(i / 3) * 4] === KIND.stream && Math.abs(m.position[i + 1] - y) < 1.2) near = Math.min(near, Math.hypot(m.position[i] - x, m.position[i + 2] - z));
+        for (let i = 0; i < m.position.length; i += 3) if ([KIND.stream, KIND.run].some((k) => k === m.attribute[(i / 3) * 4]) && Math.abs(m.position[i + 1] - y) < 1.2) near = Math.min(near, Math.hypot(m.position[i] - x, m.position[i + 2] - z));
         expect(near, 'metres from its path to its water').toBeLessThan(0.6);
       }
     }
@@ -69,6 +69,23 @@ describe('the fountains and wells that ship', () => {
       const down = m.streams.filter((s) => m.pools.some((p) => Math.abs(p.y - landing(s).y) < 0.2 && outTo(p, landing(s).x - p.x, landing(s).z - p.z) < 1));
       expect(down.length, 'streams that end in a pool').toBeGreaterThan(m.streams.length * 0.3);
     }
+  });
+
+  it('keep the Rootdeep mushroom’s two spirals, its four pours and its drips', () => {
+    const m = models.get('rootdeep_fountain.glb')!;
+    expect(m.streams).toHaveLength(6);
+    expect(m.rings).toHaveLength(6);
+    // Every drop under the spirals, and all of them over the water.
+    expect(m.drips).toHaveLength(60);
+    expect(count(m, KIND.solid)).toBe(0);
+    const pool = m.pools[0];
+    for (const d of m.drips) expect(Math.hypot(d.x - pool.x, d.z - pool.z)).toBeLessThan(pool.r);
+    let slowest = 0;
+    for (let i = 0; i < m.attribute.length; i += 4) if (m.attribute[i] === KIND.run) slowest = Math.max(slowest, m.attribute[i + 1]);
+    expect(slowest).toBeGreaterThan(4);
+    expect(slowest).toBeLessThan(8);
+    // Nothing else that ships winds like that.
+    for (const [f, other] of models) if (other !== m) expect(count(other, KIND.run), f).toBe(0);
   });
 
   it('keep what is not water: the Frostspine lens, the glass roof, the gold', () => {

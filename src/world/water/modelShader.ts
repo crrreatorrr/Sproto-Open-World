@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { waterClock } from '../Water';
 import { stemOf } from './features';
 import { FOAM, GAPS_GLSL, GRAIN_MEAN, RIPPLE_GLSL, SHALLOW, waterLook } from './look';
+import { DRIP_HANGS, KIND, readKitWater, readModelWater, type Landing, type ModelWater } from './modelWater';
 import { GAPS, leanOf } from './sheet';
-import { readKitWater, readModelWater, type ModelWater } from './modelWater';
 
 /**
  * Moves the water in models: waterfalls, mill races, fountains. Any material whose name starts with
@@ -64,6 +64,8 @@ export function takeOverWater(material: THREE.Material | THREE.Material[], geome
   const water = (Array.isArray(material) ? material : [material]).filter(isWater);
   if (water.length === 0) return;
   const stem = stemOf(path), position = flat(geometry, 'position')!, uv = flat(geometry, 'uv');
+  const glows = water.some((m) => m.customProgramCacheKey().includes(GLOWS));
+  let rings: readonly Landing[] = [];
   let attribute = water[0].name === 'fx_water' ? readKitWater(stem, position, uv) : null;
   if (attribute && stem.startsWith('wf_') && stem !== 'wf_mist' && !falls.has(stem)) {
     falls.set(stem, footOf(position));
@@ -79,9 +81,14 @@ export function takeOverWater(material: THREE.Material | THREE.Material[], geome
       if (!far) keep(stem, mesh, read);
     }
     attribute = read.attribute;
+    if (glows) {
+      rings = read.rings;
+      for (const s of read.streams) s.glows = true;
+    }
   }
+  rounded(geometry, position, attribute);
   geometry.setAttribute('aWater', new THREE.BufferAttribute(attribute, 4));
-  for (const m of water) patch(m);
+  for (const m of water) patch(m, glows, rings);
 }
 
 /** Add what one mesh of a model holds. */
@@ -90,7 +97,33 @@ function keep(stem: string, mesh: string, read: ModelWater): void {
   loaded++;
   pieces.set(stem, all.set(mesh, read));
   const each = [...all.values()];
-  found.set(stem, each.length === 1 ? read : { ...read, pools: each.flatMap((w) => w.pools), streams: each.flatMap((w) => w.streams) });
+  found.set(stem, each.length === 1 ? read : { ...read, pools: each.flatMap((w) => w.pools), streams: each.flatMap((w) => w.streams), drips: each.flatMap((w) => w.drips), rings: each.flatMap((w) => w.rings) });
+}
+
+/**
+ * A thread of water is round, but a low model gives it flat sides, each a plank that lights up by itself. So
+ * every corner of a run gets one normal, the mean of its faces. It can then swell without coming apart.
+ */
+function rounded(g: THREE.BufferGeometry, position: Float32Array, attribute: Float32Array): void {
+  const normal = g.getAttribute('normal') as THREE.BufferAttribute | undefined, corners = new Map<string, number[]>();
+  if (!normal) return;
+  for (let i = 0; i < normal.count; i++) {
+    if (attribute[i * 4] !== KIND.run) continue;
+    const at = position.subarray(i * 3, i * 3 + 3).join(), same = corners.get(at);
+    if (same) same.push(i);
+    else corners.set(at, [i]);
+  }
+  if (corners.size === 0) return;
+  const mean = new THREE.Vector3(), one = new THREE.Vector3();
+  for (const ids of corners.values()) {
+    mean.set(0, 0, 0);
+    for (const i of ids) mean.add(one.fromBufferAttribute(normal, i));
+    // Two sides of a sheet cancel out: those keep what they have.
+    if (mean.length() < 0.01) continue;
+    mean.normalize();
+    for (const i of ids) normal.setXYZ(i, mean.x, mean.y, mean.z);
+  }
+  normal.needsUpdate = true;
 }
 
 /** An attribute as plain numbers, however the file packed it. */
@@ -110,9 +143,16 @@ function flat(g: THREE.BufferGeometry, name: string): Float32Array | null {
 export const HANDOVER: readonly (readonly [RegExp, string])[] = [
   [/float ripple = sin\([^;]*;/, 'float ripple = wetRipple;'],
   [/float wave = sin\(radius[^;]*;/, 'float wave = wetRipple;'],
+  // The threads round the Rootdeep mushroom: their light runs as fast as the water does.
+  [/float flow = vSpringUv\.y \* 48\.0 - 13\.0 \* t;/, 'float flow = 13.0 * (vWet.y - uWaterTime);'],
   // Light from under the surface bends where the surface tilts.
   [/vec2 p = v(Spring|Rain)(Point|Pos)\.xz;/g, 'vec2 p = v$1$2.xz + wetBend;'],
 ];
+
+/** In the program key of a painted fountain whose water shines by itself (Water.ts, `spores`). */
+const GLOWS = 'spores';
+/** The light falling water and foam give off: a little that they scatter, or a glow. */
+const LIGHT = 'vec3(0.16)', GLOW = 'vec3(0.36, 0.80, 0.95)';
 
 const SHARED = '\nuniform float uWaterTime;\nvarying vec4 vWet;\nvarying vec4 vWetAt;';
 
@@ -130,7 +170,8 @@ const FRAGMENT_START = `
     if (vWet.w > 0.5) wetRip = rippleAt(vWetAt.xyz);
     // The grid ripples the big pool. A bowl has the rings of its stream, a ring of streams sends out waves
     // together, and a well has a drip now and then.
-    if (vWet.w < 0.5) wetRipple = sin(r * 17.0 - uWaterTime * 8.0) * exp(-1.6 * r);
+    if (wetRings && vWet.w > 0.5) wetRipple = ringsAt(vWet.yz);
+    else if (vWet.w < 0.5) wetRipple = sin(r * 17.0 - uWaterTime * 8.0) * exp(-1.6 * r);
     else if (vWet.w > 2.5) {
       float lap = r * 29.0 - uWaterTime * 8.5 + 0.9 * sin(vWetAt.x * 2.1 + uWaterTime * 0.9) + 0.9 * sin(vWetAt.z * 2.4 - uWaterTime * 0.7);
       wetRipple = sin(lap) * exp(-0.03 * r) * (0.88 + 0.12 * sin(r * 3.1 - uWaterTime * 1.9));
@@ -152,9 +193,10 @@ const FRAGMENT_WATER = `
     float wetLit = 7.0 * dot(wetRip.xy, vec2(0.83, 0.55));
     diffuseColor.rgb *= 1.0 + 0.4 * wetLit / (0.5 + abs(wetLit));
     diffuseColor.rgb = mix(diffuseColor.rgb, ${SHALLOW} * 1.4, 0.5 * smoothstep(0.01, 0.3, wetRip.w));
-    if (vWet.w < 2.5) diffuseColor.rgb = mix(diffuseColor.rgb, ${FOAM}, 0.45 * smoothstep(0.45, 1.0, wetRipple));
+    if (vWet.w < 2.5 && !wetRings) diffuseColor.rgb = mix(diffuseColor.rgb, ${FOAM}, 0.45 * smoothstep(0.45, 1.0, wetRipple));
     float froth = smoothstep(0.12, 0.26, wetRip.z * (0.7 + g));
     diffuseColor.rgb = mix(diffuseColor.rgb, ${FOAM}, froth * 0.8);
+    if (wetRings) totalEmissiveRadiance += wetLight * froth * 0.15;
     normal = normalize(normal + (viewMatrix * vec4(-wetRip.x, 0.0, -wetRip.y, 0.0)).xyz);
     nonPerturbedNormal = normal;
   } else if (wetKind == 1.0) {
@@ -163,14 +205,30 @@ const FRAGMENT_WATER = `
     // It tears into beads as it falls.
     if (n < mix(-1.0, -0.09, loose)) discard;
     diffuseColor.rgb = mix(wetBase * (1.0 + 0.6 * n), ${FOAM}, smoothstep(-0.02, 0.10, n + 0.10 * loose) * 0.8);
-    totalEmissiveRadiance = emissive + diffuseColor.rgb * 0.16;
+    totalEmissiveRadiance = emissive + diffuseColor.rgb * wetLight;
   } else if (wetKind == 6.0) {
     // Froth boils up where a stream lands, and breaks into rings that run outward.
     float r = length(vWet.yz), g = wetGrain(vWetAt.xz * 1.9 + wetTime * vec2(0.9, -0.6) + vWet.w);
     float crest = 0.5 + 0.5 * sin(r * 15.0 - uWaterTime * 11.0 + 6.0 * g + vWet.w * 6.3);
     if (r > 1.0 || mix(1.25 - 1.6 * r, crest - 0.25 - 0.75 * r, smoothstep(0.2, 0.5, r)) + 1.2 * g < 0.0) discard;
     diffuseColor.rgb = ${FOAM};
-    totalEmissiveRadiance = emissive + diffuseColor.rgb * 0.16;
+    totalEmissiveRadiance = emissive + diffuseColor.rgb * wetLight;
+    // Where water glows, its rings are what is bright, not all of its froth.
+    if (wetRings) {
+      float lit = smoothstep(0.3, 0.95, crest + g);
+      diffuseColor.rgb *= 0.25 + 0.5 * lit;
+      totalEmissiveRadiance *= 0.22 + 0.78 * lit;
+    }
+  } else if (wetKind == 7.0) {
+    // Water winding down a thread, over whatever its own shader paints. Strands of white run along it, and
+    // now and then a lump of brighter water.
+    float tau = vWet.y - wetTime;
+    float n = 0.6 * wetGrain(vec2(vWet.z * 0.45 + vWet.w * 7.0, tau * 0.4)) + 0.4 * wetGrain(vec2(vWet.z * 0.9 + vWet.w * 3.0, tau * 0.9));
+    float lump = 0.5 + 0.5 * sin(tau * 5.026548 + 2.2 * sin(tau * 1.256637) + vWet.w * 6.3);
+    lump *= lump * lump;
+    float strand = smoothstep(0.02, 0.13, n);
+    diffuseColor.rgb = mix(diffuseColor.rgb * (0.8 + 2.0 * n), ${FOAM}, 0.5 * strand);
+    totalEmissiveRadiance = totalEmissiveRadiance * clamp(0.6 + 4.0 * n, 0.3, 1.2) + wetLight * (0.25 * strand + 0.6 * lump);
   } else if (wetKind == 4.0) {
     wetBase = mix(wetBase, ${SHALLOW}, 0.35);
     float d = vWet.y * wetScale, across = vWet.z * wetScale, tau = fallSeconds(d) - wetTime, loose = 1.0 - exp(-d / 9.0);
@@ -201,7 +259,24 @@ const FRAGMENT_WATER = `
     totalEmissiveRadiance += diffuseColor.rgb * vec3(0.10, 0.14, 0.16) * mist;
   }`;
 
-function patch(m: THREE.Material): void {
+/**
+ * GLSL: the ripples in a pool a few streams fall into. Each sends out rings of its own; where two meet, the
+ * nearer one's win. For the fountains whose painted light is drawn by the ripples: it lies along the crests
+ * above 0.8, so a ring thins as its crest sinks. The grid's cells are too coarse for lines so fine.
+ */
+function ringsAt(rings: readonly Landing[]): string {
+  const f = (v: number) => v.toFixed(3);
+  return `float ringsAt(vec2 at) {
+  float d, weight, crest = 0.0, all = 0.0;
+${rings.map((r, i) => `  d = length(at - vec2(${f(r.x)}, ${f(r.z)}));
+  weight = ${f(r.power ** 3)} * exp(-6.0 * d);
+  crest += weight * (sin(d * 19.0 - uWaterTime * 7.0 + ${f((i * 2.4) % 6.283)}) - 0.035 * d);
+  all += weight;`).join('\n')}
+  return crest / all;
+}`;
+}
+
+function patch(m: THREE.Material, glows = false, rings: readonly Landing[] = []): void {
   if (m.userData.waterPhysics) return;
   m.userData.waterPhysics = true;
   // The scenery kits' `fx_water` is all water, so its old shader goes. A painted fountain's stays underneath.
@@ -214,17 +289,29 @@ function patch(m: THREE.Material): void {
   m.onBeforeCompile = function (shader, renderer) {
     painted?.call(this, shader, renderer);
     Object.assign(shader.uniforms, waterLook, { uWaterTime: waterClock });
-    // The painted shader may have declared the clock already.
-    const shared = (source: string) => (source.includes('uniform float uWaterTime;') ? SHARED.replace('uniform float uWaterTime;', '') : SHARED);
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>${shared(shader.vertexShader)}\nattribute vec4 aWater;${GAPS_GLSL}`)
+    // The painted shader may declare the clock too, but further down than it is first needed here.
+    const own = (source: string) => source.replace('uniform float uWaterTime;', '');
+    shader.vertexShader = own(shader.vertexShader)
+      .replace('#include <common>', `#include <common>${SHARED}\nattribute vec4 aWater;${GAPS_GLSL}`)
       // After anything the painted shader did to the vertex.
       .replace('#include <morphtarget_vertex>', `
   vWet = aWater;
   // Droplets: the spray draws those.
   if (aWater.x > 1.5 && aWater.x < 2.5) transformed = vec3(0.0);
   // A splash spreads wider than the model's own ring.
-  if (aWater.x > 5.5) transformed = position + (aWater.x - 6.0) * vec3(aWater.y, 0.0, aWater.z);
+  if (aWater.x > 5.5 && aWater.x < 6.5) transformed = position + (aWater.x - 6.0) * vec3(aWater.y, 0.0, aWater.z);
+  // A thread that winds down wavers and swells, and both go down it with the water.
+  if (aWater.x > 6.5 && aWater.x < 7.5) {
+    float tau = aWater.y - mod(uWaterTime, 50.0);
+    transformed = position + smoothstep(0.0, 0.6, aWater.y) * (0.015 * sin(tau * 12.566371 + sin(tau * 2.513274)) * normal + 0.022 *
+      vec3(sin(aWater.y * 5.3 - uWaterTime * 5.3 + aWater.w * 40.0), sin(aWater.y * 6.7 - uWaterTime * 6.7), cos(aWater.y * 4.9 - uWaterTime * 4.9 + aWater.w * 70.0)));
+  }
+  // A drip comes out of the thread, hangs under it, lets go, and is in the pool when the next one starts.
+  if (aWater.x > 7.5) {
+    float t = fract(uWaterTime / aWater.w + aWater.z) * aWater.w, hang = aWater.w - sqrt(aWater.y / 4.905), fell = max(0.0, t - hang);
+    transformed = position;
+    transformed.y += aWater.x - 8.0 - min(aWater.x - 8.0, ${DRIP_HANGS}) * smoothstep(0.0, hang, t) - 4.905 * fell * fell;
+  }
   // A stream sways more the further it has dropped.
   if (aWater.x > 0.5 && aWater.x < 1.5) {
     transformed = position;
@@ -250,8 +337,11 @@ function patch(m: THREE.Material): void {
   vWetAt = vec4(wetAt.xyz, wetScale);
 #include <morphtarget_vertex>`);
     for (const [from, to] of HANDOVER) shader.fragmentShader = shader.fragmentShader.replace(from, to);
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>${shared(shader.fragmentShader)}\nuniform vec4 uGaps[${GAPS}];${RIPPLE_GLSL}
+    shader.fragmentShader = own(shader.fragmentShader)
+      .replace('#include <common>', `#include <common>${SHARED}\nuniform vec4 uGaps[${GAPS}];${RIPPLE_GLSL}
+const vec3 wetLight = ${glows ? GLOW : LIGHT};
+const bool wetRings = ${rings.length > 0};
+${ringsAt(rings)}
 float wetGrain(vec2 at) { return texture2D(uGrain, at).r - ${GRAIN_MEAN}; }
 // Seconds to fall d metres, leaving the edge at 2 m/s and never passing 20.
 float fallSeconds(float d) {
@@ -261,6 +351,8 @@ float fallSeconds(float d) {
       .replace('#include <color_fragment>', `#include <color_fragment>${FRAGMENT_START}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>${FRAGMENT_WATER}`);
   };
-  m.customProgramCacheKey = () => `${key}|model-water-v6`;
+  // The rings are written into the shader, so a fountain that has them has a program of its own.
+  const rung = rings.length > 0 ? `|${ringsAt(rings)}` : '';
+  m.customProgramCacheKey = () => `${key}|model-water-v9${rung}`;
   m.needsUpdate = true;
 }

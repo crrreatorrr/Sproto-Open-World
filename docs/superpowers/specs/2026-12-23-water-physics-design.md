@@ -113,8 +113,10 @@ also paints its glass, lamps, gold, ink, aurora and reflections. The engine runs
 it: the paint stays, and only the lines that moved the water are replaced (`HANDOVER` in `modelShader.ts`).
 `tests/water/modelShader.test.ts` fails if one of those lines changes and no longer matches.
 
-A stream that no throw fits, such as the threads that wind round the Rootdeep mushroom, keeps the motion and
-glow its own shader gives it.
+A stream that winds, such as the threads round the Rootdeep mushroom, is not thrown but runs down its own
+path: falling speeds it up and rubbing slows it, so its speed follows the slope. Drops let go along it and
+dimple the pool where they land. A stream that neither winds nor fits a throw keeps the motion and glow its
+own shader gives it.
 
 The widest pool of a fountain is part of the ripple grid, to its corners if it is square. A basin with
 streams all round its middle also gets rings that run outward together, a bowl has the rings of its own

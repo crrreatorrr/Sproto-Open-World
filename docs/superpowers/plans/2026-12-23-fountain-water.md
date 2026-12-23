@@ -33,8 +33,14 @@ Good to know:
 
 - A part has one label. Two parts with different labels may touch, like a bowl and the water that leaves its rim.
 - A piece of a stream smaller than 40 cm is taken for a frozen drop: the engine hides it and throws moving ones.
-- A stream that winds round something is not thrown, so the engine leaves it to the model's own shader.
 - A "pool" more than 30 cm tall is not water to the engine, and is left alone (the glass of the mountains fountain).
+- A stream that winds (V along it, and 1.5 m or more further than straight as seen from above) slides down its own
+  path, at a speed that follows the slope. The Rootdeep mushroom has two.
+- One that neither winds nor fits a throw is left to the model's own shader.
+- A crystal under 0.2 m, hanging within 0.4 m below such a stream and over a pool, becomes a drip: it swells, lets go
+  and lands, again and again.
+- Water painted to glow (`patchSpringWater(m, true)`, for dark places) stays lit: streams, splashes and flying drops
+  shine, and each landing sends its own rings of light across the pool.
 - No animation clips and no droplets are needed.
 - Any number of streams works. The spray draws drops for the nearest 96.
 - Turn and scale are free: the flight is worked out again at the size the fountain has in the world.

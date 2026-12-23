@@ -284,7 +284,10 @@ export class WorldSession {
         upload: (tex) => gl.initTexture(tex),
       }, laid);
       await sleep(0);
-      const objects = [...engine.objects, ...(this.stage ? engine.throwables(this.stage).objects : [])];
+      const thrown = this.stage ? engine.throwables(this.stage).objects : [], objects = [...engine.objects, ...thrown];
+      // Drops and thrown things may first show above ground or in the cave. One place after the other: three.js
+      // waits on a material's newest program only.
+      for (const cave of [true, false]) await Promise.all([engine.spray.mesh, ...thrown].map((o) => this.renderer.compileFor(o, cave)));
       await Promise.all(objects.map((o) => this.renderer.compile(o)));
       if (this.streamer !== streamer) return engine.dispose();
       this.water?.root.removeFromParent();

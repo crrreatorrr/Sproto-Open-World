@@ -39,6 +39,32 @@ export class Mesh {
     return first;
   }
 
+  /** A round thread of water winding down once round the y axis, `r` out, from `top` to `foot`. */
+  helix(r: number, top: number, foot: number, u: number, rows = 64): number {
+    const first = this.position.length / 3, sides = 6, thick = 0.08;
+    for (let i = 0; i <= rows; i++) {
+      const a = (i / rows) * Math.PI * 2;
+      for (let k = 0; k < sides; k++) {
+        const b = (k / sides) * Math.PI * 2, out = r + thick * Math.cos(b);
+        this.vertex(Math.cos(a) * out, top + (foot - top) * (i / rows) + thick * Math.sin(b), Math.sin(a) * out, u, i / rows);
+      }
+    }
+    for (let i = 0; i < rows; i++) for (let k = 0; k < sides; k++) {
+      const a = first + i * sides + k, b = first + i * sides + ((k + 1) % sides);
+      this.index.push(a, b, a + sides, b, b + sides, a + sides);
+    }
+    return first;
+  }
+
+  /** A little hanging crystal. */
+  gem(x: number, y: number, z: number, u: number, size = 0.04): number {
+    const first = this.vertex(x, y + size, z, u, 0.5);
+    for (let k = 0; k < 4; k++) this.vertex(x + size * Math.cos((k * Math.PI) / 2), y, z + size * Math.sin((k * Math.PI) / 2), u, 0.5);
+    this.vertex(x, y - size, z, u, 0.5);
+    for (let k = 0; k < 4; k++) this.index.push(first, first + 1 + ((k + 1) % 4), first + 1 + k, first + 5, first + 1 + k, first + 1 + ((k + 1) % 4));
+    return first;
+  }
+
   read(uvs = true) {
     return readModelWater(this.position, uvs ? this.uv : null, this.index);
   }

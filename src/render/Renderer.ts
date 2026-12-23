@@ -359,6 +359,20 @@ export class Renderer {
     await this.renderer.compileAsync(obj, this.camera, this.scene);
   }
 
+  /**
+   * The same against the lights of the surface or the cave, wherever the player is now: for what may first
+   * show in either. Other lights make another program, and in the cave the sun casts no shadow and a grove
+   * lamp is lit besides the torch (world/GroveAtmosphere.ts).
+   */
+  async compileFor(obj: THREE.Object3D, cave: boolean): Promise<void> {
+    const place = new THREE.Scene(), sun = new THREE.DirectionalLight();
+    sun.castShadow = sunCastsShadow(this.shadowsWanted, cave);
+    place.fog = new THREE.Fog(0);
+    place.add(new THREE.HemisphereLight(), sun, new THREE.PointLight());
+    if (cave) place.add(new THREE.PointLight());
+    await this.renderer.compileAsync(obj, this.camera, place);
+  }
+
   render(scene = this.scene): void {
     const info = this.renderer.info;
     const programs = info.programs?.length ?? 0, textures = info.memory.textures;

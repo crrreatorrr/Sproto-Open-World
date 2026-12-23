@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { G } from '../../src/world/water/hydraulics';
-import { KIND, POOL as SORT, readKitWater, readModelWater } from '../../src/world/water/modelWater';
+import { DRIP_HANGS, KIND, POOL as SORT, landing, readKitWater, readModelWater } from '../../src/world/water/modelWater';
 import { Mesh } from './mesh';
 
 /** The lip of a bowl at y 2.3, a crest 0.1 m higher, and the pool at 0.7. */
@@ -49,6 +49,72 @@ describe('the water in a model', () => {
       expect(speed).toBeGreaterThan(last);
       last = speed;
     }
+  });
+
+  describe('that winds down a path of its own', () => {
+    const wound = () => {
+      const m = new Mesh();
+      m.disc(0, POOL, 0, 2.5, 0.1);
+      const thread = m.helix(1.6, 5, POOL, 0.48);
+      // Half way round, where the thread is at 2.85: one drop under it, and one crystal that is nowhere near it.
+      const drop = m.gem(-1.6, 2.85 - 0.2, 0, 0.772), jewel = m.gem(0.4, 2.65, 0, 0.772);
+      return { m, thread, drop, jewel, read: m.read() };
+    };
+
+    it.each([2.7, 2, 1.2])('throws its drops along the thread, not over it, when it winds down gently from %s m', (top) => {
+      const m = new Mesh();
+      m.disc(0, POOL, 0, 2.5, 0.1);
+      m.helix(1.6, top, POOL, 0.48);
+      const { streams: [s] } = m.read(), end = landing(s);
+      expect(s.y + Math.max(0, s.vy) ** 2 / (2 * G)).toBeLessThan(POOL + 0.5);
+      expect(Math.hypot(end.x - 1.6, end.y - POOL, end.z)).toBeLessThan(0.1);
+    });
+
+    it('is a run: it gathers speed, and never flies off through the middle', () => {
+      const { m, thread, read } = wound();
+      const at = (row: number) => read.attribute.slice((thread + row * 6) * 4, (thread + row * 6) * 4 + 4);
+      expect(at(0)[0]).toBe(KIND.run);
+      const step = (row: number) => at(row)[1] - at(row - 1)[1];
+      for (let i = 2; i <= 64; i++) expect(step(i), `row ${i}`).toBeGreaterThan(0);
+      expect(step(4)).toBeGreaterThan(step(60) * 1.2);
+      // It rubs along its path: slower than a fall of the same height, but it does get there.
+      expect(at(64)[1]).toBeGreaterThan(Math.sqrt((2 * 4.3) / G) * 1.5);
+      expect(at(64)[1]).toBeLessThan(12);
+      // Round the thread, one side to the other.
+      const round = Array.from({ length: 6 }, (_, k) => read.attribute[(thread + 32 * 6 + k) * 4 + 2]);
+      expect(Math.min(...round)).toBeLessThan(0.2);
+      expect(Math.max(...round)).toBeGreaterThan(0.8);
+      expect(read.streams).toHaveLength(1);
+      const [s] = read.streams, end = landing(s);
+      expect(s.y).toBeLessThan(POOL + 1);
+      expect(Math.hypot(end.x - 1.6, end.y - POOL, end.z)).toBeLessThan(0.1);
+      expect(read.rings).toHaveLength(1);
+      expect(m.position.length / 3).toBe(read.attribute.length / 4);
+    });
+
+    it('drips: the drop under it falls into the pool, and a crystal elsewhere stays', () => {
+      const { drop, jewel, read } = wound();
+      const [kind, falls, phase, period] = read.attribute.slice(drop * 4, drop * 4 + 4);
+      expect(kind - KIND.drip).toBeCloseTo(0.2, 1);
+      expect(falls).toBeCloseTo(2.65 + 0.2 - DRIP_HANGS - POOL, 1);
+      expect(phase).toBeGreaterThanOrEqual(0);
+      expect(phase).toBeLessThan(1);
+      // Time to hang there before it drops.
+      expect(period).toBeGreaterThan(1 + Math.sqrt((2 * falls) / G));
+      expect(read.drips).toHaveLength(1);
+      expect(read.drips[0]).toMatchObject({ x: expect.closeTo(-1.6, 3), z: expect.closeTo(0, 3) });
+      expect(read.attribute[jewel * 4]).toBe(KIND.solid);
+    });
+
+    it('a crystal beside a long pool stays too, though the pool is as wide as that the other way', () => {
+      const m = new Mesh(), pool = m.disc(0, POOL, 0, 2.5, 0.1);
+      for (let i = 0; i < 33; i++) m.position[(pool + i) * 3 + 2] *= 0.4;
+      m.helix(1.6, 5, POOL, 0.48);
+      const over = m.gem(-1.6, 2.85 - 0.2, 0, 0.772), beside = m.gem(0, 3.925 - 0.2, 1.6, 0.772), { attribute, drips } = m.read();
+      expect(Math.floor(attribute[over * 4])).toBe(KIND.drip);
+      expect(attribute[beside * 4]).toBe(KIND.solid);
+      expect(drips).toHaveLength(1);
+    });
   });
 
   it('hides the droplets a model brings, and keeps its splash rings', () => {
@@ -109,18 +175,21 @@ describe('the water in a model', () => {
     expect(m.read().pools[0].hz).toBeCloseTo(1, 5);
   });
 
-  it('leaves alone a stream that winds round something, and hides beads of thrown water', () => {
+  it.each([
+    ['runs down', 'winds all the way round something', 2 * Math.PI, 'run', 1],
+    ['leaves alone', 'bends too far for a throw', 2, 'solid', 0],
+  ] as const)('%s a stream that %s, and hides beads of thrown water', (_does, _what, turn, kind, streamsFound) => {
     const m = new Mesh();
     m.disc(0, POOL, 0, 2.5, 0.1);
     const spiral = m.strip(0, 4, 0, 0, 0, 0.8, 0.35, 24), bead = m.disc(0.5, 2, 0, 0.03, 0.275);
     for (let i = 0; i <= 24; i++) for (const k of [0, 1]) {
-      const a = (i / 24) * Math.PI * 2;
+      const a = (i / 24) * turn;
       m.position[(spiral + i * 2 + k) * 3] = Math.cos(a) * (1.4 + k * 0.2);
       m.position[(spiral + i * 2 + k) * 3 + 2] = Math.sin(a) * (1.4 + k * 0.2);
     }
     const { attribute, streams } = m.read();
-    expect(streams).toHaveLength(0);
-    expect(attribute[spiral * 4]).toBe(KIND.solid);
+    expect(streams).toHaveLength(streamsFound);
+    expect(attribute[spiral * 4]).toBe(KIND[kind]);
     expect(attribute[bead * 4]).toBe(KIND.hidden);
   });
 

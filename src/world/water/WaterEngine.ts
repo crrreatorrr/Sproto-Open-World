@@ -5,7 +5,7 @@ import type { ReadonlySimView } from '../../sim/view';
 import { stemOf } from './features';
 import { STILL, waterLook } from './look';
 import { fallIn, modelsWithWater, waterIn, type ModelFall } from './modelShader';
-import { landing, type ModelWater, type Pool, type Stream } from './modelWater';
+import { landing, type Drip, type ModelWater, type Pool, type Stream } from './modelWater';
 import { RippleField, STEP } from './RippleField';
 import { layWater, type Pond, type River } from './rivers';
 import { Gaps } from './sheet';
@@ -104,6 +104,8 @@ export class WaterEngine {
   bowls: Basin[] = [];
   /** Goes up each time those change. */
   gathered = 0;
+  /** Drips over a basin, in the world, and how many have landed from each (-1: not counted yet). */
+  private drips: (Drip & { landed: number })[] = [];
   private readonly point: WaterPoint = { depth: 0, u: 0, w: 0, y: 0 };
   private luck = 7;
 
@@ -152,6 +154,7 @@ export class WaterEngine {
     if (!inReach) return;
     // Two steps at most: after a hitch the water runs slow for a moment, and the frame does not.
     this.owed = Math.min(this.owed + dt, 2.5 * STEP);
+    this.dripping(now, live);
     let stepped = false;
     while (this.owed >= STEP) {
       this.owed -= STEP;
@@ -163,9 +166,9 @@ export class WaterEngine {
   }
 
   /** For the debug tools and tests. */
-  stats(): { cells: number; wet: number; awake: boolean; peak: number; streams: number; falls: number; landings: number } {
+  stats(): { cells: number; wet: number; awake: boolean; peak: number; streams: number; falls: number; landings: number; drips: number } {
     const f = this.field;
-    return { cells: f.n, wet: f.wet, awake: f.awake, peak: f.peak, streams: this.streams.length, falls: this.falls.length, landings: this.landings.length };
+    return { cells: f.n, wet: f.wet, awake: f.awake, peak: f.peak, streams: this.streams.length, falls: this.falls.length, landings: this.landings.length, drips: this.drips.length };
   }
 
   private resize(quality: QualityLevel): void {
@@ -274,6 +277,7 @@ export class WaterEngine {
     const step = Math.max(1, streams.length / MAX_STREAMS);
     this.streams = Array.from({ length: Math.min(MAX_STREAMS, streams.length) }, (_, i) => streams[Math.floor(i * step)]);
     this.falls = sources.flatMap(({ fall, at }) => (fall ? [placeFall(fall, at)] : []));
+    this.drips = sources.flatMap(({ water, at }) => water?.drips.map((d) => ({ ...d, ...turned(d, at), landed: -1 })) ?? []);
     const basins: Basin[] = [], bowls: Basin[] = [];
     for (const { water, at } of sources) {
       if (!water) continue;
@@ -295,6 +299,16 @@ export class WaterEngine {
     this.map.setBasins(basins);
     this.spray.setSources(this.streams, this.falls, QUALITY[quality].particles);
     this.stale = true;
+  }
+
+  /** A dimple under each drip at the moment it lands: the shader that draws it goes by the same clock. */
+  private dripping(now: number, live: boolean): void {
+    for (const d of this.drips) {
+      const landed = Math.floor(now / d.period + d.phase), before = d.landed;
+      if (landed === before) continue;
+      d.landed = landed;
+      if (live && before >= 0 && this.field.covers(d.x, d.z)) this.field.press(d.x, d.z, 0.28, 0.014);
+    }
   }
 
   /** What stirs the water by itself: fountains, falls, and now and then a fish. */
@@ -333,19 +347,23 @@ export class WaterEngine {
   }
 }
 
-function placePool(p: Pool, at: Placement): Basin {
+/** A point of a model, where its prop stands. */
+function turned(p: { x: number; z: number }, at: Placement): { x: number; z: number } {
   const c = Math.cos(at.yaw) * at.scale, n = Math.sin(at.yaw) * at.scale;
+  return { x: at.x + p.x * c + p.z * n, z: at.z - p.x * n + p.z * c };
+}
+
+function placePool(p: Pool, at: Placement): Basin {
   return {
-    x: at.x + p.x * c + p.z * n, y: at.y + p.y * at.scale, z: at.z - p.x * n + p.z * c, r: p.r * at.scale,
+    ...turned(p, at), y: at.y + p.y * at.scale, r: p.r * at.scale,
     depth: Math.min(0.35, Math.max(0.12, p.y * 0.8)) * at.scale,
     shape: { hx: p.hx * at.scale, hz: p.hz * at.scale, square: p.square, yaw: at.yaw },
   };
 }
 
 function placeFall(f: ModelFall, at: Placement): FallFoot {
-  const c = Math.cos(at.yaw) * at.scale, n = Math.sin(at.yaw) * at.scale;
   return {
-    x: at.x + f.x * c + f.z * n, y: at.y, z: at.z - f.x * n + f.z * c, width: f.width * at.scale, drop: f.drop * at.scale,
+    ...turned(f, at), y: at.y, width: f.width * at.scale, drop: f.drop * at.scale,
     ax: Math.cos(at.yaw), az: -Math.sin(at.yaw), lean: f.lean.map((z) => z * at.scale),
   };
 }

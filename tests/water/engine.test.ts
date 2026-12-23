@@ -1,9 +1,11 @@
 import * as THREE from 'three';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CellData, PropKind, WaterBody } from '../../src/content/world/format';
+import { patchSpringWater } from '../../src/world/Water';
 import { STILL, waterLook } from '../../src/world/water/look';
-import { takeOverWater } from '../../src/world/water/modelShader';
+import { takeOverWater, waterIn } from '../../src/world/water/modelShader';
 import { landing } from '../../src/world/water/modelWater';
+import { RippleField } from '../../src/world/water/RippleField';
 import { placeStream } from '../../src/world/water/Spray';
 import { WaterEngine } from '../../src/world/water/WaterEngine';
 import { Mesh } from './mesh';
@@ -18,13 +20,23 @@ const water = new THREE.MeshStandardMaterial();
 water.name = 'fx_water_spring';
 takeOverWater(water, model.geometry(), 'models/props/test_fountain.glb');
 
+/** One that glows, with a thread winding down into it, and one drop under the thread. */
+const dripping = new Mesh();
+dripping.disc(0, 0.7, 0, 2.5, 0.1);
+dripping.helix(1.6, 5, 0.7, 0.48);
+dripping.gem(-1.6, 2.65, 0, 0.772);
+const thread = new THREE.MeshStandardMaterial();
+thread.name = 'fx_water_spring';
+patchSpringWater(thread, true);
+takeOverWater(thread, dripping.geometry(), 'models/props/drip_fountain.glb');
+
 function setup({ bodies = [POND], ground = (x: number) => (x > 200 ? 10 : 4.4) }: { bodies?: WaterBody[]; ground?: (x: number, z: number) => number } = {}) {
   const cells = new Map<string, CellData>();
   let changes = 0;
   const engine = new WaterEngine({
     bodies,
     range: 500,
-    props: { fountain: { path: 'models/props/test_fountain.glb' }, barrel: { path: 'models/props/barrel.glb' } } as unknown as Record<string, PropKind>,
+    props: { fountain: { path: 'models/props/test_fountain.glb' }, drip_fountain: { path: 'models/props/drip_fountain.glb' }, barrel: { path: 'models/props/barrel.glb' } } as unknown as Record<string, PropKind>,
     camera: new THREE.PerspectiveCamera(),
     cells: (x, z) => cells.get(`${x},${z}`) ?? null,
     cellChanges: () => changes,
@@ -114,6 +126,45 @@ describe('the water engine', () => {
     w.run(2, { x: 302, z: 300 });
     // Five of them are too many streams, and each keeps most of its own.
     expect(w.engine.stats().streams).toBe(96);
+  });
+
+  it('throws drops that glow from the water that does, and from no other', () => {
+    for (const [prop, sign] of [['fountain', 1], ['drip_fountain', -1]] as const) {
+      const w = start();
+      w.load(4, 4, { [prop]: FOUNTAIN });
+      w.run(2, { x: 302, z: 300 });
+      const drop = drops(w)[2].array, thrown = Array.from({ length: drop.length / 4 }, (_, i) => i * 4).filter((i) => drop[i] > 0);
+      expect(thrown.length).toBeGreaterThan(3);
+      expect(thrown.every((i) => Math.sign(drop[i + 1]) === sign), prop).toBe(true);
+    }
+  });
+
+  it('dimples the pool where a drip lands, when it lands', () => {
+    const w = start(), at = { x: 302, z: 300 };
+    w.load(4, 4, { drip_fountain: FOUNTAIN });
+    w.run(1, at);
+    expect(w.engine.stats()).toMatchObject({ drips: 1 });
+    const all = vi.spyOn(RippleField.prototype, 'press'), { period, phase, x, z } = waterIn('drip_fountain')!.drips[0];
+    const landings = (from: number, to: number) => Math.floor(to / period + phase) - Math.floor(from / period + phase);
+    const n = 600, before = 1000 + 1 / 60;
+    w.run(n, at);
+    expect(landings(before, before + n / 60)).toBeGreaterThan(1);
+    // The thread itself stirs the pool too, and presses harder.
+    const press = all.mock.calls.filter(([, , , depth]) => depth === 0.014);
+    all.mockRestore();
+    expect(press).toHaveLength(landings(before, before + n / 60));
+    const p = new THREE.Vector3(x, 0, z).multiplyScalar(FOUNTAIN[4]).applyAxisAngle(new THREE.Vector3(0, 1, 0), FOUNTAIN[3]);
+    expect(press[0][0]).toBeCloseTo(300 + p.x, 3);
+    expect(press[0][1]).toBeCloseTo(300 + p.z, 3);
+    // Paused: the drops hang where they are, and so does the pool.
+    w.run(30, at, () => {});
+    const still = vi.spyOn(RippleField.prototype, 'press');
+    w.run(n, at, () => {});
+    expect(still.mock.calls.filter(([, , , depth]) => depth === 0.014)).toHaveLength(0);
+    still.mockRestore();
+    w.load(4, 4, null);
+    w.run(1, at);
+    expect(w.engine.stats()).toMatchObject({ drips: 0 });
   });
 
   it('lets a wader make waves, and only while the game runs', () => {

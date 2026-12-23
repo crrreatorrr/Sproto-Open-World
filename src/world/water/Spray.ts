@@ -44,6 +44,7 @@ export function placeStream(s: Stream, at: Placement): Stream {
     vz: (-s.vx * n + s.vz * c) * slow,
     time: s.time / slow,
     width: s.width * at.scale,
+    glows: s.glows,
   };
 }
 
@@ -70,7 +71,7 @@ export class Spray {
     g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
     g.setIndex([0, 1, 2, 0, 2, 3]);
     const attribute = () => new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(THREE.DynamicDrawUsage) as THREE.InstancedBufferAttribute;
-    // Place and start time; velocity and seconds in the air; size, drag, seconds between repeats (0: once), seed.
+    // Place and start time; velocity and seconds in the air; size, drag (less than 0: the drop glows), seconds between repeats (0: once), seed.
     g.setAttribute('aFrom', (this.from = attribute()));
     g.setAttribute('aToss', (this.toss = attribute()));
     g.setAttribute('aDrop', (this.drop = attribute()));
@@ -97,6 +98,7 @@ attribute vec4 aFrom;
 attribute vec4 aToss;
 attribute vec4 aDrop;
 varying float vSpray;
+varying float vShine;
 varying vec3 vPuff;${GAPS_GLSL}`)
         .replace('#include <project_vertex>', `
   float age = uSprayTime - aFrom.w, turn = 0.0;
@@ -107,7 +109,8 @@ varying vec3 vPuff;${GAPS_GLSL}`)
   float luck = fract(sin(aDrop.w * 12.9898 + mod(turn, 64.0) * 78.233) * 43758.5453);
   vec3 toss = aToss.xyz * vec3(0.9 + 0.2 * luck, 0.97 + 0.06 * luck, 1.1 - 0.2 * luck);
   float alive = step(0.0, age) * step(age, aToss.w) * step(0.001, aDrop.x);
-  float k = max(0.1, aDrop.y), slip = (1.0 - exp(-k * age)) / k, sink = (age - slip) / k;
+  vShine = step(aDrop.y, -0.001);
+  float k = max(0.1, abs(aDrop.y)), slip = (1.0 - exp(-k * age)) / k, sink = (age - slip) / k;
   vec3 place = aFrom.xyz + toss * slip - vec3(0.0, ${G.toFixed(2)} * sink, 0.0);
   place += roundGaps(place);
   vec3 speed = toss * exp(-k * age) - vec3(0.0, ${G.toFixed(2)} * slip, 0.0);
@@ -124,10 +127,11 @@ varying vec3 vPuff;${GAPS_GLSL}`)
   gl_Position = projectionMatrix * mvPosition;
   vSpray = alive * mix(min(1.0, aDrop.x / thin) * smoothstep(0.0, 0.06, left) * (1.0 - smoothstep(0.75, 1.0, left)), 0.17 * sin(3.14159 * left), puff);`);
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying float vSpray;\nvarying vec3 vPuff;')
+        .replace('#include <common>', '#include <common>\nvarying float vSpray;\nvarying float vShine;\nvarying vec3 vPuff;')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += vShine * vec3(0.32, 0.72, 0.86);')
         .replace('#include <color_fragment>', '#include <color_fragment>\n  if (vSpray < 0.01) discard;\n  float round = 1.0 - min(1.0, (abs(vPuff.x) + abs(vPuff.y)) * 1.0);\n  diffuseColor.a *= vSpray * mix(1.0, round * round * (3.0 - 2.0 * round), vPuff.z);');
     };
-    m.customProgramCacheKey = () => 'water-spray-v3';
+    m.customProgramCacheKey = () => 'water-spray-v4';
     return m;
   }
 
@@ -161,16 +165,16 @@ varying vec3 vPuff;${GAPS_GLSL}`)
     // Models with many thin strands share what is left.
     const each = Math.min(14, Math.max(3, (room - i) / Math.max(1, streams.length) / density)) * density;
     for (const s of streams) {
-      const end = landing(s), side = Math.min(0.12, s.width / 2);
+      const end = landing(s), side = Math.min(0.12, s.width / 2), shine = s.glows ? -1 : 1;
       this.reseed(s.x, s.z, 1);
       for (let n = each * 0.6; n > this.random(); n--) {
         const w = 1 + (this.random() - 0.5) * 0.12;
-        put(s.x + (this.random() - 0.5) * side, s.y, s.z + (this.random() - 0.5) * side, s.vx * w, s.vy, s.vz * w, s.time, 0.014 + 0.022 * this.random(), 0.1, s.time * (1 + 0.5 * this.random()));
+        put(s.x + (this.random() - 0.5) * side, s.y, s.z + (this.random() - 0.5) * side, s.vx * w, s.vy, s.vz * w, s.time, 0.014 + 0.022 * this.random(), 0.1 * shine, s.time * (1 + 0.5 * this.random()));
       }
       this.reseed(s.x, s.z, 2);
       for (let n = each * 0.4; n > this.random(); n--) {
         const a = this.random() * Math.PI * 2, out = 0.2 + 0.5 * this.random(), up = 0.7 + 1.1 * this.random(), life = flightTime(up, 0.5, 0);
-        put(end.x, end.y + 0.02, end.z, Math.cos(a) * out, up, Math.sin(a) * out, life, 0.012 + 0.016 * this.random(), 0.5, life * (1.2 + this.random()));
+        put(end.x, end.y + 0.02, end.z, Math.cos(a) * out, up, Math.sin(a) * out, life, 0.012 + 0.016 * this.random(), 0.5 * shine, life * (1.2 + this.random()));
       }
     }
     for (; i < REPEATING; i++) this.drop.array[i * 4] = 0;
