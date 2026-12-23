@@ -793,9 +793,9 @@
     {"id": "cart_walk", "points": [[706, 663], [711, 657], [713, 650]], "halfWidth": 1, "flatten": 0, "falloff": 2.7, "strength": 0},
     {"id": "granny_garden", "points": [[720, 669.5], [730, 668], [738, 668], [746, 665]], "halfWidth": 1.15, "flatten": 0, "falloff": 2.85, "strength": 0},
     {"id": "orchard_spur", "points": [[705, 602], [698, 605], [687, 608], [679, 610], [671, 607], [668, 604]], "halfWidth": 1.22, "flatten": 0, "falloff": 2.92, "strength": 0},
-    {"id": "bakery_walk", "points": [[715.7, 644], [716.7, 646.5], [718, 648.2]], "halfWidth": 1.02, "flatten": 0, "falloff": 2.72, "strength": 0},
-    {"id": "mill_yard", "points": [[1135.1, 1005.5], [1129, 1003], [1125, 996], [1123.4, 992.2]], "halfWidth": 1.27, "flatten": 0, "falloff": 2.97, "strength": 0},
-    {"id": "mill_well", "points": [[1135.1, 1005.5], [1138.5, 1007.8], [1139.6, 1011.6], [1142.5, 1012.5]], "halfWidth": 1.04, "flatten": 0, "falloff": 2.74, "strength": 0},
+    {"id": "bakery_walk", "points": [[715.9, 644.45], [716.7, 646.5], [718, 648.2]], "halfWidth": 1.02, "flatten": 0, "falloff": 2.72, "strength": 0},
+    {"id": "mill_yard", "points": [[1135.1, 1005.5], [1129.9, 1003.5], [1128.78, 998.3], [1127.21, 995.65], [1123.65, 994.55]], "halfWidth": 1.27, "flatten": 0, "falloff": 2.97, "strength": 0},
+    {"id": "mill_well", "points": [[1135.1, 1005.5], [1138, 1007.8], [1138.9, 1011.96], [1142.5, 1013.3]], "halfWidth": 1.04, "flatten": 0, "falloff": 2.74, "strength": 0},
     {"id": "willow_market", "points": [[722, 653], [725.5, 654], [727, 655.6]], "halfWidth": 1.02, "flatten": 0, "falloff": 2.72, "strength": 0}
   ],
   "carve": [],
