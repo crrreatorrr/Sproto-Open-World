@@ -21,6 +21,8 @@ export interface PropKind {
   path: string;
   /** Simplified LOD1 GLB (70–180 m), when there is one. */
   lod1Path?: string;
+  /** Show the light model behind the title. Fetch the full mesh only after Play. */
+  detailAfterPlay?: true;
   collider: PropCollider;
   /** Landmarks also appear on the horizon mesh as impostors and are never culled by LOD distance. */
   landmark?: boolean;

@@ -34,12 +34,13 @@ function binary(folder, name, Type, values) {
   fs.writeFileSync(path.join(folder, name), Buffer.from(new Type(values).buffer));
 }
 try {
-  const treesOnly = process.argv[1].endsWith('build-env-props.mjs') && process.argv.length === 3 && process.argv[2] === 'trees';
+  const only = process.argv[1].endsWith('build-env-props.mjs') && process.argv.length === 3 &&
+    ['trees', 'enchanted'].includes(process.argv[2]) ? process.argv[2] : null;
   const assets = fs.readdirSync(directory)
     .filter((n) => n.endsWith('.glb'))
-    .filter((n) => !treesOnly || fs.existsSync(path.join(root, 'art/source/env/trees', n.replace('-lod1.glb', '.glb'))))
+    .filter((n) => !only || fs.existsSync(path.join(root, 'art/source/env', only, n.replace('-lod1.glb', '.glb'))))
     .sort().map((name) => path.join(directory, name));
-  if (!treesOnly) {
+  if (!only) {
     for (const name of ['chest', 'shrine']) assets.push(path.join(directory, '..', 'interactables', name + '.glb'));
   }
   for (const asset of assets) {

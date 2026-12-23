@@ -49,8 +49,8 @@ function stairs(width: number, run: number, rise: number, treads: number): Local
   return shapes;
 }
 
-/** Pacha's greybox bridges (tools/build-greybox-props.mjs): a 6 m deck 30 m long along z, with rails. */
-const greyboxBridge = (): LocalShape[] => [
+/** Pacha's root and mist bridges: a 6 m deck 30 m long along z, with rails. */
+const pachaBridge = (): LocalShape[] => [
   box([0, 0.15, 0], [3, 0.15, 15]),
   ...[-2.75, 2.75].map((x) => box([x, 0.75, 0], [0.25, 0.45, 15])),
 ];
@@ -61,6 +61,29 @@ const rope = (half: number, width: number, sag: number, y: number) =>
 /** Physical subparts at scale one, in GLB coordinates measured from the mesh pivot. Simple
  * props keep the manifest's primitive. The quarry's lock barrier is owned by the quest system. */
 const PROFILES: Record<string, LocalShape[]> = {
+  sprout_palace: [
+    box([0, 2.52, 0], [10.57, 2.52, 4.84]),
+    box([0, 4.14, 0.74], [4.16, 4.14, 5.46]),
+    ...[-1, 1].flatMap((s) => [
+      post(s * 10.48, 4.12, 2.33, 0, 7.3),
+      box([s * 6.36, 1.1, 5], [2.25, 1.1, 0.36]),
+      post(s * 2.15, 6.5, 0.33, 1, 4.42),
+      post(s * 3.35, 7.41, 0.49, 0.82, 2.4),
+    ]),
+    // Six 18 cm risers under one continuous slope, then the landing.
+    ...stairs(7.78, 3, 1.08, 6).map(s => ({ ...s, pos: [s.pos[0], s.pos[1], s.pos[2] + 8.41] as Point })),
+    box([0, 0.54, 6.55], [3.59, 0.54, 0.52]),
+  ],
+  sprout_water_tower: [
+    ...[-1, 1].flatMap(x => [-1, 1].map(z => box([x * 3.35, 5, z * 3.35], [0.84, 5, 0.84]))),
+    box([5.2, 0.44, 0.25], [0.81, 0.44, 1.55]),
+    post(0, 0, 5.05, 9.52, 19.15),
+  ],
+  sprout_silo: [
+    post(0, 0, 4.25, 0, 15),
+    box([0.3, 1.48, 4.88], [0.72, 1.48, 0.61]),
+    post(-2.12, 4.67, 0.63, 0, 1.1),
+  ],
   town_bridge: bridge(8, 3, (x) => 3.5 - 0.3 * (x / 8) ** 2, 0.65, 0.38, { span: 4, spring: 0.2, rise: 2.8 }),
   river_bridge: bridge(11, 2.25, (x) => 4 - 1.75 * (x / 11) ** 2, 0.65, 0.45, { span: 6, spring: 0, rise: 3 }),
   zen_bridge: [
@@ -97,8 +120,8 @@ const PROFILES: Record<string, LocalShape[]> = {
   grove_hay: [box([0, 0.55, 0], [0.94, 0.55, 0.54])],
   grove_scarecrow: [post(0, 0, 0.19, 0, 2.4), box([0, 1.59, 0], [1.05, 0.13, 0.15])],
   grove_pumpkin: [post(0, 0, 0.8, -0.04, 0.95)],
-  pacha_root_bridge: greyboxBridge(),
-  pacha_mist_bridge: greyboxBridge(),
+  pacha_root_bridge: pachaBridge(),
+  pacha_mist_bridge: pachaBridge(),
 };
 
 export function propProfile(kind: PropKind): readonly LocalShape[] | undefined {

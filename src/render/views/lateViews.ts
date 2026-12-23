@@ -10,6 +10,7 @@
 import type { AssetLoader } from '../../assets/AssetLoader';
 import type { Entity } from '../../sim/entity';
 import type { HitFx } from '../fx/HitFx';
+import { DreamgateView } from './DreamViews';
 import { MountView } from './MountView';
 import { GateLockView, makeBossView } from './BossViews';
 import { makeBurrowmotherView } from './BurrowmotherView';
@@ -44,7 +45,8 @@ export function makeMountView(assets: AssetLoader): EntityView {
 }
 
 /** An `object` interactable these views draw (the quarry's gate lock, the beacons, the levers, the Drake quests' objects); null for any other. */
-export function lateObjectView(model: string): EntityView | null {
+export function lateObjectView(model: string, assets: AssetLoader): EntityView | null {
+  if (model === 'bld_dreamgate') return new DreamgateView(assets);
   if (model === 'gate_lock') return new GateLockView();
   if (model === 'beacon') return new BeaconView();
   if (model === 'lever') return new LeverView();

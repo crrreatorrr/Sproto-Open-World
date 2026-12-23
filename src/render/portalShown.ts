@@ -9,8 +9,8 @@ const MOTE_RANGE = 5;
 
 /**
  * A sealed mouth draws nothing. Once the Collector's Map reveals the main door it shows motes
- * within 5 m, until that mouth is opened. An open mouth is a dark gap. A cave mouth is a column, and
- * so is an open end of the Dreamgate (a sealed one draws nothing). `used` is the sim's "hidden" flag.
+ * within 5 m, until that mouth is opened. An open mouth is a dark gap. A cave mouth is a column.
+ * The two ends of the Dreamgate have their own arches and show motes when usable. `used` is the sim's "hidden" flag.
  */
 export function portalShown(
   id: string,
@@ -23,7 +23,7 @@ export function portalShown(
   const def = ROOTDEEP_PORTALS[id];
   if (!def) return null;
   if (def.side === 'cave') return 'column';
-  if (def.side === 'gate') return portalUsable(def, flags) ? 'column' : null;
+  if (def.side === 'gate') return portalUsable(def, flags) ? 'motes' : null;
   if ((flags[portalOpenFlag(def.key)] ?? 0) !== 0) return 'opening';
   if (def.key === 'hedge_north' && (flags[DOOR_REVEALED_FLAG] ?? 0) !== 0) {
     if (!player) return 'motes';

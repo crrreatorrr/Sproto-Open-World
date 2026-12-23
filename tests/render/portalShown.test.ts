@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DUNGEON_PORTALS } from '../../src/content/packs/overworldMix';
-import { DOOR_REVEALED_FLAG, ROOTDEEP_PORTALS, portalOpenFlag } from '../../src/content/packs/rootdeep';
+import { DREAMGATE_ECHO_PIT, DREAMGATE_GLADE, DREAMGATE_OPEN_FLAG, DOOR_REVEALED_FLAG, ROOTDEEP_PORTALS, portalOpenFlag } from '../../src/content/packs/rootdeep';
 import { portalShown } from '../../src/render/portalShown';
 
 const north = ROOTDEEP_PORTALS.rd_surface_hedge_north;
@@ -33,4 +33,12 @@ describe('portal drawing', () => {
     expect(portalShown(l01.id, false, {}, { x: l01.pos[0], z: l01.pos[2] }, undefined)).toBe('column');
     expect(portalShown(l01.id, true, {}, { x: l01.pos[0], z: l01.pos[2] }, undefined)).toBeNull();
   });
+});
+
+it('leaves the arch clear at both ends of the Dreamgate when usable', () => {
+  const at = { x: 0, z: 0 };
+  expect(portalShown(DREAMGATE_ECHO_PIT, true, {}, at, at)).toBeNull();
+  for (const id of [DREAMGATE_GLADE, DREAMGATE_ECHO_PIT]) {
+    expect(portalShown(id, false, { [DREAMGATE_OPEN_FLAG]: 1 }, at, at)).toBe('motes');
+  }
 });

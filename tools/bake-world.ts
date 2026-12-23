@@ -87,6 +87,7 @@ interface Overworld { src: OverworldSrc; others: Set<string>; seed: number }
 
 interface KindSrc {
   model: string;
+  detailAfterPlay?: true;
   collider: PropCollider;
   footprint: number;
   landmark?: boolean;
@@ -920,8 +921,9 @@ async function bakeRegion(region: string): Promise<{ files: Map<string, Uint8Arr
     const lod1 = propModelPath(k.model).replace(/\.glb$/, '-lod1.glb');
     const entry: PropKind = { path: propModelPath(k.model), collider: k.collider, capacity: capacity(key) };
     if (lod1.endsWith('-lod1.glb') && fs.existsSync(path.join(ROOT, 'public/assets', lod1))) entry.lod1Path = lod1;
+    if (k.detailAfterPlay && !entry.lod1Path) throw new Error(`${key}: detailAfterPlay requires a distant model`);
     if (k.landmark) entry.landmark = true;
-    props[key] = { path: entry.path, ...(entry.lod1Path ? { lod1Path: entry.lod1Path } : {}), collider: entry.collider, ...(entry.landmark ? { landmark: true } : {}), capacity: entry.capacity };
+    props[key] = { path: entry.path, ...(entry.lod1Path ? { lod1Path: entry.lod1Path } : {}), ...(k.detailAfterPlay ? { detailAfterPlay: true } : {}), collider: entry.collider, ...(entry.landmark ? { landmark: true } : {}), capacity: entry.capacity };
   }
 
   const files = new Map<string, Uint8Array>();

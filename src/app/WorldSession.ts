@@ -80,7 +80,7 @@ export class WorldSession {
     const wide = this.playing && !this.cave;
     // Behind the title: the shortest draw distances, and no model asked for ahead of need.
     if (this.playing) this.streamer?.setView(wide ? viewRings(this.quality) : viewRings('low'), viewScale(this.quality));
-    else this.streamer?.setView(viewRings('low'), viewScale('low'), 0);
+    else this.streamer?.setView(viewRings('low'), viewScale('low'), 0, true);
   }
 
   /** The player is flying the mount: from high up, props are drawn as their simple models. */

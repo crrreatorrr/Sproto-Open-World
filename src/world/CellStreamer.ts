@@ -184,9 +184,9 @@ export class CellStreamer {
   }
 
   /** How far the world is shown: rings of cells, and the props' draw-distance scale (the graphics quality). */
-  setView(rings: number, scale: number, ahead?: number): void {
+  setView(rings: number, scale: number, ahead?: number, title = false): void {
     this.shownRings = rings;
-    this.props.configure(rings, scale, ahead);
+    this.props.configure(rings, scale, ahead, title);
   }
 
   /**

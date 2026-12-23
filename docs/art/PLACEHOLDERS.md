@@ -21,14 +21,14 @@ Where each row comes from:
 | [Creatures](#creatures) | 0 | 0 | [making-assets.md](making-assets.md#creatures-and-bosses) |
 | [Bosses](#bosses) | 0 | 0 | [making-assets.md](making-assets.md#creatures-and-bosses) |
 | [Characters](#characters) | 0 | 0 | [making-assets.md](making-assets.md#characters) |
-| [Buildings and structures](#buildings-and-structures) | 29 | 1 | [making-assets.md](making-assets.md#buildings-and-world-props) |
+| [Buildings and structures](#buildings-and-structures) | 13 | 15 | [making-assets.md](making-assets.md#buildings-and-world-props) |
 | [Props and interactables](#props-and-interactables) | 61 | 1 | [making-assets.md](making-assets.md#buildings-and-world-props) |
 | [Held and worn items](#held-and-worn-items) | 23 | 0 | [making-assets.md](making-assets.md#held-and-worn-items) |
 | [Item icons](#item-icons) | 94 | 0 | [making-assets.md](making-assets.md#item-icons) |
 | [Visual effects](#visual-effects) | 28 | 0 | [making-assets.md](making-assets.md#visual-effects) |
 | [Sounds and music](#sounds-and-music) | 44 | 0 | [making-assets.md](making-assets.md#sounds-and-music) |
 | [Interface](#interface) | 1 | 0 | [making-assets.md](making-assets.md#interface) |
-| **Total** | **280** | **2** | |
+| **Total** | **264** | **16** | |
 
 Built by another workstream, so not placeholders here: `ui_lucidity_meter` (pacha-dream), `ui_bark_bubble` (pacha-npc-routes), `ui_mastery_ranks` (pacha-growth), `ui_ley_compass` (pacha-growth).
 
@@ -58,34 +58,32 @@ How to make one: [making-assets.md](making-assets.md#buildings-and-world-props).
 |---|---|---|---|---|---|
 | `bld_cairns` | HD brief: Frostspine high ridges | the `mtn_boulder_flat` prop stands in (world-src/mountains) | placeholder | Hollis's cairns (×4): 1 m base, 1.6 m tall | `bld_cairns` |
 | `bld_dream_stairs` | HD brief: Sproutvale (dream) | drawn by code (src/content/dream.ts, src/render/views/DreamViews.ts) | placeholder | Dream Stairs: a 60 m climb from Watchtower Hill into the sky, treads 2.4 m wide | `bld_dream_stairs` |
-| `bld_dreamgate` | pack dreamersPath; quests "The Deep Door"; HD brief: Rootdeep (Echo Pit) | an interactable object whose model `bld_dreamgate` no view draws: the default tome on a stand (pack dreamersPath) | placeholder | The Dreamgate: 4 m wide, 6 m tall, 1.5 m deep, set in the pit wall | `bld_dreamgate` |
+| `bld_dreamgate` | pack dreamersPath; quests "The Deep Door"; HD brief: Rootdeep (Echo Pit) | Regional building model; an interactable object drawn by the `bld_dreamgate` view (pack dreamersPath) | real: `models/props/rootdeep_dreamgate.glb` | The Dreamgate: 4 m wide, 6 m tall, 1.5 m deep, set in the pit wall | `bld_dreamgate` |
 | `bld_emberbloom_set` | world pacha; HD brief: Pacha, the Emberbloom Fields (east) | greybox GLB `models/props/pacha_ember_flowers.glb`; greybox GLB `models/props/pacha_ember_vent.glb` | placeholder | Emberbloom Fields set: a kit of 8–12 pieces for a 200 × 250 m land | `bld_emberbloom_set` |
-| `bld_eyrie_camp` | HD brief: Frostspine, the Eyrie shelf | the `market_stall` prop stands in (world-src/mountains) | placeholder | Eyrie camp: a 6 × 5 m shelf: one tent, rope gear | `bld_eyrie_camp` |
-| `bld_fennel_workshop` | world pacha; HD brief: Pacha, the Waking Glade | greybox GLB `models/props/pacha_fennel_workshop.glb` | placeholder | Fennel's workshop: a hollow tree 7 m across, 9 m tall | `bld_fennel_workshop` |
-| `bld_foundry` | HD brief: Bellmere Old Town | the `town_house_blue` mesh stands in (kind `bellmere_foundry`, world-src/town) | placeholder | Tolly's foundry: 8 × 10 m footprint, 7 m walls, chimney to 12 m | `bld_foundry` |
+| `bld_eyrie_camp` | world mountains; HD brief: Frostspine, the Eyrie shelf | Regional building model | real: `models/props/mountains_eyrie_camp.glb` | Eyrie camp: a 6 × 5 m shelf: one tent, rope gear | `bld_eyrie_camp` |
+| `bld_fennel_workshop` | world pacha; HD brief: Pacha, the Waking Glade | Regional building model | real: `models/props/pacha_fennel_workshop.glb` | Fennel's workshop: a hollow tree 7 m across, 9 m tall | `bld_fennel_workshop` |
+| `bld_foundry` | world town; HD brief: Bellmere Old Town | Regional building model | real: `models/props/bellmere_foundry.glb` | Tolly's foundry: 8 × 10 m footprint, 7 m walls, chimney to 12 m | `bld_foundry` |
 | `bld_heartwood_tree` | world pacha; HD brief: Pacha, the centre | Retired greybox | real: `models/props/pacha_heartwood_tree.glb` | The Heartwood: a hollow tree 60 m tall, trunk 26 m across; the arena inside 22 m across | `bld_heartwood_tree` |
 | `bld_hidden_groves` | world pacha; HD brief: Pacha (the Glade and each land) | greybox GLB `models/props/pacha_hedge_wall.glb`; greybox GLB `models/props/pacha_illusion_hedge.glb` | placeholder | Hidden groves (×5): each a 15–20 m glade | `bld_hidden_groves` |
 | `bld_illusion_wall` | world pacha; pack pacha; HD brief: Pacha (the Glade, the lands, the Library) | greybox GLB `models/props/pacha_hedge_wall.glb`; greybox GLB `models/props/pacha_illusion_hedge.glb` | placeholder | Illusion wall: cliff or hedge stretches 6–12 m long, 4–8 m tall | `bld_illusion_wall` |
 | `bld_jay_nest` | HD brief: Bellmere clock tower roof | the `grove_hay` mesh stands in (kind `bellmere_jay_nest`, world-src/town) | placeholder | The Jays' nest: 5 m across, 1.8 m tall, on the roof's slope | `bld_jay_nest` |
-| `bld_mistwatch_camp` | HD brief: Veilfalls, Lowveil | named in code, no look of its own yet | placeholder | Mistwatch camp: a 25 × 20 m camp: 3 tents, a rack, a cookfire, a lookout post | `bld_mistwatch_camp` |
-| `bld_moonlit_library` | world pacha; HD brief: Pacha, north-west | greybox GLB `models/props/pacha_floating_tomes.glb`; greybox GLB `models/props/pacha_library_shelf.glb`; greybox GLB `models/props/pacha_library_wall.glb` | placeholder | The Moonlit Library: a roofless library ~60 × 40 m, walls 6–14 m | `bld_moonlit_library` |
+| `bld_mistwatch_camp` | world waterfalls; HD brief: Veilfalls, Lowveil | Regional building model | real: `models/props/mistwatch_tent.glb` | Mistwatch camp: a 25 × 20 m camp: 3 tents, a rack, a cookfire, a lookout post | `bld_mistwatch_camp` |
+| `bld_moonlit_library` | world pacha; HD brief: Pacha, north-west | Regional building model | real: `models/props/pacha_library_wall.glb` | The Moonlit Library: a roofless library ~60 × 40 m, walls 6–14 m | `bld_moonlit_library` |
 | `bld_rimepetal_set` | world pacha; HD brief: Pacha, the Rimepetal Mire (west, low) | greybox GLB `models/props/pacha_frozen_pool.glb`; greybox GLB `models/props/pacha_ice_petals.glb` | placeholder | Rimepetal Mire set: a kit of 8–12 pieces for a 200 × 250 m land | `bld_rimepetal_set` |
-| `bld_root_bridges` | world pacha; HD brief: Pacha, the chasms to the Heartwood | greybox GLB `models/props/pacha_root_bridge.glb` | placeholder | Root bridges (×4): each 4 m wide, 40–70 m long | `bld_root_bridges` |
+| `bld_root_bridges` | world pacha; HD brief: Pacha, the chasms to the Heartwood | Regional building model | real: `models/props/pacha_root_bridge.glb` | Root bridges (×4): each 4 m wide, 40–70 m long | `bld_root_bridges` |
 | `bld_root_walls` | HD brief: Pacha, the four lands' gates | drawn by code (src/content/packs/pacha/region.ts, src/render/views/BossViews.ts) | placeholder | Root walls (×4): each 12 m wide, 8 m tall, 2 m thick | `bld_root_walls` |
 | `bld_signal_fire` | pack frostspine; world mountains; quests "The Watch Fire"; HD brief: Frostspine, the Ruined Watch | an interactable object drawn by the `beacon` view (pack frostspine) | placeholder | Signal fire: an iron brazier 1.6 m across on the tower top | `bld_signal_fire` |
 | `bld_singing_ice` | pack frostspine; world mountains; quests "The Frozen Song"; HD brief: Frostspine, the gorge saddle | the `alpine_prism_spire` prop stands in (world-src/mountains); an interactable object whose model `bld_singing_ice` no view draws: the default tome on a stand (pack frostspine) | placeholder | The singing ice: a 4 m wide, 8 m tall formation | `bld_singing_ice` |
 | `bld_sky_tear` | pack dreamersPath; HD brief: Sproutvale (dream) | drawn by code (src/content/packs/dreamersPath.ts) | placeholder | The Sky Tear: a rift 40 m tall, 18 m wide, over a 6 × 4 m ledge | `bld_sky_tear` |
-| `bld_spellbook_stall` | world pacha; HD brief: Pacha, the Spire's foot | greybox GLB `models/props/pacha_spellbook_stall.glb` | placeholder | The Spellbook (shop): 6 × 3 m, 3.5 m tall | `bld_spellbook_stall` |
-| `bld_spellcourt` | world pacha; HD brief: Pacha, south | greybox GLB `models/props/pacha_spellcourt.glb`; greybox GLB `models/props/pacha_target_post.glb` | placeholder | The Spellcourt: a 40 m practice ground: 5 rune circles 6 m across, 8 target posts | `bld_spellcourt` |
-| `bld_sprig_hut` | HD brief: Willowrun hamlet | the `grove_shed` mesh stands in (kind `willow_sprig_hut`, world-src/river) | placeholder | Doctor Sprig's hut: 5 × 5 m, 4.5 m to the ridge | `bld_sprig_hut` |
+| `bld_spellbook_stall` | world pacha; HD brief: Pacha, the Spire's foot | Regional building model | real: `models/props/pacha_spellbook_stall.glb` | The Spellbook (shop): 6 × 3 m, 3.5 m tall | `bld_spellbook_stall` |
+| `bld_spellcourt` | world pacha; HD brief: Pacha, south | Regional building model | real: `models/props/pacha_spellcourt.glb` | The Spellcourt: a 40 m practice ground: 5 rune circles 6 m across, 8 target posts | `bld_spellcourt` |
+| `bld_sprig_hut` | world river; HD brief: Willowrun hamlet | Regional building model | real: `models/props/river_sprig_hut.glb` | Doctor Sprig's hut: 5 × 5 m, 4.5 m to the ridge | `bld_sprig_hut` |
 | `bld_storm_stone` | HD brief: Willowrun hilltop | the `sproutvale_waystone` mesh stands in (kind `willow_storm_stone`, world-src/river) | placeholder | Storm stone: 1.6 m wide, 5 m tall | `bld_storm_stone` |
 | `bld_stormthistle_set` | world pacha; HD brief: Pacha, the Stormthistle Heights (north-east, high) | greybox GLB `models/props/pacha_storm_rock.glb`; greybox GLB `models/props/pacha_thistle_spire.glb` | placeholder | Stormthistle Heights set: a kit of 8–12 pieces for a 200 × 250 m land | `bld_stormthistle_set` |
-| `bld_tarnhollow_inn` | HD brief: Frostspine, Tarnhollow | the `town_house_red` prop stands in (world-src/mountains) | placeholder | Tarnhollow inn: 12 × 10 m, two storeys, 11 m to the ridge | `bld_tarnhollow_inn` |
-| `bld_warden_arenas` | world pacha; HD brief: Pacha, one in each land | greybox GLB `models/props/pacha_arena_ember.glb`; greybox GLB `models/props/pacha_arena_frost.glb`; greybox GLB `models/props/pacha_arena_ink.glb`; greybox GLB `models/props/pacha_arena_storm.glb` | placeholder | Warden arenas (×4): each a 30 m ring | `bld_warden_arenas` |
-| `bld_weir_sluice` | HD brief: Willowrun weir | the `town_canal_wall` mesh stands in (kind `willow_weir_sluice`, world-src/river) | placeholder | Weir and sluice: 14 m across the river, 3 m tall, lever post 2 m | `bld_weir_sluice` |
-| `bld_wizards_spire` | world pacha; HD brief: Pacha, the Waking Glade | greybox GLB `models/props/pacha_wizards_spire.glb` | placeholder | The Grand Wizard's Spire: 12 m base, 40 m tall, outside stair 1.6 m wide | `bld_wizards_spire` |
-| `pacha_mist_bridge` | world pacha | greybox GLB `models/props/pacha_mist_bridge.glb` | placeholder | A stone bridge across a mist chasm, into a land. Its root wall stands on the far end. | — |
-| `pacha_moon_gate` | world pacha | greybox GLB `models/props/pacha_moon_gate.glb` | placeholder | The arch over the Dreamgate's Pacha end. | — |
+| `bld_tarnhollow_inn` | world mountains; HD brief: Frostspine, Tarnhollow | Regional building model | real: `models/props/mountains_tarnhollow_inn.glb` | Tarnhollow inn: 12 × 10 m, two storeys, 11 m to the ridge | `bld_tarnhollow_inn` |
+| `bld_warden_arenas` | world pacha; HD brief: Pacha, one in each land | Regional building model | real: `models/props/pacha_arena_ember.glb` | Warden arenas (×4): each a 30 m ring | `bld_warden_arenas` |
+| `bld_weir_sluice` | world river; HD brief: Willowrun weir | Regional building model | real: `models/props/river_sluice.glb` | Weir and sluice: 14 m across the river, 3 m tall, lever post 2 m | `bld_weir_sluice` |
+| `bld_wizards_spire` | world pacha; HD brief: Pacha, the Waking Glade | Regional building model | real: `models/props/pacha_wizards_spire.glb` | The Grand Wizard's Spire: 12 m base, 40 m tall, outside stair 1.6 m wide | `bld_wizards_spire` |
 
 ## Props and interactables
 
