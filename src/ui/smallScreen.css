@@ -52,7 +52,8 @@
   #screen-settings .shrine-slider input { height: 44px; margin-top: -8px; outline-offset: -8px; touch-action: pan-y; }
   .shrine-slider input::-webkit-slider-thumb { width: 18px; height: 18px; transform: translateY(-7px) rotate(45deg); }
   .shrine-slider input::-moz-range-thumb { width: 18px; height: 18px; }
-  /* Back stays in reach while the rows scroll under it. */
+  /* Back stays in reach while the rows scroll under it; one that is scrolled into view (a pad's focus) stops above it. */
+  #screen-settings .book-page { scroll-padding-bottom: 50px; }
   #screen-settings .book-page > .btn:last-child { position: sticky; bottom: -5px; z-index: 1; flex-shrink: 0; background: #e3d0b3; }
   #screen-replace { padding: 12px; }
 
