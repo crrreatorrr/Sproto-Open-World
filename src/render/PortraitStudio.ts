@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { AssetLoader, ModelInstance } from '../assets/AssetLoader';
 import { MODELS, type ModelEntry, type ModelKey } from '../assets/manifest';
 import { NPCS } from '../content/npcs';
+import { bindPortrait, isPortrait, portraitSeed, posePortrait } from './fx/portrait';
 import { Animator } from './anim/Animator';
 import { bindCondorTrails } from './views/condorTrails';
 import { NPC_TINTS } from './views/RpgViews';
@@ -40,6 +41,7 @@ interface Sitter {
   model: ModelInstance;
   animator: Animator;
   materials: THREE.Material[];
+  face?: { pose: THREE.Vector3; seed: number; time: number };
 }
 
 /**
@@ -117,6 +119,10 @@ export class PortraitStudio {
     if (this.wait > 0) return;
     this.wait = 1 / REDRAW_HZ;
     s.animator.update(this.pending);
+    if (s.face) {
+      s.face.time += this.pending;
+      posePortrait(s.face.pose, s.face.time, s.face.seed);
+    }
     this.pending = 0;
     this.draw();
   }
@@ -127,9 +133,15 @@ export class PortraitStudio {
       model.dispose();
       return;
     }
-    const materials = tintModel(model.root, NPC_TINTS[key]);
+    const portrait = isPortrait(key);
+    const materials = tintModel(model.root, NPC_TINTS[key] ?? (portrait ? 0xffffff : undefined));
+    const paint = materials.find(m => m.map);
+    const face = portrait && paint
+      ? { pose: bindPortrait(paint, key), seed: portraitSeed(this.speaker), time: 0 }
+      : undefined;
     const animator = new Animator(model.root, model.clips);
     if (animator.has('flight')) animator.loop('flight', 1, 0);
+    else if (key === 'npc_nobu' && animator.has('greet')) animator.loop('greet', 1, 0);
     else if (animator.has('idle')) animator.loop('idle', 1, 0);
     animator.update(0);
     this.scene.add(model.root);
@@ -138,11 +150,15 @@ export class PortraitStudio {
       bindCondorTrails(model.root);
       this.camera.position.set(0.37, 0.13, 1.05);
       this.camera.lookAt(0, 0, 0.18);
+    } else if (key === 'npc_nobu') {
+      // Frame the ears, projecting muzzle and kerchief together.
+      this.camera.position.set(-0.51, 0.93, 2.05);
+      this.camera.lookAt(0, 0.85, 0.49);
     } else if (key === 'npc_gorilla') {
       // The muzzle projects forward of the chest in the four-point stance.
       this.camera.position.set(0.48, 1.44, 2.79);
       this.camera.lookAt(0, 1.31, 0.84);
-    } else this.frameFace(model.root, (MODELS[key] as ModelEntry).fitHeight ?? 1.8);
+    } else this.frameFace(model.root, (MODELS[key] as ModelEntry).fitHeight ?? NPCS[this.speaker]?.body.height ?? 1.8);
     try {
       // The studio's lights make their own shader variants: build them without stalling a frame.
       await this.renderer.compileAsync(this.scene, this.camera);
@@ -155,7 +171,7 @@ export class PortraitStudio {
       for (const m of materials) m.dispose();
       return;
     }
-    this.sitter = { model, animator, materials };
+    this.sitter = { model, animator, materials, face };
     this.wait = 0;
   }
 
@@ -165,13 +181,15 @@ export class PortraitStudio {
     root.traverse((o) => {
       if (!head && (o as THREE.Bone).isBone && /head$/i.test(o.name)) head = o;
     });
-    const headY = head ? (head as THREE.Object3D).getWorldPosition(new THREE.Vector3()).y : top * 0.8;
+    // A quadruped's head can be well forward of its root between the hooves.
+    const pivot = head ? (head as THREE.Object3D).getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(0, top * .8, 0);
+    const headY = pivot.y;
     const span = Math.max(0.2, top - headY);
     const aimY = headY + span * 0.42;
     const view = Math.max(0.5, span * 1.75);
     const dist = view / 2 / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-    this.camera.position.set(Math.sin(0.22) * dist, aimY + 0.04, Math.cos(0.22) * dist);
-    this.camera.lookAt(0, aimY, 0);
+    this.camera.position.set(pivot.x + Math.sin(0.22) * dist, aimY + 0.04, pivot.z + Math.cos(0.22) * dist);
+    this.camera.lookAt(pivot.x, aimY, pivot.z);
   }
 
   private draw(): void {
@@ -230,7 +248,7 @@ export class PortraitStudio {
 }
 
 /** Give a model its own tinted copies of its materials (the template's are shared). */
-function tintModel(root: THREE.Object3D, tint: number | undefined): THREE.Material[] {
+function tintModel(root: THREE.Object3D, tint: number | undefined): THREE.MeshStandardMaterial[] {
   if (tint === undefined) return [];
   const color = new THREE.Color(tint);
   const copies = new Map<THREE.Material, THREE.MeshStandardMaterial>();

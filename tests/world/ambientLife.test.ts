@@ -21,8 +21,17 @@ function fixture(): GLTF {
   return { scene, animations: [clip] } as GLTF;
 }
 
+function asset(path: string): GLTF {
+  if (!/\/(hen|glow_snail)\.glb$/.test(path)) return fixture();
+  const geometry = new THREE.BoxGeometry();
+  geometry.setAttribute('color', geometry.getAttribute('normal').clone());
+  const scene = new THREE.Group();
+  scene.add(new THREE.Mesh(geometry, new THREE.MeshBasicMaterial()));
+  return { scene, animations: [] } as unknown as GLTF;
+}
+
 function helper() {
-  const load = vi.fn(async () => fixture());
+  const load = vi.fn(async (path: string) => asset(path));
   const warm = vi.fn(async () => {});
   const life = new AmbientLife(load, warm);
   return { life, load, warm };
@@ -44,7 +53,11 @@ describe('ambient wildlife', () => {
     const { life, load, warm } = helper();
     life.update(243, 66, false, 'low', false, 1, ground);
     await settle();
-    expect(load).toHaveBeenCalledExactlyOnceWith('assets/models/life/orchard-butterfly.glb');
+    expect(load.mock.calls.map(([path]) => path).sort()).toEqual([
+      'assets/models/life/hen.glb', 'assets/models/life/orchard-butterfly.glb',
+    ]);
+    const hen = life.root.getObjectByName('animal:hen') as THREE.InstancedMesh;
+    expect(hen.geometry).toBeInstanceOf(THREE.BoxGeometry);
     expect(warm).toHaveBeenCalledOnce();
     life.update(243, 66, false, 'low', false, 1.05, ground);
     const meshes = life.root.children[0].children as THREE.InstancedMesh[];
@@ -73,7 +86,9 @@ describe('ambient wildlife', () => {
     expect(life.stats().visible).toBe(0);
     await settle();
     life.update(4276, 178, true, 'high', false, 1.06, ground);
-    expect(load).toHaveBeenLastCalledWith('assets/models/life/rootdeep-firefly.glb');
+    expect(load.mock.calls.slice(-2).map(([path]) => path).sort()).toEqual([
+      'assets/models/life/glow_snail.glb', 'assets/models/life/rootdeep-firefly.glb',
+    ]);
     expect(life.stats().visible).toBeGreaterThan(0);
     expect(life.stats().visible).toBeLessThanOrEqual(LIFE_MAX);
     expect(life.stats().draws).toBe(3);
@@ -117,12 +132,15 @@ describe('ambient wildlife', () => {
     const loaded = fixture();
     const geometry = (loaded.scene.children[0] as THREE.Mesh).geometry;
     const released = vi.spyOn(geometry, 'dispose');
-    const life = new AmbientLife(async () => loaded, async () => {});
+    const hen = asset('assets/models/life/hen.glb');
+    const releasedHen = vi.spyOn((hen.scene.children[0] as THREE.Mesh).geometry, 'dispose');
+    const life = new AmbientLife(async path => path.endsWith('/hen.glb') ? hen : loaded, async () => {});
     life.update(243, 66, false, 'high', false, 1, ground);
     life.dispose();
     await settle();
     expect(life.root.children.length).toBe(0);
     expect(life.stats().loaded).toBe(0);
     expect(released).toHaveBeenCalledOnce();
+    expect(releasedHen).toHaveBeenCalledOnce();
   });
 });

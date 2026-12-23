@@ -8,4 +8,6 @@
  * Apart from manifest.ts because only the deferred placeholder chunk reads it (and the bake): code the
  * chunk shared with App and the late views would be split out of App by the bundler.
  */
-export const EXPANSION_FILES: Readonly<Record<string, string>> = {};
+export const EXPANSION_FILES: Readonly<Record<string, string>> = {
+  prop_lost_lamb: 'models/life/lost_lamb.glb',
+};

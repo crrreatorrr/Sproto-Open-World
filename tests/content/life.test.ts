@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { MODELS, type ModelKey } from '../../src/assets/manifest';
 import { DIALOGUE, DIALOGUE_LINE_LIMIT, type DialogueGraph } from '../../src/content/dialogue';
 import { ITEMS } from '../../src/content/items';
 import { travelFlag } from '../../src/content/life';
@@ -9,11 +10,14 @@ import { NPCS } from '../../src/content/npcs';
 import { OBJECTS } from '../../src/content/objects';
 import { LIFE_ANIMALS, LIFE_DIALOGUE, LIFE_NPCS, LIFE_QUESTS, LIFE_REGION } from '../../src/content/packs/life';
 import { QUESTS, type Condition, type Effect } from '../../src/content/quests';
+import { TICK_HZ } from '../../src/content/tuning';
 import { CROWD_SPOTS } from '../../src/content/world/crowds';
-import type { CellData, RegionManifest } from '../../src/content/world/format';
+import { cellColliders, decodeCellBin } from '../../src/content/world/codec';
+import { cellOf, type CellData, type RegionManifest } from '../../src/content/world/format';
 import { REGIONS, regionAt, type RegionId } from '../../src/content/world/regions';
 import type { RegionContent } from '../../src/content/world/sproutvaleContent';
-import { evs, stand, tick1, village } from '../sim/m3Helpers';
+import { WORLD_CONTENT } from '../../src/content/world/worldContent';
+import { choose, evs, interact, stand, tick1, village } from '../sim/m3Helpers';
 import { bakedGround } from './bakedGround';
 
 /**
@@ -35,14 +39,108 @@ const travellers = Object.values(LIFE_NPCS).filter((n) => n.travel);
 const BARK_LIMIT = 80;
 
 describe('life: residents and travellers', () => {
-  it('30 people, each placed once, with an npc_<id> model and their own dialogue', () => {
-    expect(Object.keys(LIFE_NPCS)).toHaveLength(30);
+  it('32 people, each placed once, with an npc_<id> model and their own dialogue', () => {
+    expect(Object.keys(LIFE_NPCS)).toHaveLength(32);
     expect(npcs.map((n) => n.id).sort()).toEqual(Object.keys(LIFE_NPCS).sort());
     for (const n of Object.values(LIFE_NPCS)) {
       expect(n.model, n.id).toBe(`npc_${n.id}`);
       expect(NPCS[n.id], n.id).toBe(n);
       expect(graphOf(n.id), n.id).toBeDefined();
       expect(placed(n.id)!.npc, n.id).toBe(n.id);
+    }
+  });
+
+  it('the wardens patrol separate sides of a secluded clearing in the Frostspine', async () => {
+    const wardens = [placed('rowan')!, placed('alder')!];
+    const [a, b] = wardens.map(n => n.pos);
+    const separation = Math.hypot(a[0] - b[0], a[2] - b[2]);
+    expect(separation).toBeGreaterThanOrEqual(8);
+    expect(separation).toBeLessThanOrEqual(12);
+    const [cx, cz] = cellOf(a[0], a[2]);
+    const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/world/mountains/region.json'), 'utf8')) as RegionManifest;
+    const cell = manifest.cells.find(c => c.cx === cx && c.cz === cz)!;
+    const { heights } = decodeCellBin(fs.readFileSync(path.join(ROOT, 'public', cell.bin)), manifest.heightRange);
+    const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'public', cell.json), 'utf8')) as CellData;
+    const neighbours = [...WORLD_CONTENT.npcs, ...WORLD_CONTENT.enemies, ...WORLD_CONTENT.camps]
+      .filter(other => !wardens.some(n => n.id === other.id));
+    const { w, prog, p } = await village({ populate: false });
+    try {
+      w.loadCell(cellColliders(data, heights, manifest));
+      w.populateWorld({
+        npcs: wardens,
+        shrines: [], chests: [], enemies: [], triggers: [],
+      });
+      for (const { id, pos: [x, y, z] } of wardens) {
+        const route = LIFE_NPCS[id].route!;
+        expect(route.points[0]).toEqual([x, z]);
+        expect(route.points.length).toBeGreaterThanOrEqual(3);
+        expect(regionAt(x, z).id).toBe('mountains');
+        expect(ground.heightAt(x, z)).toBeCloseTo(y, 1);
+        expect(y).toBeGreaterThan(100);
+        for (const [px, pz] of route.points) {
+          expect(cellOf(px, pz)).toEqual([cx, cz]);
+          expect(Math.hypot(x - px, z - pz)).toBeLessThanOrEqual(4);
+          expect(Math.min(...neighbours.map(n => Math.hypot(px - n.pos[0], pz - n.pos[2])))).toBeGreaterThan(90);
+          expect(ground.waterEdge(px, pz)).toBeGreaterThan(50);
+          expect(ground.propEdge(px, pz)).toBeGreaterThan(5);
+          expect(Math.abs(ground.heightAt(px, pz)! - y)).toBeLessThan(0.25);
+        }
+        w.teleportPlayer(0, { x, y: y + 0.05, z: z - 2 });
+        p.tf.yaw = p.tf.prevYaw = 0;
+        for (let i = 0; i < 12; i++) tick1(w);
+        tick1(w, interact());
+        expect(prog().dialogue).toMatchObject({ npc: id, node: 'hello' });
+        tick1(w, choose(0));
+        expect(prog().dialogue?.node).toBe(id === 'rowan' ? 'tracks' : 'watch');
+        tick1(w, choose(0));
+        expect(prog().dialogue).toBeNull();
+        expect(w.locate(id)).toMatchObject({ x, z });
+        // The optional drill returns control without moving the warden during dialogue.
+        tick1(w, interact());
+        tick1(w, choose(1));
+        expect(prog().dialogue).toEqual({ npc: id, node: 'drill' });
+        tick1(w, choose(0));
+        expect(prog().dialogue).toBeNull();
+        expect(w.locate(id)).toMatchObject({ x, z });
+      }
+      // Step away after the demonstrations and check every leg against the actual terrain and props.
+      w.teleportPlayer(0, { x: 113, y: ground.heightAt(113, 2054)! + 0.05, z: 2054 });
+      const circuits = wardens.map(({ id }) => {
+        const points = LIFE_NPCS[id].route!.points;
+        return { id, left: [...points.slice(1), points[0]] };
+      });
+      let interrupted = false;
+      for (let i = 0; i < 75 * TICK_HZ && circuits.some(c => c.left.length); i++) {
+        tick1(w);
+        for (const { id, left } of circuits) {
+          if (!left.length) continue;
+          const pos = w.locate(id)!;
+          const [x, y, z] = placed(id)!.pos;
+          const distance = Math.hypot(pos.x - x, pos.z - z);
+          expect(distance).toBeLessThan(3.25);
+          if (!interrupted && id === 'rowan' && distance > 1) {
+            interrupted = true;
+            const stop = { ...pos };
+            w.teleportPlayer(0, { x: stop.x, y: y + 0.1, z: stop.z - 2 });
+            p.tf.yaw = p.tf.prevYaw = 0;
+            tick1(w, interact());
+            tick1(w, choose(1));
+            expect(prog().dialogue).toEqual({ npc: id, node: 'drill' });
+            tick1(w, choose(0));
+            for (let j = 0; j < 3.5 * TICK_HZ; j++) tick1(w);
+            expect(w.locate(id)).toEqual(stop);
+            w.teleportPlayer(0, { x: 113, y: ground.heightAt(113, 2054)! + 0.05, z: 2054 });
+          }
+          if (Math.hypot(pos.x - left[0][0], pos.z - left[0][1]) < 0.05) left.shift();
+        }
+      }
+      expect(interrupted).toBe(true);
+      for (const { id, left } of circuits) {
+        expect(left, id).toEqual([]);
+        expect(MODELS[LIFE_NPCS[id].model as ModelKey]).toMatchObject({ clips: ['idle', 'walk', 'attack', 'turnLeft', 'turnRight'] });
+      }
+    } finally {
+      w.dispose();
     }
   });
 
@@ -64,7 +162,7 @@ describe('life: residents and travellers', () => {
     expect(travellers.map((n) => n.id).sort()).toEqual(['bard_tamberly', 'mags_pedlar', 'postie_clover']);
     const stops = travellers.flatMap((n) => n.travel!.stops);
     expect(triggers.map((t) => t.id).sort()).toEqual([...stops].sort());
-    expect(residents.length).toBe(27);
+    expect(residents.length).toBe(29);
   });
 
   it('every graph keeps its lines short and every entry points at a node', () => {
@@ -96,7 +194,7 @@ describe('life: the dialogue is the draft', () => {
     for (const r of draft.bard_tamberly.entry) {
       for (const c of r.if ?? []) if ('flag' in c && c.flag === 'bard.stop') Object.assign(c, { flag: travelFlag('bard_tamberly'), value: (c.value ?? 0) - 1 });
     }
-    expect(Object.keys(draft)).toHaveLength(32);
+    expect(Object.keys(draft)).toHaveLength(34);
     expect(LIFE_DIALOGUE).toEqual(draft);
   });
 });

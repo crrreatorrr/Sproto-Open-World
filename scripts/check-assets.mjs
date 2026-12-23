@@ -107,7 +107,28 @@ const SHOOTER_CLIPS = ['aim', 'hold', 'shoot', 'reload', 'slide', 'dash', 'aim_1
 const CLASS_CLIPS = [...PLAYER_CLIPS, ...SHOOTER_CLIPS];
 const GUNS = ['mg', 'shotgun', 'sniper', 'bazooka', 'raygun', 'bigbullets', 'duckgun', 'handgun', 'machinepistol'].map((id) => `models/guns/gun_${id}.glb`);
 /** Files made by this repo's own pipelines (not copied from a sibling). */
+function populationCap(rel) {
+  if (rel.startsWith('models/npcs/')) return 6000;
+  if (rel.startsWith('models/life/crowd_')) return 1200;
+  if (rel.endsWith('/lost_lamb.glb')) return 800;
+  return /\/(bee|bat|glow_snail)\.glb$/.test(rel) ? 400 : 650;
+}
+const RESIDENT_ART = new Set(JSON.parse(fs.readFileSync('art/tools/residents/files.json','utf8')));
+for (const file of RESIDENT_ART) {
+  if (file.startsWith('models/npcs/')) {
+    REQUIRED_CLIPS[file] = /npc_(rowan|alder)\.glb$/.test(file) ? ['idle', 'walk', 'attack', 'turnLeft', 'turnRight']
+      : file.endsWith('/npc_nobu.glb') ? ['idle', 'greet', 'walk', 'sniff', 'look']
+      : file.endsWith('/npc_talking_mushrooms.glb') ? ['idle'] : ['idle', 'walk'];
+  } else if (!file.startsWith('models/life/crowd_')) {
+    const movement = /\/(bee|bat|eagle)\.glb$/.test(file) ? 'fly'
+      : /\/(koi|salmon|canal_fish|jump_fish)\.glb$/.test(file) ? 'swim'
+      : /\/(frog|rabbit|snow_hare|squirrel|marmot)\.glb$/.test(file) ? 'hop'
+      : file.endsWith('/glow_snail.glb') ? 'crawl' : 'walk';
+    REQUIRED_CLIPS[file] = ['idle', movement];
+  }
+}
 const OWN = new Set([
+  ...RESIDENT_ART,
   // Original Moonlit Shrine menu paintings.
   'menus/shrine.webp', 'menus/astrolabe.webp', 'menus/quest-book.webp', 'menus/settings-book.webp','textures/environment/brush-grain.jpg', 'models/characters/player.glb', 'models/characters/player.melee.json', 'models/mounts/pepe_bull.glb', 'models/staffs/staff_rootcleaver.glb', 'models/staffs/staff_brick_phone.glb', 'models/gear/jetpack.glb', 'models/npcs/condor.glb', 'models/npcs/gorilla.glb', 'IMPORTED.json', ...CLASS_BODIES, ...GUNS, ...Object.keys(BATCH5), ...Object.keys(BATCH6)]);
 /**
@@ -150,6 +171,7 @@ const fail = (msg) => {
   console.error(`check-assets: ${msg}`);
   failures++;
 };
+for (const rel of RESIDENT_ART) if (!fs.existsSync(path.join(ROOT, rel))) fail(`${rel}: resident art missing`);
 for (const rel of LIFE_MODELS) if (!fs.existsSync(path.join(ROOT, rel))) fail(`${rel}: ambient model missing`);
 for (const [rel, s] of OWNED_AUDIO) {
   if (!fs.existsSync(path.join(ROOT, rel))) fail(`${rel}: listed in the sound manifest (${s.id}) but missing`);
@@ -181,8 +203,60 @@ for (const rel of walk(ROOT)) {
       tris += (idx ? idx.getCount() : prim.getAttribute('POSITION').getCount()) / 3;
     }
   }
-  const cap = CAPS.find(([re]) => re.test(rel))?.[1];
+  // Pacha HD brief §10.8 gives these instanced sets their own caps.
+  // Retain the original 400-triangle fallback for other ambient art.
+  const cap = RESIDENT_ART.has(rel) ? populationCap(rel) : CAPS.find(([re]) => re.test(rel))?.[1];
   if (cap && tris > cap) fail(`${rel}: ${tris} triangles, cap ${cap}`);
+  if (RESIDENT_ART.has(rel)) {
+    const root = doc.getRoot();
+    const parts = root.listMeshes().flatMap(m => m.listPrimitives());
+    if (!tris || parts.length !== 1 || !parts[0].getAttribute('COLOR_0')) fail(`${rel}: expected one painted mesh`);
+    const actor = !rel.startsWith('models/life/crowd_');
+    if (actor && rel.startsWith('models/life/')) {
+      const skin = root.listSkins()[0];
+      const joints = skin?.listJoints().length ?? 0;
+      const ids = parts[0]?.getAttribute('JOINTS_0');
+      const weights = parts[0]?.getAttribute('WEIGHTS_0');
+      if (!ids || !weights || joints < 3) fail(rel + ': incomplete wildlife skeleton');
+      else {
+        for (let i = 0; i < weights.getCount(); i++) {
+          const w = weights.getElement(i, []);
+          const total = w.reduce((sum, n) => sum+n, 0);
+          if (!(Math.abs(total-1) < .01) || ids.getElement(i, []).some(j => j >= joints)) {
+            fail(rel + ': invalid joint weights at vertex ' + i);
+            break;
+          }
+        }
+      }
+      for (const clip of root.listAnimations()) {
+        const moving = clip.listChannels().some(channel => {
+          const samples = channel.getSampler()?.getOutput();
+          if (!samples || samples.getCount() < 2) return false;
+          const first = samples.getElement(0, []);
+          for (let i = 1; i < samples.getCount(); i++) {
+            if (samples.getElement(i, []).some((n,j) => Math.abs(n-first[j]) > .0001)) return true;
+          }
+          return false;
+        });
+        if (!moving) fail(rel + ': static animation ' + clip.getName());
+      }
+    }
+    if (root.listSkins().length !== Number(actor)) fail(`${rel}: incorrect skin count`);
+    const mat = parts[0]?.getMaterial();
+    const glows = rel.endsWith('/npc_talking_mushrooms.glb');
+    const texture = mat?.getBaseColorTexture();
+    const size = texture?.getSize();
+    if (!parts[0]?.getAttribute('TEXCOORD_0') || mat?.getBaseColorTextureInfo()?.getTexCoord() !== 0
+        || texture?.getMimeType() !== 'image/webp' || texture.getURI() || !size || size.some(d => d > 256))
+      fail(`${rel}: expected one embedded WebP albedo up to 256 px on UV set 0`);
+    if (root.listTextures().length !== (glows ? 2 : 1)) fail(`${rel}: unexpected texture count`);
+    if (glows) {
+      const glow = mat?.getEmissiveTexture();
+      const lightSize = glow?.getSize();
+      if (!lightSize || lightSize.some(d => d > 128) || glow.getURI() || mat.getEmissiveTextureInfo()?.getTexCoord() !== 0)
+        fail(`${rel}: expected an embedded glow map up to 128 px on UV set 0`);
+    }
+  }
   if (LIFE_MODELS.includes(rel)) {
     const root = doc.getRoot();
     const primitives = root.listMeshes().flatMap((mesh) => mesh.listPrimitives());

@@ -3,7 +3,7 @@
 Status: **draft for owner approval.** Spec: expansion plan rev. 5, §2, §5.6, §10.8 (`docs/plans/2026-12-08-pacha-expansion-plan.md`).
 Writer: the "life" pack. Not in this file (another writer): Fizz, Mira, Spud and the Talking Mushrooms.
 
-- 30 people (32 graphs, counting the two bark graphs for Postie Clover and Lark), each with one **bark** and a 2-4 node **talk**.
+- 32 people (34 graphs, counting the two bark graphs for Postie Clover and Lark), each with one **bark** and a 2-4 node **talk**.
 - Every node text is 150 characters or fewer (`DIALOGUE_LINE_LIMIT`); every bark is 80 or fewer.
 - No existing character gets new lines. Existing characters are only *named* by residents (Granny Nod, Elder Pepe, Farmer Broccoli, Pip, Mayor Gilda and so on), never given a reply.
 - Tips point at real things in the spec: creature weaknesses from §5.1-§5.4 and §6.8, Ley Stones and dream secrets from §4.1 and §6.6, and hub locations from §5.1-§5.4.
@@ -567,6 +567,59 @@ pilgrim_sage: {
 
 ## The Frostspine
 
+### Rowan and Alder, the Trail Wardens (`npc_rowan`, `npc_alder`)
+
+The wardens walk separate circuits of a mountain clearing northwest of West Ridge Shrine. Rowan reads hare tracks on the east side. Alder listens for crows on the west.
+
+```ts
+rowan: {
+  id: 'rowan',
+  entry: [{ node: 'hello' }],
+  nodes: {
+    bark: { speaker: 'Rowan', text: 'Step lightly, friend. There are fresh tracks here.' },
+    hello: {
+      speaker: 'Rowan',
+      text: 'I’m Rowan, trail warden. See those prints in the grass? A hare crossed the ridge before dawn.',
+      choices: [
+        { text: 'How can you tell?', next: 'tracks' },
+        { text: 'Can I see you shoot?', next: 'drill' },
+      ],
+    },
+    drill: {
+      speaker: 'Rowan',
+      text: 'Stand clear of the bow. Watch my fingers as I let the string go.',
+    },
+    tracks: {
+      speaker: 'Rowan',
+      text: 'The long prints land ahead of the little ones. She stopped under that pine, then doubled back downhill.',
+    },
+  },
+},
+alder: {
+  id: 'alder',
+  entry: [{ node: 'hello' }],
+  nodes: {
+    bark: { speaker: 'Alder', text: 'Hold a moment. Listen for the crows.' },
+    hello: {
+      speaker: 'Alder',
+      text: 'I’m Alder. We rarely get visitors this high above West Ridge Shrine. The crows told me you were coming.',
+      choices: [
+        { text: 'How did they tell you?', next: 'watch' },
+        { text: 'Show me your spear drill.', next: 'drill' },
+      ],
+    },
+    drill: {
+      speaker: 'Alder',
+      text: 'Give me room. Watch how quickly the tip comes back to guard.',
+    },
+    watch: {
+      speaker: 'Alder',
+      text: 'One took flight, then another, all the way up the slope. A hawk would have sent them all up at once.',
+    },
+  },
+},
+```
+
 ### Herder Brindle (`npc_herder_brindle`)
 
 In the Lowpine Meadow, herding goats.
@@ -1065,7 +1118,7 @@ Rewards: Sprouts (suggest 100, XP 70) and a charm (`itm_splash_charm`, a placeho
 
 NPC graphs (the `npc_` prefix is dropped in the graph id; the spec's §10.8 ids stay as they are):
 
-`dill`, `bean`, `honey_pepe`, `baker_rye`, `fisher_reed`, `postie_clover`, `lark_busker`, `coral_fishmonger`, `ferro_boatman`, `miss_quill`, `sweeper_tib`, `tuck`, `suds`, `dock_kid_a`, `dock_kid_b`, `brushwell`, `brother_rake`, `pilgrim_sage`, `herder_brindle`, `old_rook`, `ice_fisher_a`, `ice_fisher_b`, `easel`, `splash`, `knotwell`, `old_murmur`, `truffle`, `wick`, `bard_tamberly`, `mags_pedlar`
+`dill`, `bean`, `honey_pepe`, `rowan`, `alder`, `baker_rye`, `fisher_reed`, `postie_clover`, `lark_busker`, `coral_fishmonger`, `ferro_boatman`, `miss_quill`, `sweeper_tib`, `tuck`, `suds`, `dock_kid_a`, `dock_kid_b`, `brushwell`, `brother_rake`, `pilgrim_sage`, `herder_brindle`, `old_rook`, `ice_fisher_a`, `ice_fisher_b`, `easel`, `splash`, `knotwell`, `old_murmur`, `truffle`, `wick`, `bard_tamberly`, `mags_pedlar`
 
 Extra graphs: `postie_clover_barks`, `lark_busker_barks` (conditional barks).
 

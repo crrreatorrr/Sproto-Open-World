@@ -1,3 +1,4 @@
+import type { Entity } from '../../src/sim/entity';
 import { existsSync } from 'node:fs';
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
@@ -140,6 +141,32 @@ describe('Pacha expansion placeholders, drawn and played', () => {
     expect(v).toBeInstanceOf(PlaceholderPropView);
     expect(hd.asked).toEqual(['gltf:assets/models/props/pacha/bread_oven.glb']);
     expect(expansionView('prop_not_in_registry', 'chest', null, {})).toBeInstanceOf(ChestView);
+  });
+
+  it('loops the lost lamb idle on the owned scene and stops on collection or disposal', async () => {
+    const scene = new THREE.Group();
+    const head = new THREE.Group();
+    head.name = 'Head';
+    scene.add(head);
+    const idle = new THREE.AnimationClip('idle', 1, [new THREE.NumberKeyframeTrack('Head.position[y]', [0, .5, 1], [0, 1, 0])]);
+    const assets = { gltf: async () => ({ scene, animations: [idle] }) } as unknown as AssetLoader;
+    const v = new PlaceholderPropView('prop_lost_lamb', assets);
+    await vi.waitFor(() => expect(v.primitive).toBe(false));
+    const tf = { pos: new THREE.Vector3(), prevPos: new THREE.Vector3(), yaw: 0, prevYaw: 0 };
+    const step = (dt: number, used = false) => v.update({ tf, interactable: { used } } as unknown as Entity, 0, dt);
+    step(.1);
+    const initial = head.position.y;
+    step(.25);
+    const mid = head.position.y;
+    step(.25);
+    expect(Math.max(initial, mid, head.position.y) - Math.min(initial, mid, head.position.y)).toBeGreaterThan(.2);
+    const last = head.position.y;
+    step(.25, true);
+    expect(head.position.y).toBe(last);
+    step(1);
+    expect(head.position.y).toBeCloseTo(last);
+    v.dispose();
+    expect(head.position.y).toBe(0);
   });
 
   it("a prop interactable that re-uses a mesh asks for a file that is there (final QA: the Glade Grove's flora 404ed)", () => {
