@@ -73,7 +73,7 @@ function tickTimers(ctx: CombatCtx, e: Entity): void {
 }
 
 /** Advance every running power once per tick. Returns the ground effects to remove. */
-export function stepPowers(ctx: CombatCtx): number[] {
+export function stepPowers(ctx: CombatCtx, physics: PhysicsWorld): number[] {
   const gone: number[] = [];
   for (const e of ctx.entities) {
     if (ctx.frozen.has(e.id)) continue;
@@ -82,7 +82,7 @@ export function stepPowers(ctx: CombatCtx): number[] {
       tickTimers(ctx, e);
       continue;
     }
-    const over = a.kind === 'wall' ? stepWall(ctx, e) : a.kind === 'bloom' ? stepBloom(ctx, e) : stepWave(ctx, e);
+    const over = a.kind === 'wall' ? stepWall(ctx, e) : a.kind === 'bloom' ? stepBloom(ctx, e) : stepWave(ctx, e, physics);
     if (over) gone.push(e.id);
   }
   surgeFromEvents(ctx);

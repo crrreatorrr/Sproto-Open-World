@@ -36,14 +36,14 @@ describe('the deferred views', () => {
 
   it('needsLateView picks out bosses, the Warden, the bull, enemy bodies and the deferred quest objects', () => {
     for (const m of LATE_VIEW_MODELS) expect(needsLateView(entity(m)), m).toBe(true);
-    for (const m of [...ELITE_MODELS, ...HUMANOID_MODELS]) expect(needsLateView(entity(m)), m).toBe(true);
+    for (const m of [...ELITE_MODELS, ...HUMANOID_MODELS, 'placeholder', 'dream_stairs']) expect(needsLateView(entity(m)), m).toBe(true);
     expect(needsLateView(entity('warden', { warden: {} as Entity['warden'] }))).toBe(true);
     expect(needsLateView(entity('bull', { mount: {} as Entity['mount'] }))).toBe(true);
     for (const m of LATE_OBJECT_MODELS) {
       expect(needsLateView(entity(m, { interactable: { kind: 'object' } as Entity['interactable'] })), m).toBe(true);
     }
     // What the village draws from the first frame stays on the boot path.
-    for (const m of ['dummy', 'bolt', 'blastOrb', 'bullet', 'coin', 'npc_pepe', 'chest', 'beacon', 'lever', 'tome']) {
+    for (const m of ['dummy', 'bolt', 'blastOrb', 'bullet', 'coin', 'npc_pepe', 'chest', 'tome']) {
       expect(needsLateView(entity(m)), m).toBe(false);
       expect(needsLateView(entity(m, { interactable: { kind: 'object' } as Entity['interactable'] })), m).toBe(false);
     }

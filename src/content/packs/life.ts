@@ -131,7 +131,7 @@ export const LIFE_ITEMS: Record<string, ItemDef> = {
   // A keepsake in name: kept in the bag (the relic shelf is for the base game's set).
   itm_veilfalls_painting: { id: 'itm_veilfalls_painting', name: "Easel's Painting", kind: 'quest', rarity: 'rare', blurb: 'The Veilfalls, and for once the mist looks like mist.' },
   itm_divers_ring: { id: 'itm_divers_ring', name: "Diver's Ring", kind: 'quest', rarity: 'common', blurb: 'Silver, with a blue stone. Splash\'s gran\'s.' },
-  itm_splash_charm: { id: 'itm_splash_charm', name: "Splash's Charm", kind: 'charm', rarity: 'rare', blurb: 'Lucky through every dive. Rolls cost 10% less stamina.', charm: { dodgeStamina: 0.9 } },
+  itm_splash_charm: { id: 'itm_splash_charm', name: "Splash's Charm", kind: 'charm', rarity: 'rare', blurb: 'Lucky through every dive. Rolls cost 15% less stamina.', charm: { dodgeStamina: 0.85 } },
   // Mags's cart (§5.6: tonics and simple charms, at fair prices).
   itm_pedlar_tonic: { id: 'itm_pedlar_tonic', name: "Mags's Tonic Flask", kind: 'charm', rarity: 'common', blurb: '+1 Sprout Tonic charge. Sweet, and a little fizzy.', charm: { tonicCharges: 1 }, price: 90 },
   itm_pedlar_charm: { id: 'itm_pedlar_charm', name: "Pedlar's Charm", kind: 'charm', rarity: 'common', blurb: '+5% defense. Honest work, mostly.', charm: { defense: 1.05 }, price: 60 },
@@ -283,9 +283,9 @@ export const LIFE_ANIMALS: AmbientAnimals = {
     { species: 'frog', x: 410, z: 132, radius: 2, count: 3 },
     // Bellmere: the Old Town, the harbour and the Bell Canal.
     { species: 'cat', x: 782, z: 296, radius: 4, count: 2 },
-    { species: 'gull', x: 1132, z: 146, radius: 5, count: 4 },
-    { species: 'canal_fish', x: 808, z: 247, radius: 2.5, count: 3, surface: 12.2 },
-    { species: 'canal_fish', x: 950, z: 152, radius: 2.5, count: 3, surface: 7 },
+    { species: 'gull', x: 1132, z: 146, radius: 5, count: 2 },
+    { species: 'canal_fish', x: 808, z: 247, radius: 2.5, count: 1, surface: 12.2 },
+    { species: 'canal_fish', x: 950, z: 152, radius: 2.5, count: 1, surface: 7 },
     // The Willowrun: Bo's knolls, the pasture, the river and the birch knolls.
     { species: 'sheep', x: 1236, z: 1140, radius: 8, count: 5 },
     { species: 'cow', x: 1170, z: 1110, radius: 6, count: 3 },
@@ -309,6 +309,12 @@ export const LIFE_ANIMALS: AmbientAnimals = {
     // The Rootdeep: on the Lantern Hall walls, and in the passage north of Fungus Crossing.
     { species: 'glow_snail', x: 4262, z: 182, radius: 3, count: 4, cave: true },
     { species: 'glow_snail', x: 4344, z: 412, radius: 2, count: 3, cave: true },
+    // Bellmere greens, canal banks and roadside meadows.
+    { species: 'sheep', x: 843, z: 222, radius: 4, count: 2 },
+    { species: 'duck', x: 890, z: 174, radius: 3, count: 2 },
+    { species: 'rabbit', x: 672, z: 352, radius: 3, count: 2 },
+    { species: 'deer', x: 1050, z: 399, radius: 5, count: 2 },
+    { species: 'squirrel', x: 904, z: 267, radius: 2.5, count: 2 },
   ],
 };
 

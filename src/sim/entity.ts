@@ -449,6 +449,8 @@ export interface Riding {
   jumps?: { count: number; window: number };
   /** In the air: flying, not running. Touching down ends it. */
   flight?: Flight;
+  /** Too close to a wall for the bull's width: their collider is still as wide as on foot. */
+  squeezed?: true;
 }
 
 /** A talkable NPC. */

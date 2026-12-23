@@ -66,7 +66,7 @@ export class StatusFx {
     }
     const ringGeo = new THREE.RingGeometry(0.72, 1, 32).rotateX(-Math.PI / 2);
     for (let i = 0; i < MAX_FROST_RINGS; i++) {
-      const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0x9fdcff, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+      const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0x9fdcff, transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, blending: THREE.AdditiveBlending }));
       m.visible = false;
       this.rings.push(m);
       this.root.add(m);
@@ -80,7 +80,7 @@ export class StatusFx {
     }
     const haloGeo = new THREE.RingGeometry(0.8, 1, 32).rotateX(-Math.PI / 2);
     for (let i = 0; i < MAX_HALOS; i++) {
-      const m = new THREE.Mesh(haloGeo, new THREE.MeshBasicMaterial({ color: 0xffe27a, transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+      const m = new THREE.Mesh(haloGeo, new THREE.MeshBasicMaterial({ color: 0xffe27a, transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, forceSinglePass: true, blending: THREE.AdditiveBlending }));
       m.visible = false;
       m.renderOrder = 9;
       this.halos.push(m);

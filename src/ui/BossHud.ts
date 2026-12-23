@@ -15,6 +15,9 @@ const div = (cls: string, text = ''): HTMLDivElement => {
   return d;
 };
 
+/** How long the intro card runs (s): styles.css `.boss-intro.go`. */
+export const INTRO_SEC = 3.2;
+
 /** Restart a CSS animation class. */
 function replay(el: HTMLElement, cls: string): void {
   el.classList.remove(cls);
@@ -107,5 +110,10 @@ export class BossHud {
   intro(name: string, title: string): void {
     this.card.replaceChildren(div('name', name), div('title', title));
     replay(this.card, 'go');
+  }
+
+  /** Take the intro card down early: a warning needs its place. */
+  endIntro(): void {
+    this.card.classList.remove('go');
   }
 }

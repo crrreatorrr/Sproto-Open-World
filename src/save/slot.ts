@@ -399,6 +399,8 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
                 throw err;
               }
             },
+            // Leaving for the hub: the store sends its last save while the session is still open (hub-sdk 0.16.0).
+            onBeforeExit: (fn) => api.onBeforeExit?.(fn) ?? (() => {}),
           }, id);
           if (mine !== turn) {
             // Given up on while it signed in (the save went to this browser meanwhile): too late.

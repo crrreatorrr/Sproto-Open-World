@@ -84,7 +84,8 @@ const DEFERRED = [
   // Other modes and dev tools (main.ts, App's dungeon mode).
   'app/PvpArenaMode.ts', 'render/dungeon/DungeonView.ts', 'debug/qa.ts', 'debug/placementEditor.ts', 'debug/Overlay.ts', 'debug/frameData.ts',
   // Wildlife and crowds (WorldSession).
-  'world/AmbientLife.ts', 'world/AmbientCrowd.ts',
+  'world/AmbientLife.ts', 'world/AmbientCrowd.ts', 'world/populationMesh.ts', 'content/world/crowds.ts',
+  'render/fx/portrait.ts', 'render/views/wardenGaze.ts', 'render/views/footing.ts',
   // The tabbed menu and what only it draws (ui/gameMenuShell.ts).
   'ui/gameMenu.ts', 'ui/mapTab.ts', 'ui/relicsTab.ts',
   // The deferred world views (WorldViews, App's dialogue portraits).
@@ -182,7 +183,7 @@ describe('architecture', () => {
       expect(boot.has(d), `${d} is imported statically from the boot path`).toBe(false);
     }
     // Each deferred chunk's entry is fetched somewhere by import().
-    for (const d of ['app/PvpArenaMode.ts', 'render/dungeon/DungeonView.ts', 'world/AmbientLife.ts', 'ui/gameMenu.ts', 'render/views/lateViews.ts', 'hub/feedback.ts', 'debug/frameData.ts', 'debug/Overlay.ts', 'audio/SoundRuntime.ts']) {
+    for (const d of ['app/PvpArenaMode.ts', 'render/dungeon/DungeonView.ts', 'world/AmbientLife.ts', 'world/AmbientCrowd.ts', 'ui/gameMenu.ts', 'render/views/lateViews.ts', 'hub/feedback.ts', 'debug/frameData.ts', 'debug/Overlay.ts', 'audio/SoundRuntime.ts']) {
       expect(dynamic.has(d), `${d} is loaded by import()`).toBe(true);
     }
   });

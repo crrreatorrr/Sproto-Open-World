@@ -1,14 +1,8 @@
 import { CELL_RES, CELL_SIZE, type CellData, type PropKind } from '../content/world/format';
 
-/**
- * Where a cell's grass tufts stand. Pure (no three), and the same every time a cell comes back: the
- * random stream is seeded by the cell's coordinates.
- *
- * Candidates are thrown at the cell in order, and each keeps its candidate index as a rank in [0, 1).
- * The draw distance thins the grass by rank (`grassDensity`), so a far cell draws only the head of
- * its list and nothing pops: the shader hides exactly the tufts the instance count leaves out.
- */
-
+/** Eight floats per tuft. The first four store world position and fade rank.
+ * The rest describe rotation, height, colour and growth habit. */
+export const GRASS_STRIDE = 8;
 /** Tufts tried per cell (about one per square metre where the ground is all grass). */
 export const GRASS_CANDIDATES = 3600;
 /** Full density inside this distance from the player (m), none beyond `GRASS_FAR`. */
@@ -20,24 +14,16 @@ const WEIGHT_MIN = 0.42;
 const WEIGHT_FULL = 0.78;
 /** Steeper ground than this stays bare (rise over run). */
 const MAX_SLOPE = 0.85;
-const SCALE_MIN = 0.42;
-const SCALE_MAX = 0.82;
 /** Clear ground around a prop without a collider, and around a named mark (m). */
 const PROP_CLEAR = 0.5;
 const MARK_CLEAR = 1.6;
 /** Tufts sit this far into the ground, so a slope never shows their roots (m). */
-const SINK = 0.04;
+const SINK = 0.065;
 
 /** The share of tufts drawn at a distance: 1 near the player, easing to 0 at GRASS_FAR. */
 export function grassDensity(dist: number): number {
   const t = Math.min(1, Math.max(0, (dist - GRASS_NEAR) / (GRASS_FAR - GRASS_NEAR)));
   return 1 - t * t * (3 - 2 * t);
-}
-
-export interface GrassResult {
-  count: number;
-  minY: number;
-  maxY: number;
 }
 
 /** A small seeded generator (mulberry32). */
@@ -74,13 +60,9 @@ function occupancy(json: CellData, kinds: Readonly<Record<string, PropKind>>, cx
   return taken;
 }
 
-/**
- * Fill `place` (x, y, z, rank per tuft) and `shape` (yaw, scale per tuft) for one cell, in rank
- * order. `heights` and `splat` are the cell's decoded 65 × 65 grids; `channel` is the grass layer.
- */
+/** Scatter once per cell. World coordinates keep the patches continuous across cell edges. */
 export function scatterGrass(
-  place: Float32Array,
-  shape: Float32Array,
+  tufts: Float32Array,
   heights: Float32Array,
   splat: Uint8Array,
   channel: number,
@@ -88,13 +70,12 @@ export function scatterGrass(
   kinds: Readonly<Record<string, PropKind>>,
   cx: number,
   cz: number,
-): GrassResult {
+): number {
   const random = cellRandom(cx, cz);
   const taken = occupancy(json, kinds, cx, cz);
   const ox = cx * CELL_SIZE, oz = cz * CELL_SIZE;
   const h = (i: number, j: number) => heights[j * CELL_RES + i];
   let count = 0;
-  let minY = Infinity, maxY = -Infinity;
   for (let n = 0; n < GRASS_CANDIDATES; n++) {
     // Every candidate draws the same numbers, kept or not, so its place never depends on the others.
     const lx = random() * CELL_SIZE, lz = random() * CELL_SIZE, pick = random(), yaw = random() * Math.PI * 2, size = random();
@@ -105,28 +86,45 @@ export function scatterGrass(
     if (pick >= (weight - WEIGHT_MIN) / (WEIGHT_FULL - WEIGHT_MIN)) continue;
     const a = h(i, j), b = h(i + 1, j), c = h(i, j + 1), d = h(i + 1, j + 1);
     if (Math.max(Math.abs(b - a), Math.abs(d - c), Math.abs(c - a), Math.abs(d - b)) > MAX_SLOPE) continue;
+    // Match the terrain mesh's b-c diagonal, including on a convex ridge.
     const fx = lx - i, fz = lz - j;
-    const y = a + (b - a) * fx + (c - a) * fz + (a - b - c + d) * fx * fz - SINK;
-    place[count * 4] = ox + lx;
-    place[count * 4 + 1] = y;
-    place[count * 4 + 2] = oz + lz;
-    place[count * 4 + 3] = n / GRASS_CANDIDATES;
-    shape[count * 2] = yaw;
-    shape[count * 2 + 1] = SCALE_MIN + (SCALE_MAX - SCALE_MIN) * size;
-    if (y < minY) minY = y;
-    if (y > maxY) maxY = y;
-    count++;
+    const y = fx + fz <= 1 ? a + (b - a) * fx + (c - a) * fz : d + (c - d) * (1 - fx) + (b - d) * (1 - fz);
+    const x = ox + lx, z = oz + lz;
+    // Broad changes in colour crossed by smaller pockets of long and short growth.
+    const patch = Math.sin(x * 0.37 + Math.sin(z * 0.53)) + Math.sin(z * 0.29 - x * 0.19);
+    const growth = 0.5 + 0.25 * (Math.sin(z * 0.83 + x * 0.57) + Math.cos(x * 0.72 - z * 0.38 + patch));
+    const edge = Math.min(1, (weight - WEIGHT_MIN) / (WEIGHT_FULL - WEIGHT_MIN));
+    const k = count++ * GRASS_STRIDE;
+    tufts[k] = x;
+    tufts[k + 1] = y - SINK;
+    tufts[k + 2] = z;
+    tufts[k + 3] = n / GRASS_CANDIDATES;
+    tufts[k + 4] = yaw;
+    tufts[k + 5] = (0.27 + 0.43 * growth + 0.28 * size + 0.09 * patch) * (0.56 + 0.44 * edge);
+    tufts[k + 6] = 0.5 + patch * 0.21 + (size - 0.5) * 0.26;
+    tufts[k + 7] = (size * 17) % 1;
   }
-  return { count, minY, maxY };
+  return count;
 }
 
-/** How many of the rank-ordered tufts can show at this density (a binary search on the ranks). */
-export function grassDrawCount(place: Float32Array, count: number, density: number): number {
-  let lo = 0, hi = count;
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1;
-    if (place[mid * 4 + 3] < density) lo = mid + 1;
-    else hi = mid;
+export interface GrassTufts {
+  tufts: Float32Array;
+  count: number;
+}
+
+export const GRASS_STEP = 2;
+
+/** Reserve a step beyond the visible radius so the next upload never reveals a missing tuft.
+ * Changing detail only changes the number of segments along each blade. */
+export function gatherGrass(batches: GrassTufts[], source: GrassTufts, x: number, z: number): void {
+  const { tufts, count } = source;
+  for (let i = 0; i < count * GRASS_STRIDE; i += GRASS_STRIDE) {
+    const dx = tufts[i] - x, dz = tufts[i + 2] - z;
+    const d = Math.sqrt(dx * dx + dz * dz);
+    if (tufts[i + 3] >= grassDensity(d - GRASS_STEP)) continue;
+    // Stagger the switch so the entire ring never changes silhouette at once.
+    const batch = batches[d < GRASS_NEAR - 4 * tufts[i + 7] ? 0 : 1];
+    const k = batch.count++ * GRASS_STRIDE;
+    for (let j = 0; j < GRASS_STRIDE; j++) batch.tufts[k + j] = tufts[i + j];
   }
-  return lo;
 }

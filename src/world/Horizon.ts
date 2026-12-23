@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { RegionManifest } from '../content/world/format';
+import { GeometryBatch, layoutKey, lookKey } from './GeometryBatch';
 
 /** The horizon sits this far below the real terrain so the two never z-fight (plan §3.2). */
 export const HORIZON_DROP = 0.5;
@@ -26,6 +27,8 @@ export class Horizon {
     maskSize: { value: new THREE.Vector2() },
   };
   loaded = false;
+  /** Every region's meshes of one look, in one draw; each is still culled by view on its own. */
+  private readonly batches = new Map<string, GeometryBatch>();
 
   constructor(private readonly manifest: RegionManifest) {
     this.root.name = 'horizon';
@@ -41,19 +44,45 @@ export class Horizon {
     this.uniforms.maskSize.value.set(this.w * manifest.cellSize, this.h * manifest.cellSize);
   }
 
-  /** Take the loaded horizon scene: every material learns the mask. */
+  /**
+   * Take a loaded horizon scene: its meshes join the batch of their look (all of them share the
+   * bake's one `horizon` material), and the batch's material learns the mask. The scene is used up.
+   */
   attach(scene: THREE.Object3D): void {
+    scene.updateMatrixWorld(true);
+    const kept: THREE.Mesh[] = [];
+    const spent = new Set<THREE.Material>();
     scene.traverse((o) => {
       const mesh = o as THREE.Mesh;
       if (!mesh.isMesh) return;
-      mesh.castShadow = false;
-      mesh.receiveShadow = true;
-      // One mesh per region: a region the camera has its back to is not drawn.
-      mesh.frustumCulled = true;
-      const list = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-      for (const m of list) this.patch(m);
+      const look = Array.isArray(mesh.material) ? null : lookKey(mesh.material);
+      if (look === null) {
+        kept.push(mesh);
+        return;
+      }
+      const g = mesh.geometry, m = mesh.material as THREE.Material;
+      const key = `${look}|${layoutKey(g)}`;
+      let batch = this.batches.get(key);
+      if (!batch) {
+        batch = new GeometryBatch(m, 32, Math.max(50_000, g.getAttribute('position').count), Math.max(200_000, g.index?.count ?? 0));
+        batch.name = 'horizon';
+        batch.receiveShadow = true;
+        // Behind everything: what stands in front has already hidden most of it.
+        batch.renderOrder = 2;
+        this.batches.set(key, batch);
+        this.root.add(batch);
+        this.patch(m);
+      } else if (!this.materials.includes(m)) spent.add(m);
+      batch.setMatrixAt(batch.addInstance(batch.put(g)), mesh.matrixWorld);
+      g.dispose();
     });
-    this.root.add(scene);
+    for (const m of spent) m.dispose();
+    for (const mesh of kept) {
+      mesh.receiveShadow = true;
+      for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) this.patch(m);
+      mesh.matrixWorld.decompose(mesh.position, mesh.quaternion, mesh.scale);
+      this.root.add(mesh);
+    }
     this.loaded = true;
   }
 
@@ -82,7 +111,12 @@ export class Horizon {
       Object.assign(shader.uniforms, this.uniforms);
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec2 vHorizonXZ;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvHorizonXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
+        .replace('#include <begin_vertex>', `#include <begin_vertex>
+vec4 horizonAt = vec4(transformed, 1.0);
+#ifdef USE_BATCHING
+horizonAt = batchingMatrix * horizonAt;
+#endif
+vHorizonXZ = (modelMatrix * horizonAt).xz;`);
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', '#include <common>\nuniform sampler2D horizonMask;\nuniform vec2 maskOrigin;\nuniform vec2 maskSize;\nvarying vec2 vHorizonXZ;')
         .replace(
@@ -96,16 +130,16 @@ export class Horizon {
   }`,
         );
     };
-    m.customProgramCacheKey = () => 'horizon-mask-v2';
+    m.customProgramCacheKey = () => 'horizon-mask-v3';
     m.needsUpdate = true;
   }
 
   dispose(): void {
-    this.root.traverse((o) => {
-      const mesh = o as THREE.Mesh;
-      if (!mesh.isMesh) return;
-      mesh.geometry.dispose();
-    });
+    for (const o of this.root.children) {
+      if (o instanceof THREE.BatchedMesh) o.dispose();
+      else (o as THREE.Mesh).geometry.dispose();
+    }
+    this.batches.clear();
     for (const m of this.materials) {
       for (const v of Object.values(m)) if (v instanceof THREE.Texture) v.dispose();
       m.dispose();

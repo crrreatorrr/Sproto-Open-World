@@ -73,5 +73,5 @@ export function chestView(model: string | undefined, assets: AssetLoader | null 
 /** An `object` interactable's view: an expansion prop's (DeferredView), else RpgViews' by model key. */
 export function objectView(model: string, assets: AssetLoader | null = null, e?: Readonly<Entity>): EntityView {
   if (isExpansionModel(model)) return new DeferredView(e ? new FallbackView(e) : new TomeView(), model, 'object', assets);
-  return plainObjectView(model);
+  return plainObjectView();
 }

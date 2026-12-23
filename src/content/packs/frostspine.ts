@@ -248,7 +248,7 @@ export const FROST_ITEMS: Record<string, ItemDef> = {
   itm_frozen_locket: { id: 'itm_frozen_locket', name: "Juno's Frozen Locket", kind: 'quest', rarity: 'rare', blurb: "A locket in ice. Juno's grandmother is inside." },
   itm_heart_of_hoarfrost: { id: 'itm_heart_of_hoarfrost', name: 'Heart of Hoarfrost', kind: 'quest', rarity: 'epic', blurb: 'A glowing blue heart. It hums along with the ice.' },
   itm_verse_of_frost: { id: 'itm_verse_of_frost', name: 'Verse of Frost', kind: 'quest', rarity: 'epic', blurb: 'A shard of the singing ice. It remembers a song.' },
-  itm_junos_crampons: { id: 'itm_junos_crampons', name: "Juno's Crampons", kind: 'charm', rarity: 'epic', blurb: 'They never slipped on her. Rolls cost 10% less stamina.', charm: { dodgeStamina: 0.9 } },
+  itm_junos_crampons: { id: 'itm_junos_crampons', name: "Juno's Crampons", kind: 'charm', rarity: 'epic', blurb: 'They never slipped on her. Rolls cost 15% less stamina.', charm: { dodgeStamina: 0.85 } },
   itm_tarnhollow_stew: { id: 'itm_tarnhollow_stew', name: 'Tarnhollow Stew', kind: 'consumable', rarity: 'rare', blurb: 'Sticks to the ribs and a little to the elbows.' },
 };
 

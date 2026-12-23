@@ -88,6 +88,8 @@ const CAMPS = [
   // Spec §5.5: today's quests spread across the map (the Bellmere and Willowrun ones are in overworldMix.ts).
   ['orchard_far_west', 36, 157, 2], ['orchard_barn_path', 190, 60, 1], ['dig_site_quarry_guard', 330, 490, 2], ['bramble_west', 60, 472, 3],
   ['bramble_bellmere', 640, 70, 3], ['dig_site_bellmere_guard', 548, 200, 2], ['bramble_willowrun', 1300, 860, 3],
+  // Bellmere's busiest camps (packs/bellmere.ts): the most draw calls in the world (QA PERF-01).
+  ['bell_market_flock', 772, 184, 3], ['bell_tower_nest', 779, 273, 3], ['bell_canal_steps', 794, 248, 3],
 ];
 
 try {

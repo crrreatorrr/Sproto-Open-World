@@ -26,7 +26,8 @@ interface InsectHabitat {
   cave?: boolean;
 }
 type Habitat = InsectHabitat | BirdHabitat;
-const habitats: readonly InsectHabitat[] = [
+export const INSECTS_PER_HABITAT = 3;
+export const INSECT_HABITATS: readonly InsectHabitat[] = [
   { species: 'orchard-butterfly', x: 243, z: 66, radius: 3.2, height: 1.1 },
   { species: 'orchard-butterfly', x: 274, z: 89, radius: 4.1, height: 1.1 },
   { species: 'orchard-butterfly', x: 121, z: 147, radius: 3.7, height: 0.95 },
@@ -72,7 +73,7 @@ export const ANIMAL_HABITATS: readonly AnimalHabitat[] = [
   // Hens on the Sproutvale village green (Elder Pepe stands at 262, 68).
   { species: 'hen', x: 238, z: 78, radius: 4, count: 4 },
   // Pigeons in the Bellmere plaza (the town start, 760, 224).
-  { species: 'pigeon', x: 766, z: 229, radius: 5, count: 5 },
+  { species: 'pigeon', x: 766, z: 229, radius: 5, count: 2 },
   // Koi in the south Maple Terraces pond (centre 212, 952, surface 30.5).
   { species: 'koi', x: 212, z: 952, radius: 4.5, count: 4, surface: 30.5 },
   // Bats over the Rootdeep hall by the cave fireflies at 4360, 370.
@@ -198,7 +199,7 @@ export class AmbientLife {
     this.animals = (habitatsOfAnimals ?? ANIMAL_HABITATS).flatMap((habitat, i) => animalSlots(habitat, i));
     this.atmosphere = cells ? new GroveAtmosphere(cells) : null;
     if (this.atmosphere) this.root.add(this.atmosphere.root);
-    this.all = [...habitats, ...BIRD_HABITATS].flatMap((habitat, i) => Array.from({ length: isBird(habitat) ? habitat.count : 3 }, (_, index) => ({
+    this.all = [...INSECT_HABITATS, ...BIRD_HABITATS].flatMap((habitat, i) => Array.from({ length: isBird(habitat) ? habitat.count : INSECTS_PER_HABITAT }, (_, index) => ({
       habitat, index, seed: (i * GOLDEN_ANGLE * 3 + index * GOLDEN_ANGLE) % (Math.PI * 2), distance2: Infinity,
     })));
   }
