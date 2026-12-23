@@ -103,6 +103,9 @@
     "landmark": true,
     "building": "bld_wizards_spire"
   },
+  "river_baker_cottage": {
+    "landmark": false
+  },
   "river_barn": {
     "landmark": false
   },
@@ -116,6 +119,12 @@
     "landmark": false
   },
   "river_farm_bridge": {
+    "landmark": false
+  },
+  "river_flower_rail": {
+    "landmark": false
+  },
+  "river_fruit_cart": {
     "landmark": false
   },
   "river_house": {

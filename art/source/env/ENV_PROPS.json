@@ -257,6 +257,10 @@
       "kit": "sproutvale-details",
       "landmark": false
     },
+    "river_baker_cottage": {
+      "kit": "enchanted",
+      "landmark": false
+    },
     "river_barn": {
       "kit": "enchanted",
       "landmark": false
@@ -301,8 +305,16 @@
       "kit": "enchanted",
       "landmark": false
     },
+    "river_flower_rail": {
+      "kit": "enchanted",
+      "landmark": false
+    },
     "river_foam_ring": {
       "kit": "river",
+      "landmark": false
+    },
+    "river_fruit_cart": {
+      "kit": "enchanted",
       "landmark": false
     },
     "river_house": {
