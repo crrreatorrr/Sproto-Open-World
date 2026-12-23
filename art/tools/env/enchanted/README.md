@@ -53,6 +53,6 @@ The near meshes use one extra material called `fx_water_spring`. Keep its UVs du
 
 ### Folded Pages
 
-Run `blender -b --factory-startup --python-exit-code 1 -P art/tools/env/enchanted/folios.py` from the repository root to rebuild both Pacha fountain meshes. Each row in `BOOKS` sets the front of the gutter and the dimensions and tilt of its leaves. When moving a book, check the spillway landing points in `Folios.fountain` against the receiving page. The gold spiral uses U = 0.512 and the luminous eight-point star uses U = 0.758.
+Run `blender -b --factory-startup --python-exit-code 1 -P art/tools/env/enchanted/folios.py` from the repository root to rebuild both Pacha fountain meshes. Each spread in `BOOKS` uses points on the 1672 × 941 reference and authored depths in metres. The outer edges anchor the gilded cover panels. The gutter and head control the page slope and the spillway landings. When moving a book, check the overlap with the next volume and the water path in `Folios.fountain`. The gold spiral uses U = 0.512 and the luminous eight-point star uses U = 0.758.
 
 After rebuilding, run `node tools/build-env-props.mjs enchanted`, `npm run bake:world -- pacha`, `node tools/bake-map.mjs pacha` and `npm run bake:districts` in order.
