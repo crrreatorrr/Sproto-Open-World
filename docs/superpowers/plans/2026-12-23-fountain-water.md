@@ -44,6 +44,10 @@ Good to know:
 - No animation clips and no droplets are needed.
 - Any number of streams works. The spray draws drops for the nearest 96.
 - Turn and scale are free: the flight is worked out again at the size the fountain has in the world.
+- Things thrown at a fountain meet the shapes the sim already has for it. A cylinder or box that stands under the
+  pool and reaches its water becomes a rim to land on, with the water open inside it. Other shapes stay solid.
+- A shape that reaches more than 1 m over the water counts as a whole well: a stone rim, an open middle and a gable
+  roof, in the proportions of the three wells the game has. For a well of another shape, change `WELL` in `solids.ts`.
 - A far model (`-lod1`) needs no water material. If it has one, it moves the same way.
 - A new painted shader works if it goes on before `takeOverWater` in `PropInstancer.ts`. If it moves its own
   ripples, add the line to `HANDOVER` in `modelShader.ts` and a case to `tests/water/modelShader.test.ts`.
@@ -53,7 +57,8 @@ Good to know:
 - The engine replaces a model's own water animation. The two never run together.
 - Semi-realistic: lively and good-looking comes before exact.
 - `src/sim`, `src/content`, `public/world` and the models do not change.
-- At most 2 extra draw calls for the whole engine, and no allocation per frame.
+- At most 2 extra draw calls for the whole engine, and as little garbage per frame as possible (the design note has
+  what was measured).
 - No shader compiles inside a draw.
 
 ## What was built

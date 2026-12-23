@@ -103,7 +103,7 @@ describe('the water engine', () => {
   it('says when the camera is under the surface of deep water, and not in a ford', () => {
     const camera = (w: ReturnType<typeof start>) => (w.engine as unknown as { host: { camera: THREE.Camera } }).host.camera.position;
     // The pool under the Veilfalls is 3 m deep and more. Most water is 0.8 m.
-    const deep = start({ bodies: [{ ...POND, id: 'veilfalls_pool' }] }), ford = start({ bodies: [{ id: 'ford', kind: 'river', points: [[0, 5, 32], [32, 5, 32], [64, 5, 32]], halfWidth: 4, flow: 1 }] });
+    const deep = start({ bodies: [{ ...POND, id: 'veilfalls_pool' }] }), ford = start({ bodies: [{ id: 'ford', kind: 'river', points: [[0, 32, 5], [32, 32, 5], [64, 32, 5]], halfWidth: 4, flow: 1 }] });
     deep.run(3, { x: 32, z: 32 });
     camera(deep).set(32, 5.5, 32);
     expect(deep.engine.under).toBe(false);
@@ -113,8 +113,39 @@ describe('the water engine', () => {
     camera(deep).set(60, 4, 32);
     expect(deep.engine.under).toBe(false);
     ford.run(3, { x: 32, z: 32 });
+    expect(ford.engine.stats().wet).toBeGreaterThan(0);
     camera(ford).set(32, 4.8, 32);
     expect(ford.engine.under).toBe(false);
+  });
+
+  it('keeps the view clear all across the deepest river, and closed in all across a deep pool', () => {
+    const camera = (w: ReturnType<typeof start>) => (w.engine as unknown as { host: { camera: THREE.Camera } }).host.camera.position;
+    const river = start({ bodies: [{ id: 'willowrun', kind: 'river', points: [[0, 32, 5], [32, 32, 5], [64, 32, 5]], halfWidth: 7, flow: 1 }] });
+    river.run(3, { x: 32, z: 32 });
+    expect(river.engine.stats().wet).toBeGreaterThan(0);
+    for (let z = 24; z <= 40; z += 0.25) {
+      camera(river).set(32, 4.6, z);
+      expect(river.engine.under).toBe(false);
+    }
+    const pool = start({ bodies: [{ ...POND, id: 'veilfalls_pool' }] });
+    pool.run(3, { x: 32, z: 32 });
+    // Out from the middle and up the bank, swaying: under all the way to the edge, and out once.
+    const seen: boolean[] = [];
+    for (let i = 0; i <= 700; i++) {
+      camera(pool).set(32 + i * 0.06, 4.6, 32 + 0.6 * Math.sin(i / 10));
+      seen.push(pool.engine.under);
+    }
+    expect(seen[0]).toBe(true);
+    expect(seen.at(-1)).toBe(false);
+    expect(seen.lastIndexOf(true)).toBe(seen.indexOf(false) - 1);
+  });
+
+  it('knows the pool a flyer goes down into, though they took off far from it', () => {
+    const w = start({ bodies: [{ ...POND, id: 'veilfalls_pool' }] }), camera = (w.engine as unknown as { host: { camera: THREE.Camera } }).host.camera.position;
+    w.run(3, { x: 400, z: 400 });
+    camera.set(32, 4, 32);
+    w.engine.frame({ x: 32, z: 32 }, w.view as never, 1e4, 'high', true);
+    expect(w.engine.under).toBe(true);
   });
 
   it('takes no notice of far cells, and drops in the air stay on course when something near changes', () => {

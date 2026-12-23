@@ -1442,7 +1442,8 @@ export class App {
     // Something to throw into the water: hold to aim, let go to throw (world/water/Throwing.ts).
     const press = !this.blue && !this.groundWait && this.stream?.canThrow ? readThrow(this.input, this.commands.gunLayout) : NO_THROW;
     const ray = this.rig.aimRay();
-    const hand = ray && { ...press, ...ray, free: !press.off && !menu && !wheelOpen && !this.panels.errorOpen && !me?.combat?.action };
+    const shut = menu || wheelOpen || this.panels.errorOpen;
+    const hand = ray && { ...press, ...ray, pressed: press.pressed && !shut, free: !press.off && !shut && !me?.combat?.action };
     this.asideFor = Math.max(0, this.asideFor - dt);
     this.rig.aside = this.asideFor > 0;
     if (menu) {

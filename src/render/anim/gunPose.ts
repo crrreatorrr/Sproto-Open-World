@@ -126,6 +126,31 @@ export class ArmRest {
   }
 }
 
+/**
+ * How far a body is drawn turned from the way the sim has it face, eased in and out. It takes the short way
+ * round, also when what it turns to passes behind it. When the sim turns the player about in one step (a blow is
+ * struck where they aim), the body goes on from where it was drawn.
+ */
+export class BodyTurn {
+  private turn = 0;
+  private from = 0;
+
+  /** `facing`: the sim's yaw this frame. `to`: how far round from it the body should be. Returns how far it is. */
+  step(facing: number, to: number, rate: number, dt: number): number {
+    const jump = around(facing - this.from);
+    this.from = facing;
+    if (this.turn === 0 && to === 0) return 0;
+    if (Math.abs(jump) > SNAP) this.turn -= jump;
+    this.turn = around(this.turn + around(to - this.turn) * (1 - Math.exp(-rate * dt)));
+    if (to === 0 && Math.abs(this.turn) < 0.002) this.turn = 0;
+    return this.turn;
+  }
+}
+
+/** No walk or run turns the player this far in one frame (rad). */
+const SNAP = 0.35;
+const around = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+
 /** The upper layers in which the left hand holds a gun (its own, or the other end of a long one). */
 const LEFT_HAND_GRIPS = new Set(['aim', 'hold', 'shoot', 'reload', 'reload_1h', 'dual', 'dual_shoot_r', 'dual_shoot_l', 'dual_reload', 'dual_reload_r', 'dual_reload_l']);
 

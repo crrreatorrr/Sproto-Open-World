@@ -13,7 +13,7 @@ import { weaponSpell, type SpellDef } from '../../content/spells';
 import { MOVE, TICK_HZ } from '../../content/tuning';
 import type { Entity } from '../../sim/entity';
 import { Animator, ENTRY_FADE } from '../anim/Animator';
-import { ArmRest, armBones, leftHandGrips, reachArm, relaxHand, squareGun, type ArmBones } from '../anim/gunPose';
+import { ArmRest, BodyTurn, armBones, leftHandGrips, reachArm, relaxHand, squareGun, type ArmBones } from '../anim/gunPose';
 import { CAST_PEAKS, castClipTime } from '../anim/castTiming';
 import { HitReaction } from '../fx/HitReaction';
 import { mergeByMaterial } from '../mergeByMaterial';
@@ -170,7 +170,7 @@ export class PlayerView {
   private tossWaits = false;
   private tossYaw = 0;
   /** How far the body is turned from the sim's facing, for the throw. */
-  private tossTurn = 0;
+  private readonly tossTurn = new BodyTurn();
   private tossArm: ArmBones | null | undefined;
   private tossAngle = 0;
   private tossWeight = 0;
@@ -294,13 +294,13 @@ export class PlayerView {
 
   /** The body turns to where it throws, all the way while it stands. */
   private turnToToss(e: Readonly<Entity>, dt: number): void {
+    const facing = this.root.rotation.y;
     let to = 0;
     if (this.tossT >= 0 && !e.combat?.action) {
-      to = Math.atan2(Math.sin(this.tossYaw - this.root.rotation.y), Math.cos(this.tossYaw - this.root.rotation.y));
+      to = Math.atan2(Math.sin(this.tossYaw - facing), Math.cos(this.tossYaw - facing));
       if (e.riding || (e.loco?.speed ?? 0) > 1) to = THREE.MathUtils.clamp(to, -TOSS_TURN_RUNNING, TOSS_TURN_RUNNING);
     }
-    this.tossTurn = THREE.MathUtils.damp(this.tossTurn, to, TOSS_TURN_RATE, dt);
-    if (Math.abs(this.tossTurn) > 0.002) this.root.rotation.y += this.tossTurn;
+    this.root.rotation.y += this.tossTurn.step(facing, to, TOSS_TURN_RATE, dt);
   }
 
   /**

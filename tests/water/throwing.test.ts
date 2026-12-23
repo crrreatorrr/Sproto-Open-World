@@ -35,6 +35,7 @@ async function setup() {
     engine, stage, toys, hand, me, run,
     out: () => toys.thrown.items.filter((i) => i.live),
     away: (on: boolean) => { away = on; },
+    skip: (seconds: number) => { clock += seconds; },
     toss: (seconds: number) => {
       hand.down = hand.pressed = true;
       run(seconds);
@@ -155,6 +156,66 @@ describe('throwing', () => {
     const at = [it.x, it.y, it.z];
     w.run(1, true);
     expect([it.x, it.y, it.z]).toEqual(at);
+  });
+
+  it('is called off by a pause, also when the last frame before it ran no tick', async () => {
+    const w = await setup();
+    w.hand.down = w.hand.pressed = true;
+    w.run(0.5);
+    // The tab was hidden for a while: seconds later the pause menu is up, and nothing has ticked.
+    w.skip(5);
+    w.run(1, true);
+    expect(w.stage.arm).toHaveBeenLastCalledWith('down', 0);
+    const dots = w.toys.view.root.getObjectByName('thrown_aim') as THREE.InstancedMesh;
+    expect(dots.visible).toBe(false);
+    w.hand.down = false;
+    w.run(1);
+    expect(w.out()).toHaveLength(0);
+  });
+
+  it('throws what was aimed, though the next thing is picked while the arm swings', async () => {
+    const w = await setup();
+    w.hand.down = w.hand.pressed = true;
+    w.run(0.3);
+    w.hand.down = false;
+    w.run(0.1);
+    w.hand.next = true;
+    w.run(0.3);
+    expect(w.out().map((i) => i.kind.id)).toEqual([THROWABLES[0].id]);
+    w.toss(0.3);
+    expect(w.out().map((i) => i.kind.id).sort()).toEqual([THROWABLES[0].id, THROWABLES[1].id].sort());
+  });
+
+  it('loses no press: taps four times a second all throw, and one made in a roll waits for its end', async () => {
+    const w = await setup();
+    for (let n = 0; n < 6; n++) {
+      w.hand.down = w.hand.pressed = true;
+      w.run(0.1);
+      w.hand.down = false;
+      w.run(0.15);
+    }
+    w.run(0.3);
+    expect(w.out()).toHaveLength(6);
+
+    const r = await setup();
+    r.hand.free = false;
+    r.hand.down = r.hand.pressed = true;
+    r.run(0.4);
+    r.hand.free = true;
+    r.run(0.3);
+    expect(r.stage.arm).toHaveBeenLastCalledWith('back', expect.any(Number));
+    r.hand.down = false;
+    r.run(0.3);
+    expect(r.out()).toHaveLength(1);
+    // Let go before the roll ends: forgotten.
+    r.hand.free = false;
+    r.hand.down = r.hand.pressed = true;
+    r.run(0.1);
+    r.hand.down = false;
+    r.run(0.2);
+    r.hand.free = true;
+    r.run(0.5);
+    expect(r.out()).toHaveLength(1);
   });
 
   it('goes through all six things, and says which', async () => {

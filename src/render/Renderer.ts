@@ -216,7 +216,8 @@ export class Renderer {
   dive(under: boolean): void {
     if (under === this.under) return;
     this.under = under;
-    if (this.daylight || this.cave) this.applyComposed();
+    // Not the lights: `follow` has tinted them for this frame already.
+    if (this.daylight || this.cave) this.applySky(this.composed());
   }
 
   /** The dream grade now: 0 awake, 1 dreaming (QA reads it). */
@@ -236,13 +237,17 @@ export class Renderer {
     if (this.daylight || this.cave) this.applyComposed();
   }
 
-  /** Sun, hemisphere, fog and torch from the storm, the cave, the quality and the dream, together. */
-  private applyComposed(): void {
+  /** The storm, the cave, the quality and the dream, together. */
+  private composed(): ReturnType<typeof dreamGrade> {
     const fog = this.surfaceFog;
-    const light = dreamGrade(worldLight(
+    return dreamGrade(worldLight(
       { storm: this.storm, cave: this.cave, shadows: this.shadowsWanted },
       { near: fog.near * this.fogReach[0], far: fog.far * this.fogReach[1], farPlane: fog.farPlane },
     ), this.dream);
+  }
+
+  /** The sky and the fog, or what stands for them under water. */
+  private applySky(light: ReturnType<typeof dreamGrade>): void {
     if (light.background === 'cave') this.scene.background = this.caveSky;
     else if (light.background === 'dream') {
       this.dreamSky ??= dreamSkyTexture();
@@ -253,12 +258,18 @@ export class Renderer {
     }
     // A shallow veil over the distant bare ground, well beyond combat
     // range. Keep the supplied far plane and the enclosed cave band.
-    const haze = !this.cave && fog.far >= 400;
+    const haze = !this.cave && this.surfaceFog.far >= 400;
     this.scene.fog = new THREE.Fog(light.fogColor, haze ? light.fogNear * 0.36 : light.fogNear, haze ? light.fogFar * 0.48 : light.fogFar);
     if (this.under) {
       this.scene.background = UNDER_WATER;
       this.scene.fog = new THREE.Fog(UNDER_WATER.getHex(), 0, 16);
     }
+  }
+
+  /** Sky, sun, hemisphere, fog and torch. */
+  private applyComposed(): void {
+    const light = this.composed();
+    this.applySky(light);
     this.camera.far = light.farPlane;
     this.camera.updateProjectionMatrix();
     this.hemi.color.set(light.hemiColor);

@@ -33,6 +33,7 @@ export interface Hand {
   /** The hands are free: no menu, no swing, no roll. When this goes false, a throw being aimed is called off. */
   free: boolean;
   down: boolean;
+  /** Pressed in play. Leave out a press that a menu took. */
   pressed: boolean;
   next: boolean;
   /** The line through the middle of the screen: a point on it, and its way (a unit vector). */
@@ -80,6 +81,10 @@ export class Throwing {
   private readonly dir: Place = { x: 0, y: 0, z: 1 };
   private readonly run: Place = { x: 0, y: 0, z: 0 };
   private pick = 0;
+  /** What is in the hand, or was when the swing began: picking the next thing meanwhile does not swap it. */
+  private kind = THROWABLES[0];
+  /** The button went down and has not been answered yet: the arm was still swinging, or the player rolling. */
+  private asked = false;
   /** Seconds the button has been held (-1: not), and seconds left of the swing (-1: none). */
   private held = -1;
   private swing = -1;
@@ -129,8 +134,13 @@ export class Throwing {
       this.solids.forget();
       this.far.setBasins(this.engine.basins);
     }
+    // After a break (another room, a hitch, a pause) the button may have come up unseen. The sim need not be running to see that.
+    if (!hand || !me || dt > 0.5) this.drop();
+    else {
+      this.asked ||= hand.pressed;
+      if (live) this.aim(hand, me, dt);
+    }
     if (live) {
-      this.aim(hand, me, dt);
       if (this.thrown.count > 0) this.shoves(view);
       this.thrown.update(dt);
       for (const it of this.thrown.items) if (it.live && me && Math.hypot(it.x - me.tf.pos.x, it.z - me.tf.pos.z) > GONE) it.left = 0;
@@ -146,24 +156,27 @@ export class Throwing {
   present(): void {
     const ready = this.held >= 0 || this.swing >= 0;
     if (ready && !this.stage.hand(this.palm, false)) this.palm.copy(this.from);
-    this.view.update(this.thrown.items, this.lead, ready ? THROWABLES[this.pick] : null, this.palm, Math.atan2(this.dir.x, this.dir.z));
+    this.view.update(this.thrown.items, this.lead, ready ? this.kind : null, this.palm, Math.atan2(this.dir.x, this.dir.z));
   }
 
   // ------------------------------------------------------------------ the hand
 
-  private aim(hand: Hand | null, me: View['entities'][number] | null, dt: number): void {
-    // After a break (another room, a hitch) the button may have come up unseen.
-    if (!hand || !me || dt > 0.5) return this.drop();
-    const kind = THROWABLES[this.pick];
+  private aim(hand: Hand, me: View['entities'][number], dt: number): void {
     if (hand.next && hand.free) {
       this.pick = (this.pick + 1) % THROWABLES.length;
       this.stage.say(THROWABLES[this.pick].name);
       this.told = true;
     }
-    if (hand.free && hand.pressed && this.held < 0 && this.swing < 0) {
-      this.held = 0;
-      if (!this.told) this.stage.say(kind.name);
-      this.told = true;
+    if (this.swing < 0) {
+      this.kind = THROWABLES[this.pick];
+      if (hand.free && this.asked && this.held < 0) {
+        this.held = 0;
+        this.asked = false;
+        if (!this.told) this.stage.say(this.kind.name);
+        this.told = true;
+      }
+      // Let go again before the hands were free. A tap while the arm swings is the next throw.
+      if (!hand.down) this.asked = false;
     }
     if (this.held < 0 && this.swing < 0) {
       this.view.aim(this.path, 0);
@@ -176,7 +189,7 @@ export class Throwing {
       if (hand.down) {
         this.stage.arm('back', yaw);
         const v = this.velocity(this.held);
-        const n = foresee(THROWABLES[this.pick], this.around, this.from, v, this.path, ThrownView.DOTS), end = (n - 1) * 3;
+        const n = foresee(this.kind, this.around, this.from, v, this.path, ThrownView.DOTS), end = (n - 1) * 3;
         this.range = Math.max(3, Math.hypot(this.path[end] - this.from.x, this.path[end + 2] - this.from.z));
         this.view.aim(this.path, n);
         this.held += dt;
@@ -191,7 +204,7 @@ export class Throwing {
     }
     if ((this.swing -= dt) > 0) return;
     this.swing = -1;
-    const v = this.velocity(this.charge), k = THROWABLES[this.pick], { x, y, z } = this.from;
+    const v = this.velocity(this.charge), k = this.kind, { x, y, z } = this.from;
     this.thrown.throw(k, x, y, z, v.x, v.y, v.z);
     this.stage.sound('sfx_staff_swing_light', { pos: { x, y, z }, gain: 0.7, rate: k.mass > 5 ? 0.75 : 1.1 });
     this.stage.thump(0.1);
@@ -201,6 +214,7 @@ export class Throwing {
   drop(): void {
     if (this.held >= 0 || this.swing >= 0) this.stage.arm('down', 0);
     this.held = this.swing = -1;
+    this.asked = false;
     this.view.aim(this.path, 0);
   }
 
@@ -217,19 +231,19 @@ export class Throwing {
     this.dir.z = (fz * c - fx * s) * l;
     // Not through a wall they stand against.
     const hx = this.from.x - p.x, hz = this.from.z - p.z;
-    if (this.solids.hit(p.x, this.from.y, p.z, hx, 0, hz, THROWABLES[this.pick].r, this.wall)) {
+    if (this.solids.hit(p.x, this.from.y, p.z, hx, 0, hz, this.kind.r, this.wall)) {
       this.from.x = p.x + hx * this.wall.t;
       this.from.z = p.z + hz * this.wall.t;
     }
     // From deep water it is thrown off the surface: under it, the water would stop it at once.
-    const r = THROWABLES[this.pick].r;
+    const r = this.kind.r;
     if (this.water(MOST, this.from.x, this.from.z, p.y + 4, this.probe)) this.from.y = Math.max(this.from.y, this.probe.y + r + 0.15);
     this.run.x = (p.x - q.x) * 60 * RUN_UP;
     this.run.z = (p.z - q.z) * 60 * RUN_UP;
   }
 
   private velocity(held: number): Place {
-    const v = throwVelocity(THROWABLES[this.pick], this.dir, held);
+    const v = throwVelocity(this.kind, this.dir, held);
     v.x += this.run.x;
     v.z += this.run.z;
     return v;

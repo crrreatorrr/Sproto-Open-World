@@ -180,9 +180,10 @@ The sim's fountains are solid right across, 3 to 18 cm over their water, so a pl
 surface. The sim keeps that; the player, and the bull under them, are only drawn lower (`WaterMap.sink`), and
 come up out of the water towards the rim and in a jump.
 
-In a pool deeper than the player, a low camera goes under. The surface is then drawn from below as well (the same
-draw), and the fog turns to deep water (`Renderer.dive`). In water under 1.2 m the camera only skims the surface,
-and the view stays clear.
+In a pool more than 1.5 m deep, a low camera goes under. The surface is then drawn from below as well (the same
+draw), and the fog turns to deep water (`Renderer.dive`). It goes by the pool, not by the depth
+right under the camera, so the view changes only at the surface. In the rivers and the shallow pools the camera only
+skims the surface, and the view stays clear.
 
 On foot, the rocks at the base of the big falls stop the player two or three metres in front of the sheet.
 Things thrown reach it; a player does with a jetpack.

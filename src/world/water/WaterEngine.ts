@@ -7,7 +7,7 @@ import { STILL, waterHit, waterLook } from './look';
 import { fallIn, modelsWithWater, waterIn, type ModelFall } from './modelShader';
 import { landing, type Drip, type ModelWater, type Pool, type Stream } from './modelWater';
 import { RippleField, STEP } from './RippleField';
-import { layWater, type Pond, type River } from './rivers';
+import { depthAcross, layWater, type Pond, type River } from './rivers';
 import { Gaps } from './sheet';
 import { Spray, placeStream, type FallFoot, type Placement } from './Spray';
 import { Throwing, type Hand, type Stage } from './Throwing';
@@ -49,8 +49,8 @@ const WALKED = 6;
 const MAX_STREAMS = 96;
 /** The figure in the middle of a fountain is about this wide, as a share of its basin. */
 const POST = 0.2;
-/** Water deeper than this (m) hides what is far off from a camera under its surface. */
-const MURKY = 1.2;
+/** A pool deeper than this in the middle (m) hides what is far off from a camera under its surface. No river is. */
+const MURKY = 1.5;
 /** What sinks in a well goes down this far (m), out of sight. Its ripples are those of a shallow pool. */
 const WELL = 2.5;
 
@@ -123,10 +123,17 @@ export class WaterEngine {
     this.waders = new Waders(this.map, this.spray, this.gaps);
   }
 
-  /** The camera is in deep water, below its surface. In a ford it only skims it, and the view stays clear. */
+  /**
+   * The camera is under the surface of a deep pool, wherever in it. In a river it only skims the surface, and the
+   * view stays clear. Asks the pools themselves, as nothing near is looked up in flight.
+   */
   get under(): boolean {
-    const c = this.host.camera.position, p = this.point;
-    return this.map.at(c.x, c.z, p) && p.depth > MURKY && c.y < p.y && c.y > p.y - p.depth - 1;
+    const c = this.host.camera.position;
+    for (const p of this.ponds) {
+      if (p.depth <= MURKY || c.y >= p.y || c.y < p.y - p.depth - 1) continue;
+      if (depthAcross(p, Math.sqrt((p.x - c.x) ** 2 + (p.z - c.z) ** 2)) > 0) return true;
+    }
+    return false;
   }
 
   /** Adds the things to throw. */
