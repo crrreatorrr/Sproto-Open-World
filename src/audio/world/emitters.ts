@@ -44,6 +44,7 @@ export const EMITTERS: Readonly<Record<string, EmitterDef>> = {
   rootdeep_fountain: em('amb_em_fountain', 3, 22),
   bellmere_fountain: em('amb_em_fountain', 3, 25),
   fountain: em('amb_em_fountain', 3, 25),
+  wf_oculus_fountain: em('amb_em_fountain', 3, 23),
   zen_fountain: em('amb_em_fountain', 3, 19),
   zen_koi: em('amb_em_fountain', 3, 18, 10),
   mountains_fountain: em('amb_em_fountain', 3, 21),

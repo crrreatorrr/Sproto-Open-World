@@ -229,6 +229,9 @@
   "zen_bridge": {
     "landmark": true
   },
+  "wf_oculus_fountain": {
+    "landmark": true
+  },
   "zen_fountain": {
     "landmark": false
   },

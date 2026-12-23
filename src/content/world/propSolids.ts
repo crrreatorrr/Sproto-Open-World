@@ -62,6 +62,18 @@ const rope = (half: number, width: number, sag: number, y: number) =>
 /** Physical subparts at scale one, in GLB coordinates measured from the mesh pivot. Simple
  * props keep the manifest's primitive. The quarry's lock barrier is owned by the quest system. */
 const PROFILES: Record<string, LocalShape[]> = {
+  // The Oculus. Leave the space between the three cast forks open under the header.
+  wf_oculus_fountain: [
+    post(0, 0, 3.8, 0, 0.92), post(0, 0, 3.09, 4.55, 5.84), post(0, 0, 2.65, 5.84, 6.24),
+    ...Array.from({ length: 3 }, (_, i) => {
+      const a = i * 2 * Math.PI / 3, s = Math.sin(a), c = Math.cos(a);
+      return [
+        post(1.57 * s, 1.57 * c, 0.54, 0.82, 2.58),
+        ...[-1, 1].map(side => box([1.54 * s + side * 0.865 * c, 3.49, 1.54 * c - side * 0.865 * s],
+          [1.31, 0.26, 0.36], a, side * Math.atan2(2.22, 1.39))),
+      ];
+    }).flat(),
+  ],
   // The shallow reflecting pool is walkable. Only the bronze cube is solid overhead.
   zen_fountain: [
     box([0, 0.1, 0], [4.4, 0.1, 4.4]),
