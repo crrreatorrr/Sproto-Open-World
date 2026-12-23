@@ -1521,7 +1521,9 @@
    "flatten": 4,
    "falloff": 1,
    "strength": 0
-  }
+  },
+    {"id": "pagoda_walk", "points": [[284, 1018], [284, 1023], [283, 1028], [281.5, 1033]], "halfWidth": 1.15, "flatten": 0, "falloff": 2.85, "strength": 0},
+    {"id": "pagoda_lantern_lane", "points": [[281.5, 1033], [275, 1034], [269, 1036], [265, 1038]], "halfWidth": 0.94, "flatten": 0, "falloff": 2.64, "strength": 0}
  ],
  "carve": [],
  "bowl": [],

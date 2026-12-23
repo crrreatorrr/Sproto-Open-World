@@ -7640,7 +7640,9 @@
       "flatten": 2.2,
       "falloff": 4,
       "strength": 0.6
-    }
+    },
+    {"id": "mistwatch_hearth", "points": [[1341, 1598], [1353, 1601], [1361, 1602], [1371, 1601], [1379, 1601]], "halfWidth": 1, "flatten": 0, "falloff": 2.7, "strength": 0},
+    {"id": "lookout_trail", "points": [[1371, 1601], [1375, 1596], [1379, 1590]], "halfWidth": 0.98, "flatten": 0, "falloff": 2.68, "strength": 0}
   ],
   "carve": [],
   "bowl": [],

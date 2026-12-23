@@ -777,7 +777,14 @@
       "flatten": 1.9,
       "falloff": 5,
       "strength": 0.75
-    }
+    },
+    {"id": "seed_yard", "points": [[620, 596], [625, 602], [639, 608], [651, 610], [661, 606]], "halfWidth": 1.18, "flatten": 0, "falloff": 2.88, "strength": 0},
+    {"id": "willow_green", "points": [[700, 654], [714, 648], [729, 645], [744, 641], [751, 631], [750, 619], [758, 620]], "halfWidth": 1.38, "flatten": 0, "falloff": 3.08, "strength": 0},
+    {"id": "sprig_walk", "points": [[729, 645], [733, 634], [728, 624]], "halfWidth": 1.08, "flatten": 0, "falloff": 2.78, "strength": 0},
+    {"id": "cottage_walk", "points": [[744, 641], [747, 653], [754, 664], [746, 686]], "halfWidth": 1.18, "flatten": 0, "falloff": 2.88, "strength": 0},
+    {"id": "east_shed", "points": [[747, 653], [765, 649], [785, 641]], "halfWidth": 1.08, "flatten": 0, "falloff": 2.78, "strength": 0},
+    {"id": "harvest_yard", "points": [[1196, 833], [1214, 837], [1229, 839], [1240, 844], [1254, 860]], "halfWidth": 1.32, "flatten": 0, "falloff": 3.02, "strength": 0},
+    {"id": "field_shelter", "points": [[1247, 657], [1257, 662]], "halfWidth": 1.08, "flatten": 0, "falloff": 2.78, "strength": 0}
   ],
   "carve": [],
   "bowl": [],

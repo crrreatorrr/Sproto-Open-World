@@ -307,16 +307,13 @@
     5570,
     150
    ],
-   "yaw": 200,
+   "yaw": 225,
    "scale": 1
   },
   {
    "key": "pacha_spellbook_stall",
-   "at": [
-    5548,
-    145
-   ],
-   "yaw": 125,
+   "at": [5549, 147],
+   "yaw": -123,
    "scale": 1
   },
   {
@@ -1124,16 +1121,16 @@
    "yaw": 90,
    "scale": 1.15
   },
-  {"key": "bench", "at": [5543, 151], "yaw": 115, "scale": 1},
-  {"key": "bench", "at": [5547, 155], "yaw": 151, "scale": 1},
+  {"key": "bench", "at": [5533, 151], "yaw": 112, "scale": 1},
+  {"key": "bench", "at": [5543, 155], "yaw": 170, "scale": 1},
   {"key": "bench", "at": [5451, 148], "yaw": -25, "scale": 1},
   {"key": "bench", "at": [5434, 125], "yaw": 170, "scale": 1},
   {"key": "bench", "at": [5366, 104], "yaw": 3, "scale": 1},
   {"key": "bench", "at": [5321, 137], "yaw": -170, "scale": 1},
   {"key": "bench", "at": [5513, 126], "yaw": -75, "scale": 1},
   {"key": "bench", "at": [5473, 226], "yaw": 85, "scale": 1},
-  {"key": "lantern_post", "at": [5543, 145], "yaw": 120, "scale": 1},
-  {"key": "lantern_post", "at": [5551, 150], "yaw": 131, "scale": 1},
+  {"key": "lantern_post", "at": [5542, 141], "yaw": 105, "scale": 1},
+  {"key": "lantern_post", "at": [5551, 152], "yaw": 122, "scale": 1},
   {"key": "lantern_post", "at": [5454, 149], "yaw": -25, "scale": 1},
   {"key": "lantern_post", "at": [5431, 125], "yaw": 170, "scale": 1},
   {"key": "lantern_post", "at": [5363, 105], "yaw": 3, "scale": 1},
@@ -1148,7 +1145,7 @@
   {"key": "lantern_post", "at": [5555, 251], "yaw": -45, "scale": 1},
   {"key": "lantern_post", "at": [5448, 128], "yaw": 30, "scale": 1},
   {"key": "pacha_library_shelf", "at": [5540, 153], "yaw": 106, "scale": 0.77},
-  {"key": "pacha_floating_tomes", "at": [5544, 149], "yaw": 216, "scale": 0.63, "ground": "center", "groundRadius": 0, "dy": 2.1},
+  {"key": "pacha_floating_tomes", "at": [5538, 149], "yaw": 193, "scale": 0.63, "ground": "center", "groundRadius": 0, "dy": 2.1},
   {"key": "grove_tree", "at": [5491, 58], "yaw": 62, "scale": 1.25, "ground": "min", "groundRadius": 0.65},
   {"key": "zen_maple_red", "at": [5482, 65], "yaw": 331, "scale": 0.8, "ground": "min", "groundRadius": 0.65},
   {"key": "grove_tree", "at": [5475, 80], "yaw": 210, "scale": 1.13, "ground": "min", "groundRadius": 0.65},

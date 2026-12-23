@@ -4393,11 +4393,8 @@
   },
   {
    "key": "zen_pagoda",
-   "at": [
-    276,
-    1038
-   ],
-   "yaw": 180,
+   "at": [280, 1040],
+   "yaw": 166,
    "scale": 1.1
   },
   {
@@ -6776,11 +6773,8 @@
   },
   {
    "key": "zen_torii",
-   "at": [
-    121,
-    1361
-   ],
-   "yaw": 135,
+   "at": [122, 1363],
+   "yaw": 107,
    "scale": 1
   },
   {
@@ -6931,7 +6925,7 @@
     {"key": "zen_maple_orange", "at": [238, 1018], "yaw": -124, "scale": 0.84, "ground": "min"},
     {"key": "zen_maple_orange", "at": [282, 944], "yaw": 101, "scale": 1.03, "ground": "min"},
     {"key": "zen_maple_orange", "at": [287, 967], "yaw": 75, "scale": 0.86, "ground": "min"},
-    {"key": "zen_maple_orange", "at": [288, 1030], "yaw": 48, "scale": 0.94, "ground": "min"},
+    {"key": "zen_maple_orange", "at": [291, 1027], "yaw": 48, "scale": 0.94, "ground": "min"},
     {"key": "zen_maple_orange", "at": [279, 914], "yaw": 82, "scale": 0.83, "ground": "min"},
     {"key": "zen_maple_orange", "at": [301, 862], "yaw": 1, "scale": 0.97, "ground": "min"},
     {"key": "zen_maple_orange", "at": [355, 850], "yaw": 80, "scale": 1.13, "ground": "min"},

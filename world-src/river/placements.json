@@ -2708,11 +2708,8 @@
   },
   {
    "key": "river_barn",
-   "at": [
-    622,
-    612
-   ],
-   "yaw": 0,
+   "at": [620, 611],
+   "yaw": 167,
    "scale": 1
   },
   {
@@ -2721,16 +2718,13 @@
     648,
     626
    ],
-   "yaw": 0,
+   "yaw": 156,
    "scale": 1
   },
   {
    "key": "river_shed",
-   "at": [
-    582,
-    584
-   ],
-   "yaw": 36,
+   "at": [584, 587],
+   "yaw": 22,
    "scale": 1
   },
   {
@@ -2837,29 +2831,20 @@
   },
   {
    "key": "river_house",
-   "at": [
-    720,
-    617
-   ],
-   "yaw": 21,
+   "at": [724, 618],
+   "yaw": 33,
    "scale": 1
   },
   {
    "key": "river_cottage",
-   "at": [
-    776,
-    678
-   ],
-   "yaw": -49,
+   "at": [769, 674],
+   "yaw": -69,
    "scale": 1
   },
   {
    "key": "river_shed",
-   "at": [
-    801,
-    631
-   ],
-   "yaw": -59,
+   "at": [791, 641],
+   "yaw": -92,
    "scale": 1
   },
   {
@@ -2873,11 +2858,8 @@
   },
   {
    "key": "town_props_cluster",
-   "at": [
-    790,
-    639
-   ],
-   "yaw": -57,
+   "at": [785, 645],
+   "yaw": -102,
    "scale": 1
   },
   {
@@ -2891,11 +2873,8 @@
   },
   {
    "key": "town_planter",
-   "at": [
-    719,
-    625
-   ],
-   "yaw": 21,
+   "at": [724, 626],
+   "yaw": 27,
    "scale": 1
   },
   {
@@ -2961,16 +2940,13 @@
     1258,
     868
    ],
-   "yaw": 180,
+   "yaw": -151,
    "scale": 1
   },
   {
    "key": "river_shed",
-   "at": [
-    1204,
-    853
-   ],
-   "yaw": 139,
+   "at": [1207, 850],
+   "yaw": 124,
    "scale": 1
   },
   {
@@ -3065,11 +3041,8 @@
   },
   {
    "key": "town_props_cluster",
-   "at": [
-    1212,
-    850
-   ],
-   "yaw": 0,
+   "at": [1214, 853],
+   "yaw": 112,
    "scale": 1
   },
   {
@@ -3772,9 +3745,11 @@
   {"key": "river_birch", "at": [902, 1366], "yaw": 74, "scale": 0.79},
   {"key": "river_birch", "at": [1011, 1433], "yaw": 146, "scale": 0.95},
   {"_": "Willowrun questline greyboxes (WS-C3): the herbalist hut, the storm stone on the hilltop, the weir sluice."},
-  {"key": "willow_sprig_hut", "at": [758, 632], "yaw": 0, "scale": 0.75, "ground": "center"},
+  {"key": "willow_sprig_hut", "at": [758, 632], "yaw": 180, "scale": 0.75, "ground": "center"},
   {"key": "willow_storm_stone", "at": [700, 1092], "yaw": 0, "scale": 1.5, "ground": "center"},
-  {"key": "willow_weir_sluice", "at": [1030, 812], "yaw": 50, "scale": 1.6, "ground": "center", "dy": 0.3}
+  {"key": "willow_weir_sluice", "at": [1030, 812], "yaw": 50, "scale": 1.6, "ground": "center", "dy": 0.3},
+    {"key": "river_cottage", "at": [1238, 807], "yaw": -47, "scale": 0.91, "ground": "min"},
+    {"key": "river_shed", "at": [1242, 658], "yaw": 116, "scale": 0.94, "ground": "min"}
   ],
  "lines": [
   {

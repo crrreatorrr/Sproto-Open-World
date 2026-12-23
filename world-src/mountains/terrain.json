@@ -6072,7 +6072,11 @@
       "flatten": 3,
       "falloff": 5,
       "strength": 0.7
-    }
+    },
+    {"id": "inn_approach", "points": [[367, 1902], [382, 1907], [398, 1903], [414, 1896], [431, 1899]], "halfWidth": 1.45, "flatten": 0, "falloff": 3.15, "strength": 0},
+    {"id": "tarn_walk", "points": [[370, 1930], [382, 1931], [396, 1933], [408, 1941], [420, 1948], [430, 1953], [437, 1966]], "halfWidth": 1.18, "flatten": 0, "falloff": 2.88, "strength": 0},
+    {"id": "hearth_lane", "points": [[408, 1941], [406, 1929], [401, 1916], [398, 1901]], "halfWidth": 1.24, "flatten": 0, "falloff": 2.94, "strength": 0},
+    {"id": "eyrie_walk", "points": [[324, 2250], [332, 2251], [341, 2254], [351, 2253]], "halfWidth": 1.08, "flatten": 0, "falloff": 2.78, "strength": 0}
   ],
   "carve": [
     {

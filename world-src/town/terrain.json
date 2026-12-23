@@ -1367,7 +1367,15 @@
    "flatten": 0,
    "falloff": 1,
    "strength": 0
-  }
+  },
+    {"id": "harbour_yard", "points": [[1049, 112], [1058, 102], [1060, 87], [1064, 74], [1074, 58], [1091, 47], [1110, 45]], "halfWidth": 1.45, "flatten": 0, "falloff": 3.15, "strength": 0},
+    {"id": "boatbuilders_lane", "points": [[1110, 45], [1131, 47], [1151, 61], [1158, 82], [1159, 99], [1155, 116], [1150, 130], [1152, 142]], "halfWidth": 1.2, "flatten": 0, "falloff": 2.9, "strength": 0},
+    {"id": "canal_court", "points": [[850, 236], [850, 221], [854, 211]], "halfWidth": 1.15, "flatten": 0, "falloff": 2.85, "strength": 0},
+    {"id": "foundry_walk", "points": [[752, 300], [763, 300], [780, 300], [795, 301], [799, 310], [797, 318]], "halfWidth": 1.32, "flatten": 0, "falloff": 3.02, "strength": 0},
+    {"id": "east_gardens", "points": [[1146, 307], [1163, 307], [1173, 321], [1175, 334], [1166, 346], [1154, 354], [1141, 357]], "halfWidth": 1.3, "flatten": 0, "falloff": 3.0, "strength": 0},
+    {"id": "east_grange", "points": [[1080, 426], [1076, 442], [1077, 453], [1069, 462], [1068, 465]], "halfWidth": 1.16, "flatten": 0, "falloff": 2.86, "strength": 0},
+    {"id": "west_grange", "points": [[602, 200], [601, 180], [597, 161], [596, 142], [593, 129], [590, 125]], "halfWidth": 1.2, "flatten": 0, "falloff": 2.9, "strength": 0},
+    {"id": "mill_court", "points": [[1099, 294], [1098, 285], [1092, 275], [1089, 268]], "halfWidth": 1.12, "flatten": 0, "falloff": 2.82, "strength": 0}
  ],
  "carve": [],
  "bowl": [],
