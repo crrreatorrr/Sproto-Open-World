@@ -281,6 +281,25 @@ describe('a menu by finger', () => {
     expect(render).toHaveBeenCalledTimes(1);
   });
 
+  it('tells a screen once that it has closed, and not while another is over it', () => {
+    const { nav, el } = open();
+    const screen = (): Screen & { onClose: ReturnType<typeof vi.fn> } => ({ el, onClose: vi.fn(() => expect(nav.has(s)).toBe(false)) }) as never;
+    let s = screen();
+    nav.push(s);
+    // Settings opens Controls on top of itself.
+    nav.push({ el } as unknown as Screen);
+    nav.pop();
+    expect(s.onClose).not.toHaveBeenCalled();
+    nav.back();
+    expect(s.onClose).toHaveBeenCalledTimes(1);
+    // Back to play, or to the title, clears every screen at once.
+    s = screen();
+    nav.push(s);
+    nav.push({ el } as unknown as Screen);
+    nav.reset(null);
+    expect(s.onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('opens a screen at its top and never scrolls it back under the finger', () => {
     const { nav, items, el } = open();
     expect(el.scrollTop).toBe(0);

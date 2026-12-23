@@ -86,6 +86,7 @@ describe('M through the menus', () => {
       focusWhere() {},
     };
     const applied: Settings[] = [];
+    const closed = vi.fn();
     const actions = {
       play() {}, continueGame() {}, resume() {}, journalAvailable: () => false, journal() {}, tracked: () => null,
       quitToTitle() {}, returnToHub() {}, controlsChanged() {}, saveOwner: () => 'device' as const,
@@ -94,10 +95,11 @@ describe('M through the menus', () => {
         applied.push(s);
         saveSettings(s);
       },
+      settingsClosed: closed,
     } satisfies MenuActions;
     const input = { onKeyDown() {}, pad: { style: 'xbox' } } as unknown as Input;
     const menus = new Menus(fakeEl('div') as unknown as HTMLElement, nav as unknown as MenuNav, input, actions, settings, defaultControlPrefs());
-    return { menus, nav, applied };
+    return { menus, nav, applied, closed };
   }
 
   it('toggles muted, applies and saves it, leaves the volumes alone, and reloads muted', () => {
@@ -118,6 +120,18 @@ describe('M through the menus', () => {
     const onAdjust = menus.settings.onAdjust!;
     onAdjust({ dataset: { setting: 'masterVolume' } } as unknown as HTMLElement, -1);
     expect(applied.at(-1)).toMatchObject({ muted: true, masterVolume: 0.9 });
+  });
+
+  it('steps through Low between Automatic and High, and says when the choice is final', () => {
+    const { menus, nav, applied, closed } = makeMenus({ ...DEFAULT_SETTINGS });
+    nav.push(menus.settings);
+    const quality = { dataset: { setting: 'quality' } } as unknown as HTMLElement;
+    for (let i = 0; i < 3; i++) menus.settings.onAdjust!(quality, 1);
+    expect(applied.map((s) => s.quality)).toEqual(['low', 'medium', 'high']);
+    // App picks the size textures load at only now, so Low on the way through halves none.
+    expect(closed).not.toHaveBeenCalled();
+    menus.settings.onClose!();
+    expect(closed).toHaveBeenCalledTimes(1);
   });
 
   it('the settings screen, when open, shows the new value at once', () => {

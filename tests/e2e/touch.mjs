@@ -13,12 +13,13 @@
  *   each opens and closes with taps
  *   with everything unlocked, each button of the staff, the gun and the two guns is pressed and must send
  *   its action, and the spell wheel moves a spell
+ *   the three dungeons with a wall switch: the prompt beside it, and a tap that works it
  *   the 1v1 arena (`?pvp=1`): move, fire, switch guns, leave
  *
  * At each screen size it also measures the controls: every one at least 44 px, none over another, none
  * off the screen; and in the menus, that a tap in the middle of each button hits that button.
  *
- *   node tests/e2e/touch.mjs [--shots dir] [--only yard|gun|every|bull|towns|menu|arena] [--gpu]
+ *   node tests/e2e/touch.mjs [--shots dir] [--only yard|gun|every|bull|towns|menu|dungeon|arena] [--gpu]
  */
 import { mkdirSync, readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
@@ -563,6 +564,7 @@ async function menu() {
   await p.tapText('Resume');
   await p.frames(6);
   check((await p.state()).state === 'playing', 'and out of both by their way back');
+  await qualitySteps(p);
 
   // Talk to the merchant with the left thumb still on the stick, as anyone who runs up to someone does.
   const near = await p.page.evaluate(() => window.__qa.app.sim.view().locate('merchant_village'));
@@ -620,6 +622,55 @@ async function menu() {
   await p.close();
 }
 
+/** The quality row steps through Low. Only the level Settings closes on may decide the size textures load at. */
+async function qualitySteps(p) {
+  const small = () => p.page.evaluate(() => window.__qa.app.assets.smallTextures);
+  const visit = async (taps, what, during, after) => {
+    await p.press('pause');
+    await p.frames(6);
+    await p.tapText('Settings');
+    await p.tapText('Graphics');
+    const seen = [];
+    for (let i = 0; i < taps; i++) {
+      await p.tapText('Graphics quality');
+      seen.push(`${await p.page.evaluate(() => window.__qa.app.settings.quality)} ${await small()}`);
+    }
+    await p.tapText('Back');
+    await p.tapText('Resume');
+    await p.frames(6);
+    check(seen.length === taps && seen.every((s) => s.endsWith(String(during))) && (await small()) === after, what, `${seen.join(', ')}, then ${await small()}`);
+  };
+  await visit(3, 'a phone set to High loads whole textures once Settings closes', true, false);
+  await visit(3, 'and Low on the way from High to Medium halves none', false, false);
+  await visit(2, 'and back on Automatic a phone loads small ones again', false, true);
+}
+
+/** Each dungeon with a wall switch: beside it the prompt shows, and a tap works it. */
+async function dungeon() {
+  console.log('The dungeon switches');
+  for (const id of ['L01', 'L05', 'L08']) {
+    const p = await phone(`?dungeon=${id}`);
+    await toPlay(p);
+    const sw = await p.page.evaluate(async (d) => {
+      const { getDungeon } = await import('/src/content/dungeons/catalog.ts');
+      const m = getDungeon(d).mechanisms.find((x) => x.kind === 'switch'), sim = window.__qa.app.sim;
+      sim.playerEntity(0).progress.god = true;
+      sim.teleportPlayer(0, { x: m.pos[0] - m.size[0] / 2 - 0.8, y: m.pos[1] - m.size[1] / 2 + 0.1, z: m.pos[2] });
+      return m;
+    }, id);
+    const used = () => p.page.evaluate(() => [...window.__qa.app.sim.dungeon.activatedSwitches]);
+    await p.until((q) => /Use switch/.test(q.prompt ?? ''), `the prompt at ${sw.id}`, 600);
+    check(!!(await p.at('interact')), `${id}: the prompt at ${sw.id} is there to tap`);
+    await p.shot(`dungeon-${id}`);
+    await p.press('interact');
+    await p.frames(20);
+    const open = await p.page.evaluate((door) => window.__qa.app.sim.dungeon.unlockedDoorIds.includes(door), sw.targetId);
+    check((await used()).includes(sw.id) && open, `${id}: a tap works it and unlocks ${sw.targetId}`, (await used()).join(', '));
+    check(!(await p.state()).prompt && !(await p.at('interact')), `${id}: and then the prompt goes`, String((await p.state()).prompt));
+    await p.close();
+  }
+}
+
 async function arena() {
   console.log('The 1v1 arena');
   const p = await phone('?pvp=1');
@@ -648,7 +699,7 @@ async function arena() {
 }
 
 try {
-  for (const [name, run] of [['yard', yard], ['gun', gun], ['every', every], ['bull', bull], ['towns', towns], ['menu', menu], ['arena', arena]]) if (!only || only === name) await run();
+  for (const [name, run] of [['yard', yard], ['gun', gun], ['every', every], ['bull', bull], ['towns', towns], ['menu', menu], ['dungeon', dungeon], ['arena', arena]]) if (!only || only === name) await run();
   check(!errors.length, 'no console errors', errors.slice(0, 5).join(' | '));
 } catch (err) {
   failures++;

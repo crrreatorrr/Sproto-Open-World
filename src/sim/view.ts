@@ -36,6 +36,8 @@ export interface ReadonlySimView {
    * front): an NPC to talk to, a shrine to rest at, a chest to open. Null when nothing is in reach.
    */
   interactTarget(player: PlayerId): { entity: EntityId; id: string; kind: 'npc' | 'shrine' | 'chest' | 'object' | 'portal' | 'mount'; name: string } | null;
+  /** The dungeon switch (its id) the local player would work by pressing Interact now, or null. */
+  readonly switchInReach: string | null;
   /** The enemy under the centre of the screen, if any (the crosshair lights up on one). */
   aimTarget(player: PlayerId, ray: AimRay): EntityId | null;
   /** The choices on the player's current dialogue node that pass their conditions (index = what to send). */

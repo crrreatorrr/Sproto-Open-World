@@ -129,11 +129,9 @@ describe('keepsake catalog', () => {
     expect(existsSync('public/assets/models/totems')).toBe(false);
   });
 
-  it('toasts a relic with the equip hint only the first time', () => {
-    expect(wonToast('relic_hopeglass', true)).toContain('Relic won: Hopeglass');
-    expect(wonToast('relic_hopeglass', true)).toContain('hold I');
-    expect(wonToast('relic_hopeglass', false)).not.toContain('hold I');
-    expect(wonToast('totem_elders_hearth', true)).toBe("Totem won: Elder's Hearth");
+  it('says what was won, and names no button: the HUD knows the device', () => {
+    expect(wonToast('relic_hopeglass')).toBe('Relic won: Hopeglass');
+    expect(wonToast('totem_elders_hearth')).toBe("Totem won: Elder's Hearth");
   });
 });
 

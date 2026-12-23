@@ -15,6 +15,7 @@ import { canDualWield } from '../../src/sim/combat/dualWield';
 import {
   createDungeonSession,
   stepDungeon,
+  switchInReach,
 } from '../../src/sim/dungeon/DungeonDirector';
 import { initPhysics } from '../../src/sim/physics/PhysicsWorld';
 import { compileDungeonColliders } from '../../src/sim/physics/dungeonColliders';
@@ -297,6 +298,20 @@ describe('DungeonDirector (pure simulation state machine)', () => {
     expect(swRes.events.some((e) => e.type === 'switchActivated' && e.switchId === sw.id)).toBe(
       true,
     );
+
+    // The prompt shows exactly where a press works, in every dungeon, and goes once the switch is used.
+    const switches = DUNGEON_LIST.flatMap((d) => d.mechanisms.filter((m) => m.kind === 'switch').map((m) => ({ d, m })));
+    expect(switches.length).toBeGreaterThanOrEqual(3);
+    for (const { d, m } of switches) {
+      for (const [dx, near] of [[0, true], [m.size[0] / 2 + 1.4, true], [m.size[0] / 2 + 1.6, false]] as const) {
+        const at = [m.pos[0] + dx, m.pos[1], m.pos[2]] as const;
+        const s = createDungeonSession(d.id);
+        expect(switchInReach(s, at), `${m.id}, ${dx} m off`).toBe(near ? m.id : null);
+        const after = stepDungeon(s, at, false, 0, true).state;
+        expect(after.activatedSwitches.includes(m.id), `${m.id} pressed ${dx} m off`).toBe(near);
+        expect(switchInReach(after, at)).toBeNull();
+      }
+    }
 
     // Test geyser & hazard on L10
     const l10 = getDungeon('L10');

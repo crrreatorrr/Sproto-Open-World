@@ -55,7 +55,7 @@ export function grantKeepsake(ctx: Ctx, e: Entity, id: string): boolean {
   r.owned.push(id);
   const first = def.kind === 'relic' && !r.introduced;
   if (first) r.introduced = true;
-  ctx.events.push({ type: 'itemGained', entity: e.id, item: id, count: 1, keepsake: { kind: def.kind, first, text: wonToast(id, first) } });
+  ctx.events.push({ type: 'itemGained', entity: e.id, item: id, count: 1, keepsake: { kind: def.kind, first, text: wonToast(id) } });
   return true;
 }
 

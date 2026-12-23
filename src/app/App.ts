@@ -40,6 +40,7 @@ import { CAMERA_KICK, HIT_FEEL, RUMBLE, TRAUMA, hitTier, kickScale } from '../re
 import { GunFx } from '../render/fx/GunFx';
 import { HitFx, type SparkStyle } from '../render/fx/HitFx';
 import { isSoftPowerHit, powerSpark } from '../render/fx/powerSpark';
+import { deviceQuality } from '../render/autoQuality';
 import type { PortraitStudio } from '../render/PortraitStudio';
 import { Renderer } from '../render/Renderer';
 import { ResolutionGovernor } from '../render/resolutionGovernor';
@@ -85,7 +86,7 @@ import { Tutorial, counterPrompt } from '../ui/tutorial';
 import { Reveals, affinityToast } from '../ui/Reveals';
 import { RpgHud, type HudRpgState } from '../ui/RpgHud';
 import { RpgMenus, menuStepSound } from '../ui/rpgMenus';
-import { compassOffset, dreamDetour, gallopLabel, gunBlockHint, headingTo, interactLabel, leadLine, trackedQuest } from '../ui/rpgText';
+import { compassOffset, dreamDetour, gallopLabel, gunBlockHint, headingTo, interactLabel, leadLine, relicHint, trackedQuest } from '../ui/rpgText';
 import { BarkBubbles } from '../ui/barkBubble';
 import type { TouchControls } from '../ui/touch/TouchControls';
 import { TOUCH_LOOK_GAIN } from '../input/touch/TouchInput';
@@ -382,6 +383,7 @@ export class App {
       cells: MODE === 'world' ? (cx, cz) => this.stream?.streamer?.grassSource(cx, cz)?.json ?? null : null,
     });
     this.applySettings(this.settings);
+    this.settleTextures();
     this.nav = new MenuNav(this.input);
     this.menus = new Menus(ui, this.nav, this.input, {
       play: (cls) => {
@@ -421,6 +423,7 @@ export class App {
         this.applySettings(s);
         saveSettings(s);
       },
+      settingsClosed: () => this.settleTextures(),
       controlsChanged: (p) => {
         applyControlPrefs(p);
         saveControlPrefs(p);
@@ -607,6 +610,14 @@ export class App {
     this.polish.apply(s);
     // The camera takes the drag as mouse movement: the mouse's own setting comes back out of it.
     this.input.touch.lookGain = (TOUCH_LOOK_GAIN * s.touchSensitivity) / s.mouseSensitivity;
+  }
+
+  /**
+   * What size textures load at from now on. Low halves the large ones, and a model keeps what it loaded
+   * with. So this waits for Settings to close: from Automatic to High the row steps through Low.
+   */
+  private settleTextures(): void {
+    this.assets.smallTextures = deviceQuality(this.settings.quality) === 'low';
   }
 
   /**
@@ -1924,7 +1935,10 @@ export class App {
     const ley = leyAt ? { offset: compassOffset(this.rig.yaw, headingTo(p.tf.pos, leyAt)), dist: Math.hypot(leyAt.x - p.tf.pos.x, leyAt.z - p.tf.pos.z) } : null;
     let prompt: HudRpgState['prompt'] = null;
     const t = inMenu || p.combat?.action?.kind === 'dead' ? null : view.interactTarget(LOCAL_PLAYER);
-    this.canInteract = t !== null;
+    // A dungeon's wall switch is no entity: Interact works it from anywhere beside it (DungeonDirector).
+    const atSwitch = !t && !inMenu && p.combat?.action?.kind !== 'dead' && view.switchInReach !== null;
+    this.canInteract = t !== null || atSwitch;
+    if (atSwitch) prompt = { key: promptLabel(this.input.pad.device, this.input.pad.style, KEYS.interact, PAD.interact), text: 'Use switch' };
     if (t) {
       if (t.kind === 'shrine') this.rpgMenus.nameShrine(t.id, t.name);
       prompt = { key: promptLabel(this.input.pad.device, this.input.pad.style, KEYS.interact, PAD.interact), text: interactLabel(t.kind, t.name) };
@@ -2325,7 +2339,8 @@ export class App {
       case 'itemGained':
         if (e.keepsake) {
           const def = keepsake(e.item);
-          this.hud.toast(e.keepsake.text, { rarity: def?.rarity, iconUrl: keepsakeIcon(e.item)?.png });
+          const { first, text } = e.keepsake;
+          this.hud.toast(first ? `${text}. ${relicHint(this.input.pad.device, this.input.pad.style)}` : text, { rarity: def?.rarity, iconUrl: keepsakeIcon(e.item)?.png });
           return;
         }
         hud.feed(`Got ${ITEMS[e.item]?.name ?? e.item}${e.count > 1 ? ` ×${e.count}` : ''}`, 'item');

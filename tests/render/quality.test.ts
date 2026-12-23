@@ -10,7 +10,7 @@ describe('what a graphics quality costs', () => {
     sun.shadow.mapSize.set(1024, 1024);
     const dispose = vi.fn();
     sun.shadow.map = { dispose } as unknown as THREE.WebGLRenderTarget;
-    const r = { sun, assets: { smallTextures: false }, setPixelCap: vi.fn(), setFogReach: vi.fn(), setShadows: vi.fn() };
+    const r = { sun, setPixelCap: vi.fn(), setFogReach: vi.fn(), setShadows: vi.fn() };
     return { r, dispose, apply: (q: 'low' | 'medium' | 'high') => applyQuality(r as unknown as Renderer, {} as HitFx, q) };
   }
 
@@ -21,14 +21,6 @@ describe('what a graphics quality costs', () => {
     apply('low');
     expect(dispose).toHaveBeenCalledTimes(1);
     expect(r.sun.shadow.map).toBeNull();
-  });
-
-  it('only Low loads its large textures at half size', () => {
-    const { r, apply } = stand();
-    for (const [q, small] of [['high', false], ['low', true], ['medium', false]] as const) {
-      apply(q);
-      expect(r.assets.smallTextures, q).toBe(small);
-    }
   });
 
   it('gives a phone\'s small window a sharper picture than one pixel per CSS pixel, and no other window', () => {

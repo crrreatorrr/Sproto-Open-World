@@ -25,5 +25,4 @@ export function applyQuality(r: Renderer, fx: HitFx, level: QualityLevel): void 
     sun.shadow.map = null;
   }
   fx.density = q.particles;
-  r.assets.smallTextures = level === 'low';
 }

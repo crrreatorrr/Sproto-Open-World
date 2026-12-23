@@ -11,6 +11,7 @@ import type {
   DungeonAbilityUnlock,
   DungeonEncounterEnemyDef,
   DungeonId,
+  DungeonMechanismDef,
   Vec3Tuple,
 } from '../../content/dungeons/types';
 import type { RegionId } from '../../content/world/regions';
@@ -121,6 +122,16 @@ function pointInBox(
     Math.abs(p[1] - center[1]) <= hy &&
     Math.abs(p[2] - center[2]) <= hz
   );
+}
+
+/** An unused switch, with the player close enough to work it. */
+function canWork(state: DungeonSessionState, mech: DungeonMechanismDef, playerPos: Vec3Tuple): boolean {
+  return mech.kind === 'switch' && !state.activatedSwitches.includes(mech.id) && pointInBox(playerPos, mech.pos, mech.size, 1.5);
+}
+
+/** The switch that pressing Interact here would work (`stepDungeon`), for the prompt; null when there is none. */
+export function switchInReach(state: DungeonSessionState, playerPos: Vec3Tuple): string | null {
+  return getDungeon(state.dungeonId).mechanisms.find((m) => canWork(state, m, playerPos))?.id ?? null;
 }
 
 /**
@@ -309,11 +320,7 @@ export function stepDungeon(
   // 5. Mechanisms: switches, geysers, hazards.
   for (const mech of def.mechanisms) {
     if (mech.kind === 'switch') {
-      if (
-        interactPressed &&
-        !state.activatedSwitches.includes(mech.id) &&
-        pointInBox(playerPos, mech.pos, mech.size, 1.5)
-      ) {
+      if (interactPressed && canWork(state, mech, playerPos)) {
         state.activatedSwitches.push(mech.id);
         events.push({
           type: 'switchActivated',

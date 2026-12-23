@@ -17,10 +17,13 @@ triangles and megabytes are counts, and don't depend on the machine.
   of them all, most in flower beds, azaleas, shrubs and paving in their detailed form. In the valley it is
   pixels: half the pixel ratio saves about a third, and no antialiasing about a quarter.
 - **Textures are most of the memory**, and before this change every quality loaded the same ones.
-- **Low now draws 898k triangles in the market instead of 1,489k**, and holds 86 MB of textures instead of 144.
+- **Low now draws 885k triangles in the market**, on its new layout, and holds 86 MB of textures instead of 144.
+  On the old layout, which the tables further down measured, it went from 1,489k to 898k.
 - **The GPU's time on Low is no lower than it was**, and may be higher in the market. What the cuts saved went
   into a sharper picture, which a phone needed. The gain is in triangles and memory.
-- High and Medium draw the same as before: the same draw calls, triangles and memory.
+- High and Medium draw the same as before: the same draw calls, triangles and memory. The 1v1 arena is the
+  exception. It used to draw at up to two pixels per CSS pixel on every quality, and now goes by the setting
+  like the rest of the game: 1.5 on Medium and 1 on Low (up to 1.5 on a small screen).
 
 ## After the new market and district layout
 
@@ -129,11 +132,11 @@ Antialiasing stays. It can't change without a reload, and at this resolution edg
 | Touch, short side under 600 CSS pixels (phones) | Low |
 | Touch, 4 GB of memory or less, where the browser says | Low |
 | Any other touch device (tablets) | Medium |
-| Computer with 2 GB or less | Low |
-| Computer with 4 GB or less and four cores or fewer | Medium |
-| Any other computer, or one that doesn't say | High |
+| Anything with a mouse as its main pointer | High |
 
-Safari and Firefox don't report memory, so an old iPad gets Medium.
+Safari and Firefox don't report memory, so an old iPad gets Medium. Brave reports a made-up size, new each
+visit, so it is not asked: a tablet there gets Medium. A computer's memory and processor count are not used
+at all, for the same reason, so one with little memory starts on High and its player can pick a lower level.
 
 A quality saved before Automatic existed is kept, with one exception. Any change to any setting used to save
 the old default, High, with it, so on a touch device a High in a save that old is read as Automatic

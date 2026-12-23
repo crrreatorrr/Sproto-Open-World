@@ -25,7 +25,7 @@ import { GUN_HEAT, computeGunStats, gunDef, hasInfiniteReserve, nextZoom, zoomSt
 import { GUN_CRIT_DAMAGE, SIM_HZ, createGunRuntimeState, heatMults, stepGunFire, type GunFireResult, type GunRuntimeState } from './combat/ballistics';
 import { canDualWield, createDualWieldState, stepDualWieldFire } from './combat/dualWield';
 import { aimShot, type GunHand, type WorldRay } from './combat/gunAim';
-import { createDungeonSession, stepDungeon, type DungeonEvent, type DungeonSessionState } from './dungeon/DungeonDirector';
+import { createDungeonSession, stepDungeon, switchInReach, type DungeonEvent, type DungeonSessionState } from './dungeon/DungeonDirector';
 import { computeClassModifiers, type ClassCombatModifiers } from './systems/classSkills';
 import { createMovementTechState, stepMovementTech, type MovementTechState } from './systems/movementTech';
 import { BTN, idleInput, type InputCommand } from './commands';
@@ -264,6 +264,10 @@ export class SimWorld {
       },
       get leyTarget() {
         return get().finder.of(0)?.leyTarget ?? null;
+      },
+      get switchInReach() {
+        const d = get().dungeon, at = get().playerEntity(0)?.tf.pos;
+        return d && at ? switchInReach(d, [at.x, at.y, at.z]) : null;
       },
       cellAnchors: () => this.cellAnchors(),
       cellReady: (cx, cz) => this.cellReady(cx, cz),
