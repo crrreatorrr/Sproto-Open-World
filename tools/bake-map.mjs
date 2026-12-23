@@ -32,7 +32,7 @@ const TREES = new Set(['grove_tree', 'grove_pines']);
 const BUILDINGS = new Set(['sprout_palace', 'market_stall', 'fountain', 'grove_shed', 'grove_barn_roof', 'grove_silo', 'grove_water_tower', 'grove_tower', 'well', 'grove_bridge']);
 /** The environment kits' props by name (art/tools/env). */
 const KIT_TREE = /_(pine|pine_small|maple_red|maple_orange|willow|birch|birch_pair|bamboo)$/;
-const KIT_BUILT = /_(house_[a-z]+|house|teahouse|belfry|bellgate|cottage|foundry|tarnhollow_inn|eyrie_camp|tent|lookout|barn|shed|silo|bazaar|fountain|well|sprig_hut|weir_sluice|clock_tower|keep|mill|temple|pagoda|torii|bridge|market_stall|watchtower_ruin|dock|rope_bridge)$/;
+const KIT_BUILT = /_(house_[a-z]+|house|teahouse|bookshop|cap_shop|belfry|bellgate|cottage|foundry|tarnhollow_inn|eyrie_camp|tent|lookout|barn|shed|silo|bazaar|fountain|well|sprig_hut|weir_sluice|clock_tower|keep|mill|temple|pagoda|torii|bridge|market_stall|watchtower_ruin|dock|rope_bridge)$/;
 /** Pacha's structures and hedge walls. */
 const PACHA_BUILT = /^pacha_(wizards_spire|spellbook_stall|fennel_workshop|heartwood_tree|library_wall|library_shelf|root_bridge|mist_bridge|hedge_wall|illusion_hedge)$/;
 const KIT_ROCK = /_(peak_[ab]|cliff_[ab]|basalt_cliff|basalt_cliff_low|rock_large)$/;

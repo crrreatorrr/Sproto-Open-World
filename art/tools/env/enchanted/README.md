@@ -1,13 +1,13 @@
 # Regional architecture
 
-These Blender scripts make 93 models. The world manifests place 92. The quest and portal views draw Rootdeep’s Dreamgate when its layer or unlock state calls for it.
+These Blender scripts make 99 models. The world manifests place 98. The quest and portal views draw Rootdeep’s Dreamgate when its layer or unlock state calls for it.
 
 | Script | Regions | Models | Design details |
 | --- | --- | ---: | --- |
 | bellmere.py | Bellmere | 15 | Star windows, brass trim, peaked roofs and timber frames |
 | highlands.py | Maple Terraces, Frostspine | 10 | Crescent finials and lanterns in the terraces, snowy eaves and carved beams in the mountains |
 | waterways.py | Willowrun, Veilfalls | 14 | Mill wheels and waterside cottages, raised lookouts and rope spans |
-| pacha.py | Pacha, Rootdeep | 16 | Twisting spires, mushroom roofs and a root arch with luminous crystals |
+| pacha.py | Pacha, Rootdeep | 19 | Twisting spires, bookshops, moon lamps, an inlaid fountain court, mushroom roofs and a root arch with luminous crystals |
 | palace.py | Sproutvale | 1 | Bell cupola, twin turrets, sprout crest and glazed gallery |
 | orchard.py | Sproutvale | 2 | Leaf-roofed cottage and timber harvest barn |
 | harvest.py | Sproutvale | 2 | Grain silo and raised water tower |
@@ -24,6 +24,7 @@ These Blender scripts make 93 models. The world manifests place 92. The quest an
 | maple.py | Maple Terraces | 3 | Tea house, bronze bell pavilion and lantern screen |
 | tarnhollow.py | Frostspine | 3 | Snow-capped bell gate, blue beacon and alpine star rail |
 | mistwatch.py | Veilfalls | 3 | Brass telescope, crescent rug and a cluster of crystal lanterns |
+| rootdeep.py | Rootdeep | 3 | Mushroom shop, living arch and glowing honeybells |
 
 ## Rebuild
 
@@ -31,7 +32,7 @@ Run from the repository root with dependencies installed. Set BLENDER to the Ble
 
 ```sh
 export BLENDER="${BLENDER:-blender}"
-for kit in bellmere highlands waterways pacha orchard harvest palace village springs blossom folios suspended_rain aurora_lens spores oculus pearl_market willowrun maple tarnhollow mistwatch; do
+for kit in bellmere highlands waterways pacha orchard harvest palace village springs blossom folios suspended_rain aurora_lens spores oculus pearl_market willowrun maple tarnhollow mistwatch rootdeep; do
   "$BLENDER" --background --factory-startup --python-exit-code 1 --python "art/tools/env/enchanted/$kit.py" || exit 1
 done
 node tools/build-greybox-props.mjs --list-only

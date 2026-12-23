@@ -154,14 +154,16 @@ const COURTYARD = new Set([
   'zen_teahouse', 'zen_belfry', 'zen_lantern_screen',
   'mountains_bellgate', 'mountains_beacon', 'mountains_starrail',
   'wf_telescope', 'wf_moon_rug', 'wf_crystal_lantern',
+  'pacha_bookshop', 'pacha_mosaic', 'pacha_moonlamp',
+  'rootdeep_cap_shop', 'rootdeep_living_arch', 'rootdeep_honeybells',
 ].map(name => `models/props/${name}.glb`));
 const isFacade = (path: string) => (COURTYARD.has(path) && path.startsWith('models/props/sprout_')) ||
-  /_(?:mosaic|teahouse|belfry|bellgate|house(?:_\w+)?|cottage|palace|inn|barn|silo|pagoda|temple|tower|workshop|tent|stall|spire|well|fountain|shed)\.glb$/.test(path);
+  /_(?:mosaic|bookshop|cap_shop|living_arch|teahouse|belfry|bellgate|house(?:_\w+)?|cottage|palace|inn|barn|silo|pagoda|temple|tower|workshop|tent|stall|spire|well|fountain|shed)\.glb$/.test(path);
 
 const SCRATCH_A = new THREE.Vector4(), SCRATCH_B = new THREE.Vector4();
 
 /** Kinds that never cast: the quarry's rock walls alone cost 158k shadow triangles. */
-const NO_SHADOW: ReadonlySet<string> = new Set(['quarry_rock', 'bellmere_mosaic', 'wf_moon_rug', 'sprout_piazza', 'sprout_walk']);
+const NO_SHADOW: ReadonlySet<string> = new Set(['quarry_rock', 'bellmere_mosaic', 'pacha_mosaic', 'wf_moon_rug', 'sprout_piazza', 'sprout_walk']);
 
 /**
  * The global prop instancer. ONE InstancedMesh per model across every loaded cell and every kind that
@@ -740,7 +742,7 @@ export class PropInstancer {
           m.emissiveIntensity = /amber|lantern/i.test(m.name) ? 3.6 : 2.4;
         }
         patchTreeCanopy(m);
-        if (this.host.districtLight && /(?:town_cobble_patch|bellmere_mosaic|sprout_piazza|sprout_walk)(-lod1)?\.glb$/.test(t.path)) patchPaving(m, this.host.districtLight, t.path.includes('/town_cobble_patch'));
+        if (this.host.districtLight && /(?:town_cobble_patch|bellmere_mosaic|pacha_mosaic|sprout_piazza|sprout_walk)(-lod1)?\.glb$/.test(t.path)) patchPaving(m, this.host.districtLight, t.path.includes('/town_cobble_patch'));
         if ((m.name === 'regional_gouache' || m.name === 'sprout_gouache') && m instanceof THREE.MeshStandardMaterial && m.map) {
           const atlas = this.atlases.get(m.name);
           if (!atlas) {
