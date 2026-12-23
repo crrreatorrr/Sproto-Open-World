@@ -303,6 +303,7 @@ export class App {
   private leavingDungeon = false;
   /** An event asked for a save; written once after this frame's ticks. */
   private saveWanted = false;
+  private silentWellSave = false;
   /** Seconds of play since the last save (the 5-minute autosave). */
   private sinceSave = 0;
   /** Saves written this session (QA). */
@@ -786,7 +787,7 @@ export class App {
    * Write the autosave (plan §2.8): the sim's state as a SaveFile, stamped with the app's clock.
    * A full or blocked storage is said on screen, never fatal. `none`: there was nothing to write.
    */
-  private writeSaveNow(): 'saved' | 'none' | 'conflict' | 'failed' {
+  private writeSaveNow(silent = false): 'saved' | 'none' | 'conflict' | 'failed' {
     const sim = this.sim;
     const region = this.stream?.region;
     if (!sim || !region) return 'none';
@@ -810,7 +811,7 @@ export class App {
     if (save && this.diskSave && saveSlot.owner() === 'device') this.queueDiskWrite(save);
     if (ok) {
       this.saves++;
-      this.rpgHud.saved();
+      if (!silent) this.rpgHud.saved();
       return 'saved';
     }
     this.hud.toast("Couldn't save: the browser's storage is full or blocked.");
@@ -1100,6 +1101,7 @@ export class App {
     if (!saved) this.saveOnExit();
     this.enteringBlue = false;
     this.fountainGate = new FountainGate();
+    this.stream?.streamer?.props.well?.reset();
     this.leaveBlue();
     this.renderer.setCave(false);
     this.questLead = null;
@@ -1430,6 +1432,7 @@ export class App {
         return;
       }
       sim.tick(held ? new Map() : new Map([[LOCAL_PLAYER, cmd]]));
+      if (!this.blue) this.stream?.streamer?.props.well?.tick(simView);
       this.afterTick(simView);
       if (this.blue && atBlueExit(sim.playerEntity(LOCAL_PLAYER)!)) {
         this.leaveBlue();
@@ -1788,7 +1791,8 @@ export class App {
     if (this.sinceSave >= AUTOSAVE_SEC && !fighting) this.saveWanted = true;
     if (this.saveWanted && !dead && !held) {
       this.saveWanted = false;
-      this.writeSaveNow();
+      this.writeSaveNow(this.silentWellSave);
+      this.silentWellSave = false;
     }
   }
 
@@ -2141,6 +2145,15 @@ export class App {
     const pad = this.input.pad;
     const qa = (kind: Parameters<typeof qaLog.add>[0]['kind'], what?: string) => QA_LOG_ENABLED && qaLog.add({ kind, tick: view.now, what });
     switch (e.type) {
+      case 'emeraldTaken':
+        if (e.entity === me) this.saveWanted = this.silentWellSave = true;
+        return;
+      case 'emeraldRay': {
+        const tip = this.muzzleTmp;
+        const onModel = e.entity === me && this.player?.emeraldWorld(tip);
+        this.gunFx.emerald(onModel ? tip : e.from, e.to);
+        return;
+      }
       case 'castStart':
         qa('castStart', e.spell);
         if (e.entity === me && e.woven) {

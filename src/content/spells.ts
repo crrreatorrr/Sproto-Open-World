@@ -5,6 +5,7 @@
  */
 import { C3_SPELLS, type C3SpellId } from './packs/c3';
 import type { PachaSpellId } from './packs/pacha/spells';
+import { EMERALD } from './world/starwell';
 import type { StatusId } from './statuses';
 
 /** Every spell: the base game's, and Pacha's, which join `SPELLS` when the packs load after Play. */
@@ -142,6 +143,16 @@ const BASE_SPELLS: Record<Exclude<SpellId, PachaSpellId>, SpellDef> = {
  * load after Play and join (expansionRegistry.ts): a Pacha id can't be known, sold or cast before.
  */
 export const SPELLS = BASE_SPELLS as Record<SpellId, SpellDef>;
+
+// The emerald keeps Bolt's cost and range. Its shot takes nine ticks from one
+// attack to the next, including recovery. Use the same timing for the arm pose.
+const EMERALD_LASER: SpellDef = {
+  ...SPELLS.bolt, mv: 4.8, poise: 36, release: 5, wovenRelease: 3, recovery: 4, cooldown: 4,
+};
+
+export function weaponSpell(staff: string | undefined, id: SpellId): SpellDef {
+  return staff === EMERALD && id === 'bolt' ? EMERALD_LASER : SPELLS[id];
+}
 
 /** Each spell's home slot: where a newly learned spell goes when that slot is free (and the v2 save layout). */
 export const SPELL_BY_SLOT: Record<1 | 2 | 3 | 4, SpellId> = { 1: 'bolt', 2: 'blast', 3: 'frostNova', 4: 'chainZap' };

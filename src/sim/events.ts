@@ -60,6 +60,8 @@ export type SimEvent =
   | { type: 'stagger'; entity: EntityId; ticks: number; reason?: 'parried' }
   /** `at`/`radius`: an area attack's circle on the ground (else the decal sits under the enemy). */
   | { type: 'telegraph'; entity: EntityId; move: string; ticks: number; unblockable: boolean; decal?: 'circle' | 'jagged'; at?: Vec3; radius?: number }
+  | { type: 'emeraldTaken'; entity: EntityId }
+  | { type: 'emeraldRay'; entity: EntityId; from: Vec3; to: Vec3 }
   | { type: 'fire'; entity: EntityId; projectile: EntityId }
   | { type: 'death'; entity: EntityId; killer: EntityId | null }
   | { type: 'respawn'; entity: EntityId }

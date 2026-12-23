@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { EMERALD } from '../../content/world/starwell';
+import { polishEmerald } from '../../world/emerald';
 import type { AssetLoader, ModelInstance } from '../../assets/AssetLoader';
 import type { Priority } from '../../assets/RequestQueue';
 import { OFFHAND_SOCKET, STAFF_SOCKET, WEAPON_SOCKET, type ModelKey } from '../../assets/manifest';
@@ -7,7 +9,7 @@ import { MOUNT } from '../../content/mounts';
 import { isJetpack } from '../../content/items';
 import { PLAYER_MOVE_TIMING } from '../../content/generated/playerMoveTiming';
 import { BACKSTEP, PLUNGE } from '../../content/packs/m7';
-import { SPELLS, type SpellDef } from '../../content/spells';
+import { weaponSpell, type SpellDef } from '../../content/spells';
 import { MOVE, TICK_HZ } from '../../content/tuning';
 import type { Entity } from '../../sim/entity';
 import { Animator, ENTRY_FADE } from '../anim/Animator';
@@ -215,6 +217,12 @@ export class PlayerView {
     return true;
   }
 
+  emeraldWorld(out: THREE.Vector3): boolean {
+    if (this.staffKey !== EMERALD || !this.staff?.real) return false;
+    this.staff.root.getWorldPosition(out);
+    return true;
+  }
+
   /** A gun's barrel direction in the world (false: no gun in that hand). */
   muzzleDir(out: THREE.Vector3, hand: 'left' | 'right' = 'right'): boolean {
     const gun = hand === 'left' ? this.offhand : this.gunInHand ? this.staff : null;
@@ -299,6 +307,12 @@ export class PlayerView {
     // An expansion staff's tint comes from the deferred placeholder chunk (render/placeholderLoader.ts).
     const item = this.staffItem;
     if (item?.startsWith('itm_staff_') && !gun) void loadPlaceholders().then((m) => this.staff === next && m.tintStaff(item, next.root, this.staffTintMats), () => {});
+    if (key === EMERALD) {
+      // The narrow lower tip is gripped in the palm, leaving the core exposed.
+      next.root.scale.setScalar(0.46);
+      next.root.position.y = 0.156;
+      polishEmerald(next.root);
+    }
     socket.add(next.root);
     this.staffMounted = true;
     this.gunInHand = gun;
@@ -360,7 +374,7 @@ export class PlayerView {
     const a = sights ? undefined : e.combat?.action;
     if (a?.kind === 'cast') {
       // A channel holds the hands at the release pose for as long as it lasts.
-      const pose = castPose(SPELLS[a.spell], a.channel ? Math.min(a.t, a.release) : a.t, a.release);
+      const pose = castPose(weaponSpell(e.progress?.equipment.staff, a.spell), a.channel ? Math.min(a.t, a.release) : a.t, a.release);
       this.castShown = anim.upper(pose.clip, pose.time, CAST_IN_FADE);
     } else {
       this.castShown = false;
@@ -533,7 +547,7 @@ export class PlayerView {
       }
       case 'cast': {
         // A channel holds the hands at the release pose for as long as it lasts.
-        const pose = castPose(SPELLS[a.spell], a.channel ? Math.min(a.t, a.release) : a.t, a.release);
+        const pose = castPose(weaponSpell(e.progress?.equipment.staff, a.spell), a.channel ? Math.min(a.t, a.release) : a.t, a.release);
         this.castShown = anim.upper(pose.clip, pose.time, CAST_IN_FADE);
         return;
       }

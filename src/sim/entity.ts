@@ -779,6 +779,9 @@ export interface Entity {
   /** Petal Ward on this caster (combat/pachaSpells.ts). */
   petalWard?: PetalWard;
   progress?: Progress;
+  /** Session-only well activation tick and consumed buttons awaiting release. */
+  wellStart?: number;
+  wellHeld?: number;
   interactable?: Interactable;
   npc?: Npc;
   mount?: Mount;

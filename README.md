@@ -97,6 +97,8 @@ production build has no such endpoint, so it saves in the browser only.
 | Sprint | Left Shift | Left stick click |
 | Jump | Space | A |
 | Light attack (tap again to combo) | Left mouse | RB |
+| At Sproutvale’s well, lower the bucket. Press again when it settles to take the emerald. | Left mouse or F | RB or Y |
+| With the Starwell Emerald equipped, fire a green laser using Arcane Bolt mana | Left mouse | RB |
 | Heavy attack (hold to charge; while falling from a height, a plunge attack) | Right mouse | RT |
 | Dodge roll (with no direction held, a backstep) | C | B |
 | Block (the first moment of a block parries) | Q | LB |
