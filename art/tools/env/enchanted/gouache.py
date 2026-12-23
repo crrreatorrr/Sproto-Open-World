@@ -59,7 +59,9 @@ def finish(name, normal, height, rgb):
         # Glazed fungi and silk keep a brushed surface, never coursed masonry.
         if r > g * 1.23 and b < g and r < 215:
             return TIMBER
-        if name in ('pacha_wizards_spire', 'pacha_library_wall') and b > g * 1.25 and slope:
+        if name == 'pacha_bookshop' and height < .99 and b > r:
+            return FIELDSTONE
+        if name in ('pacha_wizards_spire', 'pacha_library_wall', 'pacha_bookshop') and b > g * 1.25 and slope:
             return SLATE
         if name in ('pacha_wizards_spire', 'pacha_library_wall', 'pacha_moon_gate') and b > r and b < g * 1.3:
             return FIELDSTONE
