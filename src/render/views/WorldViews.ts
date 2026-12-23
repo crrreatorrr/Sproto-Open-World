@@ -274,8 +274,8 @@ export class WorldViews {
       if (v instanceof NpcView && this.late) {
         v.animateFace(e, dt, this.late.portrait);
         const warden = e.npc?.id === 'rowan' || e.npc?.id === 'alder';
-        if (warden && me) v.demonstrate(e, me, dt, this.late.WardenGaze);
-        if (!e.settle && (warden || e.view.model === 'npc_nobu')) v.alignFeet(view, dt, this.late.Footing);
+        if (warden && me) v.demonstrate(e, me, dt, this.late.WardenGaze, view);
+        if (!e.settle && e.view.model === 'npc_nobu') v.alignFeet(view, dt, this.late.Footing);
       }
       if (e.interactable?.kind === 'chest' && (v instanceof ChestView || v instanceof DeferredView) && view.entities.some((p) => p.kind === 'player' && lanternShimmer(p, view.now, e.tf.pos))) v.lanternTwinkle();
       if (e.brain) this.enemyShadow(e, v, me);

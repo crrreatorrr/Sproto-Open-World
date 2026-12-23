@@ -42,18 +42,22 @@ it.each(['rowan', 'alder'])('%s demonstrates once in profile after the lesson cl
   };
   try {
     await Promise.resolve();
-    e.tf.yaw = 0;
-    e.tf.prevYaw = -0.02;
-    frames(30);
-    expect(model.position.y).toBeCloseTo(0.2);
-    e.tf.prevYaw = 0.02;
-    frames(30);
-    expect(model.position.y).toBeCloseTo(0.3);
-    e.tf.prevYaw = 0;
-    e.tf.prevPos = { ...pos, z: -0.018 };
-    frames(30);
+    for (const sign of [1, -1]) {
+      for (let j = 0; j < 30; j++) {
+        e.tf.prevYaw = e.tf.yaw;
+        e.tf.yaw += sign / 60;
+        frames(1);
+      }
+      expect(model.position.y).toBeCloseTo(sign === 1 ? 0.2 : 0.3);
+    }
+    e.tf.yaw = e.tf.prevYaw = 0;
+    for (let j = 0; j < 30; j++) {
+      e.tf.prevPos = e.tf.pos;
+      e.tf.pos = { ...pos, z: (j - 29) * 0.018 };
+      frames(1);
+    }
     expect(model.position.y).toBeCloseTo(0.5);
-    e.tf.prevPos = pos;
+    e.tf.prevPos = e.tf.pos;
     me.tf.pos.x = 2;
     frames(60);
     expect(looking()).toBeGreaterThan(.55);
@@ -70,21 +74,22 @@ it.each(['rowan', 'alder'])('%s demonstrates once in profile after the lesson cl
     expect(neck.quaternion.angleTo(rest)).toBeLessThan(.002);
     me.tf.pos.z = 2;
     e.tf.yaw = e.tf.prevYaw = 1;
+    e.npc!.walk!.face = Math.PI / 2;
     me.progress!.dialogue = { npc: id, node: 'drill' };
     frames(30);
     expect(model.position.y).toBe(0);
     me.progress!.dialogue = null;
     frames(30);
     expect(model.position.y).toBe(0);
-    e.tf.yaw = e.tf.prevYaw = 0;
+    e.tf.yaw = e.tf.prevYaw = e.npc!.walk!.face;
     frames(30);
     expect(model.position.y).toBeCloseTo(1);
     expect(neck.quaternion.angleTo(rest)).toBeLessThan(.002);
     expect(Math.abs(view.root.rotation.y)).toBeCloseTo(Math.PI / 2);
-    expect(e.tf.yaw).toBe(0);
+    expect(e.tf.yaw).toBe(Math.PI / 2);
     frames(60);
     expect(model.position.y).toBeCloseTo(0);
-    expect(view.root.rotation.y).toBeCloseTo(0);
+    expect(view.root.rotation.y).toBeCloseTo(Math.PI / 2);
   } finally {
     view.dispose();
   }
