@@ -13,6 +13,7 @@ import { layoutKey, lookKey } from './GeometryBatch';
 import { PropBatch } from './PropBatch';
 import { fadeMaterial, isGrained, type PropFadeShared } from './propFade';
 import { PLACEHOLDER_PATH, loadPlaceholders } from '../render/placeholderLoader';
+import { takeOverWater } from './water/modelShader';
 import { ALOFT_M, ALOFT_OFF_M, MAX_VIEW_RINGS, NEAR_SHADOW_M, coverageM, distanceToCell, farDistanceToCell, propRanges, propTiers, type PropRange } from './rings';
 
 /** A template nobody uses is kept this long in case it comes straight back (plan §3.3). */
@@ -633,6 +634,8 @@ export class PropInstancer {
       mesh.frustumCulled = false;
       mesh.castShadow = false;
       mesh.receiveShadow = true;
+      // Falling water, over the pool behind it (1.5) and under the ground telegraphs (2).
+      if (!Array.isArray(p.source) && p.source.name === 'fx_water') mesh.renderOrder = 1.6;
       // The casters come first: the shadow pass stops after them.
       mesh.onBeforeShadow = () => { mesh.count = slot.casters; };
       mesh.onAfterShadow = () => { mesh.count = slot.count; };
@@ -754,6 +757,8 @@ export class PropInstancer {
         }
         for (const v of Object.values(m)) if (v instanceof THREE.Texture) textures.add(v);
       }
+      // Last: it builds on what the model's own shader paints, and moves the water itself.
+      takeOverWater(mesh.material, g, t.path);
     });
     if (t.path.endsWith('/sprout_well.glb')) {
       const paint = t.parts.find(p => !Array.isArray(p.source) && p.source.name === 'sprout_gouache');

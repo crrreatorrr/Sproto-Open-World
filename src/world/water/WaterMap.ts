@@ -1,0 +1,142 @@
+import { acrossSpeed } from './hydraulics';
+import { outTo, type PoolShape } from './modelWater';
+import type { SampleWater, WaterSample } from './RippleField';
+import { depthAcross, type Pond, type River } from './rivers';
+
+/**
+ * Which water is at a point: its surface, its depth and its current. Pure: tests/water/rivers.test.ts.
+ *
+ * The world has some 1,600 stretches of river, so `focus` first picks out the few near the player. It
+ * also says how high the player is: a pool lies under the river that falls into it.
+ */
+
+/** A fountain's basin, in the world. */
+export interface Basin {
+  x: number;
+  y: number;
+  z: number;
+  r: number;
+  depth: number;
+  /** One that is not round: its shape, and the way its prop is turned. */
+  shape?: PoolShape & { yaw: number };
+}
+
+/** How far out (x, z) is in a basin: 0 in the middle, 1 at the wall. */
+export function acrossBasin(b: Basin, x: number, z: number): number {
+  const dx = x - b.x, dz = z - b.z;
+  if (!b.shape) return Math.hypot(dx, dz) / b.r;
+  const c = Math.cos(b.shape.yaw), s = Math.sin(b.shape.yaw);
+  return outTo(b.shape, dx * c - dz * s, dx * s + dz * c);
+}
+
+export interface WaterPoint extends WaterSample {
+  /** Height of the still surface. */
+  y: number;
+}
+
+/** Water this far over the player (m) is on a cliff above, not something they stand in. */
+const ABOVE = 3;
+
+export class WaterMap {
+  private basins: readonly Basin[] = [];
+  private readonly nearRivers: { river: River; from: number; to: number }[] = [];
+  private nearPonds: Pond[] = [];
+  /** The height the player is at: the ground, or the water over it. */
+  level = 0;
+  private readonly point: WaterPoint = { depth: 0, u: 0, w: 0, y: 0 };
+
+  constructor(private readonly rivers: readonly River[], private readonly ponds: readonly Pond[]) {}
+
+  /** Fountain basins in the loaded cells. They stand on top of whatever is there. */
+  setBasins(basins: readonly Basin[]): void {
+    this.basins = basins;
+  }
+
+  /** Look only at what lies within `reach` metres of (x, z), where the ground is at `y`. */
+  focus(x: number, y: number, z: number, reach: number): void {
+    this.level = y;
+    this.nearPonds = this.ponds.filter((p) => Math.hypot(p.x - x, p.z - z) < reach * 1.5 + p.r + p.bank);
+    // Someone in a deep pool is at its surface, not on its bed 3.5 m down.
+    for (const p of this.nearPonds) if (p.y > this.level && p.y - depthAcross(p, Math.hypot(p.x - x, p.z - z)) < y + 1) this.level = p.y;
+    this.nearRivers.length = 0;
+    for (const river of this.rivers) {
+      const far = reach * 1.5 + river.half + river.bank + 3;
+      let from = -1;
+      for (let i = 0; i < river.rows.length; i++) {
+        const near = Math.hypot(river.rows[i].x - x, river.rows[i].z - z) < far;
+        if (near && from < 0) from = i;
+        if (from >= 0 && (!near || i === river.rows.length - 1)) {
+          this.nearRivers.push({ river, from: Math.max(0, from - 1), to: i });
+          from = -1;
+        }
+      }
+    }
+  }
+
+  /** Is there any water in reach at all? */
+  get any(): boolean {
+    return this.basins.length > 0 || this.nearPonds.length > 0 || this.nearRivers.length > 0;
+  }
+
+  /** Fills `out` with the water at (x, z); false for dry ground. */
+  at(x: number, z: number, out: WaterPoint): boolean {
+    out.depth = 0;
+    out.y = -Infinity;
+    const top = this.level + ABOVE;
+    for (const b of this.basins) {
+      if (b.y >= top || b.y <= out.y) continue;
+      const d = acrossBasin(b, x, z);
+      if (d < 1) this.set(out, b.y, b.depth * (1 - 0.3 * d * d), 0, 0);
+    }
+    for (const p of this.nearPonds) {
+      const d = Math.hypot(p.x - x, p.z - z);
+      if (d > p.r + p.bank || p.y > top || p.y < out.y) continue;
+      const depth = depthAcross(p, d);
+      if (depth > 0) this.set(out, p.y, depth, 0, 0);
+    }
+    for (const { river, from, to } of this.nearRivers) this.along(river, from, to, x, z, top, out);
+    return out.depth > 0;
+  }
+
+  /** The same, as the ripple grid asks for it. */
+  readonly sample: SampleWater = (x, z, out) => {
+    const p = this.point, wet = this.at(x, z, p);
+    out.depth = p.depth;
+    out.u = p.u;
+    out.w = p.w;
+    return wet;
+  };
+
+  private set(out: WaterPoint, y: number, depth: number, u: number, w: number): void {
+    out.y = y;
+    out.depth = depth;
+    out.u = u;
+    out.w = w;
+  }
+
+  private along(river: River, from: number, to: number, x: number, z: number, top: number, out: WaterPoint): void {
+    let best = (river.half + river.bank) ** 2, at = -1, t = 0;
+    const rows = river.rows;
+    for (let i = from; i < to; i++) {
+      const a = rows[i], b = rows[i + 1], dx = b.x - a.x, dz = b.z - a.z;
+      const k = Math.min(1, Math.max(0, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+      const d = (a.x + dx * k - x) ** 2 + (a.z + dz * k - z) ** 2;
+      if (d < best) [best, at, t] = [d, i, k];
+    }
+    if (at < 0) return;
+    // Past either end there is no river, only the drop below the lip.
+    if ((t === 1 && at === rows.length - 2) || (t === 0 && at === 0)) {
+      const end = rows[t === 1 ? at + 1 : 0];
+      if (((x - end.x) * -end.nz + (z - end.z) * end.nx) * (t === 1 ? 1 : -1) > 0.4) return;
+    }
+    const a = rows[at], b = rows[at + 1], y = a.y + (b.y - a.y) * t;
+    // Where it has run into something wider, that is the water here.
+    const fade = a.fade + (b.fade - a.fade) * t;
+    if (y > top || y < out.y - 0.5 || (fade < 0.5 && out.depth > 0)) return;
+    const d = Math.sqrt(best), depth = depthAcross(river, d);
+    if (depth <= 0) return;
+    const v = (a.v + (b.v - a.v) * t) * acrossSpeed(d / (river.half + river.bank)) * fade;
+    // Where it runs into a pool it is as deep as the pool, but not as one far below its lip.
+    this.set(out, y, y - out.y < 0.5 ? Math.max(depth, out.depth) : depth, -a.nz * v, a.nx * v);
+  }
+}

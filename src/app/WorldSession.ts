@@ -5,6 +5,7 @@ import { cellOf, type CellColliders, type CellData } from '../content/world/form
 import { regionAt } from '../content/world/regions';
 import { paintedProbe } from '../render/painted';
 import type { Renderer } from '../render/Renderer';
+import type { ReadonlySimView } from '../sim/view';
 import type { AmbientCrowd } from '../world/AmbientCrowd';
 import type { AmbientLife } from '../world/AmbientLife';
 import { CellStreamer, type CellSink, type CellView } from '../world/CellStreamer';
@@ -14,6 +15,9 @@ import { VEIL_TIMEOUT_MS, viewRings, viewScale, withRetry, type ViewQuality } fr
 import { TerrainBuilder } from '../world/TerrainBuilder';
 import { textureBytes, type UploadBudget } from '../world/UploadBudget';
 import { WaterLayer, waterClock } from '../world/Water';
+import { waterLook } from '../world/water/look';
+import type { WaterEngine } from '../world/water/WaterEngine';
+import { lazyImport } from './lazyImport';
 
 export type GroundState = 'ready' | 'loading' | 'timeout';
 
@@ -33,6 +37,12 @@ export class WorldSession {
   private brushGrain: THREE.Texture | null = null;
   private grass: GrassField | null = null;
   private water: WaterLayer | null = null;
+  /** Takes over from `water` once play has started: src/world/water/WaterEngine.ts. */
+  private waterEngine: WaterEngine | null = null;
+  private waterAsked = false;
+  /** When to ask for it again (s) after a failed download, and how many have failed. */
+  private waterAfter = 0;
+  private waterTries = 0;
   private life: AmbientLife | null = null;
   private crowd: AmbientCrowd | null = null;
   private crowdAt = 0;
@@ -123,6 +133,7 @@ export class WorldSession {
     const grain = this.assets.texture(TEXTURES.brushGrain, false);
     grain.wrapS = grain.wrapT = THREE.RepeatWrapping;
     this.brushGrain = grain;
+    waterLook.uGrain.value = grain;
     const streamer = new CellStreamer(region, {
       queue: this.assets.queue,
       builder: this.builder,
@@ -210,7 +221,7 @@ export class WorldSession {
    * One frame of streaming around `focus` (the app has already spent this frame's upload budget).
    * What the camera faces is asked for first.
    */
-  frame(focus: { x: number; z: number; vx: number; vz: number }, view: CellView | null): void {
+  frame(focus: { x: number; z: number; vx: number; vz: number }, view: (CellView & Pick<ReadonlySimView, 'now' | 'entities'>) | null): void {
     const streamer = this.streamer;
     if (!streamer) return;
     const now = performance.now() / 1000;
@@ -219,6 +230,8 @@ export class WorldSession {
     cam.getWorldDirection(this.lookDir);
     streamer.update(focus, view, { x: cam.position.x, z: cam.position.z, dx: this.lookDir.x, dz: this.lookDir.z });
     this.water?.update(focus.x, focus.z);
+    if (view && this.playing && !this.waterAsked && now >= this.waterAfter && this.region?.manifest.water?.length) this.loadWater(streamer);
+    this.waterEngine?.frame(focus, view, now, this.quality, this.flying);
     this.grass?.update(focus.x, focus.z, now, streamer);
     const hideLife = !view || !this.playing || this.flying || this.veilSince !== null || now < this.lifeAfter;
     if (!hideLife && !this.life && !this.lifeLoading) {
@@ -237,6 +250,43 @@ export class WorldSession {
     this.life?.update(focus.x, focus.z, this.cave, this.quality, hideLife, now, this.lifeGround);
     this.crowd?.update(this.crowdAt ? Math.min(0.1, now - this.crowdAt) : 0, focus, this.quality, hideLife);
     this.crowdAt = now;
+  }
+
+  /** The water engine comes after Play, and the plain water stays until it is ready to draw. */
+  private loadWater(streamer: CellStreamer): void {
+    this.waterAsked = true;
+    const m = streamer.region.manifest, gl = this.renderer.renderer;
+    void lazyImport(() => import('../world/water/WaterEngine'), { label: 'the water', stem: 'WaterEngine', offerReload: false }).catch((err: unknown) => {
+      // The connection dropped: ask again later. Not for ever, since a new deploy may have replaced the file.
+      if (++this.waterTries < 5) {
+        this.waterAsked = false;
+        this.waterAfter = performance.now() / 1000 + 30;
+      }
+      throw err;
+    }).then(async ({ WaterEngine, layWater }) => {
+      // Working out the flow and building the mesh are some 25 ms each, so a frame goes between them.
+      const laid = layWater(m.water ?? []);
+      await sleep(0);
+      if (this.streamer !== streamer) return;
+      const engine = new WaterEngine({
+        bodies: m.water ?? [],
+        range: m.fog.far,
+        props: m.props,
+        camera: this.renderer.camera,
+        cells: this.lifeCells,
+        cellChanges: () => streamer.counters.loaded + streamer.counters.unloaded * 4096,
+        ground: this.lifeGround,
+        height: () => gl.domElement.height,
+        upload: (tex) => gl.initTexture(tex),
+      }, laid);
+      await Promise.all(engine.objects.map((o) => this.renderer.compile(o)));
+      if (this.streamer !== streamer) return engine.dispose();
+      this.water?.root.removeFromParent();
+      this.water?.dispose();
+      this.water = null;
+      this.waterEngine = engine;
+      streamer.root.add(...engine.objects);
+    }).catch((err: unknown) => console.warn('[world] the water engine could not start; the plain water stays', err));
   }
 
   private readonly lifeGround = (x: number, z: number): number | null => this.heightAt(x, z);
@@ -377,6 +427,8 @@ export class WorldSession {
     this.grass?.dispose();
     this.water?.dispose();
     this.water = null;
+    this.waterEngine?.dispose();
+    this.waterEngine = null;
     this.grass = null;
     this.streamer?.dispose();
     this.streamer = null;

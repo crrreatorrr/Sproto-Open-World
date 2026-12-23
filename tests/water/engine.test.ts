@@ -1,0 +1,215 @@
+import * as THREE from 'three';
+import { afterEach, describe, expect, it } from 'vitest';
+import type { CellData, PropKind, WaterBody } from '../../src/content/world/format';
+import { STILL, waterLook } from '../../src/world/water/look';
+import { takeOverWater } from '../../src/world/water/modelShader';
+import { landing } from '../../src/world/water/modelWater';
+import { placeStream } from '../../src/world/water/Spray';
+import { WaterEngine } from '../../src/world/water/WaterEngine';
+import { Mesh } from './mesh';
+
+const POND: WaterBody = { id: 'test_pond', kind: 'pool', center: [32, 32], radius: 14, y: 5 };
+
+/** A basin with 24 streams falling into it from a ring above. */
+const model = new Mesh();
+model.disc(0, 0.7, 0, 2.5, 0.1);
+for (let i = 0; i < 24; i++) model.strip(-1.5 + i * 0.13, 2.3, 0, 1.2, 0.8, 0.71, 0.35);
+const water = new THREE.MeshStandardMaterial();
+water.name = 'fx_water_spring';
+takeOverWater(water, model.geometry(), 'models/props/test_fountain.glb');
+
+function setup({ bodies = [POND], ground = (x: number) => (x > 200 ? 10 : 4.4) }: { bodies?: WaterBody[]; ground?: (x: number, z: number) => number } = {}) {
+  const cells = new Map<string, CellData>();
+  let changes = 0;
+  const engine = new WaterEngine({
+    bodies,
+    range: 500,
+    props: { fountain: { path: 'models/props/test_fountain.glb' }, barrel: { path: 'models/props/barrel.glb' } } as unknown as Record<string, PropKind>,
+    camera: new THREE.PerspectiveCamera(),
+    cells: (x, z) => cells.get(`${x},${z}`) ?? null,
+    cellChanges: () => changes,
+    // The fountains stand on a hill, east of the pond.
+    ground,
+    height: () => 900,
+    upload: () => {},
+  });
+  const body = (x: number, y: number, z: number, extra = {}) => ({ id: 1, tf: { pos: { x, y, z }, prevPos: { x, y, z }, vel: { x: 9, y: 0, z: 9 } }, body: { radius: 0.35, height: 1.8 }, ...extra });
+  type Fake = ReturnType<typeof body>;
+  const view = { now: 100, entities: [] as Fake[] };
+  let clock = 1000;
+  return {
+    engine, cells, view, body,
+    load: (x: number, z: number, props: Record<string, number[]> | null) => {
+      if (props) cells.set(`${x},${z}`, { props } as unknown as CellData);
+      else cells.delete(`${x},${z}`);
+      changes++;
+    },
+    /** Run `n` frames; `each` moves things before every one. */
+    run: (n: number, focus: { x: number; z: number }, each: (i: number) => void = () => { view.now++; }) => {
+      for (let i = 0; i < n; i++) {
+        each(i);
+        engine.frame(focus, view as never, (clock += 1 / 60), 'low', false);
+      }
+    },
+  };
+}
+const engines: WaterEngine[] = [];
+const start = (world?: Parameters<typeof setup>[0]) => {
+  const s = setup(world);
+  engines.push(s.engine);
+  return s;
+};
+afterEach(() => engines.splice(0).forEach((e) => e.dispose()));
+
+const FOUNTAIN = [300, 10, 300, 0.7, 1.25];
+
+describe('the water engine', () => {
+  it('finds a fountain when its cell loads, and forgets it when the cell goes', () => {
+    const w = start(), at = { x: 302, z: 300 };
+    w.run(2, at);
+    expect(w.engine.stats().streams).toBe(0);
+    w.load(4, 4, { fountain: FOUNTAIN });
+    w.run(30, at);
+    expect(w.engine.stats().streams).toBeGreaterThan(5);
+    expect(w.engine.stats().landings).toBeGreaterThan(3);
+    expect(w.engine.stats().awake).toBe(true);
+    expect(w.engine.spray.mesh.visible).toBe(true);
+    w.load(4, 4, null);
+    w.run(2, at);
+    expect(w.engine.stats()).toMatchObject({ streams: 0, landings: 0, wet: 0 });
+  });
+
+  const drops = (w: ReturnType<typeof start>) => ['aFrom', 'aToss', 'aDrop'].map((n) => w.engine.spray.mesh.geometry.getAttribute(n) as THREE.BufferAttribute);
+
+  it('takes no notice of far cells, and drops in the air stay on course when something near changes', () => {
+    const w = start(), at = { x: 302, z: 300 };
+    w.load(4, 4, { fountain: FOUNTAIN });
+    w.run(5, at);
+    const sent = drops(w).map((a) => a.version), were = drops(w).map((a) => a.array.slice());
+    w.load(9, 9, { barrel: [600, 10, 600, 0, 1] });
+    w.run(2, at);
+    w.run(2, { x: 309, z: 300 });
+    expect(drops(w).map((a) => a.version)).toEqual(sent);
+    // A second one further off: the first keeps its drops, though each now gets fewer.
+    w.load(5, 4, { fountain: [330, 10, 300, 0, 1] });
+    w.run(2, at);
+    expect(drops(w)[0].version).toBeGreaterThan(sent[0]);
+    expect([...drops(w)[0].array.slice(0, 12)]).toEqual([...were[0].slice(0, 12)]);
+  });
+
+  it('fills a basin that turns up just as the grid moves', () => {
+    const w = start(), fresh = start();
+    w.run(5, { x: 296, z: 300 });
+    w.load(4, 4, { fountain: FOUNTAIN });
+    w.run(5, { x: 300, z: 300 });
+    fresh.load(4, 4, { fountain: FOUNTAIN });
+    fresh.run(5, { x: 300, z: 300 });
+    expect(fresh.engine.stats().wet).toBeGreaterThan(200);
+    expect(w.engine.stats().wet).toBe(fresh.engine.stats().wet);
+  });
+
+  it('gives every side of a crowded fountain its spray', () => {
+    const w = start();
+    w.load(4, 4, { fountain: [...FOUNTAIN, 306, 10, 300, 0, 1, 300, 10, 306, 0, 1, 306, 10, 306, 0, 1, 303, 10, 303, 0, 1] });
+    w.run(2, { x: 302, z: 300 });
+    // Five of them are too many streams, and each keeps most of its own.
+    expect(w.engine.stats().streams).toBe(96);
+  });
+
+  it('lets a wader make waves, and only while the game runs', () => {
+    const w = start(), at = { x: 32, z: 32 }, me = w.body(32, 4.4, 32);
+    w.view.entities = [me];
+    // Paused: the sim's clock stands still, though the wader's last step still reads as movement.
+    me.tf.prevPos.x -= 5 / 60;
+    w.run(60, at, () => {});
+    expect(w.engine.stats().peak).toBe(0);
+    w.run(40, at, () => {
+      w.view.now++;
+      me.tf.prevPos.x = me.tf.pos.x;
+      me.tf.pos.x += 5 / 60;
+    });
+    expect(w.engine.stats().peak).toBeGreaterThan(0.02);
+    expect(w.engine.stats().peak).toBeLessThan(0.28);
+  });
+
+  it('leaves alone what stands still, flies over, waits offstage, or carries a rider', () => {
+    for (const change of [{}, { fly: true }, { offLayer: true }, { mount: { rider: 7 } }]) {
+      const w = start(), me = w.body(32, 'fly' in change ? 6 : 4.4, 32, change);
+      w.view.entities = [me];
+      const moves = Object.keys(change).length > 0;
+      w.run(20, { x: 32, z: 32 }, () => {
+        w.view.now++;
+        me.tf.prevPos.x = me.tf.pos.x;
+        if (moves) me.tf.pos.x += 5 / 60;
+      });
+      expect(w.engine.stats().peak, JSON.stringify(change)).toBeLessThan(0.03);
+    }
+  });
+
+  it('splashes when someone jumps in', () => {
+    const w = start(), me = w.body(32, 6, 32);
+    w.view.entities = [me];
+    w.run(30, { x: 32, z: 32 }, () => {
+      w.view.now++;
+      me.tf.prevPos.y = me.tf.pos.y;
+      me.tf.pos.y = Math.max(4.4, me.tf.pos.y - 8 / 60);
+    });
+    expect(w.engine.spray.mesh.visible).toBe(true);
+    expect(w.engine.stats().peak).toBeGreaterThan(0.01);
+  });
+
+  it('splashes in the middle of the deepest pool, whose bed is far down', () => {
+    // 3.5 m deep: the ground under the player is the bed.
+    const w = start({ bodies: [{ id: 'veilfalls_pool', kind: 'pool', center: [32, 32], radius: 34, y: 21.6 }], ground: () => 18.1 }), me = w.body(32, 24, 32);
+    w.view.entities = [me];
+    w.run(40, { x: 32, z: 32 }, () => {
+      w.view.now++;
+      me.tf.prevPos.y = me.tf.pos.y;
+      me.tf.pos.y = Math.max(20.4, me.tf.pos.y - 9 / 60);
+    });
+    expect(w.engine.stats().wet).toBeGreaterThan(1000);
+    expect(w.engine.stats().peak).toBeGreaterThan(0.01);
+    expect(waterLook.uRippleBox.value.w).toBe(21.6);
+  });
+
+  it('lets a splash come down though the player walks on, and then draws nothing', () => {
+    const w = start(), me = w.body(32, 4.4, 32);
+    w.view.entities = [me];
+    let hidden = 0;
+    w.run(90, me.tf.pos, () => {
+      w.view.now++;
+      me.tf.prevPos.x = me.tf.pos.x;
+      me.tf.pos.x += 6 / 60;
+      if (w.view.now > 120 && !w.engine.spray.mesh.visible) hidden++;
+    });
+    expect(hidden).toBe(0);
+    w.run(120, me.tf.pos, () => { me.tf.prevPos.x = me.tf.pos.x; w.view.now++; });
+    expect(w.engine.spray.mesh.visible).toBe(false);
+  });
+
+  it('does nothing far from water', () => {
+    const w = start();
+    w.run(5, { x: 900, z: 900 });
+    expect(w.engine.stats()).toMatchObject({ wet: 0, awake: false });
+    expect(waterLook.uRippleBox.value.z).toBe(0);
+  });
+
+  it('gives back what the shared materials borrowed', () => {
+    const w = setup();
+    w.run(2, { x: 32, z: 32 });
+    expect(waterLook.uRipple.value).not.toBe(STILL);
+    w.engine.dispose();
+    expect(waterLook.uRipple.value).toBe(STILL);
+  });
+});
+
+describe('a fountain turned and scaled', () => {
+  it('lands its water where the model does', () => {
+    const s = { x: 0.2, y: 2, z: 1.2, vx: 0.3, vy: 1.4, vz: 1.2, time: 0.74, width: 0.2 }, at = { x: 300, y: 10, z: 300, yaw: 0.7, scale: 1.25 };
+    const l = landing(s), o = landing(placeStream(s, at));
+    const m = new THREE.Matrix4().compose(new THREE.Vector3(at.x, at.y, at.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), at.yaw), new THREE.Vector3().setScalar(at.scale));
+    const p = new THREE.Vector3(l.x, l.y, l.z).applyMatrix4(m);
+    expect(Math.hypot(o.x - p.x, o.y - p.y, o.z - p.z)).toBeLessThan(0.01);
+    expect(placeStream(s, at).time).toBeGreaterThan(s.time);
+  });
+});
