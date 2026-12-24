@@ -193,16 +193,16 @@
 
 /* ---- A phone held upright, or as narrow a window ---- */
 @media (max-width: 560px) and (max-aspect-ratio: 1/1) {
+  /* Under the buttons there is room for two lines of the account. */
+  #screen-title .hub-chip { bottom: calc(var(--notch-b) + 44px); }
+  #screen-title .build { bottom: calc(var(--notch-b) + 10px); }
+  #screen-title .list { margin-bottom: 84px; }
   /* What the title has to say stands between the game's name and the buttons; a long text scrolls there. */
   #screen-title .save-notice { min-height: 0; overflow-y: auto; margin-bottom: 2px; padding: 4px 10px; font-size: 13px; line-height: 1.2; }
   #screen-title:has(.save-notice) .shrine-logo { position: static; flex: none; margin: max(0px, 6vh - max(14px, var(--notch-t))) 0 auto; }
 }
 @media (pointer: coarse) and (max-width: 560px) and (max-aspect-ratio: 1/1) {
   :is(#screen-title, #screen-classes, #screen-pause, #screen-settings).active { padding: max(14px, var(--notch-t)) 16px max(15px, var(--notch-b)); }
-  #screen-title .hub-chip { bottom: calc(var(--notch-b) + 44px); }
-  #screen-title .build { bottom: calc(var(--notch-b) + 10px); }
-  #screen-title .list { margin-bottom: 84px; }
-
   #screen-menu { scroll-padding-top: calc(var(--notch-t) + 106px); }
   #screen-menu .tabs { flex-wrap: wrap; }
   #screen-menu .tab { flex-basis: 22%; min-height: 42px; }

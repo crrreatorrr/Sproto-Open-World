@@ -126,12 +126,12 @@ try {
   await page.waitForFunction(() => window.__qa?.ready && window.__qa.state().screen === 'screen-title', null, { timeout: 30000 });
   check(true, 'boots to the title screen');
   await shot('01-title');
-  // In a small window too, what the title says about the account stands clear: here the words for a sign-in that failed.
+  // In a small window too, what the title says about the account stands clear: here the longest for a sign-in that failed, in a browser that stores nothing.
   await page.waitForFunction(() => window.__qa.app.hubLink?.settled && window.__qa.app.hubItems, null, { timeout: 60000 });
   await page.evaluate(() => {
     const { menus } = window.__qa.app;
     window.__hub = menus.hub;
-    menus.setHub({ ...menus.hub, status: 'error', error: 'refused', owner: 'device', items: true, signIn: 'Sign in', ended: 'The sign-in did not work. You are playing without your account: what you play now stays on this browser. Sign in to try again.' });
+    menus.setHub({ ...menus.hub, status: 'error', error: 'refused', owner: 'device', blocked: true, items: true, signIn: 'Sign in', ended: 'The sign-in did not work. You are playing without your account, and this browser keeps no progress: what you play now is lost when you leave. Sign in to try again.' });
   });
   for (const [width, height] of [[568, 320], [667, 375], [320, 568], [390, 844], [1280, 720]]) {
     await page.setViewportSize({ width, height });
