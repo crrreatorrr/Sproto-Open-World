@@ -2812,7 +2812,8 @@ export class App {
   /** The end of the hub session, or a refusal, is toasted in play, once each (the title and the pause menu say it there). */
   private sayHubState(): void {
     if (this.state !== 'playing') return;
-    const toast = this.syncNotices.next({ owner: saveSlot.owner(), sync: saveSlot.sync(), refusal: saveSlot.refusal(), ended: this.hubLink?.endedText });
+    const link = this.hubLink;
+    const toast = this.syncNotices.next({ owner: saveSlot.owner(), sync: saveSlot.sync(), refusal: saveSlot.refusal(), ended: link?.endedText, tellsEnd: link?.tellsEnd });
     if (toast) this.hud.toast(toast);
   }
 

@@ -223,6 +223,11 @@ export class HubLink {
     else this.emit();
   }
 
+  /** This SDK says itself when a session ends (0.17.0): `endedText`, not a refused save, tells the player. */
+  get tellsEnd(): boolean {
+    return typeof this.api?.sessionState === 'function';
+  }
+
   /**
    * The sign-in button's words, or '' for no button: an account is playing, the visit is still
    * settling, or the SDK has no sign-in that comes back to the game (0.16.1).

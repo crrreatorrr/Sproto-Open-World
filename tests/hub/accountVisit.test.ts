@@ -312,6 +312,17 @@ describe.skipIf(!createMockHub)('one login on the mock hub', () => {
       expect(disk.get(SAVE_KEY)).toBe(before);
     });
 
+    it('a save refused a moment before the reason is known is not told as something else', async () => {
+      await visit();
+      start();
+      await saveWith({ sprouts: 10 });
+      await hub.plaza().rpc('account.sign_out');
+      hub.fail('save.put', 'session_closed');
+      await saveWith({ sprouts: 20 });
+      expect(chip.ended).toMatch(/kept on this device until you sign in/);
+      expect(toasts).toEqual([chip.ended]);
+    });
+
     it('a page that loads after a sign-out plays the device’s own save, never the last player’s', async () => {
       await deviceGame();
       const page = await visit();

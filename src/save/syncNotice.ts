@@ -37,6 +37,8 @@ export interface SyncState {
   refusal: string | null;
   /** The hub's words once the session has ended (src/hub/link.ts `endedText`). */
   ended?: string;
+  /** The SDK says the end of a session itself (`tellsEnd`), maybe a moment after a save was refused for it. */
+  tellsEnd?: boolean;
 }
 
 /**
@@ -58,7 +60,7 @@ export class SyncNotices {
       this.said = null;
       return null;
     }
-    if (s.sync !== 'error' || (s.ended && s.refusal === 'session_closed')) return null;
+    if (s.sync !== 'error' || ((s.ended || s.tellsEnd) && s.refusal === 'session_closed')) return null;
     const code = s.refusal ?? 'error';
     if (code === this.said) return null;
     this.said = code;

@@ -132,6 +132,10 @@ describe('a cloud save the hub refuses for good (QA OW-025)', () => {
     expect(n.next({ owner: 'account', sync: 'synced', refusal: null, ended })).toBeNull();
     // Another refusal is still news.
     expect(n.next({ owner: 'account', sync: 'error', refusal: 'save_too_large', ended })).toMatch(/too large/);
+    // Refused a moment before the SDK says why: its words follow, so nothing else is said first.
+    const m = new SyncNotices();
+    expect(m.next({ owner: 'account', sync: 'error', refusal: 'session_closed', ended: '', tellsEnd: true })).toBeNull();
+    expect(m.next({ owner: 'account', sync: 'error', refusal: 'session_closed', ended, tellsEnd: true })).toBe(ended);
     // This browser's own save has no session, and an SDK without the words keeps the old ones.
     expect(new SyncNotices().next({ owner: 'device', sync: 'local', refusal: null, ended })).toBeNull();
     expect(new SyncNotices().next({ owner: 'account', sync: 'error', refusal: 'session_closed', ended: '' })).toBe(refusalText('session_closed'));
