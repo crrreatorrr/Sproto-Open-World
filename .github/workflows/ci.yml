@@ -5,9 +5,15 @@ on:
   push:
     branches: [main]
 
+# A new push to a pull request cancels its older run. Every run on main has a group of its own: none is cancelled.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,7 +31,39 @@ jobs:
       - run: npm run check:assets
       - run: npm run budgets
       - run: npm run gen:moves -- --check
+
+  # The browser tests, side by side. The longest (mount) takes 40 to 55 minutes.
+  e2e:
+    name: e2e ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        # The Sproutvale laps (tests/e2e/world.mjs) are off until the exhaustive world pass.
+        # Handwritten copy of the first six of npm run test:e2e (find-quest.mjs included). world.mjs --laps 1 stays out.
+        include:
+          - name: smoke
+            run: node tests/e2e/smoke.mjs
+          - name: camps 1/3
+            run: node tests/e2e/camps.mjs --part 1/3
+          - name: camps 2/3
+            run: node tests/e2e/camps.mjs --part 2/3
+          - name: camps 3/3
+            run: node tests/e2e/camps.mjs --part 3/3
+          - name: loading
+            run: node tests/e2e/loading.mjs
+          - name: mount
+            run: node tests/e2e/mount.mjs
+          - name: find-quest, rootdeep
+            run: node tests/e2e/find-quest.mjs && node tests/e2e/rootdeep.mjs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - run: npx playwright install --with-deps chromium
-      # The Sproutvale laps (tests/e2e/world.mjs) are off until the exhaustive world pass.
-      # Handwritten copy of npm run test:e2e (find-quest.mjs included). world.mjs --laps 1 stays out.
-      - run: node tests/e2e/smoke.mjs && node tests/e2e/camps.mjs && node tests/e2e/loading.mjs && node tests/e2e/mount.mjs && node tests/e2e/find-quest.mjs && node tests/e2e/rootdeep.mjs
+      # An entry without a command fails instead of passing without a test.
+      - run: ${{ matrix.run || 'exit 1' }}
