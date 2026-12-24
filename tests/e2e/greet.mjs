@@ -148,7 +148,8 @@ function hands(g, device) {
     },
     back: async () => {
       if (press) return press.back();
-      const p = await middle(() => [...document.querySelectorAll('.screen.active .touch-back')].find((b) => b.getClientRects().length));
+      // The pause menu has no cross: Resume is its way back.
+      const p = await middle(() => [...document.querySelectorAll('.screen.active .touch-back, #screen-pause.active button')].find((b) => b.getClientRects().length));
       if (!p) throw new Error('no cross to tap');
       await finger(p);
       await frames(3);
@@ -195,6 +196,9 @@ async function tour(g, device, who, newcomers) {
     const { cast } = window.__greet;
     cast[i].at = () => ({ x: -0.5, z: -3.2, yaw: Math.atan2(0.5, 3.2), anim: 0 });
   }, who);
+  // The button that closed the menu for the last device may have moved the player.
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => window.__greet.face());
 
   if (device === 'touch') {
     // The first finger brings the buttons.
@@ -208,7 +212,7 @@ async function tour(g, device, who, newcomers) {
   await h.interact(600);
   await page.waitForTimeout(200);
   check((await page.evaluate(() => window.__greet.waved())) === before, 'a long press does not wave');
-  await prompt('Wave$');
+  check(await prompt('Wave$'), 'and the prompt is back after it');
   await page.waitForTimeout(450);
   await shot('1-prompt');
   if (device === 'touch') {
@@ -261,7 +265,13 @@ async function tour(g, device, who, newcomers) {
   await shot('6-list-long');
 
   // One person, by a double press: the second does nothing.
-  const front = await page.evaluate(() => [...document.querySelectorAll('.screen.active [data-row]')].find((e) => /\b3 m ahead/.test(e.textContent))?.dataset.row);
+  const front = await page.evaluate((i) => `player-${window.__greet.greeting.screen.rows.findIndex((row) => row.u === window.__greet.idOf(i))}`, who);
+  // As the crow flies: they stand down the slope.
+  const away = await page.evaluate((i) => {
+    const { room, idOf } = window.__greet, me = window.__qa.app.sim.playerEntity(0).tf.pos, p = room.people.find((x) => x.u === idOf(i)).now;
+    return Math.hypot(p.x - me.x, p.y - me.y, p.z - me.z);
+  }, who);
+  check((await rowText(page, front)).includes(`${Math.round(away)} m ahead of you`), 'the list says where they are', `${(await rowText(page, front)).replaceAll('\n', ' / ')}; ${away.toFixed(2)} m`);
   // On a busy computer the second one can come late, and then it counts.
   for (let i = 0; i < 6; i++) {
     await page.waitForTimeout(450);
