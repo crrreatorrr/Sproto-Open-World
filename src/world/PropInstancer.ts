@@ -545,7 +545,8 @@ export class PropInstancer {
     for (const mesh of slot.meshes) {
       mesh.count = count;
       mesh.visible = count > 0;
-      mesh.castShadow = slot.casters > 0;
+      // Light goes through water, and a pool's shadow falls inside its own basin: not worth a draw.
+      mesh.castShadow = slot.casters > 0 && !mesh.userData.water;
     }
     const matrices = slot.matrix.array as Float32Array, fades = slot.fade.array as Float32Array;
     for (const { part, ids } of slot.batched) {
@@ -651,8 +652,10 @@ export class PropInstancer {
       mesh.frustumCulled = false;
       mesh.castShadow = false;
       mesh.receiveShadow = true;
+      const name = Array.isArray(p.source) ? '' : p.source.name;
+      mesh.userData.water = name.startsWith('fx_water');
       // Falling water, over the pool behind it (1.5) and under the ground telegraphs (2).
-      if (!Array.isArray(p.source) && p.source.name === 'fx_water') mesh.renderOrder = 1.6;
+      if (name === 'fx_water') mesh.renderOrder = 1.6;
       // Light in the spray, so over that.
       if (path.includes('/wf_rainbow')) mesh.renderOrder = 1.7;
       // The casters come first: the shadow pass stops after them.
