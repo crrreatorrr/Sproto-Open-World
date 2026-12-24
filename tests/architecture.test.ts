@@ -102,6 +102,8 @@ const DEFERRED = [
   'hub/feedback.ts',
   // The sound runtime: mixer, engine and the music, combat and world plugins (AudioManager.load).
   'audio/SoundRuntime.ts',
+  // The other players and their room (nothing in the game loads them yet).
+  'render/views/OtherPlayers.ts', 'net/presence/room.ts', 'net/presence/buffer.ts', 'net/presence/protocol.ts',
 ];
 
 describe('architecture', () => {
