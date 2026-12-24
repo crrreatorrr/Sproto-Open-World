@@ -12,10 +12,10 @@ import { readLook, usableHere, type Inventory, type ItemDef, type ItemsApi, type
 export type ItemsStatus = 'signed-out' | 'loading' | 'ready' | 'failed';
 
 /**
- * What became of a change. `saved`, a refusal by the hub, or `no-answer`: nobody knows whether it was
- * saved.
+ * What became of a change. `saved`, a refusal by the hub (`later`: maintenance, `refused`: one this
+ * game has no words for), or `no-answer`: nobody knows whether it was saved.
  */
-export type WearResult = 'saved' | 'not-owned' | 'bad-slot' | 'stale' | 'ended' | 'too-many' | 'no-answer';
+export type WearResult = 'saved' | 'not-owned' | 'bad-slot' | 'stale' | 'ended' | 'too-many' | 'later' | 'refused' | 'no-answer';
 
 /** Both kinds of refusal: a `reason` in the answer, and the code of an error. */
 const REFUSED: Readonly<Record<string, WearResult>> = {
@@ -25,6 +25,7 @@ const REFUSED: Readonly<Record<string, WearResult>> = {
   wrong_game: 'bad-slot',
   stale_seq: 'stale',
   rate_limited: 'too-many',
+  maintenance: 'later',
   no_session: 'ended',
   session_closed: 'ended',
   session_expired: 'ended',
@@ -135,11 +136,11 @@ export class HubItems {
     let result: WearResult;
     try {
       const answer = await this.api.equipItem({ target: this.game, slot, itemId });
-      result = answer.ok ? 'saved' : (REFUSED[answer.reason ?? ''] ?? 'no-answer');
+      result = answer.ok ? 'saved' : (REFUSED[answer.reason ?? ''] ?? 'refused');
       // The hub's own row comes with a refusal too: another device may have changed it.
       if (result !== 'ended') this.wear(answer.slots);
     } catch (err) {
-      result = REFUSED[codeOf(err)] ?? 'no-answer';
+      result = refusalOf(err);
     }
     if (result === 'ended') this.ended = true;
     let inventory: Inventory | null | undefined;
@@ -209,4 +210,11 @@ export class HubItems {
 
 function codeOf(err: unknown): string {
   return String((err as { code?: unknown } | null)?.code ?? '');
+}
+
+/** Only a code in the hub's own answer says that nothing was changed. A request that failed on its way may have been done. */
+function refusalOf(err: unknown): WearResult {
+  const code = codeOf(err);
+  const onItsWay = !code || code === 'timeout' || code === 'rpc_failed' || (err as { status?: number }).status !== undefined;
+  return REFUSED[code] ?? (onItsWay ? 'no-answer' : 'refused');
 }

@@ -175,6 +175,25 @@ describe('hub items: a change', () => {
     if (result !== 'not-owned') expect(items.worn('pet')).toBe('pet_kennel_pup');
   });
 
+  it.each([['maintenance', 'later'], ['unsupported', 'refused'], ['a_new_code', 'refused']] as const)('answered with %s was not made: %s, and nothing is looked up', async (code, result) => {
+    const hub = new ItemsHub(...ALL);
+    const items = await loaded(hub);
+    hub.trouble.equipItem.push({ code });
+    expect(await items.toggle('hpos_speed_trail')).toBe(result);
+    hub.equipItem = async () => ({ ok: false, slots: {}, reason: code });
+    expect(await items.toggle('hpos_speed_trail')).toBe(result);
+    expect(hub.calls).toEqual(['getInventory', 'equipItem']);
+    expect([items.status, items.saving, items.worn('trail')]).toEqual(['ready', null, null]);
+  });
+
+  it.each([{ code: 'timeout' }, { code: 'rpc_failed', status: 502 }, { code: 'maintenance_page', status: 503 }])('whose request failed on its way (%o) may have been made', async (error) => {
+    const hub = new ItemsHub(...ALL);
+    const items = await loaded(hub);
+    hub.equipItem = () => Promise.reject(Object.assign(new Error(error.code), error));
+    expect(await items.toggle('hpos_speed_trail')).toBe('no-answer');
+    expect(hub.calls).toEqual(['getInventory', 'getInventory']);
+  });
+
   it('of which only the answer was lost is looked up, not guessed', async () => {
     const hub = new ItemsHub(...ALL);
     const items = await loaded(hub);

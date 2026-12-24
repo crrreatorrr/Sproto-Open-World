@@ -13,6 +13,8 @@ const NOT_SAVED: Readonly<Record<Exclude<WearResult, 'saved'>, string>> = {
   stale: 'Not changed. Your items were changed somewhere else meanwhile. Try again.',
   ended: `Not changed. ${ENDED}`,
   'too-many': 'Not changed. That was too fast. Wait a moment and try again.',
+  later: 'Not changed. The hub is being worked on. Try again later.',
+  refused: 'Not changed. The hub does not take this change right now.',
   'no-answer': 'The hub did not answer, so this may or may not be saved. Try again.',
 };
 

@@ -65,6 +65,10 @@ describe.skipIf(!ready)('hub items over hub SDK 0.17.0', () => {
     while (items.status === 'failed') await items.load();
     hub.fail('loadout.equip', 'lost_answer', 1);
     expect(await items.toggle('pet_kennel_pup')).toBe('saved');
+    hub.fail('loadout.equip', { error: 'maintenance' }, 1);
+    expect(await items.toggle('pet_kennel_pup')).toBe('later');
+    hub.fail('loadout.equip', { error: 'unsupported' }, 1);
+    expect(await items.toggle('pet_kennel_pup')).toBe('refused');
     await api.rpc('session.close');
     expect(await items.toggle('pet_kennel_pup')).toBe('ended');
     expect(items.worn('pet')).toBe('pet_kennel_pup');
