@@ -1,8 +1,9 @@
 /**
  * The other players in the running game, before the game itself calls them: tools/qa/others.html with
  * its twelve pretended people in the open valley. Checks that they are drawn, on their feet and within
- * the draw-call budget, that the frame of the game is not theirs to slow, that a lost line takes them
- * away, and that a rider's position is the ground under the bull, which is what the room is told.
+ * the draw-call budget there and in the Bellmere market, that the frame of the game is not theirs to
+ * slow, that they walk with moving legs on a late line, that a lost one takes them away, and that a
+ * rider's position is the ground under the bull, which is what the room is told.
  *
  *   node tests/e2e/others.mjs [--shots dir] [--gpu]
  *
@@ -162,6 +163,34 @@ try {
     await page.waitForTimeout(700);
     await shot('all-wave');
 
+    // A line that comes later and stays so: whoever moves all the time is never seen standing.
+    for (const late of [900, 2000]) {
+      const seen = await page.evaluate(([ms, who]) => new Promise((done) => {
+        const { view, pretended } = window.__others, began = performance.now(), out = { frames: 0, standing: 0, hop: 0 };
+        pretended.late = ms;
+        const last = new Map();
+        const f = () => {
+          const t = performance.now() - began;
+          // The wait for the first late message, and the jump of the shown time to it.
+          if (t > ms + 1000) for (const x of view.figures.values()) {
+            if (!who.includes(x.person.slot)) continue;
+            out.frames++;
+            if (x.person.now.anim === 0 || x.person.now.speed === 0) out.standing++;
+            const p = x.root.position, was = last.get(x);
+            if (was) out.hop = Math.max(out.hop, Math.hypot(p.x - was.x, p.y - was.y, p.z - was.z) / (t - was.t));
+            last.set(x, { x: p.x, y: p.y, z: p.z, t });
+          }
+          if (t < ms + 7000) requestAnimationFrame(f);
+          else done(out);
+        };
+        f();
+      }), [late, [WALKER, RUNNER, TROT, FLYER]]);
+      check(seen.frames > 100 && seen.standing === 0, `on a line ${late / 1000} s late, whoever moves is never standing`, `${seen.standing} of ${seen.frames}; the fastest ${(seen.hop * 1000).toFixed(1)} m/s`);
+      if (late === 900) await shot('late');
+    }
+    await page.evaluate(() => (window.__others.pretended.late = 0));
+    await page.waitForTimeout(2500);
+
     // The line breaks: they are gone at once, all of them, and come back with it.
     await page.evaluate(() => window.__others.pretended.lose(2));
     await page.waitForTimeout(500);
@@ -172,35 +201,52 @@ try {
     await page.close();
   }
 
-  console.log('draw calls in the open valley, 1280x720');
+  console.log('draw calls, 1280x720');
   const table = [];
   for (const quality of ['high', 'medium', 'low']) {
     const page = await open({ width: 1280, height: 720 }, quality, '&people=0');
     const want = { high: 12, medium: 8, low: 4 }[quality];
-    await page.waitForTimeout(6000);
-    const none = await cost(page);
-    // Everybody in the picture at once, none of them coming or going, first as they are, then all in the saddle.
-    await page.evaluate(() => {
-      const { cast, pretended } = window.__others;
-      cast.forEach((a, i) => {
-        const x = ((i % 4) - 1.5) * 3, z = -8 - Math.floor(i / 4) * 4;
-        a.waves = 0;
-        a.at = (t) => ({ x: x + Math.sin(t + i), z, yaw: Math.cos(t + i) > 0 ? Math.PI / 2 : -Math.PI / 2, anim: 1 });
+    // The market is the fullest place: there the others leave out who does not fit. The valley comes last, for what follows.
+    for (const [place, x, z] of [['market', 760, 224], ['valley', 250, 200]]) {
+      await page.evaluate(([px, pz]) => {
+        const { pretended } = window.__others;
+        pretended.count = 0;
+        pretended.riding = false;
+        window.__qa.teleport(px, pz);
+      }, [x, z]);
+      await page.waitForFunction(() => window.__qa.state().state === 'playing' && !window.__qa.state().groundWait, null, { timeout: 60000 });
+      await page.waitForTimeout(8000);
+      await page.evaluate(() => {
+        const { rig } = window.__qa.app;
+        rig.yaw = Math.PI;
+        rig.pitch = -0.08;
       });
-      pretended.count = 12;
-    });
-    check(await drawn(page, want), `${quality}: ${want} are drawn`, JSON.stringify(await stats(page)));
-    await page.waitForTimeout(500);
-    const walk = await cost(page);
-    if (shots) await page.screenshot({ path: `${shots}/cost-${quality}-walk.png` });
-    await page.evaluate(() => (window.__others.pretended.riding = true));
-    await page.waitForFunction((n) => window.__others.view.stats().riding >= n && window.__others.view.stats().whole >= n, want, { timeout: 60000, polling: 100 });
-    await page.waitForTimeout(800);
-    const ride = await cost(page);
-    if (shots) await page.screenshot({ path: `${shots}/cost-${quality}-ride.png` });
-    table.push([quality, none, walk, ride]);
-    check(walk.most <= DRAW_CALLS, `${quality}: ${want} on foot stay within ${DRAW_CALLS} draw calls`, String(walk.most));
-    check(ride.most <= DRAW_CALLS, `${quality}: ${want} riders stay within ${DRAW_CALLS} draw calls`, String(ride.most));
+      await page.frames_(20);
+      const none = await cost(page);
+      // Everybody in the picture at once, none of them coming or going, first as they are, then all in the saddle.
+      await page.evaluate(() => {
+        const { cast, pretended, face } = window.__others;
+        face();
+        cast.forEach((a, i) => {
+          const ax = ((i % 4) - 1.5) * 3, az = -8 - Math.floor(i / 4) * 4;
+          a.waves = 0;
+          a.at = (t) => ({ x: ax + Math.sin(t + i), z: az, yaw: Math.cos(t + i) > 0 ? Math.PI / 2 : -Math.PI / 2, anim: 1 });
+        });
+        pretended.count = 12;
+      });
+      check(await drawn(page, want), `${quality}, ${place}: ${want} are drawn`, JSON.stringify(await stats(page)));
+      await page.waitForTimeout(500);
+      const walk = await cost(page);
+      if (shots) await page.screenshot({ path: `${shots}/cost-${quality}-${place}-walk.png` });
+      await page.evaluate(() => (window.__others.pretended.riding = true));
+      if (place === 'valley') await page.waitForFunction((n) => window.__others.view.stats().riding >= n && window.__others.view.stats().whole >= n, want, { timeout: 60000, polling: 100 });
+      await page.waitForTimeout(3000);
+      const ride = await cost(page), riders = (await stats(page)).riding;
+      if (shots) await page.screenshot({ path: `${shots}/cost-${quality}-${place}-ride.png` });
+      table.push([`${quality}, ${place}`, none, walk, ride, riders]);
+      check(walk.most <= DRAW_CALLS, `${quality}, ${place}: ${want} on foot stay within ${DRAW_CALLS} draw calls`, String(walk.most));
+      check(ride.most <= DRAW_CALLS && riders >= Math.min(want, 4), `${quality}, ${place}: ${riders} of ${want} riders stay within ${DRAW_CALLS} draw calls`, String(ride.most));
+    }
     // The game's own frame, without the wait for the display.
     const js = await page.evaluate(() => new Promise((done) => {
       const { view } = window.__others, own = view.update.bind(view), all = [];
@@ -225,8 +271,8 @@ try {
     check(page.errors.length === 0, `${quality}: no error in the console`, page.errors.join(' | '));
     await page.close();
   }
-  console.log('\n  quality   nobody (most, shadows)   walking   riding   triangles: nobody / walking / riding');
-  for (const [q, n, w, r] of table) console.log(`  ${q.padEnd(8)}  ${n.most} (${n.shadow})   ${w.most} (${w.shadow})   ${r.most} (${r.shadow})   ${[n, w, r].map((c) => Math.round(c.triangles / 1000) + 'k').join(' / ')}`);
+  console.log('\n  quality, place    nobody (most, shadows)   walking   riding (how many)   triangles: nobody / walking / riding');
+  for (const [q, n, w, r, riders] of table) console.log(`  ${q.padEnd(16)}  ${n.most} (${n.shadow})   ${w.most} (${w.shadow})   ${r.most} (${r.shadow}), ${riders}   ${[n, w, r].map((c) => Math.round(c.triangles / 1000) + 'k').join(' / ')}`);
 } catch (err) {
   failures++;
   console.log(`  FAIL ${err instanceof Error ? err.stack : err}`);

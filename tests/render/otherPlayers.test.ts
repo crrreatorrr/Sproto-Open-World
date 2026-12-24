@@ -9,6 +9,7 @@ import { OTHERS_CAP, OTHERS_REACH, OtherPlayers, poseOf, PresenceRoom, type Othe
 import type { QualityLevel } from '../../src/render/quality';
 import { wading } from '../../src/world/water/wading';
 import { PretendRoom, userId } from '../net/presence/pretendRoom';
+import { chance, watch } from '../net/presence/watch';
 import { BTN, combatWorld, idle, step } from '../sim/combatHelpers';
 
 /** The other players' figures (src/render/views/OtherPlayers.ts), with a stick man for every model. */
@@ -74,6 +75,10 @@ class Models {
     this.missing.delete(key);
     for (const cb of [...this.waiting]) cb(key);
   }
+  /** Who still waits for a file. */
+  get listeners(): number {
+    return this.waiting.size;
+  }
   out(key?: string) {
     return this.given.filter((m) => !m.gone && (!key || m.key === key));
   }
@@ -124,6 +129,12 @@ class Scene {
     return this.figures()[i].children[0].children[1] as THREE.Mesh;
   }
 }
+
+/** The clip with the most weight, and the one on the arms, of the first figure. */
+const shows = (s: Scene) => {
+  const f = [...(s.view as unknown as { figures: Map<Person, { anim: { currentClip: string; upperClip: string | null } }> }).figures.values()][0];
+  return [f.anim.currentClip, f.anim.upperClip];
+};
 
 // The bull's view is fetched on first use, which takes longer than these scenes play.
 beforeAll(async () => void (await loadLateViews()));
@@ -212,9 +223,29 @@ describe('a body', () => {
     s.people = [person(1)];
     await s.play(0.6);
     expect(s.figures()).toHaveLength(0);
+    const waiting = s.models.listeners;
     s.models.arrive('player');
     await s.play(0.6);
     expect(s.figures()).toHaveLength(1);
+    expect(s.models.listeners).toBe(waiting - 1);
+  });
+
+  it('waits for its file no longer than somebody is there', async () => {
+    const s = new Scene();
+    const always = s.models.listeners;
+    s.models.missing.add('player');
+    for (let i = 0; i < 20; i++) {
+      s.people = [person(1), person(2)];
+      await s.play(0.1);
+      s.people = [];
+      await s.play(0.1);
+    }
+    expect(s.models.listeners).toBe(always);
+    s.people = [person(1)];
+    await s.play(0.1);
+    expect(s.models.listeners).toBe(always + 1);
+    s.view.dispose();
+    expect(s.models.listeners).toBe(0);
   });
 
   it('comes and goes in part, and is whole with the material it came with', async () => {
@@ -289,6 +320,30 @@ describe('a body', () => {
     expect([...xs]).toEqual([1, 21]);
   });
 
+  it('stays whole through an even flight whose positions come unevenly, and goes smoothly', async () => {
+    // The bull with the throttle on, and the fastest it dives: up and down between 20 and 60 m.
+    for (const speed of [24, 30]) {
+      const { frames } = watch({ path: (t) => ({ x: 100 + t * speed * 0.9, y: 40 + 20 * Math.sin(t / 2), anim: ANIM.fly }), seconds: 40, upload: (i) => 30 + 300 * chance(i) });
+      const s = new Scene();
+      const p = person(0, 0);
+      s.people = [p];
+      let part = 0, hop = 0, last: number | null = null, i = 0;
+      await s.play(38, () => {
+        Object.assign(p.now, frames[i++]);
+        s.frame.at = { ...p.now };
+        s.camera.position.set(p.now.x, 40, 60);
+        s.camera.updateMatrixWorld(true);
+        if (i < 120) return;
+        if (s.view.stats().whole !== 1) part++;
+        const y = s.figures()[0]?.position.y ?? 0;
+        if (last !== null) hop = Math.max(hop, Math.abs(y - last));
+        last = y;
+      });
+      expect(part, `${speed} m/s`).toBe(0);
+      expect(hop, `${speed} m/s`).toBeLessThan(0.7);
+    }
+  });
+
   it('stands on the terrain between two positions, and as high as told on a bridge', async () => {
     const s = new Scene();
     // A hill between two places at its foot.
@@ -301,6 +356,60 @@ describe('a body', () => {
     s.people = [q];
     await s.play(1);
     expect(s.figures()[0].position.y).toBeCloseTo(3);
+  });
+
+  it('goes up and down without a hop, also when the next height comes late', async () => {
+    const s = new Scene();
+    const p = person(1, 0, { anim: ANIM.fly, y: 10 });
+    s.people = [p];
+    await s.play(1);
+    // Two metres higher at once, then a jump that ends on the ground.
+    for (const [change, y] of [[{ y: 12 }, 12], [{ anim: ANIM.jump, y: 11 }, 11], [{ anim: ANIM.idle, y: 0 }, 0]] as const) {
+      const from = s.figures()[0].position.y;
+      Object.assign(p.now, change);
+      let last = from, hop = 0;
+      await s.play(1, () => {
+        const h = s.figures()[0].position.y;
+        hop = Math.max(hop, Math.abs(h - last));
+        last = h;
+      });
+      expect(hop, String(y)).toBeLessThan(Math.abs(from - y) * 0.25);
+      expect(s.figures()[0].position.y, String(y)).toBeCloseTo(y, 2);
+    }
+  });
+
+  it('comes down and stands when nothing more is heard of a jump: on the terrain, or on the bridge it began on', async () => {
+    const jump = { anim: ANIM.jump, y: 5.2, hangs: true };
+    const cases: [string, Partial<Person['now']>, (x: number) => number, number][] = [
+      ['from the hill', { stood: { x: 0, y: 4, z: 0 } }, (x) => 4 - x / 2, 3.5],
+      ['from a bridge', { stood: { x: 0, y: 4, z: 0 } }, () => 1, 4],
+      ['down from a tower', { stood: { x: 0, y: 9, z: 0 } }, () => 1, 1],
+      ['from nobody knows where', { stood: null }, () => 1, 1],
+    ];
+    for (const [what, more, ground, y] of cases) {
+      const s = new Scene();
+      s.ground = ground;
+      const p = person(1, 0, { ...jump, hangs: false, ...more });
+      s.people = [p];
+      await s.play(0.6);
+      expect(s.figures()[0].position.y, what).toBeCloseTo(5.2);
+      p.now.hangs = true;
+      let hop = 0, last = 5.2;
+      await s.play(1.5, () => {
+        const h = s.figures()[0].position.y;
+        hop = Math.max(hop, Math.abs(h - last));
+        last = h;
+      });
+      expect(hop, what).toBeLessThan(0.2);
+      expect(s.figures()[0].position.y, what).toBeCloseTo(y, 2);
+      expect(shows(s), what).toEqual(['idle', null]);
+      // And whoever sees them only now finds them standing.
+      const late = new Scene();
+      late.ground = ground;
+      late.people = [person(1, 0, { ...jump, ...more })];
+      await late.play(0.2);
+      expect(late.figures()[0].position.y, what).toBeCloseTo(y, 2);
+    }
   });
 
   it('is not drawn behind the camera', async () => {
@@ -332,12 +441,6 @@ describe('a body', () => {
 });
 
 describe('what a body does', () => {
-  /** The clip with the most weight. */
-  const shows = (s: Scene) => {
-    const f = [...(s.view as unknown as { figures: Map<Person, { anim: { currentClip: string; upperClip: string | null } }> }).figures.values()][0];
-    return [f.anim.currentClip, f.anim.upperClip];
-  };
-
   it('stands, walks, runs, jumps and rides', async () => {
     const s = new Scene();
     const p = person(1);
@@ -373,6 +476,13 @@ describe('what a body does', () => {
   });
 });
 
+/** The real bull is drawn in four parts. */
+const fourParts = (key: string) => {
+  const root = stickMan();
+  if (key === 'pepe_bull') for (let i = 0; i < 3; i++) root.add(new THREE.Mesh(new THREE.BoxGeometry(), MATERIAL));
+  return root;
+};
+
 describe('the shadows', () => {
   /** How many extra draws they are, and who casts one, by distance. */
   const casting = (s: Scene) => {
@@ -396,12 +506,9 @@ describe('the shadows', () => {
 
   it('give way to the bodies: twelve riders stay within what all of it may cost', async () => {
     const s = new Scene();
-    // The real bull is drawn in four parts.
-    s.models.man = (key) => {
-      const root = stickMan();
-      if (key === 'pepe_bull') for (let i = 0; i < 3; i++) root.add(new THREE.Mesh(new THREE.BoxGeometry(), MATERIAL));
-      return root;
-    };
+    s.models.man = fourParts;
+    // Also where the place would leave more.
+    s.frame.spare = 200;
     s.people = Array.from({ length: 12 }, (_, i) => person(12 - i, 0, { anim: ANIM.ride }));
     await s.play(1.5);
     expect(s.view.stats()).toMatchObject({ figures: 12, riding: 12, draws: 60 });
@@ -409,6 +516,73 @@ describe('the shadows', () => {
     await s.play(1);
     // The nearest rider has one again.
     expect(s.view.stats()).toMatchObject({ figures: 6, riding: 6, draws: 35 });
+  });
+});
+
+describe('the room for draw calls', () => {
+  it('is kept where the place itself takes most of it: the nearest who fit are drawn', async () => {
+    const s = new Scene();
+    s.models.man = fourParts;
+    // Twelve riders cost 60 and more. This is what a full market leaves.
+    s.people = Array.from({ length: 12 }, (_, i) => person(i + 1, 0, { anim: ANIM.ride }));
+    s.frame.spare = 34;
+    let most = 0;
+    await s.play(2, () => (most = Math.max(most, s.view.stats().draws)));
+    expect(most).toBeLessThanOrEqual(34);
+    expect(s.view.stats()).toMatchObject({ figures: 6, riding: 6 });
+    expect(s.figures().map((f) => Math.round(f.position.x)).sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6]);
+    // Others come nearer: they wait until those who go are gone.
+    s.people = s.people.map((p) => person(p.now.x / 2, 0, { anim: ANIM.ride }));
+    await s.play(1, () => (most = Math.max(most, s.view.stats().draws)));
+    expect(s.figures().map((f) => f.position.x).sort((a, b) => a - b)).toEqual([0.5, 1, 1.5, 2, 2.5, 3]);
+    expect(most).toBeLessThanOrEqual(34);
+    // On foot they all fit, once the bulls are gone.
+    for (const p of s.people) p.now.anim = ANIM.idle;
+    await s.play(4, () => (most = Math.max(most, s.view.stats().draws)));
+    expect(s.view.stats()).toMatchObject({ figures: 12, riding: 0 });
+    expect(most).toBeLessThanOrEqual(34);
+    // A place that takes far too much leaves nothing, and is forgotten as soon as any other.
+    s.frame.spare = -300;
+    await s.play(3);
+    expect(s.view.stats()).toMatchObject({ figures: 0, draws: 0 });
+    s.frame.spare = 62;
+    await s.play(2);
+    expect(s.view.stats()).toMatchObject({ figures: 12 });
+  });
+
+  it('goes quickly and comes back slowly, so that neither turning round nor one heavy frame makes anybody blink', async () => {
+    const s = new Scene();
+    s.models.man = fourParts;
+    s.people = Array.from({ length: 12 }, (_, i) => person(i + 1, 0, { anim: ANIM.ride }));
+    s.frame.spare = 59;
+    await s.play(3);
+    const all = s.view.stats().figures;
+    expect(all).toBe(11);
+    s.frame.spare = -300;
+    await s.play(DT);
+    s.frame.spare = 59;
+    let whole = 12;
+    await s.play(1, () => (whole = Math.min(whole, s.view.stats().whole)));
+    // The furthest may go for it, and no other.
+    expect(whole).toBeGreaterThanOrEqual(10);
+    await s.play(1);
+    s.frame.spare = 29;
+    await s.play(0.7);
+    expect(s.view.stats().figures).toBe(5);
+    s.frame.spare = 59;
+    await s.play(0.4);
+    expect(s.view.stats().figures).toBeLessThan(8);
+    await s.play(4);
+    expect(s.view.stats().figures).toBe(all);
+    // Another place is no turning round: there it counts from the start.
+    s.frame.spare = 9;
+    s.view.clear();
+    await s.play(1);
+    expect(s.view.stats().figures).toBe(1);
+    s.view.clear();
+    s.frame.spare = 59;
+    await s.play(0.9);
+    expect(s.view.stats().figures).toBe(all);
   });
 });
 
@@ -431,6 +605,48 @@ describe('a bull', () => {
     await s.play(1);
     expect(bulls(s)).toHaveLength(1);
     expect(s.models.asked.filter((a) => a.key === 'pepe_bull')).toHaveLength(1);
+  });
+
+  it('is the real one as soon as its file comes, under its rider and in the stable', async () => {
+    const s = new Scene();
+    s.models.missing.add('pepe_bull');
+    const [a, b] = [person(1, 0, { anim: ANIM.ride }), person(2, 0, { anim: ANIM.ride })];
+    s.people = [a, b];
+    await s.play(1);
+    b.now.anim = ANIM.idle;
+    await s.play(1);
+    // Neither the one in use nor the one that waits for a rider is the bull.
+    expect(s.models.asked.filter((m) => m.key === 'pepe_bull')).toHaveLength(2);
+    expect(s.models.out('pepe_bull')).toHaveLength(0);
+    s.models.arrive('pepe_bull');
+    await s.play(0.5);
+    // The stand-ins have left the scene, both of them.
+    expect(s.view.root.children.filter((c) => c.name !== 'Other player')).toHaveLength(1);
+    expect(s.models.out('pepe_bull')).toHaveLength(1);
+    expect(bulls(s)).toHaveLength(1);
+    expect(s.view.stats()).toMatchObject({ figures: 2, whole: 2, riding: 1 });
+    b.now.anim = ANIM.ride;
+    await s.play(1);
+    expect(s.models.out('pepe_bull')).toHaveLength(2);
+    expect(bulls(s)).toHaveLength(2);
+    // Another file changes nothing.
+    const asked = s.models.asked.length;
+    s.models.arrive('drake');
+    await s.play(0.5);
+    expect(s.models.asked).toHaveLength(asked);
+  });
+
+  it('does not wait in the stable as a stand-in once its file is there', async () => {
+    const s = new Scene();
+    s.models.missing.add('pepe_bull');
+    s.people = [person(1, 0, { anim: ANIM.ride })];
+    await s.play(1);
+    s.people[0].now.anim = ANIM.idle;
+    await s.play(1);
+    const bullsKept = () => s.view.root.children.filter((c) => c.name !== 'Other player').length;
+    expect(bullsKept()).toBe(1);
+    s.models.arrive('pepe_bull');
+    expect(bullsKept()).toBe(0);
   });
 
   it('does not sink when the bull of this player stands in a fountain', async () => {
@@ -466,6 +682,18 @@ describe('the names', () => {
     s.people = [];
     await s.play(0.6);
     expect(names[0].visible).toBe(false);
+  });
+
+  it('are one of the draw calls there is room for', async () => {
+    canvas();
+    const s = new Scene();
+    s.models.man = fourParts;
+    s.camera.position.set(0, 3, 12);
+    s.camera.updateMatrixWorld(true);
+    s.people = Array.from({ length: 8 }, (_, i) => person(i - 4, 0, { anim: ANIM.ride }));
+    s.frame.spare = 30;
+    await s.play(1.5);
+    expect(s.view.stats()).toMatchObject({ figures: 5, draws: 26 });
   });
 
   it('stand over the head, however the file has the body', async () => {

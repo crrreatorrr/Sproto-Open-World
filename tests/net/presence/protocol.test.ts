@@ -129,7 +129,7 @@ describe('trying again', () => {
   });
 
   it('goes by the reason the room gave', () => {
-    expect(['replaced', 'session_closed', 'off', 'restart', 'full', 'idle', 'something_new'].map(retryAfterOut)).toEqual(['never', 'never', 'five', 'minute', 'minute', 'playing', 'minute']);
+    expect(['replaced', 'session_closed', 'off', 'restart', 'full', 'flood', 'idle', 'something_new'].map(retryAfterOut)).toEqual(['never', 'never', 'five', 'minute', 'minute', 'minute', 'playing', 'minute']);
   });
 
   it('spreads the wait', () => {

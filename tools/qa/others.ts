@@ -8,9 +8,11 @@
  * Start a game. It takes you to the open valley and puts them around you: walking, running, on the
  * bull, flying, jumping, waving, two of them friends with a name, one who is suddenly somewhere else
  * every few seconds and one who comes and goes. The buttons show fewer, make everybody ride or wave,
- * lose the line for a moment, and turn it all off. In the console, `__others` has the parts.
+ * let the line come late or lose it for a moment, and turn it all off. In the console, `__others` has
+ * the parts.
  *
  *   people=0..12  how many at the start      stay=1  do not go to the valley
+ *   late=900      every message comes this much later (ms)
  */
 import type * as THREE from 'three';
 import type { AssetLoader } from '../../src/assets/AssetLoader';
@@ -32,7 +34,7 @@ interface App {
   stream: { heightAt(x: number, z: number): number | null; region: unknown } | null;
   sim: { view(): { dreaming: boolean }; playerEntity(p: number): Entity };
   world: { sync(view: unknown, alpha: number, dt: number): void };
-  renderer: { scene: THREE.Scene; camera: THREE.PerspectiveCamera; compile(o: THREE.Object3D): Promise<void>; compileFor(o: THREE.Object3D, cave: boolean, shadows: boolean): Promise<void> };
+  renderer: { scene: THREE.Scene; camera: THREE.PerspectiveCamera; compile(o: THREE.Object3D): Promise<void>; compileFor(o: THREE.Object3D, cave: boolean, shadows: boolean): Promise<void>; frameStats(): { calls: number } };
 }
 interface Qa { ready: boolean; app: App; teleport(x: number, z: number): boolean }
 
@@ -40,6 +42,8 @@ const params = new URLSearchParams(location.search);
 /** Sproutvale, over the open valley, as in tests/e2e/graphics-cost.mjs. */
 const VALLEY = { x: 250, z: 200 };
 const TICK = 200;
+/** The most a frame may take (tests/e2e/camps.mjs). */
+const DRAW_CALLS = 200;
 
 /* ------------------------------------------------------------- the people */
 
@@ -86,6 +90,9 @@ export const CAST: Actor[] = [
 class PretendedRoom {
   count = Number(params.get('people') ?? CAST.length);
   riding = false;
+  /** Every message comes this much later (ms), and none before the one before it: a busy line. */
+  late = Number(params.get('late') ?? 0);
+  private readonly way: { due: number; opCode: number; body: object }[] = [];
   /** Where the cast plays (their z grows towards you), and since when. */
   stage = { x: 0, z: 0, turn: 0 };
   /** A test stops the clock of the cast here, to look at one moment. */
@@ -119,6 +126,7 @@ class PretendedRoom {
   lose(seconds = 3): void {
     this.lost = true;
     this.visible = false;
+    this.way.length = 0;
     this.state?.('reconnecting');
     window.setTimeout(() => {
       this.lost = false;
@@ -153,7 +161,17 @@ class PretendedRoom {
   }
 
   private say(opCode: number, body: object): void {
-    if (!this.lost) this.hear?.({ opCode, json: () => body });
+    if (this.lost) return;
+    this.way.push({ due: performance.now() + this.late, opCode, body });
+    if (this.late) window.setTimeout(() => this.arrive(), this.late);
+    this.arrive();
+  }
+
+  private arrive(): void {
+    while (this.way.length && this.way[0].due <= performance.now()) {
+      const { opCode, body } = this.way.shift()!;
+      this.hear?.({ opCode, json: () => body });
+    }
   }
 
   private pose(i: number, seconds: number): Pose | null {
@@ -238,7 +256,9 @@ app.world.sync = (simView, alpha, dt) => {
   const place = placeOf({ mode: 'world', state: app.state, company: on ? 'everyone' : 'off', dreaming: app.sim.view().dreaming, blue: !!app.blue, waiting: app.groundWait, hidden: document.hidden });
   room.update({ place, pose: poseOf(p), class: classOf(p.progress?.class).id, company: on ? 'everyone' : 'off', light: level === 'low' });
   if (place === 'away') view.clear();
-  view.update(dt, room.people, { at: p.tf.pos, camera: app.renderer.camera, quality: level });
+  // What the frame before took without them is what they have to leave.
+  const spare = DRAW_CALLS - (app.renderer.frameStats().calls - view.stats().draws);
+  view.update(dt, room.people, { at: p.tf.pos, camera: app.renderer.camera, quality: level, spare });
 };
 
 const panel = document.getElementById('others')!;
@@ -253,13 +273,14 @@ const button = (text: string, press: () => void) => {
 button('People 12 / 4 / 0', () => (pretended.count = pretended.count > 4 ? 4 : pretended.count > 0 ? 0 : 12));
 button('All ride', () => (pretended.riding = !pretended.riding));
 button('All wave', () => CAST.forEach((_, i) => pretended.wave(i)));
+button('Late 0 / 0.9 / 2 s', () => (pretended.late = pretended.late === 0 ? 900 : pretended.late === 900 ? 2000 : 0));
 button('Lose the line', () => pretended.lose());
 button('On / Off', () => (on = !on));
 button('Here', face);
 panel.append(note);
 setInterval(() => {
   const s = view.stats();
-  note.textContent = `${s.figures} drawn, ${s.riding} riding, ${s.draws} draws`;
+  note.textContent = `${s.figures} drawn, ${s.riding} riding, ${s.draws} draws${pretended.late ? `, ${pretended.late / 1000} s late` : ''}`;
 }, 500);
 
 (window as unknown as { __others: object }).__others = { room, view, pretended, cast: CAST, face, waved: () => waved, off: () => (on = false), on: () => (on = true) };

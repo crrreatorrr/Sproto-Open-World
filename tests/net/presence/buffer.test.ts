@@ -207,6 +207,32 @@ describe("the room's clock", () => {
     expect(run(clock, 8000, 8600, () => 3060)).toEqual([null, null, 'leave']);
   });
 
+  it('and still knows how late the line was before it', () => {
+    const clock = new RoomClock();
+    run(clock, 0, 1000, () => 50);
+    clock.advance(1000, 0, 'normal');
+    run(clock, 1000, 5000, () => 950);
+    clock.excuse(62_000);
+    run(clock, 5000, 7000, () => 55_000);
+    expect(clock.advance(60_000, 55_000, 'normal')).toBeCloseTo(60_000 - 950 - 250, 0);
+  });
+
+  it('waits no longer than 3 s and a step for a single message, however late it is', () => {
+    const clock = new RoomClock();
+    run(clock, 0, 1000, () => 50);
+    let most = 0, shown = 0;
+    for (let now = 1000; now < 40_000; now += 16) {
+      // One that was five seconds on its way, and then every one in time.
+      if (now === 6056) expect(clock.arrived(1000, now)).toBeNull();
+      else if (now > 6056 && now % 200 < 16) clock.arrived(now - 50, now);
+      shown = clock.advance(now, 16, 'normal')!;
+      most = Math.max(most, now - shown);
+    }
+    expect(most).toBeGreaterThan(3200);
+    expect(most).toBeLessThan(50 + 3000 + 250 + 16);
+    expect(39_992 - shown).toBeCloseTo(450, 0);
+  });
+
   it('still takes its very first message right after one, or nobody would show', () => {
     const clock = new RoomClock();
     clock.excuse(8000);

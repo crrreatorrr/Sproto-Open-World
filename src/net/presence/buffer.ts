@@ -8,6 +8,13 @@ import { ANIM, animShown, yawOf, type Pose } from './protocol';
 
 /** Others are shown this far behind the room, normally and with two positions a second. */
 const DELAY = { normal: 400, slow: 1000 } as const;
+/**
+ * A line that is later than that allows for: this far behind the latest message of the last `RECENT`,
+ * which is the longest way from one message to the next and a little. Then the next one is always there
+ * in time, and whoever walks is seen walking.
+ */
+const BEHIND_LATEST = { normal: 250, slow: 650 } as const;
+const RECENT = 10_000;
 /** After a longer gap between two positions the person stood still, and only walked the last step's time. */
 const GAP = { normal: 600, slow: 1200 } as const;
 const STEP = { normal: 200, slow: 400 } as const;
@@ -21,16 +28,24 @@ const LATE_LEAVE = 3000;
 const LATE_FINE = 500;
 const IN_A_ROW = 3;
 
-/** The shown time runs this much faster or slower to get where it should be, and jumps when it is this far off. */
+/** The shown time runs this much faster or slower to get where it should be, and jumps ahead when it is further behind than any line can be. */
 const EASE = 0.2;
-const FAR_OFF = 2000;
+const FAR_OFF = 4000;
 
-/** Faster than this is not walking or flying but being somewhere else (m/s). */
-const JUMP_SPEED = 45;
+/**
+ * Faster than this is not walking or riding but being somewhere else (m/s). In flight it is twice as
+ * much: the bull flies at up to 30, and when its rider's line varies, three of their positions are one step here.
+ */
+export const jumpSpeed = (anim: number): number => (anim === ANIM.fly ? 90 : 45);
 /** Positions kept for one person: ten seconds and more, for a page that slept. */
 const KEEP = 60;
 /** When the next position is late, the legs go on for this long before they stand. */
 const LEGS = 300;
+/**
+ * Somebody in the air of whom nothing newer has come for this long hangs there: they paused, or lost their line.
+ * No shorter: a jetpack can hold one height for a moment, and the room does not repeat a pose that stays the same.
+ */
+const HANGS = 2000;
 
 /** What the last message says about the line: ask for fewer positions, go away for a while, or nothing new. */
 export type LineNews = 'slow' | 'fine' | 'leave' | null;
@@ -39,6 +54,11 @@ export type LineNews = 'slow' | 'fine' | 'leave' | null;
 export class RoomClock {
   /** Candidates for the smallest (arrival − t) of the window: rising, the first is the smallest. */
   private readonly best: { at: number; offset: number }[] = [];
+  /** And for the largest of the last `RECENT`: falling. It stays until the next message, so a page that slept still knows it. */
+  private readonly latest: { at: number; offset: number }[] = [];
+  /** The room's time of the newest message. */
+  private newest = -Infinity;
+  private pace: Pace = 'normal';
   private late = 0;
   private veryLate = 0;
   /** Since when nothing came late (this page's clock). */
@@ -57,12 +77,20 @@ export class RoomClock {
 
   /** A message with the room's time `t` came. */
   arrived(t: number, now: number): LineNews {
-    const offset = now - t, best = this.best;
+    const offset = now - t, { best, latest, newest } = this;
+    this.newest = Math.max(newest, t);
     // The very first one is taken all the same: without it nobody would show.
     if (now < this.quietUntil && best.length) return null;
     while (best.length && best[best.length - 1].offset >= offset) best.pop();
     best.push({ at: now, offset });
     while (best[0].at < now - WINDOW) best.shift();
+    while (latest.length && latest[latest.length - 1].offset <= offset) latest.pop();
+    latest.push({ at: now, offset });
+    while (latest[0].at < now - RECENT) latest.shift();
+    // Nothing newer than `newest` was known until now, so everybody has stood still since: nobody sees
+    // the shown time go back that far, and they walk on from where they stood.
+    const goal = this.goal(now);
+    if (this.shown !== null && goal < this.shown) this.shown = Math.max(goal, Math.min(this.shown, newest));
     const late = offset - best[0].offset;
     this.late = late > LATE_SLOW ? this.late + 1 : 0;
     this.veryLate = late > LATE_LEAVE ? this.veryLate + 1 : 0;
@@ -75,12 +103,18 @@ export class RoomClock {
 
   /** Move the shown time on by `dt`. It eases into another pace, so nobody hurries or stops for it. */
   advance(now: number, dt: number, pace: Pace): number | null {
+    this.pace = pace;
     if (!this.best.length) return this.shown;
-    const goal = now - this.best[0].offset - DELAY[pace];
-    const off = this.shown === null ? Infinity : goal - (this.shown + dt);
-    if (this.shown === null || Math.abs(off) > FAR_OFF) this.shown = goal;
+    const goal = this.goal(now), off = this.shown === null ? Infinity : goal - (this.shown + dt);
+    if (this.shown === null || off > FAR_OFF) this.shown = goal;
     else this.shown += dt + Math.max(-EASE * dt, Math.min(EASE * dt, off));
     return this.shown;
+  }
+
+  /** The room's time to show now. A single message later than any line may be does not count in full. */
+  private goal(now: number): number {
+    const best = this.best[0].offset, late = Math.min(this.latest[0].offset - best, LATE_LEAVE);
+    return now - best - Math.max(DELAY[this.pace], late + BEHIND_LATEST[this.pace]);
   }
 }
 
@@ -103,12 +137,16 @@ export interface Moment {
   from: Readonly<Place>;
   to: Readonly<Place>;
   k: number;
+  /** In the air, and nothing newer has come for a while (`HANGS`): whoever draws them lets them come down. */
+  hangs: boolean;
+  /** Where they last had ground under them, as far as anybody knows. */
+  stood: Readonly<Place> | null;
 }
 interface Place { x: number; y: number; z: number }
 interface Row extends Place { t: number; yaw: number; anim: number }
 
 const NOWHERE: Place = { x: 0, y: 0, z: 0 };
-export const newMoment = (): Moment => ({ x: 0, y: 0, z: 0, yaw: 0, anim: 0, speed: 0, rise: 0, turn: 0, jumps: 0, from: NOWHERE, to: NOWHERE, k: 0 });
+export const newMoment = (): Moment => ({ x: 0, y: 0, z: 0, yaw: 0, anim: 0, speed: 0, rise: 0, turn: 0, jumps: 0, from: NOWHERE, to: NOWHERE, k: 0, hangs: false, stood: null });
 
 /** The shortest way from one direction to another. */
 const turnTo = (from: number, to: number): number => {
@@ -117,7 +155,10 @@ const turnTo = (from: number, to: number): number => {
 };
 /** The time in which somebody went from one row to the next, at its end: the rest of a long gap they stood. */
 const stepOf = (a: Row, b: Row, pace: Pace): number => (b.t - a.t > GAP[pace] ? STEP[pace] : b.t - a.t);
-const isJump = (a: Row, b: Row, pace: Pace): boolean => Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) > (JUMP_SPEED * stepOf(a, b, pace)) / 1000;
+const isJump = (a: Row, b: Row, pace: Pace): boolean => {
+  const most = Math.max(jumpSpeed(a.anim), jumpSpeed(b.anim));
+  return Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) > (most * stepOf(a, b, pace)) / 1000;
+};
 
 /** One person's positions, in the order of the room's clock. */
 export class Track {
@@ -125,6 +166,7 @@ export class Track {
   private jumps = 0;
   /** How fast they last moved (m/s). */
   private speed = 0;
+  private stood: Place | null = null;
 
   push(t: number, [x, y, z, yaw, anim]: Pose): void {
     const last = this.rows[this.rows.length - 1];
@@ -145,6 +187,7 @@ export class Track {
     }
     const a = rows[0];
     if (!a || t < a.t) return false;
+    if (a.anim !== ANIM.jump && a.anim !== ANIM.fly) this.stood = a;
     const b = rows[1];
     const step = b ? stepOf(a, b, pace) : 0;
     // Not on the way yet, or nothing newer has come, or a jump: they wait where they were.
@@ -153,6 +196,8 @@ export class Track {
     out.from = a;
     out.to = b && k > 0 ? b : a;
     out.k = k;
+    out.stood = this.stood;
+    out.hangs = a.anim === ANIM.jump && k <= 0 && t - a.t > HANGS;
     if (!b || k <= 0) {
       out.x = a.x; out.y = a.y; out.z = a.z; out.yaw = a.yaw;
       out.rise = out.turn = 0;

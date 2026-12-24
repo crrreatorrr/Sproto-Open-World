@@ -4,6 +4,7 @@ import type { ModelKey } from '../../assets/manifest';
 import { CLASSES } from '../../content/classes';
 import { MOUNT } from '../../content/mounts';
 import { TICK_HZ } from '../../content/tuning';
+import { jumpSpeed } from '../../net/presence/buffer';
 import { ANIM, classAt, labelOf } from '../../net/presence/protocol';
 import type { Person } from '../../net/presence/room';
 import type { Entity } from '../../sim/entity';
@@ -31,10 +32,19 @@ export const OTHERS_REACH: Readonly<Record<QualityLevel, number>> = { low: 40, m
  * The draw calls their shadows may cost, spent on the nearest first: whoever casts one is drawn once
  * more for it, a rider with all four parts of the bull. Bodies and shadows together keep to `DRAWS`:
  * the open valley alone takes up to 135 of the game's 200 (tests/e2e/others.mjs), so twelve riders
- * leave nothing for shadows.
+ * leave nothing for shadows. A place that leaves less (`OthersFrame.spare`) shows fewer people.
  */
 const SHADOW_DRAWS: Readonly<Record<QualityLevel, number>> = { low: 0, medium: 5, high: 6 };
 const DRAWS = 62;
+/** What somebody costs whose body has not come yet, and more on a bull. */
+const BODY_DRAWS = 1;
+const BULL_DRAWS = 4;
+/**
+ * How quickly the room for them goes and comes back (draw calls a second): a single heavy frame takes
+ * nobody away, and turning round makes nobody blink.
+ */
+const ROOM_GOES = 120;
+const ROOM_COMES = 10;
 /** Somebody drawn already counts as this much nearer, so that two at the same distance do not take turns (m). */
 const STAY = 3;
 
@@ -42,13 +52,16 @@ const STAY = 3;
 const FADE = 0.25;
 /** Nobody stands in the camera's eye: closer than this they fade out (m). */
 const EYE = 1.1;
-/** Further than this in one frame, beyond what anybody can run or fly, is being somewhere else (m, m/s). */
-const LEAP = 3;
-const LEAP_SPEED = 60;
-/** How quickly the drawn body follows (1/s): it rounds the corners between two positions. */
+/**
+ * How quickly the drawn body follows (1/s): it rounds the corners between two positions. Somebody at the
+ * greatest speed that is no jump (`jumpSpeed`) is this much of a second ahead of it, and whoever is
+ * further away is somewhere else.
+ */
 const FOLLOW = 14;
 /** Feet this close to the terrain are put on it: between two positions the ground is not a straight line (m). */
 const ON_GROUND = 0.35;
+/** How fast somebody comes down of whose jump nothing more is heard (m/s). */
+const FALL = 6;
 /** A name is read this far off, and fades over the last part (m). */
 const LABEL_REACH = 25;
 /** Beyond this the legs move every second frame (m). */
@@ -76,6 +89,8 @@ export interface OthersFrame {
   at: { x: number; y: number; z: number };
   camera: THREE.Camera;
   quality: QualityLevel;
+  /** The draw calls the rest of the picture leaves for them: the game's 200, less its own. Without it, as many as they ever need. */
+  spare?: number;
 }
 
 const damp = (from: number, to: number, rate: number, dt: number): number => THREE.MathUtils.damp(from, to, rate, dt);
@@ -166,7 +181,7 @@ class Bull {
   private sunk = 0;
   private readonly entity = { tf: { pos: { x: 0, y: 0, z: 0 }, prevPos: { x: 0, y: 0, z: 0 }, yaw: 0, prevYaw: 0 }, mount: { speed: 0, fly: undefined as { pitch: number; bank: number } | undefined } };
 
-  constructor(readonly view: EntityView, private readonly ghosts: Ghosts) {}
+  constructor(readonly view: EntityView, private readonly ghosts: Ghosts, readonly herd: number) {}
 
   /** Its model has arrived. */
   get ready(): boolean {
@@ -213,8 +228,21 @@ class Stable {
   private readonly free: Bull[] = [];
   private make: ((assets: AssetLoader) => EntityView) | null = null;
   private asked = false;
+  /** Goes up when the bull's file comes after all: the bulls made before it are stand-ins and give way. */
+  private herd = 0;
+  private readonly stopListening: () => void;
 
-  constructor(private readonly root: THREE.Object3D, private readonly assets: AssetLoader, private readonly ghosts: Ghosts) {}
+  constructor(private readonly root: THREE.Object3D, private readonly assets: AssetLoader, private readonly ghosts: Ghosts) {
+    this.stopListening = assets.onRecovered((key) => {
+      if (key !== 'pepe_bull') return;
+      this.herd++;
+      this.empty();
+    });
+  }
+
+  isOutdated(bull: Bull): boolean {
+    return bull.herd !== this.herd;
+  }
 
   /** A bull, or null while the code that draws one loads. */
   take(): Bull | null {
@@ -227,19 +255,25 @@ class Stable {
       }
       return null;
     }
-    const bull = new Bull(this.make(this.assets), this.ghosts);
+    const bull = new Bull(this.make(this.assets), this.ghosts, this.herd);
     this.root.add(bull.view.root);
     return bull;
   }
 
   give(bull: Bull): void {
+    if (this.isOutdated(bull)) return bull.dispose();
     bull.show(0, false);
     this.free.push(bull);
   }
 
-  dispose(): void {
+  private empty(): void {
     for (const b of this.free) b.dispose();
     this.free.length = 0;
+  }
+
+  dispose(): void {
+    this.stopListening();
+    this.empty();
   }
 }
 
@@ -285,13 +319,15 @@ class Figure {
   /** What the last height was off the height of now, when the ground changed under them. */
   private bump = 0;
   private onTerrain = false;
-  private y = 0;
+  /** Nothing more is heard of their jump, and they have come down from it. */
+  private down = false;
   private sinceLanding = 1;
   private waving = -1;
   /** Time the legs still have to be moved by, and whether this frame leaves them out. */
   private owed = 0;
   private skip = false;
   private readonly at = new THREE.Vector3();
+  private stopListening = (): void => {};
 
   constructor(readonly person: Person, private readonly shared: Shared) {
     this.model = CLASSES[classAt(person.c)].model;
@@ -314,10 +350,10 @@ class Figure {
       body.dispose();
       // Nobody walks around as a stand-in: the body comes when its file does.
       if (!this.gone) {
-        const off = assets.onRecovered((key) => {
+        this.stopListening = assets.onRecovered((key) => {
           if (key !== this.model) return;
-          off();
-          if (!this.gone) void this.load();
+          this.stopListening();
+          void this.load();
         });
       }
       return;
@@ -361,10 +397,15 @@ class Figure {
     const now = this.person.now, { anim } = this;
     if (!anim) return;
     const rides = now.anim === ANIM.ride || now.anim === ANIM.fly;
-    if (rides && !this.bull) this.bull = this.shared.stable.take();
+    const { stable } = this.shared;
+    if (this.bull && stable.isOutdated(this.bull)) {
+      stable.give(this.bull);
+      this.bull = null;
+    }
+    if (rides && !this.bull) this.bull = stable.take();
 
     // Somewhere else all of a sudden: fade out where they were, then in where they are.
-    const far = Math.hypot(now.x - this.at.x, now.z - this.at.z) > LEAP + LEAP_SPEED * dt;
+    const far = Math.hypot(now.x - this.at.x, now.z - this.at.z) > jumpSpeed(now.anim) * (1 / FOLLOW + dt);
     const leaps = this.placed && (now.jumps !== this.jumps || far);
     const wait = rides && !this.bull?.ready;
     const eye = Math.hypot(this.at.x - camera.x, this.at.y + 1 - camera.y, this.at.z - camera.z) < EYE;
@@ -396,8 +437,8 @@ class Figure {
     this.placed = true;
     this.bump = 0;
     this.legs = now.speed;
-    this.onTerrain = false;
-    this.at.y = this.y = this.height();
+    this.down = now.hangs;
+    this.at.y = now.hangs ? this.landing() : this.height();
   }
 
   private follow(dt: number): void {
@@ -405,12 +446,31 @@ class Figure {
     this.at.x = damp(this.at.x, now.x, FOLLOW, dt);
     this.at.z = damp(this.at.z, now.z, FOLLOW, dt);
     this.yaw = lerpAngle(this.yaw, now.yaw, 1 - Math.exp(-FOLLOW * dt));
-    const was = this.onTerrain, before = this.y;
-    this.y = this.height();
-    // From the hill onto a bridge or back: the difference is walked off, not jumped.
-    if (was !== this.onTerrain) this.bump = THREE.MathUtils.clamp(this.bump + before - this.y, -1, 1);
+    const was = this.onTerrain, before = this.at.y;
+    if (now.hangs) {
+      const floor = this.landing();
+      this.at.y = Math.max(floor, before - FALL * dt);
+      this.down = this.at.y <= floor;
+      return;
+    }
+    this.down = false;
+    const y = this.height();
+    if (!this.onTerrain) {
+      this.at.y = damp(before, y, FOLLOW, dt);
+      return;
+    }
+    // From a bridge or out of the air onto the hill: the difference is walked off, not jumped.
+    if (!was) this.bump = before - y;
     this.bump = damp(this.bump, 0, 12, dt);
-    this.at.y = this.y + this.bump;
+    this.at.y = y + this.bump;
+  }
+
+  /** Where a jump ends of which nothing more is heard: on the terrain, or on what it began on, if that is between (a bridge). */
+  private landing(): number {
+    const { y, stood } = this.person.now, { ground } = this.shared.options;
+    const here = ground(this.at.x, this.at.z) ?? y, under = stood && ground(stood.x, stood.z);
+    const bridge = stood && under !== null && stood.y - under > ON_GROUND && stood.y <= y ? stood.y : here;
+    return Math.min(y, Math.max(here, bridge));
   }
 
   /** How high they stand: on the terrain when both known places were, or as the two say. */
@@ -456,7 +516,7 @@ class Figure {
 
   private move(anim: Animator, rides: boolean, distance: number, dt: number): void {
     const now = this.person.now, legs = now.anim === ANIM.idle ? 0 : this.legs;
-    const grounded = now.anim !== ANIM.jump;
+    const grounded = now.anim !== ANIM.jump || this.down;
     this.sinceLanding = grounded ? this.sinceLanding + dt : 0;
     const busy = rides || !grounded || legs > 0.4;
     if (this.waving >= 0) this.waving += dt;
@@ -487,6 +547,7 @@ class Figure {
   dispose(): void {
     if (this.gone) return;
     this.gone = true;
+    this.stopListening();
     if (this.bull) this.shared.stable.give(this.bull);
     this.bull = null;
     this.anim?.dispose();
@@ -632,6 +693,8 @@ export class OtherPlayers {
   private readonly frustum = new THREE.Frustum();
   private readonly matrix = new THREE.Matrix4();
   private readonly eye = new THREE.Vector3();
+  /** Draw calls they may take now. At first, and in another place, as many as there are. */
+  private room: number | null = null;
 
   constructor(options: OtherPlayersOptions) {
     this.root.name = 'Other players';
@@ -643,22 +706,28 @@ export class OtherPlayers {
 
   /** Draw these people (`PresenceRoom.people`). An empty list lets everybody fade out. */
   update(dt: number, people: readonly Person[], f: OthersFrame): void {
-    const chosen = this.choose(people, f);
+    const spare = THREE.MathUtils.clamp(f.spare ?? DRAWS, 0, DRAWS);
+    this.room = this.room === null ? spare : THREE.MathUtils.clamp(spare, this.room - ROOM_GOES * dt, this.room + ROOM_COMES * dt);
+    // The names are one more.
+    const room = this.room - (this.labels ? 1 : 0), chosen = this.choose(people, f, room);
     for (const [person, figure] of this.figures) {
       figure.leaving = !chosen.includes(person) || figure.model !== CLASSES[classAt(person.c)].model;
       figure.casts = false;
     }
-    let left = DRAWS;
-    for (const figure of this.figures.values()) left -= figure.draws;
-    left = Math.min(left, SHADOW_DRAWS[f.quality]);
+    // Whoever leaves is still drawn, and whoever comes soon will be.
+    let bodies = 0;
+    for (const figure of this.figures.values()) if (figure.leaving) bodies += figure.draws;
+    for (const person of chosen) bodies += this.cost(person);
+    let left = Math.min(room - bodies, SHADOW_DRAWS[f.quality]);
     for (const person of chosen) {
       const figure = this.figures.get(person);
       if (!figure) continue;
-      if ((left -= figure.draws) < 0) break;
+      if ((left -= this.cost(person)) < 0) break;
       figure.casts = true;
     }
     // One new body a frame, and none before a place is free: whoever leaves is still drawn.
-    const next = this.figures.size < OTHERS_CAP[f.quality] ? chosen.find((p) => !this.figures.has(p)) : undefined;
+    const free = this.figures.size < OTHERS_CAP[f.quality] && bodies <= room;
+    const next = free ? chosen.find((p) => !this.figures.has(p)) : undefined;
     if (next) this.figures.set(next, new Figure(next, this.shared));
 
     f.camera.getWorldPosition(this.eye);
@@ -679,6 +748,7 @@ export class OtherPlayers {
   clear(): void {
     for (const f of this.figures.values()) f.dispose();
     this.figures.clear();
+    this.room = null;
     this.name();
   }
 
@@ -704,8 +774,14 @@ export class OtherPlayers {
     this.root.removeFromParent();
   }
 
-  /** The nearest, within reach and on loaded ground, nearest first. */
-  private choose(people: readonly Person[], f: OthersFrame): Person[] {
+  /** The draw calls of somebody without their shadow, now or as soon as they are drawn. */
+  private cost(p: Person): number {
+    const rides = p.now.anim === ANIM.ride || p.now.anim === ANIM.fly;
+    return Math.max(this.figures.get(p)?.draws ?? 0, BODY_DRAWS + (rides ? BULL_DRAWS : 0));
+  }
+
+  /** The nearest who fit into `room`, within reach and on loaded ground, nearest first. */
+  private choose(people: readonly Person[], f: OthersFrame, room: number): Person[] {
     const reach = OTHERS_REACH[f.quality], { ground } = this.shared.options;
     const near: { person: Person; d: number }[] = [];
     for (const person of people) {
@@ -714,7 +790,7 @@ export class OtherPlayers {
       if (d > reach || (!drawn && d > reach - STAY) || ground(person.now.x, person.now.z) === null) continue;
       near.push({ person, d: drawn ? d - STAY : d });
     }
-    return near.sort((a, b) => a.d - b.d).slice(0, OTHERS_CAP[f.quality]).map((n) => n.person);
+    return near.sort((a, b) => a.d - b.d).slice(0, OTHERS_CAP[f.quality]).map((n) => n.person).filter((p) => (room -= this.cost(p)) >= 0);
   }
 
   private name(): void {
