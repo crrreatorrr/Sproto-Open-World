@@ -27,12 +27,12 @@ beforeEach(() => {
   vi.spyOn(console, 'warn').mockImplementation(() => {});
 });
 
-/** What the hub does with the report: grants, grants and loses the answer, or never gets it. */
-type Hub = 'grants' | 'lost answer' | 'unreachable';
+/** What the hub does with the report: grants, grants and loses the answer, never gets it, or has the rule off. */
+type Hub = 'grants' | 'lost answer' | 'unreachable' | 'rule off';
 
 function setup(how: { hub: Hub }, init: Partial<HubInit> = {}) {
   const report = vi.fn(async (_api: object, _init: HubInit, _goal: string) => {
-    if (how.hub === 'unreachable') return [];
+    if (how.hub === 'unreachable' || how.hub === 'rule off') return [];
     const isNew = !owned.includes(SCRAPJAW_PET);
     owned = [...new Set([...owned, SCRAPJAW_PET])];
     return isNew && how.hub === 'grants' ? [SCRAPJAW_PET] : [];
@@ -43,16 +43,15 @@ function setup(how: { hub: Hub }, init: Partial<HubInit> = {}) {
       if (how.hub !== 'unreachable' && granted.some((id) => owned.includes(id) && !start.items?.includes(id))) show({ text: EARNED });
     },
   };
-  const api = {
-    getInventory: async () => {
-      if (how.hub === 'unreachable') throw new TypeError('Failed to fetch');
-      return { items: owned.map((id) => ({ id })) };
-    },
-  } as unknown as HubApi;
+  const inventory = vi.fn(async () => {
+    if (how.hub === 'unreachable') throw new TypeError('Failed to fetch');
+    return { items: owned.map((id) => ({ id })) };
+  });
+  const api = { getInventory: inventory } as unknown as HubApi;
   const load = vi.fn(async (): Promise<GoalCalls | null> => goals);
   const pet = new ScrapjawPet({ api, init: { items: [...owned], ...init } as unknown as HubInit }, load, () => time);
   pet.say = (text) => void said.push(text);
-  return { pet, report, load, api };
+  return { pet, report, load, api, inventory };
 }
 
 describe('Pet Scrapjaw', () => {
@@ -111,9 +110,41 @@ describe('Pet Scrapjaw', () => {
     expect(report).toHaveBeenCalledTimes(2);
     expect(said).toEqual([NOT_CONFIRMED]);
     how.hub = 'grants';
-    time += 60_000;
+    time += 300_000;
     await pet.check(save(true));
     expect(said).toEqual([NOT_CONFIRMED, EARNED]);
+  });
+
+  it('a hub that never confirms it is asked less and less often, with one look at the inventory each time', async () => {
+    const { pet, report, inventory } = setup({ hub: 'rule off' });
+    const asked: number[] = [];
+    // A save every half minute, for four hours.
+    for (; time <= 4 * 3_600_000; time += 30_000) {
+      const before = report.mock.calls.length;
+      await pet.check(save(true));
+      if (report.mock.calls.length > before) asked.push(time / 60_000);
+    }
+    expect(asked).toEqual([0, 1, 6, 21, 81, 141, 201]);
+    expect(inventory).toHaveBeenCalledTimes(asked.length);
+    expect(said).toEqual([]);
+  });
+
+  it('an item that arrived while the page loaded is new: said once, and not asked for', async () => {
+    owned.push(SCRAPJAW_PET);
+    const { pet, report } = setup({ hub: 'grants' }, { newItems: [SCRAPJAW_PET] });
+    await pet.check(save(true));
+    time += 600_000;
+    await pet.check(save(true));
+    expect(said).toEqual([EARNED]);
+    expect(report).not.toHaveBeenCalled();
+  });
+
+  it('confirmed, but the hub’s list with its name does not come: said without the name', async () => {
+    const { pet, load } = setup({ hub: 'lost answer' });
+    const goals = (await load())!;
+    goals.announceEarned = async () => {};
+    await pet.check(save(true));
+    expect(said).toEqual([expect.stringMatching(/new hub item/)]);
   });
 
   it('an old win that cannot be confirmed is not news: nothing is said', async () => {

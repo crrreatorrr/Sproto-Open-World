@@ -36,6 +36,8 @@ export type HubInit = Awaited<ReturnType<HubSdk['init']>> & {
   account?: { guest?: boolean };
   /** The items this account had as the page loaded. Empty: the hub could not read them. */
   items?: readonly string[];
+  /** Those of `items` that are new: the SDK sent a waiting report while the page loaded. Not in its first previews. */
+  newItems?: readonly string[];
 };
 
 /** The members of the SDK itself. */

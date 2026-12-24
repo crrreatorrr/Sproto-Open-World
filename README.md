@@ -172,8 +172,9 @@ the new words once.
 
 **Pet Scrapjaw** (`src/hub/scrapjawPet.ts`) is this game's own item on the hub. An account whose save
 has the beaten Scrapjaw gets it, whether the win is new, old or from another device. The game says
-"earned" only once the hub has confirmed it. God mode saves nothing, so it earns nothing; nor does
-the browser's own save, or the arena, which never touches the hub.
+"earned" only once the hub has confirmed it, and until then asks again with a later save, less and less
+often. God mode saves nothing, so it earns nothing; nor does the browser's own save, or the arena,
+which never touches the hub.
 
 **Saves follow the account** (`src/save/slot.ts`, `src/save/accountSave.ts`, hub-sdk
 `createProgressStore`): from a hub visit the game loads and writes that account's save, kept in this

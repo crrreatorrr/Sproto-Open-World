@@ -58,6 +58,8 @@ describe.skipIf(!createMockHub)('one login on the mock hub', () => {
   let panels: string[];
   /** RPCs that do not get out while they are in here. */
   let cut: string[];
+  /** What SDK 0.17.0 says in `init().newItems`; its first previews do not have the field. */
+  let newItems: string[];
   let onVisible: (() => void)[];
 
   beforeAll(async () => {
@@ -76,6 +78,7 @@ describe.skipIf(!createMockHub)('one login on the mock hub', () => {
     hub = createMockHub!({ HubSdkError, player: { name: 'sprout' } });
     disk = new Map();
     cut = [];
+    newItems = [];
     const storage = { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, v), removeItem: (k: string) => void disk.delete(k) };
     vi.stubGlobal('localStorage', storage);
     vi.stubGlobal('document', { hidden: false, visibilityState: 'visible', addEventListener: (type: string, fn: () => void) => void (type === 'visibilitychange' && onVisible.push(fn)), removeEventListener() {} });
@@ -102,7 +105,10 @@ describe.skipIf(!createMockHub)('one login on the mock hub', () => {
     const slot = slots.createSaveSlot({ storage: globalThis.localStorage, pushDelayMs: 50, retryDelayMs: 1000 });
     if (starting) slot.hold();
     open.slot = slot;
-    open.visit = links.startHub({ api: createHubSdk({ ...page.env, client: { ...client, rpc } }), starting, navigate: () => {} });
+    const api = createHubSdk({ ...page.env, client: { ...client, rpc } });
+    const init = api.init.bind(api);
+    api.init = async (...args) => Object.assign(await init(...args), { newItems });
+    open.visit = links.startHub({ api, starting, navigate: () => {} });
     play = { sprouts: 0, beaten: false };
     toasts = [];
     panels = [];
@@ -478,6 +484,41 @@ describe.skipIf(!createMockHub)('one login on the mock hub', () => {
       expect(pets()).toBe(1);
       expect(toasts).toHaveLength(1);
       expect(toasts[0]).toMatch(/^You earned Scrapjaw\./);
+    });
+
+    it('an item won just before a reload, which the page did not hear of, is told as earned, once', async () => {
+      const page = await visit();
+      start();
+      await saveWith({ sprouts: 1 });
+      hub.fail('session.event', 'lost_answer', 9999);
+      cut = ['inventory.get'];
+      await saveWith({ beaten: true });
+      expect(pets()).toBe(1);
+      expect(toasts).toEqual([NOT_CONFIRMED]);
+      cut = [];
+      newItems = [SCRAPJAW_PET];
+      await load(page.reload());
+      expect(link.init?.items).toContain(SCRAPJAW_PET);
+      expect(asks()).toBe(1);
+      expect(chip.news).toMatch(/^You earned Scrapjaw\. Use it in /);
+      newItems = [];
+      await load(page.reload());
+      expect(chip.news).toBe('');
+    });
+
+    it('a hub whose rule is off is asked a few times an hour, not every minute', async () => {
+      await visit();
+      start();
+      await saveWith({ sprouts: 1 });
+      hub.fail('session.event', { error: 'unknown_event' }, 9999);
+      const before = hub.calls('inventory.get').length;
+      play.beaten = true;
+      for (let minute = 0; minute < 60; minute++) {
+        app.writeSaveNow();
+        await settle(60_000);
+      }
+      expect(hub.calls('inventory.get').length - before).toBeLessThanOrEqual(4);
+      expect(toasts).toEqual([NOT_CONFIRMED]);
     });
 
     it('no answer at all: “not confirmed yet”, and it is asked again under the same key', async () => {

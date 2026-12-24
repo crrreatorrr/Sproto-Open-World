@@ -6,8 +6,11 @@ import { loadGoals, type EarnedItem, type GoalCalls } from './sdkNext';
 export const SCRAPJAW_PET = 'pet_scrapjaw';
 /** The world flag of the beaten Scrapjaw (src/content/packs/m5.ts). */
 const BEATEN = 'boss.scrapjaw.dead';
-/** An item the hub has not confirmed is asked for again this often at most, with the next save. */
-const ASK_AGAIN_MS = 60_000;
+/**
+ * How long an item the hub has not confirmed is left alone before the next save asks for it again:
+ * longer each time, and then the last one. A hub whose rule is off never confirms it.
+ */
+const ASK_AGAIN_MS = [1, 5, 15, 60].map((minutes) => minutes * 60_000);
 
 export const NOT_CONFIRMED = 'You beat Scrapjaw. Your hub item is not confirmed yet: your win is saved, and we will ask again.';
 /** The hub gave the item, but its catalog did not load. */
@@ -28,6 +31,7 @@ export class ScrapjawPet {
   say: (text: string) => void = () => {};
   private state: 'none' | 'asking' | 'waiting' | 'done' = 'none';
   private askedAt = 0;
+  private asks = 0;
   /** The account's save had him alive on this page, so a win is news, and so is "not confirmed yet" (once). */
   private news = false;
   private toldWaiting = false;
@@ -47,15 +51,18 @@ export class ScrapjawPet {
     }
     const { api, init } = this.link;
     if (!api || !init || this.state === 'done' || this.state === 'asking') return;
-    if (this.state === 'waiting' && this.now() - this.askedAt < ASK_AGAIN_MS) return;
+    if (this.state === 'waiting' && this.now() - this.askedAt < ASK_AGAIN_MS[Math.min(this.asks, ASK_AGAIN_MS.length) - 1]) return;
+    // The hub gave it while this page loaded: it is in `items`, and the player has not heard of it.
+    const arrived = !!init.newItems?.includes(SCRAPJAW_PET);
     // Every account has items from the start. An empty list means that the hub could not read them.
-    const before = init.items ?? [];
+    const before = (init.items ?? []).filter((id) => !(arrived && id === SCRAPJAW_PET));
     if (before.includes(SCRAPJAW_PET)) {
       this.state = 'done';
       return;
     }
     this.state = 'asking';
     this.askedAt = this.now();
+    this.asks++;
     let has = false;
     try {
       const goals = await this.goals();
@@ -64,15 +71,18 @@ export class ScrapjawPet {
         this.state = 'done';
         return;
       }
-      const granted = (await goals.reportGoal(api, init, 'openworld.boss_defeated')).includes(SCRAPJAW_PET);
-      let text = '';
-      const show = (item: EarnedItem) => {
-        text = item.text;
-      };
-      // Shows it only when the inventory has it and `before` did not.
-      if (granted || before.length) await goals.announceEarned(api, init, show, [SCRAPJAW_PET]);
-      if (text || granted) this.say(text || NO_NAME);
-      has = !!text || granted || (await this.owned());
+      const granted = arrived || (await goals.reportGoal(api, init, 'openworld.boss_defeated')).includes(SCRAPJAW_PET);
+      const found = granted ? 'yes' : await this.look();
+      if (granted || (found === 'yes' && before.length)) {
+        let text = NO_NAME;
+        const show = (item: EarnedItem) => {
+          text = item.text;
+        };
+        // It takes what `items` has for old.
+        await goals.announceEarned(api, { ...init, items: before }, show, [SCRAPJAW_PET]);
+        this.say(text);
+      }
+      has = found !== 'no';
     } catch (err) {
       console.warn('[hub] Pet Scrapjaw is not confirmed yet', err);
     }
@@ -82,13 +92,13 @@ export class ScrapjawPet {
     this.say(NOT_CONFIRMED);
   }
 
-  /** The hub's inventory has it. A hub without items at all has nothing to wait for either. */
-  private async owned(): Promise<boolean> {
+  /** Whether the hub's inventory has it: one call. A hub without items at all has nothing to wait for either. */
+  private async look(): Promise<'yes' | 'no' | 'no items'> {
     try {
       const inventory = await this.link.api?.getInventory?.();
-      return !!inventory?.items.some((item) => item.id === SCRAPJAW_PET);
+      return inventory?.items.some((item) => item.id === SCRAPJAW_PET) ? 'yes' : 'no';
     } catch (err) {
-      return (err as { code?: unknown } | null)?.code === 'unsupported';
+      return (err as { code?: unknown } | null)?.code === 'unsupported' ? 'no items' : 'no';
     }
   }
 }
