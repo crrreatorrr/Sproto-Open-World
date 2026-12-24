@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { breadcrumbFor } from '../../src/hub/feedback';
 import { LOCAL_SERVER_KEY, nakamaServerKey } from '../../src/hub/serverKey';
 import { RESERVED_KEYS, bindKey, defaultControlPrefs } from '../../src/input/controlPrefs';
@@ -32,6 +32,15 @@ describe('the Nakama server key', () => {
     expect(nakamaServerKey({ dev: false, hostname: '127.0.0.1' })).toBe(LOCAL_SERVER_KEY);
     expect(nakamaServerKey({ dev: false, hostname: 'localhost' })).toBe(LOCAL_SERVER_KEY);
     expect(nakamaServerKey({ dev: false, hostname: 'example.com' })).toBe('');
+  });
+
+  it('keeps the stock key only in a build without its own', async () => {
+    for (const [envKey, stock] of [['', 'defaultkey'], ['k', '']]) {
+      vi.stubEnv('VITE_NAKAMA_SERVER_KEY', envKey);
+      vi.resetModules();
+      expect((await import('../../src/hub/serverKey')).LOCAL_SERVER_KEY).toBe(stock);
+    }
+    vi.unstubAllEnvs();
   });
 });
 
