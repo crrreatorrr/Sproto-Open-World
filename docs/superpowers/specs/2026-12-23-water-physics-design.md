@@ -228,7 +228,7 @@ that was busy with other work, so these are on the high side.
 | Added by twelve things out at once, the most there can be | none set | 0.1 to 0.5 ms, so 0.74 ms in all by the Lowveil falls: over the 0.5 ms above, for as long as they are out |
 | Garbage, per frame | none set | 3 to 6 KiB wading, 35 to 70 KiB with twelve things out |
 | Extra draw calls | 2 | 2 by the Sproutvale fountain, 1 elsewhere; 1 to 3 more with twelve things out. The see-through part of a fountain is one more, and its water's shadow one less. By the falls and rivers there are 2 to 5 fewer than before 2026-12-24, as a see-through sheet is drawn once and not twice |
-| Graphics card, per frame, against the water before 2026-12-24 | none set | at seven places, 0.2 ms less to 0.65 ms more on high quality (the most at the foot of a big fall) and 0.5 ms less to 0.4 ms more on low. The same place varies by some 0.4 ms from run to run |
+| Graphics card, per frame, against the water before 2026-12-24 | none set | at seven places, 0.4 ms less to 0.5 ms more on high quality (the most at the foot of a big fall) and 0.2 ms less to 0.1 ms more on low. The same place varies by some 0.4 ms from run to run, and once by 1 ms |
 | Frame time at 1280 x 720, high quality | 16.7 ms | 16.7 ms at every place looked at |
 | Deferred code (gzip), one download with the things to throw | 30 KiB (27 until 2026-12-24) | 29 KiB |
 | Starting up, once, after Play | no long freeze | about 7 ms for the flow and 15 ms for the mesh, in separate frames |
