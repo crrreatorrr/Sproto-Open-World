@@ -196,6 +196,22 @@ describe('one login: signing in from the menus, and the end of a session', () =>
     expect(labels(menus.title)[index]).toBe('Return to Hub');
   });
 
+  it('a visit that settles with it leaves the focus on Continue, not on New game', () => {
+    let owner: 'pending' | 'device' = 'pending';
+    const { menus, nav } = makeMenus(() => owner);
+    menus.setHub({ ...chip, status: 'connecting', owner });
+    nav.reset(menus.title);
+    let index = 0;
+    Object.assign(nav, {
+      focused: () => buttons(menus.title)[index],
+      focusWhere: (is: (e: FakeEl) => boolean) => void (index = buttons(menus.title).findIndex(is)),
+    });
+    owner = 'device';
+    menus.setHub({ ...chip, owner, signIn: 'Sign in' });
+    menus.setSave(true);
+    expect(labels(menus.title)[index]).toBe('Continue');
+  });
+
   it('not while a visit is still signing in', () => {
     const { menus, nav } = makeMenus(() => 'pending');
     nav.reset(menus.title);

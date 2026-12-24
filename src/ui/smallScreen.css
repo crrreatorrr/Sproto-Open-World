@@ -110,6 +110,8 @@
 @media (pointer: coarse) and (max-height: 500px) and (min-aspect-ratio: 1/1) {
   #screen-title .list { top: auto; bottom: max(8px, var(--notch-b)); right: max(3.7%, var(--notch-r)); width: max(27.4%, 176px); gap: 3px; }
   #screen-title .hub-chip, #screen-title .build, #screen-title .save-notice { left: max(12px, var(--notch-l)); }
+  /* Above the account's line, whatever the height. */
+  #screen-title .save-notice { bottom: max(13%, 54px); padding: 8px 12px; font-size: 14px; line-height: 1.25; }
   /*
    * The cards stand at 59% of the height, as in shrine.css, while there is room: the space above them
    * shrinks first, so the words of the class (3 or 4 lines on a small phone) never cover them.
@@ -168,6 +170,7 @@
   #screen-title .hub-chip { bottom: calc(var(--notch-b) + 44px); }
   #screen-title .build { bottom: calc(var(--notch-b) + 10px); }
   #screen-title .list { margin-bottom: 84px; }
+  #screen-title .save-notice { margin-bottom: 2px; padding: 4px 10px; font-size: 13px; line-height: 1.2; }
 
   #screen-menu { scroll-padding-top: calc(var(--notch-t) + 106px); }
   #screen-menu .tabs { flex-wrap: wrap; }

@@ -4,7 +4,7 @@ import { SAVE_KEY } from './schema';
 /** Set once the player was told. Under the game's prefix, so a new data epoch forgets it with the save. */
 const TOLD_KEY = 'sow.device-note';
 
-export const DEVICE_STAYS = "You are signed in, and this is your account's game. The game you played on this device before stays on this device. It is not part of your account.";
+export const DEVICE_STAYS = 'You are signed in. The game you played before stays on this device, not in your account.';
 
 /**
  * What the title says after the first sign-in in a browser that has a game of its own: that game is

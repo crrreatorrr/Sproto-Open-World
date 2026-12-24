@@ -169,7 +169,8 @@ export class Menus {
   /** Tell the title about the hub account and its save (redrawn in place when it is up). */
   setHub(hub: HubChip): void {
     const same = JSON.stringify(hub) === JSON.stringify(this.hub);
-    const signIn = hub.signIn !== this.hub.signIn;
+    // Not while a visit settles: Play or Continue comes in first then, and has the focus.
+    const signIn = hub.signIn !== this.hub.signIn && this.hub.owner !== 'pending';
     this.hub = hub;
     if (same || (this.nav.top !== this.title && this.nav.top !== this.pause)) return;
     // The sign-in button comes in between: the focus stays on what it was on.
