@@ -772,6 +772,7 @@ export class App {
       r = { save: null, fromBackup: false, error: errorText(err) };
     }
     this.bootSave = r.save;
+    this.checkPet(r.save);
     const notice = loadNotice(r);
     if (r.error) console.warn('[save]', r.error);
     this.menus.setSave(!!r.save, notice);
@@ -903,6 +904,7 @@ export class App {
     }
     if (save && this.diskSave && saveSlot.owner() === 'device') this.queueDiskWrite(save);
     if (ok) {
+      this.checkPet(save);
       this.saves++;
       if (!silent) this.rpgHud.saved();
       return 'saved';
@@ -2763,6 +2765,7 @@ export class App {
       .then(async (m) => {
         const visit = m.pageHubVisit();
         this.hubLink = visit.link;
+        visit.link.pet.say = (text) => this.tellHub(text);
         const show = () => {
           this.showHub();
           this.sayHubState();
@@ -2819,6 +2822,11 @@ export class App {
     if (this.state !== 'title') return this.hud.toast(text);
     this.hubNews.push(text);
     this.showHub();
+  }
+
+  /** The account's save, as it was just read or written: it may have earned Pet Scrapjaw (src/hub/scrapjawPet.ts). */
+  private checkPet(save: SaveFile | null): void {
+    if (saveSlot.owner() === 'account') void this.hubLink?.pet.check(save);
   }
 
   /** The save slot changed: the chip, a refusal's toast, and a save played on elsewhere. */

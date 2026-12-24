@@ -5,9 +5,10 @@ import { migrate } from '../../src/save/migrations';
 import { SAVE_KEY, SAVE_SCHEMA, type SaveFile } from '../../src/save/schema';
 
 /**
- * Leaving for the hub's sign-in screen (App.signIn), on App's real methods over
- * stand-ins, as in saveFlow.test.ts: the game in play is saved first, a save that was refused is asked
- * about, and a dungeon run is only left on the player's word.
+ * Leaving for the hub's sign-in screen (App.signIn) and what earns Pet Scrapjaw (App.checkPet), on
+ * App's real methods over stand-ins, as in saveFlow.test.ts: the game in play is saved first, a save
+ * that was refused is asked about, a dungeon run is only left on the player's word, and only a save
+ * that was really read or written for the account is looked at.
  */
 const data = new Map<string, string>();
 let full = false;
@@ -44,7 +45,7 @@ function make({ App, saveSlot, loadSave }: Page, sprouts: number) {
   loadSave();
   let panel: Choice[] = [];
   let question = '';
-  const link = { signIn: vi.fn(), signInLabel: '', endedText: '' };
+  const link = { signIn: vi.fn(), pet: { check: vi.fn(async () => {}) }, signInLabel: '', endedText: '' };
   const a: Any = Object.create(App.prototype);
   Object.assign(a, {
     state: 'paused', saves: 0, conflictPanel: 0, afterConflict: null, droppingSession: false, godUsed: false, diskSave: false, hubNews: [],
@@ -151,7 +152,46 @@ describe('Sign in', () => {
   });
 });
 
-describe('what the hub has to tell', () => {
+describe('what earns Pet Scrapjaw', () => {
+  const account = (slot: Page['saveSlot']) => vi.spyOn(slot, 'owner').mockReturnValue('account');
+
+  it('a save written for the account is looked at, and one that was refused is not', () => {
+    const { a, link, saveSlot } = make(world, 1500);
+    const owner = account(saveSlot);
+    expect(a.writeSaveNow()).toBe('saved');
+    expect(link.pet.check).toHaveBeenCalledTimes(1);
+    full = true;
+    expect(a.writeSaveNow()).toBe('failed');
+    full = false;
+    data.set(SAVE_KEY, JSON.stringify(saveWith(800)));
+    expect(a.writeSaveNow()).toBe('conflict');
+    expect(link.pet.check).toHaveBeenCalledTimes(1);
+    owner.mockRestore();
+  });
+
+  it('a God Mode session is never looked at: it saves nothing', () => {
+    const { a, link, saveSlot } = make(world, 1500);
+    const owner = account(saveSlot);
+    a.godUsed = true;
+    expect(a.writeSaveNow()).toBe('none');
+    a.signIn();
+    expect(link.pet.check).not.toHaveBeenCalled();
+    expect(stored()).toBe(100);
+    owner.mockRestore();
+  });
+
+  it('the account’s save is looked at as the title reads it; this device’s never is', () => {
+    const { a, link, saveSlot } = make(world, 1500);
+    a.readSave();
+    expect(a.writeSaveNow()).toBe('saved');
+    expect(link.pet.check).not.toHaveBeenCalled();
+    const owner = account(saveSlot);
+    a.readSave();
+    expect(link.pet.check).toHaveBeenCalledTimes(1);
+    expect(link.pet.check).toHaveBeenCalledWith(expect.objectContaining({ player: expect.objectContaining({ sprouts: 1500 }) }));
+    owner.mockRestore();
+  });
+
   it('news is a line on the title and a toast in play', () => {
     const { a } = make(world, 1500);
     a.tellHub('');

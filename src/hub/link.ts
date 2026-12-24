@@ -1,6 +1,7 @@
 import { createHubSdk, isGameId, type HubSdk, type HubSessionInfo } from '@metaverse/hub-sdk/core';
 import { hubVisitStarting } from '@metaverse/hub-sdk/progress';
 import { HUB_GAME_ID } from './config';
+import { ScrapjawPet } from './scrapjawPet';
 import { beginVisit, canSignInHere, sessionEndedText, type HubInit, type HubSdkNext, type HubSessionState } from './sdkNext';
 import { pageServerKey } from './serverKey';
 
@@ -14,7 +15,7 @@ import { pageServerKey } from './serverKey';
  * for the hub's sign-in screen and comes back with such a ticket, at the address it left.
  *
  * What a session is used for here: the account's cloud save (src/save/slot.ts), the feedback window
- * (src/hub/feedback.ts) and the way back to
+ * (src/hub/feedback.ts), Pet Scrapjaw for the beaten boss (src/hub/scrapjawPet.ts) and the way back to
  * the plaza. This game earns no Tickets and grants no Relic.
  */
 export type HubStatus = 'connecting' | 'connected' | 'guest' | 'offline' | 'error';
@@ -146,6 +147,8 @@ export class HubLink {
   init: HubInit | null = null;
   /** The hub's words once this page's session has ended ('' while it lives, and with SDK 0.16.1). */
   endedText = '';
+  /** This game's own item, for the account's save. */
+  readonly pet = new ScrapjawPet(this);
   private guest = false;
   private readonly listeners = new Set<() => void>();
 
