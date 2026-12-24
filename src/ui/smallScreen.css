@@ -109,7 +109,14 @@
 /* ---- A phone on its side: some 320 to 430 px high ---- */
 @media (pointer: coarse) and (max-height: 500px) and (min-aspect-ratio: 1/1) {
   #screen-title .list { top: auto; bottom: max(8px, var(--notch-b)); right: max(3.7%, var(--notch-r)); width: max(27.4%, 176px); gap: 3px; }
-  #screen-title .hub-chip, #screen-title .build, #screen-title .save-notice { left: max(12px, var(--notch-l)); }
+  #screen-title .build { left: max(12px, var(--notch-l)); }
+  /*
+   * On the left, from the bottom up: the account's line, and over it what the title has to say. Both
+   * break beside the buttons, and a long text scrolls where the game's name begins.
+   */
+  #screen-title.active { justify-content: flex-end; align-items: flex-start; gap: 5px; padding: calc(8vh + max(58px, 8.4vw)) 0 28px max(12px, var(--notch-l)); }
+  #screen-title :is(.hub-chip, .save-notice) { position: static; max-width: calc(100% - max(27.4%, 176px) - max(3.7%, var(--notch-r)) - 14px); }
+  #screen-title .save-notice { min-height: 0; overflow-y: auto; margin: 0; padding: 6px 12px; font-size: 14px; line-height: 1.25; }
   /*
    * The cards stand at 59% of the height, as in shrine.css, while there is room: the space above them
    * shrinks first, so the words of the class (3 or 4 lines on a small phone) never cover them.
@@ -165,8 +172,9 @@
 /* Seven buttons of a finger's size are taller than the smallest phone: they stand in two columns there. */
 @media (pointer: coarse) and (max-height: 380px) and (min-aspect-ratio: 1/1) {
   #screen-title .list:has(> :nth-child(7)) { display: grid; grid: repeat(4, auto) / auto-flow 1fr; width: max(48%, 300px); }
-  /* The account's line breaks beside them. */
-  #screen-title:has(.list > :nth-child(7)) .hub-chip { max-width: calc(100% - max(48%, 300px) - max(3.7%, var(--notch-r)) - max(12px, var(--notch-l)) - 10px); }
+  /* The account's line and what the title has to say break beside them. */
+  #screen-title:has(.list > :nth-child(7)) :is(.hub-chip, .save-notice) { max-width: calc(100% - max(48%, 300px) - max(3.7%, var(--notch-r)) - 14px); }
+  #screen-title:has(.list > :nth-child(7)) .save-notice { font-size: 13px; line-height: 1.2; }
 }
 
 /* ---- A phone held upright ---- */
