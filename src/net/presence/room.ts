@@ -179,6 +179,11 @@ export class PresenceRoom {
     this.shown = this.shown.filter((p) => p.u !== u);
   }
 
+  /** Show them again, if the room still does. */
+  unhide(u: string): void {
+    this.unseen.delete(u);
+  }
+
   /** Blocks or friends have changed: the room reads them again at once. */
   refresh(): void {
     this.match?.send(OP.REFRESH, {});

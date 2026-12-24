@@ -433,6 +433,10 @@ describe('the people near you', () => {
     await g.play(600);
     expect(g.seen).toEqual([ANNA]);
     expect(g.greeted).toEqual([]);
+    // Or until the player wants to see them again.
+    g.room.unhide(YOU);
+    await g.play(200);
+    expect(g.seen.sort()).toEqual([YOU, ANNA]);
   });
 });
 

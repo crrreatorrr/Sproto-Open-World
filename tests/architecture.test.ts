@@ -106,6 +106,9 @@ const DEFERRED = [
   'audio/SoundRuntime.ts',
   // The other players and their room (nothing in the game loads them yet).
   'render/views/OtherPlayers.ts', 'net/presence/room.ts', 'net/presence/buffer.ts', 'net/presence/protocol.ts',
+  // Waving at them, and the screen "Players nearby": the same chunk.
+  'app/greeting.ts', 'net/presence/wave.ts', 'net/presence/seen.ts', 'net/presence/hiddenToday.ts', 'net/presence/neighbours.ts', 'hub/social.ts',
+  'ui/playersNearby.ts', 'ui/waveBubble.ts',
 ];
 
 describe('architecture', () => {
