@@ -140,6 +140,11 @@ function rowsOf(position: ArrayLike<number>, uv: ArrayLike<number>, p: Part, edg
   return rows;
 }
 
+/** The corners of a kit's sheet (0) or of the veil in front of it (1). */
+export function layerOf({ position, water }: KitWater, layer: number): number[] {
+  return position.filter((_, i) => water[Math.floor(i / 3) * 4] === KIND.fall + 0.25 * layer);
+}
+
 /** Hang a smooth sheet on those rows: 0 the water itself, 1 the veil in front of it. */
 function hang(out: KitWater, rows: readonly Row[], layer: number, far: boolean): void {
   const wide = Math.max(...rows.map((r) => r.x1 - r.x0)), columns = Math.min(14, Math.max(2, Math.round(wide / (far ? FAR_COLUMN : COLUMN))));

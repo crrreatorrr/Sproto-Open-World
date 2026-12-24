@@ -83,8 +83,9 @@ Willowrun goes from 0.9 to 3.1 m/s.
   water mirrors the sky and where the banks. The sky is made from the fog's colour, so it follows the storm, the dream
   and the caves by itself. On a shallow bed the waves gather the light into a moving web (not on low quality).
 - The shore is where the ground really rises out of the water. The flow goes by the shape the bed was cut to, but once a
-  cell's ground has loaded, the depth over it is measured and the surface drawn by that. One line of foam stays at the
-  edge and others lap in, as wide along a steep bank as on a beach.
+  cell's ground has loaded, the depth over it is measured and the surface drawn by that. What was cut dry stays dry, and
+  where the ground drops away under a brink the water ends where it was cut to, so none hangs in the air. One line of foam stays
+  at the edge and others lap in, as wide along a steep bank as on a beach.
 - The nearest eight rocks and falls (`uStirs`) stir the surface: a rock has a collar of foam and two lines that trail
   off downstream, as strong as the current there, and a fall sends rings outward from its foot.
 - Where a river meets a pool, one fades into the other, and the pool's rim is cut away where the ground
@@ -129,7 +130,8 @@ and tearing into beads as it drops.
 
 A painted fountain has its own shader (`patchSpringWater`, `patchAuroraWater`, `patchRainWater`), which
 also paints its glass, lamps, gold, ink, aurora and reflections. The engine runs after it and builds on
-it: the paint stays, and only the lines that moved the water are replaced (`HANDOVER` in `modelShader.ts`).
+it: the paint stays, except the lines that moved the water and, in the spring fountains, the sparkle and the light on the
+floor, which the mirrored sky and the wave map replace (`HANDOVER` in `modelShader.ts`).
 `tests/water/modelShader.test.ts` fails if one of those lines changes and no longer matches.
 
 A stream that winds, such as the threads round the Rootdeep mushroom, is not thrown but runs down its own
@@ -197,7 +199,8 @@ A skipping stone splashes more than so small a stone would, or its hops could no
 Low waves are shaded more strongly than their height would give, or a wader's wake of 1 to 2 cm would not show.
 
 The place of a waterfall's sheet is measured from its model at nine heights (`leanOf` in `sheet.ts`), not
-worked out: the kits' sheets lean back towards the rock, which no falling curve would do.
+worked out: the kits' sheets lean back towards the rock, which no falling curve would do. Thrown things are carried
+by that sheet. The gap that a body makes opens in the water that is drawn, a little in front of it (`drawn`).
 
 The sim's fountains are solid right across, 3 to 18 cm over their water, so a player in one stood on the
 surface. The sim keeps that; the player, and the bull under them, are only drawn lower (`WaterMap.sink`), and

@@ -5,7 +5,7 @@ import { GeometryBatch } from '../GeometryBatch';
 import { waterClock } from '../Water';
 import { acrossSpeed, len, smooth } from './hydraulics';
 import { DEEP, FOAM, GRAIN_MEAN, RIPPLE_GLSL, SHALLOW, SKY_GLSL, STIRS, WAVES_GLSL, waterLook } from './look';
-import { depthAcross, type Pond, type River, type RiverRow } from './rivers';
+import { DRY, depthAcross, type Pond, type River, type RiverRow } from './rivers';
 
 /**
  * The surface of every river and pool, in one draw. The mesh holds what the water does there (how fast it
@@ -351,10 +351,14 @@ export class WaterSurface {
     this.unsounded.splice(k, 1);
     let from = Infinity, to = 0;
     for (const i of ids) {
-      const y = ground(at.getX(i), at.getZ(i));
+      const y = ground(at.getX(i), at.getZ(i)), cut = shore.getX(i);
       if (y === null) continue;
-      // Where a river leaves its bed for a drop, the ground far below is not its depth.
-      shore.setX(i, Math.min(at.getY(i) - y, Math.max(0, shore.getX(i)) + 1));
+      const deep = at.getY(i) - y;
+      // Where a river leaves its bed for a drop, the ground far below is not its depth: it looks deep in the middle, and
+      // ends where it was cut to. Elsewhere what was cut dry stays dry, as the mesh ends there. And a cliff is no drier
+      // than a bank: the depth runs straight from corner to corner, so a very dry one would hide the water at its foot.
+      if (deep > Math.max(0, cut) + 1) shore.setX(i, cut + smooth(0.3, 0.6, cut));
+      else shore.setX(i, Math.max(DRY, cut > 0 ? deep : Math.min(deep, cut)));
       from = Math.min(from, i);
       to = Math.max(to, i + 1);
     }

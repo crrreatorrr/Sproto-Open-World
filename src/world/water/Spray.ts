@@ -22,6 +22,8 @@ export interface FallFoot {
   az: number;
   /** How far in front of (x, z) it hangs (m), at even heights from its foot to its crest: sheet.ts. */
   lean: readonly number[];
+  /** The same for the water that is drawn, which hangs a little clear of the model's own (kitWater.ts). */
+  drawn?: readonly number[];
 }
 
 /** Where to fetch this frame's numbers from: a prop's place in the world. */

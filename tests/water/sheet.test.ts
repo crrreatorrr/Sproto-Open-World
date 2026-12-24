@@ -72,6 +72,13 @@ describe('gaps in it', () => {
     expect(r).toBeGreaterThan(0.6);
   });
 
+  it('open in the water that is drawn, where that hangs clear of the model’s own', () => {
+    const { gaps, open } = setup();
+    gaps.hold(1, 0.5, 10, 1.6, 0.3, { ...FALL, drawn: [0.3, 1.3, 2.3] });
+    gaps.frame(1 / 60);
+    expect(open()[0][2]).toBeCloseTo(1.3, 5);
+  });
+
   it('a fifth body takes the place of the one longest gone', () => {
     const { gaps, open } = setup();
     for (const who of [1, 2, 3, 4]) {

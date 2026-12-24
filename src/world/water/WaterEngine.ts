@@ -412,6 +412,6 @@ function placePool(p: Pool, at: Placement): Basin {
 function placeFall(f: ModelFall, at: Placement): FallFoot {
   return {
     ...turned(f, at), y: at.y, width: f.width * at.scale, drop: f.drop * at.scale,
-    ax: Math.cos(at.yaw), az: -Math.sin(at.yaw), lean: f.lean.map((z) => z * at.scale),
+    ax: Math.cos(at.yaw), az: -Math.sin(at.yaw), lean: f.lean.map((z) => z * at.scale), drawn: f.drawn.map((z) => z * at.scale),
   };
 }

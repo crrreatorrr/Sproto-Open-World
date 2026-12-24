@@ -3,7 +3,7 @@ import { waterClock } from '../Water';
 import { stemOf } from './features';
 import { GLOW, LIGHT, PLACE_GLSL, drawInAir } from './airShader';
 import { FOAM, GAPS_GLSL, GRAIN_MEAN, RIPPLE_GLSL, SHALLOW, SKY_GLSL, WAVES_GLSL, makeWaves, waterLook } from './look';
-import { kitWater, type KitWater } from './kitWater';
+import { kitWater, layerOf, type KitWater } from './kitWater';
 import { DRIP_HANGS, KIND, readModelWater, type Landing, type ModelWater } from './modelWater';
 import { leanOf } from './sheet';
 
@@ -13,7 +13,7 @@ import { leanOf } from './sheet';
  *
  * A painted fountain keeps everything about it that is not water (glass, lamps, gold, ink, the aurora
  * in its lens) and the light its own shader paints on its pools. What that shader did to move the water
- * is replaced: `HANDOVER` lists the lines.
+ * is replaced, and so are a spring's sparkle and the light on its floor: `HANDOVER` lists the lines.
  */
 
 const found = new Map<string, ModelWater>();
@@ -29,6 +29,7 @@ export interface ModelFall {
   width: number;
   drop: number;
   lean: number[];
+  drawn: number[];
 }
 
 /** The pools and streams of a loaded model, for the ripples and the spray. */
@@ -43,7 +44,7 @@ export function modelsWithWater(): number {
   return loaded;
 }
 
-function footOf(position: Float32Array): ModelFall {
+function footOf(position: Float32Array, kit: KitWater): ModelFall {
   let top = 0;
   for (let i = 1; i < position.length; i += 3) top = Math.max(top, position[i]);
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
@@ -55,7 +56,8 @@ function footOf(position: Float32Array): ModelFall {
     z1 = Math.max(z1, position[i + 2]);
   }
   const x = (x0 + x1) / 2, z = (z0 + z1) / 2, width = Math.min(x1 - x0, 9);
-  return { x, z, width, drop: top, lean: leanOf(position, top, x, z, width) };
+  const lean = leanOf(position, top, x, z, width), [sheet, veil] = [0, 1].map((k) => layerOf(kit, k)).map((p) => (p.length > 0 ? leanOf(p, top, x, z, width) : lean));
+  return { x, z, width, drop: top, lean, drawn: sheet.map((ahead, k) => (ahead + veil[k]) / 2) };
 }
 
 /** What was laid for a kit's model: its cells come and go. */
@@ -82,7 +84,7 @@ export function takeOverWater(material: THREE.Material | THREE.Material[], geome
   const kit = water[0].name === 'fx_water' ? kits.get(path) ?? kitWater(stem, position, uv, index, far) : null;
   if (kit) {
     if (stem.startsWith('wf_') && stem !== 'wf_mist' && !falls.has(stem)) {
-      falls.set(stem, footOf(position));
+      falls.set(stem, footOf(position, kit));
       loaded++;
     }
     kits.set(path, kit);

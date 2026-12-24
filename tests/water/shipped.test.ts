@@ -11,8 +11,10 @@ import type { CellData, ColliderShape, RegionManifest } from '../../src/content/
 import { takeOverWater } from '../../src/world/water/modelShader';
 import { THROWABLES } from '../../src/world/water/throwables';
 import { Solids } from '../../src/world/water/solids';
+import { DRY, layWater } from '../../src/world/water/rivers';
 import type { Hit, Item } from '../../src/world/water/thrown';
 import { WaterEngine } from '../../src/world/water/WaterEngine';
+import { WaterSurface } from '../../src/world/water/WaterSurface';
 
 /** Things thrown into the rivers and falls that ship, with the cliffs, steps and ground that stand round them. */
 
@@ -146,6 +148,25 @@ describe('in the rivers and falls that ship', () => {
     expect(compared).toBeGreaterThan(200);
     expect(wrong).toEqual([]);
   }, 60000);
+});
+
+describe('the shore of the rivers that ship', () => {
+  it('follows the ground, and leaves no water in the air at the brink of a fall', () => {
+    const { rivers, ponds } = layWater(manifest.water ?? []), surface = new WaterSurface(rivers, ponds, 500), { geometry } = surface.mesh;
+    const at = geometry.getAttribute('position'), shore = geometry.getAttribute('aShore'), cut = [...shore.array];
+    while (surface.sound(ground));
+    let moved = 0, brink = 0;
+    const wrong: string[] = [];
+    for (let i = 0; i < at.count; i++) {
+      const was = cut[i * 2], is = shore.getX(i), y = ground(at.getX(i), at.getZ(i));
+      if (is !== was) moved++;
+      if (y !== null && at.getY(i) - y > 1.5 && was <= 0) brink++;
+      if ((was <= 0 && is > was + 1e-6) || is < DRY - 1e-6) wrong.push(`${at.getX(i).toFixed(1)}, ${at.getZ(i).toFixed(1)}: ${was.toFixed(2)} to ${is.toFixed(2)}`);
+    }
+    surface.dispose();
+    expect(wrong).toEqual([]);
+    expect(Math.min(moved, brink)).toBeGreaterThan(20);
+  });
 });
 
 /** `n` of them, spread over the whole list. */

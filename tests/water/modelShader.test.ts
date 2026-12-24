@@ -225,6 +225,21 @@ describe('water that comes with a model', () => {
     expect(waterIn('some_fountain')).toBe(known);
   });
 
+  it('parts the water of a fall where it is drawn, not where the model had it', () => {
+    const g = new THREE.PlaneGeometry(6, 20, 4, 10).translate(0, 10, 0);
+    takeOverWater(material('fx_water'), g, 'models/props/wf_parted_fall.glb');
+    // Low down, where the new sheets hang at their full distance from the rock.
+    const at = g.getAttribute('position'), kind = g.getAttribute('aWater'), z: number[] = [];
+    for (let i = 0; i < at.count; i++) if (Math.floor(kind.getX(i)) === KIND.fall && at.getY(i) < 10) z.push(at.getZ(i));
+    const { lean, drawn } = fallIn('wf_parted_fall')!;
+    // What is thrown into it is still carried by the water the model had.
+    for (const ahead of lean) expect(ahead).toBeCloseTo(0, 5);
+    for (const ahead of drawn.slice(0, 5)) {
+      expect(ahead).toBeGreaterThan(Math.min(...z));
+      expect(ahead).toBeLessThan(Math.max(...z));
+    }
+  });
+
   it('lights a far fall and its mist by the normals they are given, though their models have none', () => {
     // What the loader does for a model without normals.
     const m = material('fx_water'), g = new THREE.PlaneGeometry(6, 20).deleteAttribute('normal');

@@ -6,6 +6,7 @@ import { STILL, waterHit, waterLook } from '../../src/world/water/look';
 import { takeOverWater, waterIn } from '../../src/world/water/modelShader';
 import { landing } from '../../src/world/water/modelWater';
 import { RippleField } from '../../src/world/water/RippleField';
+import { DRY } from '../../src/world/water/rivers';
 import { placeStream } from '../../src/world/water/Spray';
 import { WaterEngine } from '../../src/world/water/WaterEngine';
 import { Mesh } from './mesh';
@@ -381,10 +382,28 @@ describe('the water engine', () => {
     for (let i = 0; i < at.count; i++) {
       const d = Math.hypot(at.getX(i) - 32, at.getZ(i) - 32);
       if (d < 10.9) expect(shore.getX(i), `${++wet}`).toBeCloseTo(1, 5);
-      else if (d > 11.1) expect(shore.getX(i), `${++dry}`).toBeCloseTo(-2, 5);
+      // No drier than any other bank, however high the wall: that would hide the water at its foot.
+      else if (d > 11.1) expect(shore.getX(i), `${++dry}`).toBeCloseTo(DRY, 5);
       expect(shore.getY(i)).toBe(before[i * 2 + 1]);
     }
     expect(Math.min(wet, dry)).toBeGreaterThan(10);
+  });
+
+  it('hangs no water in the air where the ground falls away beside a river', () => {
+    // A ledge that ends 10 m from the middle of the pond, with 30 m of air below it.
+    const w = start({ ground: (x, z) => (Math.hypot(x - 32, z - 32) < 10 ? 4 : -25) }), { geometry } = w.engine.surface.mesh;
+    const shore = geometry.getAttribute('aShore'), at = geometry.getAttribute('position'), cut = [...shore.array];
+    w.load(0, 0, null);
+    w.run(6, { x: 32, z: 32 });
+    let edge = 0, middle = 0;
+    for (let i = 0; i < at.count; i++) {
+      if (Math.hypot(at.getX(i) - 32, at.getZ(i) - 32) < 10.1) continue;
+      const was = cut[i * 2], is = shore.getX(i);
+      // It ends where it was cut to, and what is well inside that looks no deeper than a metre more.
+      if (was < 0.3) expect(is, `${++edge}`).toBe(was);
+      else expect(is - was, `${++middle}`).toBeLessThanOrEqual(1);
+    }
+    expect(edge).toBeGreaterThan(10);
   });
 
   it('gives back what the shared materials borrowed', () => {

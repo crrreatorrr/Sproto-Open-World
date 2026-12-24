@@ -37,9 +37,9 @@ export function leanOf(position: ArrayLike<number>, top: number, x0: number, z0:
 }
 
 /** How far (x, y, z) is in front of the middle of the sheet (m), or behind it (less than 0). */
-function ahead(f: FallFoot, x: number, y: number, z: number): number {
-  const at = Math.min(1, Math.max(0, (y - f.y) / f.drop)) * (f.lean.length - 1), k = Math.min(f.lean.length - 2, Math.floor(at));
-  return (z - f.z) * f.ax - (x - f.x) * f.az - (f.lean[k] + (f.lean[k + 1] - f.lean[k]) * (at - k));
+function ahead(f: FallFoot, x: number, y: number, z: number, lean = f.lean): number {
+  const at = Math.min(1, Math.max(0, (y - f.y) / f.drop)) * (lean.length - 1), k = Math.min(lean.length - 2, Math.floor(at));
+  return (z - f.z) * f.ax - (x - f.x) * f.az - (lean[k] + (lean[k + 1] - lean[k]) * (at - k));
 }
 
 /** Metres the water has fallen where a ball `r` wide at (x, y, z) sits in the sheet, or -1 outside it. */
@@ -94,14 +94,14 @@ export class Gaps {
 
   constructor(private readonly out: readonly { set(x: number, y: number, z: number, w: number): unknown }[]) {}
 
-  /** `who`, `r` wide, is in the way of a jet at (x, y, z), or in the sheet of `f`: then the gap is in the middle of the sheet. */
+  /** `who`, `r` wide, is in the way of a jet at (x, y, z), or in the sheet of `f`: then the gap is in the water drawn there. */
   hold(who: number, x: number, y: number, z: number, r: number, f?: FallFoot): void {
     let g = this.gaps.find((o) => o.who === who && o.age < CLOSES);
     // Otherwise the gap nearest to closing gives up its place.
     g ??= this.gaps.reduce((a, b) => (b.age > a.age ? b : a));
     Object.assign(g, { who, x, y, z, r, age: 0 });
     if (!f) return;
-    const off = ahead(f, x, y, z);
+    const off = ahead(f, x, y, z, f.drawn);
     g.x += off * f.az;
     g.z -= off * f.ax;
     g.r += HALF;
