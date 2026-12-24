@@ -5,7 +5,7 @@ import type { ReadonlySimView } from '../../sim/view';
 import { gridTexture, sendGrid } from './FarRipples';
 import { ROUND_ROOFS, stemOf } from './features';
 import { len } from './hydraulics';
-import { STILL, waterHit, waterLook } from './look';
+import { STILL, makeWaves, waterHit, waterLook } from './look';
 import { fallIn, modelsWithWater, waterIn, type ModelFall } from './modelShader';
 import { landing, type Drip, type ModelWater, type Pool, type Stream } from './modelWater';
 import { RippleField, STEP } from './RippleField';
@@ -15,7 +15,6 @@ import { Spray, placeStream, type FallFoot, type Placement } from './Spray';
 import { Throwing, type Hand, type Stage } from './Throwing';
 import { Waders } from './Waders';
 import { WaterMap, acrossBasin, type Basin, type WaterPoint } from './WaterMap';
-import { waveMap } from './waveMap';
 import { WaterSurface, setStreakClock } from './WaterSurface';
 
 /**
@@ -96,7 +95,6 @@ export class WaterEngine {
   /** The model each prop uses, by the prop's name in the cells, and how wide the rocks that stand in rivers are (m). */
   private readonly stems = new Map<string, string>();
   private readonly rocks = new Map<string, number>();
-  private readonly waves = waveMap();
   /** The cells when the last of the ground near the water was measured. */
   private sounded = -1;
   /** The cells and models at the last scan, where that was, and what it found. */
@@ -131,7 +129,7 @@ export class WaterEngine {
       if (path) this.stems.set(key, stemOf(path));
       if (key.startsWith('river_boulder') && collider?.kind === 'cylinder') this.rocks.set(key, collider.radius);
     }
-    waterLook.uWaves.value = this.waves;
+    makeWaves();
     this.map = new WaterMap(rivers, ponds);
     this.surface = new WaterSurface(rivers, ponds, host.range);
     this.objects = [this.surface.root, this.spray.mesh];
@@ -391,8 +389,7 @@ export class WaterEngine {
     this.spray.dispose();
     this.texture?.dispose();
     this.texture = null;
-    this.waves.dispose();
-    waterLook.uWaves.value = waterLook.uRipple.value = STILL;
+    waterLook.uRipple.value = STILL;
     for (const v of waterLook.uStirs.value) v.set(0, 0, 0, 0);
     waterLook.uRippleBox.value.set(0, 0, 0, -1e6);
   }

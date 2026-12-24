@@ -168,6 +168,20 @@ describe('water that comes with a model', () => {
     expect(takeOverWater(material('fx_water_spring'), basin(), 'models/props/still_fountain.glb')).toBeNull();
   });
 
+  it('reads a new fountain whose water has the plain name just the same', () => {
+    const m = new Mesh(), mat = material('fx_water');
+    m.disc(0, 0.7, 0, 2, 0.1);
+    m.strip(0, 2.3, 0, 1.2, 0.8, 0.71, 0.35);
+    patchFlowingWater(mat);
+    const g = m.geometry(), air = takeOverWater(mat, g, 'models/props/plain_name_fountain.glb');
+    expect(waterIn('plain_name_fountain')).toMatchObject({ pools: [{}], streams: [{}] });
+    expect(air).not.toBeNull();
+    expect(g.getAttribute('aWater').getX(g.index!.array[0])).toBe(KIND.pool);
+    const { fragmentShader } = compile(mat);
+    expect(fragmentShader).not.toContain('streak');
+    expect(fragmentShader).toContain('float wetLit');
+  });
+
   it('kits\' falls lose their old scrolling streaks', () => {
     const m = material('fx_water'), g = basin();
     patchFlowingWater(m);

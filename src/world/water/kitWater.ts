@@ -35,9 +35,11 @@ export const LACE = KIND.splash + 0.5;
 
 const empty = (): KitWater => ({ position: [], normal: [], uv: [], water: [], index: [] });
 
-export function kitWater(stem: string, position: ArrayLike<number>, uv: ArrayLike<number> | null, index: ArrayLike<number>, far: boolean): KitWater {
+/** Null for a model that is not from those kits: a new fountain may call its water `fx_water` too. */
+export function kitWater(stem: string, position: ArrayLike<number>, uv: ArrayLike<number> | null, index: ArrayLike<number>, far: boolean): KitWater | null {
   if (stem === 'wf_mist') return heaps(position, index);
   if (stem === 'river_foam_ring') return lace(position, index);
+  if (!stem.startsWith('wf_') && !stem.startsWith('river_mill')) return null;
   return (uv && stem.startsWith('wf_') ? sheets(position, uv, index, far) : null) ?? asItIs(position, index);
 }
 

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { waterClock } from '../Water';
 import { stemOf } from './features';
 import { GLOW, LIGHT, PLACE_GLSL, drawInAir } from './airShader';
-import { FOAM, GAPS_GLSL, GRAIN_MEAN, RIPPLE_GLSL, SHALLOW, SKY_GLSL, WAVES_GLSL, waterLook } from './look';
+import { FOAM, GAPS_GLSL, GRAIN_MEAN, RIPPLE_GLSL, SHALLOW, SKY_GLSL, WAVES_GLSL, makeWaves, waterLook } from './look';
 import { kitWater, type KitWater } from './kitWater';
 import { DRIP_HANGS, KIND, readModelWater, type Landing, type ModelWater } from './modelWater';
 import { leanOf } from './sheet';
@@ -76,14 +76,15 @@ export interface WaterPart {
 export function takeOverWater(material: THREE.Material | THREE.Material[], geometry: THREE.BufferGeometry, path: string): WaterPart | null {
   const water = (Array.isArray(material) ? material : [material]).filter(isWater);
   if (water.length === 0) return null;
+  makeWaves();
   const stem = stemOf(path), position = flat(geometry, 'position')!, uv = flat(geometry, 'uv'), far = /-lod\d+\.glb$/.test(path);
   const index = geometry.index?.array ?? Uint32Array.from({ length: position.length / 3 }, (_, i) => i);
-  if (water[0].name === 'fx_water') {
+  const kit = water[0].name === 'fx_water' ? kits.get(path) ?? kitWater(stem, position, uv, index, far) : null;
+  if (kit) {
     if (stem.startsWith('wf_') && stem !== 'wf_mist' && !falls.has(stem)) {
       falls.set(stem, footOf(position));
       loaded++;
     }
-    const kit = kits.get(path) ?? kitWater(stem, position, uv, index, far);
     kits.set(path, kit);
     lay(geometry, kit);
     for (const m of water) {
@@ -305,11 +306,12 @@ ${rings.map((r, i) => `  d = length(at - vec2(${f(r.x)}, ${f(r.z)}));
 function patch(m: THREE.Material, glows = false, rings: readonly Landing[] = []): void {
   if (m.userData.waterPhysics) return;
   m.userData.waterPhysics = true;
-  const painted = m.onBeforeCompile;
+  // A painted fountain's own shader stays underneath. Plain `fx_water` had only streaks that scroll, and those go.
+  const painted = m.name === 'fx_water' ? null : m.onBeforeCompile;
   // Before anything else is taught: a plain material's key is the text of its onBeforeCompile, which is about to change.
-  const key = m.customProgramCacheKey();
+  const key = painted ? m.customProgramCacheKey() : '';
   m.onBeforeCompile = function (shader, renderer) {
-    painted.call(this, shader, renderer);
+    painted?.call(this, shader, renderer);
     Object.assign(shader.uniforms, waterLook, { uWaterTime: waterClock });
     // The painted shader may declare the clock too, but further down than it is first needed here.
     const own = (source: string) => source.replace('uniform float uWaterTime;', '');

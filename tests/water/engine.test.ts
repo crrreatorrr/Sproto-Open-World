@@ -390,9 +390,11 @@ describe('the water engine', () => {
   it('gives back what the shared materials borrowed', () => {
     const w = setup();
     w.run(2, { x: 32, z: 32 });
-    for (const map of [waterLook.uRipple, waterLook.uWaves]) expect(map.value).not.toBe(STILL);
+    expect(waterLook.uRipple.value).not.toBe(STILL);
     w.engine.dispose();
-    for (const map of [waterLook.uRipple, waterLook.uWaves]) expect(map.value).toBe(STILL);
+    expect(waterLook.uRipple.value).toBe(STILL);
+    // The waves are every model's, with or without an engine.
+    expect(waterLook.uWaves.value).not.toBe(STILL);
   });
 });
 

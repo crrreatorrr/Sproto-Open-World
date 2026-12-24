@@ -1,6 +1,6 @@
 # Water physics engine: design
 
-Status: built on `claude/water-physics`. The owner asked for a water physics engine for the open world,
+Status: built on `claude/water-physics`, and given a livelier look on `claude/water-alive` (2026-12-24). The owner asked for a water physics engine for the open world,
 realistic for waterfalls, rivers and fountains, at a low resource cost.
 
 The owner's later directions, which win over anything below:
@@ -49,14 +49,18 @@ C is what was built. Each kind of water uses the equation that governs it.
       WaterMap.ts      pure: which water is at (x, z): depth, surface height, current
       features.ts      pure data: river depths, which the baked world does not hold
       modelWater.ts    pure: finds the pools and streams in a model's water mesh
-      look.ts          the colours, the grain and the ripple texture every water material shares
-      modelShader.ts   moves the water of every `fx_water*` material
+      look.ts          what every water material shares: colours, grain, ripples, waves, the sky it mirrors
+      kitWater.ts      pure: smooth sheets, puffs of mist and rings of foam in the place of the kits' own
+      modelShader.ts   takes over every `fx_water*` material, and draws the pools and winding threads
+      airShader.ts     draws what falls through the air, and the foam where it lands
+      waveMap.ts       a small tile of waves and cells, made at the start, that all of it reads
       WaterSurface.ts  the rivers and pools, in one draw
       Spray.ts         every airborne drop and puff of mist, in one instanced draw
       WaterEngine.ts   owns the above; WorldSession calls it once a frame
 
 "Pure" means no `three`, DOM, clock or `Math.random`, so it is unit-tested in Node. `WaterEngine` and what
-only it uses load after Play. `modelShader.ts`, `modelWater.ts` and `look.ts` load with the first models.
+only it uses load after Play. `modelShader.ts`, `airShader.ts`, `modelWater.ts`, `kitWater.ts`, `waveMap.ts`
+and `look.ts` load with the first models.
 
 ### Rivers: steady open-channel flow, solved once at load
 
@@ -75,6 +79,14 @@ Willowrun goes from 0.9 to 3.1 m/s.
   at 0.52 and is full at 1.02, where a real river would need about 0.7 and 1.5.
 - Near `Fr = 1`, standing waves of wavelength `2 pi v^2 / g` hold still while the water runs through them.
 - The surface detail is carried by the local velocity in two sets that take turns, so it never shears apart.
+- Small waves ride the current the same way, over a slower bed that the wind pushes. Their slopes decide where the
+  water mirrors the sky and where the banks. The sky is made from the fog's colour, so it follows the storm, the dream
+  and the caves by itself. On a shallow bed the waves gather the light into a moving web (not on low quality).
+- The shore is where the ground really rises out of the water. The flow goes by the shape the bed was cut to, but once a
+  cell's ground has loaded, the depth over it is measured and the surface drawn by that. One line of foam stays at the
+  edge and others lap in, as wide along a steep bank as on a beach.
+- The nearest eight rocks and falls (`uStirs`) stir the surface: a rock has a collar of foam and two lines that trail
+  off downstream, as strong as the current there, and a fall sends rings outward from its foot.
 - Where a river meets a pool, one fades into the other, and the pool's rim is cut away where the ground
   drops below it.
 
@@ -101,12 +113,19 @@ nothing at all. Bodies disturb the water only when the simulation has ticked, so
 
 The sheet's pattern is drawn against the time since the water left the edge, not against distance, so it
 speeds up and stretches as it falls. Each kit model has its own reading: the cascade is five short drops, not
-one long one. Mist only drifts. At the foot, the engine churns the pool and throws drops and slow puffs of mist.
+one long one. At the foot, the engine churns the pool and throws drops and slow puffs of mist.
+
+The kits draw a fall as stacks of flat strips, and mist as heaps of faceted balls. Moving, those look like bricks and
+rocks. So `kitWater.ts` reads where the model's sheet hangs and lays a smooth one there, a little clear of the rock, with
+a thin veil before it. In the place of each ball of mist it puts a soft puff that faces the camera, swells, rises
+and fades. The files are not changed. Water of a shape it does not know keeps its own mesh, and falls from its highest point.
 
 ### Fountains
 
-`modelWater.ts` sorts the parts of a model's water mesh and fits a throw to each stream. On the graphics card,
-`modelShader.ts` then draws each stream against its flight time, swaying and tearing into beads as it drops.
+`modelWater.ts` sorts the parts of a model's water mesh and fits a throw to each stream. The streams
+and their splashes become a part of their own, which is see-through (one more draw call for a fountain). On the
+graphics card, `airShader.ts` draws each stream against its flight time: clear in the middle, bright at its rims, swaying
+and tearing into beads as it drops.
 
 A painted fountain has its own shader (`patchSpringWater`, `patchAuroraWater`, `patchRainWater`), which
 also paints its glass, lamps, gold, ink, aurora and reflections. The engine runs after it and builds on
@@ -203,10 +222,12 @@ that was busy with other work, so these are on the high side.
 | The same, low quality | 0.5 ms | 0.26 ms, 0.17 ms, 0.16 ms, 0.12 ms; 0.25 ms, 0.23 ms, 0.07 ms |
 | Added by twelve things out at once, the most there can be | none set | 0.1 to 0.5 ms, so 0.74 ms in all by the Lowveil falls: over the 0.5 ms above, for as long as they are out |
 | Garbage, per frame | none set | 3 to 6 KiB wading, 35 to 70 KiB with twelve things out |
-| Extra draw calls | 2 | 1 (`main` 178, this branch 179, by the Sproutvale fountain); 1 to 3 more with twelve things out |
+| Extra draw calls | 2 | 2 by the Sproutvale fountain, 1 elsewhere; 1 to 3 more with twelve things out. By the falls and rivers there are 2 to 5 fewer than before 2026-12-24, as a see-through sheet is drawn once and not twice |
+| Graphics card, per frame, against the water before 2026-12-24 | none set | at seven places, 0.2 ms less to 0.65 ms more on high quality (the most at the foot of a big fall) and 0.5 ms less to 0.4 ms more on low. The same place varies by some 0.4 ms from run to run |
 | Frame time at 1280 x 720, high quality | 16.7 ms | 16.7 ms at every place looked at |
-| Deferred code (gzip), one download with the things to throw | 27 KiB | 26.8 KiB |
+| Deferred code (gzip), one download with the things to throw | 30 KiB (27 until 2026-12-24) | 29 KiB |
 | Starting up, once, after Play | no long freeze | about 7 ms for the flow and 15 ms for the mesh, in separate frames |
+| Making the tile of waves, once, with the first model that has water | no long freeze | about 12 ms |
 | Reading a fountain's water, the first time it loads | no long freeze | 1 to 6 ms, up to 15 ms for the first one of all |
 
 Quality sets the window (low 64 x 64, medium 80 x 80, high 96 x 96 cells) and the drops drawn (the

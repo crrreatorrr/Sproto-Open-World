@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { SLOPE_RANGE } from './features';
 import { GAPS } from './sheet';
+import { waveMap } from './waveMap';
 
 /**
  * What every water material shares: the ripple grid's texture, the painted grain the streaks and foam
@@ -26,7 +27,7 @@ export const waterLook = {
   uFar: { value: STILL as THREE.Texture },
   uFarBox: { value: new THREE.Vector4(0, 0, 0, -1e6) },
   uGrain: { value: STILL as THREE.Texture },
-  /** Waves, cells and lumps in one small tile, made when the engine starts (waveMap.ts). Until then the water is smooth. */
+  /** Waves, cells and lumps in one small tile (`makeWaves`). */
   uWaves: { value: STILL as THREE.Texture },
   /** 1, or 0 on low quality: whether to draw the finest layer of everything. */
   uFine: { value: 1 },
@@ -37,6 +38,11 @@ export const waterLook = {
   /** The last thing to drop into a well: where (x, z), how many seconds ago, and how hard (0: nothing yet). */
   uHit: { value: new THREE.Vector4() },
 };
+
+/** Make the waves, once, for the first water there is, as fountains and falls show before the engine has loaded. They are never thrown away. */
+export function makeWaves(): void {
+  if (waterLook.uWaves.value === STILL) waterLook.uWaves.value = waveMap();
+}
 
 /** Something drops into the water at a point in the world, `size` 0 to 1. The water engine answers, once it runs. */
 export const waterHit: { splash: ((x: number, y: number, z: number, size: number) => void) | null } = { splash: null };

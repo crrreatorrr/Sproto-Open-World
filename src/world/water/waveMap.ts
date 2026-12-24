@@ -3,12 +3,22 @@ import * as THREE from 'three';
 /**
  * One small tile that every water shader reads: red and green are the slopes of a bed of waves, blue is
  * bright along the edges of cells, and alpha is the waves' height. The sums of sines and the cells both
- * repeat at the tile's edge. Made once, in a millisecond or two, so there is nothing to download.
+ * repeat at the tile's edge. Made once, in a few milliseconds, so there is nothing to download.
  */
 
 const N = 128;
 const WAVES = 30;
 const CELLS = 7;
+
+/** Add one row of a wave to the heights and slopes. By itself, as a small function is made fast long before a big one. */
+function row(at: number, c: Float32Array, s: Float32Array, a: number, b: number, kx: number, kz: number, height: Float32Array, sx: Float32Array, sz: Float32Array): void {
+  for (let i = 0; i < N; i++) {
+    const slope = c[i] * a - s[i] * b;
+    height[at + i] += s[i] * a + c[i] * b;
+    sx[at + i] += slope * kx;
+    sz[at + i] += slope * kz;
+  }
+}
 
 export function waveMap(seed = 5): THREE.DataTexture {
   const random = (): number => (seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff) / 0x80000000;
@@ -23,12 +33,7 @@ export function waveMap(seed = 5): THREE.DataTexture {
       c[n][i] = Math.cos(at);
       s[n][i] = Math.sin(at);
     }
-    for (let j = 0, at = 0; j < N; j++) for (let i = 0; i < N; i++, at++) {
-      const slope = tall * (c[0][i] * c[1][j] - s[0][i] * s[1][j]);
-      height[at] += tall * (s[0][i] * c[1][j] + c[0][i] * s[1][j]);
-      sx[at] += slope * kx;
-      sz[at] += slope * kz;
-    }
+    for (let j = 0; j < N; j++) row(j * N, c[0], s[0], tall * c[1][j], tall * s[1][j], kx, kz, height, sx, sz);
   }
   // One point in each cell. Where the two nearest are about as far, there is an edge.
   const px = Float32Array.from({ length: CELLS * CELLS }, () => 0.1 + 0.8 * random()), pz = px.map(() => 0.1 + 0.8 * random());
@@ -36,11 +41,13 @@ export function waveMap(seed = 5): THREE.DataTexture {
     let near = 9, next = 9;
     const ci = Math.floor(x), cj = Math.floor(z);
     for (let j = cj - 1; j <= cj + 1; j++) for (let i = ci - 1; i <= ci + 1; i++) {
-      const k = ((j + CELLS) % CELLS) * CELLS + ((i + CELLS) % CELLS), d = Math.hypot(i + px[k] - x, j + pz[k] - z);
-      if (d < near) [near, next] = [d, near];
-      else if (d < next) next = d;
+      const k = ((j + CELLS) % CELLS) * CELLS + ((i + CELLS) % CELLS), dx = i + px[k] - x, dz = j + pz[k] - z, d = dx * dx + dz * dz;
+      if (d < near) {
+        next = near;
+        near = d;
+      } else if (d < next) next = d;
     }
-    return Math.max(0, 1 - (next - near) / 0.34);
+    return Math.max(0, 1 - (Math.sqrt(next) - Math.sqrt(near)) / 0.34);
   };
   const spread = (v: Float32Array): number => Math.sqrt(v.reduce((sum, x) => sum + x * x, 0) / v.length) || 1;
   const steep = Math.max(spread(sx), spread(sz)), tall = spread(height), out = new Uint8Array(N * N * 4);

@@ -36,7 +36,7 @@ beforeAll(async () => {
           hi[k] = Math.max(hi[k], position[i + k]);
         }
       }
-      laid.set(stem + lod, { kit: kitWater(stem, position, corners(p, 'TEXCOORD_0'), p.getIndices()!.getArray()!, lod !== ''), lo, hi });
+      laid.set(stem + lod, { kit: kitWater(stem, position, corners(p, 'TEXCOORD_0'), p.getIndices()!.getArray()!, lod !== '')!, lo, hi });
     }
   })));
 });
@@ -99,12 +99,14 @@ describe('the kits\' water', () => {
   });
 
   it('water of a shape it does not know falls as the model has it', () => {
-    const kit = kitWater('river_mill', [0, 2, 0, 1, 2, 0, 0, 0, 0], null, [0, 1, 2], false);
+    const kit = kitWater('river_mill', [0, 2, 0, 1, 2, 0, 0, 0, 0], null, [0, 1, 2], false)!;
     expect(kit.position).toEqual([0, 2, 0, 1, 2, 0, 0, 0, 0]);
     expect([kit.water[0], kit.water[1], kit.water[9]]).toEqual([KIND.fall, 0, 2]);
     expect(Math.abs(kit.normal[2])).toBeCloseTo(1);
     // A fall with no sheet to be found is still a fall.
-    expect(kinds(kitWater('wf_new', [0, 2, 0, 1, 2, 0, 0, 0, 0], [0, 0, 0.2, 0, 0, 1], [0, 1, 2], false))).toEqual(new Set([KIND.fall]));
+    expect(kinds(kitWater('wf_new', [0, 2, 0, 1, 2, 0, 0, 0, 0], [0, 0, 0.2, 0, 0, 1], [0, 1, 2], false)!)).toEqual(new Set([KIND.fall]));
+    // What is not from the kits is read as a fountain (modelWater.ts).
+    expect(kitWater('new_fountain', [0, 2, 0, 1, 2, 0, 0, 0, 0], null, [0, 1, 2], false)).toBeNull();
   });
 });
 
