@@ -3,12 +3,15 @@ import type { HubItems, ItemRow, WearResult } from '../hub/items';
 import { touchBack, type MenuNav, type Screen } from './MenuNav';
 import './hubItems.css';
 
+/** The visit is over. */
+const ENDED = 'Your visit from the hub is over. Sign in again to change your items.';
+
 /** Why a change was not saved, or is not known to be. */
 const NOT_SAVED: Readonly<Record<Exclude<WearResult, 'saved'>, string>> = {
   'not-owned': 'Not changed. The hub says you do not have this one.',
   'bad-slot': 'Not changed. The hub says this cannot be worn here.',
   stale: 'Not changed. Your items were changed somewhere else meanwhile. Try again.',
-  ended: 'Not changed. Your visit from the hub is over. Sign in again to change your items.',
+  ended: `Not changed. ${ENDED}`,
   'too-many': 'Not changed. That was too fast. Wait a moment and try again.',
   'no-answer': 'The hub did not answer, so this may or may not be saved. Try again.',
 };
@@ -79,7 +82,8 @@ export class HubItemsScreen {
 
     const list = el('div', 'list wide');
     list.append(...rows.map((row) => this.row(row)));
-    if (items.status === 'failed') list.append(this.plain('again', 'Try again', () => void items.load()));
+    // Once the visit is over, asking again is no use.
+    if (items.status === 'failed' && !items.ended) list.append(this.plain('again', 'Try again', () => void items.load()));
     list.append(this.plain('back', 'Back', () => this.nav.pop()));
 
     const who = [this.name(), items.title].filter(Boolean).join(', ');
@@ -91,8 +95,9 @@ export class HubItemsScreen {
   private note(listed: boolean): string {
     const { status, ended } = this.items;
     if (status === 'signed-out') return 'Sign in to see your items.';
+    if (ended) return ENDED;
     if (status === 'failed') return listed ? 'The hub did not answer. This is your list from before.' : 'Your items did not load. Nothing is lost.';
-    if (!listed) return ended ? NOT_SAVED.ended.replace('Not changed. ', '') : status === 'loading' ? 'Loading your items…' : 'No items for this game yet.';
+    if (!listed) return status === 'loading' ? 'Loading your items…' : 'No items for this game yet.';
     return 'Won in other games, worn here. They are looks only: they make you no stronger.';
   }
 

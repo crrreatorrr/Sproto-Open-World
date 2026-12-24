@@ -134,6 +134,23 @@ describe('the Hub items screen', () => {
     expect(s.row('again')).toBeDefined();
   });
 
+  it('a visit that ends while it is open is told at once, and offers no button that does nothing', async () => {
+    const hub = new ItemsHub(...OWNED), s = open(hub);
+    hub.onSessionState((state) => state.status === 'ended' && s.items.end());
+    await settle();
+    s.to('pet_kennel_pup');
+    hub.close();
+    expect(s.text()).toContain('Your visit from the hub is over. Sign in again to change your items.');
+    expect([s.on(), s.row('hpos_speed_trail') !== undefined]).toEqual(['pet_kennel_pup', true]);
+    // Over before the list came: there is no list, and asking again is no use.
+    const late = new ItemsHub(...OWNED);
+    late.trouble.getInventory.push({ code: 'session_closed' });
+    const t = open(late);
+    await settle();
+    expect(t.text()).toContain('Your visit from the hub is over.');
+    expect([t.row('again'), t.on()]).toEqual([undefined, 'back']);
+  });
+
   it('the focus stays on Back when Try again comes in above it', async () => {
     const hub = new ItemsHub(...OWNED), s = open(hub);
     await settle();

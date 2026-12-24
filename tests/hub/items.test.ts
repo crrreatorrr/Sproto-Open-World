@@ -105,7 +105,7 @@ describe('hub items: the list', () => {
     expect(items.title).toBe('Duelist');
   });
 
-  it.each<Trouble>(['offline', 'empty', { code: 'inventory_unavailable' }])('that did not load (%o) is never an empty one', async (trouble) => {
+  it.each<Trouble>(['offline', 'empty', 'nothing', { code: 'inventory_unavailable' }])('that did not load (%o) is never an empty one', async (trouble) => {
     const hub = new ItemsHub(...ALL);
     hub.trouble.getInventory.push(trouble);
     const items = await loaded(hub);

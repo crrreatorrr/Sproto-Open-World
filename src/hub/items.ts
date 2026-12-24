@@ -172,11 +172,14 @@ export class HubItems {
     return last ? `Not worn here. Used in ${names.length ? `${names.join(', ')} and ` : ''}${last}.` : 'Not worn here.';
   }
 
-  /** The list, or null when there is none to trust: no answer, or one without a catalog. */
+  /**
+   * The list, or null when there is none to trust: no answer, one without a catalog, or one with nothing
+   * owned. Every account has the hub's starter things, so that is a read that failed, or no session.
+   */
   private async read(): Promise<Inventory | null> {
     try {
       const inventory = await this.api.getInventory?.();
-      return inventory && inventory.defs.size > 0 ? inventory : null;
+      return inventory && inventory.defs.size > 0 && inventory.items.length > 0 ? inventory : null;
     } catch (err) {
       if (REFUSED[codeOf(err)] === 'ended') this.ended = true;
       console.warn('[items] the hub items did not load', err);

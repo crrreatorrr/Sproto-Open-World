@@ -25,8 +25,11 @@ export const CATALOG: readonly ItemDef[] = [
   def({ id: 'test_gone', name: 'Gone', sort: 271, sourceGame: 'nobu', status: 'retired', uses: { [GAME]: look('trail', 'An old trail.') } }),
 ];
 
-/** `lost`: the change is stored and only its answer does not arrive. */
-export type Trouble = 'offline' | 'lost' | 'empty' | { code: string };
+/**
+ * `lost`: the change is stored and only its answer does not arrive. `empty` has no catalog, and `nothing`
+ * has one but not a single thing owned, not even what everyone has.
+ */
+export type Trouble = 'offline' | 'lost' | 'empty' | 'nothing' | { code: string };
 
 export class ItemsHub implements ItemsApi {
   readonly owned = new Set<string>();
@@ -84,13 +87,14 @@ export class ItemsHub implements ItemsApi {
     if (!this.session) throw Object.assign(new Error('session_closed'), { code: 'session_closed' });
     const result = work();
     if (trouble === 'lost') throw Object.assign(new Error('timeout'), { code: 'timeout' });
+    if (trouble === 'nothing') return { ...result, items: [], shown: {} };
     return trouble === 'empty' ? { ...result, defs: new Map(), items: [] } : result;
   }
 
   private inventory(): Inventory {
     return {
       defs: new Map(CATALOG.map((d) => [d.id, d])), targetNames: { hub: 'the plaza', hpos10i: 'HPOS10I', [GAME]: 'Sproto Open World' },
-      matureOk: this.matureOk, items: [...this.owned].map((id) => ({ id })), shown: this.shown(),
+      matureOk: this.matureOk, items: ['pet_starter', ...this.owned].map((id) => ({ id })), shown: this.shown(),
     };
   }
 
