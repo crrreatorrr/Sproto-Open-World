@@ -43,6 +43,8 @@ export interface MenuActions {
    * title shows a quiet hint, since browsers may not count a pad press as a gesture (§3.16).
    */
   audioLocked?(): boolean;
+  /** There are other players to see (src/net/presence): the settings have a row for them. */
+  seesOthers?(): boolean;
   settingsChanged(s: Settings): void;
   /** Settings has closed: what must wait for the player's final choice can go by it now. */
   settingsClosed?(): void;
@@ -367,8 +369,9 @@ export class Menus {
     const render = () => {
       const left = el('div', 'book-index');
       left.append(el('h2', '', 'Settings'));
-      const group = SETTING_GROUPS.find(g => g.title === this.settingsGroup) ?? SETTING_GROUPS[0];
-      for (const g of SETTING_GROUPS) {
+      const groups = SETTING_GROUPS.filter((g) => !g.others || this.actions.seesOthers?.());
+      const group = groups.find(g => g.title === this.settingsGroup) ?? groups[0];
+      for (const g of groups) {
         const category = button(g.title, () => {
           this.settingsGroup = g.title;
           this.nav.refresh();
@@ -419,6 +422,7 @@ export class Menus {
         b.append(el('span', 'label', row.label), value);
         right.append(b);
       }
+      if (group.note) right.append(el('p', 'note', group.note));
       right.append(button('Back', () => this.nav.pop()));
       s.replaceChildren(left, right);
     };

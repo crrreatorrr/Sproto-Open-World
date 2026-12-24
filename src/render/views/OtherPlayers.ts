@@ -15,7 +15,8 @@ import type { EntityView } from './EnemyViews';
 import { lerpAngle } from './interp';
 import { loadLateViews } from './lateViewModels';
 
-// The whole of it is one deferred chunk: whoever loads this file gets the room as well.
+// The whole of it is one deferred chunk: whoever loads this file gets the room, and what joins the two, as well.
+export { Others } from '../../net/presence/others';
 export { PresenceRoom, placeOf } from '../../net/presence/room';
 export { poseOf } from '../../net/presence/protocol';
 
@@ -695,6 +696,7 @@ export class OtherPlayers {
   private readonly eye = new THREE.Vector3();
   /** Draw calls they may take now. At first, and in another place, as many as there are. */
   private room: number | null = null;
+  private wants = 0;
 
   constructor(options: OtherPlayersOptions) {
     this.root.name = 'Other players';
@@ -749,12 +751,18 @@ export class OtherPlayers {
     for (const f of this.figures.values()) f.dispose();
     this.figures.clear();
     this.room = null;
+    this.wants = 0;
     this.name();
   }
 
   /** Somebody waves. False when they are not drawn, and then nobody needs to hear of it. */
   wave(person: Person): boolean {
     return this.figures.get(person)?.wave() ?? false;
+  }
+
+  /** The draw calls that everybody near would take, without shadows, however many fit: 0 with nobody near. */
+  get wanted(): number {
+    return this.wants;
   }
 
   /** Who is drawn, on a bull, fading and out of the picture, and the draw calls it all costs with its shadows. */
@@ -790,7 +798,9 @@ export class OtherPlayers {
       if (d > reach || (!drawn && d > reach - STAY) || ground(person.now.x, person.now.z) === null) continue;
       near.push({ person, d: drawn ? d - STAY : d });
     }
-    return near.sort((a, b) => a.d - b.d).slice(0, OTHERS_CAP[f.quality]).map((n) => n.person).filter((p) => (room -= this.cost(p)) >= 0);
+    const nearest = near.sort((a, b) => a.d - b.d).slice(0, OTHERS_CAP[f.quality]).map((n) => n.person);
+    this.wants = nearest.reduce((n, p) => n + this.cost(p), nearest.length && this.labels ? 1 : 0);
+    return nearest.filter((p) => (room -= this.cost(p)) >= 0);
   }
 
   private name(): void {

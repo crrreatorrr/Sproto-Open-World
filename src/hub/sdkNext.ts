@@ -1,8 +1,8 @@
 /**
  * What hub SDK 0.17.0 adds for one login in every game, as far as this game uses it: signing in from
- * the game, how a session ended, and the item for a reached goal. The vendored 0.16.1 has none of it,
- * so every member is optional here and callers check for it: without it there is no Sign in, no
- * reward, and the texts of before. Once 0.17.0 is vendored, the SDK's own types can replace these.
+ * the game, how a session ended, the item for a reached goal, and what a hub can do. The vendored
+ * 0.16.1 has none of it, so every member is optional here and callers check for it: without it there is
+ * no Sign in, no reward, nobody else in the world, and the texts of before. Once 0.17.0 is vendored, the SDK's own types can replace these.
  *
  * Read the module as `sdk.name` only. Passing the namespace on would keep the whole SDK in the build.
  */
@@ -46,6 +46,8 @@ export interface HubSdkNext {
   sessionState?(): HubSessionState;
   onSessionState?(listener: (state: HubSessionState) => void): () => void;
   getInventory?(): Promise<{ items: readonly { id: string }[] }>;
+  /** What the hub of this session can do. False without a live session. */
+  supports?(feature: string): boolean;
 }
 
 interface CoreNext {

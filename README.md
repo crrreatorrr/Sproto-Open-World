@@ -195,6 +195,14 @@ with and without them. Play waits for none of it, and a list that did not load s
 looking empty. It needs hub SDK 0.17.0 and a hub with `items.v1`; with the vendored 0.16.1 nothing of it
 shows or loads.
 
+**Other players** (`src/net/presence/`, `src/render/views/OtherPlayers.ts`): on a hub that has the room,
+you see who else is out in the open world, as their class, walking and riding, and they see you. They are a
+picture: you walk through each other, and nothing of it reaches the simulation or the save. In a dungeon,
+the yard, the arena, a dream or the Infinite Blue you are alone, and in a pause everybody stays where they
+are. Settings → Online → **Other players** is Everyone, Friends or Off; Off closes the line at once. Where a
+frame has no room for them, the painted crowd shows fewer people first. It loads after Play and needs hub
+SDK 0.17.0 and a hub with `openworld.v1`; with the vendored 0.16.1 nothing of it shows, loads or connects.
+
 Dev and QA builds take `?feedbackMock`, which keeps sent notes on `window.__feedbackSent`.
 
 **The yard (`?yard=1`):** a passive dummy and a swinging dummy (practise parrying) just ahead to the left, a
@@ -215,6 +223,7 @@ clips.
 | `src/app` | The game shell: loop, states, wiring |
 | `src/input` (`touch/`: fingers), `src/ui/touch` (what they press), `src/camera`, `src/render`, `src/ui`, `src/audio` | Presentation and devices |
 | `src/hub`, `vendor/hub-sdk` | The hub visit (account, sign-in, Return to Hub), this game's hub item, the feedback window's adapter and the vendored `@metaverse/hub-sdk` |
+| `src/net/presence` | The other players' room: the messages, who is here, and where they are between two of them |
 | `src/save` | The save file, its migrations, the browser slot and the hub account's cloud slot |
 | `art/` | Blender sources and the player's melee clip pipeline (`art/README.md`) |
 | `world-src/`, `public/world/` | World sources (terrain stamps, placements) and the baked cells (`npm run bake:world -- sproutvale`) |

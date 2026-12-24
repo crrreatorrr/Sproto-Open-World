@@ -14,6 +14,17 @@ export const STEP_ASIDE_M = 1.5;
 const WALK_SPEED = 0.9;
 const byDistance = (a: { d2: number }, b: { d2: number }): number => a.d2 - b.d2;
 const STEP_RATE = 8;
+/**
+ * Where a frame has no room for other players and the crowd, the crowd gives way, a whole type at a time: that is
+ * what a draw call buys. A single heavy frame sends nobody away, and they are back only once there has been
+ * room for a good while, so turning round makes nobody blink (s).
+ */
+const GIVE_AFTER = 0.4;
+const BACK_AFTER = 6;
+/** Coming and going (s). */
+const FADE = 0.4;
+/** A type that is drawn counts as this much nearer, so that two at the same distance do not take turns (m). */
+const STAY = 8;
 
 type Ground = (x: number, z: number) => number | null;
 export interface CrowdOptions {
@@ -111,7 +122,25 @@ interface Figure {
   ox: number; oz: number;
   d2: number;
 }
-interface Batch { mesh: THREE.InstancedMesh; count: number; poses?: THREE.InstancedBufferAttribute }
+interface Batch {
+  mesh: THREE.InstancedMesh;
+  count: number;
+  poses?: THREE.InstancedBufferAttribute;
+  /** 0 is gone and 1 is whole. */
+  shown: { value: number };
+}
+
+/** Let a painted type through dot by dot while it comes or goes. The stand-ins, which share a material, go at once. */
+function letThrough(material: THREE.Material, shown: { value: number }): void {
+  const before = material.onBeforeCompile, key = material.customProgramCacheKey();
+  material.onBeforeCompile = (shader, renderer) => {
+    before.call(material, shader, renderer);
+    shader.uniforms.uShown = shown;
+    shader.fragmentShader = `uniform float uShown;\n${shader.fragmentShader}`.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+if (uShown < 1.0 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) >= uShown) discard;`);
+  };
+  material.customProgramCacheKey = () => `${key}|crowd-fade`;
+}
 
 const lengthOf = (path: readonly [number, number][], closed: boolean): number => {
   let l = 0;
@@ -159,6 +188,11 @@ export class AmbientCrowd {
   private clock = 0;
   private shown = 0;
   private drawCalls = 0;
+  /** The most types drawn now, and how long that has been too many or fewer than there is room for (s). */
+  private most = Infinity;
+  private waited = 0;
+  private less = false;
+  private level = 0;
 
   private readonly load?: PopulationLoader;
 
@@ -184,7 +218,8 @@ export class AmbientCrowd {
     scene.add(this.root);
   }
 
-  update(dt: number, player: { x: number; z: number; y?: number }, quality: QualityLevel, hidden = false): void {
+  /** `room`: the draw calls the other players leave to the crowd (src/net/presence/others.ts). */
+  update(dt: number, player: { x: number; z: number; y?: number }, quality: QualityLevel, hidden = false, room = Infinity): void {
     this.root.visible = !hidden;
     if (hidden) {
       this.shown = this.drawCalls = 0;
@@ -209,12 +244,16 @@ export class AmbientCrowd {
     }
     near.sort(byDistance);
     near.length = Math.min(near.length, CROWD_CAP[quality]);
+    this.giveWay(dt, room);
 
     for (const b of this.batches.values()) b.count = 0;
     const k = 1 - Math.exp(-STEP_RATE * Math.max(0, dt));
+    this.shown = 0;
     for (const f of near) {
+      const batch = this.batches.get(f.spot.type);
+      if (!batch || batch.shown.value <= 0) continue;
+      this.shown++;
       this.stepAside(f, player, k);
-      const batch = this.batch(f.spot.type);
       const o = this.scratch;
       const walking = f.spot.task === 'walk';
       const bob = walking ? Math.abs(Math.sin(this.clock * 5 + f.phase * 20)) * 0.04 : 0;
@@ -229,7 +268,6 @@ export class AmbientCrowd {
       }
       batch.mesh.setMatrixAt(batch.count++, o.matrix);
     }
-    this.shown = near.length;
     this.drawCalls = 0;
     for (const b of this.batches.values()) {
       b.mesh.count = b.count;
@@ -253,6 +291,36 @@ export class AmbientCrowd {
     this.material.dispose();
     this.root.clear();
     this.root.removeFromParent();
+  }
+
+  /** Which types are drawn: all of them, or as many as there is `room` for, those with somebody near first. */
+  private giveWay(dt: number, room: number): void {
+    if (room === this.most) this.waited = 0;
+    else {
+      const less = room < this.most;
+      if (!this.waited || less !== this.less) {
+        this.waited = 0;
+        this.level = room;
+      }
+      this.less = less;
+      // What the whole wait had room for, not its last frame.
+      this.level = less ? Math.max(this.level, room) : Math.min(this.level, room);
+      if ((this.waited += Math.max(0, dt)) >= (less ? GIVE_AFTER : BACK_AFTER)) {
+        this.most = this.level;
+        this.waited = 0;
+      }
+    }
+    const types = new Map<CrowdType, number>();
+    for (const { spot: { type }, d2 } of this.near) {
+      if (!types.has(type)) types.set(type, Math.sqrt(d2) - ((this.batches.get(type)?.shown.value ?? 0) > 0 ? STAY : 0));
+    }
+    [...types].sort((a, b) => a[1] - b[1]).forEach(([type], i) => {
+      const batch = this.batches.get(type), stays = i < this.most;
+      if (!batch) {
+        if (stays) this.batch(type);
+      } else if (!stays && !batch.mesh.count) batch.shown.value = 0;
+      else batch.shown.value = THREE.MathUtils.clamp(batch.shown.value + (stays ? dt : -dt) / FADE, 0, 1);
+    });
   }
 
   /** The figure's spot on its path now, before any stepping aside. */
@@ -300,9 +368,8 @@ export class AmbientCrowd {
     }
   }
 
-  private batch(type: CrowdType): Batch {
-    const existing = this.batches.get(type);
-    if (existing) return existing;
+  /** The first figure of a type: from now on it has a mesh. */
+  private batch(type: CrowdType): void {
     const mesh = new THREE.InstancedMesh(crowdGeometry(type), this.material, CROWD_CAP.high);
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     mesh.frustumCulled = false;
@@ -310,18 +377,20 @@ export class AmbientCrowd {
     mesh.name = `crowd:${type}`;
     mesh.count = 0;
     this.root.add(mesh);
-    const batch: Batch = { mesh, count: 0 };
+    const batch: Batch = { mesh, count: 0, shown: { value: 1 } };
     if (this.load) {
       const key = `crowd_${type}`;
       void dressBatch(mesh, key, this.load).then(() => {
-        if (!mesh.parent || !mesh.material.map || !isPortrait(key)) return;
-        batch.poses = new THREE.InstancedBufferAttribute(new Float32Array(CROWD_CAP.high * 3), 3);
-        batch.poses.setUsage(THREE.DynamicDrawUsage);
-        mesh.geometry.setAttribute('portraitPose', batch.poses);
-        bindPortrait(mesh.material, key);
+        if (!mesh.parent || !mesh.material.map) return;
+        if (isPortrait(key)) {
+          batch.poses = new THREE.InstancedBufferAttribute(new Float32Array(CROWD_CAP.high * 3), 3);
+          batch.poses.setUsage(THREE.DynamicDrawUsage);
+          mesh.geometry.setAttribute('portraitPose', batch.poses);
+          bindPortrait(mesh.material, key);
+        }
+        letThrough(mesh.material, batch.shown);
       });
     }
     this.batches.set(type, batch);
-    return batch;
   }
 }

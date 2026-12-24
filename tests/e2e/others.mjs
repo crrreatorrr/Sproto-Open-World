@@ -1,6 +1,6 @@
 /**
- * The other players in the running game, before the game itself calls them: tools/qa/others.html with
- * its twelve pretended people in the open valley. Checks that they are drawn, on their feet and within
+ * The other players in the running game, through the game's own hooks: tools/qa/others.html with its
+ * twelve pretended people in the open valley, no hub needed. Checks that they are drawn, on their feet and within
  * the draw-call budget there and in the Bellmere market, that the frame of the game is not theirs to
  * slow, that they walk with moving legs on a late line, that a lost one takes them away, and that a
  * rider's position is the ground under the bull, which is what the room is told.

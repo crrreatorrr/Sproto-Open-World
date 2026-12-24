@@ -104,8 +104,8 @@ const DEFERRED = [
   'app/hubItems.ts', 'ui/hubItems.ts', 'hub/items.ts', 'render/looks/HubLooks.ts', 'render/looks/KennelPup.ts', 'render/looks/PupPath.ts', 'render/looks/SpeedTrail.ts', 'render/looks/WarlockRobe.ts',
   // The sound runtime: mixer, engine and the music, combat and world plugins (AudioManager.load).
   'audio/SoundRuntime.ts',
-  // The other players and their room (nothing in the game loads them yet).
-  'render/views/OtherPlayers.ts', 'net/presence/room.ts', 'net/presence/buffer.ts', 'net/presence/protocol.ts',
+  // The other players, their room, and what joins the two (App.loadOthers).
+  'render/views/OtherPlayers.ts', 'net/presence/others.ts', 'net/presence/room.ts', 'net/presence/buffer.ts', 'net/presence/protocol.ts',
 ];
 
 describe('architecture', () => {
@@ -193,9 +193,21 @@ describe('architecture', () => {
       expect(boot.has(d), `${d} is imported statically from the boot path`).toBe(false);
     }
     // Each deferred chunk's entry is fetched somewhere by import().
-    for (const d of ['app/PvpArenaMode.ts', 'render/dungeon/DungeonView.ts', 'world/AmbientLife.ts', 'world/AmbientCrowd.ts', 'world/water/WaterEngine.ts', 'ui/gameMenu.ts', 'render/views/lateViews.ts', 'hub/feedback.ts', 'app/hubItems.ts', 'render/looks/HubLooks.ts', 'debug/frameData.ts', 'debug/Overlay.ts', 'audio/SoundRuntime.ts']) {
+    for (const d of ['app/PvpArenaMode.ts', 'render/dungeon/DungeonView.ts', 'world/AmbientLife.ts', 'world/AmbientCrowd.ts', 'world/water/WaterEngine.ts', 'ui/gameMenu.ts', 'render/views/lateViews.ts', 'hub/feedback.ts', 'app/hubItems.ts', 'render/looks/HubLooks.ts', 'render/views/OtherPlayers.ts', 'debug/frameData.ts', 'debug/Overlay.ts', 'audio/SoundRuntime.ts']) {
       expect(dynamic.has(d), `${d} is loaded by import()`).toBe(true);
     }
+  });
+
+  it('the hub SDK is read by its lean entries only: its sockets load by import(), its mock never', () => {
+    const lean = new Set(['core', 'feedback', 'progress'].map((e) => `@metaverse/hub-sdk/${e}`)), sockets = '@metaverse/hub-sdk/realtime';
+    for (const f of files(SRC)) {
+      const src = code(f);
+      for (const i of imports(src)) if (i.startsWith('@metaverse/hub-sdk')) expect(lean.has(i) || i === sockets, `${rel(f)} imports ${i}`).toBe(true);
+      // What stays in the build of a static import: everything but `import type`.
+      const values = [...src.matchAll(/\b(?:import|export)\s+(?!type\b)[^'"();]*?\bfrom\s+['"]([^'"]+)['"]/g)].map((m) => m[1]);
+      expect(values, `${rel(f)} has the hub's sockets on the way to Play`).not.toContain(sockets);
+    }
+    expect(code(path.join(SRC, 'hub/link.ts'))).toMatch(/import\('@metaverse\/hub-sdk\/realtime'\)/);
   });
 
   it('generated content is never hand-edited (carries its generator header)', () => {

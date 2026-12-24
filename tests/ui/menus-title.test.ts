@@ -4,7 +4,7 @@ import { defaultControlPrefs } from '../../src/input/controlPrefs';
 import type { Input } from '../../src/input/Input';
 import type { MenuNav, Screen } from '../../src/ui/MenuNav';
 import { Menus, hubChipText, type HubChip, type MenuActions } from '../../src/ui/menus';
-import type { Settings } from '../../src/ui/settings';
+import { DEFAULT_SETTINGS, type Settings } from '../../src/ui/settings';
 
 /**
  * The title while a hub visit signs in (QA OW-ON-012): on a `#t=` visit the title offered Play for as
@@ -34,6 +34,7 @@ function fakeEl(tag: string): FakeEl {
     replaceChildren: (...kids: FakeEl[]) => void (e.children = [...kids]),
     addEventListener: (type: string, fn: () => void) => void (type === 'click' && clicks.push(fn)),
     setAttribute() {},
+    getBoundingClientRect: () => ({ left: 0, right: 0 }),
     focus() {},
     click: () => clicks.forEach((fn) => fn()),
   };
@@ -319,5 +320,33 @@ describe('one login: signing in from the menus, and the end of a session', () =>
     menus.setSave(true, 'Loaded the previous save.');
     menus.setHub({ ...chip, owner: 'account', news: 'You earned Scrapjaw.' });
     expect(texts(menus.title)).toContain('Loaded the previous save. You earned Scrapjaw.');
+  });
+});
+
+describe('the setting Other players', () => {
+  beforeEach(() => vi.stubGlobal('document', { createElement: fakeEl }));
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('is in the settings only where there are others, and a press or a push goes through its three choices', () => {
+    const { menus, nav, actions } = makeMenus(() => 'account');
+    const settingsChanged = vi.fn();
+    let here = false;
+    Object.assign(actions, { settingsChanged, seesOthers: () => here });
+    // `makeMenus` gives the menus no settings to show.
+    Object.assign(menus, { settingsValue: { ...DEFAULT_SETTINGS } });
+    menus.openSettings();
+    expect(labels(menus.settings)).not.toContain('Online');
+    here = true;
+    nav.refresh();
+    press(menus.settings, 'Online');
+    const row = () => buttons(menus.settings).find((b) => b.dataset.setting === 'others')!;
+    expect(texts(menus.settings)).toMatch(/Other players \| Everyone.*only they see you/);
+    row().click();
+    menus.settings.onAdjust!(row() as unknown as HTMLElement, 1);
+    expect(settingsChanged.mock.calls.map(([s]) => (s as Settings).others)).toEqual(['friends', 'off']);
+    // The session ends with the screen open: back to the first group.
+    here = false;
+    nav.refresh();
+    expect([row(), labels(menus.settings).includes('Online')]).toEqual([undefined, false]);
   });
 });
