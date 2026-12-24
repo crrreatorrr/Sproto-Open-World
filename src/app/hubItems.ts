@@ -40,6 +40,8 @@ export class HubItemsFeature {
     // The hub can refuse a call because the visit is over a moment before the SDK says so: Sign in comes then.
     link.subscribe(() => this.list.redraw());
     api.onSessionState?.((state) => state.status === 'ended' && this.items.end());
+    // It can have been over before this page loaded. The hub then takes no change either.
+    if (link.ended) this.items.end();
     let title = '';
     this.items.subscribe(() => {
       if (title === (title = this.items.title)) return;

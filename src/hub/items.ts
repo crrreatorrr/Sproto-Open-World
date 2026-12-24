@@ -112,9 +112,12 @@ export class HubItems {
     return rows.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
   }
 
-  /** Ask the hub for the list. The last copy stays in use meanwhile, and if this fails. Never rejects. */
+  /**
+   * Ask the hub for the list. The last copy stays in use meanwhile, and if this fails. A visit that is
+   * over may still read it, and needs it only once: nothing changes any more. Never rejects.
+   */
   async load(): Promise<void> {
-    if (this.status === 'signed-out' || this.ended || this.saving !== null) return;
+    if (this.status === 'signed-out' || (this.ended && this.inventory) || this.saving !== null) return;
     const stamp = ++this.stamp;
     this.status = 'loading';
     this.tell();
@@ -155,7 +158,7 @@ export class HubItems {
     return result;
   }
 
-  /** The SDK heard that the visit is over (`onSessionState`). */
+  /** The SDK says that the visit is over: as the page loaded, or since (`onSessionState`). */
   end(): void {
     if (this.ended) return;
     this.ended = true;
