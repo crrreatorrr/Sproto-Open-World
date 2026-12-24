@@ -309,6 +309,11 @@ export class WorldSession {
     return this.crowd?.stats().draws ?? 0;
   }
 
+  /** How far under where the sim has them a body is drawn that stands in a fountain (m; 0 until the water engine runs). */
+  sinkAt(x: number, y: number, z: number, stands: boolean): number {
+    return this.waterEngine?.sink(x, y, z, stands) ?? 0;
+  }
+
   /** Whether there is water to throw things into yet. */
   get canThrow(): boolean {
     return !this.flying && !!this.waterEngine?.throwing;

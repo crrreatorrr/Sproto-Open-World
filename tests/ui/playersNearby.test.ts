@@ -13,6 +13,7 @@ import { all, el, type El } from './pretendPage';
 /** The screen "Players nearby" (src/ui/playersNearby.ts) in the real menu navigation, by keys and pad alone. */
 
 const HERE = { x: 0, y: 0, z: 0, ahead: 0 };
+const WAIT = 'The hub has not answered the last one yet. Try again in a moment.';
 const ENOUGH = 1000;
 const person = (n: number, z = 3, more: { c?: number; name?: string } = {}): Person => ({ slot: n, u: userId(n), c: more.c ?? 0, name: more.name, here: true, now: { ...newMoment(), x: 0, z } });
 let now = 0;
@@ -212,9 +213,10 @@ describe('one person', () => {
     expect(s.hidden).toEqual(new Set([userId(2)]));
     expect(s.row('block')!.textContent).toContain('Blocking…');
     expect(s.row('block')!.textContent).not.toContain('Blocked');
-    // Nothing else goes out meanwhile.
+    // Nothing else goes out meanwhile, and the row that was pressed says so.
     await s.press('report');
     expect(s.nav.depth).toBe(3);
+    expect(s.row('report')!.textContent).toBe(`Report | Tell the hub what is wrong. | ${WAIT}`);
     s.hub.answer();
     await settle();
     expect(s.row('block')!.textContent).toBe('Block | Blocked | You can unblock them in the plaza. | Blocked.');
@@ -224,6 +226,34 @@ describe('one person', () => {
     // It is done: another press asks nothing.
     await s.press('block');
     expect(s.nav.depth).toBe(3);
+  });
+
+  it('says that the hub has not answered yet when somebody else is to be blocked, reported or asked meanwhile', async () => {
+    const s = open();
+    s.hub.slow = true;
+    await s.press('player-0');
+    await s.press('block');
+    await s.press('yes');
+    await s.press('back');
+    await s.press('player-2');
+    for (const row of ['block', 'report', 'friends']) {
+      await s.press(row);
+      expect([s.nav.depth, s.row(row)!.textContent.split(' | ').at(-1)], row).toEqual([3, WAIT]);
+      expect(s.text().split(WAIT), row).toHaveLength(2);
+    }
+    expect(s.hub.calls).toHaveLength(1);
+    // Hiding is this page's own, and does not wait.
+    await s.press('hide');
+    expect(s.row('hide')!.textContent).toContain('Hidden for today.');
+    await s.press('block');
+    expect(s.text()).toContain(WAIT);
+    // Once the answer is there nobody has to wait any more, and a press asks.
+    s.hub.answer();
+    await settle();
+    expect(s.told).toEqual(['Wizard Sproto: Blocked.']);
+    expect(s.text()).not.toContain(WAIT);
+    await s.press('block');
+    expect(s.nav.depth).toBe(4);
   });
 
   it('stays hidden when the block fails, and the screen says that it is not one', async () => {

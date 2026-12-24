@@ -97,12 +97,14 @@ class Scene {
   readonly models = new Models();
   readonly compiled: string[] = [];
   ground: (x: number, z: number) => number | null = () => 0;
+  sink: (x: number, y: number, z: number, stands: boolean) => number = () => 0;
   people: Person[] = [];
   readonly camera = new THREE.PerspectiveCamera(90, 2, 0.1, 600);
   readonly frame: OthersFrame = { at: { x: 0, y: 0, z: 0 }, camera: this.camera, quality: 'high' };
   readonly view = new OtherPlayers({
     assets: this.models as unknown as AssetLoader,
     ground: (x, z) => this.ground(x, z),
+    sink: (...at) => this.sink(...at),
     compile: async (o) => void this.compiled.push(((o.children[1] as THREE.Mesh).material as THREE.Material).customProgramCacheKey()),
   });
 
@@ -277,6 +279,18 @@ describe('a body', () => {
     expect(s.view.stats().figures).toBe(0);
   });
 
+  it('is gone at once, and nobody else moves, when only some are to stay', async () => {
+    const s = new Scene(), [a, b] = [person(1), person(3)];
+    s.people = [a, b];
+    await s.play(0.6);
+    b.now.x = 9;
+    s.view.keep([b]);
+    expect(s.figures().map((f) => f.position.x)).toEqual([3]);
+    expect([s.view.stats().figures, s.view.spotOf(a), s.models.out('player').length]).toEqual([1, null, 1]);
+    s.view.keep([b]);
+    expect(s.view.stats().figures).toBe(1);
+  });
+
   it('fades out and in again when somebody is suddenly somewhere else, and never slides there', async () => {
     const s = new Scene();
     const p = person(1);
@@ -401,6 +415,49 @@ describe('a body', () => {
       expect(hop, String(y)).toBeLessThan(Math.abs(from - y) * 0.25);
       expect(s.figures()[0].position.y, String(y)).toBeCloseTo(y, 2);
     }
+  });
+
+  it('goes down into a fountain where they are, as this player does, with the name and the bull', async () => {
+    const s = new Scene(), asked: boolean[] = [];
+    // A basin round x = 6: its floor is 1.3 m up, and whoever stands on it is drawn 0.4 m lower.
+    s.sink = (x, y, _z, stands) => (asked.push(stands), Math.abs(x - 6) < 2 && y > 1.2 && y < 1.4 ? 0.4 : 0);
+    const up = { y: 1.3, from: { x: 0, y: 1.3, z: 0 }, to: { x: 0, y: 1.3, z: 0 } }, p = person(0, 0, up), q = person(0, 5, up);
+    s.people = [p, q];
+    await s.play(0.6);
+    const [head] = (s.view as unknown as { figures: Map<Person, { labelAt: THREE.Vector3 }> }).figures.values();
+    const dry = head.labelAt.y;
+    expect(s.figures().map((f) => +f.position.y.toFixed(3))).toEqual([1.3, 1.3]);
+    let last = 1.3, hop = 0;
+    p.now.speed = 6;
+    await s.play(2, () => {
+      p.now.x = Math.min(6, p.now.x + 6 * DT);
+      if (p.now.x === 6) p.now.speed = 0;
+      const h = s.figures()[0].position.y;
+      hop = Math.max(hop, Math.abs(h - last));
+      last = h;
+    });
+    expect(s.figures().map((f) => +f.position.y.toFixed(3))).toEqual([0.9, 1.3]);
+    expect(hop).toBeLessThan(0.15);
+    expect(dry - head.labelAt.y).toBeCloseTo(0.4, 2);
+    expect(new Set(asked)).toEqual(new Set([true]));
+    p.now.anim = ANIM.ride;
+    await s.play(1);
+    const [bull] = s.view.root.children.filter((c) => c.name !== 'Other player' && c.visible && c.children.length);
+    expect(bull.position.y).toBeCloseTo(0.9, 2);
+    expect(s.figures()[0].position.y - bull.position.y).toBeLessThan(0.1);
+    // A jump out of it: the water map lets them up by itself, and has to know that they do not stand.
+    asked.length = 0;
+    s.people = [p];
+    Object.assign(p.now, { anim: ANIM.jump, y: 3 });
+    await s.play(1);
+    expect(s.figures()[0].position.y).toBeCloseTo(3, 2);
+    expect(asked.at(-1)).toBe(false);
+    // Whoever is seen only now is in the water already.
+    const late = new Scene();
+    late.sink = () => 0.4;
+    late.people = [person(6, 0, up)];
+    await late.play(0.05);
+    expect((late.view.root.children.find((c) => c.name === 'Other player') as THREE.Object3D).position.y).toBeCloseTo(0.9, 2);
   });
 
   it('comes down and stands when nothing more is heard of a jump: on the terrain, or on the bridge it began on', async () => {

@@ -74,6 +74,8 @@ const LANDS = 0.3;
 const ON_GROUND = 0.35;
 /** How fast somebody comes down of whose jump nothing more is heard (m/s). */
 const FALL = 6;
+/** How quickly somebody goes down into a fountain's water, as this player does (views/PlayerView.ts; 1/s). */
+const SINKS = 16;
 /** A name is read this far off, and fades over the last part (m). */
 const LABEL_REACH = 25;
 /** Beyond this the legs move every second frame (m). */
@@ -92,6 +94,8 @@ export interface OtherPlayersOptions {
   assets: AssetLoader;
   /** Terrain height, null where the ground is not loaded: nobody is drawn there. */
   ground(x: number, z: number): number | null;
+  /** How much lower than their feet somebody is drawn who `stands` or jumps there (m): a fountain's floor lies over its water (world/water/WaterMap.ts). */
+  sink?(x: number, y: number, z: number, stands: boolean): number;
   /** Compile an object's shader programs against the scene's lights without stalling a frame (render/Renderer.ts). */
   compile?(o: THREE.Object3D): Promise<void>;
 }
@@ -209,7 +213,8 @@ class Bull {
     return this.view.tilt ?? { pitch: 0, roll: 0 };
   }
 
-  update(at: THREE.Vector3, yaw: number, speed: number, fly: { pitch: number; bank: number } | undefined, dt: number): void {
+  /** `sunk`: how far under `at` it is drawn. */
+  update(at: THREE.Vector3, sunk: number, yaw: number, speed: number, fly: { pitch: number; bank: number } | undefined, dt: number): void {
     const { tf, mount } = this.entity;
     tf.pos.x = tf.prevPos.x = at.x;
     tf.pos.y = tf.prevPos.y = at.y;
@@ -219,8 +224,8 @@ class Bull {
     mount.fly = fly;
     this.view.update(this.entity as unknown as Entity, 1, dt, 0);
     // The view lets every bull into the water the player's own stands in. This one is somewhere else.
-    this.sunk = damp(this.sunk, wading.bull, 16, dt);
-    this.view.root.position.y += this.sunk;
+    this.sunk = damp(this.sunk, wading.bull, SINKS, dt);
+    this.view.root.position.y += this.sunk - sunk;
   }
 
   show(shown: number, shadow: boolean): void {
@@ -331,6 +336,7 @@ class Figure {
   private rise = 0;
   /** What the last height was off the height of now, when the ground changed under them. */
   private bump = 0;
+  private sunk = 0;
   private onTerrain = false;
   /** Nothing more is heard of their jump, and they have come down from it. */
   private down = false;
@@ -427,13 +433,17 @@ class Figure {
     const goal = this.leaving || leaps || wait || eye ? 0 : 1;
     this.shown = THREE.MathUtils.clamp(this.shown + (goal ? dt : -dt) / FADE, 0, 1);
     if (this.leaving && this.shown <= 0) return this.dispose();
-    if (!this.placed || (leaps && this.shown <= 0)) this.put();
+    const anew = !this.placed || (leaps && this.shown <= 0);
+    if (anew) this.put();
     else if (!leaps) this.follow(dt);
+    const sink = this.shared.options.sink?.(this.at.x, this.at.y, this.at.z, this.down || (now.anim !== ANIM.jump && now.anim !== ANIM.fly)) ?? 0;
+    this.sunk = anew ? sink : damp(this.sunk, sink, SINKS, dt);
 
     const speed = leaps ? 0 : now.speed;
     this.legs = damp(this.legs, speed, 10, dt);
     this.rise = damp(this.rise, leaps ? 0 : now.rise, 14, dt);
     this.root.position.copy(this.at);
+    this.root.position.y -= this.sunk;
     this.root.rotation.set(0, this.yaw, 0, 'YXZ');
     this.frustumCheck(frustum);
     this.drawBull(rides, dt);
@@ -522,7 +532,7 @@ class Figure {
       this.root.position.y += bull.saddleLift;
       const flies = now.anim === ANIM.fly;
       const fly = flies ? { pitch: Math.atan2(now.rise, Math.max(1, now.speed)), bank: THREE.MathUtils.clamp(-now.turn / MOUNT.fly.turnPerBank, -MOUNT.fly.bankMax, MOUNT.fly.bankMax) } : undefined;
-      bull.update(this.at, this.yaw, flies ? Math.hypot(this.legs, this.rise) : this.legs, fly, dt);
+      bull.update(this.at, this.sunk, this.yaw, flies ? Math.hypot(this.legs, this.rise) : this.legs, fly, dt);
       this.root.rotation.x = -bull.tilt.pitch;
       this.root.rotation.z = bull.tilt.roll;
     }
@@ -763,11 +773,20 @@ export class OtherPlayers {
 
   /** Forget everybody at once: another place, not somebody leaving. */
   clear(): void {
-    for (const f of this.figures.values()) f.dispose();
-    this.figures.clear();
+    this.keep([]);
     this.room = null;
     this.wants = 0;
-    this.name();
+  }
+
+  /** Of those in the picture only these stay, as they are: the others are gone at once, while nothing moves (a pause). */
+  keep(people: readonly Person[]): void {
+    const { size } = this.figures;
+    for (const [person, figure] of this.figures) {
+      if (people.includes(person)) continue;
+      figure.dispose();
+      this.figures.delete(person);
+    }
+    if (this.figures.size < size) this.name();
   }
 
   /** Somebody waves. False when they are not drawn, and then nobody needs to hear of it. */

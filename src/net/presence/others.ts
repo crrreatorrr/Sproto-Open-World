@@ -117,7 +117,10 @@ export class Others {
   /** Once a frame when the camera is where it draws from, in play and in a pause. */
   late(screen: OthersPicture['screen']): void {
     const { at: me, camera } = this;
-    if (me && camera) this.part.frame?.({ me, camera, screen });
+    if (!me || !camera) return;
+    // A pause draws nobody anew. But whoever is hidden or blocked in its menu, or not shown any more, is not left standing there.
+    if (this.place === 'paused') this.view.keep(this.people);
+    this.part.frame?.({ me, camera, screen });
   }
 
   qa(): object {

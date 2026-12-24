@@ -29,6 +29,9 @@ const WHY: Readonly<Record<Exclude<Refusal, 'limit' | 'unknown'>, string>> = {
   refused: 'The hub does not take it right now.',
 };
 
+/** Another call is still on its way. */
+const WAIT = 'The hub has not answered the last one yet. Try again in a moment.';
+
 /** Said first when the hub did not do it, and when nobody knows whether it did. */
 const NOT_DONE = {
   friends: { no: 'No request was sent.', unknown: 'The hub did not confirm it: your request may or may not have been sent. Try again.' },
@@ -329,7 +332,7 @@ export class PlayersNearby {
 
   /** Ask first. Nothing else goes to the hub while a call is on its way. */
   private put(question: typeof this.question): void {
-    if (this.people.busy) return;
+    if (this.people.busy) return this.say(this.who!, question, WAIT);
     this.question = question;
     this.picked = null;
     this.ask.open();
@@ -394,8 +397,8 @@ export class PlayersNearby {
 
   private say(who: Seen, row: string, text: string): void {
     this.said = { who, row, text };
-    if (this.person.up && same(this.who, who)) this.person.redraw();
-    else this.tell(`${labelOf(who.c, who.name)}: ${text}`);
+    if (this.person.up) this.person.redraw();
+    if (!this.person.up || !same(this.who, who)) this.tell(`${labelOf(who.c, who.name)}: ${text}`);
   }
 
   private back(name: string): Row {

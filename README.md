@@ -195,15 +195,16 @@ with and without them. Play waits for none of it, and a list that did not load s
 looking empty. It needs hub SDK 0.17.0 and a hub with `items.v1`; with the vendored 0.16.1 nothing of it
 shows or loads.
 
-**Other players** (`src/net/presence/`, `src/render/views/OtherPlayers.ts`): on a hub that has the room,
-you see who else is out in the open world, as their class, walking and riding, and they see you. They are a
-picture: you walk through each other, and nothing of it reaches the simulation or the save. In a dungeon,
-the yard, the arena, a dream or the Infinite Blue you are alone, and in a pause everybody stays where they
-are. Near one of them **Interact** waves, where it has nothing else to do, and "Players nearby" in the pause
-menu has the last ten you saw: hide them for today, ask to be friends, block or report them (these three are
-the hub's). Settings → Online → **Other players** is Everyone, Friends or Off; Off closes the line at once. Where a
-frame has no room for them, the painted crowd shows fewer people first. It loads after Play and needs hub
-SDK 0.17.0 and a hub with `openworld.v1`; with the vendored 0.16.1 nothing of it shows, loads or connects.
+**Other players** (`src/net/presence/`, `src/render/views/OtherPlayers.ts`): on a hub that has the room, you
+see who else is out in the open world, as their class, walking and riding, and they see you. They are a
+picture: you walk through each other, and nothing of it reaches the simulation or the save. In a dungeon, the
+yard, the arena, a dream or the Infinite Blue you are alone, and in a pause everybody stays where they are,
+except whoever you hide or block there: they go at once. Near one of them **Interact** waves, where it has
+nothing else to do, and "Players nearby" in the pause menu has the last ten you saw: hide them for today, ask
+to be friends, block or report them (these three are the hub's). Settings → Online → **Other players** is
+Everyone, Friends or Off; Off closes the line at once. Where a frame has no room for them, the painted crowd
+shows fewer people first. It loads after Play and needs hub SDK 0.17.0 and a hub with `openworld.v1`; with the
+vendored 0.16.1 nothing of it shows, loads or connects.
 
 Dev and QA builds take `?feedbackMock`, which keeps sent notes on `window.__feedbackSent`.
 

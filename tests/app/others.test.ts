@@ -127,7 +127,7 @@ class Page {
       input: soft({ pad: soft({ move: { x: 0, y: 0 }, look: { x: 0, y: 0 }, wasPressed: () => false, isDown: () => false, device: 'kbm' }), wasPressed: (a: unknown) => this.pressed.has(a), isDown: (a: unknown) => this.down.has(a), consumeMouseDelta: () => ({ x: 0, y: 0 }), touch: soft({ takeLook: () => ({ x: 0, y: 0 }), takeCut: () => false }), locked: true }),
       panels: soft({ errorOpen: false }), nav: soft({ open: false, top: null, has: () => false }), renderer: soft({ scene, camera, frameStats: () => ({ calls: this.calls }) }),
       commands: soft({ hasUi: false, take: () => this.input(), wheelOpen: false }), spellWheel: soft({ frame: () => false, open: false }), rig: soft({ yaw: 0, aimRay: () => null }), fountainGate: { step: () => false },
-      stream: soft({ canThrow: false, crowdDraws: 0, streamer: null, set crowdRoom(n: number) { crowd.push(n); } }),
+      stream: soft({ canThrow: false, sinkAt: () => 0, crowdDraws: 0, streamer: null, set crowdRoom(n: number) { crowd.push(n); } }),
       target: new THREE.Vector3(), polish: soft(), menus: soft({ root: el('div'), setHub: (h: Any) => this.hub.push(h) }), rpgHud: soft({ update: (s: Any) => this.shown.push(s), feed: (t: string) => this.lines.push(t) }), rpgMenus: soft(), questLead: null, hubNews: [],
       // What these frames are not about.
       syncSimMenus: () => null, lockPoint: () => null, streamFrame: () => false, afterTick() {}, autosave() {}, syncEquipment() {}, sharpenStaff() {}, menuSounds() {}, touchFrame() {}, tellRetiredKeys() {},
@@ -147,6 +147,10 @@ class Page {
   /** Everybody this page draws: who has a body, and is not on the way out. */
   get drawn(): number {
     return this.a.others ? [...this.a.others.view.figures.values()].filter((f: Any) => !f.leaving).length : 0;
+  }
+  /** Every body in the picture, also of whoever is on the way out. */
+  get bodies(): string[] {
+    return [...this.a.others.view.figures.keys()].map((p: Any) => p.u);
   }
   get people(): string[] {
     return (this.a.others?.people ?? []).map((p: Any) => p.u);
@@ -267,6 +271,26 @@ describe('where you are', () => {
     expect(room.joins).toHaveLength(2);
   });
 
+  it('a pause: whoever is hidden in its menu goes from the picture at once, and nobody else moves', async () => {
+    const { room, me, you } = await met(), third = await new Page(room, userId(3)).open();
+    await play(0.1, me, you, third);
+    for (let i = 0; i < 50 && !third.a.others; i++) await new Promise((r) => setTimeout(r, 20));
+    await play(3, me, you, third);
+    expect(me.bodies.sort()).toEqual([YOU, userId(3)]);
+    me.a.state = 'paused';
+    await play(0.5, me, you, third);
+    const update = vi.spyOn(me.a.others.view, 'update');
+    me.a.others.room.hide(YOU);
+    clock += FRAME;
+    me.frame();
+    expect([me.bodies, me.a.others.view.stats().figures, update.mock.calls.length]).toEqual([[userId(3)], 1, 0]);
+    // Shown again, they come back with the game.
+    me.a.others.room.unhide(YOU);
+    me.a.state = 'playing';
+    await play(1, me, you, third);
+    expect(me.bodies.sort()).toEqual([YOU, userId(3)]);
+  });
+
   it('the title: the line closes, nobody is left, and a new game opens one again', async () => {
     const { room, me, you } = await met();
     const { sim } = me.a;
@@ -356,6 +380,21 @@ describe('the setting', () => {
     me.set({ others: 'friends' });
     await play(0.5, me);
     expect(room.take(ME, SETTINGS)).toEqual([{ class: 0, show: 1, slow: 0 }]);
+  });
+
+  it('Friends, chosen in the pause menu: strangers and you are gone for each other while it is still up', async () => {
+    const { room, me, you } = await met();
+    me.a.state = 'paused';
+    await play(1, me, you);
+    room.take(ME);
+    me.set({ others: 'friends' });
+    await play(1, me, you);
+    expect(room.take(ME)).toEqual([[SETTINGS, { class: 0, show: 1, slow: 0 }]]);
+    expect([you.people, you.drawn, me.people, me.bodies]).toEqual([[], 0, [], []]);
+    me.a.state = 'playing';
+    me.set({ others: 'everyone' });
+    await play(2, me, you);
+    expect([me.people, you.people, me.drawn, you.drawn]).toEqual([[YOU], [ME], 1, 1]);
   });
 
   it('Low graphics ask for fewer positions', async () => {
@@ -535,6 +574,33 @@ describe('waving, and the list of who was near', () => {
     expect(alone.hub.map((h) => h.nearby)).toEqual([false]);
   });
 
+  it('in a long pause the room tells nothing more, and the list does not say that anybody is still here', async () => {
+    const { me, you } = await near(), { people } = me.a.greeting, from = Date.now();
+    vi.useFakeTimers({ toFake: ['Date'], now: from });
+    try {
+      const pass = async (seconds: number, ...who: Page[]) => {
+        for (let s = 0; s < seconds; s++) {
+          vi.setSystemTime(Date.now() + 1000);
+          await play(1, ...who);
+        }
+      };
+      await pass(2, me, you);
+      me.a.state = 'paused';
+      await pass(7, me, you);
+      const [who] = people.list();
+      expect(people.ago(who)).toBeLessThan(1000);
+      // The room is silent from now on, so nobody here can know that they leave.
+      await pass(5, me, you);
+      you.a.state = 'title';
+      await pass(60, me, you);
+      expect([me.people, me.drawn]).toEqual([[YOU], 1]);
+      expect(people.ago(who)).toBeGreaterThan(55_000);
+      expect(people.list()).toEqual([who]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('another player on the same page finds nobody in it whom the last one saw, and nothing is left of the last one', async () => {
     const { me, you } = await near(), first = me.a.greeting, screens = () => (me.a.menus.root as El).children.length;
     expect([first.people.list().length, screens(), (me.a.hud.root as El).children.length]).toEqual([1, 3, 1]);
@@ -550,6 +616,16 @@ describe('waving, and the list of who was near', () => {
     first.open();
     expect(all(me.a.menus.root)).toHaveLength(1);
   });
+});
+
+it('they stand in a fountain as this player does: the water says how far down', async () => {
+  const { me } = await met(), body = () => [...me.a.others.view.figures.values()][0] as Any, dry = body().root.position.y;
+  const sinkAt = vi.fn(() => 0.3);
+  me.a.stream.sinkAt = sinkAt;
+  await play(1, me);
+  const { x, y, z } = me.a.others.people[0].now;
+  expect(dry - body().root.position.y).toBeCloseTo(0.3, 2);
+  expect(sinkAt).toHaveBeenLastCalledWith(x, y, z, true);
 });
 
 describe('the frame has room for 200 draw calls', () => {

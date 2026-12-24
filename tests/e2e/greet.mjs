@@ -317,6 +317,7 @@ async function tour(g, device, who, newcomers) {
   await h.row('yes');
   const failed = await rowText(page, 'block');
   check(/may or may not be blocked/.test(failed) && /You do not see them/.test(failed) && (await page.evaluate((i) => window.__greet.room.people.every((p) => p.slot !== i), who)), 'a block that did not get through says so, and they are gone all the same');
+  check(await page.evaluate((i) => ![...window.__greet.view.figures.keys()].some((p) => p.u === window.__greet.idOf(i)), who), 'also from the picture behind the menu');
   await shot('11-block-failed');
   await page.evaluate(() => window.__greet.says(null));
   await page.waitForTimeout(450);

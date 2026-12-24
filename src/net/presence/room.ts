@@ -102,6 +102,8 @@ const HOVER_MS = 1000;
 /** A frame longer than this was a page that slept, and lateness is not measured for a while after it. */
 const SLEPT_MS = 1000;
 const EXCUSE_MS = 2000;
+/** After so long without a pose the room shows you to nobody, and tells you nothing. */
+const SILENT_MS = 10_000;
 /** The room takes one wave in this time. */
 const GREET_MS = 3000;
 
@@ -156,6 +158,11 @@ export class PresenceRoom {
 
   get joined(): boolean {
     return this.match !== null;
+  }
+
+  /** Whether the room still tells who is near. Some seconds into a pause it stops: then `people` is how it was, until play goes on. */
+  get hasNews(): boolean {
+    return this.last - this.sentAt < SILENT_MS;
   }
 
   /** Once a frame, also while the game is paused or shows its title. */
@@ -270,7 +277,7 @@ export class PresenceRoom {
   /** What the room should know about this frame. */
   private tell(f: RoomFrame, now: number): void {
     const match = this.match;
-    if (!match || !this.open || f.place === 'paused') return;
+    if (!match || !this.open) return;
     if (f.place === 'away') {
       if (this.hidden || this.owed) return;
       // Hidden, and nobody to be seen: what still comes was sent before the room knew.
@@ -278,18 +285,20 @@ export class PresenceRoom {
       this.forget();
       return;
     }
-    if (!f.pose) return;
     const settings: Settings = { class: classNumber(f.class), show: f.company === 'friends' ? 1 : 0, slow: f.light || this.lineSlow ? 1 : 0 };
     const old = this.settings;
+    if (f.place === 'paused') {
+      // The setting is changed in a menu, and who sees you goes by it from then on. The class is told by play alone.
+      if (old && !this.owed) this.set(match, { ...settings, class: old.class });
+      return;
+    }
+    if (!f.pose) return;
     if (old && old.class !== settings.class && !this.owed) {
       // The room takes the class once for each connection: somebody else is playing now.
       this.close();
       return;
     }
-    if (this.owed || !old || old.show !== settings.show || old.slow !== settings.slow) {
-      if (!match.send(OP.SETTINGS, settings)) return;
-      this.settings = settings;
-    }
+    if (!this.set(match, settings)) return;
     const first = this.owed || this.hidden, still = !first && same(this.sent, f.pose), hovers = still && f.pose[4] === ANIM.jump;
     if (!first && now < (still ? this.sentAt + (hovers ? HOVER_MS : STILL_MS) : this.nextPose)) return;
     const turned = hovers && !this.turned;
@@ -300,6 +309,15 @@ export class PresenceRoom {
     this.sentAt = now;
     // Kept on a beat, so that the frames do not stretch five a second to four and a half.
     this.nextPose = (now - this.nextPose < POSE_MS / 2 ? this.nextPose : now) + POSE_MS;
+  }
+
+  /** Tell the settings, when they are owed or have changed. False when they cannot be sent now. */
+  private set(match: PresenceMatch, settings: Settings): boolean {
+    const old = this.settings;
+    if (!this.owed && old && old.show === settings.show && old.slow === settings.slow) return true;
+    if (!match.send(OP.SETTINGS, settings)) return false;
+    this.settings = settings;
+    return true;
   }
 
   private hear(m: { opCode: number; json(): unknown }): void {

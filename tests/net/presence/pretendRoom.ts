@@ -4,7 +4,8 @@ import type { PresenceLine } from '../../../src/net/presence/room';
 /**
  * A small Open World room on the hub SDK's mock server, for tests: it checks every message of the game
  * as strictly as the real room does (format version 1, chapter 4), and with `alive` it also shows the
- * players to each other. A test can say anything else to a player itself (`say`).
+ * players to each other: not to whoever has sent no pose for ten seconds, nor to or from anybody who wants
+ * friends only, because nobody here is a friend. A test can say anything else to a player itself (`say`).
  */
 type Presence = Parameters<MockMatchDispatcher['kick']>[0][number];
 
@@ -34,7 +35,10 @@ export function goodMessage(op: number, text: string): boolean {
 
 export const userId = (n: number): string => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 
-interface Member { user: string; who: Presence; slot: number; settings: { class: number; show: number; slow: number } | null; pose: number[] | null; moved: boolean; hidden: boolean; seen: Set<number> | null }
+/** Whoever has sent no pose for so long is neither shown nor told anything (ms). */
+const SILENT_MS = 10_000;
+
+interface Member { user: string; who: Presence; slot: number; settings: { class: number; show: number; slow: number } | null; pose: number[] | null; posedAt: number; moved: boolean; hidden: boolean; seen: Set<number> | null }
 export interface Heard { user: string; op: number; body: unknown; good: boolean }
 
 export class PretendRoom {
@@ -61,7 +65,7 @@ export class PretendRoom {
         this.d = d;
         for (const w of who) {
           const slot = this.slots++;
-          this.members.set(w.userId, { user: w.userId, who: w, slot, settings: null, pose: null, moved: false, hidden: true, seen: null });
+          this.members.set(w.userId, { user: w.userId, who: w, slot, settings: null, pose: null, posedAt: 0, moved: false, hidden: true, seen: null });
           d.broadcast(11, { v: 1, you: slot }, [w]);
         }
       },
@@ -115,6 +119,7 @@ export class PretendRoom {
     if (!good || !m) return;
     if (op === 2) m.settings = body as Member['settings'];
     if (op === 1) {
+      m.posedAt = this.t;
       m.hidden = body === 0;
       if (body === 0) m.seen = null;
       else {
@@ -129,11 +134,14 @@ export class PretendRoom {
   }
 
   private show(): void {
-    const all = [...this.members.values()], seen = (m: Member) => !!m.settings && !!m.pose && !m.hidden;
+    const all = [...this.members.values()], seen = (m: Member) => !!m.settings && !!m.pose && !m.hidden && this.t - m.posedAt < SILENT_MS;
     const cell = (cm: number) => Math.floor(cm / 6400);
     for (const m of all) {
-      if (!seen(m)) continue;
-      const near = all.filter((x) => x !== m && seen(x) && Math.abs(cell(x.pose![0]) - cell(m.pose![0])) < 2 && Math.abs(cell(x.pose![2]) - cell(m.pose![2])) < 2);
+      if (!seen(m)) {
+        m.seen = null;
+        continue;
+      }
+      const near = all.filter((x) => x !== m && seen(x) && !x.settings!.show && !m.settings!.show && Math.abs(cell(x.pose![0]) - cell(m.pose![0])) < 2 && Math.abs(cell(x.pose![2]) - cell(m.pose![2])) < 2);
       const first = !m.seen, before = m.seen ?? new Set<number>();
       const add = near.filter((x) => !before.has(x.slot)).map((x) => ({ s: x.slot, u: x.user, c: x.settings!.class, p: x.pose }));
       const del = [...before].filter((s) => !near.some((x) => x.slot === s));

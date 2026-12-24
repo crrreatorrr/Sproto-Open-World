@@ -361,6 +361,20 @@ describe('where you are', () => {
     expect(g.room.people[0]).toBe(you);
   });
 
+  it('knows for how long a pause has news: the room tells nothing to whoever has been silent for ten seconds', async () => {
+    const { g } = await met();
+    expect(g.room.hasNews).toBe(true);
+    await g.play(7000, { place: 'paused' });
+    expect(g.room.hasNews).toBe(true);
+    await g.play(4000);
+    expect([g.room.hasNews, g.seen]).toEqual([false, [YOU]]);
+    g.frames(20, { place: 'here' });
+    expect(g.room.hasNews).toBe(true);
+    // Standing still is no silence.
+    await g.play(30_000);
+    expect(g.room.hasNews).toBe(true);
+  });
+
   it('the dream while the room still answers: it hears nothing until the player is back', async () => {
     const hub = new PretendRoom(), g = new Game(hub);
     g.frames(20);
@@ -535,6 +549,29 @@ describe('the setting "Other players"', () => {
     await g.play(400, { company: 'off', place: 'out' });
     expect(hub.members.size).toBe(0);
     expect(g.seen).toEqual([]);
+  });
+
+  it('Friends chosen in a pause is told at once, and nothing else is', async () => {
+    const { hub, g } = await met();
+    await g.play(1000, { place: 'paused' });
+    hub.take(ME);
+    // While a game loads there is no player, and so no class: what the room has stays.
+    await g.play(400, { company: 'friends', class: 'soldier' });
+    expect(hub.take(ME)).toEqual([[OP.SETTINGS, { class: 0, show: 1, slow: 0 }]]);
+    await g.play(5000);
+    expect([hub.take(ME), g.lines.length]).toEqual([[], 1]);
+    await g.play(1000, { place: 'here', class: 'wizard' });
+    expect([hub.take(ME, OP.SETTINGS), hub.take(ME, OP.POSE)]).toEqual([[], [HERE.pose]]);
+  });
+
+  it('in a pause before the room knows you it waits for the first pose', async () => {
+    const hub = new PretendRoom(), g = new Game(hub);
+    g.frames(20);
+    await g.play(1000, { place: 'paused' });
+    await g.play(1000, { company: 'friends' });
+    expect([hub.members.size, hub.take(ME)]).toEqual([1, []]);
+    await g.play(200, { place: 'here' });
+    expect(hub.take(ME)).toEqual([[OP.SETTINGS, { class: 0, show: 1, slow: 0 }], [OP.POSE, HERE.pose]]);
   });
 
   it('changing it tries a line again that was given up for good', async () => {

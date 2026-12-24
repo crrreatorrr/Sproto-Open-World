@@ -20,7 +20,7 @@ import { WaveBubble } from '../ui/waveBubble';
  * nothing of it reaches the sim, a command or the save.
  */
 export interface GreetingHost {
-  room: Pick<PresenceRoom, 'people' | 'greet' | 'hide' | 'unhide' | 'refresh'>;
+  room: Pick<PresenceRoom, 'people' | 'hasNews' | 'greet' | 'hide' | 'unhide' | 'refresh'>;
   view: Pick<OtherPlayers, 'spotOf'>;
   calls: SocialCalls;
   /** The hub account's id (`HubLink.playerId`). */
@@ -87,7 +87,8 @@ export class Greeting implements OthersPart {
     // After a menu the prompt comes up anew, and settles first.
     if (host.nav.top) this.state = NO_WAVE;
     const ahead = f.camera.getWorldDirection(this.ahead);
-    this.people.look(this.drawn(), { ...f.me, ahead: Math.atan2(ahead.x, ahead.z) });
+    // In a long pause nobody knows who is still there.
+    this.people.look(host.room.hasNews ? this.drawn() : [], { ...f.me, ahead: Math.atan2(ahead.x, ahead.z) });
     let news = this.waves.told(now);
     if (news && this.people.hidden(news.who)) {
       this.waves.drop(news.who.u);

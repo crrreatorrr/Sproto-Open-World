@@ -2860,7 +2860,7 @@ export class App {
       const [{ Others, OtherPlayers, Greeting, SocialCalls }, connect] = await Promise.all([
         lazyImport(() => import('../render/views/OtherPlayers'), { label: 'the other players', stem: 'OtherPlayers', offerReload: false }), link.realtime(),
       ]);
-      const view = new OtherPlayers({ assets: this.assets, ground: this.groundAt, compile: this.compileLate });
+      const view = new OtherPlayers({ assets: this.assets, ground: this.groundAt, sink: (x, y, z, stands) => this.stream?.sinkAt(x, y, z, stands) ?? 0, compile: this.compileLate });
       this.renderer.scene.add(view.root);
       this.others = new Others(link, connect, view, ({ room }) => (this.greeting = new Greeting({
         room, view, calls: new SocialCalls(link.api, () => link.status === 'guest'), account: link.playerId, nav: this.nav, menus: this.menus.root, hud: this.hud.root,
