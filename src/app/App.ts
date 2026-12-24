@@ -2774,7 +2774,8 @@ export class App {
         show();
         const link = await visit.ready;
         await saveSlot.followHub(link);
-        if (link.status === 'connected' && saveSlot.owner() === 'account' && this.state === 'title') this.tellHub(deviceStaysOnce());
+        // Once per browser: not used up by an SDK that has no sign-in here yet (0.16.1).
+        if (link.signsIn && link.status === 'connected' && saveSlot.owner() === 'account' && this.state === 'title') this.tellHub(deviceStaysOnce());
         // The title now shows that owner's save (the account's, or this browser's).
         if (this.state === 'title' && SAVED_MODE) this.readSave();
         show();

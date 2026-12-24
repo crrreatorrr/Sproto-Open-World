@@ -233,12 +233,17 @@ export class HubLink {
     return typeof this.api?.sessionState === 'function';
   }
 
+  /** This SDK can sign a player in from the game and bring them back (0.17.0). */
+  get signsIn(): boolean {
+    return !!this.api && canSignInHere(this.api);
+  }
+
   /**
    * The sign-in button's words, or '' for no button: an account is playing, the visit is still
    * settling, or the SDK has no sign-in that comes back to the game (0.16.1).
    */
   get signInLabel(): string {
-    if (!this.settled || !this.api || !canSignInHere(this.api)) return '';
+    if (!this.settled || !this.signsIn) return '';
     if (!this.bankable || this.ended) return SIGN_IN_LABEL;
     return this.guest ? CREATE_ACCOUNT_LABEL : '';
   }

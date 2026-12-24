@@ -71,6 +71,7 @@ describe('the sign-in button', () => {
   it('is never there with an SDK that cannot bring the player back (0.16.1)', async () => {
     expect((await connect(sdk({ v17: false, session: false }).api)).signInLabel).toBe('');
     expect((await connect(sdk({ v17: false, usn: '' }).api)).signInLabel).toBe('');
+    expect([(await connect(sdk({ v17: false }).api)).signsIn, (await connect(sdk().api)).signsIn]).toEqual([false, true]);
     // Half of it is not enough.
     const { api } = sdk({ session: false });
     next.beginHubVisit = null;

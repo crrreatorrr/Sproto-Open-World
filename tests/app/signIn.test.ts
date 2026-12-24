@@ -152,6 +152,30 @@ describe('Sign in', () => {
   });
 });
 
+describe('the game on this device stays here', () => {
+  it('is said at the first visit that can sign in from the game, and not used up by one with SDK 0.16.1', async () => {
+    // A page on which nothing was played yet: play on this device's save keeps it.
+    const page = await loadApp('');
+    const visit = async (signsIn: boolean): Promise<string[]> => {
+      const { a, link, saveSlot } = make(page, 1500);
+      const api = { loadSave: async () => ({ data: null, updatedAt: 0 }), writeSave: async (body: unknown) => ({ data: body, updatedAt: 1 }) };
+      Object.assign(link, { signsIn, api, status: 'connected', bankable: true, playerId: 'p1', noteSessionError: () => false, subscribe: () => () => {} });
+      vi.stubGlobal('document', { addEventListener() {} });
+      vi.doMock('../../src/hub/link', () => ({ pageHubVisit: () => ({ link, ready: Promise.resolve(link) }) }));
+      Object.assign(a, { state: 'title', sim: null, hubLink: null, hubLoad: null, connectHub: page.App.prototype.connectHub });
+      await a.connectHub();
+      expect(saveSlot.owner()).toBe('account');
+      await saveSlot.followHub(null);
+      return a.hubNews;
+    };
+    const { DEVICE_STAYS } = await import('../../src/save/deviceNote');
+    expect(await visit(false)).toEqual([]);
+    expect(await visit(true)).toEqual([DEVICE_STAYS]);
+    expect(await visit(true)).toEqual([]);
+    vi.doUnmock('../../src/hub/link');
+  }, 60_000);
+});
+
 describe('the end of a hub session', () => {
   it('the title and the pause menu go by where the save is now: a write this browser refused changes the words', async () => {
     const { a, link, saveSlot } = make(world, 1500);
