@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { HubSdkError, createHubSdk } from '@metaverse/hub-sdk/core';
+import { hubVisitStarting } from '@metaverse/hub-sdk/progress';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { HubLink } from '../../src/hub/link';
 import { NOT_CONFIRMED, SCRAPJAW_PET } from '../../src/hub/scrapjawPet';
@@ -95,7 +96,8 @@ describe.skipIf(!createMockHub)('one login on the mock hub', () => {
       if (cut.includes(args[0])) throw new TypeError('Failed to fetch');
       return client.rpc(...args);
     };
-    const starting = /[#&]t=/.test(page.env.readHash()) || page.env.session.getItem(`hub:${GAME}:session`) !== null;
+    // After the visit began, as in the game: a refused ticket is out of the address by now.
+    const starting = hubVisitStarting(GAME, page.env.readHash(), page.env.session);
     const slot = slots.createSaveSlot({ storage: globalThis.localStorage, pushDelayMs: 50, retryDelayMs: 1000 });
     if (starting) slot.hold();
     open.slot = slot;
@@ -318,7 +320,7 @@ describe.skipIf(!createMockHub)('one login on the mock hub', () => {
       await hub.plaza().rpc('account.sign_out');
       await load(page.reload());
       expect(chip).toMatchObject({ owner: 'device', signIn: 'Sign in' });
-      expect(chip.ended).toMatch(/until you sign in/);
+      expect(chip.ended).toMatch(/^Your hub session has ended/);
       expect(app.bootSave.player.sprouts).toBe(700);
     });
   });

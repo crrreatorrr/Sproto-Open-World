@@ -235,6 +235,7 @@ export class HubLink {
 
   /** Leave for the hub's sign-in screen. The hub sends the player back to this address, or to it with `search`. */
   signIn(search?: string): void {
+    reloadWhenBack();
     this.api?.signIn?.(HUB_GAME_ID, search === undefined ? undefined : { search });
   }
 
@@ -256,6 +257,17 @@ export class HubLink {
     this.bankable = false;
     if (!delegated) this.navigate(hubExitUrl());
   }
+}
+
+/**
+ * The browser's Back can bring this page out of its cache after it left for the sign-in screen, with
+ * a visit that may be over by then: it loads again, and finds out whose save it plays.
+ */
+function reloadWhenBack(): void {
+  if (typeof window === 'undefined') return;
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) window.location.reload();
+  });
 }
 
 /**

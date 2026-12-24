@@ -7,7 +7,7 @@ import type { HubSessionState } from '../../src/hub/sdkNext';
  * Signing in from the game, and how a session ends (src/hub/link.ts), on a stand-in for SDK 0.17.0:
  * the vendored 0.16.1 has neither. accountVisit.test.ts runs the same on the real one.
  */
-const next = vi.hoisted(() => ({ beginHubVisit: null as null | ReturnType<typeof vi.fn>, ended: null as null | Record<'saved' | 'device', string> }));
+const next = vi.hoisted(() => ({ beginHubVisit: null as null | ReturnType<typeof vi.fn>, ended: null as null | (Record<'saved' | 'device', string> & { loaded?: string }) }));
 vi.mock('@metaverse/hub-sdk/core', async (original) => {
   const m = await original<object>();
   return {
@@ -25,6 +25,7 @@ const jwt = (claims: object) => `h.${btoa(JSON.stringify(claims)).replace(/=+$/,
 const LIVE: HubSessionState = { status: 'live' };
 const EXPIRED: HubSessionState = { status: 'ended', savesContinue: true };
 const SIGNED_OUT: HubSessionState = { status: 'ended', savesContinue: false };
+const GONE_AT_LOAD: HubSessionState = { ...SIGNED_OUT, atLoad: true };
 
 /** With `v17` the SDK has the members of 0.17.0. */
 function sdk(opts: { v17?: boolean; usn?: string; guest?: boolean; state?: HubSessionState; session?: boolean } = {}) {
@@ -41,13 +42,14 @@ function sdk(opts: { v17?: boolean; usn?: string; guest?: boolean; state?: HubSe
     ...(opts.v17 === false ? {} : { signIn, sessionState: () => state, onSessionState: (fn: typeof tell) => ((tell = fn), () => {}) }),
   } as unknown as HubApi;
   next.beginHubVisit = opts.v17 === false ? null : vi.fn();
-  next.ended = opts.v17 === false ? null : { saved: 'ended, saved', device: 'ended, on this device' };
+  next.ended = opts.v17 === false ? null : { saved: 'ended, saved', device: 'ended, on this device', loaded: 'ended before this page' };
   return { api, init, signIn, end: (to: HubSessionState) => tell((state = to)) };
 }
 const connect = (api: HubApi): Promise<HubLink> => startHub({ api, starting: true, navigate: () => {} }).ready;
 const closed = () => Object.assign(new Error('session_closed'), { code: 'session_closed' });
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
@@ -83,6 +85,19 @@ describe('the sign-in button', () => {
     link.signIn();
     link.signIn('?seed=3');
     expect(signIn.mock.calls).toEqual([[HUB_GAME_ID, undefined], [HUB_GAME_ID, { search: '?seed=3' }]]);
+  });
+
+  it('Back from the sign-in screen: a page out of the browser’s cache loads again', async () => {
+    const shown: ((e: { persisted: boolean }) => void)[] = [];
+    const reload = vi.fn();
+    vi.stubGlobal('window', { location: { reload }, addEventListener: (type: string, fn: (typeof shown)[number]) => void (type === 'pageshow' && shown.push(fn)) });
+    const link = await connect(sdk({ session: false }).api);
+    expect(shown).toEqual([]);
+    link.signIn();
+    shown.forEach((fn) => fn({ persisted: false }));
+    expect(reload).not.toHaveBeenCalled();
+    shown.forEach((fn) => fn({ persisted: true }));
+    expect(reload).toHaveBeenCalledTimes(1);
   });
 
   it('the page’s visit begins with this game and the hub’s own address; without the call nothing happens', () => {
@@ -123,8 +138,13 @@ describe('the end of a session', () => {
   });
 
   it('a page that loads after the login is gone says so, and plays as without an account', async () => {
-    const link = await connect(sdk({ session: false, state: SIGNED_OUT }).api);
-    expect(link).toMatchObject({ status: 'offline', bankable: false, playerId: null, endedText: 'ended, on this device', signInLabel: SIGN_IN_LABEL });
+    const { api } = sdk({ session: false, state: GONE_AT_LOAD });
+    const over = { status: 'offline', bankable: false, playerId: null, signInLabel: SIGN_IN_LABEL };
+    // Not the words of a sign-out on an open page: this page's progress goes to no account later.
+    expect(await connect(api)).toMatchObject({ ...over, endedText: 'ended before this page' });
+    // An SDK that has no words of its own for it.
+    next.ended = { saved: 'ended, saved', device: 'ended, on this device' };
+    expect(await connect(api)).toMatchObject({ ...over, endedText: 'ended, on this device' });
   });
 
   it('a session that had ended before a reload is told at once', async () => {

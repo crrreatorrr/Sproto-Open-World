@@ -15,8 +15,11 @@ type Game = typeof HUB_GAME_ID;
 export type HubSessionState =
   | { status: 'none' }
   | { status: 'live' }
-  /** `savesContinue`: the cloud save still works, only earning stopped. False after a sign-out. */
-  | { status: 'ended'; savesContinue: boolean };
+  /**
+   * `savesContinue`: the cloud save still works, only earning stopped. False after a sign-out.
+   * `atLoad`: it was over before this page loaded, so the page plays this device's own save.
+   */
+  | { status: 'ended'; savesContinue: boolean; atLoad?: boolean };
 
 /** `init`'s answer, with what 0.17.0 adds to it. */
 export type HubInit = Awaited<ReturnType<HubSdk['init']>> & {
@@ -35,7 +38,8 @@ export interface HubSdkNext {
 
 interface CoreNext {
   beginHubVisit?(gameId: Game, env: { hubUrl: string }): unknown;
-  SESSION_ENDED_TEXT?: Readonly<Record<'saved' | 'device', string>>;
+  /** `loaded` is the last one the SDK got: its first previews have only the other two. */
+  SESSION_ENDED_TEXT?: Readonly<Record<'saved' | 'device', string> & { loaded?: string }>;
 }
 
 /**
@@ -54,7 +58,8 @@ export function canSignInHere(api: HubSdkNext): boolean {
 /** The words every game shows when a session ends ('' with an SDK that has none). The one place that picks them. */
 export function sessionEndedText(state: HubSessionState): string {
   if (state.status !== 'ended') return '';
-  return (sdk as unknown as CoreNext).SESSION_ENDED_TEXT?.[state.savesContinue ? 'saved' : 'device'] ?? '';
+  const text = (sdk as unknown as CoreNext).SESSION_ENDED_TEXT;
+  return text?.[state.savesContinue ? 'saved' : state.atLoad ? 'loaded' : 'device'] ?? text?.device ?? '';
 }
 
 /** An item the hub confirmed, with the SDK's line about it: "You earned X. Use it in ...". */
