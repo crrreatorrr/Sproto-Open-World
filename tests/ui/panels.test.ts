@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Input } from '../../src/input/Input';
+import { MenuNav, type Screen } from '../../src/ui/MenuNav';
 import { Panels } from '../../src/ui/panels';
 
 /** Just enough DOM for the error panel. */
@@ -49,6 +51,27 @@ describe('the error panel on the keyboard', () => {
     expect(run).not.toHaveBeenCalled();
     press('Enter');
     expect(run).toHaveBeenCalledOnce();
+  });
+
+  it('the press on a menu that brings up a question does not answer it too', () => {
+    const heard: ((e: unknown) => void)[] = [];
+    vi.stubGlobal('window', { addEventListener: (type: string, f: (e: unknown) => void) => void (type === 'keydown' && heard.push(f)) });
+    const enter = () => {
+      const e = { code: 'Enter', repeat: false, defaultPrevented: false, preventDefault: () => void (e.defaultPrevented = true) };
+      for (const f of heard) f(e);
+    };
+    // As in App: the menus hear a key first, and take none while the panel is up.
+    const nav = new MenuNav({} as Input);
+    const p = new Panels(fakeEl() as unknown as HTMLElement);
+    nav.blocked = () => p.errorOpen;
+    const stay = vi.fn(() => p.hideError());
+    const button = Object.assign(fakeEl(), { dataset: { nav: '' }, click: () => p.showChoice('Leave the run?', [{ label: 'Stay', run: stay }, { label: 'Leave', run() {} }]) });
+    vi.spyOn(nav, 'focused').mockReturnValue(button as unknown as HTMLElement);
+    vi.spyOn(nav, 'top', 'get').mockReturnValue({ el: fakeEl(), render() {} } as unknown as Screen);
+    enter();
+    expect([p.errorOpen, stay.mock.calls.length]).toEqual([true, 0]);
+    enter();
+    expect([p.errorOpen, stay.mock.calls.length]).toEqual([false, 1]);
   });
 
   it('leaves the keys to the feedback window over it', () => {
@@ -110,6 +133,10 @@ describe('the panels for a screen reader', () => {
     p.showError('It broke', 'Retry', () => {});
     expect(made.find((e) => e.id === attrs['aria-labelledby'])?.textContent).toBe('Something went wrong');
     expect(made.find((e) => e.id === attrs['aria-describedby'])?.textContent).toBe('It broke');
+    p.showChoice('The run is lost.', [{ label: 'Stay', run() {} }], 'Leave the dungeon?');
+    expect(made.find((e) => e.id === attrs['aria-labelledby'])?.textContent).toBe('Leave the dungeon?');
+    p.showError('It broke again', 'Retry', () => {});
+    expect(made.find((e) => e.id === attrs['aria-labelledby'])?.textContent).toBe('Something went wrong');
     p.showVeil('Loading…');
     expect(made.some((e) => e.textContent === 'Loading…')).toBe(true);
     p.hideVeil();

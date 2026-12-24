@@ -2986,7 +2986,7 @@ export class App {
     this.panels.showChoice(LEAVE_RUN, [
       { label: 'Stay', run: () => this.panels.hideError() },
       { label: 'Leave the dungeon', run: leave },
-    ]);
+    ], 'Leave the dungeon?');
   }
 
   // --- Hub feedback window (src/hub/feedback.ts) -----------------------------------------------------
