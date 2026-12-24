@@ -400,6 +400,7 @@ describe('the water engine', () => {
         for (const c of some) loaded.add(c);
         w.load(0, 0, null);
         w.run(12, { x: 64, z: 64 });
+        for (const depth of w.engine.surface.mesh.geometry.getAttribute('aShore').array) expect(depth).toBeGreaterThanOrEqual(-4);
       }
       return [...w.engine.surface.mesh.geometry.getAttribute('aShore').array];
     };

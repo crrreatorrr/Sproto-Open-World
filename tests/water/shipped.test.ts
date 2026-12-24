@@ -211,7 +211,7 @@ describe('the shore of the rivers that ship', () => {
       const was = cut[i * 2], is = shore.getX(i), y = ground(at.getX(i), at.getZ(i));
       if (is !== was) moved++;
       if (y !== null && at.getY(i) - y > 1.5 && was <= 0) brink++;
-      if (was <= 0 && is > 0) wrong.push(`${at.getX(i).toFixed(1)}, ${at.getZ(i).toFixed(1)}: ${was.toFixed(2)} to ${is.toFixed(2)}`);
+      if (!Number.isFinite(is) || (was <= 0 && is > 0)) wrong.push(`${at.getX(i).toFixed(1)}, ${at.getZ(i).toFixed(1)}: ${was.toFixed(2)} to ${is.toFixed(2)}`);
     }
     surface.dispose();
     expect(wrong).toEqual([]);

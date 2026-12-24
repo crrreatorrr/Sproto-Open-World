@@ -413,7 +413,9 @@ export class WaterSurface {
     const at = this.mesh.geometry.getAttribute('position'), to = (k: number, t: number) => at.getComponent(a, k) + (at.getComponent(i, k) - at.getComponent(a, k)) * t;
     let last = wet;
     for (let n = 1; n <= LOOKS; n++) {
-      const t = n / LOOKS, deep = to(1, t) - (ground(to(0, t), to(2, t)) ?? -Infinity);
+      const t = n / LOOKS, y = ground(to(0, t), to(2, t));
+      if (y === null) continue;
+      const deep = to(1, t) - y;
       if (deep > 0) {
         last = deep;
         continue;
