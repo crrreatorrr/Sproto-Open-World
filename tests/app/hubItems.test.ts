@@ -15,7 +15,7 @@ const frame = { player: {}, body: {} } as unknown as LooksFrame;
 function enter(hub: ItemsHub, signedIn = true) {
   const link = new HubLink(hub as unknown as HubApi);
   link.bankable = signedIn;
-  link.init = signedIn ? hub.init() : null;
+  link.init = (signedIn ? hub.init() : null) as HubLink['init'];
   const looks = { frame: vi.fn(), dispose: vi.fn(), shown: {} };
   const load = vi.fn(async () => ({ HubLooks: vi.fn(function () { return looks; }) }) as never);
   const changed = vi.fn();

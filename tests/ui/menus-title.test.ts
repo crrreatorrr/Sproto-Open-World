@@ -125,7 +125,7 @@ describe('the title during a hub sign-in (QA OW-ON-012)', () => {
 describe('the Hub items button', () => {
   beforeEach(() => vi.stubGlobal('document', { createElement: fakeEl }));
   afterEach(() => vi.unstubAllGlobals());
-  const chip: HubChip = { status: 'connected', label: 'ken', error: '', owner: 'account', sync: 'synced' };
+  const chip: HubChip = { status: 'connected', label: 'sprout', error: '', owner: 'account', sync: 'synced' };
 
   it('is on the title and in the pause menu while the hub has items, and not without them', () => {
     const { menus, nav, actions } = makeMenus(() => 'account');

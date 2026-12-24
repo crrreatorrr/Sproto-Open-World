@@ -35,7 +35,7 @@ const all = (e: El): El[] => [e, ...e.children.flatMap(all)];
 const OWNED = ['hpos_speed_trail', 'pet_kennel_pup', 'fighter_duelist_title'];
 let now = 0;
 
-function open(hub: ItemsHub, init: object | null = hub.init(), name = 'ken') {
+function open(hub: ItemsHub, init: object | null = hub.init(), name = 'sprout') {
   const nav = new MenuNav({ pad: { device: 'gamepad' } } as unknown as Input);
   const host = el('div'), items = new HubItems(hub, init);
   const below: Screen = { el: el('section') as unknown as HTMLElement };
@@ -86,7 +86,7 @@ describe('the Hub items screen', () => {
     hub.plaza = { title: 'fighter_duelist_title' };
     const s = open(hub);
     await settle();
-    expect(all(s.screen).find((e) => e.className === 'hub-who')!.textContent).toBe('ken, Duelist');
+    expect(all(s.screen).find((e) => e.className === 'hub-who')!.textContent).toBe('sprout, Duelist');
   });
 
   it('puts a thing on and takes it off with a pad alone, and the focus stays on it', async () => {
@@ -165,6 +165,7 @@ describe('the Hub items screen', () => {
   it.each([
     [{ code: 'stale_seq' }, 'changed somewhere else'], [{ code: 'session_closed' }, 'Sign in again'], [{ code: 'rate_limited' }, 'too fast'],
     [{ code: 'bad_slot' }, 'cannot be worn here'], ['offline', 'may or may not be saved'],
+    [{ code: 'maintenance' }, 'Not changed. The hub is being worked on. Try again later.'], [{ code: 'unsupported' }, 'Not changed. The hub does not take this change'],
   ] as const)('a change that was not saved (%o) says why, in its own row', async (trouble, words) => {
     const hub = new ItemsHub(...OWNED), s = open(hub);
     await settle();
