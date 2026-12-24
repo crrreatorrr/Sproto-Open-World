@@ -43,7 +43,8 @@ const KEEP = 60;
 const LEGS = 300;
 /**
  * Somebody in the air of whom nothing newer has come for this long hangs there: they paused, or lost their line.
- * No shorter: a jetpack can hold one height for a moment, and the room does not repeat a pose that stays the same.
+ * Whoever holds one place with a jetpack is heard of every second (./room.ts `HOVER_MS`), a step of the direction
+ * to and fro, so a line that stops for up to 0.9 s lets nobody down.
  */
 const HANGS = 2000;
 
@@ -81,6 +82,9 @@ export class RoomClock {
     this.newest = Math.max(newest, t);
     // The very first one is taken all the same: without it nobody would show.
     if (now < this.quietUntil && best.length) return null;
+    // A new best: what came before it stays as late as it was then. Else a step of one of the two clocks (a
+    // computer that slept) would make all of it seconds late.
+    if (best.length && offset < best[0].offset) for (const l of latest) l.offset -= best[0].offset - offset;
     while (best.length && best[best.length - 1].offset >= offset) best.pop();
     best.push({ at: now, offset });
     while (best[0].at < now - WINDOW) best.shift();
@@ -160,6 +164,8 @@ const isJump = (a: Row, b: Row, pace: Pace): boolean => {
   return Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) > (most * stepOf(a, b, pace)) / 1000;
 };
 
+const isSame = (a: Row, b: Row): boolean => a.anim === b.anim && a.x === b.x && a.y === b.y && a.z === b.z;
+
 /** One person's positions, in the order of the room's clock. */
 export class Track {
   private readonly rows: Row[] = [];
@@ -172,6 +178,8 @@ export class Track {
     const last = this.rows[this.rows.length - 1];
     if (last && t < last.t) return;
     const row: Row = { t, x: x / 100, y: y / 100, z: z / 100, yaw: yawOf(yaw), anim };
+    // They hover: that step only says that they still play.
+    if (last && anim === ANIM.jump && isSame(last, row) && Math.abs(turnTo(last.yaw, row.yaw)) < yawOf(1.5)) row.yaw = last.yaw;
     // Two at the same moment (coming near and moving in one tick): the later one counts.
     if (last && t === last.t) this.rows[this.rows.length - 1] = row;
     else this.rows.push(row);

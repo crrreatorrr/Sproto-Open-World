@@ -233,6 +233,27 @@ describe("the room's clock", () => {
     expect(39_992 - shown).toBeCloseTo(450, 0);
   });
 
+  it('is not late after a step of one of the two clocks, nor stands still for it', () => {
+    // The room's clock jumps ahead, or the page's stood still while the computer slept. Then what the room said
+    // meanwhile may come in one go, with a frame in between or none.
+    for (const [step, waiting] of [[5000, 'nothing'], [30_000, 'nothing'], [6000, 'at once'], [30_000, 'at once'], [6000, 'over some frames']] as const) {
+      const clock = new RoomClock(), what = `${step} ms, waiting: ${waiting}`;
+      let sent = 0, ahead = 0, stood = 0, last = 0;
+      for (let now = 0; now < 30_000; now += 16) {
+        // What is on its way when the clock makes its step comes 50 ms after it was sent, as ever.
+        if (now === 10_000) ahead = step;
+        const until = now + ahead - 50, most = waiting === 'over some frames' ? 10 : Infinity;
+        if (now === 10_000 && waiting === 'nothing') sent = Math.floor(until / 200) * 200;
+        for (let n = 0; sent <= until && n < most; n++, sent += 200) clock.arrived(sent, now);
+        const shown = clock.advance(now, 16, 'normal')!;
+        if (now > 1000) stood = shown > last ? 0 : stood + 16;
+        expect(stood, what).toBeLessThan(200);
+        last = shown;
+        if (now > 11_000) expect(now + ahead - shown, `${what}, after ${now - 10_000} ms`).toBeLessThan(50 + 400 + 220);
+      }
+    }
+  });
+
   it('still takes its very first message right after one, or nobody would show', () => {
     const clock = new RoomClock();
     clock.excuse(8000);
