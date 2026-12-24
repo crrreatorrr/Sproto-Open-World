@@ -51,7 +51,9 @@ npm run test:e2e
 ```
 
 `test:e2e` needs Playwright's Chromium (`npx playwright install chromium`). It boots the game in
-headless Chromium and drives it with a simulated gamepad only. Headless Chromium (and CI) renders
+headless Chromium and drives it with a simulated gamepad only. CI runs its first six tests side by
+side, the camps in three parts. To run one part by hand: `node tests/e2e/camps.mjs --part 2/3`
+(without `--part` it takes every camp). Headless Chromium (and CI) renders
 on a software GPU, so long tasks during gameplay are reported there, not asserted. On a machine
 with a GPU, `SMOKE_STRICT_LONGTASKS=1 npm run test:e2e` opens a visible window and asserts them. World tests are
 off until the exhaustive world pass: `tests/world`, `tests/content/world-*` and

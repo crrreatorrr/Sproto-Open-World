@@ -3,15 +3,20 @@
  * the terrain and are drawn when you arrive, enemies far away are not drawn, the draw-call budget
  * holds at the busiest camps, and the Watchtower beacon can be lit from the ground.
  *
- *   node tests/e2e/camps.mjs [--shots dir]
+ *   node tests/e2e/camps.mjs [--shots dir] [--part 2/3]
+ *
+ * --part takes one part of the camps, so that CI can run the parts side by side. The last one lights the beacon.
  */
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
+import { partArg, partOf } from './parts.mjs';
 
 const args = process.argv.slice(2);
 const shots = args.includes('--shots') ? args[args.indexOf('--shots') + 1] : null;
 if (shots) mkdirSync(shots, { recursive: true });
+const [part, parts] = partArg(args);
+const title = parts > 1 ? `camps ${part}/${parts}` : 'camps';
 const DRAW_CALLS = 200;
 /** How far above or below the terrain a settled enemy may stand (m; wisps hover, props are kept off). */
 const GROUND_SLACK = 1.5;
@@ -91,8 +96,10 @@ const CAMPS = [
   // Bellmere's busiest camps (packs/bellmere.ts): the most draw calls in the world (QA PERF-01).
   ['bell_market_flock', 772, 184, 3], ['bell_tower_nest', 779, 273, 3], ['bell_canal_steps', 794, 248, 3],
 ];
+const camps = partOf(CAMPS, part, parts);
 
 try {
+  if (!camps.length) throw new Error(`no camps in part ${part}/${parts}: there are only ${CAMPS.length}`);
   await page.goto(server.resolvedUrls.local[0]);
   await page.waitForFunction(() => window.__qa?.ready && window.__qa.state().screen === 'screen-title', null, { timeout: 60000 });
   await press('down');
@@ -108,7 +115,7 @@ try {
   const farAtStart = s.enemies.filter((e) => Math.hypot(e.pos.x - s.player.pos.x, e.pos.z - s.player.pos.z) > 160);
   check(farAtStart.length > 30 && farAtStart.every((e) => !e.viewShown), 'enemies far from the village are not drawn', `${farAtStart.length} far away`);
 
-  for (const [id, x, z, count] of CAMPS) {
+  for (const [id, x, z, count] of camps) {
     // Stand 14 m south of the camp: inside view range, and clear of its members.
     await teleport(x, z - 14);
     await frames(30);
@@ -127,23 +134,25 @@ try {
     await shot(`camp-${id}`);
   }
 
-  // The Watchtower beacon stands on its prop: lit from the ground, with Y. This spot is 2 m south of
-  // it (objects reach 2.4 m). A Slinger close by can knock the player back or flinch them through
-  // the press, so each try starts again from the spot.
-  let offered = false, lit = false;
-  for (let i = 0; i < 6 && !lit; i++) {
-    await teleport(256, 268);
-    s = await state();
-    if (s.interact?.id !== 'watchtower_beacon') continue;
-    offered = true;
-    await press('y');
-    await frames(10);
-    s = await state();
-    lit = s.objects.find((o) => o.id === 'watchtower_beacon')?.used === true;
+  if (part === parts) {
+    // The Watchtower beacon stands on its prop: lit from the ground, with Y. This spot is 2 m south of
+    // it (objects reach 2.4 m). A Slinger close by can knock the player back or flinch them through
+    // the press, so each try starts again from the spot.
+    let offered = false, lit = false;
+    for (let i = 0; i < 6 && !lit; i++) {
+      await teleport(256, 268);
+      s = await state();
+      if (s.interact?.id !== 'watchtower_beacon') continue;
+      offered = true;
+      await press('y');
+      await frames(10);
+      s = await state();
+      lit = s.objects.find((o) => o.id === 'watchtower_beacon')?.used === true;
+    }
+    check(offered, 'the beacon offers its prompt from the ground', offered ? '' : JSON.stringify(s.interact));
+    check(lit, 'Y lights the beacon');
+    await shot('beacon-lit');
   }
-  check(offered, 'the beacon offers its prompt from the ground', offered ? '' : JSON.stringify(s.interact));
-  check(lit, 'Y lights the beacon');
-  await shot('beacon-lit');
 
   check(errors.length === 0, 'no console errors', errors.slice(0, 3).join(' | '));
 } catch (err) {
@@ -154,5 +163,5 @@ try {
   await browser.close();
   await server.close();
 }
-console.log(failures ? `camps: ${failures} failure(s)` : 'camps: all checks passed');
+console.log(failures ? `${title}: ${failures} failure(s)` : `${title}: all checks passed`);
 process.exit(failures ? 1 : 0);
