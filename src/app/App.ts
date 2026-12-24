@@ -60,6 +60,7 @@ import { Viewmodel } from '../render/views/Viewmodel';
 import { WorldViews, enemyDef } from '../render/views/WorldViews';
 import { newerSave, readDiskSave, writeDiskSave } from '../save/DiskSave';
 import { dungeonReturnSave, overworldUrl } from '../save/dungeonReturn';
+import { deviceStaysOnce } from '../save/deviceNote';
 import { bindExitSave } from '../save/exitSave';
 import { saveSummary } from '../save/keptCopies';
 import { holdForHubVisit, loadSave, saveSlot, writeSave } from '../save/slot';
@@ -276,6 +277,8 @@ export class App {
   private hubLink: HubLink | null = null;
   /** Toasts a cloud save the hub refused for good, once per refusal (QA OW-025). */
   private readonly syncNotices = new SyncNotices();
+  /** What the title has to tell about the account (`tellHub`), until a session starts. */
+  private hubNews: string[] = [];
   /** The "played on another device" choice's panel id while it is up (QA OW-ON-001). */
   private conflictPanel = 0;
   /** "Load the newer save" is tearing the stale session down: nothing of it is saved or asked again. */
@@ -416,6 +419,7 @@ export class App {
       },
       quitToTitle: () => this.quitFromMenu(),
       returnToHub: () => this.returnToHub(),
+      signIn: () => this.signIn(),
       saveOwner: () => saveSlot.owner(),
       leaveWarning: () => (MODE === 'dungeon' && this.sim ? LEAVE_RUN : null),
       openPvp: () => {
@@ -473,10 +477,7 @@ export class App {
       quitToTitle: () => {
         if (MODE !== 'dungeon') return this.quitFromMenu();
         // This menu has no room for the pause menu's warning: it is asked instead.
-        this.panels.showChoice(LEAVE_RUN, [
-          { label: 'Stay', run: () => this.panels.hideError() },
-          { label: 'Leave the dungeon', run: () => this.quitFromMenu() },
-        ]);
+        this.askLeaveRun(() => this.quitFromMenu());
       },
       openSettings: () => this.menus.openSettings(),
     });
@@ -947,6 +948,8 @@ export class App {
   async play(save: SaveFile | null = null, cls: ClassId = 'wizard', godCarry = false): Promise<void> {
     if (this.state === 'loading') return;
     this.state = 'loading';
+    this.hubNews = [];
+    this.showHub();
     this.nav.reset(null);
     this.panels.showVeil('Loading…');
     try {
@@ -2760,11 +2763,15 @@ export class App {
       .then(async (m) => {
         const visit = m.pageHubVisit();
         this.hubLink = visit.link;
-        const show = () => this.showHub();
+        const show = () => {
+          this.showHub();
+          this.sayHubState();
+        };
         visit.link.subscribe(show);
         show();
         const link = await visit.ready;
         await saveSlot.followHub(link);
+        if (link.status === 'connected' && saveSlot.owner() === 'account' && this.state === 'title') this.tellHub(deviceStaysOnce());
         // The title now shows that owner's save (the account's, or this browser's).
         if (this.state === 'title' && SAVED_MODE) this.readSave();
         show();
@@ -2793,17 +2800,31 @@ export class App {
       sync: saveSlot.sync(),
       refusal: saveSlot.refusal(),
       blocked: !saveSlot.storable(),
+      signIn: link?.signInLabel ?? '',
+      ended: link?.endedText ?? '',
+      news: this.hubNews.join(' '),
     });
+  }
+
+  /** The end of the hub session, or a refusal, is toasted in play, once each (the title and the pause menu say it there). */
+  private sayHubState(): void {
+    if (this.state !== 'playing') return;
+    const toast = this.syncNotices.next({ owner: saveSlot.owner(), sync: saveSlot.sync(), refusal: saveSlot.refusal(), ended: this.hubLink?.endedText });
+    if (toast) this.hud.toast(toast);
+  }
+
+  /** Something about the account that asks nothing: a line on the title, else a toast. */
+  private tellHub(text: string): void {
+    if (!text) return;
+    if (this.state !== 'title') return this.hud.toast(text);
+    this.hubNews.push(text);
+    this.showHub();
   }
 
   /** The save slot changed: the chip, a refusal's toast, and a save played on elsewhere. */
   private onSaveSlot(): void {
     this.showHub();
-    // A refusal is toasted in play (the title's chip and the pause menu say it there), once per refusal.
-    if (this.state === 'playing') {
-      const toast = this.syncNotices.next({ owner: saveSlot.owner(), sync: saveSlot.sync(), refusal: saveSlot.refusal() });
-      if (toast) this.hud.toast(toast);
-    }
+    this.sayHubState();
     if (!saveSlot.conflict()) return;
     // At the title nothing is in play: the title just shows the newer save.
     if (this.state === 'title' && SAVED_MODE) this.readSave();
@@ -2892,6 +2913,36 @@ export class App {
     saveSlot.flushOnExit();
     if (link) link.exitToHub();
     else window.location.assign(`/hub/#from=sproto-open-world`); // the link module failed to load
+  }
+
+  /**
+   * Sign in, or Create account (title and pause): save the game in play first, as Return to Hub does,
+   * then leave for the hub's sign-in screen. A dungeon run would be lost, so it is asked about first.
+   */
+  private signIn(): void {
+    if (MODE === 'dungeon' && this.sim) {
+      return this.askLeaveRun(() => {
+        this.panels.hideError();
+        void this.leaveForSignIn();
+      });
+    }
+    const playing = !!this.sim && (this.state === 'playing' || this.state === 'paused');
+    this.saveThen(playing, () => this.signIn(), () => void this.leaveForSignIn(), () => void this.leaveForSignIn());
+  }
+
+  private async leaveForSignIn(): Promise<void> {
+    const link = await this.connectHub();
+    saveSlot.flushOnExit();
+    // Back from a dungeon's page the player stands in the overworld: that run is over.
+    link?.signIn(MODE === 'dungeon' ? new URL(overworldUrl(window.location.href)).search : undefined);
+  }
+
+  /** Leaving ends this dungeon run: only the player's yes does it. */
+  private askLeaveRun(leave: () => void): void {
+    this.panels.showChoice(LEAVE_RUN, [
+      { label: 'Stay', run: () => this.panels.hideError() },
+      { label: 'Leave the dungeon', run: leave },
+    ]);
   }
 
   // --- Hub feedback window (src/hub/feedback.ts) -----------------------------------------------------

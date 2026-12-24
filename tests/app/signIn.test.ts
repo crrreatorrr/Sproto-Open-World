@@ -1,0 +1,167 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { migrate } from '../../src/save/migrations';
+import { SAVE_KEY, SAVE_SCHEMA, type SaveFile } from '../../src/save/schema';
+
+/**
+ * Leaving for the hub's sign-in screen (App.signIn), on App's real methods over
+ * stand-ins, as in saveFlow.test.ts: the game in play is saved first, a save that was refused is asked
+ * about, and a dungeon run is only left on the player's word.
+ */
+const data = new Map<string, string>();
+let full = false;
+const storage = {
+  getItem: (k: string) => data.get(k) ?? null,
+  setItem: (k: string, v: string) => {
+    if (full) throw new Error('QuotaExceededError');
+    data.set(k, v);
+  },
+  removeItem: (k: string) => void data.delete(k),
+};
+const fixture = (): SaveFile => migrate(JSON.parse(fs.readFileSync(path.join(__dirname, '../save/fixtures', `save-v${SAVE_SCHEMA}.json`), 'utf8')));
+let clock = Date.parse('2026-12-21T10:00:00.000Z');
+const saveWith = (sprouts: number): SaveFile => ({ ...fixture(), savedAt: new Date((clock += 1000)).toISOString(), player: { ...fixture().player, sprouts } });
+const stored = () => JSON.parse(data.get(SAVE_KEY)!).player.sprouts;
+
+type Choice = { label: string; run: () => void };
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Any = any;
+
+/** App's own module, loaded on the page `search`. */
+async function loadApp(search: string) {
+  const location = { search, hash: '', href: `http://game.test/${search}`, origin: 'http://game.test', pathname: '/', assign() {} };
+  vi.stubGlobal('location', location);
+  vi.stubGlobal('window', { location, addEventListener() {}, setTimeout, clearTimeout, setInterval, clearInterval, devicePixelRatio: 1, matchMedia: () => ({ matches: false, addEventListener() {} }) });
+  vi.resetModules();
+  const App: Any = (await import('../../src/app/App')).App;
+  const { saveSlot, loadSave } = await import('../../src/save/slot');
+  return { App, saveSlot, loadSave };
+}
+type Page = Awaited<ReturnType<typeof loadApp>>;
+
+function make({ App, saveSlot, loadSave }: Page, sprouts: number) {
+  loadSave();
+  let panel: Choice[] = [];
+  let question = '';
+  const link = { signIn: vi.fn(), signInLabel: '', endedText: '' };
+  const a: Any = Object.create(App.prototype);
+  Object.assign(a, {
+    state: 'paused', saves: 0, conflictPanel: 0, afterConflict: null, droppingSession: false, godUsed: false, diskSave: false, hubNews: [],
+    diskReady: Promise.resolve(), hubLink: link, hubLoad: Promise.resolve(link), connectHub: async () => link,
+    stream: { region: { manifest: { id: 'sproutvale' } } },
+    sim: { playerEntity: () => ({}), toSave: (meta: object) => ({ ...saveWith(sprouts), ...meta }) },
+    input: { locked: false }, rpgHud: { saved() {} }, hud: { toast: vi.fn() }, menus: { setSave() {}, setHub: vi.fn(), title: {} },
+    panels: {
+      errorOpen: false,
+      showChoice(text: string, c: Choice[]) {
+        question = text;
+        panel = c;
+        this.errorOpen = true;
+        return 1;
+      },
+      hideError() {
+        this.errorOpen = false;
+      },
+    },
+  });
+  const press = (label: string) => panel.find((c) => c.label === label)!.run();
+  return { a, link, press, saveSlot, asked: () => (a.panels.errorOpen ? { question, answers: panel.map((c) => c.label) } : null) };
+}
+const settled = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+let world: Page;
+let dungeon: Page;
+beforeAll(async () => {
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
+  vi.stubGlobal('localStorage', storage);
+  vi.stubGlobal('__BUILD_ID__', 'test');
+  world = await loadApp('');
+  dungeon = await loadApp('?dungeon=L01&shrine=x&seed=3');
+}, 120_000);
+afterAll(() => vi.unstubAllGlobals());
+beforeEach(() => {
+  data.clear();
+  full = false;
+  data.set(SAVE_KEY, JSON.stringify(saveWith(100)));
+});
+
+describe('Sign in', () => {
+  it('saves the game in play first, then leaves for this same address', async () => {
+    const { a, link, asked } = make(world, 1500);
+    link.signIn.mockImplementation(() => expect(stored()).toBe(1500));
+    a.signIn();
+    await settled();
+    expect(asked()).toBeNull();
+    expect(link.signIn.mock.calls).toEqual([[undefined]]);
+  });
+
+  it('at the title there is nothing to save', async () => {
+    const { a, link } = make(world, 1500);
+    Object.assign(a, { sim: null, state: 'title' });
+    a.signIn();
+    await settled();
+    expect(stored()).toBe(100);
+    expect(link.signIn).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits for the answer when another tab played on', async () => {
+    const { a, link, asked, press } = make(world, 1500);
+    data.set(SAVE_KEY, JSON.stringify(saveWith(800)));
+    a.signIn();
+    await settled();
+    expect(asked()?.answers).toEqual(['Load the newer save', 'Keep playing this one']);
+    expect(link.signIn).not.toHaveBeenCalled();
+    press('Keep playing this one');
+    await settled();
+    expect(stored()).toBe(1500);
+    expect(link.signIn).toHaveBeenCalledTimes(1);
+  });
+
+  it('a save the browser refused is asked about: Stay stays', async () => {
+    const { a, link, asked, press } = make(world, 1500);
+    full = true;
+    a.signIn();
+    await settled();
+    expect(asked()?.question).toMatch(/what you earned since the last save is lost/);
+    expect(link.signIn).not.toHaveBeenCalled();
+    press('Stay');
+    await settled();
+    expect(link.signIn).not.toHaveBeenCalled();
+    a.signIn();
+    press('Leave without saving');
+    await settled();
+    expect(link.signIn).toHaveBeenCalledTimes(1);
+  });
+
+  it('a dungeon run is left only on the player’s word, and the way back is the overworld', async () => {
+    const { a, link, asked, press } = make(dungeon, 1500);
+    a.signIn();
+    await settled();
+    expect(asked()?.question).toMatch(/Leaving now ends this dungeon run/);
+    expect(link.signIn).not.toHaveBeenCalled();
+    press('Stay');
+    await settled();
+    expect(asked()).toBeNull();
+    expect(link.signIn).not.toHaveBeenCalled();
+    a.signIn();
+    press('Leave the dungeon');
+    await settled();
+    expect(link.signIn.mock.calls).toEqual([['?seed=3']]);
+  });
+});
+
+describe('what the hub has to tell', () => {
+  it('news is a line on the title and a toast in play', () => {
+    const { a } = make(world, 1500);
+    a.tellHub('');
+    expect(a.hud.toast).not.toHaveBeenCalled();
+    a.tellHub('one');
+    expect(a.hud.toast.mock.calls).toEqual([['one']]);
+    a.state = 'title';
+    a.tellHub('two');
+    a.tellHub('three');
+    expect(a.hud.toast).toHaveBeenCalledTimes(1);
+    expect(a.menus.setHub).toHaveBeenLastCalledWith(expect.objectContaining({ news: 'two three' }));
+  });
+});
