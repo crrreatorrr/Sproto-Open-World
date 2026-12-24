@@ -162,10 +162,13 @@ nothing of this shows). Someone who plays without an account has **Sign in** on 
 pause menu, a hub guest has **Create account**. Both save first, go to the hub's own sign-in screen
 and come back to the same address; a dungeon run would be lost, so the game asks before it leaves
 one, and comes back to the overworld. `src/main.ts` lets the SDK put that address back before the app
-loads and reads it. When a hub session ends during play, the game says so once, in the hub's words,
-and in the title and the pause menu as long as it lasts. After six hours, or when another game was
-opened, it goes on saving to the account. After a sign-out it keeps playing and saving in this browser,
-under that account, and the next sign-in brings it to the cloud.
+loads and reads it. When a hub session ends during play, the game says so once, and in the title and
+the pause menu as long as it lasts. After six hours, or when another game was opened, it goes on
+saving to the account. After a sign-out it keeps playing and saving in this browser, under that
+account, and the next sign-in brings it to the cloud. The words are the hub's, as long as they are
+true: they say "saved" only while no cloud save is failing, and "on this device" only while this
+browser stores the save (`sessionEndedText`, `src/hub/sdkNext.ts`). When that changes, the game says
+the new words once.
 
 **Pet Scrapjaw** (`src/hub/scrapjawPet.ts`) is this game's own item on the hub. An account whose save
 has the beaten Scrapjaw gets it, whether the win is new, old or from another device. The game says

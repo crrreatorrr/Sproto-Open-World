@@ -45,7 +45,7 @@ function make({ App, saveSlot, loadSave }: Page, sprouts: number) {
   loadSave();
   let panel: Choice[] = [];
   let question = '';
-  const link = { signIn: vi.fn(), pet: { check: vi.fn(async () => {}) }, signInLabel: '', endedText: '' };
+  const link = { signIn: vi.fn(), pet: { check: vi.fn(async () => {}) }, signInLabel: '', endedText: () => '' };
   const a: Any = Object.create(App.prototype);
   Object.assign(a, {
     state: 'paused', saves: 0, conflictPanel: 0, afterConflict: null, droppingSession: false, godUsed: false, diskSave: false, hubNews: [],
@@ -149,6 +149,29 @@ describe('Sign in', () => {
     press('Leave the dungeon');
     await settled();
     expect(link.signIn.mock.calls).toEqual([['?seed=3']]);
+  });
+});
+
+describe('the end of a hub session', () => {
+  it('the title and the pause menu go by where the save is now: a write this browser refused changes the words', async () => {
+    const { a, link, saveSlot } = make(world, 1500);
+    link.endedText = ((safe: { here: boolean }) => (safe.here ? 'kept here' : 'kept nowhere')) as never;
+    const heard = saveSlot.subscribe(() => a.onSaveSlot());
+    const shown = () => a.menus.setHub.mock.lastCall[0];
+    expect(a.writeSaveNow()).toBe('saved');
+    a.showHub();
+    expect(shown()).toMatchObject({ ended: 'kept here', blocked: false });
+    full = true;
+    expect(a.writeSaveNow()).toBe('failed');
+    expect(shown()).toMatchObject({ ended: 'kept nowhere', blocked: true });
+    full = false;
+    expect(a.writeSaveNow()).toBe('saved');
+    expect(shown()).toMatchObject({ ended: 'kept here', blocked: false });
+    // While a visit settles, nobody knows where the save is: nothing is said about it.
+    saveSlot.hold();
+    expect(shown()).toMatchObject({ owner: 'pending', ended: '' });
+    heard();
+    await saveSlot.followHub(null);
   });
 });
 

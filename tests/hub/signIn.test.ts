@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HUB_GAME_ID } from '../../src/hub/config';
 import { CREATE_ACCOUNT_LABEL, SIGN_IN_LABEL, beginPageVisit, startHub, type HubApi, type HubLink } from '../../src/hub/link';
-import type { HubSessionState } from '../../src/hub/sdkNext';
+import { ENDED_KEPT_NOWHERE, ENDED_NOT_IN_ACCOUNT, type HubSessionState } from '../../src/hub/sdkNext';
 
 /**
  * Signing in from the game, and how a session ends (src/hub/link.ts), on a stand-in for SDK 0.17.0:
@@ -46,6 +46,8 @@ function sdk(opts: { v17?: boolean; usn?: string; guest?: boolean; state?: HubSe
   return { api, init, signIn, end: (to: HubSessionState) => tell((state = to)) };
 }
 const connect = (api: HubApi): Promise<HubLink> => startHub({ api, starting: true, navigate: () => {} }).ready;
+/** The save is where the SDK's words say: this browser keeps it, and the account gets it. */
+const SAFE = { here: true, cloud: true };
 const closed = () => Object.assign(new Error('session_closed'), { code: 'session_closed' });
 
 afterEach(() => {
@@ -116,7 +118,8 @@ describe('the end of a session', () => {
     const seen = vi.fn();
     link.subscribe(seen);
     end(EXPIRED);
-    expect(link).toMatchObject({ status: 'connected', bankable: true, playerId: 'p1', endedText: 'ended, saved', signInLabel: SIGN_IN_LABEL });
+    expect(link).toMatchObject({ status: 'connected', bankable: true, playerId: 'p1', signInLabel: SIGN_IN_LABEL });
+    expect(link.endedText(SAFE)).toBe('ended, saved');
     expect(seen).toHaveBeenCalled();
     // A refusal of the economy a moment before or after it does not stop the saves.
     expect(link.noteSessionError(closed())).toBe(false);
@@ -133,7 +136,8 @@ describe('the end of a session', () => {
     const { api, end } = sdk();
     const link = await connect(api);
     end(SIGNED_OUT);
-    expect(link).toMatchObject({ status: 'error', bankable: false, playerId: 'p1', code: 'session_closed', endedText: 'ended, on this device', signInLabel: SIGN_IN_LABEL });
+    expect(link).toMatchObject({ status: 'error', bankable: false, playerId: 'p1', code: 'session_closed', signInLabel: SIGN_IN_LABEL });
+    expect(link.endedText(SAFE)).toBe('ended, on this device');
     expect(link.noteSessionError(closed())).toBe(true);
   });
 
@@ -141,20 +145,40 @@ describe('the end of a session', () => {
     const { api } = sdk({ session: false, state: GONE_AT_LOAD });
     const over = { status: 'offline', bankable: false, playerId: null, signInLabel: SIGN_IN_LABEL };
     // Not the words of a sign-out on an open page: this page's progress goes to no account later.
-    expect(await connect(api)).toMatchObject({ ...over, endedText: 'ended before this page' });
+    const link = await connect(api);
+    expect(link).toMatchObject(over);
+    expect(link.endedText(SAFE)).toBe('ended before this page');
     // An SDK that has no words of its own for it.
     next.ended = { saved: 'ended, saved', device: 'ended, on this device' };
-    expect(await connect(api)).toMatchObject({ ...over, endedText: 'ended, on this device' });
+    expect(link.endedText(SAFE)).toBe('ended, on this device');
+  });
+
+  it('the words never say more than is true: not “saved” before the account has it, not “on this device” where nothing is stored', async () => {
+    const words = async (state: HubSessionState, here: boolean, cloud: boolean) => (await connect(sdk({ state }).api)).endedText({ here, cloud });
+    expect(await words(EXPIRED, true, false)).toBe(ENDED_NOT_IN_ACCOUNT);
+    expect(await words(EXPIRED, false, false)).toBe(ENDED_KEPT_NOWHERE);
+    // The account has it: a browser that stores nothing does not matter.
+    expect(await words(EXPIRED, false, true)).toBe('ended, saved');
+    for (const cloud of [true, false]) {
+      expect(await words(SIGNED_OUT, true, cloud)).toBe('ended, on this device');
+      expect(await words(SIGNED_OUT, false, cloud)).toBe(ENDED_KEPT_NOWHERE);
+      expect(await words(GONE_AT_LOAD, false, cloud)).toBe(ENDED_KEPT_NOWHERE);
+    }
+    expect(await words(LIVE, false, false)).toBe('');
+    expect(ENDED_NOT_IN_ACCOUNT + ENDED_KEPT_NOWHERE).not.toMatch(/progress is saved\. Sign|kept on this device/);
   });
 
   it('a session that had ended before a reload is told at once', async () => {
-    expect(await connect(sdk({ state: EXPIRED }).api)).toMatchObject({ bankable: true, endedText: 'ended, saved' });
+    const link = await connect(sdk({ state: EXPIRED }).api);
+    expect(link.bankable).toBe(true);
+    expect(link.endedText(SAFE)).toBe('ended, saved');
   });
 
   it('with SDK 0.16.1 a dead session is an error, as before', async () => {
     const link = await connect(sdk({ v17: false }).api);
     expect(link.noteSessionError(new Error('save_too_large'))).toBe(false);
     expect(link.noteSessionError(closed())).toBe(true);
-    expect(link).toMatchObject({ status: 'error', bankable: false, endedText: '', signInLabel: '' });
+    expect(link).toMatchObject({ status: 'error', bankable: false, signInLabel: '' });
+    expect(link.endedText(SAFE)).toBe('');
   });
 });

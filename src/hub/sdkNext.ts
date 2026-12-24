@@ -21,6 +21,16 @@ export type HubSessionState =
    */
   | { status: 'ended'; savesContinue: boolean; atLoad?: boolean };
 
+export type HubSessionEnd = Extract<HubSessionState, { status: 'ended' }>;
+
+/** Where the player's progress is safe (src/save/slot.ts `safe`): what may be said when the session ends goes by it. */
+export interface ProgressSafe {
+  /** This browser has it: its storage works, and the last write went in. */
+  here: boolean;
+  /** Nothing keeps it from the account's cloud save: no send has failed since the last one that arrived. */
+  cloud: boolean;
+}
+
 /** `init`'s answer, with what 0.17.0 adds to it. */
 export type HubInit = Awaited<ReturnType<HubSdk['init']>> & {
   account?: { guest?: boolean };
@@ -55,11 +65,23 @@ export function canSignInHere(api: HubSdkNext): boolean {
   return typeof (sdk as unknown as CoreNext).beginHubVisit === 'function' && typeof api.signIn === 'function';
 }
 
-/** The words every game shows when a session ends ('' with an SDK that has none). The one place that picks them. */
-export function sessionEndedText(state: HubSessionState): string {
-  if (state.status !== 'ended') return '';
+/** This game's own words where none of the SDK's would be true: they all say that the progress is saved somewhere. */
+export const ENDED_NOT_IN_ACCOUNT = 'Your hub session has ended. Your latest progress is on this browser and not in your account yet. Sign in again to keep earning rewards.';
+export const ENDED_KEPT_NOWHERE = 'Your hub session has ended, and this browser keeps no progress: what you play now is lost when you leave. After you sign in again, your progress is saved.';
+
+/**
+ * The words for an ended session ('' with an SDK that has none), and the one place that picks them: the
+ * toast, the title and the pause menu all show these. `savesContinue` says that later saves go on, not
+ * that the last one arrived, and `device` that this browser keeps it, which one with full or blocked
+ * storage does not. So they go by where the progress is `safe` now.
+ */
+export function sessionEndedText(state: HubSessionEnd, safe: ProgressSafe): string {
   const text = (sdk as unknown as CoreNext).SESSION_ENDED_TEXT;
-  return text?.[state.savesContinue ? 'saved' : state.atLoad ? 'loaded' : 'device'] ?? text?.device ?? '';
+  if (!text) return '';
+  if (state.savesContinue && safe.cloud) return text.saved;
+  if (!safe.here) return ENDED_KEPT_NOWHERE;
+  if (state.savesContinue) return ENDED_NOT_IN_ACCOUNT;
+  return (state.atLoad && text.loaded) || text.device;
 }
 
 /** An item the hub confirmed, with the SDK's line about it: "You earned X. Use it in ...". */

@@ -2,7 +2,7 @@ import { createHubSdk, isGameId, type HubSdk, type HubSessionInfo } from '@metav
 import { hubVisitStarting } from '@metaverse/hub-sdk/progress';
 import { HUB_GAME_ID } from './config';
 import { ScrapjawPet } from './scrapjawPet';
-import { beginVisit, canSignInHere, sessionEndedText, type HubInit, type HubSdkNext, type HubSessionState } from './sdkNext';
+import { beginVisit, canSignInHere, sessionEndedText, type HubInit, type HubSdkNext, type HubSessionEnd, type HubSessionState, type ProgressSafe } from './sdkNext';
 import { pageServerKey } from './serverKey';
 
 /**
@@ -145,8 +145,8 @@ export class HubLink {
   code: string | null = null;
   /** `init`'s answer for this session: the account, and the items it had as the page loaded. */
   init: HubInit | null = null;
-  /** The hub's words once this page's session has ended ('' while it lives, and with SDK 0.16.1). */
-  endedText = '';
+  /** How this page's session ended (null while it lives, and with SDK 0.16.1, which cannot say). */
+  ended: HubSessionEnd | null = null;
   /** This game's own item, for the account's save. */
   readonly pet = new ScrapjawPet(this);
   private guest = false;
@@ -218,9 +218,14 @@ export class HubLink {
    * browser under that account (src/save/slot.ts), never in the browser's own save.
    */
   noteSessionState(state: HubSessionState): void {
-    this.endedText = sessionEndedText(state);
+    this.ended = state.status === 'ended' ? state : null;
     if (this.bankable && state.status === 'ended' && !state.savesContinue) this.fail(Object.assign(new Error('session_closed'), { code: 'session_closed' }));
     else this.emit();
+  }
+
+  /** What the player is told once the session has ended ('' while it lives), as true as the save is now. */
+  endedText(safe: ProgressSafe): string {
+    return this.ended ? sessionEndedText(this.ended, safe) : '';
   }
 
   /** This SDK says itself when a session ends (0.17.0): `endedText`, not a refused save, tells the player. */
@@ -234,7 +239,7 @@ export class HubLink {
    */
   get signInLabel(): string {
     if (!this.settled || !this.api || !canSignInHere(this.api)) return '';
-    if (!this.bankable || this.endedText) return SIGN_IN_LABEL;
+    if (!this.bankable || this.ended) return SIGN_IN_LABEL;
     return this.guest ? CREATE_ACCOUNT_LABEL : '';
   }
 

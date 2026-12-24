@@ -235,6 +235,18 @@ describe('one login: signing in from the menus, and the end of a session', () =>
     expect(texts(menus.pause)).toMatch(/save too large/);
   });
 
+  it('a refused save is not “kept on this browser” where nothing is stored', () => {
+    const { menus, nav } = makeMenus(() => 'account');
+    const refused: HubChip = { ...chip, status: 'connected', label: 'sprout', owner: 'account', sync: 'error', refusal: 'save_too_large' };
+    nav.reset(menus.pause);
+    menus.setHub(refused);
+    expect(texts(menus.pause)).toMatch(/kept on this browser/);
+    expect(hubChipText(refused)).toMatch(/kept on this browser/);
+    menus.setHub({ ...refused, blocked: true });
+    expect(texts(menus.pause)).toMatch(/save too large.*full or blocked/);
+    expect(texts(menus.pause) + hubChipText({ ...refused, blocked: true })).not.toMatch(/kept on this browser/);
+  });
+
   it('the title tells the news about the account, with what it says about the save', () => {
     const { menus, nav } = makeMenus(() => 'account');
     nav.reset(menus.title);

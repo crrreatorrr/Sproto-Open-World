@@ -2794,6 +2794,7 @@ export class App {
   private showHub(): void {
     const link = this.hubLink;
     const owner = saveSlot.owner();
+    const safe = saveSlot.safe();
     this.menus.setHub({
       // Before the hub module loads, a held visit is already signing in.
       status: link ? link.status : owner === 'pending' ? 'connecting' : 'offline',
@@ -2802,9 +2803,10 @@ export class App {
       owner,
       sync: saveSlot.sync(),
       refusal: saveSlot.refusal(),
-      blocked: !saveSlot.storable(),
+      blocked: !safe.here,
       signIn: link?.signInLabel ?? '',
-      ended: link?.endedText ?? '',
+      // While a visit settles, nobody knows yet where the save is.
+      ended: (owner !== 'pending' && link?.endedText(safe)) || '',
       news: this.hubNews.join(' '),
     });
   }
@@ -2813,7 +2815,8 @@ export class App {
   private sayHubState(): void {
     if (this.state !== 'playing') return;
     const link = this.hubLink;
-    const toast = this.syncNotices.next({ owner: saveSlot.owner(), sync: saveSlot.sync(), refusal: saveSlot.refusal(), ended: link?.endedText, tellsEnd: link?.tellsEnd });
+    const safe = saveSlot.safe();
+    const toast = this.syncNotices.next({ owner: saveSlot.owner(), sync: saveSlot.sync(), refusal: saveSlot.refusal(), here: safe.here, ended: link?.endedText(safe), tellsEnd: link?.tellsEnd });
     if (toast) this.hud.toast(toast);
   }
 

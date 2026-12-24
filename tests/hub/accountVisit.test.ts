@@ -5,12 +5,13 @@ import { hubVisitStarting } from '@metaverse/hub-sdk/progress';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { HubLink } from '../../src/hub/link';
 import { NOT_CONFIRMED, SCRAPJAW_PET } from '../../src/hub/scrapjawPet';
-import { loadGoals } from '../../src/hub/sdkNext';
+import { ENDED_KEPT_NOWHERE, ENDED_NOT_IN_ACCOUNT, loadGoals } from '../../src/hub/sdkNext';
 import { normalizeAccountSave } from '../../src/save/accountSave';
 import { DEVICE_STAYS } from '../../src/save/deviceNote';
 import { migrate } from '../../src/save/migrations';
 import { SAVE_BAK_KEY, SAVE_KEY, SAVE_SCHEMA, type SaveFile } from '../../src/save/schema';
 import type { SaveSlot } from '../../src/save/slot';
+import { refusalText } from '../../src/save/syncNotice';
 import { beginMockVisit, createMockHub, type MockHub, type MockPage } from './mockHub';
 
 /**
@@ -310,6 +311,71 @@ describe.skipIf(!createMockHub)('one login on the mock hub', () => {
       expect(cloud()?.player.sprouts).toBe(21);
       expect(panels).toEqual([]);
       expect(disk.get(SAVE_KEY)).toBe(before);
+    });
+
+    it('run out while the cloud cannot be reached: never “saved” before the account has it, and said again once it has', async () => {
+      await visit();
+      start();
+      await saveWith({ sprouts: 10 });
+      cut = ['save.put', 'save.get', 'profile.get'];
+      await saveWith({ sprouts: 20 });
+      hub.advance(7 * HOUR);
+      await settle(7 * HOUR);
+      await saveWith({ sprouts: 30 });
+      expect(cloud()?.player.sprouts).toBe(10);
+      expect(chip.ended).toBe(ENDED_NOT_IN_ACCOUNT);
+      // Every retry fails the same way: once is enough.
+      expect(toasts).toEqual([ENDED_NOT_IN_ACCOUNT]);
+      cut = [];
+      await settle(200_000);
+      expect(cloud()?.player.sprouts).toBe(30);
+      expect(chip.ended).toMatch(/Your progress is saved\./);
+      expect(toasts).toEqual([ENDED_NOT_IN_ACCOUNT, chip.ended]);
+    });
+
+    it('run out while the hub refuses the save: the refusal and the end do not contradict each other', async () => {
+      await visit();
+      start();
+      await saveWith({ sprouts: 10 });
+      hub.fail('save.put', { error: 'save_too_large' }, 9999);
+      await saveWith({ sprouts: 20 });
+      hub.advance(7 * HOUR);
+      await settle(7 * HOUR);
+      await saveWith({ sprouts: 30 });
+      expect(cloud()?.player.sprouts).toBe(10);
+      expect(chip.ended).toBe(ENDED_NOT_IN_ACCOUNT);
+      expect(toasts).toEqual([refusalText('save_too_large'), ENDED_NOT_IN_ACCOUNT]);
+    });
+
+    it.each(['from the start', 'only later'])('signed out where the browser stores nothing, %s: never “kept on this device”', async (when) => {
+      const storage = globalThis.localStorage;
+      const stored = storage.setItem;
+      const refuse = () => { throw new Error('QuotaExceededError'); };
+      if (when === 'from the start') storage.setItem = refuse;
+      await visit();
+      start();
+      await saveWith({ sprouts: 10 });
+      await signOutElsewhere();
+      storage.setItem = refuse;
+      expect(await saveWith({ sprouts: 20 })).toBe('failed');
+      expect(cloud()?.player.sprouts).toBe(10);
+      expect(chip.ended).toBe(ENDED_KEPT_NOWHERE);
+      const kept = toasts.filter((t) => /kept on this/.test(t));
+      // While the storage still worked, it was true.
+      expect(kept).toHaveLength(when === 'only later' ? 1 : 0);
+      expect(toasts.filter((t) => t === ENDED_KEPT_NOWHERE)).toHaveLength(1);
+      // There is room again: the next save is stored, and the words follow.
+      storage.setItem = stored;
+      expect(await saveWith({ sprouts: 21 })).toBe('saved');
+      expect(chip.ended).toMatch(/kept on this device until you sign in/);
+    });
+
+    it('a page that loads after a sign-out in a browser that stores nothing does not say “kept on this device”', async () => {
+      const page = await visit();
+      await hub.plaza().rpc('account.sign_out');
+      globalThis.localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
+      await load(page.reload());
+      expect(chip).toMatchObject({ owner: 'device', signIn: 'Sign in', ended: ENDED_KEPT_NOWHERE });
     });
 
     it('a save refused a moment before the reason is known is not told as something else', async () => {

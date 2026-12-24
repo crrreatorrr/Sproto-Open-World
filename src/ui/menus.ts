@@ -65,11 +65,11 @@ export interface HubChip {
   sync: 'local' | 'syncing' | 'synced' | 'offline' | 'error';
   /** Why the cloud refused the save, when `sync` is `error` (QA OW-025). */
   refusal?: string | null;
-  /** This browser keeps nothing: its storage is blocked (QA APP-11). */
+  /** This browser does not keep the save: its storage is full or blocked (QA APP-11). */
   blocked?: boolean;
   /** The sign-in button's words; none, no button (src/hub/link.ts `signInLabel`). */
   signIn?: string;
-  /** The hub's words once the session has ended (`endedText`). */
+  /** The words for a session that has ended (`endedText`). */
   ended?: string;
   /** What the title has to tell about the account: this device's own game, an item from the hub. */
   news?: string;
@@ -87,7 +87,8 @@ const SYNC_TEXT: Record<HubChip['sync'], string> = {
 export function hubChipText(h: HubChip): string {
   if (h.status === 'connecting' || h.owner === 'pending') return 'Signing in to the hub…';
   const account = h.status === 'error' ? `Hub: ${h.error === 'timeout' ? 'no answer' : h.error === 'session_closed' ? 'visit ended' : h.error || 'error'}` : h.status === 'offline' ? 'Not signed in' : h.label;
-  const where = h.owner === 'account' ? SYNC_TEXT[h.sync] : h.blocked ? "can't save: this browser's storage is blocked" : 'saves on this browser';
+  const where = h.owner === 'account' ? (h.blocked && h.sync === 'error' ? "cloud save failed, and this browser's storage is full or blocked" : SYNC_TEXT[h.sync])
+    : h.blocked ? "can't save: this browser's storage is full or blocked" : 'saves on this browser';
   return where ? `${account} · ${where}` : account;
 }
 
@@ -311,7 +312,7 @@ export class Menus {
         button('Quit to title', () => this.actions.quitToTitle()), ...this.signInButton(), button('Return to Hub', () => this.actions.returnToHub()));
       if (this.hub.ended) left.append(el('p', 'note save-warning', this.hub.ended));
       // The cloud refused the account's save for good: said here as long as it lasts (QA OW-025).
-      if (this.hub.owner === 'account' && this.hub.sync === 'error' && !(this.hub.ended && this.hub.refusal === 'session_closed')) left.append(el('p', 'note save-warning', refusalText(this.hub.refusal ?? null)));
+      if (this.hub.owner === 'account' && this.hub.sync === 'error' && !(this.hub.ended && this.hub.refusal === 'session_closed')) left.append(el('p', 'note save-warning', refusalText(this.hub.refusal ?? null, !this.hub.blocked)));
       const warning = this.actions.leaveWarning?.();
       if (warning) left.append(el('p', 'note save-warning', warning));
       const q = this.actions.tracked();
