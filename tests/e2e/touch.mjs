@@ -588,19 +588,22 @@ async function menu() {
   console.log('The menu');
   const p = await phone('');
   await p.page.waitForFunction(() => window.__qa?.ready && window.__qa.state().screen === 'screen-title', null, { timeout: 180000 });
-  // Without the hub's buttons there is room for the game's name on the smallest phone too, whatever the title says about the save.
-  for (const [save, words] of [[true, 'Your save is from a newer version of the game; loaded the backup.'], [false, "Your hub save couldn't be read yet. If you start a new game, you'll be asked before it replaces a save your account already has."]]) {
-    const what = `the title with${save ? '' : 'out'} a save and a word about it`;
-    await p.page.evaluate(([can, text]) => {
+  // Up to five buttons leave room for the game's name on the smallest phone too, whatever the title says. With the browser's bars the words go first.
+  for (const [what, save, words, items] of [
+    ['the title with a save and a word about it', true, 'Your save is from a newer version of the game; loaded the backup.', false],
+    ['the title without a save and a word about it', false, "Your hub save couldn't be read yet. If you start a new game, you'll be asked before it replaces a save your account already has.", false],
+    ['the title of a new account', false, 'You are signed in. The game you played before stays on this device, not in your account.', true],
+  ]) {
+    await p.page.evaluate(([can, text, hubItems]) => {
       const { menus } = window.__qa.app;
       delete menus.setSave;
       delete menus.setHub;
       menus.setSave(can, text);
-      menus.setHub({ status: 'offline', label: '', error: '', owner: 'device', sync: 'local' });
+      menus.setHub({ status: 'connected', label: 'wandering-sproutling', error: '', owner: 'account', sync: 'synced', items: hubItems });
       // The page is still finding out who plays, and would put its own words here. The reload ends this.
       menus.setSave = menus.setHub = () => {};
-    }, [save, words]);
-    await titleWords(p, what, [[320, 568], [375, 667], [568, 320]]);
+    }, [save, words, items]);
+    await titleWords(p, what, [[320, 480], [375, 667], [568, 320], [320, 568]]);
     await p.page.setViewportSize({ width: 320, height: 568 });
     await p.frames(4);
     check(await p.page.evaluate(() => { const r = document.querySelector('#screen-title .shrine-logo').getBoundingClientRect(); return r.height > 0 && r.top >= 0; }), `${what} at 320×568: the game's name is there`);
