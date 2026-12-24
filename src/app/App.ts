@@ -27,6 +27,7 @@ import { CELL_SIZE } from '../content/world/format';
 import type { Overlay } from '../debug/Overlay';
 import { QA_LOG_ENABLED, qaLog } from '../debug/qaLog';
 import type { FeedbackHost, FeedbackSnapshot } from '../hub/feedback';
+import { hasHubItems, type ItemsApi } from '../hub/itemsSdk';
 import type { HubLink } from '../hub/link';
 import { GAMEPAD, GUN_KEYS, GUN_PAD, KEYS, PAD, SPELL_WHEEL_PAD, THROW_PAD } from '../input/bindings';
 import { NO_THROW, readThrow, throwOnPad } from '../input/throwing';
@@ -48,7 +49,7 @@ import { Renderer } from '../render/Renderer';
 import { ResolutionGovernor } from '../render/resolutionGovernor';
 import { warmModel } from '../render/warm';
 import { UploadBudget } from '../world/UploadBudget';
-import { dryFeet } from '../world/water/wading';
+import { dryFeet, wading } from '../world/water/wading';
 import { getDungeon, getDungeonById } from '../content/dungeons/catalog';
 import { dungeonFoe } from '../content/dungeons/foes';
 import { ENEMIES } from '../content/enemies';
@@ -102,6 +103,7 @@ import { FixedLoop } from './loop';
 import { Polish } from './Polish';
 import { powerFeedback } from './powerFeedback';
 import { noteFailure, promptFeedback } from './earlyErrors';
+import type { HubItemsFeature } from './hubItems';
 import { lazyImport } from './lazyImport';
 import { WorldSession } from './WorldSession';
 import { expansionNeedsReload, loadExpansion, loadExpansionContent } from './expansion';
@@ -274,6 +276,8 @@ export class App {
   private hubLoad: Promise<HubLink | null> | null = null;
   /** The visit once its module loaded: the chip shows it (before that, only the save slot's state). */
   private hubLink: HubLink | null = null;
+  /** The account's items from every game, once the hub has said that it has them (./hubItems.ts). */
+  private hubItems: HubItemsFeature | null = null;
   /** Toasts a cloud save the hub refused for good, once per refusal (QA OW-025). */
   private readonly syncNotices = new SyncNotices();
   /** The "played on another device" choice's panel id while it is up (QA OW-ON-001). */
@@ -416,6 +420,7 @@ export class App {
       },
       quitToTitle: () => this.quitFromMenu(),
       returnToHub: () => this.returnToHub(),
+      hubItems: () => this.hubItems?.open(),
       saveOwner: () => saveSlot.owner(),
       leaveWarning: () => (MODE === 'dungeon' && this.sim ? LEAVE_RUN : null),
       openPvp: () => {
@@ -1198,6 +1203,7 @@ export class App {
     this.renderer.setCave(false);
     this.questLead = null;
     this.commands.clearUi();
+    this.hubItems?.clear();
     this.player?.dispose();
     this.player = null;
     this.playerId = null;
@@ -1611,13 +1617,14 @@ export class App {
     const aiming = zoom > 0;
     const scoped = aiming && zoomLevelsOf(activeGun?.itemId) >= 2;
     this.rig.setCameraMode(playCameraMode(!!activeGun, riding, zoom, scoped), activeGun && !riding ? activeGun.base.zoomFov : undefined);
-    view.root.visible = !this.rig.isFirstPerson || riding;
+    const seen = (view.root.visible = !this.rig.isFirstPerson || riding);
     this.rig.riding = riding;
     this.rig.jetFlight = !!p.loco?.jet?.on;
     this.rig.flight = p.riding?.flight ? { yaw: p.tf.yaw, pitch: p.riding.flight.pitch } : null;
     this.stream?.setFlying(!!p.riding?.flight);
     this.rig.occluders = this.cameraOccluders(simView, p);
     this.rig.update(dt, this.target, simView, p.loco?.sprinting ?? false, this.speakerPoint(simView, p) ?? this.lockPoint(simView, p));
+    if (this.lateLoads) this.hubItems?.frame({ body: view.root, bodyShown: seen, player: p, fighting: simView.gearLocked(LOCAL_PLAYER), camera: this.renderer.camera.position, ground: this.groundAt, water: wading.depth, dt });
     this.viewmodel.update(dt, Viewmodel.stateFromView(simView, LOCAL_PLAYER, this.rig.mode, activeGun?.itemId ?? null, null, m.x * 0.002, m.y * 0.002));
     this.renderer.follow(this.target);
     // Screen-space UI projects through this frame's camera.
@@ -2768,6 +2775,7 @@ export class App {
         // The title now shows that owner's save (the account's, or this browser's).
         if (this.state === 'title' && SAVED_MODE) this.readSave();
         show();
+        void this.loadHubItems(link);
         return link;
       })
       .catch((err: unknown) => {
@@ -2781,13 +2789,35 @@ export class App {
     return this.hubLoad;
   }
 
+  /** The items button, their screen and what is worn (./hubItems.ts). Nothing waits for it: without it the game is as it was. */
+  private async loadHubItems(link: HubLink): Promise<void> {
+    if (!hasHubItems(link.api as ItemsApi | null, link.bankable)) return;
+    try {
+      const { HubItemsFeature } = await lazyImport(() => import('./hubItems'), { label: 'your hub items', stem: 'hubItems', offerReload: false });
+      this.hubItems = new HubItemsFeature(link, {
+        ui: this.menus.root,
+        nav: this.nav,
+        // Against the light where the player is now, and in the cave, which has another.
+        compile: async (o) => void (await Promise.all([this.renderer.compile(o), this.renderer.compileFor(o, true, false)])),
+        changed: () => this.showHub(),
+      });
+      this.showHub();
+    } catch (err) {
+      console.warn('[items] the hub items did not load', err);
+    }
+  }
+
+  /** The ground's height, for what follows the player (null: in a room, or not loaded). */
+  private readonly groundAt = (x: number, z: number): number | null => (this.blue ? null : (this.stream?.heightAt(x, z) ?? null));
+
   private showHub(): void {
     const link = this.hubLink;
     const owner = saveSlot.owner();
     this.menus.setHub({
       // Before the hub module loads, a held visit is already signing in.
       status: link ? link.status : owner === 'pending' ? 'connecting' : 'offline',
-      label: link?.accountLabel ?? '',
+      label: [link?.accountLabel, this.hubItems?.title].filter(Boolean).join(', '),
+      items: this.hubItems !== null,
       error: link?.code ?? '',
       owner,
       sync: saveSlot.sync(),
@@ -3037,6 +3067,7 @@ export class App {
       padConnected: this.input.pad.connected,
       /** Whose save is in use (device, pending or account) and its cloud state. */
       save: { owner: saveSlot.owner(), sync: saveSlot.sync() },
+      hubItems: this.hubItems?.qa() ?? null,
       player: p
         ? {
             id: p.id,

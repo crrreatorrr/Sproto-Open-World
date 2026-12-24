@@ -7,6 +7,7 @@ import {
 } from '../input/controlPrefs';
 import type { Input } from '../input/Input';
 import { keyLabel } from '../input/glyphs';
+import { HUB_ITEMS_NAME } from '../hub/config';
 import { refusalText } from '../save/syncNotice';
 import type { MenuNav, Screen } from './MenuNav';
 import type { Settings } from './settings';
@@ -24,6 +25,8 @@ export interface MenuActions {
   quitToTitle(): void;
   /** Leave for the hub plaza (its ring for this game), signed in or not. */
   returnToHub(): void;
+  /** Open the account's items from every game (offered while the hub chip has `items`). */
+  hubItems?(): void;
   /**
    * Whose save the game uses right now (src/save/slot.ts). `pending` while a hub visit signs in:
    * the title offers no Play then, even before the hub chip has heard of the visit (QA OW-ON-012).
@@ -65,6 +68,8 @@ export interface HubChip {
   refusal?: string | null;
   /** This browser keeps nothing: its storage is blocked (QA APP-11). */
   blocked?: boolean;
+  /** The hub has items to show, or to sign in for: their button is on the title and in the pause menu. */
+  items?: boolean;
 }
 
 const SYNC_TEXT: Record<HubChip['sync'], string> = {
@@ -161,13 +166,22 @@ export class Menus {
   /** Tell the title about the hub account and its save (redrawn in place when it is up). */
   setHub(hub: HubChip): void {
     const same = JSON.stringify(hub) === JSON.stringify(this.hub);
+    const items = hub.items !== this.hub.items;
     this.hub = hub;
-    if (!same && (this.nav.top === this.title || this.nav.top === this.pause)) this.nav.refresh();
+    if (same || (this.nav.top !== this.title && this.nav.top !== this.pause)) return;
+    // The items' button comes in between: the focus stays on what it was on.
+    const on = items ? this.nav.focused()?.textContent : undefined;
+    this.nav.refresh();
+    if (on && this.nav.focused()?.textContent !== on) this.nav.focusWhere((item) => item.textContent === on);
   }
 
   /** A hub visit is still signing in: whose save this is isn't known yet (QA OW-ON-012). */
   private signingIn(): boolean {
     return this.hub.owner === 'pending' || this.actions.saveOwner?.() === 'pending';
+  }
+
+  private itemsButton(): HTMLButtonElement[] {
+    return this.hub.items ? [button(HUB_ITEMS_NAME, () => this.actions.hubItems?.())] : [];
   }
 
   private hubChip(): HTMLElement {
@@ -192,7 +206,7 @@ export class Menus {
       // A new game picks its class first.
       else if (canContinue) list.append(button('Continue', () => this.actions.continueGame()), button('New game', () => this.openClasses()));
       else list.append(button('Play', () => this.openClasses()));
-      list.append(button('Settings', () => this.openSettings()), button('Return to Hub', () => this.actions.returnToHub()));
+      list.append(button('Settings', () => this.openSettings()), ...this.itemsButton(), button('Return to Hub', () => this.actions.returnToHub()));
       if (this.actions.openPvp) list.append(button('Free 1v1 Arena', () => this.actions.openPvp?.()));
       s.append(list, this.audioHint(), el('p', 'build', diskPath ? `build ${__BUILD_ID__} · local save: ${diskPath}` : `build ${__BUILD_ID__}`));
     };
@@ -287,7 +301,7 @@ export class Menus {
       const left = el('div', 'book-index');
       left.append(el('h2', '', 'Paused'), button('Resume', () => this.actions.resume()));
       if (this.actions.journalAvailable()) left.append(button('Journal', () => this.actions.journal()));
-      left.append(button('Settings', () => this.openSettings()),
+      left.append(button('Settings', () => this.openSettings()), ...this.itemsButton(),
         button('Quit to title', () => this.actions.quitToTitle()), button('Return to Hub', () => this.actions.returnToHub()));
       // The cloud refused the account's save for good: said here as long as it lasts (QA OW-025).
       if (this.hub.owner === 'account' && this.hub.sync === 'error') left.append(el('p', 'note save-warning', refusalText(this.hub.refusal ?? null)));
