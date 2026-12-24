@@ -18,6 +18,20 @@ document.addEventListener('gesturestart', (e) => e.preventDefault());
 const host = document.getElementById('app')!;
 const splash = document.getElementById('splash');
 
+/**
+ * Back from the hub's sign-in the address is not yet the one the player left, and App reads it as it
+ * loads: the hub visit puts it back first. Every way in from the hub has a fragment, so any other
+ * start loads nothing here.
+ */
+async function readHubAddress(): Promise<void> {
+  if (!window.location.hash) return;
+  try {
+    (await import('./hub/link')).beginPageVisit();
+  } catch (err) {
+    console.warn('[hub] the address stays as it came', err);
+  }
+}
+
 async function boot(): Promise<void> {
   // A new data epoch deletes the old saves and settings once, before anything reads them.
   if (enterDataEpoch()) console.info('[save] new data epoch: local data cleared');
@@ -28,6 +42,7 @@ async function boot(): Promise<void> {
       splash?.remove();
       return;
     }
+    await readHubAddress();
     const { App, startPhysics } = await import('./app/App');
     const physics = startPhysics();
     const app = new App(host, physics);

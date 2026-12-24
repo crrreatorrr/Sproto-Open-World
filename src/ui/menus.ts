@@ -7,8 +7,9 @@ import {
 } from '../input/controlPrefs';
 import type { Input } from '../input/Input';
 import { keyLabel } from '../input/glyphs';
+import { HUB_ITEMS_NAME } from '../hub/config';
 import { refusalText } from '../save/syncNotice';
-import type { MenuNav, Screen } from './MenuNav';
+import { ARRIVAL_MS, type MenuNav, type Screen } from './MenuNav';
 import type { Settings } from './settings';
 import { SETTING_GROUPS, settingRow } from './settingsRows';
 
@@ -21,9 +22,13 @@ export interface MenuActions {
   journalAvailable(): boolean;
   journal(): void;
   tracked(): { title: string; step: string } | null;
+  /** Open the account's items from every game (offered while the hub chip has `items`). */
+  hubItems?(): void;
   quitToTitle(): void;
   /** Leave for the hub plaza (its ring for this game), signed in or not. */
   returnToHub(): void;
+  /** Leave for the hub's sign-in screen, and come back (offered while the hub chip has a `signIn`). */
+  signIn?(): void;
   /**
    * Whose save the game uses right now (src/save/slot.ts). `pending` while a hub visit signs in:
    * the title offers no Play then, even before the hub chip has heard of the visit (QA OW-ON-012).
@@ -61,10 +66,18 @@ export interface HubChip {
   /** Whose save the title shows: the account's (cloud) or this browser's. */
   owner: 'device' | 'pending' | 'account';
   sync: 'local' | 'syncing' | 'synced' | 'offline' | 'error';
+  /** The hub has items to show, or to sign in for: their button is on the title and in the pause menu. */
+  items?: boolean;
   /** Why the cloud refused the save, when `sync` is `error` (QA OW-025). */
   refusal?: string | null;
-  /** This browser keeps nothing: its storage is blocked (QA APP-11). */
+  /** This browser does not keep the save: its storage is full or blocked (QA APP-11). */
   blocked?: boolean;
+  /** The sign-in button's words; none, no button (src/hub/link.ts `signInLabel`). */
+  signIn?: string;
+  /** The words for a session that has ended (`endedText`). */
+  ended?: string;
+  /** What the title has to tell about the account: this device's own game, an item from the hub. */
+  news?: string;
 }
 
 const SYNC_TEXT: Record<HubChip['sync'], string> = {
@@ -79,7 +92,8 @@ const SYNC_TEXT: Record<HubChip['sync'], string> = {
 export function hubChipText(h: HubChip): string {
   if (h.status === 'connecting' || h.owner === 'pending') return 'Signing in to the hub…';
   const account = h.status === 'error' ? `Hub: ${h.error === 'timeout' ? 'no answer' : h.error === 'session_closed' ? 'visit ended' : h.error || 'error'}` : h.status === 'offline' ? 'Not signed in' : h.label;
-  const where = h.owner === 'account' ? SYNC_TEXT[h.sync] : h.blocked ? "can't save: this browser's storage is blocked" : 'saves on this browser';
+  const where = h.owner === 'account' ? (h.blocked && h.sync === 'error' ? "cloud save failed, and this browser's storage is full or blocked" : SYNC_TEXT[h.sync])
+    : h.blocked ? "can't save: this browser's storage is full or blocked" : 'saves on this browser';
   return where ? `${account} · ${where}` : account;
 }
 
@@ -121,6 +135,8 @@ export class Menus {
   /** The title's save state: whether Continue is offered, and a notice about a damaged save. */
   private titleSave: { canContinue: boolean; notice: string; diskPath: string | null } = { canContinue: false, notice: '', diskPath: null };
   private hub: HubChip = { status: 'offline', label: '', error: '', owner: 'device', sync: 'local' };
+  /** When Hub items or Sign in last came in on a menu that was up; Infinity: due, and not drawn yet (`meant`). */
+  private cameAt = -Infinity;
 
   constructor(
     host: HTMLElement,
@@ -161,13 +177,37 @@ export class Menus {
   /** Tell the title about the hub account and its save (redrawn in place when it is up). */
   setHub(hub: HubChip): void {
     const same = JSON.stringify(hub) === JSON.stringify(this.hub);
+    const signsIn = (h: HubChip) => !!h.signIn && h.owner !== 'pending';
+    const came = (signsIn(hub) && !signsIn(this.hub)) || (!!hub.items && !this.hub.items);
+    // Not while a visit settles: Play or Continue comes in first then, and has the focus.
+    const signIn = (hub.signIn !== this.hub.signIn || hub.items !== this.hub.items) && this.hub.owner !== 'pending';
     this.hub = hub;
-    if (!same && (this.nav.top === this.title || this.nav.top === this.pause)) this.nav.refresh();
+    if (same || (this.nav.top !== this.title && this.nav.top !== this.pause)) return;
+    if (came) this.cameAt = Infinity;
+    // The sign-in button or the items' comes in between: the focus stays on what it was on.
+    const on = signIn ? this.nav.focused()?.textContent : undefined;
+    this.nav.refresh();
+    if (on && this.nav.focused()?.textContent !== on) this.nav.focusWhere((item) => item.textContent === on);
   }
 
   /** A hub visit is still signing in: whose save this is isn't known yet (QA OW-ON-012). */
   private signingIn(): boolean {
     return this.hub.owner === 'pending' || this.actions.saveOwner?.() === 'pending';
+  }
+
+  /**
+   * The hub's two buttons come in a moment after the title and move the others: a tap on Play must not
+   * become one on them. Counted from when they are drawn: a finger on the menu puts that off (MenuNav `refresh`).
+   */
+  private meant(run: () => void): () => void {
+    if (this.cameAt === Infinity) this.cameAt = performance.now();
+    return () => {
+      if (performance.now() - this.cameAt >= ARRIVAL_MS) run();
+    };
+  }
+
+  private itemsButton(): HTMLButtonElement[] {
+    return this.hub.items ? [button(HUB_ITEMS_NAME, this.meant(() => this.actions.hubItems?.()))] : [];
   }
 
   private hubChip(): HTMLElement {
@@ -177,6 +217,11 @@ export class Menus {
     return chip;
   }
 
+  /** Sign in, or Create account for a hub guest: nothing while an account plays or the visit settles. */
+  private signInButton(): HTMLButtonElement[] {
+    return this.hub.signIn && !this.signingIn() ? [button(this.hub.signIn, this.meant(() => this.actions.signIn?.()))] : [];
+  }
+
   private makeTitle(): Screen {
     const s = this.screen('screen-title');
     const render = () => {
@@ -184,7 +229,8 @@ export class Menus {
       logo.append(el('small', '', 'Open World'));
       s.replaceChildren(logo);
       const { canContinue, notice, diskPath } = this.titleSave;
-      if (notice) s.append(el('p', 'note save-notice', notice));
+      const notes = [notice, this.hub.ended, this.hub.news].filter(Boolean);
+      if (notes.length) s.append(el('p', 'note save-notice', notes.join(' ')));
       s.append(this.hubChip());
       const list = el('div', 'list');
       // While a hub visit signs in, whose save this is isn't known yet: no Play over it.
@@ -192,7 +238,7 @@ export class Menus {
       // A new game picks its class first.
       else if (canContinue) list.append(button('Continue', () => this.actions.continueGame()), button('New game', () => this.openClasses()));
       else list.append(button('Play', () => this.openClasses()));
-      list.append(button('Settings', () => this.openSettings()), button('Return to Hub', () => this.actions.returnToHub()));
+      list.append(button('Settings', () => this.openSettings()), ...this.itemsButton(), ...this.signInButton(), button('Return to Hub', () => this.actions.returnToHub()));
       if (this.actions.openPvp) list.append(button('Free 1v1 Arena', () => this.actions.openPvp?.()));
       s.append(list, this.audioHint(), el('p', 'build', diskPath ? `build ${__BUILD_ID__} · local save: ${diskPath}` : `build ${__BUILD_ID__}`));
     };
@@ -287,10 +333,11 @@ export class Menus {
       const left = el('div', 'book-index');
       left.append(el('h2', '', 'Paused'), button('Resume', () => this.actions.resume()));
       if (this.actions.journalAvailable()) left.append(button('Journal', () => this.actions.journal()));
-      left.append(button('Settings', () => this.openSettings()),
-        button('Quit to title', () => this.actions.quitToTitle()), button('Return to Hub', () => this.actions.returnToHub()));
+      left.append(button('Settings', () => this.openSettings()), ...this.itemsButton(),
+        button('Quit to title', () => this.actions.quitToTitle()), ...this.signInButton(), button('Return to Hub', () => this.actions.returnToHub()));
+      if (this.hub.ended) left.append(el('p', 'note save-warning', this.hub.ended));
       // The cloud refused the account's save for good: said here as long as it lasts (QA OW-025).
-      if (this.hub.owner === 'account' && this.hub.sync === 'error') left.append(el('p', 'note save-warning', refusalText(this.hub.refusal ?? null)));
+      if (this.hub.owner === 'account' && this.hub.sync === 'error' && !(this.hub.ended && this.hub.refusal === 'session_closed')) left.append(el('p', 'note save-warning', refusalText(this.hub.refusal ?? null, !this.hub.blocked)));
       const warning = this.actions.leaveWarning?.();
       if (warning) left.append(el('p', 'note save-warning', warning));
       const q = this.actions.tracked();

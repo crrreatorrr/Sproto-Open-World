@@ -106,10 +106,19 @@
   #screen-phone .phone-end { text-align: center; }
 }
 
+@keyframes more-below { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+
 /* ---- A phone on its side: some 320 to 430 px high ---- */
 @media (pointer: coarse) and (max-height: 500px) and (min-aspect-ratio: 1/1) {
   #screen-title .list { top: auto; bottom: max(8px, var(--notch-b)); right: max(3.7%, var(--notch-r)); width: max(27.4%, 176px); gap: 3px; }
-  #screen-title .hub-chip, #screen-title .build, #screen-title .save-notice { left: max(12px, var(--notch-l)); }
+  #screen-title .build { left: max(12px, var(--notch-l)); }
+  /*
+   * On the left, from the bottom up: the account's line, and over it what the title has to say. Both
+   * break beside the buttons, and a long text scrolls where the game's name begins.
+   */
+  #screen-title.active { justify-content: flex-end; align-items: flex-start; gap: 5px; padding: calc(8vh + max(58px, 8.4vw)) 0 28px max(12px, var(--notch-l)); }
+  #screen-title :is(.hub-chip, .save-notice) { position: static; max-width: calc(100% - max(27.4%, 176px) - max(3.7%, var(--notch-r)) - 14px); }
+  #screen-title .save-notice { min-height: 0; overflow-y: auto; margin: 0; padding: 6px 12px; font-size: 14px; line-height: 1.25; }
   /*
    * The cards stand at 59% of the height, as in shrine.css, while there is room: the space above them
    * shrinks first, so the words of the class (3 or 4 lines on a small phone) never cover them.
@@ -122,6 +131,16 @@
   #screen-classes .path-footer { position: static; flex: none; margin-top: auto; padding: 6px 10px; }
   .book-index, .book-page { top: 9%; max-height: 82%; }
   .book-index h2 { font-size: 22px; }
+  /*
+   * Hub items and Sign in make the pause menu longer than the book is high: a mark at its foot says that
+   * it goes on, until its end is reached. Where the browser has no scroll timeline there is no mark.
+   */
+  #screen-pause .book-index:has(> button:nth-of-type(6)) { scroll-padding-bottom: 26px; }
+  #screen-pause .book-index:has(> button:nth-of-type(6))::after {
+    content: '▾'; position: sticky; bottom: -7px; flex: none; height: 24px; margin: -28px 0 0; pointer-events: none; opacity: 0;
+    background: linear-gradient(transparent, #1b1b29e6 65%); color: #c5efff; font-size: 17px; line-height: 26px;
+    animation: more-below linear both; animation-timeline: scroll(nearest block);
+  }
 
   #screen-shrine .list { display: grid; grid-template-columns: 1fr 1fr; width: min(560px, 100%); }
   #screen-shrine .list .btn { text-align: center; }
@@ -162,12 +181,23 @@
   #screen-phone .phone-end { align-self: center; min-width: 0; width: 88px; padding: 10px 6px; font-size: 16px; }
 }
 
+/* Seven buttons of a finger's size are taller than the smallest phone: they stand in two columns there. */
+@media (pointer: coarse) and (max-height: 380px) and (min-aspect-ratio: 1/1) {
+  #screen-title .list:has(> :nth-child(7)) { display: grid; grid: repeat(4, auto) / auto-flow 1fr; width: max(48%, 300px); }
+  /* The account's line and what the title has to say break beside them. */
+  #screen-title:has(.list > :nth-child(7)) :is(.hub-chip, .save-notice) { max-width: calc(100% - max(48%, 300px) - max(3.7%, var(--notch-r)) - 14px); }
+  #screen-title:has(.list > :nth-child(7)) .save-notice { padding: 2px 10px; font-size: 13px; line-height: 1.15; }
+}
+
 /* ---- A phone held upright ---- */
 @media (pointer: coarse) and (max-width: 560px) and (max-aspect-ratio: 1/1) {
   :is(#screen-title, #screen-classes, #screen-pause, #screen-settings).active { padding: max(14px, var(--notch-t)) 16px max(15px, var(--notch-b)); }
   #screen-title .hub-chip { bottom: calc(var(--notch-b) + 44px); }
   #screen-title .build { bottom: calc(var(--notch-b) + 10px); }
   #screen-title .list { margin-bottom: 84px; }
+  /* What the title has to say stands between the game's name and the buttons; a long text scrolls there. */
+  #screen-title .save-notice { min-height: 0; overflow-y: auto; margin-bottom: 2px; padding: 4px 10px; font-size: 13px; line-height: 1.2; }
+  #screen-title:has(.save-notice) .shrine-logo { position: static; flex: none; margin: max(0px, 6vh - max(14px, var(--notch-t))) 0 auto; }
 
   #screen-menu { scroll-padding-top: calc(var(--notch-t) + 106px); }
   #screen-menu .tabs { flex-wrap: wrap; }
@@ -183,4 +213,12 @@
   #screen-menu .relic-sockets, #screen-menu .relic-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
   #screen-menu :is(.relic-socket, .relic-card) { width: auto; height: auto; aspect-ratio: 1; }
   #screen-phone .phone-handset { padding: 14px 12px; }
+}
+
+/* The smallest phones have no room for both, with six buttons or a bar of the browser: the words go before the game's name. */
+@media (pointer: coarse) and (max-width: 560px) and (max-height: 620px) and (max-aspect-ratio: 1/1) {
+  #screen-title:has(.save-notice):has(.list > :nth-child(6)) .shrine-logo { display: none; }
+}
+@media (pointer: coarse) and (max-width: 560px) and (max-height: 540px) and (max-aspect-ratio: 1/1) {
+  #screen-title:has(.save-notice) .shrine-logo { display: none; }
 }

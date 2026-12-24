@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { HUB_ITEMS_NAME } from '../../src/hub/config';
 import { defaultControlPrefs } from '../../src/input/controlPrefs';
 import type { Input } from '../../src/input/Input';
 import type { MenuNav, Screen } from '../../src/ui/MenuNav';
@@ -63,6 +64,7 @@ function makeMenus(owner: () => 'device' | 'pending' | 'account') {
     pop: () => void stack.pop(),
     refresh: () => stack.at(-1)?.render?.(),
     has: (s: Screen) => stack.includes(s),
+    focused: (): unknown => undefined,
     focusWhere() {},
     move() {},
   };
@@ -120,6 +122,103 @@ describe('the title during a hub sign-in (QA OW-ON-012)', () => {
   });
 });
 
+describe('the Hub items button', () => {
+  beforeEach(() => vi.stubGlobal('document', { createElement: fakeEl }));
+  afterEach(() => vi.unstubAllGlobals());
+  const chip: HubChip = { status: 'connected', label: 'sprout', error: '', owner: 'account', sync: 'synced' };
+
+  it('is on the title and in the pause menu while the hub has items, and not without them', () => {
+    const { menus, nav, actions } = makeMenus(() => 'account');
+    const hubItems = vi.fn();
+    Object.assign(actions, { hubItems });
+    const now = vi.spyOn(performance, 'now').mockReturnValue(0);
+    for (const screen of [menus.title, menus.pause]) {
+      nav.reset(screen);
+      menus.setHub(chip);
+      expect(labels(screen)).not.toContain(HUB_ITEMS_NAME);
+      menus.setHub({ ...chip, items: true });
+      expect(labels(screen)).toContain(HUB_ITEMS_NAME);
+      now.mockReturnValue(performance.now() + 1000);
+      press(screen, HUB_ITEMS_NAME);
+    }
+    expect(hubItems).toHaveBeenCalledTimes(2);
+    now.mockRestore();
+  });
+
+  it('a tap on Play as it or Sign in comes in under the finger opens neither', () => {
+    const { menus, nav, actions } = makeMenus(() => 'device');
+    const hubItems = vi.fn(), signIn = vi.fn();
+    Object.assign(actions, { hubItems, signIn });
+    const now = vi.spyOn(performance, 'now').mockReturnValue(5000);
+    nav.reset(menus.title);
+    menus.setHub({ ...chip, signIn: 'Sign in' });
+    now.mockReturnValue(5200);
+    press(menus.title, 'Sign in');
+    now.mockReturnValue(6000);
+    // The items' own code comes later, and moves them once more.
+    menus.setHub({ ...chip, signIn: 'Sign in', items: true });
+    now.mockReturnValue(6200);
+    press(menus.title, HUB_ITEMS_NAME);
+    press(menus.title, 'Sign in');
+    expect([hubItems.mock.calls.length, signIn.mock.calls.length]).toEqual([0, 0]);
+    // Other news of the hub starts no new wait.
+    menus.setHub({ ...chip, signIn: 'Sign in', items: true, sync: 'syncing' });
+    now.mockReturnValue(6401);
+    press(menus.title, HUB_ITEMS_NAME);
+    press(menus.title, 'Sign in');
+    expect([hubItems.mock.calls.length, signIn.mock.calls.length]).toEqual([1, 1]);
+    now.mockRestore();
+  });
+
+  it('the wait counts from when they are drawn: a finger on the menu puts that off, and so does a visit that settles', () => {
+    let owner: 'pending' | 'device' = 'device';
+    const { menus, nav, actions } = makeMenus(() => owner);
+    const signIn = vi.fn();
+    Object.assign(actions, { signIn });
+    const now = vi.spyOn(performance, 'now').mockReturnValue(5000);
+    nav.reset(menus.title);
+    const draw = nav.refresh;
+    nav.refresh = () => {};
+    menus.setHub({ ...chip, owner, signIn: 'Sign in' });
+    now.mockReturnValue(9000);
+    draw();
+    nav.refresh = draw;
+    now.mockReturnValue(9200);
+    press(menus.title, 'Sign in');
+    expect(signIn).not.toHaveBeenCalled();
+    now.mockReturnValue(9400);
+    press(menus.title, 'Sign in');
+    expect(signIn).toHaveBeenCalledTimes(1);
+    // Known while the visit still settles, and drawn as it has.
+    owner = 'pending';
+    menus.setHub({ ...chip, owner, signIn: 'Sign in' });
+    expect(labels(menus.title)).not.toContain('Sign in');
+    now.mockReturnValue(20_000);
+    owner = 'device';
+    menus.setHub({ ...chip, owner, signIn: 'Sign in' });
+    now.mockReturnValue(20_200);
+    press(menus.title, 'Sign in');
+    expect(signIn).toHaveBeenCalledTimes(1);
+    now.mockReturnValue(20_400);
+    press(menus.title, 'Sign in');
+    expect(signIn).toHaveBeenCalledTimes(2);
+    now.mockRestore();
+  });
+
+  it('comes in without moving the focus from the button it is on', () => {
+    const { menus, nav } = makeMenus(() => 'account');
+    menus.setHub(chip);
+    nav.reset(menus.title);
+    let index = labels(menus.title).indexOf('Return to Hub');
+    Object.assign(nav, {
+      focused: () => buttons(menus.title)[index],
+      focusWhere: (is: (e: FakeEl) => boolean) => void (index = buttons(menus.title).findIndex(is)),
+    });
+    menus.setHub({ ...chip, items: true });
+    expect(labels(menus.title)[index]).toBe('Return to Hub');
+  });
+});
+
 describe('the pause menu and a refused cloud save (QA OW-025)', () => {
   beforeEach(() => vi.stubGlobal('document', { createElement: fakeEl }));
   afterEach(() => vi.unstubAllGlobals());
@@ -155,5 +254,105 @@ describe('what leaving costs, and where the save lives', () => {
     expect(hubChipText({ ...chip, blocked: true })).toMatch(/can't save/);
     // An account's save has the cloud.
     expect(hubChipText({ ...chip, status: 'connected', label: 'ken', owner: 'account', sync: 'synced', blocked: true })).toMatch(/save in the cloud/);
+  });
+});
+
+describe('one login: signing in from the menus, and the end of a session', () => {
+  beforeEach(() => vi.stubGlobal('document', { createElement: fakeEl }));
+  afterEach(() => vi.unstubAllGlobals());
+  const chip: HubChip = { status: 'offline', label: '', error: '', owner: 'device', sync: 'local' };
+  const ENDED = 'Your hub session has ended. Sign in again to keep earning rewards.';
+
+  it('the title and the pause menu have the button beside Return to Hub, under the words the hub visit gives', () => {
+    const { menus, nav, actions } = makeMenus(() => 'device');
+    const signIn = vi.fn();
+    (actions as MenuActions).signIn = signIn;
+    const now = vi.spyOn(performance, 'now').mockReturnValue(0);
+    for (const s of [menus.title, menus.pause]) {
+      nav.reset(s);
+      menus.setHub(chip);
+      const before = labels(s);
+      expect(before).not.toContain('Sign in');
+      menus.setHub({ ...chip, signIn: 'Sign in' });
+      expect(labels(s)).toEqual(before.flatMap((l) => (l === 'Return to Hub' ? ['Sign in', l] : [l])));
+      now.mockReturnValue(performance.now() + 1000);
+      press(s, 'Sign in');
+      menus.setHub({ ...chip, status: 'guest', label: 'Guest', owner: 'account', signIn: 'Create account' });
+      expect(labels(s)).toContain('Create account');
+    }
+    expect(signIn).toHaveBeenCalledTimes(2);
+    now.mockRestore();
+  });
+
+  it('comes in without moving the focus from the button it is on', () => {
+    const { menus, nav } = makeMenus(() => 'device');
+    menus.setHub(chip);
+    nav.reset(menus.title);
+    let index = labels(menus.title).indexOf('Return to Hub');
+    Object.assign(nav, {
+      focused: () => buttons(menus.title)[index],
+      focusWhere: (is: (e: FakeEl) => boolean) => void (index = buttons(menus.title).findIndex(is)),
+    });
+    menus.setHub({ ...chip, signIn: 'Sign in' });
+    expect(labels(menus.title)[index]).toBe('Return to Hub');
+  });
+
+  it('a visit that settles with it leaves the focus on Continue, not on New game', () => {
+    let owner: 'pending' | 'device' = 'pending';
+    const { menus, nav } = makeMenus(() => owner);
+    menus.setHub({ ...chip, status: 'connecting', owner });
+    nav.reset(menus.title);
+    let index = 0;
+    Object.assign(nav, {
+      focused: () => buttons(menus.title)[index],
+      focusWhere: (is: (e: FakeEl) => boolean) => void (index = buttons(menus.title).findIndex(is)),
+    });
+    owner = 'device';
+    menus.setHub({ ...chip, owner, signIn: 'Sign in' });
+    menus.setSave(true);
+    expect(labels(menus.title)[index]).toBe('Continue');
+  });
+
+  it('not while a visit is still signing in', () => {
+    const { menus, nav } = makeMenus(() => 'pending');
+    nav.reset(menus.title);
+    menus.setHub({ ...chip, status: 'connecting', owner: 'pending', signIn: 'Sign in' });
+    expect(labels(menus.title)).not.toContain('Sign in');
+  });
+
+  it('an ended session is said in the hub’s words, once, and not as a refused save too', () => {
+    const { menus, nav } = makeMenus(() => 'account');
+    const over: HubChip = { ...chip, status: 'error', error: 'session_closed', owner: 'account', sync: 'error', refusal: 'session_closed', ended: ENDED };
+    for (const s of [menus.title, menus.pause]) {
+      nav.reset(s);
+      menus.setHub(over);
+      expect(texts(s).split(ENDED)).toHaveLength(2);
+      expect(texts(s)).not.toMatch(/no longer reaches the cloud/);
+    }
+    // Without the hub's words (SDK 0.16.1) the old ones stay, and another refusal is still said beside them.
+    menus.setHub({ ...over, ended: '' });
+    expect(texts(menus.pause)).toMatch(/no longer reaches the cloud/);
+    menus.setHub({ ...over, refusal: 'save_too_large' });
+    expect(texts(menus.pause)).toMatch(/save too large/);
+  });
+
+  it('a refused save is not “kept on this browser” where nothing is stored', () => {
+    const { menus, nav } = makeMenus(() => 'account');
+    const refused: HubChip = { ...chip, status: 'connected', label: 'sprout', owner: 'account', sync: 'error', refusal: 'save_too_large' };
+    nav.reset(menus.pause);
+    menus.setHub(refused);
+    expect(texts(menus.pause)).toMatch(/kept on this browser/);
+    expect(hubChipText(refused)).toMatch(/kept on this browser/);
+    menus.setHub({ ...refused, blocked: true });
+    expect(texts(menus.pause)).toMatch(/save too large.*full or blocked/);
+    expect(texts(menus.pause) + hubChipText({ ...refused, blocked: true })).not.toMatch(/kept on this browser/);
+  });
+
+  it('the title tells the news about the account, with what it says about the save', () => {
+    const { menus, nav } = makeMenus(() => 'account');
+    nav.reset(menus.title);
+    menus.setSave(true, 'Loaded the previous save.');
+    menus.setHub({ ...chip, owner: 'account', news: 'You earned Scrapjaw.' });
+    expect(texts(menus.title)).toContain('Loaded the previous save. You earned Scrapjaw.');
   });
 });

@@ -186,6 +186,32 @@ async function menuTaps(p, what) {
   await p.frames(4);
 }
 
+/** On the title, the words of the save and of the account stand over no button and not over the game's name, and all of them can be read. */
+async function titleWords(p, what, sizes) {
+  for (const [width, height] of sizes) {
+    await p.page.setViewportSize({ width, height });
+    await p.frames(4);
+    const out = await p.page.evaluate(() => {
+      const out = [], title = document.querySelector('#screen-title'), name = (e) => `"${e.textContent.slice(0, 24)}"`;
+      const words = [...title.querySelectorAll('.save-notice, .hub-chip')], others = [...title.querySelectorAll('.list .btn, .shrine-logo')];
+      if (!title.querySelector('.save-notice')) out.push('there are no words');
+      for (const w of words) {
+        const a = w.getBoundingClientRect();
+        if (a.top < 0 || a.left < 0 || a.right > innerWidth || a.bottom > innerHeight || w.scrollHeight > w.clientHeight + 1) out.push(`${name(w)} is cut off`);
+        for (const e of [...words, ...others]) {
+          const b = e.getBoundingClientRect();
+          if (e !== w && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) out.push(`${name(w)} is over ${name(e)}`);
+        }
+      }
+      return out;
+    });
+    check(!out.length, `${what} at ${width}×${height}: the words stand clear`, out.join('; '));
+    await p.shot(`${what.replace(/\W+/g, '-')}-${width}x${height}`);
+  }
+  await p.page.setViewportSize(LANDSCAPE);
+  await p.frames(4);
+}
+
 /** From the title into the game. `look`: called on the title and the class screen on the way. */
 async function toPlay(p, cls, look) {
   await p.page.waitForFunction(() => window.__qa?.ready && window.__qa.state().screen === 'screen-title', null, { timeout: 180000 });
@@ -193,6 +219,9 @@ async function toPlay(p, cls, look) {
   check(s.device === 'touch', 'a phone starts on touch, before any touch', s.device);
   check(!(await p.page.evaluate(() => /no touch controls/i.test(document.body.textContent))), 'the title does not say touch is missing');
   await look?.('the title');
+  // The hub's own buttons come in a moment after the title and move the others: a tap waits until they are there.
+  await p.page.waitForFunction(() => { const { hubLink, hubItems } = window.__qa.app; return hubLink?.settled && (hubItems || typeof hubLink.api?.getInventory !== 'function'); }, null, { timeout: 60000 });
+  await p.frames(4);
   await p.tapText('Play');
   await p.page.waitForFunction(() => window.__qa.state().screen === 'screen-classes', null, { timeout: 30000 });
   await look?.('the classes');
@@ -558,6 +587,43 @@ async function walkUp(p, { id, yaw }) {
 async function menu() {
   console.log('The menu');
   const p = await phone('');
+  await p.page.waitForFunction(() => window.__qa?.ready && window.__qa.state().screen === 'screen-title', null, { timeout: 180000 });
+  // Up to five buttons leave room for the game's name on the smallest phone too, whatever the title says. With the browser's bars the words go first.
+  for (const [what, save, words, items] of [
+    ['the title with a save and a word about it', true, 'Your save is from a newer version of the game; loaded the backup.', false],
+    ['the title without a save and a word about it', false, "Your hub save couldn't be read yet. If you start a new game, you'll be asked before it replaces a save your account already has.", false],
+    ['the title of a new account', false, 'You are signed in. The game you played before stays on this device, not in your account.', true],
+  ]) {
+    await p.page.evaluate(([can, text, hubItems]) => {
+      const { menus } = window.__qa.app;
+      delete menus.setSave;
+      delete menus.setHub;
+      menus.setSave(can, text);
+      menus.setHub({ status: 'connected', label: 'wandering-sproutling', error: '', owner: 'account', sync: 'synced', items: hubItems });
+      // The page is still finding out who plays, and would put its own words here. The reload ends this.
+      menus.setSave = menus.setHub = () => {};
+    }, [save, words, items]);
+    await titleWords(p, what, [[320, 480], [375, 667], [568, 320], [320, 568]]);
+    await p.page.setViewportSize({ width: 320, height: 568 });
+    await p.frames(4);
+    check(await p.page.evaluate(() => { const r = document.querySelector('#screen-title .shrine-logo').getBoundingClientRect(); return r.height > 0 && r.top >= 0; }), `${what} at 320×568: the game's name is there`);
+  }
+  // Every button the title can have, and the longest it has to say. A visit that really ends needs a hub (tests/hub/accountVisit.test.ts).
+  await p.page.evaluate(() => {
+    const { menus } = window.__qa.app;
+    delete menus.setSave;
+    delete menus.setHub;
+    menus.setSave(true);
+    menus.setHub({
+      status: 'connected', label: 'wandering-sproutling, Duelist', error: '', owner: 'account', sync: 'offline', signIn: 'Sign in', items: true,
+      ended: 'Your hub session has ended. Your latest progress is on this browser and not in your account yet. Sign in again to keep earning rewards.',
+      news: 'You are signed in. The game you played before stays on this device, not in your account.',
+    });
+    menus.setSave = menus.setHub = () => {};
+  });
+  await titleWords(p, 'the title after a session', [[320, 568], [375, 667], [568, 320], [667, 375], [740, 360], [844, 340]]);
+  await menuTaps(p, 'the title after a session');
+  await p.page.reload();
   await toPlay(p, undefined, (what) => menuTaps(p, what));
   // Every tab by tapping, and out again.
   await p.press('menu');
@@ -577,6 +643,27 @@ async function menu() {
   await p.press('pause');
   await p.frames(6);
   await menuTaps(p, 'pause');
+  // With Hub items and Sign in it is longer than a phone on its side: each is reached, and a mark says that there is more.
+  await p.page.evaluate(() => {
+    const { menus } = window.__qa.app;
+    menus.setHub({ status: 'offline', label: '', error: '', owner: 'device', sync: 'local', signIn: 'Sign in', items: true });
+    menus.setHub = () => {};
+  });
+  await menuTaps(p, 'pause with every button');
+  for (const [width, height] of [[568, 320], [844, 340]]) {
+    await p.page.setViewportSize({ width, height });
+    const marks = [];
+    for (const end of [false, true]) {
+      await p.page.evaluate((down) => { const list = document.querySelector('#screen-pause .book-index'); list.scrollTop = down ? list.scrollHeight : 0; }, end);
+      await p.frames(6);
+      marks.push(await p.page.evaluate(() => Number(getComputedStyle(document.querySelector('#screen-pause .book-index'), '::after').opacity)));
+      await p.shot(`pause-with-every-button-${width}x${height}${end ? '-end' : ''}`);
+    }
+    check(marks[0] > 0.9 && marks[1] < 0.1, `pause at ${width}×${height}: the mark for more is there, and gone at the end`, marks.join(' → '));
+  }
+  await p.page.setViewportSize(LANDSCAPE);
+  await p.page.evaluate(() => { delete window.__qa.app.menus.setHub; window.__qa.app.showHub(); });
+  await p.frames(4);
   await p.tapText('Settings');
   await p.frames(6);
   check((await p.state()).screen === 'screen-settings', 'Settings opens with a tap', String((await p.state()).screen));
@@ -642,6 +729,16 @@ async function menu() {
   await p.page.waitForFunction(() => window.__qa.state().screen === 'screen-title', null, { timeout: 60000 });
   await p.frames(6);
   await menuTaps(p, 'the title with a save');
+  // Hub items and a Sign in make seven buttons: in two columns on a small phone. Without a Sign in, the last one stands in for it.
+  await p.page.evaluate(() => {
+    const { menus } = window.__qa.app;
+    // The longest words the title can have: the end of a hub session, a won item, and a cloud save that failed.
+    menus.setSave(true, 'Your hub session has ended. Your latest progress is on this browser and not in your account yet. Sign in again to keep earning rewards. You earned Scrapjaw. Use it in HPOS10I, Sproto Arcade, Sproto Racer and the plaza.');
+    menus.setHub({ status: 'connected', label: 'wandering-sproutling, Duelist', error: '', owner: 'account', sync: 'error', blocked: true, items: true, signIn: 'Sign in' });
+    const list = document.querySelector('#screen-title .list');
+    while (list.children.length < 7) list.append(list.lastElementChild.cloneNode(true));
+  });
+  await titleWords(p, 'the title with seven buttons', [[568, 320], [667, 375], [740, 360], [844, 340]]);
   await p.tapText('New game');
   await p.page.waitForFunction(() => window.__qa.state().screen === 'screen-classes', null, { timeout: 30000 });
   await p.tapText('Begin');

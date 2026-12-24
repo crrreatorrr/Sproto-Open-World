@@ -6,6 +6,7 @@ export class Panels {
   private readonly veil: HTMLElement;
   private readonly veilText: HTMLElement;
   private readonly error: HTMLElement;
+  private readonly heading: HTMLElement;
   private readonly errorText: HTMLElement;
   private readonly errorButton: HTMLButtonElement;
   private readonly buttons: HTMLElement;
@@ -37,10 +38,9 @@ export class Panels {
     this.errorButton = this.makeButton();
     this.buttons = document.createElement('div');
     this.buttons.className = 'error-actions';
-    const h = document.createElement('h2');
-    h.id = 'error-panel-title';
-    h.textContent = 'Something went wrong';
-    this.error.append(h, this.errorText, this.buttons);
+    this.heading = document.createElement('h2');
+    this.heading.id = 'error-panel-title';
+    this.error.append(this.heading, this.errorText, this.buttons);
     host.append(this.veil, this.error);
     window.addEventListener('keydown', (e) => this.onKey(e), { capture: true });
   }
@@ -50,7 +50,8 @@ export class Panels {
 
   /** The keyboard on the error panel: arrows or WASD move between the actions, Enter or Space confirms. */
   private onKey(e: KeyboardEvent): void {
-    if (!this.errorOpen || this.blocked?.()) return;
+    // The press that a menu has just used (MenuNav, before this) can have brought the panel up: it answers nothing here.
+    if (!this.errorOpen || e.defaultPrevented || this.blocked?.()) return;
     switch (e.code) {
       case 'ArrowLeft':
       case 'ArrowUp':
@@ -114,10 +115,12 @@ export class Panels {
 
   /**
    * The error panel with several actions (the cell-load timeout's Retry / Return to start). The
-   * pad's D-pad or stick moves between them (App calls `move`), A confirms.
+   * pad's D-pad or stick moves between them (App calls `move`), A confirms. A question after which
+   * nothing is wrong brings its own `heading`.
    */
-  showChoice(text: string, actions: { label: string; run: () => void }[]): number {
+  showChoice(text: string, actions: { label: string; run: () => void }[], heading = 'Something went wrong'): number {
     this.hideVeil();
+    this.heading.textContent = heading;
     this.errorText.textContent = text;
     this.buttons.replaceChildren();
     this.actions = actions.map((a, i) => {

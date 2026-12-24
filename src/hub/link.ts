@@ -1,6 +1,8 @@
 import { createHubSdk, isGameId, type HubSdk, type HubSessionInfo } from '@metaverse/hub-sdk/core';
 import { hubVisitStarting } from '@metaverse/hub-sdk/progress';
 import { HUB_GAME_ID } from './config';
+import { ScrapjawPet } from './scrapjawPet';
+import { beginVisit, canSignInHere, sessionEndedText, type HubInit, type HubSdkNext, type HubSessionEnd, type HubSessionState, type ProgressSafe } from './sdkNext';
 import { pageServerKey } from './serverKey';
 
 /**
@@ -9,16 +11,27 @@ import { pageServerKey } from './serverKey';
  * (and strips it from the address), or picks up the session cached for this tab. With neither the
  * game runs standalone and makes no request.
  *
+ * A player can also sign in from the game's own title and pause menu (hub SDK 0.17.0): the page leaves
+ * for the hub's sign-in screen and comes back with such a ticket, at the address it left.
+ *
  * What a session is used for here: the account's cloud save (src/save/slot.ts), the feedback window
- * (src/hub/feedback.ts) and the way back to the plaza. This game reports no events, earns no Tickets
- * and grants no Relic.
+ * (src/hub/feedback.ts), Pet Scrapjaw for the beaten boss (src/hub/scrapjawPet.ts) and the way back to
+ * the plaza. This game earns no Tickets and grants no Relic.
  */
 export type HubStatus = 'connecting' | 'connected' | 'guest' | 'offline' | 'error';
 
 /** The SDK calls this game makes. A test passes a stand-in. */
-export type HubApi = Pick<HubSdk, 'init' | 'exit' | 'loadSave' | 'writeSave' | 'getSession' | 'onBeforeExit'>;
+export type HubApi = Pick<HubSdk, 'init' | 'exit' | 'loadSave' | 'writeSave' | 'getSession' | 'onBeforeExit'> & Partial<Pick<HubSdk, 'reportEvent'>> & HubSdkNext;
 
-/** Errors that mean the session is gone: the chip says so and the save goes back to local only. */
+/** The sign-in button on the title and in the pause menu. A guest keeps everything by making an account. */
+export const SIGN_IN_LABEL = 'Sign in';
+export const CREATE_ACCOUNT_LABEL = 'Create account';
+
+/**
+ * Errors that mean the session is gone: the chip says so and the save stays in this browser. An SDK
+ * that names the end of a session itself (0.17.0 `sessionState`) is asked instead: there only a
+ * sign-out stops the cloud save.
+ */
 const DEAD_SESSION = new Set(['session_closed', 'unauthorized', 'not_game_session', 'session_expired', 'session_superseded']);
 const LOOPBACK_HOST = /^(localhost|[\w-]+\.localhost|127(?:\.\d{1,3}){3}|\[::1\]|::1)$/i;
 const TOKEN_QUERY = /(?:^|[?&])(?:t|token|ticket|access_token|refresh_token|refresh)=/i;
@@ -130,6 +143,13 @@ export class HubLink {
   accountLabel = '';
   error: string | null = null;
   code: string | null = null;
+  /** `init`'s answer for this session: the account, and the items it had as the page loaded. */
+  init: HubInit | null = null;
+  /** How this page's session ended (null while it lives, and with SDK 0.16.1, which cannot say). */
+  ended: HubSessionEnd | null = null;
+  /** This game's own item, for the account's save. */
+  readonly pet = new ScrapjawPet(this);
+  private guest = false;
   private readonly listeners = new Set<() => void>();
 
   constructor(
@@ -170,8 +190,10 @@ export class HubLink {
     this.emit();
   }
 
-  adopt(session: HubSessionInfo, usn: string): void {
-    const username = ACCOUNT_NAME.test(usn) ? usn : '';
+  adopt(session: HubSessionInfo, usn: string, init: HubInit | null = null): void {
+    this.init = init;
+    this.guest = init?.account?.guest ?? !ACCOUNT_NAME.test(usn);
+    const username = this.guest ? '' : usn;
     this.playerId = session.playerId;
     this.bankable = true;
     this.error = null;
@@ -184,8 +206,52 @@ export class HubLink {
   /** A cloud save failed. True (and the chip turns to an error) when the session is gone. */
   noteSessionError(err: unknown): boolean {
     if (!DEAD_SESSION.has(errorCode(err))) return false;
+    const state = this.api?.sessionState?.();
+    if (state && !(state.status === 'ended' && !state.savesContinue)) return false;
     this.fail(err instanceof Error ? err : new Error(errorCode(err)));
     return true;
+  }
+
+  /**
+   * The SDK's word on this page's session (0.17.0). An ended one stays this page's account: only
+   * earning has stopped, and after a sign-out the cloud save too. What is played on then waits in this
+   * browser under that account (src/save/slot.ts), never in the browser's own save.
+   */
+  noteSessionState(state: HubSessionState): void {
+    this.ended = state.status === 'ended' ? state : null;
+    if (this.bankable && state.status === 'ended' && !state.savesContinue) this.fail(Object.assign(new Error('session_closed'), { code: 'session_closed' }));
+    else this.emit();
+  }
+
+  /** What the player is told once the session has ended ('' while it lives), as true as the save is now. */
+  endedText(safe: ProgressSafe): string {
+    return this.ended ? sessionEndedText(this.ended, safe) : '';
+  }
+
+  /** This SDK says itself when a session ends (0.17.0): `endedText`, not a refused save, tells the player. */
+  get tellsEnd(): boolean {
+    return typeof this.api?.sessionState === 'function';
+  }
+
+  /** This SDK can sign a player in from the game and bring them back (0.17.0). */
+  get signsIn(): boolean {
+    return !!this.api && canSignInHere(this.api);
+  }
+
+  /**
+   * The sign-in button's words, or '' for no button: an account is playing, the visit is still
+   * settling, or the SDK has no sign-in that comes back to the game (0.16.1).
+   */
+  get signInLabel(): string {
+    if (!this.settled || !this.signsIn) return '';
+    if (!this.bankable || this.ended) return SIGN_IN_LABEL;
+    return this.guest ? CREATE_ACCOUNT_LABEL : '';
+  }
+
+  /** Leave for the hub's sign-in screen. The hub sends the player back to this address, or to it with `search`. */
+  signIn(search?: string): void {
+    reloadWhenBack();
+    this.api?.signIn?.(HUB_GAME_ID, search === undefined ? undefined : { search });
   }
 
   /**
@@ -209,6 +275,17 @@ export class HubLink {
 }
 
 /**
+ * The browser's Back can bring this page out of its cache after it left for the sign-in screen, with
+ * a visit that may be over by then: it loads again, and finds out whose save it plays.
+ */
+function reloadWhenBack(): void {
+  if (typeof window === 'undefined') return;
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) window.location.reload();
+  });
+}
+
+/**
  * How long one hub request may take before the SDK gives up on it (hub-sdk 0.12.0
  * `requestTimeoutMs`): a hung hub then rejects `init` with `timeout`, and the title stops waiting.
  */
@@ -221,19 +298,26 @@ export const HUB_SETTLE_TIMEOUT_MS = 2 * HUB_REQUEST_TIMEOUT_MS + 5_000;
 
 async function settle(link: HubLink, api: HubApi, now: () => number, abandoned: () => boolean): Promise<void> {
   try {
-    await api.init(HUB_GAME_ID);
+    const init: HubInit | null = await api.init(HUB_GAME_ID);
     // Given up on already: a late answer never signs the page in mid-session.
     if (abandoned()) return;
     const session = api.getSession?.() ?? null;
     if (!session || !session.playerId || session.game !== HUB_GAME_ID) {
       link.markOffline();
+      // The login ended before this page loaded: the player is told why the account is not here.
+      const state = api.sessionState?.();
+      if (state?.status === 'ended') link.noteSessionState(state);
       return;
     }
     if (session.expiresAt && session.expiresAt <= now()) {
       link.fail(new Error('session_expired'));
       return;
     }
-    link.adopt(session, usernameFromToken(session.token));
+    link.adopt(session, usernameFromToken(session.token), init);
+    // A session that ended earlier in this tab, and one that ends while the page is open.
+    const state = api.sessionState?.();
+    if (state) link.noteSessionState(state);
+    api.onSessionState?.((next) => link.noteSessionState(next));
   } catch (err) {
     if (abandoned()) return;
     // A ticket that would not redeem, or a hub that did not answer (`timeout`): play on with the
@@ -241,6 +325,14 @@ async function settle(link: HubLink, api: HubApi, now: () => number, abandoned: 
     console.warn('[hub] no hub session', err);
     link.fail(err);
   }
+}
+
+/**
+ * This page's address as the player left it for the hub's sign-in (hub SDK 0.17.0 `beginHubVisit`).
+ * main.ts calls it before the app reads the address; the ticket stays there for `init`.
+ */
+export function beginPageVisit(): void {
+  beginVisit(HUB_GAME_ID, hubPageUrl());
 }
 
 function visitStarting(): boolean {

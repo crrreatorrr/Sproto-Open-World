@@ -2,6 +2,7 @@ import { createProgressStore, hubVisitStarting } from '@metaverse/hub-sdk/progre
 import type { KeyValue, ProgressStore, ProgressSync } from '@metaverse/hub-sdk/core';
 import { HUB_GAME_ID } from '../hub/config';
 import type { HubLink } from '../hub/link';
+import type { ProgressSafe } from '../hub/sdkNext';
 import { ACCOUNT_SAVE_MODEL, accountSaveCloudBody, copyId, mergeAccountSave, nextAccountSave, normalizeAccountSave, standing, unreadBody, type AccountSave } from './accountSave';
 import { dropSettled, putCopy, readCopies, removeCopy, stateText, type KeptCopy, type StorageLike } from './keptCopies';
 import { migrate } from './migrations';
@@ -104,6 +105,8 @@ export interface SaveSlot {
   storedElsewhere(key: string | null): void;
   /** Whether this browser keeps anything at all (QA APP-11). */
   storable(): boolean;
+  /** Where the latest progress is safe: the last write to this browser went in, and nothing keeps it from the cloud. */
+  safe(): ProgressSafe;
   subscribe(fn: () => void): () => void;
 }
 
@@ -116,6 +119,8 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
     for (const fn of listeners) fn();
   };
   let onSyncError: ((err: unknown) => void) | null = null;
+  /** The account's login still takes saves: a sign-out elsewhere ends that before any save is refused. */
+  let reachesCloud = (): boolean => true;
   let exitFlushed = false;
   /** The account the slot follows, for its local backup key. */
   let playerId: string | null = null;
@@ -142,6 +147,13 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
   /** A copy that found no room in the storage: asked about in this visit all the same. */
   let unstored: KeptCopy | null = null;
   let canStore: boolean | null = null;
+  /** Whether the last write to the browser's own save went in; null before any. */
+  let deviceKept: boolean | null = null;
+  /**
+   * A send to the cloud failed, and none has arrived since. The store's `syncing` cannot say so: it
+   * stands for the first try and for each repeat of a failed one.
+   */
+  let cloudFailed = false;
   /** Writes made while the storage refuses them must not pass for this browser's stored ones. */
   const pageWriter = randomId();
 
@@ -174,7 +186,9 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
     },
   });
   store.subscribe(() => {
-    if (store.sync() === 'synced') refused = null;
+    const now = store.sync();
+    if (now === 'synced') refused = null;
+    if (now !== 'syncing') cloudFailed = now === 'offline' || now === 'error';
     emit();
   });
 
@@ -289,8 +303,8 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
     basis = copyId(store.update((current) => nextAccountSave(current, save, by)));
     sessionState = state;
     sessionWrote = true;
-    // Blocked storage still has the cloud copy, unless the cloud refused it for good.
-    return store.persistent() || store.sync() !== 'error';
+    // Blocked storage still has the cloud copy, unless the cloud refused it for good or the account signed out.
+    return store.persistent() || (reachesCloud() && store.sync() !== 'error');
   }
 
   /** The kept copy to ask about, as this build reads it; one the save already holds needs no question. */
@@ -351,6 +365,9 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
           deviceBasis = text(SAVE_KEY);
           sessionState = stateText(save);
         }
+        const { here } = slot.safe();
+        deviceKept = ok;
+        if (here !== ok) emit();
         return ok;
       }
       if (owner === 'pending') {
@@ -381,6 +398,7 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
       const free = owner !== 'device' || !deviceWritten;
       if (free && link && link.bankable && link.playerId && api?.loadSave && api.writeSave) {
         onSyncError = (err) => link.noteSessionError(err);
+        reachesCloud = () => link.bankable;
         try {
           const id = link.playerId;
           await store.attach({
@@ -538,6 +556,12 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
         canStore = false;
       }
       return canStore;
+    },
+
+    safe() {
+      // How the last write went says more than a probe does.
+      const here = owner === 'account' ? store.persistent() && (sessionWrote || slot.storable()) : (deviceKept ?? slot.storable());
+      return { here, cloud: owner === 'account' && !cloudFailed };
     },
 
     subscribe(fn) {
