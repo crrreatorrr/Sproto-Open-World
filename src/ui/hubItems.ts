@@ -1,6 +1,6 @@
 import { HUB_ITEMS_NAME } from '../hub/config';
 import type { HubItems, ItemRow, WearResult } from '../hub/items';
-import { touchBack, type MenuNav, type Screen } from './MenuNav';
+import { ARRIVAL_MS, touchBack, type MenuNav, type Screen } from './MenuNav';
 import './hubItems.css';
 
 /** The visit is over. */
@@ -17,9 +17,6 @@ const NOT_SAVED: Readonly<Record<Exclude<WearResult, 'saved'>, string>> = {
   refused: 'Not changed. The hub does not take this change right now.',
   'no-answer': 'The hub did not answer, so this may or may not be saved. Try again.',
 };
-
-/** The list, or Sign in, came up under a finger or a thumb: what is pressed this soon (ms) was meant for the button before it. */
-const ARRIVAL_MS = 400;
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);

@@ -106,6 +106,8 @@
   #screen-phone .phone-end { text-align: center; }
 }
 
+@keyframes more-below { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+
 /* ---- A phone on its side: some 320 to 430 px high ---- */
 @media (pointer: coarse) and (max-height: 500px) and (min-aspect-ratio: 1/1) {
   #screen-title .list { top: auto; bottom: max(8px, var(--notch-b)); right: max(3.7%, var(--notch-r)); width: max(27.4%, 176px); gap: 3px; }
@@ -129,6 +131,16 @@
   #screen-classes .path-footer { position: static; flex: none; margin-top: auto; padding: 6px 10px; }
   .book-index, .book-page { top: 9%; max-height: 82%; }
   .book-index h2 { font-size: 22px; }
+  /*
+   * Hub items and Sign in make the pause menu longer than the book is high: a mark at its foot says that
+   * it goes on, until its end is reached. Where the browser has no scroll timeline there is no mark.
+   */
+  #screen-pause .book-index:has(> button:nth-of-type(6)) { scroll-padding-bottom: 26px; }
+  #screen-pause .book-index:has(> button:nth-of-type(6))::after {
+    content: '▾'; position: sticky; bottom: -7px; flex: none; height: 24px; margin: -28px 0 0; pointer-events: none; opacity: 0;
+    background: linear-gradient(transparent, #1b1b29e6 65%); color: #c5efff; font-size: 17px; line-height: 26px;
+    animation: more-below linear both; animation-timeline: scroll(nearest block);
+  }
 
   #screen-shrine .list { display: grid; grid-template-columns: 1fr 1fr; width: min(560px, 100%); }
   #screen-shrine .list .btn { text-align: center; }

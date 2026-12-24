@@ -9,7 +9,7 @@ import type { Input } from '../input/Input';
 import { keyLabel } from '../input/glyphs';
 import { HUB_ITEMS_NAME } from '../hub/config';
 import { refusalText } from '../save/syncNotice';
-import type { MenuNav, Screen } from './MenuNav';
+import { ARRIVAL_MS, type MenuNav, type Screen } from './MenuNav';
 import type { Settings } from './settings';
 import { SETTING_GROUPS, settingRow } from './settingsRows';
 
@@ -135,6 +135,8 @@ export class Menus {
   /** The title's save state: whether Continue is offered, and a notice about a damaged save. */
   private titleSave: { canContinue: boolean; notice: string; diskPath: string | null } = { canContinue: false, notice: '', diskPath: null };
   private hub: HubChip = { status: 'offline', label: '', error: '', owner: 'device', sync: 'local' };
+  /** When Hub items or Sign in last came in on a menu that was up (`meant`). */
+  private cameAt = -Infinity;
 
   constructor(
     host: HTMLElement,
@@ -175,10 +177,12 @@ export class Menus {
   /** Tell the title about the hub account and its save (redrawn in place when it is up). */
   setHub(hub: HubChip): void {
     const same = JSON.stringify(hub) === JSON.stringify(this.hub);
+    const came = (!!hub.signIn && !this.hub.signIn) || (!!hub.items && !this.hub.items);
     // Not while a visit settles: Play or Continue comes in first then, and has the focus.
     const signIn = (hub.signIn !== this.hub.signIn || hub.items !== this.hub.items) && this.hub.owner !== 'pending';
     this.hub = hub;
     if (same || (this.nav.top !== this.title && this.nav.top !== this.pause)) return;
+    if (came) this.cameAt = performance.now();
     // The sign-in button or the items' comes in between: the focus stays on what it was on.
     const on = signIn ? this.nav.focused()?.textContent : undefined;
     this.nav.refresh();
@@ -190,8 +194,15 @@ export class Menus {
     return this.hub.owner === 'pending' || this.actions.saveOwner?.() === 'pending';
   }
 
+  /** The hub's two buttons come in a moment after the title and move the others: a tap on Play must not become one on them. */
+  private meant(run: () => void): () => void {
+    return () => {
+      if (performance.now() - this.cameAt >= ARRIVAL_MS) run();
+    };
+  }
+
   private itemsButton(): HTMLButtonElement[] {
-    return this.hub.items ? [button(HUB_ITEMS_NAME, () => this.actions.hubItems?.())] : [];
+    return this.hub.items ? [button(HUB_ITEMS_NAME, this.meant(() => this.actions.hubItems?.()))] : [];
   }
 
   private hubChip(): HTMLElement {
@@ -203,7 +214,7 @@ export class Menus {
 
   /** Sign in, or Create account for a hub guest: nothing while an account plays or the visit settles. */
   private signInButton(): HTMLButtonElement[] {
-    return this.hub.signIn && !this.signingIn() ? [button(this.hub.signIn, () => this.actions.signIn?.())] : [];
+    return this.hub.signIn && !this.signingIn() ? [button(this.hub.signIn, this.meant(() => this.actions.signIn?.()))] : [];
   }
 
   private makeTitle(): Screen {

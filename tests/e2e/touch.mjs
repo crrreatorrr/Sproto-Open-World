@@ -219,6 +219,9 @@ async function toPlay(p, cls, look) {
   check(s.device === 'touch', 'a phone starts on touch, before any touch', s.device);
   check(!(await p.page.evaluate(() => /no touch controls/i.test(document.body.textContent))), 'the title does not say touch is missing');
   await look?.('the title');
+  // The hub's own buttons come in a moment after the title and move the others: a tap waits until they are there.
+  await p.page.waitForFunction(() => { const { hubLink, hubItems } = window.__qa.app; return hubLink?.settled && (hubItems || typeof hubLink.api?.getInventory !== 'function'); }, null, { timeout: 60000 });
+  await p.frames(4);
   await p.tapText('Play');
   await p.page.waitForFunction(() => window.__qa.state().screen === 'screen-classes', null, { timeout: 30000 });
   await look?.('the classes');
@@ -619,6 +622,27 @@ async function menu() {
   await p.press('pause');
   await p.frames(6);
   await menuTaps(p, 'pause');
+  // With Hub items and Sign in it is longer than a phone on its side: each is reached, and a mark says that there is more.
+  await p.page.evaluate(() => {
+    const { menus } = window.__qa.app;
+    menus.setHub({ status: 'offline', label: '', error: '', owner: 'device', sync: 'local', signIn: 'Sign in', items: true });
+    menus.setHub = () => {};
+  });
+  await menuTaps(p, 'pause with every button');
+  for (const [width, height] of [[568, 320], [844, 340]]) {
+    await p.page.setViewportSize({ width, height });
+    const marks = [];
+    for (const end of [false, true]) {
+      await p.page.evaluate((down) => { const list = document.querySelector('#screen-pause .book-index'); list.scrollTop = down ? list.scrollHeight : 0; }, end);
+      await p.frames(6);
+      marks.push(await p.page.evaluate(() => Number(getComputedStyle(document.querySelector('#screen-pause .book-index'), '::after').opacity)));
+      await p.shot(`pause-with-every-button-${width}x${height}${end ? '-end' : ''}`);
+    }
+    check(marks[0] > 0.9 && marks[1] < 0.1, `pause at ${width}×${height}: the mark for more is there, and gone at the end`, marks.join(' → '));
+  }
+  await p.page.setViewportSize(LANDSCAPE);
+  await p.page.evaluate(() => { delete window.__qa.app.menus.setHub; window.__qa.app.showHub(); });
+  await p.frames(4);
   await p.tapText('Settings');
   await p.frames(6);
   check((await p.state()).screen === 'screen-settings', 'Settings opens with a tap', String((await p.state()).screen));

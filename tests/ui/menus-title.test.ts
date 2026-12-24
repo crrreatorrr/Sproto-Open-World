@@ -131,15 +131,43 @@ describe('the Hub items button', () => {
     const { menus, nav, actions } = makeMenus(() => 'account');
     const hubItems = vi.fn();
     Object.assign(actions, { hubItems });
+    const now = vi.spyOn(performance, 'now').mockReturnValue(0);
     for (const screen of [menus.title, menus.pause]) {
       nav.reset(screen);
       menus.setHub(chip);
       expect(labels(screen)).not.toContain(HUB_ITEMS_NAME);
       menus.setHub({ ...chip, items: true });
       expect(labels(screen)).toContain(HUB_ITEMS_NAME);
+      now.mockReturnValue(performance.now() + 1000);
       press(screen, HUB_ITEMS_NAME);
     }
     expect(hubItems).toHaveBeenCalledTimes(2);
+    now.mockRestore();
+  });
+
+  it('a tap on Play as it or Sign in comes in under the finger opens neither', () => {
+    const { menus, nav, actions } = makeMenus(() => 'device');
+    const hubItems = vi.fn(), signIn = vi.fn();
+    Object.assign(actions, { hubItems, signIn });
+    const now = vi.spyOn(performance, 'now').mockReturnValue(5000);
+    nav.reset(menus.title);
+    menus.setHub({ ...chip, signIn: 'Sign in' });
+    now.mockReturnValue(5200);
+    press(menus.title, 'Sign in');
+    now.mockReturnValue(6000);
+    // The items' own code comes later, and moves them once more.
+    menus.setHub({ ...chip, signIn: 'Sign in', items: true });
+    now.mockReturnValue(6200);
+    press(menus.title, HUB_ITEMS_NAME);
+    press(menus.title, 'Sign in');
+    expect([hubItems.mock.calls.length, signIn.mock.calls.length]).toEqual([0, 0]);
+    // Other news of the hub starts no new wait.
+    menus.setHub({ ...chip, signIn: 'Sign in', items: true, sync: 'syncing' });
+    now.mockReturnValue(6401);
+    press(menus.title, HUB_ITEMS_NAME);
+    press(menus.title, 'Sign in');
+    expect([hubItems.mock.calls.length, signIn.mock.calls.length]).toEqual([1, 1]);
+    now.mockRestore();
   });
 
   it('comes in without moving the focus from the button it is on', () => {
@@ -204,6 +232,7 @@ describe('one login: signing in from the menus, and the end of a session', () =>
     const { menus, nav, actions } = makeMenus(() => 'device');
     const signIn = vi.fn();
     (actions as MenuActions).signIn = signIn;
+    const now = vi.spyOn(performance, 'now').mockReturnValue(0);
     for (const s of [menus.title, menus.pause]) {
       nav.reset(s);
       menus.setHub(chip);
@@ -211,11 +240,13 @@ describe('one login: signing in from the menus, and the end of a session', () =>
       expect(before).not.toContain('Sign in');
       menus.setHub({ ...chip, signIn: 'Sign in' });
       expect(labels(s)).toEqual(before.flatMap((l) => (l === 'Return to Hub' ? ['Sign in', l] : [l])));
+      now.mockReturnValue(performance.now() + 1000);
       press(s, 'Sign in');
       menus.setHub({ ...chip, status: 'guest', label: 'Guest', owner: 'account', signIn: 'Create account' });
       expect(labels(s)).toContain('Create account');
     }
     expect(signIn).toHaveBeenCalledTimes(2);
+    now.mockRestore();
   });
 
   it('comes in without moving the focus from the button it is on', () => {

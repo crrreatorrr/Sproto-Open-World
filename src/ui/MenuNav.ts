@@ -42,6 +42,9 @@ const LISTS = '.book-index, .book-page, .controls-table, .phone-list';
 /** How long a finger's click may take after it lifts (a busy phone); a swipe or a long press sends none. */
 const CLICK_WAIT_MS = 350;
 
+/** A button came up under a finger or a thumb: what is pressed this soon (ms) was meant for the one that was there before. */
+export const ARRIVAL_MS = 400;
+
 /** How far (px) a finger may slip and still tap. */
 const TAP_SLOP = 12;
 /** A second finger down: what it is on, where, and what `downOn` and `tappedBefore` are for it. */
