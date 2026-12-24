@@ -6,3 +6,9 @@ import type { GameId } from '@metaverse/hub-sdk/core';
  * stands beside Sproto Shooter's in the plaza). It has no Relic, and one item: src/hub/scrapjawPet.ts.
  */
 export const HUB_GAME_ID = 'sproto-open-world' satisfies GameId;
+
+/**
+ * The name of the screen with the items an account has from every game (src/ui/hubItems.ts), on its
+ * button and its heading. Not "Items", "Relics" or "Gear": this game has its own of those.
+ */
+export const HUB_ITEMS_NAME = 'Hub items';

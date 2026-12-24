@@ -100,6 +100,8 @@ const DEFERRED = [
   'render/PortraitStudio.ts',
   // The hub feedback window.
   'hub/feedback.ts',
+  // The account's items from other games: their screen, and what is worn of them (App.loadHubItems).
+  'app/hubItems.ts', 'ui/hubItems.ts', 'hub/items.ts', 'render/looks/HubLooks.ts', 'render/looks/KennelPup.ts', 'render/looks/PupPath.ts', 'render/looks/SpeedTrail.ts', 'render/looks/WarlockRobe.ts',
   // The sound runtime: mixer, engine and the music, combat and world plugins (AudioManager.load).
   'audio/SoundRuntime.ts',
 ];
@@ -189,7 +191,7 @@ describe('architecture', () => {
       expect(boot.has(d), `${d} is imported statically from the boot path`).toBe(false);
     }
     // Each deferred chunk's entry is fetched somewhere by import().
-    for (const d of ['app/PvpArenaMode.ts', 'render/dungeon/DungeonView.ts', 'world/AmbientLife.ts', 'world/AmbientCrowd.ts', 'world/water/WaterEngine.ts', 'ui/gameMenu.ts', 'render/views/lateViews.ts', 'hub/feedback.ts', 'debug/frameData.ts', 'debug/Overlay.ts', 'audio/SoundRuntime.ts']) {
+    for (const d of ['app/PvpArenaMode.ts', 'render/dungeon/DungeonView.ts', 'world/AmbientLife.ts', 'world/AmbientCrowd.ts', 'world/water/WaterEngine.ts', 'ui/gameMenu.ts', 'render/views/lateViews.ts', 'hub/feedback.ts', 'app/hubItems.ts', 'render/looks/HubLooks.ts', 'debug/frameData.ts', 'debug/Overlay.ts', 'audio/SoundRuntime.ts']) {
       expect(dynamic.has(d), `${d} is loaded by import()`).toBe(true);
     }
   });

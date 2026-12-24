@@ -96,6 +96,13 @@ describe('the hub visit', () => {
     expect(link).toMatchObject({ status: 'error', bankable: false });
   });
 
+  it('keeps what the hub said on entering, which has what the account wears; only of a session that is on', async () => {
+    const answer = { loadouts: { 'sproto-open-world': { pet: 'pet_kennel_pup' } } };
+    const init = () => Promise.resolve(answer);
+    expect((await startHub({ api: api(session(), init), starting: true }).ready).init).toBe(answer);
+    expect((await startHub({ api: api(session({ expiresAt: 5 }), init), starting: true, now: () => 10 }).ready).init).toBeNull();
+  });
+
   it('Return to Hub closes a live session through the SDK, and still leaves standalone', async () => {
     const a = api(session());
     const navigate = vi.fn();

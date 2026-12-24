@@ -169,6 +169,14 @@
   #screen-phone .phone-end { align-self: center; min-width: 0; width: 88px; padding: 10px 6px; font-size: 16px; }
 }
 
+/* Seven buttons of a finger's size are taller than the smallest phone: they stand in two columns there. */
+@media (pointer: coarse) and (max-height: 380px) and (min-aspect-ratio: 1/1) {
+  #screen-title .list:has(> :nth-child(7)) { display: grid; grid: repeat(4, auto) / auto-flow 1fr; width: max(48%, 300px); }
+  /* The account's line and what the title has to say break beside them. */
+  #screen-title:has(.list > :nth-child(7)) :is(.hub-chip, .save-notice) { max-width: calc(100% - max(48%, 300px) - max(3.7%, var(--notch-r)) - 14px); }
+  #screen-title:has(.list > :nth-child(7)) .save-notice { padding: 2px 10px; font-size: 13px; line-height: 1.15; }
+}
+
 /* ---- A phone held upright ---- */
 @media (pointer: coarse) and (max-width: 560px) and (max-aspect-ratio: 1/1) {
   :is(#screen-title, #screen-classes, #screen-pause, #screen-settings).active { padding: max(14px, var(--notch-t)) 16px max(15px, var(--notch-b)); }

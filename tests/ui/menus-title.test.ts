@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { HUB_ITEMS_NAME } from '../../src/hub/config';
 import { defaultControlPrefs } from '../../src/input/controlPrefs';
 import type { Input } from '../../src/input/Input';
 import type { MenuNav, Screen } from '../../src/ui/MenuNav';
@@ -118,6 +119,40 @@ describe('the title during a hub sign-in (QA OW-ON-012)', () => {
     const chip: HubChip = { status: 'connecting', label: '', error: '', owner: 'pending', sync: 'local' };
     expect(hubChipText(chip)).toBe('Signing in to the hub…');
     expect(hubChipText({ ...chip, status: 'error', error: 'session_closed', owner: 'account', sync: 'error' })).toMatch(/^Hub: visit ended/);
+  });
+});
+
+describe('the Hub items button', () => {
+  beforeEach(() => vi.stubGlobal('document', { createElement: fakeEl }));
+  afterEach(() => vi.unstubAllGlobals());
+  const chip: HubChip = { status: 'connected', label: 'sprout', error: '', owner: 'account', sync: 'synced' };
+
+  it('is on the title and in the pause menu while the hub has items, and not without them', () => {
+    const { menus, nav, actions } = makeMenus(() => 'account');
+    const hubItems = vi.fn();
+    Object.assign(actions, { hubItems });
+    for (const screen of [menus.title, menus.pause]) {
+      nav.reset(screen);
+      menus.setHub(chip);
+      expect(labels(screen)).not.toContain(HUB_ITEMS_NAME);
+      menus.setHub({ ...chip, items: true });
+      expect(labels(screen)).toContain(HUB_ITEMS_NAME);
+      press(screen, HUB_ITEMS_NAME);
+    }
+    expect(hubItems).toHaveBeenCalledTimes(2);
+  });
+
+  it('comes in without moving the focus from the button it is on', () => {
+    const { menus, nav } = makeMenus(() => 'account');
+    menus.setHub(chip);
+    nav.reset(menus.title);
+    let index = labels(menus.title).indexOf('Return to Hub');
+    Object.assign(nav, {
+      focused: () => buttons(menus.title)[index],
+      focusWhere: (is: (e: FakeEl) => boolean) => void (index = buttons(menus.title).findIndex(is)),
+    });
+    menus.setHub({ ...chip, items: true });
+    expect(labels(menus.title)[index]).toBe('Return to Hub');
   });
 });
 

@@ -1,0 +1,6 @@
+/* The Hub items screen: its own few lines over what `.screen.rpg` gives every menu. They come with its code. */
+#screen-hub-items { scroll-padding: 24px 0; }
+#screen-hub-items > p { margin: 0; max-width: 620px; text-align: center; text-shadow: 0 1px 4px #000d; }
+#screen-hub-items > .note { color: #f0eadb; }
+/* A row that is scrolled into view stops below the way out and above the home bar. */
+@media (pointer: coarse) { #screen-hub-items { scroll-padding: calc(var(--notch-t) + 54px) 0 max(14px, var(--notch-b)); } }

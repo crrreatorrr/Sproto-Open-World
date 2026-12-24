@@ -186,6 +186,14 @@ first sign-in in a browser that has one. While a portal visit signs in the
 title says so and offers no Play until it knows whose save to show. The game earns no Tickets and
 grants no Relic.
 
+**Hub items** (`src/hub/items.ts`, `src/ui/hubItems.ts`, `src/render/looks/`): what an account won in
+other games and can wear here, on the title and in the pause menu. The Speed Trail, the Kennel Pup and
+the Warlock Robe are looks only, drawn in code around the player. They are the account's, kept by the
+hub: never in the save, and the simulation does not know of them, so a run or a fight goes the same way
+with and without them. Play waits for none of it, and a list that did not load says so instead of
+looking empty. It needs hub SDK 0.17.0 and a hub with `items.v1`; with the vendored 0.16.1 nothing of it
+shows or loads.
+
 Dev and QA builds take `?feedbackMock`, which keeps sent notes on `window.__feedbackSent`.
 
 **The yard (`?yard=1`):** a passive dummy and a swinging dummy (practise parrying) just ahead to the left, a
