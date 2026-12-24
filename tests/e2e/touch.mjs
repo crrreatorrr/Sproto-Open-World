@@ -670,8 +670,9 @@ async function menu() {
   // Hub items and a Sign in make seven buttons: in two columns on a small phone. Without a Sign in, the last one stands in for it.
   await p.page.evaluate(() => {
     const { menus } = window.__qa.app;
-    menus.setSave(true, 'Your saved game was damaged; loaded its backup.');
-    menus.setHub({ status: 'connected', label: 'wandering-sproutling, Duelist', error: '', owner: 'account', sync: 'offline', items: true, signIn: 'Sign in' });
+    // The longest words the title can have: the end of a hub session, a won item, and a cloud save that failed.
+    menus.setSave(true, 'Your hub session has ended. Your latest progress is on this browser and not in your account yet. Sign in again to keep earning rewards. You earned Scrapjaw. Use it in HPOS10I, Sproto Arcade, Sproto Racer and the plaza.');
+    menus.setHub({ status: 'connected', label: 'wandering-sproutling, Duelist', error: '', owner: 'account', sync: 'error', blocked: true, items: true, signIn: 'Sign in' });
     const list = document.querySelector('#screen-title .list');
     while (list.children.length < 7) list.append(list.lastElementChild.cloneNode(true));
   });

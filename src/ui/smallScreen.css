@@ -174,7 +174,7 @@
   #screen-title .list:has(> :nth-child(7)) { display: grid; grid: repeat(4, auto) / auto-flow 1fr; width: max(48%, 300px); }
   /* The account's line and what the title has to say break beside them. */
   #screen-title:has(.list > :nth-child(7)) :is(.hub-chip, .save-notice) { max-width: calc(100% - max(48%, 300px) - max(3.7%, var(--notch-r)) - 14px); }
-  #screen-title:has(.list > :nth-child(7)) .save-notice { font-size: 13px; line-height: 1.2; }
+  #screen-title:has(.list > :nth-child(7)) .save-notice { padding: 2px 10px; font-size: 13px; line-height: 1.15; }
 }
 
 /* ---- A phone held upright ---- */
