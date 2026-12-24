@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { HUB_ITEMS_NAME } from '../../src/hub/config';
+import { HUB_ITEMS_NAME, PLAYERS_NEARBY } from '../../src/hub/config';
 import { defaultControlPrefs } from '../../src/input/controlPrefs';
 import type { Input } from '../../src/input/Input';
 import type { MenuNav, Screen } from '../../src/ui/MenuNav';
 import { Menus, hubChipText, type HubChip, type MenuActions } from '../../src/ui/menus';
-import type { Settings } from '../../src/ui/settings';
+import { DEFAULT_SETTINGS, type Settings } from '../../src/ui/settings';
 
 /**
  * The title while a hub visit signs in (QA OW-ON-012): on a `#t=` visit the title offered Play for as
@@ -34,6 +34,7 @@ function fakeEl(tag: string): FakeEl {
     replaceChildren: (...kids: FakeEl[]) => void (e.children = [...kids]),
     addEventListener: (type: string, fn: () => void) => void (type === 'click' && clicks.push(fn)),
     setAttribute() {},
+    getBoundingClientRect: () => ({ left: 0, right: 0 }),
     focus() {},
     click: () => clicks.forEach((fn) => fn()),
   };
@@ -142,6 +143,33 @@ describe('the Hub items button', () => {
       press(screen, HUB_ITEMS_NAME);
     }
     expect(hubItems).toHaveBeenCalledTimes(2);
+    now.mockRestore();
+  });
+
+  it('has "Players nearby" beside it in the pause menu alone, while the hub shows the others', () => {
+    const { menus, nav, actions } = makeMenus(() => 'account');
+    const playersNearby = vi.fn();
+    Object.assign(actions, { playersNearby });
+    const now = vi.spyOn(performance, 'now').mockReturnValue(5000);
+    nav.reset(menus.title);
+    menus.setHub({ ...chip, nearby: true });
+    expect(labels(menus.title)).not.toContain(PLAYERS_NEARBY);
+    menus.setHub(chip);
+    nav.reset(menus.pause);
+    let index = labels(menus.pause).indexOf('Quit to title');
+    Object.assign(nav, { focused: () => buttons(menus.pause)[index], focusWhere: (is: (e: FakeEl) => boolean) => void (index = buttons(menus.pause).findIndex(is)) });
+    expect(labels(menus.pause)).not.toContain(PLAYERS_NEARBY);
+    menus.setHub({ ...chip, nearby: true });
+    expect(labels(menus.pause).slice(0, 3)).toEqual(['Resume', 'Settings', PLAYERS_NEARBY]);
+    // It has come in under a finger, and the focus stayed on what it was on.
+    expect(labels(menus.pause)[index]).toBe('Quit to title');
+    press(menus.pause, PLAYERS_NEARBY);
+    expect(playersNearby).not.toHaveBeenCalled();
+    now.mockReturnValue(6000);
+    press(menus.pause, PLAYERS_NEARBY);
+    expect(playersNearby).toHaveBeenCalledOnce();
+    menus.setHub(chip);
+    expect(labels(menus.pause)).not.toContain(PLAYERS_NEARBY);
     now.mockRestore();
   });
 
@@ -354,5 +382,33 @@ describe('one login: signing in from the menus, and the end of a session', () =>
     menus.setSave(true, 'Loaded the previous save.');
     menus.setHub({ ...chip, owner: 'account', news: 'You earned Scrapjaw.' });
     expect(texts(menus.title)).toContain('Loaded the previous save. You earned Scrapjaw.');
+  });
+});
+
+describe('the setting Other players', () => {
+  beforeEach(() => vi.stubGlobal('document', { createElement: fakeEl }));
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('is in the settings only where there are others, and a press or a push goes through its three choices', () => {
+    const { menus, nav, actions } = makeMenus(() => 'account');
+    const settingsChanged = vi.fn();
+    let here = false;
+    Object.assign(actions, { settingsChanged, seesOthers: () => here });
+    // `makeMenus` gives the menus no settings to show.
+    Object.assign(menus, { settingsValue: { ...DEFAULT_SETTINGS } });
+    menus.openSettings();
+    expect(labels(menus.settings)).not.toContain('Online');
+    here = true;
+    nav.refresh();
+    press(menus.settings, 'Online');
+    const row = () => buttons(menus.settings).find((b) => b.dataset.setting === 'others')!;
+    expect(texts(menus.settings)).toMatch(/Other players \| Everyone.*only they see you/);
+    row().click();
+    menus.settings.onAdjust!(row() as unknown as HTMLElement, 1);
+    expect(settingsChanged.mock.calls.map(([s]) => (s as Settings).others)).toEqual(['friends', 'off']);
+    // The session ends with the screen open: back to the first group.
+    here = false;
+    nav.refresh();
+    expect([row(), labels(menus.settings).includes('Online')]).toEqual([undefined, false]);
   });
 });

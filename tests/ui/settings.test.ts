@@ -126,6 +126,21 @@ describe('audio settings', () => {
     expect(row.step(DEFAULT_SETTINGS, -1, false).quality).toBe('auto');
   });
 
+  it('Other players goes from Everyone through Friends to Off, is kept, and starts at Everyone in an older save', () => {
+    const row = settingRow('others')!;
+    expect(loadSettings().others).toBe('everyone');
+    store.set(SETTINGS_KEY, JSON.stringify({ quality: 'low' }));
+    expect(loadSettings().others).toBe('everyone');
+    let s = { ...DEFAULT_SETTINGS };
+    const seen = [row.text(s)];
+    for (let i = 0; i < 3; i++) seen.push(row.text((s = row.step(s, 1, true))));
+    expect(seen).toEqual(['Everyone', 'Friends', 'Off', 'Everyone']);
+    expect(row.step({ ...DEFAULT_SETTINGS, others: 'off' }, 1, false).others).toBe('off');
+    saveSettings({ ...DEFAULT_SETTINGS, others: 'off' });
+    expect(loadSettings().others).toBe('off');
+    expect(sanitizeSettings({ others: 'nobody' }).others).toBe('everyone');
+  });
+
   it('has a look speed each for the mouse, the stick and a finger, on the same scale', () => {
     const look = SETTING_GROUPS.find((x) => x.title === 'Look and feel')!;
     expect(look.rows.map((r) => r.label)).toEqual(['Mouse sensitivity', 'Stick sensitivity', 'Touch look speed', 'Invert look Y', 'Rumble']);

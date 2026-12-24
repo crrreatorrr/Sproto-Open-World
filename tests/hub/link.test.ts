@@ -140,3 +140,45 @@ describe('the title’s hub chip', () => {
     expect(hubChipText(chip({ status: 'error', error: 'no-answer', owner: 'device', sync: 'local' }))).toBe('Hub: no answer · saves on this browser');
   });
 });
+
+describe('the line to the other players', () => {
+  /** What the SDK's sockets do is its own business: here they only say where they would go. */
+  class Socket {
+    static opened: string[] = [];
+    constructor(url: string) {
+      Socket.opened.push(url);
+    }
+    close() {}
+    send() {}
+  }
+  const visit = async (over: object = {}, s = session()) => startHub({ api: Object.assign(api(s), over), starting: true }).ready;
+
+  it('is there with a live session on a hub that has the room, and else there is nothing', async () => {
+    const supports = (feature: string) => feature === 'openworld.v1';
+    expect((await visit({ supports })).seesOthers).toBe(true);
+    // Nobody who could say so, and a hub without the room.
+    expect((await visit()).seesOthers).toBe(false);
+    expect((await visit({ supports: () => false })).seesOthers).toBe(false);
+    // No visit, and one that has ended: earning has stopped, and so has this.
+    expect((await startHub({ api: Object.assign(api(null), { supports }), starting: false }).ready).seesOthers).toBe(false);
+    const link = await visit({ supports });
+    link.noteSessionState({ status: 'ended', reason: 'expired', savesContinue: true });
+    expect([link.bankable, link.seesOthers]).toEqual([true, false]);
+  });
+
+  it('opens with the session of the player this page plays for, and with no other', async () => {
+    vi.stubGlobal('WebSocket', Socket);
+    let now = session();
+    const link = await visit({ supports: () => true, getSession: () => now }), connect = await link.realtime();
+    const line = connect()!;
+    expect([line.state, Socket.opened]).toEqual(['idle', []]);
+    void line.connect().catch(() => {});
+    await vi.waitFor(() => expect(Socket.opened).toHaveLength(1));
+    // The game's own server, which is not always this page's (VITE_NAKAMA_URL).
+    expect(Socket.opened[0]).toMatch(/^ws:\/\/127\.0\.0\.1:7350\/ws\?/);
+    line.disconnect();
+    now = session({ playerId: 'p2' });
+    expect([link.seesOthers, connect()]).toEqual([false, null]);
+    vi.unstubAllGlobals();
+  });
+});

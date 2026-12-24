@@ -162,6 +162,49 @@ describe('ambient crowd', () => {
     c.dispose();
   });
 
+  it('gives way to other players a type at a time, after a moment, and is back only after a good while', () => {
+    const { crowd: c, scene } = crowd([spot('near', 'villager', [50, 50], 3), spot('far', 'shopper', [70, 50], 4)]);
+    const at = { x: 48, z: 50 }, types = () => meshes(scene).map((m) => m.name);
+    const frames = (seconds: number, room: number) => { for (let i = 0; i < Math.round(seconds * 60); i++) c.update(1 / 60, at, 'high', false, room); };
+    frames(1, 2);
+    expect(c.stats()).toEqual({ figures: 7, draws: 2 });
+    // One heavy frame, even a few of them, is nothing.
+    frames(0.2, 0);
+    frames(1, 2);
+    expect(c.stats().draws).toBe(2);
+    // The nearest stay.
+    frames(1, 1);
+    expect([types(), c.stats()]).toEqual([['crowd:villager'], { figures: 3, draws: 1 }]);
+    frames(1, 0);
+    expect(c.stats()).toEqual({ figures: 0, draws: 0 });
+    // Room again, but only now and then: nobody comes back for a moment.
+    for (let i = 0; i < 5; i++) { frames(3, 5); frames(0.1, 0); }
+    expect(c.stats().draws).toBe(0);
+    frames(7, Infinity);
+    expect(c.stats()).toEqual({ figures: 7, draws: 2 });
+    c.dispose();
+  });
+
+  it('a painted type fades out and in by dots, and keeps its expressions', async () => {
+    const scene = new THREE.Scene();
+    const c = new AmbientCrowd(scene, { spots: [spot('green', 'villager', [50, 50], 2)], load: async () => paintedFigure() });
+    const at = { x: 34, z: 34 };
+    c.update(0, at, 'high');
+    const [batch] = meshes(scene);
+    await vi.waitFor(() => expect(batch.geometry.hasAttribute('portraitPose')).toBe(true));
+    const material = batch.material as THREE.Material, uniforms: Record<string, THREE.IUniform> = {};
+    const shader = { uniforms, vertexShader: '#include <uv_vertex>', fragmentShader: '#include <map_fragment>\n#include <clipping_planes_fragment>' };
+    material.onBeforeCompile(shader as unknown as THREE.WebGLProgramParametersWithUniforms, null as unknown as THREE.WebGLRenderer);
+    expect(shader.fragmentShader).toMatch(/vPortrait[\s\S]*uShown < 1\.0[\s\S]*discard/);
+    expect(material.customProgramCacheKey()).toMatch(/^sow-portrait\|/);
+    const seen: number[] = [], frames = (n: number, room: number) => { for (let i = 0; i < n; i++) { c.update(1 / 60, at, 'high', false, room); seen.push(uniforms.uShown.value); } };
+    frames(60, 0);
+    frames(480, 9);
+    for (const [i, v] of seen.entries()) if (i) expect(Math.abs(v - seen[i - 1])).toBeLessThan(0.05);
+    expect([seen[0], Math.min(...seen), seen.at(-1)]).toEqual([1, 0, 1]);
+    c.dispose();
+  });
+
   it('draws the sample spots, and disposes what it made', () => {
     const scene = new THREE.Scene();
     const c = new AmbientCrowd(scene);

@@ -104,6 +104,8 @@ import { FixedLoop } from './loop';
 import { Polish } from './Polish';
 import { powerFeedback } from './powerFeedback';
 import { noteFailure, promptFeedback } from './earlyErrors';
+import type { Others } from '../net/presence/others';
+import type { Greeting } from './greeting';
 import type { HubItemsFeature } from './hubItems';
 import { lazyImport } from './lazyImport';
 import { WorldSession } from './WorldSession';
@@ -279,6 +281,12 @@ export class App {
   private hubLink: HubLink | null = null;
   /** The account's items from every game, once the hub has said that it has them (./hubItems.ts). */
   private hubItems: HubItemsFeature | null = null;
+  /** The other players near you (src/net/presence), once play has begun in a visit to a hub that has them. */
+  private others: Others | null = null;
+  /** What greets them, for the player who signed in last: the wave, "… waves at you", the list of who was near. */
+  private greeting: Greeting | null = null;
+  /** `soon` once startLateLoads has come to them, `failed` until the player changes a setting. */
+  private othersLoad: 'later' | 'soon' | 'loading' | 'failed' = 'later';
   /** Toasts a cloud save the hub refused for good, once per refusal (QA OW-025). */
   private readonly syncNotices = new SyncNotices();
   /** What the title has to tell about the account (`tellHub`), until a session starts. */
@@ -424,6 +432,7 @@ export class App {
         return this.questLead ? leadLine(this.questLead) : progress ? trackedQuest(progress) : null;
       },
       hubItems: () => this.hubItems?.open(),
+      playersNearby: () => this.greeting?.open(),
       quitToTitle: () => this.quitFromMenu(),
       returnToHub: () => this.returnToHub(),
       signIn: () => this.signIn(),
@@ -434,10 +443,12 @@ export class App {
         url.searchParams.set('pvp', '1');
         window.location.assign(url.toString());
       },
+      seesOthers: () => !!this.hubLink?.seesOthers,
       settingsChanged: (s) => {
         this.settings = s;
         this.applySettings(s);
         saveSettings(s);
+        if (this.othersLoad === 'failed') this.othersLoad = 'soon';
       },
       settingsClosed: () => this.pickTextures(true),
       controlsChanged: (p) => {
@@ -574,9 +585,9 @@ export class App {
    * Code the first second of play doesn't need loads once the player stands in the world: the tabbed
    * menu (ui/gameMenuShell.ts); the deferred world views (render/views/lateViews.ts: bosses, the
    * Edge Warden, the bull, the elite and humanoid enemies, quest objects, the powers' and statuses'
-   * visuals, the dialogue portraits); and the hub feedback window. Each is also fetched when first
-   * wanted. scripts/check-budgets.mjs leaves their chunks out of "critical to playable" and gives
-   * each its own row.
+   * visuals, the dialogue portraits); the hub feedback window; and the other players, where there are
+   * any (`othersFrame`). Each is also fetched when first wanted. scripts/check-budgets.mjs leaves their
+   * chunks out of "critical to playable" and gives each its own row.
    */
   private startLateLoads(): void {
     if (this.lateLoads) return;
@@ -586,6 +597,7 @@ export class App {
       this.world.preloadLate();
       this.loadPortraits();
       void this.loadFeedback();
+      this.othersLoad = 'soon';
     }, import.meta.env.DEV ? 0 : 500);
   }
 
@@ -1309,6 +1321,7 @@ export class App {
     if (this.state === 'playing') this.renderer.setResolution(this.resolution.sample(dt * 1000));
     // This frame's share of queued GPU uploads, before anything draws.
     this.uploads.run();
+    this.othersFrame();
     if (this.feedbackHold) {
       this.feedbackFrame();
       return;
@@ -1348,6 +1361,7 @@ export class App {
     if (this.state === 'playing' && !this.groundWait) this.startLateLoads();
     // The camera is where this frame shows it: the props in its view go into their buffers now.
     if (!this.blue) this.stream?.present();
+    this.others?.late({ width: window.innerWidth, height: window.innerHeight });
     // The dream's grade follows the local player's sleep, in any state (render/dreamLook.ts).
     this.renderer.setDream(this.mode === 'world' && !!this.sim?.view().dreaming);
     this.renderer.stepDream(dt);
@@ -1610,6 +1624,12 @@ export class App {
       qaLog.add({ kind: 'castPose', tick: sim.now, what: a.spell });
     }
     this.world.sync(simView, this.loop.alpha, dt);
+    if (this.others && this.stream) {
+      this.stream.crowdRoom = this.others.draw(dt, {
+        at: p.tf.pos, camera: this.renderer.camera, quality: deviceQuality(this.settings.quality), dreaming: simView.dreaming,
+        calls: this.renderer.frameStats().calls, crowd: this.stream.crowdDraws,
+      });
+    }
     if (p.riding?.state === 'riding') view.tiltWithSaddle(this.world.saddleTilt(p.riding.mount));
     this.fx.update(dt);
     this.gunFx.update(dt);
@@ -1995,10 +2015,11 @@ export class App {
     let prompt: HudRpgState['prompt'] = null;
     const t = inMenu || p.combat?.action?.kind === 'dead' ? null : view.interactTarget(LOCAL_PLAYER);
     this.canInteract = t !== null;
-    if (t) {
-      if (t.kind === 'shrine') this.rpgMenus.nameShrine(t.id, t.name);
-      prompt = { key: promptLabel(this.input.pad.device, this.input.pad.style, KEYS.interact, PAD.interact), text: interactLabel(t.kind, t.name) };
-    }
+    if (t?.kind === 'shrine') this.rpgMenus.nameShrine(t.id, t.name);
+    // Where Interact has nothing else to do it waves at whoever is near.
+    const wave = this.greeting?.prompt({ player: p, taken: inMenu || this.nav.open || t !== null, input: this.input, gun: this.commands.gunLayout });
+    const text = t ? interactLabel(t.kind, t.name) : wave;
+    if (text) prompt = { key: promptLabel(this.input.pad.device, this.input.pad.style, KEYS.interact, PAD.interact), text };
     // By touch the gallop is a button that names itself.
     const ride: HudRpgState['ride'] = !inMenu && p.riding?.state === 'riding' && this.input.pad.device !== 'touch'
       // Flying, the same button is the throttle.
@@ -2812,8 +2833,7 @@ export class App {
       this.hubItems = new HubItemsFeature(link, {
         ui: this.menus.root,
         nav: this.nav,
-        // Against the light where the player is now, and in the cave, which has another.
-        compile: async (o) => void (await Promise.all([this.renderer.compile(o), this.renderer.compileFor(o, true, false)])),
+        compile: this.compileLate,
         changed: () => this.showHub(),
         signIn: () => this.signIn(),
       });
@@ -2822,6 +2842,43 @@ export class App {
       console.warn('[items] the hub items did not load', err);
     }
   }
+
+  /**
+   * Tells the other players' room where the player is, every frame and whatever covers the game, or loads
+   * them the first time they can be seen.
+   */
+  private othersFrame(): void {
+    const { state, settings: { others: company, quality } } = this;
+    if (this.others) {
+      this.others.frame({
+        mode: this.mode, state, company, dreaming: !!this.sim?.view().dreaming, blue: !!this.blue || this.enteringBlue,
+        waiting: this.groundWait, hidden: document.hidden || !!this.feedbackHold,
+      }, this.sim?.playerEntity(LOCAL_PLAYER), deviceQuality(quality) === 'low' || !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData);
+    } else if (this.othersLoad === 'soon' && state === 'playing' && this.mode === 'world' && company !== 'off' && this.hubLink?.seesOthers) void this.loadOthers(this.hubLink);
+  }
+
+  /** Nothing waits for them: without them the game is as it is alone. */
+  private async loadOthers(link: HubLink): Promise<void> {
+    this.othersLoad = 'loading';
+    try {
+      const [{ Others, OtherPlayers, Greeting, SocialCalls }, connect] = await Promise.all([
+        lazyImport(() => import('../render/views/OtherPlayers'), { label: 'the other players', stem: 'OtherPlayers', offerReload: false }), link.realtime(),
+      ]);
+      const view = new OtherPlayers({ assets: this.assets, ground: this.groundAt, sink: (x, y, z, stands) => this.stream?.sinkAt(x, y, z, stands) ?? 0, compile: this.compileLate });
+      this.renderer.scene.add(view.root);
+      this.others = new Others(link, connect, view, ({ room }) => (this.greeting = new Greeting({
+        room, view, calls: new SocialCalls(link.api, () => link.status === 'guest'), account: link.playerId, nav: this.nav, menus: this.menus.root, hud: this.hud.root,
+        line: (text) => this.rpgHud.feed(text), tell: (text) => this.hud.toast(text, { now: true }), waved: () => this.player?.wave(),
+      })));
+      this.showHub();
+    } catch (err) {
+      this.othersLoad = 'failed';
+      console.warn('[others] the other players did not load', err);
+    }
+  }
+
+  /** Compiles what comes in late against the light where the player is now, and in the cave, which has another. */
+  private readonly compileLate = async (o: THREE.Object3D): Promise<void> => void (await Promise.all([this.renderer.compile(o), this.renderer.compileFor(o, true, false)]));
 
   /** The ground's height, for what follows the player (null: in a room, or not loaded). */
   private readonly groundAt = (x: number, z: number): number | null => (this.blue ? null : (this.stream?.heightAt(x, z) ?? null));
@@ -2836,6 +2893,7 @@ export class App {
       status: link ? link.status : owner === 'pending' ? 'connecting' : failed ? 'error' : 'offline',
       label: [link?.accountLabel, this.hubItems?.title].filter(Boolean).join(', '),
       items: this.hubItems !== null,
+      nearby: !!this.others?.session.seesOthers,
       error: failed ?? link?.code ?? '',
       owner,
       sync: saveSlot.sync(),
@@ -3138,6 +3196,7 @@ export class App {
       /** Whose save is in use (device, pending or account) and its cloud state. */
       save: { owner: saveSlot.owner(), sync: saveSlot.sync() },
       hubItems: this.hubItems?.qa() ?? null,
+      others: this.others?.qa() ?? null,
       player: p
         ? {
             id: p.id,

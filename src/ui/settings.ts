@@ -1,3 +1,4 @@
+import type { Company } from '../net/presence/room';
 import type { QualityChoice } from '../render/autoQuality';
 
 /** How much of an effect to show, for motion sensitivity. */
@@ -41,6 +42,8 @@ export interface Settings {
   muted: boolean;
   /** Instanced grass around the player (off for slower machines). */
   grass: boolean;
+  /** Other players: who sees whom, or no line to them at all. Shown where the hub has them (settingsRows.ts). */
+  others: Company;
 }
 
 export const SETTINGS_KEY = 'sow.settings';
@@ -49,6 +52,7 @@ export const DEFAULT_SETTINGS: Settings = {
   mouseSensitivity: 1, padSensitivity: 1, touchSensitivity: 1, invertY: false, rumble: true,
   shake: 'full', flash: 'full', quality: 'auto', grass: true,
   masterVolume: 1, musicVolume: 0.7, sfxVolume: 1, ambienceVolume: 0.7, uiVolume: 0.8, voiceVolume: 1, muted: false,
+  others: 'everyone',
 };
 
 function mediaMatches(query: string): boolean {
@@ -72,6 +76,7 @@ const clamp = (v: unknown, lo: number, hi: number, d: number) => (typeof v === '
 const oneOf = <T extends string>(v: unknown, all: readonly T[], d: T): T => (all.includes(v as T) ? (v as T) : d);
 const MOTION: readonly MotionLevel[] = ['full', 'reduced', 'off'];
 const QUALITIES: readonly QualityChoice[] = ['auto', 'low', 'medium', 'high'];
+const COMPANIES: readonly Company[] = ['everyone', 'friends', 'off'];
 
 /**
  * The quality in a save. Before `auto`, any change to any setting saved the default High with it, and a
@@ -105,6 +110,7 @@ export function sanitizeSettings(raw: unknown): Settings {
     voiceVolume: clamp(r.voiceVolume, 0, 1, d.voiceVolume),
     muted: typeof r.muted === 'boolean' ? r.muted : d.muted,
     grass: typeof r.grass === 'boolean' ? r.grass : d.grass,
+    others: oneOf(r.others, COMPANIES, d.others),
   };
 }
 

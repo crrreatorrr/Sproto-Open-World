@@ -1,7 +1,7 @@
 /**
- * The other players (src/net/presence, src/render/views/OtherPlayers.ts) in the running game, before
- * anything in the game calls them: twelve pretended people around you, told by a pretended room that
- * speaks the real message format. Dev server only, no hub, nothing is saved:
+ * The other players (src/net/presence, src/render/views/OtherPlayers.ts) in the running game: twelve
+ * pretended people around you, told by a pretended room that speaks the real message format. The game's
+ * own hooks in App do the rest. Dev server only, no hub, nothing is saved:
  *
  *   http://localhost:5180/tools/qa/others.html
  *
@@ -15,26 +15,22 @@
  *   late=900      every message comes this much later (ms)
  */
 import type * as THREE from 'three';
-import type { AssetLoader } from '../../src/assets/AssetLoader';
-import { classOf } from '../../src/content/classes';
+import type { Others } from '../../src/net/presence/others';
 import { ANIM, OP, yawByte, type Pose } from '../../src/net/presence/protocol';
 import type { PresenceLine, PresenceMatch } from '../../src/net/presence/room';
-import { OtherPlayers, placeOf, poseOf, PresenceRoom } from '../../src/render/views/OtherPlayers';
-import { deviceQuality } from '../../src/render/autoQuality';
-import type { QualityLevel } from '../../src/render/quality';
 import type { Entity } from '../../src/sim/entity';
+import type { Settings } from '../../src/ui/settings';
 
 /** What this page needs of the app (src/app/App.ts), some of it private there. */
 interface App {
   state: 'title' | 'loading' | 'playing' | 'paused' | 'error';
   groundWait: boolean;
-  blue: unknown;
-  settings: { quality: QualityLevel | 'auto' };
-  assets: AssetLoader;
-  stream: { heightAt(x: number, z: number): number | null; region: unknown } | null;
-  sim: { view(): { dreaming: boolean }; playerEntity(p: number): Entity };
-  world: { sync(view: unknown, alpha: number, dt: number): void };
-  renderer: { scene: THREE.Scene; camera: THREE.PerspectiveCamera; compile(o: THREE.Object3D): Promise<void>; compileFor(o: THREE.Object3D, cave: boolean, shadows: boolean): Promise<void>; frameStats(): { calls: number } };
+  settings: Settings;
+  stream: { heightAt(x: number, z: number): number | null } | null;
+  sim: { playerEntity(p: number): Entity };
+  renderer: { camera: THREE.PerspectiveCamera };
+  others: Others | null;
+  loadOthers(link: object): Promise<void>;
 }
 interface Qa { ready: boolean; app: App; teleport(x: number, z: number): boolean }
 
@@ -42,8 +38,6 @@ const params = new URLSearchParams(location.search);
 /** Sproutvale, over the open valley, as in tests/e2e/graphics-cost.mjs. */
 const VALLEY = { x: 250, z: 200 };
 const TICK = 200;
-/** The most a frame may take (tests/e2e/camps.mjs). */
-const DRAW_CALLS = 200;
 
 /* ------------------------------------------------------------- the people */
 
@@ -237,29 +231,12 @@ function face(): void {
 }
 face();
 
-const view = new OtherPlayers({
-  assets: app.assets,
-  ground,
-  // Against the light here, and in the cave, which has another.
-  compile: async (o) => void (await Promise.all([app.renderer.compile(o), app.renderer.compileFor(o, true, false)])),
-});
-app.renderer.scene.add(view.root);
+// A visit to a hub that has the room, as far as App asks (src/hub/link.ts).
+await app.loadOthers({ seesOthers: true, playerId: 'me', realtime: async () => () => pretended.line() });
+const others = app.others!, { view } = others;
 let waved = 0;
-const room = new PresenceRoom({ connect: () => pretended.line(), onGreet: (from) => void (view.wave(from) && waved++) });
-let on = true;
-
-// What App's hook will do right after the entities are drawn.
-const sync = app.world.sync.bind(app.world);
-app.world.sync = (simView, alpha, dt) => {
-  sync(simView, alpha, dt);
-  const p = player(), level = deviceQuality(app.settings.quality);
-  const place = placeOf({ mode: 'world', state: app.state, company: on ? 'everyone' : 'off', dreaming: app.sim.view().dreaming, blue: !!app.blue, waiting: app.groundWait, hidden: document.hidden });
-  room.update({ place, pose: poseOf(p), class: classOf(p.progress?.class).id, company: on ? 'everyone' : 'off', light: level === 'low' });
-  if (place === 'away') view.clear();
-  // What the frame before took without them is what they have to leave.
-  const spare = DRAW_CALLS - (app.renderer.frameStats().calls - view.stats().draws);
-  view.update(dt, room.people, { at: p.tf.pos, camera: app.renderer.camera, quality: level, spare });
-};
+others.part = { greeted: () => void waved++ };
+const turn = (on: boolean) => (app.settings = { ...app.settings, others: on ? 'everyone' : 'off' });
 
 const panel = document.getElementById('others')!;
 panel.style.display = 'flex';
@@ -275,7 +252,7 @@ button('All ride', () => (pretended.riding = !pretended.riding));
 button('All wave', () => CAST.forEach((_, i) => pretended.wave(i)));
 button('Late 0 / 0.9 / 2 s', () => (pretended.late = pretended.late === 0 ? 900 : pretended.late === 900 ? 2000 : 0));
 button('Lose the line', () => pretended.lose());
-button('On / Off', () => (on = !on));
+button('On / Off', () => turn(app.settings.others === 'off'));
 button('Here', face);
 panel.append(note);
 setInterval(() => {
@@ -283,4 +260,4 @@ setInterval(() => {
   note.textContent = `${s.figures} drawn, ${s.riding} riding, ${s.draws} draws${pretended.late ? `, ${pretended.late / 1000} s late` : ''}`;
 }, 500);
 
-(window as unknown as { __others: object }).__others = { room, view, pretended, cast: CAST, face, waved: () => waved, off: () => (on = false), on: () => (on = true) };
+(window as unknown as { __others: object }).__others = { others, view, pretended, cast: CAST, face, waved: () => waved, turn };

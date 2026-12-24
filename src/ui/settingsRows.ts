@@ -1,3 +1,4 @@
+import type { Company } from '../net/presence/room';
 import type { QualityChoice } from '../render/autoQuality';
 import type { MotionLevel, Settings } from './settings';
 
@@ -16,7 +17,7 @@ export interface SettingRow {
 }
 
 type NumberKey = 'mouseSensitivity' | 'padSensitivity' | 'touchSensitivity' | 'masterVolume' | 'musicVolume' | 'sfxVolume' | 'ambienceVolume' | 'uiVolume' | 'voiceVolume';
-type ChoiceKey = 'shake' | 'flash' | 'quality';
+type ChoiceKey = 'shake' | 'flash' | 'quality' | 'others';
 
 const sensitivity = (key: NumberKey, label: string): SettingRow => ({
   key,
@@ -42,7 +43,7 @@ const toggle = (key: 'invertY' | 'rumble' | 'grass' | 'muted', label: string): S
   step: (s) => ({ ...s, [key]: !s[key] }),
 });
 
-function choice<T extends MotionLevel | QualityChoice>(key: ChoiceKey, label: string, options: readonly (readonly [T, string])[]): SettingRow {
+function choice<T extends MotionLevel | QualityChoice | Company>(key: ChoiceKey, label: string, options: readonly (readonly [T, string])[]): SettingRow {
   const at = (s: Readonly<Settings>) => options.findIndex(([v]) => v === s[key]);
   return {
     key,
@@ -58,8 +59,17 @@ function choice<T extends MotionLevel | QualityChoice>(key: ChoiceKey, label: st
 
 const MOTION = [['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']] as const;
 
+export interface SettingGroup {
+  title: string;
+  rows: readonly SettingRow[];
+  /** A line under the rows, for what their names cannot say. */
+  note?: string;
+  /** Left out where there are no other players: without a hub visit, or with a hub that has no room for them. */
+  others?: true;
+}
+
 /** The settings screen, top to bottom. Every row works with up / down and left / right alone. */
-export const SETTING_GROUPS: readonly { title: string; rows: readonly SettingRow[] }[] = [
+export const SETTING_GROUPS: readonly SettingGroup[] = [
   {
     title: 'Look and feel',
     rows: [
@@ -91,6 +101,12 @@ export const SETTING_GROUPS: readonly { title: string; rows: readonly SettingRow
       volume('uiVolume', 'Menu sounds'),
       toggle('muted', 'Mute'),
     ],
+  },
+  {
+    title: 'Online',
+    rows: [choice('others', 'Other players', [['everyone', 'Everyone'], ['friends', 'Friends'], ['off', 'Off']] as const)],
+    note: 'Friends: you see only your friends, and only they see you.',
+    others: true,
   },
 ];
 

@@ -7,7 +7,7 @@ import {
 } from '../input/controlPrefs';
 import type { Input } from '../input/Input';
 import { keyLabel } from '../input/glyphs';
-import { HUB_ITEMS_NAME } from '../hub/config';
+import { HUB_ITEMS_NAME, PLAYERS_NEARBY } from '../hub/config';
 import { refusalText } from '../save/syncNotice';
 import { ARRIVAL_MS, type MenuNav, type Screen } from './MenuNav';
 import type { Settings } from './settings';
@@ -24,6 +24,8 @@ export interface MenuActions {
   tracked(): { title: string; step: string } | null;
   /** Open the account's items from every game (offered while the hub chip has `items`). */
   hubItems?(): void;
+  /** Open the players seen in the open world (offered while the hub chip has `nearby`). */
+  playersNearby?(): void;
   quitToTitle(): void;
   /** Leave for the hub plaza (its ring for this game), signed in or not. */
   returnToHub(): void;
@@ -43,6 +45,8 @@ export interface MenuActions {
    * title shows a quiet hint, since browsers may not count a pad press as a gesture (§3.16).
    */
   audioLocked?(): boolean;
+  /** There are other players to see (src/net/presence): the settings have a row for them. */
+  seesOthers?(): boolean;
   settingsChanged(s: Settings): void;
   /** Settings has closed: what must wait for the player's final choice can go by it now. */
   settingsClosed?(): void;
@@ -68,6 +72,8 @@ export interface HubChip {
   sync: 'local' | 'syncing' | 'synced' | 'offline' | 'error';
   /** The hub has items to show, or to sign in for: their button is on the title and in the pause menu. */
   items?: boolean;
+  /** The hub shows the other players of the open world: the pause menu has the list of them. */
+  nearby?: boolean;
   /** Why the cloud refused the save, when `sync` is `error` (QA OW-025). */
   refusal?: string | null;
   /** This browser does not keep the save: its storage is full or blocked (QA APP-11). */
@@ -185,9 +191,9 @@ export class Menus {
   setHub(hub: HubChip): void {
     const same = JSON.stringify(hub) === JSON.stringify(this.hub);
     const signsIn = (h: HubChip) => !!h.signIn && h.owner !== 'pending';
-    const came = (signsIn(hub) && !signsIn(this.hub)) || (!!hub.items && !this.hub.items);
+    const came = (signsIn(hub) && !signsIn(this.hub)) || (!!hub.items && !this.hub.items) || (!!hub.nearby && !this.hub.nearby);
     // Not while a visit settles: Play or Continue comes in first then, and has the focus.
-    const signIn = (hub.signIn !== this.hub.signIn || hub.items !== this.hub.items) && this.hub.owner !== 'pending';
+    const signIn = (hub.signIn !== this.hub.signIn || hub.items !== this.hub.items || hub.nearby !== this.hub.nearby) && this.hub.owner !== 'pending';
     this.hub = hub;
     if (same || (this.nav.top !== this.title && this.nav.top !== this.pause)) return;
     if (came) this.cameAt = Infinity;
@@ -203,8 +209,8 @@ export class Menus {
   }
 
   /**
-   * The hub's two buttons come in a moment after the title and move the others: a tap on Play must not
-   * become one on them. Counted from when they are drawn: a finger on the menu puts that off (MenuNav `refresh`).
+   * The hub's buttons come in a moment after the menu and move the others: a tap on Play must not become
+   * one on them. Counted from when they are drawn: a finger on the menu puts that off (MenuNav `refresh`).
    */
   private meant(run: () => void): () => void {
     if (this.cameAt === Infinity) this.cameAt = performance.now();
@@ -215,6 +221,10 @@ export class Menus {
 
   private itemsButton(): HTMLButtonElement[] {
     return this.hub.items ? [button(HUB_ITEMS_NAME, this.meant(() => this.actions.hubItems?.()))] : [];
+  }
+
+  private nearbyButton(): HTMLButtonElement[] {
+    return this.hub.nearby ? [button(PLAYERS_NEARBY, this.meant(() => this.actions.playersNearby?.()))] : [];
   }
 
   private hubChip(): HTMLElement {
@@ -340,7 +350,7 @@ export class Menus {
       const left = el('div', 'book-index');
       left.append(el('h2', '', 'Paused'), button('Resume', () => this.actions.resume()));
       if (this.actions.journalAvailable()) left.append(button('Journal', () => this.actions.journal()));
-      left.append(button('Settings', () => this.openSettings()), ...this.itemsButton(),
+      left.append(button('Settings', () => this.openSettings()), ...this.nearbyButton(), ...this.itemsButton(),
         button('Quit to title', () => this.actions.quitToTitle()), ...this.signInButton(), button('Return to Hub', () => this.actions.returnToHub()));
       if (this.hub.ended) left.append(el('p', 'note save-warning', this.hub.ended));
       // The cloud refused the account's save for good: said here as long as it lasts (QA OW-025).
@@ -379,8 +389,9 @@ export class Menus {
     const render = () => {
       const left = el('div', 'book-index');
       left.append(el('h2', '', 'Settings'));
-      const group = SETTING_GROUPS.find(g => g.title === this.settingsGroup) ?? SETTING_GROUPS[0];
-      for (const g of SETTING_GROUPS) {
+      const groups = SETTING_GROUPS.filter((g) => !g.others || this.actions.seesOthers?.());
+      const group = groups.find(g => g.title === this.settingsGroup) ?? groups[0];
+      for (const g of groups) {
         const category = button(g.title, () => {
           this.settingsGroup = g.title;
           this.nav.refresh();
@@ -431,6 +442,7 @@ export class Menus {
         b.append(el('span', 'label', row.label), value);
         right.append(b);
       }
+      if (group.note) right.append(el('p', 'note', group.note));
       right.append(button('Back', () => this.nav.pop()));
       s.replaceChildren(left, right);
     };

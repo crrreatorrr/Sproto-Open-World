@@ -1,5 +1,7 @@
 import { HubSdkError, beginHubVisit, createHubSdk, isGameId, type HubSdk, type HubSessionInfo, type HubSessionState, type InitResult } from '@metaverse/hub-sdk/core';
 import { hubVisitStarting } from '@metaverse/hub-sdk/progress';
+import type { HubRealtime } from '@metaverse/hub-sdk/realtime';
+import { lazyImport } from '../app/lazyImport';
 import { HUB_GAME_ID } from './config';
 import { ScrapjawPet } from './scrapjawPet';
 import { pageServerKey } from './serverKey';
@@ -16,19 +18,21 @@ import type { SignInFailure } from './signInFailed';
  * sign-in screen and comes back with such a ticket, at the address it left.
  *
  * What a session is used for here: the account's cloud save (src/save/slot.ts), the feedback window
- * (src/hub/feedback.ts), Pet Scrapjaw for the beaten boss (src/hub/scrapjawPet.ts) and the way back to
- * the plaza. This game earns no Tickets and grants no Relic.
+ * (src/hub/feedback.ts), Pet Scrapjaw for the beaten boss (src/hub/scrapjawPet.ts), the other players
+ * (src/net/presence) and the way back to the plaza. This game earns no Tickets and grants no Relic.
  */
 export type HubStatus = 'connecting' | 'connected' | 'guest' | 'offline' | 'error';
 
 /** The SDK calls this game makes. A test passes a stand-in. */
 export type HubApi = Pick<HubSdk,
-  'init' | 'exit' | 'loadSave' | 'writeSave' | 'getSession' | 'onBeforeExit' | 'reportEvent' | 'signIn' | 'sessionState' | 'onSessionState' | 'supports' | 'getInventory' | 'equipItem'>;
+  'init' | 'exit' | 'loadSave' | 'writeSave' | 'getSession' | 'onBeforeExit' | 'reportEvent' | 'signIn' | 'sessionState' | 'onSessionState' | 'supports' | 'rpc' | 'getInventory' | 'equipItem'>;
 
 /** The sign-in button on the title and in the pause menu. A guest keeps everything by making an account. */
 export const SIGN_IN_LABEL = 'Sign in';
 export const CREATE_ACCOUNT_LABEL = 'Create account';
 
+/** A lost line to the hub's rooms is looked for this long before it is given up. */
+const LINE_GIVES_UP_MS = 60_000;
 const LOOPBACK_HOST = /^(localhost|[\w-]+\.localhost|127(?:\.\d{1,3}){3}|\[::1\]|::1)$/i;
 const TOKEN_QUERY = /(?:^|[?&])(?:t|token|ticket|access_token|refresh_token|refresh)=/i;
 
@@ -239,6 +243,21 @@ export class HubLink {
   signIn(search?: string): void {
     reloadWhenBack();
     this.api?.signIn?.(HUB_GAME_ID, search === undefined ? undefined : { search });
+  }
+
+  /**
+   * This hub has the room where players of this game see each other, and this page a live session for it
+   * (`supports`). With an older hub or no visit there is no such thing, and nothing is asked.
+   */
+  get seesOthers(): boolean {
+    const { api } = this;
+    return this.bankable && !this.ended && api?.supports?.('openworld.v1') === true && api.getSession?.()?.playerId === this.playerId;
+  }
+
+  /** The SDK's sockets, fetched when they are first wanted. The answer opens a line with this page's session, or gives null without one. */
+  async realtime(): Promise<() => HubRealtime | null> {
+    const { realtimeFromSdk } = await lazyImport(() => import('@metaverse/hub-sdk/realtime'), { label: 'the other players', stem: 'realtime', offerReload: false });
+    return () => (this.seesOthers ? realtimeFromSdk(this.api as HubSdk, { serverUrl: nakamaUrl(), reconnect: { giveUpAfterMs: LINE_GIVES_UP_MS } }) : null);
   }
 
   /**

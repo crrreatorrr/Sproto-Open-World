@@ -104,8 +104,11 @@ const DEFERRED = [
   'app/hubItems.ts', 'ui/hubItems.ts', 'hub/items.ts', 'render/looks/HubLooks.ts', 'render/looks/KennelPup.ts', 'render/looks/PupPath.ts', 'render/looks/SpeedTrail.ts', 'render/looks/WarlockRobe.ts',
   // The sound runtime: mixer, engine and the music, combat and world plugins (AudioManager.load).
   'audio/SoundRuntime.ts',
-  // The other players and their room (nothing in the game loads them yet).
-  'render/views/OtherPlayers.ts', 'net/presence/room.ts', 'net/presence/buffer.ts', 'net/presence/protocol.ts',
+  // The other players, their room, and what joins the two (App.loadOthers).
+  'render/views/OtherPlayers.ts', 'net/presence/others.ts', 'net/presence/room.ts', 'net/presence/buffer.ts', 'net/presence/protocol.ts',
+  // Waving at them, and the screen "Players nearby": the same chunk.
+  'app/greeting.ts', 'net/presence/wave.ts', 'net/presence/seen.ts', 'net/presence/hiddenToday.ts', 'net/presence/neighbours.ts', 'hub/social.ts',
+  'ui/playersNearby.ts', 'ui/waveBubble.ts',
 ];
 
 describe('architecture', () => {
@@ -125,8 +128,9 @@ describe('architecture', () => {
     }
   });
 
-  it('the hub SDK comes in by its lean entries only: never the whole of it, and never the mock hub', () => {
-    const allowed = ['core', 'feedback', 'inventory', 'progress'].map((entry) => `@metaverse/hub-sdk/${entry}`);
+  it('the hub SDK comes in by its lean entries only: its sockets by import(), and never the whole of it or the mock hub', () => {
+    const sockets = '@metaverse/hub-sdk/realtime';
+    const allowed = ['core', 'feedback', 'inventory', 'progress', 'realtime'].map((entry) => `@metaverse/hub-sdk/${entry}`);
     const used = new Set<string>();
     for (const f of files(SRC)) {
       const src = code(f);
@@ -136,8 +140,12 @@ describe('architecture', () => {
         expect(allowed, `${rel(f)} imports ${imp}`).toContain(imp);
         used.add(imp);
       }
+      // What stays in the build of a static import: everything but `import type`.
+      const values = [...src.matchAll(/\b(?:import|export)\s+(?!type\b)[^'"();]*?\bfrom\s+['"]([^'"]+)['"]/g)].map((m) => m[1]);
+      expect(values, `${rel(f)} has the hub's sockets on the way to Play`).not.toContain(sockets);
     }
     expect([...used].sort()).toEqual(allowed);
+    expect(code(path.join(SRC, 'hub/link.ts'))).toMatch(/import\('@metaverse\/hub-sdk\/realtime'\)/);
   });
 
   it('the sim never imports render, ui, world, app, audio, input, camera or debug', () => {
@@ -208,7 +216,7 @@ describe('architecture', () => {
       expect(boot.has(d), `${d} is imported statically from the boot path`).toBe(false);
     }
     // Each deferred chunk's entry is fetched somewhere by import().
-    for (const d of ['app/PvpArenaMode.ts', 'render/dungeon/DungeonView.ts', 'world/AmbientLife.ts', 'world/AmbientCrowd.ts', 'world/water/WaterEngine.ts', 'ui/gameMenu.ts', 'render/views/lateViews.ts', 'hub/feedback.ts', 'app/hubItems.ts', 'render/looks/HubLooks.ts', 'debug/frameData.ts', 'debug/Overlay.ts', 'audio/SoundRuntime.ts']) {
+    for (const d of ['app/PvpArenaMode.ts', 'render/dungeon/DungeonView.ts', 'world/AmbientLife.ts', 'world/AmbientCrowd.ts', 'world/water/WaterEngine.ts', 'ui/gameMenu.ts', 'render/views/lateViews.ts', 'hub/feedback.ts', 'app/hubItems.ts', 'render/looks/HubLooks.ts', 'render/views/OtherPlayers.ts', 'debug/frameData.ts', 'debug/Overlay.ts', 'audio/SoundRuntime.ts']) {
       expect(dynamic.has(d), `${d} is loaded by import()`).toBe(true);
     }
   });

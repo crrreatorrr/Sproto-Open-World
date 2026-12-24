@@ -1,0 +1,9 @@
+/* "Players nearby" and its two screens: their own few lines over what `.screen.rpg` gives every menu. They come with its code. */
+.players { scroll-padding: 24px 0; }
+.players > h2 { overflow-wrap: anywhere; }
+.players > .note { max-width: 620px; color: #f0eadb; text-align: center; text-shadow: 0 1px 4px #000d; }
+.players > .note:empty { display: none; }
+.players .btn.item-row { min-height: 44px; align-items: center; }
+.players .btn.item-row.locked { opacity: 0.75; }
+/* A row that is scrolled into view stops below the way out and above the home bar. */
+@media (pointer: coarse) { .players { scroll-padding: calc(var(--notch-t) + 54px) 0 max(14px, var(--notch-b)); } }

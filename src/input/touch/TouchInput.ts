@@ -7,10 +7,13 @@
  */
 export type Action = readonly string[];
 
-/** Actions with no key of their own: on a pad they are a tap of a bumper (CommandBuilder, two guns). */
+/** Actions with no key of their own. */
 export const TOUCH_KEYS = {
+  /** On a pad they are a tap of a bumper (CommandBuilder, two guns). */
   reloadLeft: [] as string[],
   reloadRight: [] as string[],
+  /** Held with Interact by the button "Totem": it plants the totem, and does nothing else that Interact can. */
+  totem: [] as string[],
 };
 
 /** After a tap the browser also sends mouse events, up to a few hundred ms late: those are not a mouse. */
