@@ -194,6 +194,7 @@ async function titleWords(p, what, sizes) {
     const out = await p.page.evaluate(() => {
       const out = [], title = document.querySelector('#screen-title'), name = (e) => `"${e.textContent.slice(0, 24)}"`;
       const words = [...title.querySelectorAll('.save-notice, .hub-chip')], others = [...title.querySelectorAll('.list .btn, .shrine-logo')];
+      if (!title.querySelector('.save-notice')) out.push('there are no words');
       for (const w of words) {
         const a = w.getBoundingClientRect();
         if (a.top < 0 || a.left < 0 || a.right > innerWidth || a.bottom > innerHeight || w.scrollHeight > w.clientHeight + 1) out.push(`${name(w)} is cut off`);
@@ -593,6 +594,8 @@ async function menu() {
       ended: 'Your hub session has ended. Your latest progress is on this browser and not in your account yet. Sign in again to keep earning rewards.',
       news: 'You are signed in. The game you played before stays on this device, not in your account.',
     });
+    // The page is still finding out who plays, and would put its own words here. The reload ends this.
+    menus.setSave = menus.setHub = () => {};
   });
   await titleWords(p, 'the title after a session', [[320, 568], [375, 667], [568, 320], [667, 375], [740, 360], [844, 340]]);
   await menuTaps(p, 'the title after a session');
