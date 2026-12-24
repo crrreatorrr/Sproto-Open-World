@@ -865,6 +865,33 @@ describe('the names', () => {
     }
   });
 
+  it('tell where they stand, for what is shown over them, while somebody is drawn', async () => {
+    const s = new Scene(), you = person(2, 5), behind = person(0, 200), far = person(500);
+    s.frame.at = { x: 0, y: 0, z: 60 };
+    s.people = [you, far];
+    expect(s.view.spotOf(you)).toBeNull();
+    await s.play(0.6);
+    const spot = s.view.spotOf(you)!;
+    expect(spot.inView).toBe(true);
+    expect([spot.at.x, spot.at.z]).toEqual([2, 5]);
+    expect(spot.at.y).toBeGreaterThan(1.8);
+    expect(s.view.spotOf(far)).toBeNull();
+    s.frame.at = { x: 0, y: 0, z: 190 };
+    s.people = [behind];
+    await s.play(0.6);
+    expect(s.view.spotOf(behind)?.inView).toBe(false);
+    expect(s.view.spotOf(you)).toBeNull();
+    // Known, but their body has not loaded yet.
+    const late = person(1, 185, { c: 1 });
+    s.models.missing.add('player_soldier');
+    s.people = [late];
+    await s.play(0.6);
+    expect(s.view.spotOf(late)).toBeNull();
+    s.models.arrive('player_soldier');
+    await s.play(0.6);
+    expect(s.view.spotOf(late)).not.toBeNull();
+  });
+
   it('go on when more people have passed than the picture has rows', async () => {
     const written = canvas();
     const s = new Scene();

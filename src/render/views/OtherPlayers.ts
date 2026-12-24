@@ -15,10 +15,13 @@ import type { EntityView } from './EnemyViews';
 import { lerpAngle } from './interp';
 import { loadLateViews } from './lateViewModels';
 
-// The whole of it is one deferred chunk: whoever loads this file gets the room, and what joins the two, as well.
+// The whole of it is one deferred chunk: whoever loads this file gets the room, what joins the two, waving and
+// the screen "Players nearby" as well.
 export { Others } from '../../net/presence/others';
 export { PresenceRoom, placeOf } from '../../net/presence/room';
 export { poseOf } from '../../net/presence/protocol';
+export { Greeting } from '../../app/greeting';
+export { SocialCalls } from '../../hub/social';
 
 /**
  * Other real players (src/net/presence): the nearest few, each with the body of their class, walking,
@@ -775,6 +778,12 @@ export class OtherPlayers {
   /** The draw calls that everybody near would take, without shadows, however many fit: 0 with nobody near. */
   get wanted(): number {
     return this.wants;
+  }
+
+  /** Where somebody's name stands and whether that is in the picture, or null while they are not drawn. The place is the view's own: read it, and do not keep it. */
+  spotOf(person: Person): { at: Readonly<THREE.Vector3>; inView: boolean } | null {
+    const f = this.figures.get(person);
+    return f && f.shown > 0 ? { at: f.labelAt, inView: f.inView } : null;
   }
 
   /** Who is drawn, on a bull, fading and out of the picture, and the draw calls it all costs with its shadows. */
