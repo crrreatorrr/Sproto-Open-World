@@ -63,6 +63,7 @@ function makeMenus(owner: () => 'device' | 'pending' | 'account') {
     pop: () => void stack.pop(),
     refresh: () => stack.at(-1)?.render?.(),
     has: (s: Screen) => stack.includes(s),
+    focused: (): unknown => undefined,
     focusWhere() {},
     move() {},
   };
@@ -155,5 +156,102 @@ describe('what leaving costs, and where the save lives', () => {
     expect(hubChipText({ ...chip, blocked: true })).toMatch(/can't save/);
     // An account's save has the cloud.
     expect(hubChipText({ ...chip, status: 'connected', label: 'ken', owner: 'account', sync: 'synced', blocked: true })).toMatch(/save in the cloud/);
+  });
+});
+
+describe('one login: signing in from the menus, and the end of a session', () => {
+  beforeEach(() => vi.stubGlobal('document', { createElement: fakeEl }));
+  afterEach(() => vi.unstubAllGlobals());
+  const chip: HubChip = { status: 'offline', label: '', error: '', owner: 'device', sync: 'local' };
+  const ENDED = 'Your hub session has ended. Sign in again to keep earning rewards.';
+
+  it('the title and the pause menu have the button beside Return to Hub, under the words the hub visit gives', () => {
+    const { menus, nav, actions } = makeMenus(() => 'device');
+    const signIn = vi.fn();
+    (actions as MenuActions).signIn = signIn;
+    for (const s of [menus.title, menus.pause]) {
+      nav.reset(s);
+      menus.setHub(chip);
+      const before = labels(s);
+      expect(before).not.toContain('Sign in');
+      menus.setHub({ ...chip, signIn: 'Sign in' });
+      expect(labels(s)).toEqual(before.flatMap((l) => (l === 'Return to Hub' ? ['Sign in', l] : [l])));
+      press(s, 'Sign in');
+      menus.setHub({ ...chip, status: 'guest', label: 'Guest', owner: 'account', signIn: 'Create account' });
+      expect(labels(s)).toContain('Create account');
+    }
+    expect(signIn).toHaveBeenCalledTimes(2);
+  });
+
+  it('comes in without moving the focus from the button it is on', () => {
+    const { menus, nav } = makeMenus(() => 'device');
+    menus.setHub(chip);
+    nav.reset(menus.title);
+    let index = labels(menus.title).indexOf('Return to Hub');
+    Object.assign(nav, {
+      focused: () => buttons(menus.title)[index],
+      focusWhere: (is: (e: FakeEl) => boolean) => void (index = buttons(menus.title).findIndex(is)),
+    });
+    menus.setHub({ ...chip, signIn: 'Sign in' });
+    expect(labels(menus.title)[index]).toBe('Return to Hub');
+  });
+
+  it('a visit that settles with it leaves the focus on Continue, not on New game', () => {
+    let owner: 'pending' | 'device' = 'pending';
+    const { menus, nav } = makeMenus(() => owner);
+    menus.setHub({ ...chip, status: 'connecting', owner });
+    nav.reset(menus.title);
+    let index = 0;
+    Object.assign(nav, {
+      focused: () => buttons(menus.title)[index],
+      focusWhere: (is: (e: FakeEl) => boolean) => void (index = buttons(menus.title).findIndex(is)),
+    });
+    owner = 'device';
+    menus.setHub({ ...chip, owner, signIn: 'Sign in' });
+    menus.setSave(true);
+    expect(labels(menus.title)[index]).toBe('Continue');
+  });
+
+  it('not while a visit is still signing in', () => {
+    const { menus, nav } = makeMenus(() => 'pending');
+    nav.reset(menus.title);
+    menus.setHub({ ...chip, status: 'connecting', owner: 'pending', signIn: 'Sign in' });
+    expect(labels(menus.title)).not.toContain('Sign in');
+  });
+
+  it('an ended session is said in the hub’s words, once, and not as a refused save too', () => {
+    const { menus, nav } = makeMenus(() => 'account');
+    const over: HubChip = { ...chip, status: 'error', error: 'session_closed', owner: 'account', sync: 'error', refusal: 'session_closed', ended: ENDED };
+    for (const s of [menus.title, menus.pause]) {
+      nav.reset(s);
+      menus.setHub(over);
+      expect(texts(s).split(ENDED)).toHaveLength(2);
+      expect(texts(s)).not.toMatch(/no longer reaches the cloud/);
+    }
+    // Without the hub's words (SDK 0.16.1) the old ones stay, and another refusal is still said beside them.
+    menus.setHub({ ...over, ended: '' });
+    expect(texts(menus.pause)).toMatch(/no longer reaches the cloud/);
+    menus.setHub({ ...over, refusal: 'save_too_large' });
+    expect(texts(menus.pause)).toMatch(/save too large/);
+  });
+
+  it('a refused save is not “kept on this browser” where nothing is stored', () => {
+    const { menus, nav } = makeMenus(() => 'account');
+    const refused: HubChip = { ...chip, status: 'connected', label: 'sprout', owner: 'account', sync: 'error', refusal: 'save_too_large' };
+    nav.reset(menus.pause);
+    menus.setHub(refused);
+    expect(texts(menus.pause)).toMatch(/kept on this browser/);
+    expect(hubChipText(refused)).toMatch(/kept on this browser/);
+    menus.setHub({ ...refused, blocked: true });
+    expect(texts(menus.pause)).toMatch(/save too large.*full or blocked/);
+    expect(texts(menus.pause) + hubChipText({ ...refused, blocked: true })).not.toMatch(/kept on this browser/);
+  });
+
+  it('the title tells the news about the account, with what it says about the save', () => {
+    const { menus, nav } = makeMenus(() => 'account');
+    nav.reset(menus.title);
+    menus.setSave(true, 'Loaded the previous save.');
+    menus.setHub({ ...chip, owner: 'account', news: 'You earned Scrapjaw.' });
+    expect(texts(menus.title)).toContain('Loaded the previous save. You earned Scrapjaw.');
   });
 });

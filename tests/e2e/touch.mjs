@@ -186,6 +186,32 @@ async function menuTaps(p, what) {
   await p.frames(4);
 }
 
+/** On the title, the words of the save and of the account stand over no button and not over the game's name, and all of them can be read. */
+async function titleWords(p, what, sizes) {
+  for (const [width, height] of sizes) {
+    await p.page.setViewportSize({ width, height });
+    await p.frames(4);
+    const out = await p.page.evaluate(() => {
+      const out = [], title = document.querySelector('#screen-title'), name = (e) => `"${e.textContent.slice(0, 24)}"`;
+      const words = [...title.querySelectorAll('.save-notice, .hub-chip')], others = [...title.querySelectorAll('.list .btn, .shrine-logo')];
+      if (!title.querySelector('.save-notice')) out.push('there are no words');
+      for (const w of words) {
+        const a = w.getBoundingClientRect();
+        if (a.top < 0 || a.left < 0 || a.right > innerWidth || a.bottom > innerHeight || w.scrollHeight > w.clientHeight + 1) out.push(`${name(w)} is cut off`);
+        for (const e of [...words, ...others]) {
+          const b = e.getBoundingClientRect();
+          if (e !== w && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) out.push(`${name(w)} is over ${name(e)}`);
+        }
+      }
+      return out;
+    });
+    check(!out.length, `${what} at ${width}×${height}: the words stand clear`, out.join('; '));
+    await p.shot(`${what.replace(/\W+/g, '-')}-${width}x${height}`);
+  }
+  await p.page.setViewportSize(LANDSCAPE);
+  await p.frames(4);
+}
+
 /** From the title into the game. `look`: called on the title and the class screen on the way. */
 async function toPlay(p, cls, look) {
   await p.page.waitForFunction(() => window.__qa?.ready && window.__qa.state().screen === 'screen-title', null, { timeout: 180000 });
@@ -558,6 +584,22 @@ async function walkUp(p, { id, yaw }) {
 async function menu() {
   console.log('The menu');
   const p = await phone('');
+  await p.page.waitForFunction(() => window.__qa?.ready && window.__qa.state().screen === 'screen-title', null, { timeout: 180000 });
+  // Every button the title can have, and the longest it has to say. A visit that really ends needs a hub (tests/hub/accountVisit.test.ts).
+  await p.page.evaluate(() => {
+    const { menus } = window.__qa.app;
+    menus.setSave(true);
+    menus.setHub({
+      status: 'connected', label: 'wandering-sproutling, Duelist', error: '', owner: 'account', sync: 'offline', signIn: 'Sign in', items: true,
+      ended: 'Your hub session has ended. Your latest progress is on this browser and not in your account yet. Sign in again to keep earning rewards.',
+      news: 'You are signed in. The game you played before stays on this device, not in your account.',
+    });
+    // The page is still finding out who plays, and would put its own words here. The reload ends this.
+    menus.setSave = menus.setHub = () => {};
+  });
+  await titleWords(p, 'the title after a session', [[320, 568], [375, 667], [568, 320], [667, 375], [740, 360], [844, 340]]);
+  await menuTaps(p, 'the title after a session');
+  await p.page.reload();
   await toPlay(p, undefined, (what) => menuTaps(p, what));
   // Every tab by tapping, and out again.
   await p.press('menu');

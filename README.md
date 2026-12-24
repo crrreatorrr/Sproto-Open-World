@@ -157,12 +157,32 @@ account here too. The title shows who is signed in (or Guest, or Not signed in) 
 lives. **Return to Hub** on the title and pause screens
 closes the session and puts you back at the ring (`/hub/#from=sproto-open-world`).
 
+**Signing in from the game** needs hub SDK 0.17.0 (`src/hub/sdkNext.ts`; with the vendored 0.16.1
+nothing of this shows). Someone who plays without an account has **Sign in** on the title and in the
+pause menu, a hub guest has **Create account**. Both save first, go to the hub's own sign-in screen
+and come back to the same address; a dungeon run would be lost, so the game asks before it leaves
+one, and comes back to the overworld. `src/main.ts` lets the SDK put that address back before the app
+loads and reads it. When a hub session ends during play, the game says so once, and in the title and
+the pause menu as long as it lasts. After six hours, or when another game was opened, it goes on
+saving to the account. After a sign-out it keeps playing and saving in this browser, under that
+account, and the next sign-in brings it to the cloud. The words are the hub's, as long as they are
+true: they say "saved" only while no cloud save is failing, and "on this device" only while this
+browser stores the save (`sessionEndedText`, `src/hub/sdkNext.ts`). When that changes, the game says
+the new words once.
+
+**Pet Scrapjaw** (`src/hub/scrapjawPet.ts`) is this game's own item on the hub. An account whose save
+has the beaten Scrapjaw gets it, whether the win is new, old or from another device. The game says
+"earned" only once the hub has confirmed it, and until then asks again with a later save, less and less
+often. God mode saves nothing, so it earns nothing; nor does the browser's own save, or the arena,
+which never touches the hub.
+
 **Saves follow the account** (`src/save/slot.ts`, `src/save/accountSave.ts`, hub-sdk
 `createProgressStore`): from a hub visit the game loads and writes that account's save, kept in this
 browser as `sow.account@<playerId>` and in the account's cloud save (`save.get` / `save.put`), so it
 carries over to any device you sign in on. A copy played on from another replaces it; where two were
 played apart, the game asks which to go on with and keeps the other in this browser. Play outside the hub keeps the browser's own `sow.save` (with its `.bak`),
-and, as in the other games, that save never moves into an account. While a portal visit signs in the
+and, as in the other games, that save never moves into an account; the title says so once, after the
+first sign-in in a browser that has one. While a portal visit signs in the
 title says so and offers no Play until it knows whose save to show. The game earns no Tickets and
 grants no Relic.
 
@@ -185,7 +205,7 @@ clips.
 | `src/content` | Tuning and level data; `generated/` comes from `npm run gen:moves` |
 | `src/app` | The game shell: loop, states, wiring |
 | `src/input` (`touch/`: fingers), `src/ui/touch` (what they press), `src/camera`, `src/render`, `src/ui`, `src/audio` | Presentation and devices |
-| `src/hub`, `vendor/hub-sdk` | The hub visit (account, Return to Hub), the feedback window's adapter and the vendored `@metaverse/hub-sdk` |
+| `src/hub`, `vendor/hub-sdk` | The hub visit (account, sign-in, Return to Hub), this game's hub item, the feedback window's adapter and the vendored `@metaverse/hub-sdk` |
 | `src/save` | The save file, its migrations, the browser slot and the hub account's cloud slot |
 | `art/` | Blender sources and the player's melee clip pipeline (`art/README.md`) |
 | `world-src/`, `public/world/` | World sources (terrain stamps, placements) and the baked cells (`npm run bake:world -- sproutvale`) |

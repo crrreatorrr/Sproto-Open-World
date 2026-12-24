@@ -123,6 +123,88 @@ describe('a cloud save the hub refuses for good (QA OW-025)', () => {
     // The browser's own save has no cloud to refuse it.
     expect(new SyncNotices().next({ owner: 'device', sync: 'local', refusal: null })).toBeNull();
   });
+
+  it('the end of the session is said once in the hub’s words, not with the refusal of the save beside it', () => {
+    const n = new SyncNotices();
+    const ended = 'Your hub session has ended.';
+    expect(n.next({ owner: 'account', sync: 'syncing', refusal: null, ended })).toBe(ended);
+    expect(n.next({ owner: 'account', sync: 'error', refusal: 'session_closed', ended })).toBeNull();
+    expect(n.next({ owner: 'account', sync: 'synced', refusal: null, ended })).toBeNull();
+    // Another refusal is still news.
+    expect(n.next({ owner: 'account', sync: 'error', refusal: 'save_too_large', ended })).toMatch(/too large/);
+    // Refused a moment before the SDK says why: its words follow, so nothing else is said first.
+    const m = new SyncNotices();
+    expect(m.next({ owner: 'account', sync: 'error', refusal: 'session_closed', ended: '', tellsEnd: true })).toBeNull();
+    expect(m.next({ owner: 'account', sync: 'error', refusal: 'session_closed', ended, tellsEnd: true })).toBe(ended);
+    // This browser's own save has no session, and an SDK without the words keeps the old ones.
+    expect(new SyncNotices().next({ owner: 'device', sync: 'local', refusal: null, ended })).toBeNull();
+    expect(new SyncNotices().next({ owner: 'account', sync: 'error', refusal: 'session_closed', ended: '' })).toBe(refusalText('session_closed'));
+  });
+
+  it('the end of the session is said again when something else is true of the progress', () => {
+    const n = new SyncNotices();
+    const say = (ended: string) => n.next({ owner: 'account', sync: 'offline', refusal: null, ended });
+    expect([say('saved'), say('saved'), say('not in the account'), say('not in the account'), say('saved')]).toEqual(['saved', null, 'not in the account', null, 'saved']);
+  });
+
+  it('a refusal does not say “kept on this browser” where nothing is stored', () => {
+    for (const code of ['session_closed', 'save_too_large', 'bad_save', null]) {
+      expect(refusalText(code)).toMatch(/Progress is kept on this browser/);
+      expect(refusalText(code, false)).not.toMatch(/is kept on this browser/);
+      expect(new SyncNotices().next({ owner: 'account', sync: 'error', refusal: code, here: false })).toBe(refusalText(code, false));
+    }
+  });
+});
+
+describe('where the latest progress is safe', () => {
+  it('a failed send counts until one has arrived, also while it is tried again', async () => {
+    const { cloud, api } = versionedCloud();
+    const slot = createSaveSlot({ storage: new FakeStorage(), pushDelayMs: 0, retryDelayMs: 5 });
+    await slot.followHub(account(api));
+    expect(slot.safe()).toEqual({ here: true, cloud: true });
+    const seen: [string, boolean][] = [];
+    slot.subscribe(() => void seen.push([slot.sync(), slot.safe().cloud]));
+    cloud.refuse = 'maintenance';
+    slot.writeSave(saveWith(5));
+    // Several tries, each of them `syncing` first.
+    await vi.waitFor(() => expect(seen.filter(([sync]) => sync === 'offline').length).toBeGreaterThan(2));
+    const failed = seen.findIndex(([sync]) => sync === 'offline');
+    expect(seen.slice(failed).some(([sync]) => sync === 'syncing')).toBe(true);
+    expect(seen.slice(failed).every(([, safe]) => !safe)).toBe(true);
+    cloud.refuse = null;
+    await vi.waitFor(() => expect(slot.sync()).toBe('synced'));
+    expect(slot.safe()).toEqual({ here: true, cloud: true });
+  });
+
+  it('this browser has it only when its last write went in, for the account’s save and for its own', async () => {
+    for (const owner of ['account', 'device'] as const) {
+      const storage = new FakeStorage();
+      const slot = createSaveSlot({ storage, pushDelayMs: 60_000 });
+      if (owner === 'account') await slot.followHub(account(versionedCloud().api));
+      slot.writeSave(saveWith(1));
+      expect(slot.safe().here).toBe(true);
+      const heard = vi.fn();
+      slot.subscribe(heard);
+      const set = vi.spyOn(storage, 'setItem').mockImplementation(() => {
+        throw new Error('QuotaExceededError');
+      });
+      slot.writeSave(saveWith(2));
+      expect(slot.safe().here).toBe(false);
+      expect(heard).toHaveBeenCalled();
+      set.mockRestore();
+      slot.writeSave(saveWith(3));
+      expect(slot.safe().here).toBe(true);
+    }
+    // Signed out elsewhere, before any save is refused: a write that this browser drops is saved nowhere.
+    const link = { ...account(versionedCloud().api) } as { bankable: boolean };
+    const slot = createSaveSlot({ storage: null, pushDelayMs: 60_000 });
+    await slot.followHub(link as unknown as HubLink);
+    expect(slot.writeSave(saveWith(4))).toBe(true);
+    link.bankable = false;
+    expect(slot.writeSave(saveWith(5))).toBe(false);
+    // Before any write: whether it could.
+    expect(createSaveSlot({ storage: null }).safe().here).toBe(false);
+  });
 });
 
 describe('a save played on from another device (QA OW-024 / OW-ON-001)', () => {

@@ -24,6 +24,8 @@ export interface MenuActions {
   quitToTitle(): void;
   /** Leave for the hub plaza (its ring for this game), signed in or not. */
   returnToHub(): void;
+  /** Leave for the hub's sign-in screen, and come back (offered while the hub chip has a `signIn`). */
+  signIn?(): void;
   /**
    * Whose save the game uses right now (src/save/slot.ts). `pending` while a hub visit signs in:
    * the title offers no Play then, even before the hub chip has heard of the visit (QA OW-ON-012).
@@ -63,8 +65,14 @@ export interface HubChip {
   sync: 'local' | 'syncing' | 'synced' | 'offline' | 'error';
   /** Why the cloud refused the save, when `sync` is `error` (QA OW-025). */
   refusal?: string | null;
-  /** This browser keeps nothing: its storage is blocked (QA APP-11). */
+  /** This browser does not keep the save: its storage is full or blocked (QA APP-11). */
   blocked?: boolean;
+  /** The sign-in button's words; none, no button (src/hub/link.ts `signInLabel`). */
+  signIn?: string;
+  /** The words for a session that has ended (`endedText`). */
+  ended?: string;
+  /** What the title has to tell about the account: this device's own game, an item from the hub. */
+  news?: string;
 }
 
 const SYNC_TEXT: Record<HubChip['sync'], string> = {
@@ -79,7 +87,8 @@ const SYNC_TEXT: Record<HubChip['sync'], string> = {
 export function hubChipText(h: HubChip): string {
   if (h.status === 'connecting' || h.owner === 'pending') return 'Signing in to the hub…';
   const account = h.status === 'error' ? `Hub: ${h.error === 'timeout' ? 'no answer' : h.error === 'session_closed' ? 'visit ended' : h.error || 'error'}` : h.status === 'offline' ? 'Not signed in' : h.label;
-  const where = h.owner === 'account' ? SYNC_TEXT[h.sync] : h.blocked ? "can't save: this browser's storage is blocked" : 'saves on this browser';
+  const where = h.owner === 'account' ? (h.blocked && h.sync === 'error' ? "cloud save failed, and this browser's storage is full or blocked" : SYNC_TEXT[h.sync])
+    : h.blocked ? "can't save: this browser's storage is full or blocked" : 'saves on this browser';
   return where ? `${account} · ${where}` : account;
 }
 
@@ -161,8 +170,14 @@ export class Menus {
   /** Tell the title about the hub account and its save (redrawn in place when it is up). */
   setHub(hub: HubChip): void {
     const same = JSON.stringify(hub) === JSON.stringify(this.hub);
+    // Not while a visit settles: Play or Continue comes in first then, and has the focus.
+    const signIn = hub.signIn !== this.hub.signIn && this.hub.owner !== 'pending';
     this.hub = hub;
-    if (!same && (this.nav.top === this.title || this.nav.top === this.pause)) this.nav.refresh();
+    if (same || (this.nav.top !== this.title && this.nav.top !== this.pause)) return;
+    // The sign-in button comes in between: the focus stays on what it was on.
+    const on = signIn ? this.nav.focused()?.textContent : undefined;
+    this.nav.refresh();
+    if (on && this.nav.focused()?.textContent !== on) this.nav.focusWhere((item) => item.textContent === on);
   }
 
   /** A hub visit is still signing in: whose save this is isn't known yet (QA OW-ON-012). */
@@ -177,6 +192,11 @@ export class Menus {
     return chip;
   }
 
+  /** Sign in, or Create account for a hub guest: nothing while an account plays or the visit settles. */
+  private signInButton(): HTMLButtonElement[] {
+    return this.hub.signIn && !this.signingIn() ? [button(this.hub.signIn, () => this.actions.signIn?.())] : [];
+  }
+
   private makeTitle(): Screen {
     const s = this.screen('screen-title');
     const render = () => {
@@ -184,7 +204,8 @@ export class Menus {
       logo.append(el('small', '', 'Open World'));
       s.replaceChildren(logo);
       const { canContinue, notice, diskPath } = this.titleSave;
-      if (notice) s.append(el('p', 'note save-notice', notice));
+      const notes = [notice, this.hub.ended, this.hub.news].filter(Boolean);
+      if (notes.length) s.append(el('p', 'note save-notice', notes.join(' ')));
       s.append(this.hubChip());
       const list = el('div', 'list');
       // While a hub visit signs in, whose save this is isn't known yet: no Play over it.
@@ -192,7 +213,7 @@ export class Menus {
       // A new game picks its class first.
       else if (canContinue) list.append(button('Continue', () => this.actions.continueGame()), button('New game', () => this.openClasses()));
       else list.append(button('Play', () => this.openClasses()));
-      list.append(button('Settings', () => this.openSettings()), button('Return to Hub', () => this.actions.returnToHub()));
+      list.append(button('Settings', () => this.openSettings()), ...this.signInButton(), button('Return to Hub', () => this.actions.returnToHub()));
       if (this.actions.openPvp) list.append(button('Free 1v1 Arena', () => this.actions.openPvp?.()));
       s.append(list, this.audioHint(), el('p', 'build', diskPath ? `build ${__BUILD_ID__} · local save: ${diskPath}` : `build ${__BUILD_ID__}`));
     };
@@ -288,9 +309,10 @@ export class Menus {
       left.append(el('h2', '', 'Paused'), button('Resume', () => this.actions.resume()));
       if (this.actions.journalAvailable()) left.append(button('Journal', () => this.actions.journal()));
       left.append(button('Settings', () => this.openSettings()),
-        button('Quit to title', () => this.actions.quitToTitle()), button('Return to Hub', () => this.actions.returnToHub()));
+        button('Quit to title', () => this.actions.quitToTitle()), ...this.signInButton(), button('Return to Hub', () => this.actions.returnToHub()));
+      if (this.hub.ended) left.append(el('p', 'note save-warning', this.hub.ended));
       // The cloud refused the account's save for good: said here as long as it lasts (QA OW-025).
-      if (this.hub.owner === 'account' && this.hub.sync === 'error') left.append(el('p', 'note save-warning', refusalText(this.hub.refusal ?? null)));
+      if (this.hub.owner === 'account' && this.hub.sync === 'error' && !(this.hub.ended && this.hub.refusal === 'session_closed')) left.append(el('p', 'note save-warning', refusalText(this.hub.refusal ?? null, !this.hub.blocked)));
       const warning = this.actions.leaveWarning?.();
       if (warning) left.append(el('p', 'note save-warning', warning));
       const q = this.actions.tracked();
