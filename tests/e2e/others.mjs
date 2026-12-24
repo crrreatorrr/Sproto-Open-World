@@ -206,7 +206,7 @@ try {
   for (const quality of ['high', 'medium', 'low']) {
     const page = await open({ width: 1280, height: 720 }, quality, '&people=0');
     const want = { high: 12, medium: 8, low: 4 }[quality];
-    // The market is the fullest place: there the others leave out who does not fit. The valley comes last, for what follows.
+    // The market is the fullest place: there, looking where most is to be seen, the others leave out who does not fit. The valley comes last, for what follows.
     for (const [place, x, z] of [['market', 760, 224], ['valley', 250, 200]]) {
       await page.evaluate(([px, pz]) => {
         const { pretended } = window.__others;
@@ -216,12 +216,20 @@ try {
       }, [x, z]);
       await page.waitForFunction(() => window.__qa.state().state === 'playing' && !window.__qa.state().groundWait, null, { timeout: 60000 });
       await page.waitForTimeout(8000);
-      await page.evaluate(() => {
-        const { rig } = window.__qa.app;
-        rig.yaw = Math.PI;
-        rig.pitch = -0.08;
-      });
-      await page.frames_(20);
+      const face = async (yaw) => {
+        await page.evaluate((y) => {
+          const { rig } = window.__qa.app;
+          rig.yaw = y;
+          rig.pitch = -0.08;
+        }, yaw);
+        await page.frames_(20);
+      };
+      const ways = [];
+      for (let i = 0; i < (place === 'market' ? 12 : 1); i++) {
+        await face(Math.PI + (i * Math.PI) / 6);
+        ways.push([(await cost(page, 10)).middle, Math.PI + (i * Math.PI) / 6]);
+      }
+      await face(ways.sort((a, b) => b[0] - a[0])[0][1]);
       const none = await cost(page);
       // Everybody in the picture at once, none of them coming or going, first as they are, then all in the saddle.
       await page.evaluate(() => {
