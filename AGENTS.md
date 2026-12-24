@@ -26,7 +26,9 @@ single player first with co-op planned. Three.js, Rapier, TypeScript and Vite. T
 - `vendor/hub-sdk` comes from `metaverse-hub`. Follow `vendor/hub-sdk/VENDOR.md` to update it, and
   never edit its files by hand. The game imports only the lean `/feedback`, `/core` and `/progress`
   entries (`/progress` is `createProgressStore`, for the hub account's save in `src/save/slot.ts`),
-  never the root entry.
+  never the root entry. What SDK 0.17.0 adds is used through `src/hub/sdkNext.ts`, which checks for
+  each member, so the game also runs with 0.16.1; the tests that need 0.17.0's mock hub
+  (`tests/hub/mockHub.ts`) skip themselves until it is vendored. The mock never goes into `src/`.
 
 ## Checks
 
