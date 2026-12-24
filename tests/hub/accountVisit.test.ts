@@ -58,8 +58,6 @@ describe.skipIf(!createMockHub)('one login on the mock hub', () => {
   let panels: string[];
   /** RPCs that do not get out while they are in here. */
   let cut: string[];
-  /** What SDK 0.17.0 says in `init().newItems`; its first previews do not have the field. */
-  let newItems: string[];
   let onVisible: (() => void)[];
 
   beforeAll(async () => {
@@ -78,7 +76,6 @@ describe.skipIf(!createMockHub)('one login on the mock hub', () => {
     hub = createMockHub!({ HubSdkError, player: { name: 'sprout' } });
     disk = new Map();
     cut = [];
-    newItems = [];
     const storage = { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, v), removeItem: (k: string) => void disk.delete(k) };
     vi.stubGlobal('localStorage', storage);
     vi.stubGlobal('document', { hidden: false, visibilityState: 'visible', addEventListener: (type: string, fn: () => void) => void (type === 'visibilitychange' && onVisible.push(fn)), removeEventListener() {} });
@@ -106,8 +103,6 @@ describe.skipIf(!createMockHub)('one login on the mock hub', () => {
     if (starting) slot.hold();
     open.slot = slot;
     const api = createHubSdk({ ...page.env, client: { ...client, rpc } });
-    const init = api.init.bind(api);
-    api.init = async (...args) => Object.assign(await init(...args), { newItems });
     open.visit = links.startHub({ api, starting, navigate: () => {} });
     play = { sprouts: 0, beaten: false };
     toasts = [];
@@ -403,7 +398,7 @@ describe.skipIf(!createMockHub)('one login on the mock hub', () => {
       await hub.plaza().rpc('account.sign_out');
       await load(page.reload());
       expect(chip).toMatchObject({ owner: 'device', signIn: 'Sign in' });
-      expect(chip.ended).toMatch(/^Your hub session has ended/);
+      expect(chip.ended).toMatch(/^You are signed out of the hub\./);
       expect(app.bootSave.player.sprouts).toBe(700);
     });
   });
@@ -496,12 +491,11 @@ describe.skipIf(!createMockHub)('one login on the mock hub', () => {
       expect(pets()).toBe(1);
       expect(toasts).toEqual([NOT_CONFIRMED]);
       cut = [];
-      newItems = [SCRAPJAW_PET];
+      hub.fail('session.event', 'lost_answer', 0);
       await load(page.reload());
-      expect(link.init?.items).toContain(SCRAPJAW_PET);
+      expect([link.init?.items?.includes(SCRAPJAW_PET), link.init?.newItems]).toEqual([true, [SCRAPJAW_PET]]);
       expect(asks()).toBe(1);
       expect(chip.news).toMatch(/^You earned Scrapjaw\. Use it in /);
-      newItems = [];
       await load(page.reload());
       expect(chip.news).toBe('');
     });
