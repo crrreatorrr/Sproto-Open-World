@@ -130,6 +130,8 @@ export class HubLink {
   accountLabel = '';
   error: string | null = null;
   code: string | null = null;
+  /** `init`'s answer for this session. From hub SDK 0.17.0 on it says what the account wears here. */
+  init: object | null = null;
   private readonly listeners = new Set<() => void>();
 
   constructor(
@@ -221,7 +223,7 @@ export const HUB_SETTLE_TIMEOUT_MS = 2 * HUB_REQUEST_TIMEOUT_MS + 5_000;
 
 async function settle(link: HubLink, api: HubApi, now: () => number, abandoned: () => boolean): Promise<void> {
   try {
-    await api.init(HUB_GAME_ID);
+    const init = await api.init(HUB_GAME_ID);
     // Given up on already: a late answer never signs the page in mid-session.
     if (abandoned()) return;
     const session = api.getSession?.() ?? null;
@@ -233,6 +235,7 @@ async function settle(link: HubLink, api: HubApi, now: () => number, abandoned: 
       link.fail(new Error('session_expired'));
       return;
     }
+    link.init = init;
     link.adopt(session, usernameFromToken(session.token));
   } catch (err) {
     if (abandoned()) return;
