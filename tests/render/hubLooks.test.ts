@@ -87,7 +87,8 @@ describe('hub looks leave the simulation and the save alone', () => {
 
 describe('the looks', () => {
   it('are drawn while worn, only once their shaders are made, and gone when taken off', async () => {
-    const scene = new THREE.Scene(), { root } = simple();
+    const scene = new THREE.Scene(), { root, mesh } = simple();
+    const { geometry, material } = mesh;
     scene.add(root);
     let made = () => {};
     const looks = new HubLooks(() => new Promise<void>((r) => (made = ((before) => () => (before(), r()))(made))));
@@ -104,9 +105,13 @@ describe('the looks', () => {
     }
     expect(scene.children.map((o) => o.name || o.children.at(-1)?.name)).toEqual(expect.arrayContaining(['look:speed-trail', 'look:kennel-pup']));
     expect(looks.shown).toEqual({ trail: true, pup: true, robe: true });
+    expect(mesh.geometry).not.toBe(geometry);
     looks.frame(NONE, frame(runner(7.8), root));
     expect(scene.children).toHaveLength(1);
     expect(looks.shown).toEqual({ trail: false, pup: false, robe: false });
+    // The robe is in the body's own mesh: without it the body is as it was.
+    expect(mesh.geometry).toBe(geometry);
+    expect(mesh.material).toBe(material);
   });
 
   it('go along into another room', async () => {
