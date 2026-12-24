@@ -279,6 +279,7 @@ export class WorldSession {
         range: m.fog.far,
         props: m.props,
         camera: this.renderer.camera,
+        haze: this.renderer.haze,
         cells: this.lifeCells,
         cellChanges: () => streamer.counters.loaded + streamer.counters.unloaded * 4096 + streamer.counters.collidersLoaded * 4096 ** 2,
         ground: this.lifeGround,

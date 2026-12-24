@@ -299,6 +299,50 @@ export function patchVertexColorGlow(m: THREE.Material): void {
 }
 
 /**
+ * The Veilfalls rainbow (`fx_glow`): light in the spray, not a painted arch. Its colours run into each other, its
+ * edges and its feet fade out, and it brightens and dims as the mist drifts through it. Idempotent.
+ */
+export function patchRainbow(m: THREE.Material, g: THREE.BufferGeometry): void {
+  // The model lays seven bands over each other. One smooth arch does, 8 m wide, 10.6 m high and 0.6 m into the ground.
+  const position: number[] = [], index: number[] = [];
+  for (let i = 0; i <= 48; i++) {
+    const a = (Math.PI * i) / 48;
+    for (const r of [0.8, 1.01]) position.push(8.08 * r * Math.cos(a), 10.6 * r * Math.sin(a) - 0.6, 0);
+    if (i < 48) index.push(2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 2, 2 * i + 1, 2 * i + 3);
+  }
+  for (const name of Object.keys(g.attributes)) g.deleteAttribute(name);
+  g.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(position.map((_, i) => (i % 3 === 2 ? 1 : 0)), 3));
+  g.setIndex(index);
+  if (m.userData.rainbow) return;
+  Object.assign(m, { transparent: true, depthWrite: false, forceSinglePass: true, vertexColors: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+  m.userData.rainbow = true;
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms.uWaterTime = waterClock;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vBow;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBow = position;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uWaterTime;\nvarying vec3 vBow;')
+      // How far in from the outer edge of the arch: 0 to 1.
+      .replace('#include <opaque_fragment>', `
+  float inward = (1.0 - length(vec2(vBow.x / 8.08, (vBow.y + 0.6) / 10.6))) / 0.19;
+  vec3 hue = clamp(vec3(1.5) - abs(4.0 * (vec3(0.22, 0.48, 0.80) - inward)), 0.0, 1.0);
+  hue.r += 0.45 * smoothstep(0.82, 1.0, inward);
+  float mist = 0.75 + 0.25 * sin(uWaterTime * 0.5 + vBow.x * 0.45 + 1.3 * sin(vBow.y * 0.5 - uWaterTime * 0.31));
+  outgoingLight = hue * mix(0.12, 0.34, smoothstep(6.0, 40.0, length(vViewPosition)));
+  diffuseColor.a = mist * smoothstep(0.0, 0.28, inward) * (1.0 - smoothstep(0.72, 1.0, inward)) * smoothstep(0.0, 4.5, vBow.y);
+#include <opaque_fragment>`)
+      // It is added to what is behind it: fog, or the murk under water, takes from it and adds nothing.
+      .replace('#include <fog_fragment>', `#ifdef USE_FOG
+  gl_FragColor.a *= 1.0 - smoothstep(fogNear, fogFar, vFogDepth);
+#endif`);
+  };
+  m.customProgramCacheKey = () => 'rainbow-v1';
+  m.needsUpdate = true;
+}
+
+/**
  * Animated water in the village basins. The fountain generators pack pools, jets, splash
  * patches, ornaments and drops into UV bands of one opaque primitive. Jet V is normalized
  * flight time. The existing world clock drives every instance without particle updates.

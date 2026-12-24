@@ -64,6 +64,8 @@ export class Renderer {
   /** Sun shadows as the graphics quality asks (`applyQuality`). The cave can only turn them off. */
   private shadowsWanted = true;
   private under = false;
+  /** The colour of the fog over the ground, whether or not the camera is under water (`dive`). */
+  readonly haze = new THREE.Color();
   /** True after `worldLook`. The training yard keeps its own sky and only takes a storm tint. */
   private daylight = false;
   /** Fog band from the last `worldLook`, put back when the player leaves the cave. */
@@ -260,6 +262,7 @@ export class Renderer {
     // A shallow veil over the distant bare ground, well beyond combat
     // range. Keep the supplied far plane and the enclosed cave band.
     const haze = !this.cave && this.surfaceFog.far >= 400;
+    this.haze.set(light.fogColor);
     this.scene.fog = new THREE.Fog(light.fogColor, haze ? light.fogNear * 0.36 : light.fogNear, haze ? light.fogFar * 0.48 : light.fogFar);
     if (this.under) {
       this.scene.background = UNDER_WATER;

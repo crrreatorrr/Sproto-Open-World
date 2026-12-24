@@ -1,11 +1,12 @@
 import type * as THREE from 'three';
+import { SRGBColorSpace } from 'three';
 import { CELL_SIZE, type CellData, type ColliderShape, type PropKind, type WaterBody } from '../../content/world/format';
 import { QUALITY, type QualityLevel } from '../../render/quality';
 import type { ReadonlySimView } from '../../sim/view';
 import { gridTexture, sendGrid } from './FarRipples';
 import { ROUND_ROOFS, stemOf } from './features';
 import { len } from './hydraulics';
-import { STILL, waterHit, waterLook } from './look';
+import { STILL, makeWaves, waterHit, waterLook } from './look';
 import { fallIn, modelsWithWater, waterIn, type ModelFall } from './modelShader';
 import { landing, type Drip, type ModelWater, type Pool, type Stream } from './modelWater';
 import { RippleField, STEP } from './RippleField';
@@ -29,6 +30,8 @@ export interface WaterHost {
   range: number;
   props: Readonly<Record<string, PropKind>>;
   camera: THREE.PerspectiveCamera;
+  /** The colour of the haze over the ground, above water or under it. */
+  haze: THREE.Color;
   cells(cx: number, cz: number): CellData | null;
   /** Changes whenever a cell loads or unloads, or gets its solid shapes. */
   cellChanges(): number;
@@ -65,6 +68,8 @@ interface Source {
   at: Placement;
   water?: ModelWater;
   fall?: ModelFall;
+  /** How wide it is, if it is a rock (m). */
+  rock?: number;
   stem: string;
   d: number;
 }
@@ -90,8 +95,11 @@ export class WaterEngine {
   private tick = -1;
   /** When the sim last moved: while the game is paused, nothing stirs the water. */
   private tickedAt = -Infinity;
-  /** The model each prop uses, by the prop's name in the cells. */
+  /** The model each prop uses, by the prop's name in the cells, and how wide the rocks that stand in rivers are (m). */
   private readonly stems = new Map<string, string>();
+  private readonly rocks = new Map<string, number>();
+  /** The cells when the last of the ground near the water was measured. */
+  private sounded = -1;
   /** The cells and models at the last scan, where that was, and what it found. */
   private readonly scanned = { x: Infinity, z: Infinity, cells: -1, models: -1, found: '' };
   /** Where the grid was last looked at, and the ground there (null: its cell is still loading). */
@@ -119,7 +127,12 @@ export class WaterEngine {
   constructor(private readonly host: WaterHost, { rivers, ponds } = layWater(host.bodies)) {
     this.rivers = rivers;
     this.ponds = ponds;
-    for (const key in host.props) if (host.props[key].path) this.stems.set(key, stemOf(host.props[key].path));
+    for (const key in host.props) {
+      const { path, collider } = host.props[key];
+      if (path) this.stems.set(key, stemOf(path));
+      if (key.startsWith('river_boulder') && collider?.kind === 'cylinder') this.rocks.set(key, collider.radius);
+    }
+    makeWaves();
     this.map = new WaterMap(rivers, ponds);
     this.surface = new WaterSurface(rivers, ponds, host.range);
     this.objects = [this.surface.root, this.spray.mesh];
@@ -153,7 +166,11 @@ export class WaterEngine {
   /** `away`: flying high over it all. The rivers still run, and nothing near needs working out. */
   frame(focus: { x: number; z: number }, view: View | null, now: number, quality: QualityLevel, away: boolean, hand: Hand | null = null): void {
     this.surface.update(focus.x, focus.z);
+    const cells = this.host.cellChanges();
+    if (cells !== this.sounded && !this.surface.sound(this.host.ground)) this.sounded = cells;
     setStreakClock(now);
+    // As three.js gives a shader the fog's.
+    this.host.haze.getRGB(waterLook.uHaze.value, SRGBColorSpace);
     const dt = Math.max(0, now - this.last);
     this.last = now;
     // From its first frame, and not before: until then its shaders may still be compiling.
@@ -204,6 +221,7 @@ export class WaterEngine {
 
   private resize(quality: QualityLevel): void {
     this.quality = quality;
+    waterLook.uFine.value = quality === 'low' ? 0 : 1;
     this.field = new RippleField(GRID[quality]);
     this.lookAt.x = this.scanned.x = Infinity;
     this.scanned.found = '';
@@ -274,12 +292,12 @@ export class WaterEngine {
       for (const key in props) {
         const stem = this.stems.get(key);
         if (!stem) continue;
-        const a = props[key], water = waterIn(stem), fall = fallIn(stem);
-        if (!water && !fall) continue;
+        const a = props[key], water = waterIn(stem), fall = fallIn(stem), rock = this.rocks.get(key);
+        if (!water && !fall && !rock) continue;
         for (let i = 0; i + 4 < a.length; i += 5) {
           const d = len(a[i] - focus.x, a[i + 2] - focus.z);
           if (d > (fall ? NEAR_FALL : NEAR)) continue;
-          sources.push({ at: { x: a[i], y: a[i + 1], z: a[i + 2], yaw: a[i + 3], scale: a[i + 4] }, water, fall, stem, d });
+          sources.push({ at: { x: a[i], y: a[i + 1], z: a[i + 2], yaw: a[i + 3], scale: a[i + 4] }, water, fall, rock, stem, d });
         }
       }
     }
@@ -299,6 +317,13 @@ export class WaterEngine {
     const step = Math.max(1, streams.length / MAX_STREAMS);
     this.streams = Array.from({ length: Math.min(MAX_STREAMS, streams.length) }, (_, i) => streams[Math.floor(i * step)]);
     this.falls = sources.flatMap(({ fall, at }) => (fall ? [placeFall(fall, at)] : []));
+    // What the rivers and pools draw foam round, nearest first. The steps of a cascade spread their water wide.
+    const stirs = sources.flatMap(({ fall, rock, at }) => {
+      if (rock) return [[at.x, at.y, at.z, -rock * at.scale]];
+      const f = fall && placeFall(fall, at);
+      return f ? [[f.x, f.y, f.z, Math.min(3.6, f.width * 0.42)]] : [];
+    });
+    waterLook.uStirs.value.forEach((v, i) => v.fromArray(stirs[i] ?? [0, 0, 0, 0]));
     this.drips = sources.flatMap(({ water, at }) => water?.drips.map((d) => ({ ...d, ...turned(d, at), landed: -1 })) ?? []);
     const basins: Basin[] = [], bowls: Basin[] = [];
     for (const { water, at, stem } of sources) {
@@ -370,6 +395,7 @@ export class WaterEngine {
     this.texture?.dispose();
     this.texture = null;
     waterLook.uRipple.value = STILL;
+    for (const v of waterLook.uStirs.value) v.set(0, 0, 0, 0);
     waterLook.uRippleBox.value.set(0, 0, 0, -1e6);
   }
 }
@@ -391,6 +417,6 @@ function placePool(p: Pool, at: Placement): Basin {
 function placeFall(f: ModelFall, at: Placement): FallFoot {
   return {
     ...turned(f, at), y: at.y, width: f.width * at.scale, drop: f.drop * at.scale,
-    ax: Math.cos(at.yaw), az: -Math.sin(at.yaw), lean: f.lean.map((z) => z * at.scale),
+    ax: Math.cos(at.yaw), az: -Math.sin(at.yaw), lean: f.lean.map((z) => z * at.scale), drawn: f.drawn.map((z) => z * at.scale),
   };
 }

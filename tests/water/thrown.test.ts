@@ -148,7 +148,7 @@ describe('a thrown thing', () => {
   });
 
   it('is carried down by a waterfall, and light things more than heavy ones', () => {
-    const fall: FallFoot = { x: 0, y: 0, z: 0, width: 6, drop: 14, ax: 0, az: 1, lean: [0, 0] };
+    const fall: FallFoot = { x: 0, y: 0, z: 0, width: 6, drop: 14, ax: 0, az: 1, lean: [0, 0], drawn: [0, 0] };
     const speed = (id: string, falls: FallFoot[]) => {
       const w = pool({ falls });
       const it = w.thrown.throw(kind(id), -0.4, 9, 0, 0, 0, 0);
@@ -294,7 +294,7 @@ describe('a thrown thing', () => {
 
   it('keeps to its limit, and stays finite in rough treatment', () => {
     const jet: Stream = { x: 0, y: 0, z: 0, vx: 0, vy: 12, vz: 0, time: 2.4, width: 0.3 };
-    const fall: FallFoot = { x: 0, y: 0, z: 0, width: 6, drop: 14, ax: 0, az: 1, lean: [0, 0] };
+    const fall: FallFoot = { x: 0, y: 0, z: 0, width: 6, drop: 14, ax: 0, az: 1, lean: [0, 0], drawn: [0, 0] };
     const w = pool({ streams: [jet], falls: [fall], u: 4, slope: 0.5 });
     for (let i = 0; i < 40; i++) {
       w.thrown.throw(THROWABLES[i % THROWABLES.length], 0, 5, 0, (i % 5) * 6 - 12, 9, (i % 3) * 8 - 8);
