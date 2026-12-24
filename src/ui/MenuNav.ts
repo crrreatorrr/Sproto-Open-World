@@ -403,6 +403,12 @@ export class MenuNav {
     const n = this.items().length;
     if (!n) return;
     this.focus((this.index + dir + n) % n);
+    // On the first item what stands above it, the heading and a note, comes back into view as well.
+    const first = this.index === 0 ? this.focused() : undefined;
+    if (first) {
+      for (let p = first.parentElement; p; p = p === this.top?.el ? null : p.parentElement) p.scrollTop = 0;
+      first.scrollIntoView({ block: 'nearest' });
+    }
     this.onMove?.('move');
   }
 

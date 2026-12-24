@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HubItemsFeature } from '../../src/app/hubItems';
 import { HubLink, type HubApi } from '../../src/hub/link';
 import type { LooksFrame } from '../../src/render/looks/HubLooks';
+import { HubItemsScreen } from '../../src/ui/hubItems';
 import type { MenuNav } from '../../src/ui/MenuNav';
 import { ItemsHub, settle } from '../hub/itemsHub';
 
@@ -18,9 +19,9 @@ function enter(hub: ItemsHub, signedIn = true) {
   link.init = (signedIn ? hub.init() : null) as HubLink['init'];
   const looks = { frame: vi.fn(), dispose: vi.fn(), shown: {} };
   const load = vi.fn(async () => ({ HubLooks: vi.fn(function () { return looks; }) }) as never);
-  const changed = vi.fn();
-  const feature = new HubItemsFeature(link, { ui: element() as unknown as HTMLElement, nav: {} as MenuNav, compile: async () => {}, changed }, load);
-  return { feature, load, looks, changed };
+  const changed = vi.fn(), signIn = vi.fn();
+  const feature = new HubItemsFeature(link, { ui: element() as unknown as HTMLElement, nav: {} as MenuNav, compile: async () => {}, changed, signIn }, load);
+  return { feature, link, load, looks, changed };
 }
 
 beforeEach(() => vi.stubGlobal('document', { createElement: element }));
@@ -78,6 +79,14 @@ describe('the hub items in play', () => {
     hub.close();
     expect(feature.items.ended).toBe(true);
     expect(feature.items.worn('pet')).toBe('pet_kennel_pup');
+  });
+
+  it('news of the visit draws the open screen anew: its Sign in comes with the SDK’s word that the visit is over', () => {
+    const { link } = enter(new ItemsHub());
+    const redraw = vi.spyOn(HubItemsScreen.prototype, 'redraw');
+    link.noteSessionState({ status: 'ended', savesContinue: true });
+    expect(redraw).toHaveBeenCalledTimes(1);
+    redraw.mockRestore();
   });
 
   it('nobody signed in: nothing is worn and the hub is not asked', async () => {

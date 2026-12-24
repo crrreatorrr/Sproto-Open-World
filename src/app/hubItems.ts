@@ -14,6 +14,8 @@ export interface HubItemsHost {
   compile(o: THREE.Object3D): Promise<void>;
   /** The player's title has come, or gone. */
   changed(): void;
+  /** App.signIn: every way to the sign-in screen goes through it. */
+  signIn(): void;
 }
 
 /** The name of the slot, as the hub has it, for each look drawn here. */
@@ -34,7 +36,9 @@ export class HubItemsFeature {
   constructor(link: HubLink, private readonly host: HubItemsHost, private readonly load: () => Promise<typeof import('../render/looks/HubLooks')> = loadLooks) {
     const api = link.api as ItemsApi & Pick<NonNullable<HubLink['api']>, 'init'>;
     this.items = new HubItems(api, link.bankable ? (link.init ?? {}) : null);
-    this.list = new HubItemsScreen(host.ui, host.nav, this.items, () => link.accountLabel);
+    this.list = new HubItemsScreen(host.ui, host.nav, this.items, { name: () => link.accountLabel, signInLabel: () => link.signInLabel, signIn: () => host.signIn() });
+    // The hub can refuse a call because the visit is over a moment before the SDK says so: Sign in comes then.
+    link.subscribe(() => this.list.redraw());
     api.onSessionState?.((state) => state.status === 'ended' && this.items.end());
     let title = '';
     this.items.subscribe(() => {

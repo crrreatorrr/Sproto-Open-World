@@ -10,16 +10,17 @@ import { ItemsHub, settle } from '../hub/itemsHub';
 
 interface El {
   tag: string; id: string; className: string; type: string; textContent: string; tagName: string; isConnected: boolean;
-  dataset: Record<string, string>; attrs: Record<string, string>; children: El[]; click(): void;
+  dataset: Record<string, string>; attrs: Record<string, string>; children: El[]; parentElement: El | null; scrollTop: number; click(): void;
 }
 function el(tag: string): El {
   const clicks: (() => void)[] = [];
+  const adopt = (c: El[]) => c.map((child) => ((child.parentElement = e as unknown as El), child));
   const e = {
-    tag, id: '', className: '', type: '', tagName: tag.toUpperCase(), isConnected: true, dataset: {}, attrs: {}, children: [] as El[], own: '', onfocus: null as (() => void) | null, scrollTop: 0,
+    tag, id: '', className: '', type: '', tagName: tag.toUpperCase(), isConnected: true, dataset: {}, attrs: {}, children: [] as El[], own: '', onfocus: null as (() => void) | null, scrollTop: 0, parentElement: null,
     get textContent(): string { return e.own + e.children.map((c) => c.textContent).join(' '); },
     set textContent(text: string) { e.own = text; },
-    append: (...c: El[]) => void e.children.push(...c),
-    replaceChildren: (...c: El[]) => void (e.children = c),
+    append: (...c: El[]) => void e.children.push(...adopt(c)),
+    replaceChildren: (...c: El[]) => void (e.children = adopt(c)),
     setAttribute: (name: string, value: string) => void ((e.attrs as Record<string, string>)[name] = value),
     addEventListener: (type: string, fn: () => void) => void (type === 'click' && clicks.push(fn)),
     classList: { add() {}, remove() {} },
@@ -40,7 +41,9 @@ function open(hub: ItemsHub, init: object | null = hub.init(), name = 'sprout') 
   const host = el('div'), items = new HubItems(hub, init);
   const below: Screen = { el: el('section') as unknown as HTMLElement };
   nav.push(below);
-  const list = new HubItemsScreen(host as unknown as HTMLElement, nav, items, () => name);
+  /** The title's sign-in button, and the game's way out behind it. */
+  const door = { label: 'Sign in', signIn: vi.fn() };
+  const list = new HubItemsScreen(host as unknown as HTMLElement, nav, items, { name: () => name, signInLabel: () => door.label, signIn: door.signIn });
   list.open();
   const screen = list.screen.el as unknown as El;
   const row = (id: string) => all(screen).find((e) => e.dataset.row === id);
@@ -56,7 +59,7 @@ function open(hub: ItemsHub, init: object | null = hub.init(), name = 'sprout') 
     nav.confirm();
     await settle();
   };
-  return { nav, items, list, screen, row, on, to, press, below, text: () => screen.textContent };
+  return { nav, items, list, door, screen, row, on, to, press, below, text: () => screen.textContent };
 }
 
 beforeEach(() => {
@@ -151,6 +154,55 @@ describe('the Hub items screen', () => {
     expect([t.row('again'), t.on()]).toEqual([undefined, 'back']);
   });
 
+  it('where it says to sign in, it has the title’s button for it, over the game’s one way out', async () => {
+    // Nobody is signed in.
+    const s = open(new ItemsHub(), null, '');
+    expect([s.row('sign-in')!.textContent, s.on()]).toEqual(['Sign in', 'sign-in']);
+    // The second press on the title's button does not leave the page.
+    now += 100;
+    s.nav.confirm();
+    expect(s.door.signIn).not.toHaveBeenCalled();
+    await s.press('sign-in');
+    expect(s.door.signIn).toHaveBeenCalledTimes(1);
+    // The visit ends while the list is up: the button comes in over it, and the focus stays on the row.
+    const hub = new ItemsHub(...OWNED), t = open(hub);
+    hub.onSessionState((state) => state.status === 'ended' && t.items.end());
+    await settle();
+    expect(t.row('sign-in')).toBeUndefined();
+    hub.close();
+    expect([t.row('sign-in')!.textContent, t.on()]).toEqual(['Sign in', 'hpos_speed_trail']);
+    await t.press('sign-in');
+    expect([t.door.signIn.mock.calls.length, t.nav.top]).toEqual([1, t.list.screen]);
+  });
+
+  it('has no Sign in while the list can be used, nor when the title has none', async () => {
+    // A guest: Create account is on the title and in the pause menu.
+    const s = open(new ItemsHub(...OWNED), undefined, 'Guest');
+    s.door.label = 'Create account';
+    await settle();
+    s.list.redraw();
+    expect(s.row('sign-in')).toBeUndefined();
+    // The hub refused a call before the SDK knew that the visit is over: the button comes with its word.
+    s.door.label = '';
+    s.items.end();
+    expect([s.text().includes('Sign in again'), s.row('sign-in')]).toEqual([true, undefined]);
+    s.door.label = 'Sign in';
+    s.list.redraw();
+    expect(s.row('sign-in')).toBeDefined();
+  });
+
+  it('back up on the first row with a pad, the heading above it is in view again', async () => {
+    const s = open(new ItemsHub(...OWNED));
+    await settle();
+    s.to('pet_kennel_pup');
+    s.screen.scrollTop = 200;
+    s.nav.dir('down');
+    s.nav.dir('up');
+    expect([s.on(), s.screen.scrollTop]).toEqual(['pet_kennel_pup', 200]);
+    s.nav.dir('up');
+    expect([s.on(), s.screen.scrollTop]).toEqual(['hpos_speed_trail', 0]);
+  });
+
   it('the focus stays on Back when Try again comes in above it', async () => {
     const hub = new ItemsHub(...OWNED), s = open(hub);
     await settle();
@@ -188,7 +240,7 @@ describe('the Hub items screen', () => {
     const hub = new ItemsHub(), s = open(hub, null, '');
     await settle();
     expect(s.text()).toContain('Sign in to see your items.');
-    expect(s.nav.items()).toHaveLength(1);
+    expect(s.nav.items().map((item) => item.dataset.row)).toEqual(['sign-in', 'back']);
     expect(hub.calls).toEqual([]);
   });
 

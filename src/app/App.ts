@@ -2811,6 +2811,7 @@ export class App {
         // Against the light where the player is now, and in the cave, which has another.
         compile: async (o) => void (await Promise.all([this.renderer.compile(o), this.renderer.compileFor(o, true, false)])),
         changed: () => this.showHub(),
+        signIn: () => this.signIn(),
       });
       this.showHub();
     } catch (err) {

@@ -18,7 +18,7 @@ const NOT_SAVED: Readonly<Record<Exclude<WearResult, 'saved'>, string>> = {
   'no-answer': 'The hub did not answer, so this may or may not be saved. Try again.',
 };
 
-/** The list came up under a finger or a thumb: what is pressed this soon (ms) was meant for the button before it. */
+/** The list, or Sign in, came up under a finger or a thumb: what is pressed this soon (ms) was meant for the button before it. */
 const ARRIVAL_MS = 400;
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -36,11 +36,21 @@ function button(label: string, onClick: () => void, cls = 'btn'): HTMLButtonElem
   return b;
 }
 
+/** Who the screen is for, as the title has it (src/hub/link.ts, App.signIn). */
+export interface ItemsVisitor {
+  /** The player's name ('' when nobody is signed in). */
+  name(): string;
+  /** The words of the title's sign-in button ('': it has none now). */
+  signInLabel(): string;
+  /** The game's one way out to the sign-in screen: it saves the game in play, or asks, first. */
+  signIn(): void;
+}
+
 /**
  * The Hub items screen, from the title and the pause menu: what the account has from every game that
  * does something here, how to get the rest, and the player's title. Choosing an owned look puts it on
  * or takes it off, once the hub has saved that. A list that did not load says so and offers another
- * try: it is never shown as an empty one.
+ * try: it is never shown as an empty one. Where it says to sign in, it has the title's button for it.
  */
 export class HubItemsScreen {
   readonly screen: Screen;
@@ -49,9 +59,11 @@ export class HubItemsScreen {
   /** The rows were up at the last drawing, and since when. */
   private rowsUp = false;
   private rowsAt = 0;
+  /** The same for the sign-in button. */
+  private signInUp = false;
+  private signInAt = 0;
 
-  /** `name`: the player's name as the title shows it ('' when nobody is signed in). */
-  constructor(host: HTMLElement, private readonly nav: MenuNav, private readonly items: HubItems, private readonly name: () => string) {
+  constructor(host: HTMLElement, private readonly nav: MenuNav, private readonly items: HubItems, private readonly visitor: ItemsVisitor) {
     const section = el('section', 'screen rpg');
     section.id = 'screen-hub-items';
     host.append(section);
@@ -61,18 +73,18 @@ export class HubItemsScreen {
 
   open(): void {
     this.said = null;
-    this.rowsUp = false;
+    this.rowsUp = this.signInUp = false;
     this.nav.push(this.screen);
     void this.items.load();
   }
 
   /** Draw it anew in place. The focus stays on the thing it was on: rows come and go above the Back button. */
-  private redraw(): void {
+  redraw(): void {
     if (this.nav.top !== this.screen) return;
     const on = this.nav.focused()?.dataset.row;
     const waited = !this.rowsUp;
     this.nav.refresh();
-    if (waited && this.rowsUp) this.nav.focusWhere(() => true);
+    if (waited && this.rowsUp) this.nav.focusWhere((item) => item.dataset.row !== 'sign-in');
     else if (on && this.nav.focused()?.dataset.row !== on) this.nav.focusWhere((item) => item.dataset.row === on);
   }
 
@@ -81,14 +93,19 @@ export class HubItemsScreen {
     const rows = items.rows();
     if (rows.length && !this.rowsUp) this.rowsAt = performance.now();
     this.rowsUp = rows.length > 0;
+    // Only where the note asks for it. A guest who is playing makes an account from the title or the pause menu.
+    const signIn = items.status === 'signed-out' || items.ended ? this.visitor.signInLabel() : '';
+    if (signIn && !this.signInUp) this.signInAt = performance.now();
+    this.signInUp = !!signIn;
 
     const list = el('div', 'list wide');
+    if (signIn) list.append(this.plain('sign-in', signIn, () => performance.now() - this.signInAt >= ARRIVAL_MS && this.visitor.signIn()));
     list.append(...rows.map((row) => this.row(row)));
     // Once the visit is over, asking again is no use.
     if (items.status === 'failed' && !items.ended) list.append(this.plain('again', 'Try again', () => void items.load()));
     list.append(this.plain('back', 'Back', () => this.nav.pop()));
 
-    const who = [this.name(), items.title].filter(Boolean).join(', ');
+    const who = [this.visitor.name(), items.title].filter(Boolean).join(', ');
     const note = el('p', 'note', this.note(rows.length > 0));
     note.setAttribute('role', 'status');
     this.screen.el.replaceChildren(el('h2', '', HUB_ITEMS_NAME), ...(who ? [el('p', 'hub-who', who)] : []), note, list, ...(this.nav.touch ? [touchBack(this.nav)] : []));
@@ -103,7 +120,7 @@ export class HubItemsScreen {
     return 'Won in other games, worn here. They are looks only: they make you no stronger.';
   }
 
-  private plain(id: string, label: string, run: () => void): HTMLButtonElement {
+  private plain(id: string, label: string, run: () => unknown): HTMLButtonElement {
     const b = button(label, run);
     b.dataset.row = id;
     return b;

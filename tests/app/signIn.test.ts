@@ -97,6 +97,19 @@ describe('Sign in', () => {
     expect(link.signIn.mock.calls).toEqual([[undefined]]);
   });
 
+  it('from the Hub items screen it goes the same way: the game in play is saved first', async () => {
+    const { a, link } = make(world, 1500);
+    let host: Any;
+    vi.doMock('../../src/app/hubItems', () => ({ HubItemsFeature: vi.fn(function (_link: unknown, h: unknown) { host = h; }) }));
+    a.menus.root = {};
+    await a.loadHubItems({ ...link, api: { getInventory() {} }, bankable: false });
+    vi.doUnmock('../../src/app/hubItems');
+    link.signIn.mockImplementation(() => expect(stored()).toBe(1500));
+    host.signIn();
+    await settled();
+    expect(link.signIn.mock.calls).toEqual([[undefined]]);
+  });
+
   it('at the title there is nothing to save', async () => {
     const { a, link } = make(world, 1500);
     Object.assign(a, { sim: null, state: 'title' });

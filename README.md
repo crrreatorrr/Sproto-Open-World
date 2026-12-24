@@ -158,9 +158,10 @@ lives. **Return to Hub** on the title and pause screens
 closes the session and puts you back at the ring (`/hub/#from=sproto-open-world`).
 
 **Signing in from the game** needs hub SDK 0.17.0 (`src/hub/sdkNext.ts`; with the vendored 0.16.1
-nothing of this shows). Someone who plays without an account has **Sign in** on the title and in the
-pause menu, a hub guest has **Create account**. Both save first, go to the hub's own sign-in screen
-and come back to the same address; a dungeon run would be lost, so the game asks before it leaves
+nothing of this shows). Someone who plays without an account has **Sign in** on the title, in the
+pause menu and on the Hub items screen, a hub guest has **Create account** on the first two. Every one
+of them goes through `App.signIn`: it saves first, goes to the hub's own sign-in screen and comes
+back to the same address; a dungeon run would be lost, so the game asks before it leaves
 one, and comes back to the overworld. `src/main.ts` lets the SDK put that address back before the app
 loads and reads it. When a hub session ends during play, the game says so once, and in the title and
 the pause menu as long as it lasts. After six hours, or when another game was opened, it goes on
