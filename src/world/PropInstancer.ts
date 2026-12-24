@@ -167,6 +167,9 @@ const SCRATCH_A = new THREE.Vector4(), SCRATCH_B = new THREE.Vector4();
 /** Kinds that never cast: the quarry's rock walls alone cost 158k shadow triangles. */
 const NO_SHADOW: ReadonlySet<string> = new Set(['quarry_rock', 'bellmere_mosaic', 'pacha_mosaic', 'wf_moon_rug', 'sprout_piazza', 'sprout_walk']);
 
+/** Water casts no shadow: light goes through it, and a pool's would fall inside its own basin. That saves a draw each. */
+const isWater = (p: Part): boolean => !Array.isArray(p.source) && p.source.name.startsWith('fx_water');
+
 /**
  * The global prop instancer. ONE InstancedMesh per model across every loaded cell and every kind that
  * places it, so draw calls scale with models, not cells; and the models there are only a few of share
@@ -545,15 +548,14 @@ export class PropInstancer {
     for (const mesh of slot.meshes) {
       mesh.count = count;
       mesh.visible = count > 0;
-      // Light goes through water, and a pool's shadow falls inside its own basin: not worth a draw.
       mesh.castShadow = slot.casters > 0 && !mesh.userData.water;
     }
     const matrices = slot.matrix.array as Float32Array, fades = slot.fade.array as Float32Array;
     for (const { part, ids } of slot.batched) {
-      const { in: batch, geometry } = part.batch!;
+      const { in: batch, geometry } = part.batch!, casters = isWater(part) ? 0 : slot.casters;
       while (ids.length < count) ids.push(batch.addInstance(geometry));
       for (let i = 0; i < ids.length; i++) {
-        if (i < count) batch.show(ids[i], matrices, i * 16, fades, i * 4, slot.born.array[i], i < slot.casters);
+        if (i < count) batch.show(ids[i], matrices, i * 16, fades, i * 4, slot.born.array[i], i < casters);
         else batch.hide(ids[i]);
       }
     }
@@ -652,10 +654,9 @@ export class PropInstancer {
       mesh.frustumCulled = false;
       mesh.castShadow = false;
       mesh.receiveShadow = true;
-      const name = Array.isArray(p.source) ? '' : p.source.name;
-      mesh.userData.water = name.startsWith('fx_water');
+      mesh.userData.water = isWater(p);
       // Falling water, over the pool behind it (1.5) and under the ground telegraphs (2).
-      if (name === 'fx_water') mesh.renderOrder = 1.6;
+      if (!Array.isArray(p.source) && p.source.name === 'fx_water') mesh.renderOrder = 1.6;
       // Light in the spray, so over that.
       if (path.includes('/wf_rainbow')) mesh.renderOrder = 1.7;
       // The casters come first: the shadow pass stops after them.

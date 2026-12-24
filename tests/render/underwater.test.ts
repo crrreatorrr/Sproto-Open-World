@@ -9,7 +9,7 @@ function lights() {
     scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(), sun: new THREE.DirectionalLight(), hemi: new THREE.HemisphereLight(),
     torch: new THREE.PointLight(), cave: false, storm: false, shadowsWanted: true, under: false, daylight: false,
     surfaceFog: { near: 80, far: 180, farPlane: 450 }, caveSky: new THREE.Color(0), localTint: new THREE.Color(),
-    sunOffset: new THREE.Vector3(38, 41, -22), fogReach: [1, 1], dream: 0, dreamTarget: 0,
+    sunOffset: new THREE.Vector3(38, 41, -22), fogReach: [1, 1], dream: 0, dreamTarget: 0, haze: new THREE.Color(),
   });
   r.worldLook({ fog: { near: 80, far: 450, farPlane: 450 } } as never);
   return r;
@@ -27,12 +27,15 @@ describe('the view under water', () => {
       r.follow(at);
       r.dive(under);
       const fog = r.scene.fog as THREE.Fog;
-      return { far: fog.far, light: [r.sun.intensity, r.sun.color.getHex(), r.hemi.intensity, r.hemi.color.getHex(), r.hemi.groundColor.getHex()] };
+      return { far: fog.far, fog: fog.color.getHex(), haze: r.haze.getHex(), light: [r.sun.intensity, r.sun.color.getHex(), r.hemi.intensity, r.hemi.color.getHex(), r.hemi.groundColor.getHex()] };
     };
     const above = frame(false), down = frame(true), still = frame(true), up = frame(false), after = frame(false);
     expect(down.far).toBeLessThan(20);
     expect(still.far).toBe(down.far);
     expect(up.far).toBe(above.far);
     for (const f of [down, still, up, after]) expect(f.light).toEqual(above.light);
+    // The surface seen from below has the light of the place, not of the murk.
+    expect(down.fog).not.toBe(above.fog);
+    for (const f of [above, down, still, up]) expect(f.haze).toBe(above.fog);
   });
 });

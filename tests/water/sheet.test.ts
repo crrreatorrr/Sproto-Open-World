@@ -3,7 +3,7 @@ import { Gaps, inSheet, leanOf } from '../../src/world/water/sheet';
 import type { FallFoot } from '../../src/world/water/Spray';
 
 /** Ten metres of water, six wide: its crest hangs 2 m in front of its foot. */
-const FALL: FallFoot = { x: 0, y: 5, z: 0, width: 6, drop: 10, ax: 1, az: 0, lean: [0, 1, 2] };
+const FALL: FallFoot = { x: 0, y: 5, z: 0, width: 6, drop: 10, ax: 1, az: 0, lean: [0, 1, 2], drawn: [0, 1, 2] };
 
 describe('a waterfall’s sheet', () => {
   it('hangs where its model has it, at every height', () => {

@@ -83,9 +83,10 @@ Willowrun goes from 0.9 to 3.1 m/s.
   water mirrors the sky and where the banks. The sky is made from the fog's colour, so it follows the storm, the dream
   and the caves by itself. On a shallow bed the waves gather the light into a moving web (not on low quality).
 - The shore is where the ground really rises out of the water. The flow goes by the shape the bed was cut to, but once a
-  cell's ground has loaded, the depth over it is measured and the surface drawn by that. What was cut dry stays dry, and
-  where the ground drops away under a brink the water ends where it was cut to, so none hangs in the air. One line of foam stays
-  at the edge and others lap in, as wide along a steep bank as on a beach.
+  cell's ground has loaded, the depth over it is measured and the surface drawn by that. The depth runs straight from
+  corner to corner and the ground does not, so a dry corner gets what brings the shore to where the ground meets the
+  water. What was cut dry stays dry, and where the ground drops away under a brink the water ends where it was cut to,
+  so none hangs in the air. One line of foam stays at the edge and others lap in, as wide along a steep bank as on a beach.
 - The nearest eight rocks and falls (`uStirs`) stir the surface: a rock has a collar of foam and two lines that trail
   off downstream, as strong as the current there, and a fall sends rings outward from its foot.
 - Where a river meets a pool, one fades into the other, and the pool's rim is cut away where the ground
@@ -124,7 +125,8 @@ and fades. The files are not changed. Water of a shape it does not know keeps it
 ### Fountains
 
 `modelWater.ts` sorts the parts of a model's water mesh and fits a throw to each stream. The streams
-and their splashes become a part of their own, which is see-through (one more draw call for a fountain). On the
+and their splashes become a part of their own, which is see-through (one more draw call for a fountain). To
+make up for that, no water in a model casts a shadow any more: light goes through it, and a pool's fell in its own basin. On the
 graphics card, `airShader.ts` draws each stream against its flight time: clear in the middle, bright at its rims, swaying
 and tearing into beads as it drops.
 
@@ -207,7 +209,7 @@ surface. The sim keeps that; the player, and the bull under them, are only drawn
 come up out of the water towards the rim and in a jump.
 
 In a pool more than 1.5 m deep, a low camera goes under. The surface is then drawn from below as well (the same
-draw), and the fog turns to deep water (`Renderer.dive`). It goes by the pool, not by the depth
+draw), lit by the haze above it (`Renderer.haze`), and the fog turns to deep water (`Renderer.dive`). It goes by the pool, not by the depth
 right under the camera, so the view changes only at the surface. In the rivers and the shallow pools the camera only
 skims the surface, and the view stays clear.
 
@@ -225,7 +227,7 @@ that was busy with other work, so these are on the high side.
 | The same, low quality | 0.5 ms | 0.26 ms, 0.17 ms, 0.16 ms, 0.12 ms; 0.25 ms, 0.23 ms, 0.07 ms |
 | Added by twelve things out at once, the most there can be | none set | 0.1 to 0.5 ms, so 0.74 ms in all by the Lowveil falls: over the 0.5 ms above, for as long as they are out |
 | Garbage, per frame | none set | 3 to 6 KiB wading, 35 to 70 KiB with twelve things out |
-| Extra draw calls | 2 | 2 by the Sproutvale fountain, 1 elsewhere; 1 to 3 more with twelve things out. By the falls and rivers there are 2 to 5 fewer than before 2026-12-24, as a see-through sheet is drawn once and not twice |
+| Extra draw calls | 2 | 2 by the Sproutvale fountain, 1 elsewhere; 1 to 3 more with twelve things out. The see-through part of a fountain is one more, and its water's shadow one less. By the falls and rivers there are 2 to 5 fewer than before 2026-12-24, as a see-through sheet is drawn once and not twice |
 | Graphics card, per frame, against the water before 2026-12-24 | none set | at seven places, 0.2 ms less to 0.65 ms more on high quality (the most at the foot of a big fall) and 0.5 ms less to 0.4 ms more on low. The same place varies by some 0.4 ms from run to run |
 | Frame time at 1280 x 720, high quality | 16.7 ms | 16.7 ms at every place looked at |
 | Deferred code (gzip), one download with the things to throw | 30 KiB (27 until 2026-12-24) | 29 KiB |

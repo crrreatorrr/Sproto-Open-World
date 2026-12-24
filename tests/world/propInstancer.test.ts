@@ -107,7 +107,7 @@ describe('the prop instancer draws what the camera can see, at each prop\'s own 
     expect(count(p, 'fern:near')).toBe(0);
   });
 
-  it('a fountain casts the shadow of its stone, not of its water', async () => {
+  it.each([[400, 'drawn by itself'], [2, 'drawn with others like it']])('a fountain casts the shadow of its stone, not of its water (room for %i, %s)', async (capacity) => {
     const h = host(), named = (name: string) => Object.assign(new THREE.MeshStandardMaterial(), { name });
     h.load = () => {
       const g = new THREE.Group(), pool = new THREE.CylinderGeometry(2, 2, 0.1, 12);
@@ -117,15 +117,15 @@ describe('the prop instancer draws what the camera can see, at each prop\'s own 
       g.add(new THREE.Mesh(new THREE.BoxGeometry(5, 3, 5), named('stone')), new THREE.Mesh(pool, named('fx_water_spring')), new THREE.Mesh(stream, named('fx_water_spring')));
       return Promise.resolve(g);
     };
-    const p = new PropInstancer({ spring: { ...KINDS.house, path: 'spring_fountain.glb', lod1Path: undefined } }, h);
+    const p = new PropInstancer({ spring: { ...KINDS.house, path: 'spring_fountain.glb', lod1Path: undefined, capacity } }, h);
     p.configure(RINGS, SCALE);
     p.addCell(0, 0, { cx: 0, cz: 0, props: { spring: [32, 0, 12, 0, 1] } });
     await settle(p, camera(32, 1, 32, 400));
     expect(count(p, 'spring:near')).toBe(1);
-    const meshes = p.root.children.filter((m) => m.name.startsWith('spring_fountain:detail')) as THREE.InstancedMesh[];
-    const isWater = (m: THREE.InstancedMesh) => (m.material as THREE.Material).name.startsWith('fx_water');
+    const meshes = p.root.children.filter((m) => m.visible) as THREE.Mesh[], isWater = (m: THREE.Mesh) => (m.material as THREE.Material).name.startsWith('fx_water');
+    expect(meshes.some((m) => m.name.startsWith('batch:'))).toBe(capacity === 2);
     expect(meshes.filter(isWater).length).toBeGreaterThan(1);
-    for (const m of meshes) expect([m.count, m.castShadow], m.name).toEqual([1, !isWater(m)]);
+    for (const m of meshes) expect(m.castShadow, m.name).toBe(!isWater(m));
     expect(meshes.some((m) => m.castShadow)).toBe(true);
   });
 

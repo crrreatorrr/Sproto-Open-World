@@ -8,10 +8,11 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { cellColliders, decodeCellBin, sampleHeight } from '../../src/content/world/codec';
 import { PhysicsWorld, initPhysics } from '../../src/sim/physics/PhysicsWorld';
 import type { CellData, ColliderShape, RegionManifest } from '../../src/content/world/format';
-import { takeOverWater } from '../../src/world/water/modelShader';
+import { KIND } from '../../src/world/water/modelWater';
+import { fallIn, takeOverWater } from '../../src/world/water/modelShader';
 import { THROWABLES } from '../../src/world/water/throwables';
 import { Solids } from '../../src/world/water/solids';
-import { DRY, layWater } from '../../src/world/water/rivers';
+import { layWater } from '../../src/world/water/rivers';
 import type { Hit, Item } from '../../src/world/water/thrown';
 import { WaterEngine } from '../../src/world/water/WaterEngine';
 import { WaterSurface } from '../../src/world/water/WaterSurface';
@@ -44,7 +45,7 @@ function ground(x: number, z: number): number | null {
 /** The engine round (x, z), and time to run. */
 function at(x: number, y: number, z: number) {
   const engine = new WaterEngine({
-    bodies: manifest.water ?? [], range: 500, props: manifest.props, camera: new THREE.PerspectiveCamera(), cells: (a, b) => cell(a, b)?.data ?? null, cellChanges: () => 0,
+    bodies: manifest.water ?? [], range: 500, props: manifest.props, camera: new THREE.PerspectiveCamera(), haze: new THREE.Color(), cells: (a, b) => cell(a, b)?.data ?? null, cellChanges: () => 0,
     ground, obstacles: (a, b) => cell(a, b)?.shapes, height: () => 900, upload: () => {},
   });
   const { thrown } = engine.throwables({ arm: () => {}, hand: () => false, sound: () => {}, say: () => {}, thump: () => {} });
@@ -60,13 +61,14 @@ function at(x: number, y: number, z: number) {
   run(0.05);
   return { engine, thrown, run };
 }
+const FALLS = ['wf_fall_tall', 'wf_fall_mid', 'wf_cascade_steps'], laid = new Map<string, THREE.BufferGeometry>();
 const kind = (id: string) => ({ ...THROWABLES.find((k) => k.id === id)!, fuse: undefined });
 
 beforeAll(async () => {
   await MeshoptDecoder.ready;
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
-  for (const prop of ['models/props/wf_fall_tall.glb', 'models/props/wf_fall_mid.glb', 'models/props/wf_cascade_steps.glb']) {
-    const doc = await io.read(`${PUBLIC}/assets/${prop}`);
+  for (const stem of FALLS) for (const far of ['', '-lod1']) {
+    const doc = await io.read(`${PUBLIC}/assets/models/props/${stem}${far}.glb`);
     for (const node of doc.getRoot().listNodes()) for (const p of node.getMesh()?.listPrimitives() ?? []) {
       const name = p.getMaterial()?.getName() ?? '';
       if (!name.startsWith('fx_water')) continue;
@@ -75,14 +77,35 @@ beforeAll(async () => {
         const [x, y, z] = from.getElement(i, [0, 0, 0]);
         for (let k = 0; k < 3; k++) position.push(m[k] * x + m[4 + k] * y + m[8 + k] * z + m[12 + k]);
       }
-      const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+      const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(position, 3)), uv = p.getAttribute('TEXCOORD_0')!;
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(Array.from({ length: uv.getCount() }, (_, i) => uv.getElement(i, [0, 0])).flat(), 2));
       g.setIndex([...p.getIndices()!.getArray()!]);
-      takeOverWater(Object.assign(new THREE.MeshStandardMaterial(), { name }), g, prop);
+      // The far model by a name of its own, or it would be taken for the near one's.
+      const name2 = far ? `${stem}_far` : stem;
+      takeOverWater(Object.assign(new THREE.MeshStandardMaterial(), { name }), g, `models/props/${name2}${far}.glb`);
+      laid.set(name2, g);
     }
   }
 }, 60000);
 
 describe('in the rivers and falls that ship', () => {
+  it.each(FALLS.flatMap((f) => [f, `${f}_far`]))('the water of %s parts where it is drawn, from its foot to its crest', (stem) => {
+    const at = laid.get(stem)!.getAttribute('position'), kind = laid.get(stem)!.getAttribute('aWater'), { drawn, x, z, width, drop } = fallIn(stem)!;
+    // The sheet and its veil just over and just under a height, across the middle.
+    const near = (h: number): number[] => [0, 0.25].flatMap((layer) => {
+      const rows = Array.from({ length: at.count }, (_, i) => i).filter((i) => kind.getX(i) === KIND.fall + layer && Math.abs(at.getX(i) - x) < width / 4);
+      const over = Math.min(...rows.map((i) => at.getY(i)).filter((y) => y >= h)), under = Math.max(...rows.map((i) => at.getY(i)).filter((y) => y <= h));
+      return rows.filter((i) => at.getY(i) === over || at.getY(i) === under).map((i) => at.getZ(i) - z);
+    });
+    // Not the crest itself, where the water lies flat over the lip. From one step of the cascade to the next it is a guess.
+    const slack = stem.startsWith('wf_cascade') ? 0.35 : 0.1;
+    for (let k = 0; k < drawn.length - 1; k++) {
+      const there = near((k / (drawn.length - 1)) * drop);
+      expect(drawn[k], `level ${k}`).toBeGreaterThan(Math.min(...there) - slack);
+      expect(drawn[k], `level ${k}`).toBeLessThan(Math.max(...there) + slack);
+    }
+  });
+
   it.each(['veil_main', 'veil_west', 'lowveil_upper', 'gorge_upper', 'gorge_lower'])('what floats down %s goes over its fall, and on', (id) => {
     const rows = at(0, 0, 0).engine.rivers.find((r) => r.id === id)!.rows, end = rows[rows.length - 1];
     const w = at(end.x, end.y, end.z), row = rows.reduce((best, r) => (Math.abs(end.s - r.s - 15) < Math.abs(end.s - best.s - 15) ? r : best));
@@ -151,6 +174,33 @@ describe('in the rivers and falls that ship', () => {
 });
 
 describe('the shore of the rivers that ship', () => {
+  it('has its line of foam where the ground meets the water', () => {
+    const { rivers, ponds } = layWater(manifest.water ?? []), surface = new WaterSurface(rivers, ponds, 500), { geometry } = surface.mesh;
+    const at = geometry.getAttribute('position'), shore = geometry.getAttribute('aShore'), index = geometry.index!, cut = [...shore.array];
+    while (surface.sound(ground));
+    let edge = 0, off = 0, deeper = 0, dry = 0;
+    for (let t = 0; t < index.count; t += 3) {
+      const v = [0, 1, 2].map((k) => index.getX(t + k)), across = (get: (i: number) => number, a: number, b: number) => get(v[0]) * (1 - a - b) + get(v[1]) * a + get(v[2]) * b;
+      for (let a = 0.05; a < 1; a += 0.1) for (let b = 0.05; a + b < 1; b += 0.1) {
+        const y = ground(across((i) => at.getX(i), a, b), across((i) => at.getZ(i), a, b)), planned = across((i) => cut[i * 2], a, b);
+        if (y === null || planned < 0) continue;
+        const deep = across((i) => at.getY(i), a, b) - y, shown = across((i) => shore.getX(i), a, b);
+        if (deep > 0.4) {
+          deeper++;
+          if (shown < 0) dry++;
+        }
+        if (deep < 0 || deep > 0.05) continue;
+        edge++;
+        if (Math.abs(shown) > 0.15) off++;
+      }
+    }
+    surface.dispose();
+    expect(edge).toBeGreaterThan(100);
+    expect(off / edge).toBeLessThan(0.02);
+    // And hides next to none of the water that is deep enough to miss.
+    expect(dry / deeper).toBeLessThan(0.005);
+  });
+
   it('follows the ground, and leaves no water in the air at the brink of a fall', () => {
     const { rivers, ponds } = layWater(manifest.water ?? []), surface = new WaterSurface(rivers, ponds, 500), { geometry } = surface.mesh;
     const at = geometry.getAttribute('position'), shore = geometry.getAttribute('aShore'), cut = [...shore.array];
@@ -161,7 +211,7 @@ describe('the shore of the rivers that ship', () => {
       const was = cut[i * 2], is = shore.getX(i), y = ground(at.getX(i), at.getZ(i));
       if (is !== was) moved++;
       if (y !== null && at.getY(i) - y > 1.5 && was <= 0) brink++;
-      if ((was <= 0 && is > was + 1e-6) || is < DRY - 1e-6) wrong.push(`${at.getX(i).toFixed(1)}, ${at.getZ(i).toFixed(1)}: ${was.toFixed(2)} to ${is.toFixed(2)}`);
+      if (was <= 0 && is > 0) wrong.push(`${at.getX(i).toFixed(1)}, ${at.getZ(i).toFixed(1)}: ${was.toFixed(2)} to ${is.toFixed(2)}`);
     }
     surface.dispose();
     expect(wrong).toEqual([]);

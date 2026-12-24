@@ -56,7 +56,7 @@ function footOf(position: Float32Array, kit: KitWater): ModelFall {
     z1 = Math.max(z1, position[i + 2]);
   }
   const x = (x0 + x1) / 2, z = (z0 + z1) / 2, width = Math.min(x1 - x0, 9);
-  const lean = leanOf(position, top, x, z, width), [sheet, veil] = [0, 1].map((k) => layerOf(kit, k)).map((p) => (p.length > 0 ? leanOf(p, top, x, z, width) : lean));
+  const lean = leanOf(position, top, x, z, width), [sheet, veil] = [0, 1].map((k) => layerOf(kit, k)).map((p) => (p.length > 0 ? leanOf(p, top, x, z, width, true) : lean));
   return { x, z, width, drop: top, lean, drawn: sheet.map((ahead, k) => (ahead + veil[k]) / 2) };
 }
 

@@ -1,4 +1,5 @@
 import type * as THREE from 'three';
+import { SRGBColorSpace } from 'three';
 import { CELL_SIZE, type CellData, type ColliderShape, type PropKind, type WaterBody } from '../../content/world/format';
 import { QUALITY, type QualityLevel } from '../../render/quality';
 import type { ReadonlySimView } from '../../sim/view';
@@ -29,6 +30,8 @@ export interface WaterHost {
   range: number;
   props: Readonly<Record<string, PropKind>>;
   camera: THREE.PerspectiveCamera;
+  /** The colour of the haze over the ground, above water or under it. */
+  haze: THREE.Color;
   cells(cx: number, cz: number): CellData | null;
   /** Changes whenever a cell loads or unloads, or gets its solid shapes. */
   cellChanges(): number;
@@ -166,6 +169,8 @@ export class WaterEngine {
     const cells = this.host.cellChanges();
     if (cells !== this.sounded && !this.surface.sound(this.host.ground)) this.sounded = cells;
     setStreakClock(now);
+    // As three.js gives a shader the fog's.
+    this.host.haze.getRGB(waterLook.uHaze.value, SRGBColorSpace);
     const dt = Math.max(0, now - this.last);
     this.last = now;
     // From its first frame, and not before: until then its shaders may still be compiling.

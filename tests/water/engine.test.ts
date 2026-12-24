@@ -3,10 +3,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CellData, PropKind, WaterBody } from '../../src/content/world/format';
 import { patchSpringWater } from '../../src/world/Water';
 import { STILL, waterHit, waterLook } from '../../src/world/water/look';
-import { takeOverWater, waterIn } from '../../src/world/water/modelShader';
+import { fallIn, takeOverWater, waterIn } from '../../src/world/water/modelShader';
 import { landing } from '../../src/world/water/modelWater';
 import { RippleField } from '../../src/world/water/RippleField';
-import { DRY } from '../../src/world/water/rivers';
 import { placeStream } from '../../src/world/water/Spray';
 import { WaterEngine } from '../../src/world/water/WaterEngine';
 import { Mesh } from './mesh';
@@ -44,8 +43,8 @@ function setup({ bodies = [POND], ground = (x: number) => (x > 200 ? 10 : 4.4) }
   const engine = new WaterEngine({
     bodies,
     range: 500,
-    props: { fountain: { path: 'models/props/test_fountain.glb' }, drip_fountain: { path: 'models/props/drip_fountain.glb' }, well: { path: 'models/props/test_well.glb' }, barrel: { path: 'models/props/barrel.glb' }, wf_stir_fall: { path: 'models/props/wf_stir_fall.glb' }, river_boulder: { path: 'models/props/river_boulder.glb', collider: { kind: 'cylinder', radius: 1.05, height: 1 } } } as unknown as Record<string, PropKind>,
-    camera: new THREE.PerspectiveCamera(),
+    props: { fountain: { path: 'models/props/test_fountain.glb' }, drip_fountain: { path: 'models/props/drip_fountain.glb' }, well: { path: 'models/props/test_well.glb' }, barrel: { path: 'models/props/barrel.glb' }, wf_stir_fall: { path: 'models/props/wf_stir_fall.glb' }, wf_turned_fall: { path: 'models/props/wf_turned_fall.glb' }, river_boulder: { path: 'models/props/river_boulder.glb', collider: { kind: 'cylinder', radius: 1.05, height: 1 } } } as unknown as Record<string, PropKind>,
+    camera: new THREE.PerspectiveCamera(), haze: new THREE.Color(),
     cells: (x, z) => cells.get(`${x},${z}`) ?? null,
     cellChanges: () => changes,
     // The fountains stand on a hill, east of the pond.
@@ -378,15 +377,48 @@ describe('the water engine', () => {
     w.load(0, 0, null);
     // A cell a frame, and the pond lies in four at most.
     w.run(5, here);
-    let wet = 0, dry = 0;
+    const rings = new Map<number, number>();
     for (let i = 0; i < at.count; i++) {
-      const d = Math.hypot(at.getX(i) - 32, at.getZ(i) - 32);
-      if (d < 10.9) expect(shore.getX(i), `${++wet}`).toBeCloseTo(1, 5);
-      // No drier than any other bank, however high the wall: that would hide the water at its foot.
-      else if (d > 11.1) expect(shore.getX(i), `${++dry}`).toBeCloseTo(DRY, 5);
+      const d = Math.hypot(at.getX(i) - 32, at.getZ(i) - 32), ring = Math.round(d * 100) / 100;
+      if (d < 10.9) expect(shore.getX(i)).toBeCloseTo(1, 5);
+      else expect(shore.getX(i)).toBeLessThan(0);
       expect(shore.getY(i)).toBe(before[i * 2 + 1]);
+      if (Math.abs(at.getZ(i) - 32) < 0.01 && at.getX(i) > 32) rings.set(ring, shore.getX(i));
     }
-    expect(Math.min(wet, dry)).toBeGreaterThan(10);
+    // Along a line out from the middle, the depth comes to nothing at the foot of the wall: neither under it nor short of it.
+    const out = [...rings].sort((a, b) => a[0] - b[0]), k = out.findIndex(([, depth]) => depth < 0), [[d0, wet], [d1, dry]] = [out[k - 1], out[k]];
+    expect(Math.abs(d0 + ((d1 - d0) * wet) / (wet - dry) - 11)).toBeLessThan(0.3);
+  });
+
+  it('measures a shore again when the cell beside it comes later', () => {
+    // The same wall, and the pond lies over the corner of four cells.
+    const loaded = new Set<string>(), wall = (x: number, z: number) => (loaded.has(`${Math.floor(x / 64)},${Math.floor(z / 64)}`) ? (Math.hypot(x - 64, z - 64) < 11 ? 4 : 7) : null);
+    const shores = (order: string[][]) => {
+      loaded.clear();
+      const w = start({ bodies: [{ ...POND, center: [64, 64] }], ground: wall });
+      for (const some of order) {
+        for (const c of some) loaded.add(c);
+        w.load(0, 0, null);
+        w.run(12, { x: 64, z: 64 });
+      }
+      return [...w.engine.surface.mesh.geometry.getAttribute('aShore').array];
+    };
+    const all = ['0,0', '1,0', '0,1', '1,1'];
+    expect(shores(all.map((c) => [c]))).toEqual(shores([all]));
+  });
+
+  it('parts a turned and scaled fall round whoever stands in it, where its water is drawn', () => {
+    const fall = new THREE.MeshStandardMaterial(), w = start(), yaw = 0.7, scale = 1.3;
+    fall.name = 'fx_water';
+    takeOverWater(fall, new THREE.PlaneGeometry(6, 20, 4, 10).translate(0, 10, 0), 'models/props/wf_turned_fall.glb');
+    w.load(0, 0, { wf_turned_fall: [32, 5, 20, yaw, scale] });
+    w.view.entities.push(w.body(32, 5, 20));
+    w.run(4, { x: 32, z: 20 });
+    // Its sheet hangs straight down, so it is as far forward at any height but the crest.
+    const forward = fallIn('wf_turned_fall')!.drawn[1] * scale, gap = waterLook.uGaps.value.find((g) => g.w > 0)!;
+    expect(forward).toBeGreaterThan(0.1);
+    expect(gap.x).toBeCloseTo(32 + Math.sin(yaw) * forward, 1);
+    expect(gap.z).toBeCloseTo(20 + Math.cos(yaw) * forward, 1);
   });
 
   it('hangs no water in the air where the ground falls away beside a river', () => {

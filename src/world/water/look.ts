@@ -29,6 +29,8 @@ export const waterLook = {
   uGrain: { value: STILL as THREE.Texture },
   /** Waves, cells and lumps in one small tile (`makeWaves`). */
   uWaves: { value: STILL as THREE.Texture },
+  /** The haze over the water, as fogColor has it above: under water that is the murk's. */
+  uHaze: { value: new THREE.Color(1, 1, 1) },
   /** 1, or 0 on low quality: whether to draw the finest layer of everything. */
   uFine: { value: 1 },
   /** What stands or falls in the water near by (x, y, z), and how wide it is (m): a fall's foot, or, less than 0, a rock. */

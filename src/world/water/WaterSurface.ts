@@ -227,7 +227,7 @@ const FRAGMENT_SKY = `#ifdef USE_FOG
   float wSkim = 0.02 + 0.98 * pow(1.0 - clamp(dot(wTo, normal), 0.0, 1.0), 4.0);
   // From below there is no bank to mirror: the light of the sky comes through.
   float wSky = (gl_FrontFacing ? min(wSkim, 0.62) : 0.3) * (1.0 - wFoam);
-  vec3 wSeen = gl_FrontFacing ? skyIn(clamp(dot(reflect(-wTo, normal), wUp), 0.0, 1.0), fogColor) : fogColor * vec3(0.62, 0.86, 0.98);
+  vec3 wSeen = gl_FrontFacing ? skyIn(clamp(dot(reflect(-wTo, normal), wUp), 0.0, 1.0), fogColor) : uHaze * vec3(0.62, 0.86, 0.98);
   gl_FragColor.rgb = mix(gl_FragColor.rgb, wSeen, wSky);
   if (gl_FrontFacing) gl_FragColor.a = mix(gl_FragColor.a, vShore.y, 0.8 * wSky * step(0.02, wDepth));
 #endif
@@ -254,7 +254,7 @@ varying vec3 vWater;`;
   transformed.y += smoothstep(0.1, 0.8, aShore.x) * (${SWELL.map(([h, x, z, w]) => `${h.toFixed(3)} * sin(position.x * ${x.toFixed(2)} + position.z * ${z.toFixed(2)} - uWaterTime * ${w.toFixed(2)})`).join(' + ')});
   vWater = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>${shared}\nuniform vec4 uPhase[2];\nuniform vec4 uStirs[${STIRS}];${RIPPLE_GLSL}${WAVES_GLSL}${SKY_GLSL}
+      .replace('#include <common>', `#include <common>${shared}\nuniform vec4 uPhase[2];\nuniform vec4 uStirs[${STIRS}];\nuniform vec3 uHaze;${RIPPLE_GLSL}${WAVES_GLSL}${SKY_GLSL}
 float streaks(vec2 at) { return texture2D(uGrain, at * vec2(0.07, 0.22)).r; }`)
       .replace('#include <color_fragment>', `#include <color_fragment>${FRAGMENT_WATER}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
@@ -282,18 +282,44 @@ export function setStreakClock(seconds: number): void {
   }
 }
 
-/** The corners of the mesh that lie in one cell of the ground. */
+/** The corners of the mesh that lie in one cell of the ground, and a place in each other cell that their shore takes in. */
 interface Shore {
   readonly x: number;
   readonly z: number;
   readonly ids: number[];
+  readonly beside: Map<string, readonly [number, number]>;
+  /** Measured, but without all of the cells beside it. */
+  half: boolean;
 }
+type Ground = (x: number, z: number) => number | null;
+
+/** Places looked at between two corners, for where the ground comes up through the water. */
+const LOOKS = 8;
+/** A corner is made no drier than this to bring the shore to its place (m): it has other neighbours too. */
+const DRIEST = -4;
 
 interface Tile {
   readonly instance: number;
   readonly x: number;
   readonly z: number;
   readonly r: number;
+}
+
+const cellAt = (at: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, i: number): string => cellKey(...cellOf(at.getX(i), at.getZ(i)));
+
+/** For each corner, the nearest of its neighbours that was cut deeper: the way to the middle of the water. */
+function inwardOf(at: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, cut: Float32Array, index: THREE.BufferAttribute, corners: number): Int32Array {
+  const inward = new Int32Array(corners).fill(-1), best = new Float32Array(corners).fill(Infinity);
+  for (let t = 0; t < index.count; t++) {
+    const i = index.getX(t);
+    for (const o of [1, 2]) {
+      const j = index.getX(t - (t % 3) + ((t + o) % 3)), d = len(at.getX(j) - at.getX(i), at.getZ(j) - at.getZ(i));
+      if (cut[j] <= cut[i] + 0.05 || d >= best[i] || d === 0) continue;
+      best[i] = d;
+      inward[i] = j;
+    }
+  }
+  return inward;
 }
 
 export class WaterSurface {
@@ -303,6 +329,9 @@ export class WaterSurface {
   private readonly tiles: readonly Tile[];
   /** The cells whose ground has not been measured yet. */
   private unsounded: Shore[] = [];
+  /** How deep each corner was cut, and its nearest neighbour towards the middle of the water, or -1. */
+  private readonly cut: Float32Array;
+  private readonly inward: Int32Array;
 
   constructor(rivers: readonly River[], ponds: readonly Pond[], private readonly range = Infinity) {
     this.root.name = 'water';
@@ -329,12 +358,14 @@ export class WaterSurface {
       g.dispose();
       return tile;
     });
-    const at = this.mesh.geometry.getAttribute('position'), cells = new Map<string, Shore>();
+    const at = this.mesh.geometry.getAttribute('position'), shore = this.mesh.geometry.getAttribute('aShore'), cells = new Map<string, Shore>();
+    this.cut = Float32Array.from({ length: corners }, (_, i) => shore.getX(i));
+    this.inward = inwardOf(at, this.cut, this.mesh.geometry.index!, corners);
     for (let i = 0; i < corners; i++) {
-      const x = at.getX(i), z = at.getZ(i), [cx, cz] = cellOf(x, z), key = cellKey(cx, cz);
-      const cell = cells.get(key);
-      if (cell) cell.ids.push(i);
-      else cells.set(key, { x, z, ids: [i] });
+      const key = cellAt(at, i), cell: Shore = cells.get(key) ?? { x: at.getX(i), z: at.getZ(i), ids: [], beside: new Map(), half: false }, j = this.inward[i];
+      cells.set(key, cell);
+      cell.ids.push(i);
+      if (j >= 0 && cellAt(at, j) !== key) cell.beside.set(cellAt(at, j), [at.getX(j), at.getZ(j)]);
     }
     this.unsounded = [...cells.values()];
   }
@@ -342,31 +373,55 @@ export class WaterSurface {
   /**
    * How deep the water is comes from the shape its bed was cut to, but a high bank rises out of it sooner than a low
    * one. So once a cell's ground is there, the depth over it is measured: that puts the shore where it is seen. One
-   * cell a call, and each only once. True if there may be more to do.
+   * cell a call, and each only once, or twice if a cell beside it comes later. True if there may be more to do.
    */
-  sound(ground: (x: number, z: number) => number | null): boolean {
-    const k = this.unsounded.findIndex((c) => ground(c.x, c.z) !== null);
+  sound(ground: Ground): boolean {
+    const whole = (c: Shore): boolean => [...c.beside.values()].every(([x, z]) => ground(x, z) !== null);
+    const k = this.unsounded.findIndex((c) => ground(c.x, c.z) !== null && (!c.half || whole(c)));
     if (k < 0) return false;
-    const { ids } = this.unsounded[k], at = this.mesh.geometry.getAttribute('position'), shore = this.mesh.geometry.getAttribute('aShore') as THREE.BufferAttribute;
-    this.unsounded.splice(k, 1);
+    const cell = this.unsounded[k], { ids } = cell, shore = this.mesh.geometry.getAttribute('aShore') as THREE.BufferAttribute;
+    cell.half = !whole(cell);
+    if (!cell.half) this.unsounded.splice(k, 1);
     let from = Infinity, to = 0;
     for (const i of ids) {
-      const y = ground(at.getX(i), at.getZ(i)), cut = shore.getX(i);
-      if (y === null) continue;
-      const deep = at.getY(i) - y;
-      // Where a river leaves its bed for a drop, the ground far below is not its depth: it looks deep in the middle, and
-      // ends where it was cut to. Elsewhere what was cut dry stays dry, as the mesh ends there. And a cliff is no drier
-      // than a bank: the depth runs straight from corner to corner, so a very dry one would hide the water at its foot.
-      if (deep > Math.max(0, cut) + 1) shore.setX(i, cut + smooth(0.3, 0.6, cut));
-      else shore.setX(i, Math.max(DRY, cut > 0 ? deep : Math.min(deep, cut)));
+      const depth = this.depthAt(i, ground);
+      shore.setX(i, depth > 0 ? depth : this.rimAt(i, depth, ground));
       from = Math.min(from, i);
       to = Math.max(to, i + 1);
     }
-    if (to > from) {
-      shore.addUpdateRange(from * 2, (to - from) * 2);
-      shore.needsUpdate = true;
-    }
+    shore.addUpdateRange(from * 2, (to - from) * 2);
+    shore.needsUpdate = true;
     return true;
+  }
+
+  /** How deep the water is at a corner, by its ground. */
+  private depthAt(i: number, ground: Ground): number {
+    const at = this.mesh.geometry.getAttribute('position'), cut = this.cut[i], deep = at.getY(i) - (ground(at.getX(i), at.getZ(i)) ?? at.getY(i) - cut);
+    // Where a river leaves its bed for a drop, the ground far below is not its depth: it looks deep in the middle, and
+    // ends where it was cut to. Elsewhere what was cut dry stays dry, as the mesh ends there.
+    if (deep > Math.max(0, cut) + 1) return cut + smooth(0.3, 0.6, cut);
+    return cut > 0 ? deep : Math.min(deep, cut);
+  }
+
+  /**
+   * What to give a dry corner. The depth runs straight from corner to corner and the ground does not, so its own height
+   * would put the shore out under the bank, or short of a cliff. This puts it where the ground meets the water.
+   */
+  private rimAt(i: number, dry: number, ground: Ground): number {
+    const a = this.inward[i], wet = a < 0 ? 0 : this.depthAt(a, ground);
+    if (wet <= 0) return Math.max(DRY, dry);
+    const at = this.mesh.geometry.getAttribute('position'), to = (k: number, t: number) => at.getComponent(a, k) + (at.getComponent(i, k) - at.getComponent(a, k)) * t;
+    let last = wet;
+    for (let n = 1; n <= LOOKS; n++) {
+      const t = n / LOOKS, deep = to(1, t) - (ground(to(0, t), to(2, t)) ?? -Infinity);
+      if (deep > 0) {
+        last = deep;
+        continue;
+      }
+      const shore = (n - 1 + last / (last - deep)) / LOOKS;
+      return Math.max(DRIEST, (-wet * (1 - shore)) / shore);
+    }
+    return Math.max(DRY, dry);
   }
 
   /** Show only what reaches within `range` of the focus: the rest is lost in the fog. */

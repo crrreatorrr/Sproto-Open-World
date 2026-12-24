@@ -18,14 +18,14 @@ const LEVELS = 9;
 
 /**
  * How far forward of z0 a model's sheet hangs, at `LEVELS` heights from its foot to its crest (y = 0 to
- * `top`), read from its corners. Low down the spray heaped round its foot hides it: there it hangs as it
- * does just above.
+ * `top`), read from its corners. Low down the spray heaped round a model's foot hides it: there it hangs as it
+ * does just above, unless the corners are the sheet's own (`clear`).
  */
-export function leanOf(position: ArrayLike<number>, top: number, x0: number, z0: number, width: number): number[] {
+export function leanOf(position: ArrayLike<number>, top: number, x0: number, z0: number, width: number, clear = false): number[] {
   const at: number[][] = Array.from({ length: LEVELS }, () => []);
   for (let i = 0; i + 2 < position.length; i += 3) {
     const k = Math.round((position[i + 1] / top) * (LEVELS - 1));
-    if (k >= 1 && k < LEVELS && Math.abs(position[i] - x0) < width / 4) at[k].push(position[i + 2] - z0);
+    if (k >= (clear ? 0 : 1) && k < LEVELS && Math.abs(position[i] - x0) < width / 4) at[k].push(position[i + 2] - z0);
   }
   const lean: number[] = Array(LEVELS).fill(0);
   let last = 0;

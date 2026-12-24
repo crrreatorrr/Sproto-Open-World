@@ -13,7 +13,7 @@ afterEach(() => open.splice(0).forEach((o) => o.engine.dispose()));
 async function setup() {
   const cell: { shapes?: ColliderShape[]; changes: number } = { changes: 0 };
   const engine = new WaterEngine({
-    bodies: [POND], range: 500, props: {}, camera: new THREE.PerspectiveCamera(), cells: () => null, cellChanges: () => cell.changes,
+    bodies: [POND], range: 500, props: {}, camera: new THREE.PerspectiveCamera(), haze: new THREE.Color(), cells: () => null, cellChanges: () => cell.changes,
     ground: () => 4.4, obstacles: (cx, cz) => (cx === 0 && cz === 0 ? cell.shapes : undefined), height: () => 900, upload: () => {},
   });
   open.push({ engine });

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { patchAuroraWater } from '../../src/world/auroraWater';
 import { patchRainWater } from '../../src/world/rainWater';
 import { patchFlowingWater, patchRainbow, patchSpringWater } from '../../src/world/Water';
+import { STILL, waterLook } from '../../src/world/water/look';
 import { HANDOVER, fallIn, modelsWithWater, takeOverWater, waterIn } from '../../src/world/water/modelShader';
 import { KIND } from '../../src/world/water/modelWater';
 import { layWater } from '../../src/world/water/rivers';
@@ -249,11 +250,14 @@ describe('water that comes with a model', () => {
     expect(g.getAttribute('normal').count).toBe(g.getAttribute('position').count);
   });
 
-  it('from below, a river has the light of the sky, not the far bank', () => {
+  it('from below, a pool has the light of the sky, not the far bank', () => {
     const { rivers, ponds } = layWater([{ id: 'deep_pond', kind: 'pool', center: [32, 32], radius: 14, y: 5 }]);
     const { fragmentShader } = compile(new WaterSurface(rivers, ponds, 500).material);
     expect(fragmentShader).toContain('gl_FrontFacing ? skyIn(');
     expect(fragmentShader).toContain('gl_FrontFacing ? min(wSkim, 0.62) : 0.3');
+    // Under water the fog is the murk, so it takes the haze above instead.
+    expect(fragmentShader).toMatch(/gl_FrontFacing \? skyIn\(.*, fogColor\) : uHaze \* vec3/);
+    expect(fragmentShader).toContain('uniform vec3 uHaze;');
   });
 
   it('the rainbow is one smooth arch of light, which fog and murky water take from', () => {
@@ -271,6 +275,17 @@ describe('water that comes with a model', () => {
     // Added light has no colour of the fog's to turn into: it only grows faint.
     expect(fragmentShader).not.toContain('#include <fog_fragment>');
     expect(fragmentShader).toContain('gl_FragColor.a *= 1.0 - smoothstep(fogNear, fogFar, vFogDepth);');
+  });
+
+  it('makes the waves with the first water there is, long before the engine loads, and only once', () => {
+    waterLook.uWaves.value = STILL;
+    takeOverWater(material('cartoon_kit'), basin(), 'models/props/dry.glb');
+    expect(waterLook.uWaves.value).toBe(STILL);
+    takeOverWater(material('fx_water_spring'), basin(), 'models/props/first_fountain.glb');
+    const waves = waterLook.uWaves.value;
+    expect(waves).not.toBe(STILL);
+    takeOverWater(material('fx_water_spring'), basin(), 'models/props/second_fountain.glb');
+    expect(waterLook.uWaves.value).toBe(waves);
   });
 
   it('leaves other materials alone', () => {
