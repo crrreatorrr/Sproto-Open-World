@@ -62,7 +62,7 @@ describe('the hub items in play', () => {
     expect(load).toHaveBeenCalledTimes(1);
   });
 
-  it('asks for the list on its own only for the name of a title, and says when it has it', async () => {
+  it('asks for the list on its own for the name of a title, and says when it has it', async () => {
     const hub = new ItemsHub('fighter_duelist_title');
     hub.plaza = { title: 'fighter_duelist_title' };
     const { feature, changed } = enter(hub);
@@ -70,6 +70,18 @@ describe('the hub items in play', () => {
     await settle();
     expect(feature.title).toBe('Duelist');
     expect(changed).toHaveBeenCalledTimes(1);
+  });
+
+  it('and where the visit could not say what is worn: the list says it', async () => {
+    const hub = new ItemsHub('pet_kennel_pup');
+    hub.row = { pet: 'pet_kennel_pup' };
+    const init = hub.init.bind(hub);
+    hub.init = () => ({ ...init(), worn: undefined }) as never;
+    const { feature, load } = enter(hub);
+    expect(feature.items.worn('pet')).toBeNull();
+    await settle();
+    feature.frame(frame);
+    expect([feature.items.worn('pet'), hub.calls, load.mock.calls.length]).toEqual(['pet_kennel_pup', ['getInventory'], 1]);
   });
 
   it('once the visit is over what is worn stays on', async () => {

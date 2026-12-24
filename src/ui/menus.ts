@@ -135,7 +135,7 @@ export class Menus {
   /** The title's save state: whether Continue is offered, and a notice about a damaged save. */
   private titleSave: { canContinue: boolean; notice: string; diskPath: string | null } = { canContinue: false, notice: '', diskPath: null };
   private hub: HubChip = { status: 'offline', label: '', error: '', owner: 'device', sync: 'local' };
-  /** When Hub items or Sign in last came in on a menu that was up (`meant`). */
+  /** When Hub items or Sign in last came in on a menu that was up; Infinity: due, and not drawn yet (`meant`). */
   private cameAt = -Infinity;
 
   constructor(
@@ -177,12 +177,13 @@ export class Menus {
   /** Tell the title about the hub account and its save (redrawn in place when it is up). */
   setHub(hub: HubChip): void {
     const same = JSON.stringify(hub) === JSON.stringify(this.hub);
-    const came = (!!hub.signIn && !this.hub.signIn) || (!!hub.items && !this.hub.items);
+    const signsIn = (h: HubChip) => !!h.signIn && h.owner !== 'pending';
+    const came = (signsIn(hub) && !signsIn(this.hub)) || (!!hub.items && !this.hub.items);
     // Not while a visit settles: Play or Continue comes in first then, and has the focus.
     const signIn = (hub.signIn !== this.hub.signIn || hub.items !== this.hub.items) && this.hub.owner !== 'pending';
     this.hub = hub;
     if (same || (this.nav.top !== this.title && this.nav.top !== this.pause)) return;
-    if (came) this.cameAt = performance.now();
+    if (came) this.cameAt = Infinity;
     // The sign-in button or the items' comes in between: the focus stays on what it was on.
     const on = signIn ? this.nav.focused()?.textContent : undefined;
     this.nav.refresh();
@@ -194,8 +195,12 @@ export class Menus {
     return this.hub.owner === 'pending' || this.actions.saveOwner?.() === 'pending';
   }
 
-  /** The hub's two buttons come in a moment after the title and move the others: a tap on Play must not become one on them. */
+  /**
+   * The hub's two buttons come in a moment after the title and move the others: a tap on Play must not
+   * become one on them. Counted from when they are drawn: a finger on the menu puts that off (MenuNav `refresh`).
+   */
   private meant(run: () => void): () => void {
+    if (this.cameAt === Infinity) this.cameAt = performance.now();
     return () => {
       if (performance.now() - this.cameAt >= ARRIVAL_MS) run();
     };

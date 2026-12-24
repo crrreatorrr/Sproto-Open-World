@@ -47,8 +47,10 @@ export class HubItemsFeature {
       if (title === (title = this.items.title)) return;
       host.changed();
     });
-    // The visit's own answer has the title's id only. Its name stands beside the player's.
-    if (this.items.worn('title')) void this.items.load();
+    // The visit's own answer has the title's id only, and its name stands beside the player's. An answer
+    // without `worn` is one where the hub could not read it: the list says it too.
+    const init = link.init as { worn?: unknown } | null;
+    if (this.items.worn('title') || (init && !init.worn)) void this.items.load();
   }
 
   /** The title worn in the plaza ('' for none). */
