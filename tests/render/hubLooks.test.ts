@@ -241,12 +241,17 @@ describe('the Kennel Pup', () => {
     expect(1.2 - pup.root.position.y).toBeCloseTo(0.3, 1);
   });
 
-  it('waits out of sight while its owner flies away', () => {
+  it('waits out of sight while its owner flies away, and is beside them where they land', () => {
     const pup = new KennelPup(), at = new THREE.Vector3();
     walk(pup, at, 2, 5);
     at.y = 30;
     walk(pup, at, 1, 5, { grounded: false });
     expect(pup.root.visible).toBe(false);
+    walk(pup, at, 5, 12, { grounded: false });
+    at.y = 0;
+    walk(pup, at, 1, 0);
+    expect(pup.root.visible).toBe(true);
+    expect(pup.root.position.distanceTo(at)).toBeLessThan(3);
   });
 });
 
