@@ -16,6 +16,14 @@ export interface OthersSession {
   readonly playerId: string | null;
 }
 
+/** The frame that is about to be shown. */
+export interface OthersPicture {
+  me: { x: number; y: number; z: number };
+  /** With its matrices for this frame. */
+  camera: OthersFrame['camera'];
+  screen: { width: number; height: number };
+}
+
 /**
  * What is done with the people beyond drawing them: waving back, the list of who was near. Every part of it is
  * optional, and it is told, never asked. A new one is made for every player (`Greets`).
@@ -24,7 +32,7 @@ export interface OthersPart {
   /** Somebody who is drawn waves, at you or at another. Their body does already. */
   greeted?(from: Person, atMe: boolean): void;
   /** Once a frame while they can be there, also in a pause: they are where this frame draws them, and so is the camera. */
-  frame?(dt: number): void;
+  frame?(f: OthersPicture): void;
   /** Nobody is here any more: a dream, a room, the title, the setting, or the end of the session. */
   cleared?(): void;
   /** The end of it: this player's session is over, or another player has signed in. */
@@ -51,7 +59,8 @@ export class Others {
   private present: PresenceRoom;
   private who: string | null = null;
   private place: Place = 'out';
-  private at: { x: number; z: number } | null = null;
+  private at: { x: number; y: number; z: number } | null = null;
+  private camera: OthersFrame['camera'] | null = null;
 
   constructor(
     /** The player's own session: also whose name and friends these are. */
@@ -97,7 +106,8 @@ export class Others {
     }
     const { at, view } = this;
     if (at && Math.hypot(f.at.x - at.x, f.at.z - at.z) > ELSEWHERE) view.clear();
-    this.at = { x: f.at.x, z: f.at.z };
+    this.at = { ...f.at };
+    this.camera = f.camera;
     // What the last frame took without them is what they have to leave.
     const spare = DRAW_CALLS - (calls - view.stats().draws);
     view.update(dt, this.people, { ...f, spare });
@@ -105,8 +115,9 @@ export class Others {
   }
 
   /** Once a frame when the camera is where it draws from, in play and in a pause. */
-  late(dt: number): void {
-    if (this.at) this.part.frame?.(dt);
+  late(screen: OthersPicture['screen']): void {
+    const { at: me, camera } = this;
+    if (me && camera) this.part.frame?.({ me, camera, screen });
   }
 
   qa(): object {

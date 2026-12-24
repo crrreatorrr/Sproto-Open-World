@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { HUB_ITEMS_NAME } from '../../src/hub/config';
+import { HUB_ITEMS_NAME, PLAYERS_NEARBY } from '../../src/hub/config';
 import { defaultControlPrefs } from '../../src/input/controlPrefs';
 import type { Input } from '../../src/input/Input';
 import type { MenuNav, Screen } from '../../src/ui/MenuNav';
@@ -143,6 +143,30 @@ describe('the Hub items button', () => {
       press(screen, HUB_ITEMS_NAME);
     }
     expect(hubItems).toHaveBeenCalledTimes(2);
+    now.mockRestore();
+  });
+
+  it('has "Players nearby" beside it in the pause menu alone, while the hub shows the others', () => {
+    const { menus, nav, actions } = makeMenus(() => 'account');
+    const playersNearby = vi.fn();
+    Object.assign(actions, { playersNearby });
+    const now = vi.spyOn(performance, 'now').mockReturnValue(5000);
+    nav.reset(menus.title);
+    menus.setHub({ ...chip, nearby: true });
+    expect(labels(menus.title)).not.toContain(PLAYERS_NEARBY);
+    menus.setHub(chip);
+    nav.reset(menus.pause);
+    expect(labels(menus.pause)).not.toContain(PLAYERS_NEARBY);
+    menus.setHub({ ...chip, nearby: true });
+    expect(labels(menus.pause).slice(0, 3)).toEqual(['Resume', 'Settings', PLAYERS_NEARBY]);
+    // It has come in under a finger.
+    press(menus.pause, PLAYERS_NEARBY);
+    expect(playersNearby).not.toHaveBeenCalled();
+    now.mockReturnValue(6000);
+    press(menus.pause, PLAYERS_NEARBY);
+    expect(playersNearby).toHaveBeenCalledOnce();
+    menus.setHub(chip);
+    expect(labels(menus.pause)).not.toContain(PLAYERS_NEARBY);
     now.mockRestore();
   });
 

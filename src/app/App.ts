@@ -105,6 +105,7 @@ import { Polish } from './Polish';
 import { powerFeedback } from './powerFeedback';
 import { noteFailure, promptFeedback } from './earlyErrors';
 import type { Others } from '../net/presence/others';
+import type { Greeting } from './greeting';
 import type { HubItemsFeature } from './hubItems';
 import { lazyImport } from './lazyImport';
 import { WorldSession } from './WorldSession';
@@ -282,6 +283,8 @@ export class App {
   private hubItems: HubItemsFeature | null = null;
   /** The other players near you (src/net/presence), once play has begun in a visit to a hub that has them. */
   private others: Others | null = null;
+  /** What greets them, for the player who signed in last: the wave, "… waves at you", the list of who was near. */
+  private greeting: Greeting | null = null;
   /** `soon` once startLateLoads has come to them, `failed` until the player changes a setting. */
   private othersLoad: 'later' | 'soon' | 'loading' | 'failed' = 'later';
   /** Toasts a cloud save the hub refused for good, once per refusal (QA OW-025). */
@@ -427,6 +430,7 @@ export class App {
         return this.questLead ? leadLine(this.questLead) : progress ? trackedQuest(progress) : null;
       },
       hubItems: () => this.hubItems?.open(),
+      playersNearby: () => this.greeting?.open(),
       quitToTitle: () => this.quitFromMenu(),
       returnToHub: () => this.returnToHub(),
       signIn: () => this.signIn(),
@@ -1355,7 +1359,7 @@ export class App {
     if (this.state === 'playing' && !this.groundWait) this.startLateLoads();
     // The camera is where this frame shows it: the props in its view go into their buffers now.
     if (!this.blue) this.stream?.present();
-    this.others?.late(dt);
+    this.others?.late({ width: window.innerWidth, height: window.innerHeight });
     // The dream's grade follows the local player's sleep, in any state (render/dreamLook.ts).
     this.renderer.setDream(this.mode === 'world' && !!this.sim?.view().dreaming);
     this.renderer.stepDream(dt);
@@ -2009,10 +2013,11 @@ export class App {
     let prompt: HudRpgState['prompt'] = null;
     const t = inMenu || p.combat?.action?.kind === 'dead' ? null : view.interactTarget(LOCAL_PLAYER);
     this.canInteract = t !== null;
-    if (t) {
-      if (t.kind === 'shrine') this.rpgMenus.nameShrine(t.id, t.name);
-      prompt = { key: promptLabel(this.input.pad.device, this.input.pad.style, KEYS.interact, PAD.interact), text: interactLabel(t.kind, t.name) };
-    }
+    if (t?.kind === 'shrine') this.rpgMenus.nameShrine(t.id, t.name);
+    // Where Interact has nothing else to do it waves at whoever is near.
+    const wave = this.greeting?.prompt({ player: p, taken: inMenu || this.nav.open || t !== null, input: this.input, gun: this.commands.gunLayout });
+    const text = t ? interactLabel(t.kind, t.name) : wave;
+    if (text) prompt = { key: promptLabel(this.input.pad.device, this.input.pad.style, KEYS.interact, PAD.interact), text };
     // By touch the gallop is a button that names itself.
     const ride: HudRpgState['ride'] = !inMenu && p.riding?.state === 'riding' && this.input.pad.device !== 'touch'
       // Flying, the same button is the throttle.
@@ -2852,12 +2857,16 @@ export class App {
   private async loadOthers(link: HubLink): Promise<void> {
     this.othersLoad = 'loading';
     try {
-      const [{ Others, OtherPlayers }, connect] = await Promise.all([
+      const [{ Others, OtherPlayers, Greeting, SocialCalls }, connect] = await Promise.all([
         lazyImport(() => import('../render/views/OtherPlayers'), { label: 'the other players', stem: 'OtherPlayers', offerReload: false }), link.realtime(),
       ]);
       const view = new OtherPlayers({ assets: this.assets, ground: this.groundAt, compile: this.compileLate });
       this.renderer.scene.add(view.root);
-      this.others = new Others(link, connect, view);
+      this.others = new Others(link, connect, view, ({ room }) => (this.greeting = new Greeting({
+        room, view, calls: new SocialCalls(link.api, () => link.status === 'guest'), account: link.playerId, nav: this.nav, menus: this.menus.root, hud: this.hud.root,
+        line: (text) => this.rpgHud.feed(text), tell: (text) => this.hud.toast(text, { now: true }), waved: () => this.player?.wave(),
+      })));
+      this.showHub();
     } catch (err) {
       this.othersLoad = 'failed';
       console.warn('[others] the other players did not load', err);
@@ -2879,6 +2888,7 @@ export class App {
       status: link ? link.status : owner === 'pending' ? 'connecting' : 'offline',
       label: [link?.accountLabel, this.hubItems?.title].filter(Boolean).join(', '),
       items: this.hubItems !== null,
+      nearby: !!this.others?.session.seesOthers,
       error: link?.code ?? '',
       owner,
       sync: saveSlot.sync(),

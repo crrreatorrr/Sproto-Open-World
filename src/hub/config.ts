@@ -12,3 +12,6 @@ export const HUB_GAME_ID = 'sproto-open-world' satisfies GameId;
  * button and its heading. Not "Items", "Relics" or "Gear": this game has its own of those.
  */
 export const HUB_ITEMS_NAME = 'Hub items';
+
+/** The name of the screen with the players seen in the open world (src/ui/playersNearby.ts), on its button and its heading. */
+export const PLAYERS_NEARBY = 'Players nearby';

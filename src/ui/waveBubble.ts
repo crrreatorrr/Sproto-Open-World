@@ -32,6 +32,11 @@ export class WaveBubble {
     hud.append(this.el);
   }
 
+  /** Until the next frame. */
+  hide(): void {
+    this.el.classList.remove('active');
+  }
+
   /** One drawn frame: what is told now (`Waves.told`), and where the one it is about has their name. */
   frame(news: WaveNews | null, spot: NameSpot, camera: THREE.Camera, screen: { width: number; height: number }): void {
     const begins = news !== null && news !== this.news;

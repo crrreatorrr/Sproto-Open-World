@@ -119,6 +119,9 @@ describe('the touch buttons', () => {
   });
 
   it('a totem has a button only while nothing is in reach', () => {
+    // Interact plants it. The other one tells this finger from one on the prompt.
+    expect(heldBy('totem', false)).toEqual([KEYS.interact, TOUCH_KEYS.totem]);
+    expect(heldBy('totem', true)).toBe(heldBy('totem', false));
     expect(moreButtons({ ...foot, interact: false })).toContain('totem');
     expect(moreButtons(foot)).not.toContain('totem');
   });

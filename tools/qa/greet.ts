@@ -1,55 +1,39 @@
 /**
- * Waving, "waves at you" and "Players nearby" (src/app/greeting.ts) in the running game, before anything
- * in the game calls them: some pretended people in the open valley, told by a pretended room that speaks
- * the real message format, and a pretended hub that takes requests, blocks and reports. Dev server only,
- * nothing is sent anywhere, nothing is saved:
+ * Waving, "waves at you" and "Players nearby" (src/app/greeting.ts) in the running game: some pretended
+ * people in the open valley, told by a pretended room that speaks the real message format, and a
+ * pretended hub that takes requests, blocks and reports. The game's own hooks do the rest, as they do in
+ * a visit to a hub that has the room. Dev server only, nothing is sent anywhere, nothing is saved:
  *
  *   http://localhost:5180/tools/qa/greet.html
  *
  * Start a game. It takes you to the open valley, with a stranger and a friend in front of you and a
  * stranger behind. Tap Interact to wave: they wave back. The pause menu has "Players nearby". The
  * buttons make them wave, let more people come, and choose what the hub answers. In the console,
- * `__greet` has the parts. Here the totem button and the wave are not told apart by touch, and your own
- * body does not wave: both come with the hooks.
+ * `__greet` has the parts.
  *
  *   people=0..14  how many there are      guest=1  you play as a guest      stay=1  do not go to the valley
  */
 import type * as THREE from 'three';
-import type { AssetLoader } from '../../src/assets/AssetLoader';
-import { classOf } from '../../src/content/classes';
-import type { SimWorld } from '../../src/sim/SimWorld';
-import type { Entity } from '../../src/sim/entity';
-import type { Input } from '../../src/input/Input';
-import { KEYS, PAD } from '../../src/input/bindings';
-import { promptLabel } from '../../src/input/glyphs';
+import type { Greeting } from '../../src/app/greeting';
+import type { Others } from '../../src/net/presence/others';
 import { ANIM, OP, yawByte, type Pose } from '../../src/net/presence/protocol';
 import type { PresenceLine, PresenceMatch } from '../../src/net/presence/room';
-import { Greeting, OtherPlayers, placeOf, poseOf, PresenceRoom, SocialCalls } from '../../src/render/views/OtherPlayers';
-import { deviceQuality } from '../../src/render/autoQuality';
-import type { QualityLevel } from '../../src/render/quality';
-import type { MenuNav, Screen } from '../../src/ui/MenuNav';
-import type { HudRpgState } from '../../src/ui/RpgHud';
-import { PLAYERS_NEARBY } from '../../src/ui/playersNearby';
+import type { PlayerView } from '../../src/render/views/PlayerView';
+import type { SimWorld } from '../../src/sim/SimWorld';
+import type { Entity } from '../../src/sim/entity';
 import { SocialHub, type Trouble } from '../../tests/hub/socialHub';
 
 /** What this page needs of the app (src/app/App.ts), some of it private there. */
 interface App {
   state: 'title' | 'loading' | 'playing' | 'paused' | 'error';
   groundWait: boolean;
-  blue: unknown;
-  settings: { quality: QualityLevel | 'auto' };
-  assets: AssetLoader;
-  input: Input;
-  nav: MenuNav;
-  commands: { gunLayout: boolean };
-  menus: { root: HTMLElement; pause: Screen };
-  hud: { root: HTMLElement; toast(text: string, extra?: { now?: boolean }): void };
-  rpgHud: { update(s: HudRpgState, dt: number): void; feed(text: string): void };
-  numbers: { update(dt: number, project: unknown): void };
   stream: { heightAt(x: number, z: number): number | null } | null;
   sim: SimWorld;
-  world: { sync(view: unknown, alpha: number, dt: number): void };
-  renderer: { scene: THREE.Scene; camera: THREE.PerspectiveCamera; render(scene?: THREE.Scene): void; compile(o: THREE.Object3D): Promise<void>; compileFor(o: THREE.Object3D, cave: boolean, shadows: boolean): Promise<void> };
+  player: PlayerView | null;
+  renderer: { camera: THREE.PerspectiveCamera };
+  others: Others | null;
+  greeting: Greeting | null;
+  loadOthers(link: object): Promise<void>;
 }
 interface Qa { ready: boolean; app: App; teleport(x: number, z: number): boolean }
 
@@ -205,75 +189,19 @@ function face(): void {
 }
 face();
 
-const view = new OtherPlayers({
-  assets: app.assets,
-  ground,
-  compile: async (o) => void (await Promise.all([app.renderer.compile(o), app.renderer.compileFor(o, true, false)])),
-});
-app.renderer.scene.add(view.root);
 let waved = 0;
-// ---- what App's hook will do -------------------------------------------------
-const room = new PresenceRoom({ connect: () => pretended.line(), onGreet: (from, atMe) => greeting.greeted(from, atMe) });
-const calls = new SocialCalls(hub, () => guest);
-const greeting = new Greeting({
-  room, view, calls, account: idOf(99), nav: app.nav, menus: app.menus.root, hud: app.hud.root,
-  line: (text) => app.rpgHud.feed(text),
-  tell: (text) => app.hud.toast(text, { now: true }),
-  waved: () => waved++,
+// What the game does by itself in a visit to a hub that has the room, and here without one.
+await app.loadOthers({
+  seesOthers: true, playerId: idOf(99), api: hub, get status() { return guest ? 'guest' : 'connected'; },
+  realtime: async () => () => pretended.line(),
 });
-
-function others(dt: number): void {
-  const p = player(), level = deviceQuality(app.settings.quality);
-  const place = placeOf({ mode: 'world', state: app.state, company: 'everyone', dreaming: app.sim.view().dreaming, blue: !!app.blue, waiting: app.groundWait, hidden: document.hidden });
-  room.update({ place, pose: poseOf(p), class: classOf(p.progress?.class).id, company: 'everyone', light: level === 'low' });
-  if (place === 'away') view.clear();
-  view.update(dt, room.people, { at: p.tf.pos, camera: app.renderer.camera, quality: level });
-}
-const picture = () => greeting.frame({ me: player().tf.pos, camera: app.renderer.camera, screen: { width: app.hud.root.clientWidth, height: app.hud.root.clientHeight } });
-// Right after the entities are drawn, and once the camera is where this frame shows it.
-const sync = app.world.sync.bind(app.world);
-app.world.sync = (simView, alpha, dt) => {
-  sync(simView, alpha, dt);
-  others(dt);
+await until(() => !!app.greeting);
+const { greeting } = app as { greeting: Greeting };
+const body = app.player!, wave = body.wave.bind(body);
+body.wave = () => {
+  waved++;
+  wave();
 };
-const numbers = app.numbers.update.bind(app.numbers);
-app.numbers.update = (dt, project) => {
-  numbers(dt, project);
-  picture();
-};
-// While the game is paused as well.
-const render = app.renderer.render.bind(app.renderer);
-let last = performance.now();
-app.renderer.render = (scene) => {
-  const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000);
-  last = now;
-  if (app.state === 'paused') {
-    others(dt);
-    picture();
-  }
-  render(scene);
-};
-// The Interact prompt, when nothing else has it.
-const update = app.rpgHud.update.bind(app.rpgHud);
-app.rpgHud.update = (s, dt) => {
-  const { input } = app, { pad } = input;
-  const text = greeting.prompt({ player: player(), taken: app.nav.open || !!app.blue || app.sim.view().interactTarget(0) !== null, input, gun: app.commands.gunLayout });
-  update(text && !s.prompt ? { ...s, prompt: { key: promptLabel(pad.device, pad.style, KEYS.interact, PAD.interact), text } } : s, dt);
-};
-// "Players nearby" in the pause menu, under Settings.
-const { pause } = app.menus, renderPause = pause.render?.bind(pause);
-pause.render = () => {
-  renderPause?.();
-  const b = document.createElement('button');
-  b.className = 'btn';
-  b.type = 'button';
-  b.dataset.nav = '';
-  b.textContent = PLAYERS_NEARBY;
-  b.addEventListener('click', () => greeting.open());
-  const settings = [...pause.el.querySelectorAll('button')].find((x) => x.textContent === 'Settings');
-  settings?.after(b);
-};
-// ------------------------------------------------------------------------------
 
 const panel = document.getElementById('greet')!;
 panel.style.display = 'flex';
@@ -302,4 +230,4 @@ button(() => (guest ? 'Guest' : 'Account'), () => (guest = !guest));
 button(() => 'Visit over', () => (hub.session = 'ended'));
 button(() => 'Here', face);
 
-(window as unknown as { __greet: object }).__greet = { room, view, greeting, hub, calls, pretended, cast: CAST, face, says, idOf, waved: () => waved };
+(window as unknown as { __greet: object }).__greet = { room: app.others!.room, view: app.others!.view, greeting, hub, pretended, cast: CAST, face, says, idOf, waved: () => waved };

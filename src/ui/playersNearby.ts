@@ -1,11 +1,10 @@
+import { PLAYERS_NEARBY } from '../hub/config';
 import { REPORT_REASONS, type Answer, type Refusal, type ReportReason } from '../hub/social';
 import type { Neighbours } from '../net/presence/neighbours';
 import { labelOf } from '../net/presence/protocol';
 import type { Seen } from '../net/presence/seen';
 import { ARRIVAL_MS, touchBack, type MenuNav, type Screen } from './MenuNav';
 import './playersNearby.css';
-
-export const PLAYERS_NEARBY = 'Players nearby';
 
 /* ------------------------------------------------------------------- words */
 
@@ -150,6 +149,10 @@ class Page {
     return this.nav.top === this.screen;
   }
 
+  remove(): void {
+    this.screen.el.remove();
+  }
+
   open(): void {
     this.comes = true;
     this.nav.push(this.screen);
@@ -220,6 +223,9 @@ export class PlayersNearby {
   private readonly list: Page;
   private readonly person: Page;
   private readonly ask: Page;
+  /** It is in use, perhaps under one of the other two. */
+  private isOpen = false;
+  private over = false;
   /** The rows of the open list, each with a number of its own to tell it by. */
   private rows: Seen[] = [];
   private who: Seen | null = null;
@@ -231,14 +237,28 @@ export class PlayersNearby {
 
   /** `tell`: a short text over whatever is up (`Hud.toast`), for an answer that comes after the screen is left. */
   constructor(host: HTMLElement, private readonly nav: MenuNav, private readonly people: Neighbours, private readonly calls: { readonly isGuest: boolean; readonly ended: boolean }, private readonly tell: (text: string) => void) {
-    this.list = new Page(host, nav, 'screen-players', () => this.listSheet());
+    this.list = new Page(host, nav, 'screen-players', () => this.listSheet(), () => this.left());
     this.person = new Page(host, nav, 'screen-player', () => this.personSheet(), () => this.list.uncovered());
     this.ask = new Page(host, nav, 'screen-player-ask', () => this.askSheet(), () => this.person.uncovered());
   }
 
   open(): void {
+    if (this.over) return;
+    this.isOpen = true;
     this.rows = this.people.list();
     this.list.open();
+  }
+
+  /** Its player is gone: it does not open again. Nobody is taken out of it. */
+  close(): void {
+    this.over = true;
+    this.update();
+    if (!this.isOpen) this.left();
+  }
+
+  private left(): void {
+    this.isOpen = false;
+    if (this.over) for (const page of [this.list, this.person, this.ask]) page.remove();
   }
 
   /** Now and then while the game goes on behind it: who is here, and how long ago the others were. */

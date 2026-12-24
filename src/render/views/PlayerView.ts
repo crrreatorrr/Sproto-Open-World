@@ -161,6 +161,8 @@ export class PlayerView {
   /** Seconds into the trigger pull on show (a shot the sim fired outside a cast), or -1; and which hand's. */
   private shotT = -1;
   private shotHand: 'left' | 'right' = 'right';
+  /** Seconds into a wave at another player, or -1. */
+  private waveT = -1;
   /** The second gun of a dual-wielded pair, in the left hand. */
   private offhand: ModelInstance | null = null;
   private offhandKey: ModelKey | null = null;
@@ -229,6 +231,11 @@ export class PlayerView {
     this.shotT = 0;
     this.shotHand = hand;
     this.aimHold = AIM_HOLD;
+  }
+
+  /** A wave at another player, as they see it too (OtherPlayers.ts). Only for show: anything the arms have to do ends it. */
+  wave(): void {
+    if (this.animator?.has('victory')) this.waveT = 0;
   }
 
   /** Throwing something by hand: the arm goes back, swings, or drops again. Only for show, like the thing itself. */
@@ -463,6 +470,7 @@ export class PlayerView {
     this.frameDt = dt;
     this.attackShown = false;
     if (e.combat?.action?.kind !== 'attack') this.poseMove = null;
+    if (e.riding || e.combat?.action) this.waveT = -1;
     if (e.riding) {
       this.poseRiding(e, anim);
       this.finishFrame(e, anim, dt);
@@ -481,7 +489,7 @@ export class PlayerView {
     } else {
       this.castShown = false;
       if (sights) this.aimHold = Math.max(this.aimHold, 0.1);
-      if (a || !this.gunLayer(anim, dt)) anim.upperOff(a ? ENTRY_FADE : CAST_OUT_FADE);
+      if (a || !(this.waveLayer(anim, dt) || this.gunLayer(anim, dt))) anim.upperOff(a ? ENTRY_FADE : CAST_OUT_FADE);
     }
     if (sights || !this.pose(e, anim)) {
       const loco = e.loco;
@@ -534,6 +542,15 @@ export class PlayerView {
     if (reload >= 0) return anim.upper(`reload${one}`, reload * anim.duration(`reload${one}`), GUN_FADE);
     if (input.ads || this.aimHold > 0) return anim.upper(`aim${one}`, 0, GUN_FADE);
     return anim.upper(`hold${one}`, 0, GUN_FADE);
+  }
+
+  /** The arms wave, over whatever the legs do. False when they do not. */
+  private waveLayer(anim: Animator, dt: number): boolean {
+    if (this.waveT < 0) return false;
+    const { ads, reloadTicks, reloadTicksLeft } = this.input;
+    this.waveT += dt;
+    if (this.waveT > anim.duration('victory') || this.shotT >= 0 || ads || reloadTicks > 0 || reloadTicksLeft > 0) this.waveT = -1;
+    return this.waveT >= 0 && anim.upper('victory', this.waveT, GUN_FADE);
   }
 
   /** The legs' state out of combat: the shooter's slide and dash while the sim runs them, else `locomotion`. */

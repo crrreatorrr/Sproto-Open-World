@@ -33,6 +33,7 @@ class Game {
   readonly greeting: Greeting;
   readonly nav = new MenuNav({ pad: { device: 'gamepad' } } as unknown as Input);
   readonly hud = el('div');
+  readonly menus = el('div');
   readonly calls = new SocialHub();
   readonly lines: string[] = [];
   readonly told: string[] = [];
@@ -53,11 +54,11 @@ class Game {
   private down = false;
 
   constructor(readonly hub: PretendRoom, readonly n: number, public at: { x: number; y: number; z: number }, public yaw: number, readonly guest = false) {
-    this.room = new PresenceRoom({ connect: () => hub.line(userId(n)), onGreet: (from, atMe) => this.greeting.greeted(from, atMe), now: () => now, random: () => 0 });
     const spotOf = (who: Person) => (this.undrawn.has(who.u) ? null : { at: new THREE.Vector3(who.now.x, who.now.y + 1.9, who.now.z), inView: true });
+    this.room = new PresenceRoom({ connect: () => hub.line(userId(n)), onGreet: (from, atMe) => void (spotOf(from) && this.greeting.greeted(from, atMe)), now: () => now, random: () => 0 });
     this.greeting = new Greeting({
-      room: this.room, view: { wave: (who) => spotOf(who) !== null, spotOf }, calls: new SocialCalls(this.calls, () => guest), account: userId(n), nav: this.nav,
-      menus: el('div') as unknown as HTMLElement, hud: this.hud as unknown as HTMLElement, line: (text) => this.lines.push(text), tell: (text) => this.told.push(text), waved: () => this.waved++,
+      room: this.room, view: { spotOf }, calls: new SocialCalls(this.calls, () => guest), account: userId(n), nav: this.nav,
+      menus: this.menus as unknown as HTMLElement, hud: this.hud as unknown as HTMLElement, line: (text) => this.lines.push(text), tell: (text) => this.told.push(text), waved: () => this.waved++,
     });
   }
 
@@ -248,6 +249,30 @@ describe('two games', () => {
     await play(400, both);
     await tap(a, both);
     expect(a.waved).toBe(1);
+  });
+
+  it('the end of the session takes the bubble and the screens away, and an open list only once it is left', async () => {
+    const { a, b, both } = await meet(), { greeting, menus, nav } = a;
+    await tap(b, both);
+    await play(400, both);
+    expect([a.bubble, menus.children.length]).toEqual(['Wizard Sproto waves at you', 3]);
+    greeting.open();
+    nav.confirm();
+    expect(nav.depth).toBe(1);
+    now += 500;
+    nav.confirm();
+    expect(nav.depth).toBe(2);
+    a.calls.session = 'ended';
+    greeting.cleared();
+    greeting.closed();
+    expect([a.hud.children.length, menus.children.length, nav.depth]).toEqual([0, 3, 2]);
+    nav.pop();
+    expect((nav.top!.el as unknown as El).textContent).toContain('Your visit from the hub is over.');
+    expect(menus.children).toHaveLength(3);
+    nav.pop();
+    expect([nav.depth, menus.children.length]).toEqual([0, 0]);
+    greeting.open();
+    expect(nav.depth).toBe(0);
   });
 
   it('the open list hears of who comes', async () => {

@@ -1,8 +1,11 @@
 import fs from 'node:fs';
 import * as THREE from 'three';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { KEYS } from '../../src/input/bindings';
+import { TOUCH_KEYS } from '../../src/input/touch/TouchInput';
 import type { PresenceLine } from '../../src/net/presence/room';
 import { PretendRoom, userId } from '../net/presence/pretendRoom';
+import { all, el, type El } from '../ui/pretendPage';
 import { makeWorld, scripted } from '../sim/helpers';
 
 /**
@@ -14,7 +17,7 @@ import { makeWorld, scripted } from '../sim/helpers';
 type Any = any;
 
 const ME = userId(1), YOU = userId(2);
-const POSE = 1, SETTINGS = 2, OUT = 15;
+const POSE = 1, SETTINGS = 2, GREET = 3, OUT = 15;
 const FRAME = 1000 / 60;
 
 /** Answers to everything, and is nothing: the parts of App these frames only pass by. */
@@ -55,7 +58,7 @@ beforeAll(async () => {
   App = (await import('../../src/app/App')).App;
   ({ FixedLoop } = await import('../../src/app/loop'));
   // Only now: what App loads looks for a page when it is loaded, and these tests have no more of one than this.
-  vi.stubGlobal('document', { get hidden() { return page.hidden; }, createElement: () => canvas() });
+  vi.stubGlobal('document', { get hidden() { return page.hidden; }, createElement: (tag: string) => (tag === 'canvas' ? canvas() : el(tag)) });
 }, 120_000);
 afterAll(() => {
   vi.restoreAllMocks();
@@ -77,6 +80,9 @@ class Link {
   seesOthers = true;
   lines = 0;
   loads = 0;
+  readonly api = null;
+  readonly status = 'connected';
+  readonly endedText = () => '';
   constructor(public playerId: string, private readonly room: PretendRoom) {}
   realtime = async (): Promise<() => PresenceLine> => {
     this.loads++;
@@ -93,6 +99,12 @@ class Page {
   readonly link: Link;
   readonly crowd: number[] = [];
   calls = 100;
+  /** What the menus and the HUD are given, and the actions that are held (down) or went down in this frame. */
+  readonly hub: Any[] = [];
+  readonly shown: Any[] = [];
+  readonly lines: string[] = [];
+  readonly down = new Set<unknown>();
+  readonly pressed = new Set<unknown>();
 
   constructor(readonly room: PretendRoom, readonly user: string) {
     this.link = new Link(user, room);
@@ -112,16 +124,17 @@ class Page {
       sim: await makeWorld(),
       groundAt: () => 0, compileLate: async () => {},
       assets: { instance: async () => ({ root: man(), clips: [], real: true, dispose() {} }), onRecovered: () => () => {} },
-      input: soft({ pad: soft({ move: { x: 0, y: 0 }, look: { x: 0, y: 0 }, wasPressed: () => false, isDown: () => false, device: 'kbm' }), wasPressed: () => false, isDown: () => false, consumeMouseDelta: () => ({ x: 0, y: 0 }), touch: soft({ takeLook: () => ({ x: 0, y: 0 }) }), locked: true }),
+      input: soft({ pad: soft({ move: { x: 0, y: 0 }, look: { x: 0, y: 0 }, wasPressed: () => false, isDown: () => false, device: 'kbm' }), wasPressed: (a: unknown) => this.pressed.has(a), isDown: (a: unknown) => this.down.has(a), consumeMouseDelta: () => ({ x: 0, y: 0 }), touch: soft({ takeLook: () => ({ x: 0, y: 0 }), takeCut: () => false }), locked: true }),
       panels: soft({ errorOpen: false }), nav: soft({ open: false, top: null, has: () => false }), renderer: soft({ scene, camera, frameStats: () => ({ calls: this.calls }) }),
       commands: soft({ hasUi: false, take: () => this.input(), wheelOpen: false }), spellWheel: soft({ frame: () => false, open: false }), rig: soft({ yaw: 0, aimRay: () => null }), fountainGate: { step: () => false },
       stream: soft({ canThrow: false, crowdDraws: 0, streamer: null, set crowdRoom(n: number) { crowd.push(n); } }),
-      target: new THREE.Vector3(), polish: soft(), menus: soft(),
+      target: new THREE.Vector3(), polish: soft(), menus: soft({ root: el('div'), setHub: (h: Any) => this.hub.push(h) }), rpgHud: soft({ update: (s: Any) => this.shown.push(s), feed: (t: string) => this.lines.push(t) }), rpgMenus: soft(), questLead: null, hubNews: [],
       // What these frames are not about.
       syncSimMenus: () => null, lockPoint: () => null, streamFrame: () => false, afterTick() {}, autosave() {}, syncEquipment() {}, sharpenStaff() {}, menuSounds() {}, touchFrame() {}, tellRetiredKeys() {},
       settleRecoil() {}, speakerPoint: () => null, cameraOccluders: () => [], hudCombat: () => ({}), weaponBarFrame() {}, rpgFrame() {}, bossFrame() {}, idleFrame() {}, feedbackFrame() {},
       loadPortraits() {}, loadFeedback() {},
       ...Object.fromEntries(['world', 'gameMenu', 'audio', 'hud', 'fx', 'gunFx', 'numbers', 'surgeMeter', 'uploads', 'resolution', 'viewmodel', 'player', 'bossHud'].map((k) => [k, soft()])),
+      hud: soft({ root: el('div') }),
       ...over,
     });
     pages.push(this);
@@ -157,8 +170,8 @@ async function play(seconds: number, ...who: Page[]): Promise<void> {
 }
 
 /** Two games in the same place, who see each other. */
-async function met(): Promise<{ room: PretendRoom; me: Page; you: Page }> {
-  const room = new PretendRoom(true), me = await new Page(room, ME).open(), you = await new Page(room, YOU).open();
+async function met(over: Record<string, unknown> = {}): Promise<{ room: PretendRoom; me: Page; you: Page }> {
+  const room = new PretendRoom(true), me = await new Page(room, ME).open(over), you = await new Page(room, YOU).open(over);
   await play(0.1, me, you);
   // startLateLoads fetches what play did not wait for.
   for (let i = 0; i < 50 && !(me.a.others && you.a.others); i++) await new Promise((r) => setTimeout(r, 20));
@@ -440,6 +453,102 @@ describe('what greets them', () => {
     await play(0.2, me);
     expect(made.map((m) => m.part.closed.mock.calls.length)).toEqual([1, 1]);
     others.room.close();
+  });
+});
+
+describe('waving, and the list of who was near', () => {
+  /** With the game's own line of prompts, and bodies that can wave (these have no clips). */
+  async function near() {
+    const both = await met({ rpgFrame: App.prototype.rpgFrame });
+    for (const p of [both.me, both.you]) vi.spyOn(p.a.others.view, 'wave').mockReturnValue(true);
+    return both;
+  }
+  const prompt = (p: Page) => p.shown.at(-1).prompt?.text ?? null;
+  /** What the bubble says, or the line for somebody out of the picture. */
+  const told = (p: Page) => (p.a.hud.root.children as El[]).filter((e) => e.classList.contains('active')).map((e) => e.textContent).concat(p.lines);
+  /** Interact goes down and up again, by the key or by what the finger is on. */
+  async function press(p: Page, others: Page, ...actions: unknown[]): Promise<void> {
+    for (const a of actions) {
+      p.down.add(a);
+      p.pressed.add(a);
+    }
+    await play(1 / 60, p, others);
+    p.pressed.clear();
+    await play(0.1, p, others);
+    p.down.clear();
+    await play(0.3, p, others);
+  }
+
+  it('Interact waves where it has nothing else to do: your body does it, and theirs says so', async () => {
+    const { room, me, you } = await near(), wave = (me.a.player.wave = vi.fn());
+    expect([prompt(me), prompt(you)]).toEqual(['Wave', 'Wave']);
+    await press(me, you, KEYS.interact);
+    expect(room.take(ME, GREET)).toHaveLength(1);
+    expect(wave).toHaveBeenCalledOnce();
+    expect([told(you), told(me), prompt(you)]).toEqual([['Wizard Sproto waves at you'], [], 'Wave back']);
+  });
+
+  it('what the game has for Interact comes first, and so does a menu', async () => {
+    const { room, me, you } = await near(), view = me.a.sim.view();
+    const target = vi.spyOn(view, 'interactTarget').mockReturnValue({ kind: 'chest', id: 'c', name: 'Chest' });
+    me.a.sim.view = () => view;
+    await play(0.5, me, you);
+    expect(prompt(me)).not.toBeNull();
+    expect(prompt(me)).not.toBe('Wave');
+    await press(me, you, KEYS.interact);
+    target.mockReturnValue(null);
+    await play(0.5, me, you);
+    expect(prompt(me)).toBe('Wave');
+    me.a.syncSimMenus = () => 'shop';
+    await press(me, you, KEYS.interact);
+    expect(prompt(me)).toBeNull();
+    expect(room.take(ME, GREET)).toEqual([]);
+  });
+
+  it('a finger on "Totem" is no wave', async () => {
+    const { room, me, you } = await near();
+    await press(me, you, KEYS.interact, TOUCH_KEYS.totem);
+    expect(room.take(ME, GREET)).toEqual([]);
+    expect(prompt(me)).toBe('Wave');
+  });
+
+  it('nobody is there to wave at in the dream, and no bubble stays behind', async () => {
+    const { me, you } = await near();
+    await press(you, me, KEYS.interact);
+    expect([told(me), me.lines, prompt(me)]).toEqual([['Wizard Sproto waves at you'], [], 'Wave back']);
+    me.entity.dream = { lucidity: 100, shrine: 'none' };
+    clock += FRAME;
+    me.frame();
+    expect([told(me), prompt(me)]).toEqual([[], null]);
+  });
+
+  it('the pause menu has the list from when they have come until the session ends', async () => {
+    const { me } = await near();
+    expect(me.hub.at(-1).nearby).toBe(true);
+    me.link.seesOthers = false;
+    me.a.showHub();
+    expect(me.hub.at(-1).nearby).toBe(false);
+    const alone = await new Page(new PretendRoom(true), ME).open();
+    alone.link.seesOthers = false;
+    await play(1, alone);
+    alone.a.showHub();
+    expect(alone.hub.map((h) => h.nearby)).toEqual([false]);
+  });
+
+  it('another player on the same page finds nobody in it whom the last one saw, and nothing is left of the last one', async () => {
+    const { me, you } = await near(), first = me.a.greeting, screens = () => (me.a.menus.root as El).children.length;
+    expect([first.people.list().length, screens(), (me.a.hud.root as El).children.length]).toEqual([1, 3, 1]);
+    you.a.state = 'title';
+    await play(0.5, me, you);
+    me.link.playerId = userId(3);
+    await play(0.5, me, you);
+    expect(me.a.greeting).not.toBe(first);
+    expect([me.a.greeting.people.list(), screens(), (me.a.hud.root as El).children.length]).toEqual([[], 3, 1]);
+    me.link.seesOthers = false;
+    await play(0.1, me, you);
+    expect([screens(), (me.a.hud.root as El).children.length]).toEqual([0, 0]);
+    first.open();
+    expect(all(me.a.menus.root)).toHaveLength(1);
   });
 });
 

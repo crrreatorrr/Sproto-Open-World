@@ -2,7 +2,9 @@ import * as THREE from 'three';
 import type { SocialCalls } from '../hub/social';
 import { GUN_PAD, KEYS, PAD } from '../input/bindings';
 import type { Input } from '../input/Input';
+import { TOUCH_KEYS } from '../input/touch/TouchInput';
 import { Neighbours } from '../net/presence/neighbours';
+import type { OthersPart, OthersPicture } from '../net/presence/others';
 import type { Person, PresenceRoom } from '../net/presence/room';
 import { nextWave, NO_WAVE, Waves, wellTakes, type WaveState } from '../net/presence/wave';
 import type { OtherPlayers } from '../render/views/OtherPlayers';
@@ -13,13 +15,13 @@ import { WaveBubble } from '../ui/waveBubble';
 
 /**
  * Waving at the other players, "waves at you", and "Players nearby" with hide, block, report and ask to
- * be friends, as one thing for App. It is part of the deferred chunk of the other players
- * (render/views/OtherPlayers.ts). Like them it is a picture: nothing of it reaches the sim, a command or
- * the save.
+ * be friends, as one thing for App: one for each player who signs in (net/presence/others.ts). It is part
+ * of the deferred chunk of the other players (render/views/OtherPlayers.ts). Like them it is a picture:
+ * nothing of it reaches the sim, a command or the save.
  */
 export interface GreetingHost {
   room: Pick<PresenceRoom, 'people' | 'greet' | 'hide' | 'unhide' | 'refresh'>;
-  view: Pick<OtherPlayers, 'wave' | 'spotOf'>;
+  view: Pick<OtherPlayers, 'spotOf'>;
   calls: SocialCalls;
   /** The hub account's id (`HubLink.playerId`). */
   account: string | null;
@@ -44,19 +46,12 @@ export interface PlayFrame {
   gun: boolean;
 }
 
-export interface PictureFrame {
-  me: { x: number; y: number; z: number };
-  /** With its matrices for this frame. */
-  camera: THREE.Camera;
-  screen: { width: number; height: number };
-}
-
 /** How often an open "Players nearby" looks who is here (ms). */
 const LIST_MS = 500;
 /** Not asked for the prompt for so long (ms): what was up then is long gone. */
 const AWAY_MS = 500;
 
-export class Greeting {
+export class Greeting implements OthersPart {
   readonly people: Neighbours;
   private readonly screen: PlayersNearby;
   private readonly bubble: WaveBubble;
@@ -72,13 +67,23 @@ export class Greeting {
     this.bubble = new WaveBubble(host.hud, host.line);
   }
 
-  /** Somebody waves (`RoomOptions.onGreet`). Whoever is not drawn is not heard of. */
   greeted(from: Person, atMe: boolean): void {
-    if (this.host.view.wave(from) && atMe) this.waves.heard(from, performance.now());
+    if (atMe) this.waves.heard(from, performance.now());
   }
 
-  /** Once a frame after the others are drawn, also while the game is paused. */
-  frame(f: PictureFrame): void {
+  /** Nobody is here any more: neither the bubble nor the prompt stays behind. */
+  cleared(): void {
+    this.state = NO_WAVE;
+    this.bubble.hide();
+  }
+
+  /** Its player is gone. A list that is open says so, and stays until it is left. */
+  closed(): void {
+    this.bubble.el.remove();
+    this.screen.close();
+  }
+
+  frame(f: OthersPicture): void {
     const { host } = this, now = performance.now();
     // After a menu the prompt comes up anew, and settles first.
     if (host.nav.top) this.state = NO_WAVE;
@@ -105,7 +110,8 @@ export class Greeting {
     this.state = nextWave(this.state, {
       now, me: { ...player.tf.pos, yaw: player.tf.yaw }, people: this.drawn(), word: (who) => this.waves.word(who, now),
       // Whatever else Interact does comes first: getting off the bull, and the well, have no target of their own.
-      taken: taken || !!player.riding || player.combat?.action?.kind === 'dead' || wellTakes(player),
+      // A finger on the button "Totem" holds Interact as well, and never means a wave.
+      taken: taken || !!player.riding || player.combat?.action?.kind === 'dead' || wellTakes(player) || input.isDown(TOUCH_KEYS.totem) || input.wasPressed(TOUCH_KEYS.totem),
       pressed: input.wasPressed(KEYS.interact) || (!casts && pad.wasPressed(PAD.interact)),
       down: input.isDown(KEYS.interact) || (!casts && pad.isDown(PAD.interact)),
       cut: input.touch.takeCut(KEYS.interact),
