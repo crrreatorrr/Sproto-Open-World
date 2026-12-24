@@ -123,6 +123,19 @@ describe('a cloud save the hub refuses for good (QA OW-025)', () => {
     // The browser's own save has no cloud to refuse it.
     expect(new SyncNotices().next({ owner: 'device', sync: 'local', refusal: null })).toBeNull();
   });
+
+  it('the end of the session is said once in the hub’s words, not with the refusal of the save beside it', () => {
+    const n = new SyncNotices();
+    const ended = 'Your hub session has ended.';
+    expect(n.next({ owner: 'account', sync: 'syncing', refusal: null, ended })).toBe(ended);
+    expect(n.next({ owner: 'account', sync: 'error', refusal: 'session_closed', ended })).toBeNull();
+    expect(n.next({ owner: 'account', sync: 'synced', refusal: null, ended })).toBeNull();
+    // Another refusal is still news.
+    expect(n.next({ owner: 'account', sync: 'error', refusal: 'save_too_large', ended })).toMatch(/too large/);
+    // This browser's own save has no session, and an SDK without the words keeps the old ones.
+    expect(new SyncNotices().next({ owner: 'device', sync: 'local', refusal: null, ended })).toBeNull();
+    expect(new SyncNotices().next({ owner: 'account', sync: 'error', refusal: 'session_closed', ended: '' })).toBe(refusalText('session_closed'));
+  });
 });
 
 describe('a save played on from another device (QA OW-024 / OW-ON-001)', () => {
