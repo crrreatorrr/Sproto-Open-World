@@ -22,11 +22,11 @@ export interface MenuActions {
   journalAvailable(): boolean;
   journal(): void;
   tracked(): { title: string; step: string } | null;
+  /** Open the account's items from every game (offered while the hub chip has `items`). */
+  hubItems?(): void;
   quitToTitle(): void;
   /** Leave for the hub plaza (its ring for this game), signed in or not. */
   returnToHub(): void;
-  /** Open the account's items from every game (offered while the hub chip has `items`). */
-  hubItems?(): void;
   /**
    * Whose save the game uses right now (src/save/slot.ts). `pending` while a hub visit signs in:
    * the title offers no Play then, even before the hub chip has heard of the visit (QA OW-ON-012).
@@ -64,12 +64,12 @@ export interface HubChip {
   /** Whose save the title shows: the account's (cloud) or this browser's. */
   owner: 'device' | 'pending' | 'account';
   sync: 'local' | 'syncing' | 'synced' | 'offline' | 'error';
+  /** The hub has items to show, or to sign in for: their button is on the title and in the pause menu. */
+  items?: boolean;
   /** Why the cloud refused the save, when `sync` is `error` (QA OW-025). */
   refusal?: string | null;
   /** This browser keeps nothing: its storage is blocked (QA APP-11). */
   blocked?: boolean;
-  /** The hub has items to show, or to sign in for: their button is on the title and in the pause menu. */
-  items?: boolean;
 }
 
 const SYNC_TEXT: Record<HubChip['sync'], string> = {

@@ -418,9 +418,9 @@ export class App {
         const progress = this.sim?.playerEntity(LOCAL_PLAYER)?.progress;
         return this.questLead ? leadLine(this.questLead) : progress ? trackedQuest(progress) : null;
       },
+      hubItems: () => this.hubItems?.open(),
       quitToTitle: () => this.quitFromMenu(),
       returnToHub: () => this.returnToHub(),
-      hubItems: () => this.hubItems?.open(),
       saveOwner: () => saveSlot.owner(),
       leaveWarning: () => (MODE === 'dungeon' && this.sim ? LEAVE_RUN : null),
       openPvp: () => {
