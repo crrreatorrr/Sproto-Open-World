@@ -23,6 +23,10 @@ single player first with co-op planned. Three.js, Rapier, TypeScript and Vite. T
 - The whole game is playable by touch too. A new action needs a button in `src/ui/touch` (it holds the
   action's binding from `src/input/bindings.ts`), at least 44 px and clear of the notch, and a new menu
   must work with taps alone. `npm run test:e2e:touch` proves it (below).
+- What an account wears from other games (`src/hub/items.ts`, `src/render/looks`) is drawn only: never
+  in `src/sim`, a command or the save. `tests/render/hubLooks.test.ts` hashes a run and a fight with and
+  without it. The screen's name is `HUB_ITEMS_NAME` in `src/hub/config.ts`, and the items' names and
+  words come from the hub's catalog.
 - `vendor/hub-sdk` comes from `metaverse-hub`. Follow `vendor/hub-sdk/VENDOR.md` to update it, and
   never edit its files by hand. The game imports only the lean `/feedback`, `/core` and `/progress`
   entries (`/progress` is `createProgressStore`, for the hub account's save in `src/save/slot.ts`),

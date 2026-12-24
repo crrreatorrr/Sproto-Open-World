@@ -134,6 +134,17 @@ describe('the Hub items screen', () => {
     expect(s.row('again')).toBeDefined();
   });
 
+  it('the focus stays on Back when Try again comes in above it', async () => {
+    const hub = new ItemsHub(...OWNED), s = open(hub);
+    await settle();
+    s.to('back');
+    hub.trouble.getInventory.push('offline');
+    void s.items.load();
+    await settle();
+    expect(s.row('again')).toBeDefined();
+    expect(s.on()).toBe('back');
+  });
+
   it.each([
     [{ code: 'stale_seq' }, 'changed somewhere else'], [{ code: 'session_closed' }, 'Sign in again'], [{ code: 'rate_limited' }, 'too fast'],
     [{ code: 'bad_slot' }, 'cannot be worn here'], ['offline', 'may or may not be saved'],
@@ -166,7 +177,7 @@ describe('the Hub items screen', () => {
   it('an answer that comes after the screen was left draws nothing over what is up now', async () => {
     const s = open(new ItemsHub(...OWNED));
     s.nav.pop();
-    const drawn = vi.spyOn(s.list.screen, 'render');
+    const drawn = vi.spyOn(s.nav, 'refresh');
     await settle();
     expect(s.items.status).toBe('ready');
     expect(drawn).not.toHaveBeenCalled();
