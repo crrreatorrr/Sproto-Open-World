@@ -561,7 +561,7 @@ try {
   s = await state();
   check(s.save?.owner === 'device', 'standalone play keeps the browser save', JSON.stringify(s.save));
   check(await page.evaluate(() => document.querySelector('.hub-chip')?.dataset.hub === 'offline'), 'the title shows the hub chip, not signed in');
-  // How many buttons come before it depends on the hub SDK (Sign in), so the pad goes on until it is there.
+  // Hub items and Sign in come in before it, a moment after the title, so the pad goes on until it is there.
   for (let i = 0; i < 8 && (s = await state()).focused !== 'Return to Hub'; i++) await press('down');
   check(s.focused === 'Return to Hub', 'the D-pad reaches Return to Hub', JSON.stringify(s.focused));
   const left = page.waitForURL(/\/hub\/#from=sproto-open-world$/, { timeout: 10000 }).then(() => true, () => false);

@@ -1,23 +1,22 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { HubSdkError, createHubSdk } from '@metaverse/hub-sdk/core';
+import { HubSdkError, beginHubVisit, createHubSdk } from '@metaverse/hub-sdk/core';
+import { createMockHub, type MockHub, type MockPage } from '@metaverse/hub-sdk/mock';
 import { hubVisitStarting } from '@metaverse/hub-sdk/progress';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { HubLink } from '../../src/hub/link';
 import { NOT_CONFIRMED, SCRAPJAW_PET } from '../../src/hub/scrapjawPet';
-import { ENDED_KEPT_NOWHERE, ENDED_NOT_IN_ACCOUNT, loadGoals } from '../../src/hub/sdkNext';
+import { ENDED_KEPT_NOWHERE, ENDED_NOT_IN_ACCOUNT } from '../../src/hub/sessionEnd';
 import { normalizeAccountSave } from '../../src/save/accountSave';
 import { DEVICE_STAYS } from '../../src/save/deviceNote';
 import { migrate } from '../../src/save/migrations';
 import { SAVE_BAK_KEY, SAVE_KEY, SAVE_SCHEMA, type SaveFile } from '../../src/save/schema';
 import type { SaveSlot } from '../../src/save/slot';
 import { refusalText } from '../../src/save/syncNotice';
-import { beginMockVisit, createMockHub, type MockHub, type MockPage } from './mockHub';
 
 /**
  * One login from start to end: App's own save and sign-in methods, the save slot and the hub link on
- * the real SDK, against the mock hub that comes with SDK 0.17.0. The vendored 0.16.1 has no such mock,
- * so these are skipped until 0.17.0 is vendored; signIn.test.ts, scrapjawPet.test.ts and
+ * the real SDK, against the mock hub that comes with it. signIn.test.ts, scrapjawPet.test.ts and
  * tests/app/signIn.test.ts cover the parts on doubles.
  */
 const GAME = 'sproto-open-world';
@@ -47,14 +46,14 @@ let App: Any;
 let slots: typeof import('../../src/save/slot');
 let links: typeof import('../../src/hub/link');
 
-describe.skipIf(!createMockHub)('one login on the mock hub', () => {
+describe('one login on the mock hub', () => {
   let hub: MockHub;
   let disk: Map<string, string>;
   let app: Any;
   let link: HubLink;
   let play: Play;
   let toasts: string[];
-  let chip: { signIn: string; ended: string; news: string; owner: string };
+  let chip: { signIn: string; error: string; ended: string; news: string; owner: string };
   let panels: string[];
   /** RPCs that do not get out while they are in here. */
   let cut: string[];
@@ -67,13 +66,11 @@ describe.skipIf(!createMockHub)('one login on the mock hub', () => {
     App = (await import('../../src/app/App')).App;
     slots = await import('../../src/save/slot');
     links = await import('../../src/hub/link');
-    // The goals' chunk loads in real time, and these tests stop the clock.
-    await loadGoals();
   }, 60_000);
 
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date', 'performance'] });
-    hub = createMockHub!({ HubSdkError, player: { name: 'sprout' } });
+    hub = createMockHub({ HubSdkError, player: { name: 'sprout' } });
     disk = new Map();
     cut = [];
     const storage = { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, v), removeItem: (k: string) => void disk.delete(k) };
@@ -91,14 +88,14 @@ describe.skipIf(!createMockHub)('one login on the mock hub', () => {
   /** The game loads on `page` up to its title, in the order of main.ts and App.start. */
   async function load(page: MockPage): Promise<string> {
     onVisible = [];
-    const { kind } = beginMockVisit(page);
+    const { kind } = beginHubVisit(GAME, page.visit);
     const client = page.env.client!;
     const rpc: typeof client.rpc = async (...args) => {
       if (cut.includes(args[0])) throw new TypeError('Failed to fetch');
       return client.rpc(...args);
     };
     // After the visit began, as in the game: a refused ticket is out of the address by now.
-    const starting = hubVisitStarting(GAME, page.env.readHash(), page.env.session);
+    const starting = hubVisitStarting(GAME, page.env.readHash!(), page.env.session);
     const slot = slots.createSaveSlot({ storage: globalThis.localStorage, pushDelayMs: 50, retryDelayMs: 1000 });
     if (starting) slot.hold();
     open.slot = slot;
@@ -246,7 +243,7 @@ describe.skipIf(!createMockHub)('one login on the mock hub', () => {
       const page = hub.page(GAME, { hash: await hub.enter(GAME), search: '?god=0', referrer: 'https://elsewhere.example/' });
       expect(await load(page)).toBe('refused');
       expect(page.address()).toBe(`/${GAME}/?god=0`);
-      expect(chip).toMatchObject({ owner: 'device', signIn: 'Sign in' });
+      expect(chip).toMatchObject({ owner: 'device', signIn: 'Sign in', ended: '' });
       expect(app.bootSave.player.sprouts).toBe(700);
     });
 
@@ -267,6 +264,49 @@ describe.skipIf(!createMockHub)('one login on the mock hub', () => {
       await visit('visitor');
       expect(link.status).toBe('guest');
       expect(chip).toMatchObject({ news: '', signIn: 'Create account' });
+    });
+  });
+
+  describe('a sign-in that fails while the page loads', () => {
+    const HERE = 'You are playing without your account: what you play now stays on this browser. Sign in to try again.';
+
+    it('a ticket that was used before: the title and the pause menu say so, and the device’s game is as it was', async () => {
+      await deviceGame();
+      const hash = await hub.enter(GAME);
+      await load(hub.page(GAME, { hash, device: 'another' }));
+      const page = hub.page(GAME, { hash, search: '?god=0' });
+      await load(page);
+      expect(link).toMatchObject({ status: 'error', failed: 'refused' });
+      expect(chip).toMatchObject({ owner: 'device', signIn: 'Sign in', error: 'refused', ended: `The sign-in did not work. ${HERE}` });
+      expect(app.bootSave.player.sprouts).toBe(700);
+      // The ticket is of no more use, and out of the address.
+      expect(page.address()).toBe(`/${GAME}/?god=0`);
+      start();
+      await saveWith({ sprouts: 710 });
+      expect(chip.ended).toBe(`The sign-in did not work. ${HERE}`);
+      await signIn(page);
+      expect(chip).toMatchObject({ owner: 'account', signIn: '', ended: '' });
+    });
+
+    it.each(['offline', 'timeout', { error: 'rpc_failed', status: 500 }] as const)('no answer (%j): a reload tries the ticket again, and so does Sign in', async (how) => {
+      for (const again of ['reload', 'sign in']) {
+        const page = hub.page(GAME, { hash: await hub.enter(GAME) });
+        hub.fail('authenticateCustom', how, 9);
+        await load(page);
+        expect(chip).toMatchObject({ owner: 'device', signIn: 'Sign in', error: 'no-answer', ended: `The hub did not answer. ${HERE}` });
+        hub.fail('authenticateCustom', how, 0);
+        if (again === 'reload') await load(page.reload());
+        else await signIn(page);
+        expect(chip).toMatchObject({ owner: 'account', signIn: '', ended: '' });
+        disk.clear();
+      }
+    });
+
+    it('in a browser that stores nothing: never “stays on this browser”', async () => {
+      globalThis.localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
+      hub.fail('authenticateCustom', 'offline', 9);
+      await visit();
+      expect(chip.ended).toMatch(/^The hub did not answer\..*keeps no progress/);
     });
   });
 

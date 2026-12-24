@@ -47,6 +47,7 @@ function hub(data: Record<string, unknown> | null = null) {
   const api: HubApi = {
     init: () => Promise.resolve({} as never),
     exit: () => {},
+    reportEvent: () => Promise.resolve({ ok: true } as never),
     getSession: () => null,
     loadSave: () => (cloud.down ? Promise.reject(new HubSdkError('network', 'down')) : Promise.resolve(current())),
     writeSave: (d, opts) => {
@@ -60,7 +61,7 @@ function hub(data: Record<string, unknown> | null = null) {
       return Promise.resolve(current());
     },
   };
-  const link = { api, bankable: true, playerId: 'p1', noteSessionError: () => false } as unknown as HubLink;
+  const link = { api, bankable: true, playerId: 'p1' } as unknown as HubLink;
   return { cloud, link };
 }
 const inCloud = (c: { data: Record<string, unknown> | null }) => normalizeAccountSave(c.data).save?.player.sprouts;

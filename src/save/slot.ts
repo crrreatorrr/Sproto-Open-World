@@ -2,7 +2,7 @@ import { createProgressStore, hubVisitStarting } from '@metaverse/hub-sdk/progre
 import type { KeyValue, ProgressStore, ProgressSync } from '@metaverse/hub-sdk/core';
 import { HUB_GAME_ID } from '../hub/config';
 import type { HubLink } from '../hub/link';
-import type { ProgressSafe } from '../hub/sdkNext';
+import type { ProgressSafe } from '../hub/sessionEnd';
 import { ACCOUNT_SAVE_MODEL, accountSaveCloudBody, copyId, mergeAccountSave, nextAccountSave, normalizeAccountSave, standing, unreadBody, type AccountSave } from './accountSave';
 import { dropSettled, putCopy, readCopies, removeCopy, stateText, type KeptCopy, type StorageLike } from './keptCopies';
 import { migrate } from './migrations';
@@ -56,7 +56,7 @@ export interface SaveSlot {
   /** A hub visit is starting: hold saves until it settles. */
   hold(): void;
   /** Follow the settled visit: an account's own save, or (null, or no session) the browser's. */
-  followHub(link: Pick<HubLink, 'api' | 'bankable' | 'playerId' | 'noteSessionError'> | null): Promise<void>;
+  followHub(link: Pick<HubLink, 'api' | 'bankable' | 'playerId'> | null): Promise<void>;
   /**
    * Page exit (`pagehide`, Return to Hub): send an unsynced account save once, with `keepalive`
    * (hub-sdk 0.9.0 `flushKeepalive`), until `pageShown` says the page came back from the cache.
@@ -118,7 +118,6 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
   const emit = () => {
     for (const fn of listeners) fn();
   };
-  let onSyncError: ((err: unknown) => void) | null = null;
   /** The account's login still takes saves: a sign-out elsewhere ends that before any save is refused. */
   let reachesCloud = (): boolean => true;
   let exitFlushed = false;
@@ -174,11 +173,6 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
       const code = (err as { code?: unknown })?.code;
       console.warn('[save] cloud save failed:', code ?? err);
       if (typeof code === 'string' && isFinalRefusal(code)) refused = code;
-      try {
-        onSyncError?.(err);
-      } catch {
-        /* the store retries on its own */
-      }
     },
     // A sync took the cloud's copy over this browser's: another device or tab played on.
     onRemote: (value) => {
@@ -397,7 +391,6 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
       // later never takes the save over mid-session.
       const free = owner !== 'device' || !deviceWritten;
       if (free && link && link.bankable && link.playerId && api?.loadSave && api.writeSave) {
-        onSyncError = (err) => link.noteSessionError(err);
         reachesCloud = () => link.bankable;
         try {
           const id = link.playerId;
@@ -438,7 +431,6 @@ export function createSaveSlot(opts: { storage?: StorageLike | null; pushDelayMs
           if (mine !== turn) return;
         }
       }
-      onSyncError = null;
       const wasHeld = held;
       owner = 'device';
       held = null;

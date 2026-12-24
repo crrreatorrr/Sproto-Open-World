@@ -34,6 +34,7 @@ function fakeCloud() {
   const api: HubApi = {
     init: () => Promise.resolve({} as never),
     exit: () => {},
+    reportEvent: () => Promise.resolve({ ok: true } as never),
     getSession: () => null,
     loadSave: () => (cloud.fail ? Promise.reject(cloud.fail) : Promise.resolve({ data: cloud.data, updatedAt: cloud.data ? 1 : 0 })),
     writeSave: (data, opts) => {
@@ -47,7 +48,7 @@ function fakeCloud() {
 }
 
 const account = (api: HubApi, playerId = 'player-1') =>
-  ({ api, bankable: true, playerId, noteSessionError: vi.fn(() => false) }) as unknown as HubLink;
+  ({ api, bankable: true, playerId }) as unknown as HubLink;
 
 describe('the account save model', () => {
   it('merges to the same winner in any order, and merging a copy with itself changes nothing', () => {
@@ -171,12 +172,10 @@ describe('the save slot', () => {
     const { cloud, api } = fakeCloud();
     cloud.fail = Object.assign(new Error('network'), { code: 'network' });
     const slot = createSaveSlot({ storage, pushDelayMs: 0, retryDelayMs: 60_000 });
-    const link = account(api);
-    await slot.followHub(link);
+    await slot.followHub(account(api));
     expect(slot.sync()).toBe('offline');
     expect(slot.writeSave(saveWith(41))).toBe(true);
     expect(slot.loadSave().save!.player.sprouts).toBe(41);
-    expect(link.noteSessionError).toHaveBeenCalled();
     cloud.fail = null;
     expect(slot.flushOnExit()).toBe(true);
     expect(slot.flushOnExit()).toBe(false);

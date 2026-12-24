@@ -2,15 +2,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Q_SCRAPJAW } from '../../src/content/packs/m5';
-import type { HubApi } from '../../src/hub/link';
-import { NOT_CONFIRMED, SCRAPJAW_PET, ScrapjawPet } from '../../src/hub/scrapjawPet';
-import { loadGoals, type GoalCalls, type HubInit } from '../../src/hub/sdkNext';
+import type { HubApi, HubLink } from '../../src/hub/link';
+import { NOT_CONFIRMED, SCRAPJAW_PET, ScrapjawPet, type GoalCalls } from '../../src/hub/scrapjawPet';
 import { migrate } from '../../src/save/migrations';
 import { SAVE_SCHEMA, type SaveFile } from '../../src/save/schema';
 
 /**
  * This game's own hub item (src/hub/scrapjawPet.ts), on a stand-in for the SDK's goals that behaves
- * as 0.17.0's: `reportGoal` never rejects and answers the new items, `announceEarned` shows an item
+ * as they do: `reportGoal` never rejects and answers the new items, `announceEarned` shows an item
  * once the inventory has it. accountVisit.test.ts runs the same on the real SDK.
  */
 const fixture = migrate(JSON.parse(fs.readFileSync(path.join(__dirname, '../save/fixtures', `save-v${SAVE_SCHEMA}.json`), 'utf8')) as object);
@@ -27,11 +26,12 @@ beforeEach(() => {
   vi.spyOn(console, 'warn').mockImplementation(() => {});
 });
 
+type Init = NonNullable<HubLink['init']>;
 /** What the hub does with the report: grants, grants and loses the answer, never gets it, or has the rule off. */
 type Hub = 'grants' | 'lost answer' | 'unreachable' | 'rule off';
 
-function setup(how: { hub: Hub }, init: Partial<HubInit> = {}) {
-  const report = vi.fn(async (_api: object, _init: HubInit, _goal: string) => {
+function setup(how: { hub: Hub }, init: Partial<Init> = {}) {
+  const report = vi.fn(async (..._call: Parameters<GoalCalls['reportGoal']>) => {
     if (how.hub === 'unreachable' || how.hub === 'rule off') return [];
     const isNew = !owned.includes(SCRAPJAW_PET);
     owned = [...new Set([...owned, SCRAPJAW_PET])];
@@ -39,8 +39,8 @@ function setup(how: { hub: Hub }, init: Partial<HubInit> = {}) {
   });
   const goals: GoalCalls = {
     reportGoal: report,
-    announceEarned: async (_api, start, show, granted) => {
-      if (how.hub !== 'unreachable' && granted.some((id) => owned.includes(id) && !start.items?.includes(id))) show({ text: EARNED });
+    announceEarned: async (_api, start, show, granted = []) => {
+      if (how.hub !== 'unreachable' && granted.some((id) => owned.includes(id) && !start.items?.includes(id))) show({ def: {} as never, text: EARNED });
     },
   };
   const inventory = vi.fn(async () => {
@@ -48,10 +48,9 @@ function setup(how: { hub: Hub }, init: Partial<HubInit> = {}) {
     return { items: owned.map((id) => ({ id })) };
   });
   const api = { getInventory: inventory } as unknown as HubApi;
-  const load = vi.fn(async (): Promise<GoalCalls | null> => goals);
-  const pet = new ScrapjawPet({ api, init: { items: [...owned], ...init } as unknown as HubInit }, load, () => time);
+  const pet = new ScrapjawPet({ api, init: { items: [...owned], ...init } as Init }, goals, () => time);
   pet.say = (text) => void said.push(text);
-  return { pet, report, load, api, inventory };
+  return { pet, report, goals, api, inventory };
 }
 
 describe('Pet Scrapjaw', () => {
@@ -60,10 +59,10 @@ describe('Pet Scrapjaw', () => {
   });
 
   it('is asked for once, when the account’s save has the win', async () => {
-    const { pet, report, load } = setup({ hub: 'grants' });
+    const { pet, report } = setup({ hub: 'grants' });
     await pet.check(null);
     await pet.check(save(false));
-    expect(load).not.toHaveBeenCalled();
+    expect(report).not.toHaveBeenCalled();
     await pet.check(save(true));
     time += 600_000;
     await pet.check(save(true));
@@ -74,9 +73,9 @@ describe('Pet Scrapjaw', () => {
 
   it('is not asked for when the account has it already', async () => {
     owned.push(SCRAPJAW_PET);
-    const { pet, load } = setup({ hub: 'grants' });
+    const { pet, report } = setup({ hub: 'grants' });
     await pet.check(save(true));
-    expect(load).not.toHaveBeenCalled();
+    expect(report).not.toHaveBeenCalled();
     expect(said).toEqual([]);
   });
 
@@ -140,8 +139,7 @@ describe('Pet Scrapjaw', () => {
   });
 
   it('confirmed, but the hub’s list with its name does not come: said without the name', async () => {
-    const { pet, load } = setup({ hub: 'lost answer' });
-    const goals = (await load())!;
+    const { pet, goals } = setup({ hub: 'lost answer' });
     goals.announceEarned = async () => {};
     await pet.check(save(true));
     expect(said).toEqual([expect.stringMatching(/new hub item/)]);
@@ -173,23 +171,13 @@ describe('Pet Scrapjaw', () => {
     expect(said).toEqual([]);
   });
 
-  it('without a hub session, or with an SDK without goals, nothing happens and nothing is said', async () => {
-    const offline = new ScrapjawPet({ api: null, init: null }, () => Promise.reject(new Error('asked')));
+  it('without a hub session nothing happens and nothing is said', async () => {
+    const { goals, report } = setup({ hub: 'grants' });
+    const offline = new ScrapjawPet({ api: null, init: null }, goals);
     offline.say = (text) => void said.push(text);
+    await offline.check(save(false));
     await offline.check(save(true));
-    const { pet, load } = setup({ hub: 'grants' });
-    load.mockResolvedValue(null);
-    await pet.check(save(false));
-    await pet.check(save(true));
-    await pet.check(save(true));
-    expect(load).toHaveBeenCalledTimes(1);
+    expect(report).not.toHaveBeenCalled();
     expect(said).toEqual([]);
-  });
-
-  it('the SDK file with the goals is found where the vendored SDK has one', async () => {
-    const has = fs.existsSync(path.join(__dirname, '../../vendor/hub-sdk/dist/entry/inventory.js'));
-    const goals = await loadGoals();
-    expect(typeof goals?.reportGoal).toBe(has ? 'function' : 'undefined');
-    expect(typeof goals?.announceEarned).toBe(has ? 'function' : 'undefined');
   });
 });

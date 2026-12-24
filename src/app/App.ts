@@ -27,7 +27,7 @@ import { CELL_SIZE } from '../content/world/format';
 import type { Overlay } from '../debug/Overlay';
 import { QA_LOG_ENABLED, qaLog } from '../debug/qaLog';
 import type { FeedbackHost, FeedbackSnapshot } from '../hub/feedback';
-import { hasHubItems, type ItemsApi } from '../hub/itemsSdk';
+import { signInFailedText, type SignInFailure } from '../hub/signInFailed';
 import type { HubLink } from '../hub/link';
 import { GAMEPAD, GUN_KEYS, GUN_PAD, KEYS, PAD, SPELL_WHEEL_PAD, THROW_PAD } from '../input/bindings';
 import { NO_THROW, readThrow, throwOnPad } from '../input/throwing';
@@ -283,6 +283,8 @@ export class App {
   private readonly syncNotices = new SyncNotices();
   /** What the title has to tell about the account (`tellHub`), until a session starts. */
   private hubNews: string[] = [];
+  /** The hub's own code did not load on a page that began with a sign-in. */
+  private hubFailed: SignInFailure | null = null;
   /** The "played on another device" choice's panel id while it is up (QA OW-ON-001). */
   private conflictPanel = 0;
   /** "Load the newer save" is tearing the stale session down: nothing of it is saved or asked again. */
@@ -2781,8 +2783,8 @@ export class App {
         show();
         const link = await visit.ready;
         await saveSlot.followHub(link);
-        // Once per browser: not used up by an SDK that has no sign-in here yet (0.16.1).
-        if (link.signsIn && link.status === 'connected' && saveSlot.owner() === 'account' && this.state === 'title') this.tellHub(deviceStaysOnce());
+        // Once per browser.
+        if (link.status === 'connected' && saveSlot.owner() === 'account' && this.state === 'title') this.tellHub(deviceStaysOnce());
         // The title now shows that owner's save (the account's, or this browser's).
         if (this.state === 'title' && SAVED_MODE) this.readSave();
         show();
@@ -2791,6 +2793,8 @@ export class App {
       })
       .catch((err: unknown) => {
         console.warn('[hub] not connected', err);
+        // A visit had begun: its ticket stays in the address, and a reload tries it.
+        if (saveSlot.owner() === 'pending') this.hubFailed = 'not-loaded';
         // No hub after all: the browser's own save.
         void saveSlot.followHub(null).then(() => {
           if (this.state === 'title' && SAVED_MODE) this.readSave();
@@ -2802,7 +2806,7 @@ export class App {
 
   /** The items button, their screen and what is worn (./hubItems.ts). Nothing waits for it: without it the game is as it was. */
   private async loadHubItems(link: HubLink): Promise<void> {
-    if (!hasHubItems(link.api as ItemsApi | null, link.bankable)) return;
+    if (!link.hasItems) return;
     try {
       const { HubItemsFeature } = await lazyImport(() => import('./hubItems'), { label: 'your hub items', stem: 'hubItems', offerReload: false });
       this.hubItems = new HubItemsFeature(link, {
@@ -2826,19 +2830,20 @@ export class App {
     const link = this.hubLink;
     const owner = saveSlot.owner();
     const safe = saveSlot.safe();
+    const failed = link?.failed ?? this.hubFailed;
     this.menus.setHub({
       // Before the hub module loads, a held visit is already signing in.
-      status: link ? link.status : owner === 'pending' ? 'connecting' : 'offline',
+      status: link ? link.status : owner === 'pending' ? 'connecting' : failed ? 'error' : 'offline',
       label: [link?.accountLabel, this.hubItems?.title].filter(Boolean).join(', '),
       items: this.hubItems !== null,
-      error: link?.code ?? '',
+      error: failed ?? link?.code ?? '',
       owner,
       sync: saveSlot.sync(),
       refusal: saveSlot.refusal(),
       blocked: !safe.here,
       signIn: link?.signInLabel ?? '',
       // While a visit settles, nobody knows yet where the save is.
-      ended: (owner !== 'pending' && link?.endedText(safe)) || '',
+      ended: owner === 'pending' ? '' : link?.endedText(safe) || (failed ? signInFailedText(failed, safe.here) : ''),
       news: this.hubNews.join(' '),
     });
   }
@@ -2848,7 +2853,7 @@ export class App {
     if (this.state !== 'playing') return;
     const link = this.hubLink;
     const safe = saveSlot.safe();
-    const toast = this.syncNotices.next({ owner: saveSlot.owner(), sync: saveSlot.sync(), refusal: saveSlot.refusal(), here: safe.here, ended: link?.endedText(safe), tellsEnd: link?.tellsEnd });
+    const toast = this.syncNotices.next({ owner: saveSlot.owner(), sync: saveSlot.sync(), refusal: saveSlot.refusal(), here: safe.here, ended: link?.endedText(safe) });
     if (toast) this.hud.toast(toast);
   }
 

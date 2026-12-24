@@ -61,7 +61,7 @@ export interface HubChip {
   status: 'connecting' | 'connected' | 'guest' | 'offline' | 'error';
   /** The hub username, or `Guest`. */
   label: string;
-  /** The error code, when `status` is `error`. */
+  /** Why, when `status` is `error`: a sign-in that failed (src/hub/signInFailed.ts), or an error's code. */
   error: string;
   /** Whose save the title shows: the account's (cloud) or this browser's. */
   owner: 'device' | 'pending' | 'account';
@@ -74,7 +74,7 @@ export interface HubChip {
   blocked?: boolean;
   /** The sign-in button's words; none, no button (src/hub/link.ts `signInLabel`). */
   signIn?: string;
-  /** The words for a session that has ended (`endedText`). */
+  /** The words for a session that has ended (`endedText`), or for a sign-in that failed (`signInFailedText`). */
   ended?: string;
   /** What the title has to tell about the account: this device's own game, an item from the hub. */
   news?: string;
@@ -88,10 +88,17 @@ const SYNC_TEXT: Record<HubChip['sync'], string> = {
   error: "cloud save failed (kept on this browser)",
 };
 
+const ERROR_TEXT: Readonly<Record<string, string>> = {
+  refused: 'sign-in failed',
+  'not-loaded': 'sign-in failed',
+  'no-answer': 'no answer',
+  session_closed: 'visit ended',
+};
+
 /** The chip's text: who is signed in and where the save lives. */
 export function hubChipText(h: HubChip): string {
   if (h.status === 'connecting' || h.owner === 'pending') return 'Signing in to the hub…';
-  const account = h.status === 'error' ? `Hub: ${h.error === 'timeout' ? 'no answer' : h.error === 'session_closed' ? 'visit ended' : h.error || 'error'}` : h.status === 'offline' ? 'Not signed in' : h.label;
+  const account = h.status === 'error' ? `Hub: ${ERROR_TEXT[h.error] ?? (h.error || 'error')}` : h.status === 'offline' ? 'Not signed in' : h.label;
   const where = h.owner === 'account' ? (h.blocked && h.sync === 'error' ? "cloud save failed, and this browser's storage is full or blocked" : SYNC_TEXT[h.sync])
     : h.blocked ? "can't save: this browser's storage is full or blocked" : 'saves on this browser';
   return where ? `${account} · ${where}` : account;
@@ -337,7 +344,7 @@ export class Menus {
         button('Quit to title', () => this.actions.quitToTitle()), ...this.signInButton(), button('Return to Hub', () => this.actions.returnToHub()));
       if (this.hub.ended) left.append(el('p', 'note save-warning', this.hub.ended));
       // The cloud refused the account's save for good: said here as long as it lasts (QA OW-025).
-      if (this.hub.owner === 'account' && this.hub.sync === 'error' && !(this.hub.ended && this.hub.refusal === 'session_closed')) left.append(el('p', 'note save-warning', refusalText(this.hub.refusal ?? null, !this.hub.blocked)));
+      if (this.hub.owner === 'account' && this.hub.sync === 'error' && this.hub.refusal !== 'session_closed') left.append(el('p', 'note save-warning', refusalText(this.hub.refusal ?? null, !this.hub.blocked)));
       const warning = this.actions.leaveWarning?.();
       if (warning) left.append(el('p', 'note save-warning', warning));
       const q = this.actions.tracked();

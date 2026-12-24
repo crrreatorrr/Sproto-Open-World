@@ -5,8 +5,8 @@
  */
 
 /**
- * Refusals a retry cannot fix (hub-sdk 0.13.0 `isFinal`): the store stops syncing on them. From SDK
- * 0.17.0 `session_closed` comes only after a sign-out: a session that ran out goes on saving.
+ * Refusals a retry cannot fix (hub-sdk 0.13.0 `isFinal`): the store stops syncing on them.
+ * `session_closed` comes only after a sign-out: a session that ran out goes on saving.
  */
 const FINAL = new Set(['save_too_large', 'bad_save', 'session_closed']);
 
@@ -16,14 +16,11 @@ export function isFinalRefusal(code: string): boolean {
 
 /**
  * The refusal in the player's words: the toast, and the line in the pause menu. `here`: this browser
- * keeps the save. For `session_closed` these are the words with SDK 0.16.1; a newer one brings its own
- * (`SyncState.ended`).
+ * keeps the save. `session_closed` has none here: the SDK says the end of a session (`SyncState.ended`).
  */
 export function refusalText(code: string | null, here = true): string {
   const kept = here ? 'Progress is kept on this browser' : "This browser's storage is full or blocked, so progress is not kept here either";
   switch (code) {
-    case 'session_closed':
-      return `This hub visit ended, so your save no longer reaches the cloud. ${kept}; re-enter from the hub to keep saving to your account.`;
     case 'save_too_large':
       return `Your hub save was refused (save too large). ${kept}.`;
     case 'bad_save':
@@ -41,8 +38,6 @@ export interface SyncState {
   here?: boolean;
   /** The words for a session that has ended (src/hub/link.ts `endedText`). */
   ended?: string;
-  /** The SDK says the end of a session itself (`tellsEnd`), maybe a moment after a save was refused for it. */
-  tellsEnd?: boolean;
 }
 
 /**
@@ -65,7 +60,8 @@ export class SyncNotices {
       this.said = null;
       return null;
     }
-    if (s.sync !== 'error' || ((s.ended || s.tellsEnd) && s.refusal === 'session_closed')) return null;
+    // The SDK may say why a moment after the save was refused: `ended` comes then.
+    if (s.sync !== 'error' || s.refusal === 'session_closed') return null;
     const code = s.refusal ?? 'error';
     if (code === this.said) return null;
     this.said = code;

@@ -98,7 +98,7 @@ describe('the hub items in play', () => {
     const link = new HubLink(hub as unknown as HubApi);
     link.bankable = true;
     link.init = hub.init() as HubLink['init'];
-    link.noteSessionState({ status: 'ended', savesContinue: true });
+    link.noteSessionState({ status: 'ended', reason: 'expired', savesContinue: true });
     const { items } = new HubItemsFeature(link, { ui: element() as unknown as HTMLElement, nav: {} as MenuNav, compile: async () => {}, changed() {}, signIn() {} });
     await items.load();
     expect([items.ended, items.status, items.owns('pet_kennel_pup')]).toEqual([true, 'ready', true]);
@@ -109,7 +109,7 @@ describe('the hub items in play', () => {
   it('news of the visit draws the open screen anew: its Sign in comes with the SDK’s word that the visit is over', () => {
     const { link } = enter(new ItemsHub());
     const redraw = vi.spyOn(HubItemsScreen.prototype, 'redraw');
-    link.noteSessionState({ status: 'ended', savesContinue: true });
+    link.noteSessionState({ status: 'ended', reason: 'expired', savesContinue: true });
     expect(redraw).toHaveBeenCalledTimes(1);
     redraw.mockRestore();
   });

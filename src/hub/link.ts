@@ -1,9 +1,10 @@
-import { createHubSdk, isGameId, type HubSdk, type HubSessionInfo } from '@metaverse/hub-sdk/core';
+import { HubSdkError, beginHubVisit, createHubSdk, isGameId, type HubSdk, type HubSessionInfo, type HubSessionState, type InitResult } from '@metaverse/hub-sdk/core';
 import { hubVisitStarting } from '@metaverse/hub-sdk/progress';
 import { HUB_GAME_ID } from './config';
 import { ScrapjawPet } from './scrapjawPet';
-import { beginVisit, canSignInHere, sessionEndedText, type HubInit, type HubSdkNext, type HubSessionEnd, type HubSessionState, type ProgressSafe } from './sdkNext';
 import { pageServerKey } from './serverKey';
+import { sessionEndedText, type HubSessionEnd, type ProgressSafe } from './sessionEnd';
+import type { SignInFailure } from './signInFailed';
 
 /**
  * One hub visit, as in Sproto Shooter (`src/hub/link.js` there). The hub's login is the account:
@@ -11,8 +12,8 @@ import { pageServerKey } from './serverKey';
  * (and strips it from the address), or picks up the session cached for this tab. With neither the
  * game runs standalone and makes no request.
  *
- * A player can also sign in from the game's own title and pause menu (hub SDK 0.17.0): the page leaves
- * for the hub's sign-in screen and comes back with such a ticket, at the address it left.
+ * A player can also sign in from the game's own title and pause menu: the page leaves for the hub's
+ * sign-in screen and comes back with such a ticket, at the address it left.
  *
  * What a session is used for here: the account's cloud save (src/save/slot.ts), the feedback window
  * (src/hub/feedback.ts), Pet Scrapjaw for the beaten boss (src/hub/scrapjawPet.ts) and the way back to
@@ -21,18 +22,13 @@ import { pageServerKey } from './serverKey';
 export type HubStatus = 'connecting' | 'connected' | 'guest' | 'offline' | 'error';
 
 /** The SDK calls this game makes. A test passes a stand-in. */
-export type HubApi = Pick<HubSdk, 'init' | 'exit' | 'loadSave' | 'writeSave' | 'getSession' | 'onBeforeExit'> & Partial<Pick<HubSdk, 'reportEvent'>> & HubSdkNext;
+export type HubApi = Pick<HubSdk,
+  'init' | 'exit' | 'loadSave' | 'writeSave' | 'getSession' | 'onBeforeExit' | 'reportEvent' | 'signIn' | 'sessionState' | 'onSessionState' | 'supports' | 'getInventory' | 'equipItem'>;
 
 /** The sign-in button on the title and in the pause menu. A guest keeps everything by making an account. */
 export const SIGN_IN_LABEL = 'Sign in';
 export const CREATE_ACCOUNT_LABEL = 'Create account';
 
-/**
- * Errors that mean the session is gone: the chip says so and the save stays in this browser. An SDK
- * that names the end of a session itself (0.17.0 `sessionState`) is asked instead: there only a
- * sign-out stops the cloud save.
- */
-const DEAD_SESSION = new Set(['session_closed', 'unauthorized', 'not_game_session', 'session_expired', 'session_superseded']);
 const LOOPBACK_HOST = /^(localhost|[\w-]+\.localhost|127(?:\.\d{1,3}){3}|\[::1\]|::1)$/i;
 const TOKEN_QUERY = /(?:^|[?&])(?:t|token|ticket|access_token|refresh_token|refresh)=/i;
 
@@ -144,9 +140,11 @@ export class HubLink {
   error: string | null = null;
   code: string | null = null;
   /** `init`'s answer for this session: the account, and the items it had as the page loaded. */
-  init: HubInit | null = null;
-  /** How this page's session ended (null while it lives, and with SDK 0.16.1, which cannot say). */
+  init: InitResult | null = null;
+  /** How this page's session ended (null while it lives). */
   ended: HubSessionEnd | null = null;
+  /** Why the ticket or this tab's visit, with which the page began, brought no account (null: it did, or there was none). */
+  failed: SignInFailure | null = null;
   /** This game's own item, for the account's save. */
   readonly pet = new ScrapjawPet(this);
   private guest = false;
@@ -190,7 +188,13 @@ export class HubLink {
     this.emit();
   }
 
-  adopt(session: HubSessionInfo, usn: string, init: HubInit | null = null): void {
+  /** The page began with a ticket or this tab's visit, and there is no account: `failed` says why. */
+  failSignIn(err: unknown): void {
+    if (this.status === 'connecting') this.failed = err instanceof HubSdkError && !err.retryable ? 'refused' : 'no-answer';
+    this.fail(err);
+  }
+
+  adopt(session: HubSessionInfo, usn: string, init: InitResult | null = null): void {
     this.init = init;
     this.guest = init?.account?.guest ?? !ACCOUNT_NAME.test(usn);
     const username = this.guest ? '' : usn;
@@ -203,19 +207,10 @@ export class HubLink {
     this.emit();
   }
 
-  /** A cloud save failed. True (and the chip turns to an error) when the session is gone. */
-  noteSessionError(err: unknown): boolean {
-    if (!DEAD_SESSION.has(errorCode(err))) return false;
-    const state = this.api?.sessionState?.();
-    if (state && !(state.status === 'ended' && !state.savesContinue)) return false;
-    this.fail(err instanceof Error ? err : new Error(errorCode(err)));
-    return true;
-  }
-
   /**
-   * The SDK's word on this page's session (0.17.0). An ended one stays this page's account: only
-   * earning has stopped, and after a sign-out the cloud save too. What is played on then waits in this
-   * browser under that account (src/save/slot.ts), never in the browser's own save.
+   * The SDK's word on this page's session. An ended one stays this page's account: only earning has
+   * stopped, and after a sign-out the cloud save too. What is played on then waits in this browser
+   * under that account (src/save/slot.ts), never in the browser's own save.
    */
   noteSessionState(state: HubSessionState): void {
     this.ended = state.status === 'ended' ? state : null;
@@ -228,22 +223,14 @@ export class HubLink {
     return this.ended ? sessionEndedText(this.ended, safe) : '';
   }
 
-  /** This SDK says itself when a session ends (0.17.0): `endedText`, not a refused save, tells the player. */
-  get tellsEnd(): boolean {
-    return typeof this.api?.sessionState === 'function';
+  /** There are items to show: with a visit the hub must say so, without one their screen asks to sign in. */
+  get hasItems(): boolean {
+    return !!this.api && (!this.bankable || this.api.supports?.('items.v1') === true);
   }
 
-  /** This SDK can sign a player in from the game and bring them back (0.17.0). */
-  get signsIn(): boolean {
-    return !!this.api && canSignInHere(this.api);
-  }
-
-  /**
-   * The sign-in button's words, or '' for no button: an account is playing, the visit is still
-   * settling, or the SDK has no sign-in that comes back to the game (0.16.1).
-   */
+  /** The sign-in button's words, or '' for no button: an account is playing, or the visit is still settling. */
   get signInLabel(): string {
-    if (!this.settled || !this.signsIn) return '';
+    if (!this.settled || !this.api) return '';
     if (!this.bankable || this.ended) return SIGN_IN_LABEL;
     return this.guest ? CREATE_ACCOUNT_LABEL : '';
   }
@@ -298,7 +285,7 @@ export const HUB_SETTLE_TIMEOUT_MS = 2 * HUB_REQUEST_TIMEOUT_MS + 5_000;
 
 async function settle(link: HubLink, api: HubApi, now: () => number, abandoned: () => boolean): Promise<void> {
   try {
-    const init: HubInit | null = await api.init(HUB_GAME_ID);
+    const init = await api.init(HUB_GAME_ID);
     // Given up on already: a late answer never signs the page in mid-session.
     if (abandoned()) return;
     const session = api.getSession?.() ?? null;
@@ -310,7 +297,7 @@ async function settle(link: HubLink, api: HubApi, now: () => number, abandoned: 
       return;
     }
     if (session.expiresAt && session.expiresAt <= now()) {
-      link.fail(new Error('session_expired'));
+      link.failSignIn(new HubSdkError('session_expired', 'The session of this visit is over'));
       return;
     }
     link.adopt(session, usernameFromToken(session.token), init);
@@ -323,16 +310,16 @@ async function settle(link: HubLink, api: HubApi, now: () => number, abandoned: 
     // A ticket that would not redeem, or a hub that did not answer (`timeout`): play on with the
     // browser's own save.
     console.warn('[hub] no hub session', err);
-    link.fail(err);
+    link.failSignIn(err);
   }
 }
 
 /**
- * This page's address as the player left it for the hub's sign-in (hub SDK 0.17.0 `beginHubVisit`).
- * main.ts calls it before the app reads the address; the ticket stays there for `init`.
+ * The SDK looks at how this page load began, and puts back the address that the player left for the
+ * hub's sign-in. main.ts calls it before the app reads the address; the ticket stays there for `init`.
  */
 export function beginPageVisit(): void {
-  beginVisit(HUB_GAME_ID, hubPageUrl());
+  beginHubVisit(HUB_GAME_ID, { hubUrl: hubPageUrl() });
 }
 
 function visitStarting(): boolean {
@@ -389,7 +376,7 @@ export function startHub(opts: {
     timer = setTimeout(() => {
       gaveUp = true;
       console.warn('[hub] the hub did not answer; playing on this browser');
-      link.fail(Object.assign(new Error('timeout'), { code: 'timeout' }));
+      link.failSignIn(Object.assign(new Error('timeout'), { code: 'timeout' }));
       resolve();
     }, opts.settleTimeoutMs ?? HUB_SETTLE_TIMEOUT_MS);
   });

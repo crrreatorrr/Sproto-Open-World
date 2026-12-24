@@ -125,6 +125,21 @@ describe('architecture', () => {
     }
   });
 
+  it('the hub SDK comes in by its lean entries only: never the whole of it, and never the mock hub', () => {
+    const allowed = ['core', 'feedback', 'inventory', 'progress'].map((entry) => `@metaverse/hub-sdk/${entry}`);
+    const used = new Set<string>();
+    for (const f of files(SRC)) {
+      const src = code(f);
+      expect(src.includes('vendor/hub-sdk'), `${rel(f)} reaches into vendor/hub-sdk`).toBe(false);
+      for (const imp of imports(src)) {
+        if (!imp.startsWith('@metaverse/')) continue;
+        expect(allowed, `${rel(f)} imports ${imp}`).toContain(imp);
+        used.add(imp);
+      }
+    }
+    expect([...used].sort()).toEqual(allowed);
+  });
+
   it('the sim never imports render, ui, world, app, audio, input, camera or debug', () => {
     // Top-level client folders only: src/content/world (the shared pure format) is fine.
     const outside = /^(render|ui|world|app|audio|input|camera|debug|assets|workers)\//;

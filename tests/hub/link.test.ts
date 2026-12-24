@@ -15,6 +15,7 @@ function api(session: ReturnType<NonNullable<HubApi['getSession']>>, init: () =>
     getSession: () => session,
     loadSave: () => Promise.resolve({ data: null, updatedAt: 0 }),
     writeSave: (data) => Promise.resolve({ data, updatedAt: 1 }),
+    reportEvent: () => Promise.resolve({ ok: true } as never),
   };
 }
 
@@ -88,14 +89,6 @@ describe('the hub visit', () => {
     expect(link).toMatchObject({ status: 'error', bankable: false, playerId: null });
   });
 
-  it('a dead session turns the chip to an error; other failures do not', async () => {
-    const link = await startHub({ api: api(session()), starting: true }).ready;
-    expect(link.noteSessionError(Object.assign(new Error('x'), { code: 'network' }))).toBe(false);
-    expect(link.status).toBe('connected');
-    expect(link.noteSessionError(Object.assign(new Error('x'), { code: 'session_closed' }))).toBe(true);
-    expect(link).toMatchObject({ status: 'error', bankable: false });
-  });
-
   it('keeps what the hub said on entering, which has what the account wears; only of a session that is on', async () => {
     const answer = { loadouts: { 'sproto-open-world': { pet: 'pet_kennel_pup' } } };
     const init = () => Promise.resolve(answer);
@@ -142,7 +135,8 @@ describe('the title’s hub chip', () => {
     expect(hubChipText(chip({ status: 'guest', label: 'Guest', sync: 'syncing' }))).toBe('Guest · syncing your save…');
     expect(hubChipText(chip({ status: 'offline', owner: 'device', sync: 'local' }))).toBe('Not signed in · saves on this browser');
     expect(hubChipText(chip({ status: 'connecting', owner: 'pending' }))).toBe('Signing in to the hub…');
-    expect(hubChipText(chip({ status: 'error', error: 'ticket_used', owner: 'device', sync: 'local' }))).toBe('Hub: ticket_used · saves on this browser');
-    expect(hubChipText(chip({ status: 'error', error: 'timeout', owner: 'device', sync: 'local' }))).toBe('Hub: no answer · saves on this browser');
+    expect(hubChipText(chip({ status: 'error', error: 'refused', owner: 'device', sync: 'local' }))).toBe('Hub: sign-in failed · saves on this browser');
+    expect(hubChipText(chip({ status: 'error', error: 'not-loaded', owner: 'device', sync: 'local' }))).toBe('Hub: sign-in failed · saves on this browser');
+    expect(hubChipText(chip({ status: 'error', error: 'no-answer', owner: 'device', sync: 'local' }))).toBe('Hub: no answer · saves on this browser');
   });
 });

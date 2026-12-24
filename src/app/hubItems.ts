@@ -1,7 +1,6 @@
 import type * as THREE from 'three';
 import type { HubLink } from '../hub/link';
 import { HubItems } from '../hub/items';
-import type { ItemsApi } from '../hub/itemsSdk';
 import type { HubLooks, LooksFrame, WornLooks } from '../render/looks/HubLooks';
 import { HubItemsScreen } from '../ui/hubItems';
 import type { MenuNav } from '../ui/MenuNav';
@@ -24,7 +23,7 @@ const worn = (items: HubItems): WornLooks => ({ trail: items.worn('trail'), pet:
 /**
  * The account's items from every game: their screen (src/ui/hubItems.ts), and the looks on the player
  * (src/render/looks/). A chunk of its own, fetched once the hub visit has settled, and only when the hub
- * and its SDK have items. Play never waits for it. What is worn is neither in the simulation nor in the
+ * has items. Play never waits for it. What is worn is neither in the simulation nor in the
  * save: it is the account's, and the hub keeps it.
  */
 export class HubItemsFeature {
@@ -34,7 +33,7 @@ export class HubItemsFeature {
   private loading = false;
 
   constructor(link: HubLink, private readonly host: HubItemsHost, private readonly load: () => Promise<typeof import('../render/looks/HubLooks')> = loadLooks) {
-    const api = link.api as ItemsApi & Pick<NonNullable<HubLink['api']>, 'init'>;
+    const api = link.api!;
     this.items = new HubItems(api, link.bankable ? (link.init ?? {}) : null);
     this.list = new HubItemsScreen(host.ui, host.nav, this.items, { name: () => link.accountLabel, signInLabel: () => link.signInLabel, signIn: () => host.signIn() });
     // The hub can refuse a call because the visit is over a moment before the SDK says so: Sign in comes then.
@@ -49,8 +48,7 @@ export class HubItemsFeature {
     });
     // The visit's own answer has the title's id only, and its name stands beside the player's. An answer
     // without `worn` is one where the hub could not read it: the list says it too.
-    const init = link.init as { worn?: unknown } | null;
-    if (this.items.worn('title') || (init && !init.worn)) void this.items.load();
+    if (this.items.worn('title') || (link.init && !link.init.worn)) void this.items.load();
   }
 
   /** The title worn in the plaza ('' for none). */

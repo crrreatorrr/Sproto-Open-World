@@ -220,7 +220,7 @@ async function toPlay(p, cls, look) {
   check(!(await p.page.evaluate(() => /no touch controls/i.test(document.body.textContent))), 'the title does not say touch is missing');
   await look?.('the title');
   // The hub's own buttons come in a moment after the title and move the others: a tap waits until they are there.
-  await p.page.waitForFunction(() => { const { hubLink, hubItems } = window.__qa.app; return hubLink?.settled && (hubItems || typeof hubLink.api?.getInventory !== 'function'); }, null, { timeout: 60000 });
+  await p.page.waitForFunction(() => { const { hubLink, hubItems } = window.__qa.app; return hubLink?.settled && hubItems; }, null, { timeout: 60000 });
   await p.frames(4);
   await p.tapText('Play');
   await p.page.waitForFunction(() => window.__qa.state().screen === 'screen-classes', null, { timeout: 30000 });
