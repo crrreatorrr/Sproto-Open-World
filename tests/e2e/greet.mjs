@@ -1,7 +1,7 @@
 /**
- * Waving and "Players nearby" in the running game, before the game itself calls them: tools/qa/greet.html
- * with its pretended people and its pretended hub. At five screen sizes, by touch, by pad and by keys:
- * the prompt, a short and a long press, the bubble over whoever waves and the line for one behind you;
+ * Waving and "Players nearby" in the running game: tools/qa/greet.html with its pretended people and its
+ * pretended hub. At five screen sizes, by touch, by pad and by keys: the prompt, a short and a long press,
+ * a tap on "Totem" that is no wave, the bubble over whoever waves and the line for one behind you;
  * then the pause menu's list, asking to be friends, a block that fails and one that works, a report, a
  * second press that comes too soon, the way back, and who comes while the list is open. Measures that
  * everything to press is at least 44 px and is hit in its middle.
@@ -93,22 +93,24 @@ async function open(size, coarse, query = '') {
   return { page, frames, pad, errors, size, coarse, cdp: coarse ? await context.newCDPSession(page) : null, close: () => context.close() };
 }
 
+/** The middle of what `find` gives on the page, or null. */
+const middle = (page, find, arg) => page.evaluate(([src, a]) => {
+  const e = new Function('a', `return (${src})(a)`)(a);
+  if (!e) return null;
+  const r = e.getBoundingClientRect();
+  return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+}, [find.toString(), arg]);
+
 /** The same acts by finger, pad and keyboard. */
 function hands(g, device) {
   const { page, frames, pad } = g;
   const touch = (type, points) => g.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map((p) => ({ id: 1, radiusX: 8, radiusY: 8, force: 1, ...p })) });
-  const middle = (find, arg) => page.evaluate(([src, a]) => {
-    const e = new Function('a', `return (${src})(a)`)(a);
-    if (!e) return null;
-    const r = e.getBoundingClientRect();
-    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
-  }, [find.toString(), arg]);
   const finger = async (p, ms = 70) => {
     await touch('touchStart', [p]);
     await page.waitForTimeout(ms);
     await touch('touchEnd', [p]);
   };
-  const at = (row) => middle((id) => { const e = [...document.querySelectorAll('.screen.active [data-row]')].find((b) => b.dataset.row === id); e?.scrollIntoView({ block: 'nearest' }); return e; }, row);
+  const at = (row) => middle(page, (id) => { const e = [...document.querySelectorAll('.screen.active [data-row]')].find((b) => b.dataset.row === id); e?.scrollIntoView({ block: 'nearest' }); return e; }, row);
   const focused = () => page.evaluate(() => window.__qa.app.nav.focused()?.dataset.row ?? window.__qa.app.nav.focused()?.textContent ?? null);
   const key = async (name, ms = 60) => {
     await page.keyboard.press(name, { delay: ms });
@@ -121,24 +123,25 @@ function hands(g, device) {
   };
   return {
     focused,
+    finger,
     to: device === 'touch' ? null : to,
     interact: async (ms) => {
       if (device === 'gamepad') return pad('y', ms);
       if (device === 'keyboard') return key('KeyF', ms);
-      const p = await middle(() => document.querySelector('.interact-prompt.active'));
+      const p = await middle(page, () => document.querySelector('.interact-prompt.active'));
       if (!p) throw new Error('no prompt to tap');
       await finger(p, ms);
       await frames(2);
     },
     pause: async () => {
       if (press) return press.pause();
-      const p = await middle(() => [...document.querySelectorAll('[data-touch="pause"]')].find((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'));
+      const p = await middle(page, () => [...document.querySelectorAll('[data-touch="pause"]')].find((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'));
       await finger(p);
       await frames(3);
     },
     /** A press on a row, or on a button of the pause menu by what it says. Gives how long it took from the first press to the last (ms). */
     row: async (id, times = 1) => {
-      const p = press ? await to(id) : (await at(id)) ?? (await middle((text) => [...document.querySelectorAll('.screen.active button')].find((b) => b.textContent === text), id));
+      const p = press ? await to(id) : (await at(id)) ?? (await middle(page, (text) => [...document.querySelectorAll('.screen.active button')].find((b) => b.textContent === text), id));
       if (p === null) throw new Error(`no "${id}" to tap`);
       const began = Date.now();
       for (let i = 0; i < times; i++) await (press ? press.ok() : finger(p, 40));
@@ -149,7 +152,7 @@ function hands(g, device) {
     back: async () => {
       if (press) return press.back();
       // The pause menu has no cross: Resume is its way back.
-      const p = await middle(() => [...document.querySelectorAll('.screen.active .touch-back, #screen-pause.active button')].find((b) => b.getClientRects().length));
+      const p = await middle(page, () => [...document.querySelectorAll('.screen.active .touch-back, #screen-pause.active button')].find((b) => b.getClientRects().length));
       if (!p) throw new Error('no cross to tap');
       await finger(p);
       await frames(3);
@@ -227,11 +230,22 @@ async function tour(g, device, who, newcomers) {
     });
     check(box.w >= 44 && box.h >= 43.5 && box.left >= 0 && box.right >= 0 && !box.over.length, 'the prompt can be tapped, clear of the other buttons', JSON.stringify(box));
     await shot('1-prompt-totem');
-    await page.evaluate(() => (window.__qa.app.sim.playerEntity(0).progress.relics.totem = window.__totem));
+    const button = (name) => middle(page, (n) => [...document.querySelectorAll(`[data-touch="${n}"]`)].find((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'), name);
+    const more = !(await button('totem')) && (await button('more'));
+    if (more) await h.finger(more);
     await frames(4);
+    const totem = await button('totem');
+    if (totem) await h.finger(totem, 80);
+    await frames(4);
+    check(!!totem && (await page.evaluate(() => window.__greet.waved())) === before, 'a tap on Totem does not wave', totem ? '' : 'no such button');
+    if (more) await h.finger(more);
+    await page.evaluate(() => (window.__qa.app.sim.playerEntity(0).progress.relics.totem = window.__totem));
+    check(await prompt('Wave$'), 'and the prompt is back');
+    await page.waitForTimeout(450);
   }
   await h.interact(80);
   check((await page.evaluate(() => window.__greet.waved())) === before + 1, 'a short press waves once');
+  check((await page.evaluate(() => window.__qa.app.player.animator.upperClip)) === 'victory', 'and the player is seen to do it');
   check(await bubble(), 'they wave back, and it says so', await text(page, '.wave-bubble'));
   await page.waitForTimeout(250);
   const b = await page.evaluate(() => { const r = document.querySelector('.wave-bubble').getBoundingClientRect(); return [r.left, r.top, innerWidth - r.right, innerHeight - r.bottom].map(Math.round); });
@@ -364,11 +378,18 @@ try {
     await h.row('friends');
     check((await depth(g.page)) === 3 && (await rowText(g.page, 'friends')).includes('guests cannot have friends'), 'a guest reads why there are no friends');
     if (shots) await g.page.screenshot({ path: `${shots}/guest.png` });
-    await g.page.evaluate(() => (window.__greet.hub.session = 'ended'));
+    await g.page.evaluate(() => window.__greet.over());
     await h.back();
     await g.page.waitForTimeout(600);
-    check((await text(g.page, '.screen.active .note')).includes('Your visit from the hub is over'), 'a visit that is over is said on the list');
+    check((await text(g.page, '.screen.active .note')).includes('Your visit from the hub is over'), 'a visit that is over is said on the list, which stays');
     if (shots) await g.page.screenshot({ path: `${shots}/ended.png` });
+    await h.back();
+    await g.page.waitForTimeout(450);
+    check((await g.page.evaluate(() => [window.__qa.state().screen, ...document.querySelectorAll('#screen-pause button, #screen-players')].map((e) => e.textContent ?? e))).join() === 'screen-pause,Resume,Journal,Settings,Quit to title,Return to Hub', 'and then the pause menu has it no more');
+    if (shots) await g.page.screenshot({ path: `${shots}/ended-pause.png` });
+    await h.back();
+    await g.page.waitForTimeout(1500);
+    check(!(await text(g.page, '.interact-prompt.active')), 'and nobody is left to wave at', await text(g.page, '.interact-prompt.active'));
     await g.close();
   }
 } finally {

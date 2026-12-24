@@ -625,7 +625,7 @@ async function menu() {
   // With Hub items and Sign in it is longer than a phone on its side: each is reached, and a mark says that there is more.
   await p.page.evaluate(() => {
     const { menus } = window.__qa.app;
-    menus.setHub({ status: 'offline', label: '', error: '', owner: 'device', sync: 'local', signIn: 'Sign in', items: true });
+    menus.setHub({ status: 'offline', label: '', error: '', owner: 'device', sync: 'local', signIn: 'Sign in', items: true, nearby: true });
     menus.setHub = () => {};
   });
   await menuTaps(p, 'pause with every button');

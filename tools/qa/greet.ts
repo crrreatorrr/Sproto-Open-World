@@ -34,6 +34,7 @@ interface App {
   others: Others | null;
   greeting: Greeting | null;
   loadOthers(link: object): Promise<void>;
+  showHub(): void;
 }
 interface Qa { ready: boolean; app: App; teleport(x: number, z: number): boolean }
 
@@ -192,7 +193,7 @@ face();
 let waved = 0;
 // What the game does by itself in a visit to a hub that has the room, and here without one.
 await app.loadOthers({
-  seesOthers: true, playerId: idOf(99), api: hub, get status() { return guest ? 'guest' : 'connected'; },
+  get seesOthers() { return hub.session === 'live'; }, playerId: idOf(99), api: hub, get status() { return guest ? 'guest' : 'connected'; },
   realtime: async () => () => pretended.line(),
 });
 await until(() => !!app.greeting);
@@ -227,7 +228,11 @@ button(() => 'All wave', () => CAST.forEach((_, i) => pretended.wave(i)));
 button(() => `People: ${pretended.count}`, () => (pretended.count = pretended.count === 5 ? 14 : pretended.count === 14 ? 0 : 5));
 button(() => `Hub says: ${HUBS[answer][0]}`, () => says(HUBS[(answer = (answer + 1) % HUBS.length)][1]));
 button(() => (guest ? 'Guest' : 'Account'), () => (guest = !guest));
-button(() => 'Visit over', () => (hub.session = 'ended'));
+const over = () => {
+  hub.session = 'ended';
+  app.showHub();
+};
+button(() => 'Visit over', over);
 button(() => 'Here', face);
 
-(window as unknown as { __greet: object }).__greet = { room: app.others!.room, view: app.others!.view, greeting, hub, pretended, cast: CAST, face, says, idOf, waved: () => waved };
+(window as unknown as { __greet: object }).__greet = { room: app.others!.room, view: app.others!.view, greeting, hub, pretended, cast: CAST, face, says, over, idOf, waved: () => waved };
