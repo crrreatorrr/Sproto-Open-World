@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import type { HitFx } from '../../src/render/fx/HitFx';
-import { QUALITY, applyQuality } from '../../src/render/quality';
+import { QUALITY, applyQuality, smallTextures } from '../../src/render/quality';
 import { smallScreenCap, type Renderer } from '../../src/render/Renderer';
 
 describe('what a graphics quality costs', () => {
@@ -10,7 +10,7 @@ describe('what a graphics quality costs', () => {
     sun.shadow.mapSize.set(1024, 1024);
     const dispose = vi.fn();
     sun.shadow.map = { dispose } as unknown as THREE.WebGLRenderTarget;
-    const r = { sun, assets: { smallTextures: false }, setPixelCap: vi.fn(), setFogReach: vi.fn(), setShadows: vi.fn() };
+    const r = { sun, setPixelCap: vi.fn(), setFogReach: vi.fn(), setShadows: vi.fn() };
     return { r, dispose, apply: (q: 'low' | 'medium' | 'high') => applyQuality(r as unknown as Renderer, {} as HitFx, q) };
   }
 
@@ -23,12 +23,19 @@ describe('what a graphics quality costs', () => {
     expect(r.sun.shadow.map).toBeNull();
   });
 
-  it('only Low loads its large textures at half size', () => {
-    const { r, apply } = stand();
-    for (const [q, small] of [['high', false], ['low', true], ['medium', false]] as const) {
-      apply(q);
-      expect(r.assets.smallTextures, q).toBe(small);
-    }
+  it('halves textures only on Low, and not when the settings row steps through it', () => {
+    // Every level the row shows, then Settings closing on the last one: what is loaded small on the way.
+    const steps = (start: boolean, ...levels: ('low' | 'medium' | 'high')[]) => {
+      const seen: boolean[] = [];
+      let small = start;
+      for (const level of levels) seen.push((small = smallTextures(small, level, false)));
+      return [...seen, smallTextures(small, levels.at(-1)!, true)];
+    };
+    expect(steps(false, 'low', 'medium', 'high'), 'a computer, from Automatic to High').toEqual([false, false, false, false]);
+    expect(steps(false, 'low'), 'and to Low').toEqual([false, true]);
+    // Leaving Low, the higher quality asks for more models at once: they load whole.
+    expect(steps(true, 'low', 'medium', 'high'), 'a phone, from Automatic to High').toEqual([true, false, false, false]);
+    expect(steps(true, 'medium', 'low'), 'and back to Low').toEqual([false, false, true]);
   });
 
   it('gives a phone\'s small window a sharper picture than one pixel per CSS pixel, and no other window', () => {

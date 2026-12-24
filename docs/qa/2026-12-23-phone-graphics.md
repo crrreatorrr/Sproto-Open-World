@@ -17,10 +17,13 @@ triangles and megabytes are counts, and don't depend on the machine.
   of them all, most in flower beds, azaleas, shrubs and paving in their detailed form. In the valley it is
   pixels: half the pixel ratio saves about a third, and no antialiasing about a quarter.
 - **Textures are most of the memory**, and before this change every quality loaded the same ones.
-- **Low now draws 898k triangles in the market instead of 1,489k**, and holds 86 MB of textures instead of 144.
+- **Low now draws 885k triangles in the market**, on its new layout, and holds 86 MB of textures instead of 144.
+  On the old layout, which the tables further down measured, it went from 1,489k to 898k.
 - **The GPU's time on Low is no lower than it was**, and may be higher in the market. What the cuts saved went
   into a sharper picture, which a phone needed. The gain is in triangles and memory.
-- High and Medium draw the same as before: the same draw calls, triangles and memory.
+- High and Medium draw the same as before: the same draw calls, triangles and memory. The 1v1 arena is the
+  exception. It used to draw at up to two pixels per CSS pixel on every quality, and now goes by the setting
+  like the rest of the game: 1.5 on Medium and 1 on Low (up to 1.5 on a small screen).
 
 ## After the new market and district layout
 
@@ -108,8 +111,11 @@ It already drew two rings of the world, kept props to 120 m, had no shadows and 
 - **No props are kept for the shadow pass.** Those are drawn even behind the camera, and Low has no shadows.
 - **Grass grows to 60% of the distance** (`src/world/GrassField.ts`), as thick as before near the player.
 - **Models' textures over 512 px load at half size** (`src/assets/halfTextures.ts`). A change of quality in play
-  counts only for models loaded after it: going from Low to High, the ones already loaded stay soft until a
-  reload. The settings screen doesn't say so, because its rows have no place for a note.
+  counts only for models loaded after it. Going from Low to High, the world's props stay soft until the player
+  has left the area and come back, and characters until a reload. The settings screen doesn't say so, because
+  its rows have no place for a note. Going to Low counts once Settings closes, so stepping through Low to
+  another level halves nothing. Sproutvale's buildings share one texture, so there the first building to load
+  whole sharpens them all (`src/world/PropInstancer.ts`).
 - **The shadow map is let go** when Medium turns to Low.
 - **A small window gets a sharper picture** (`src/render/Renderer.ts` `smallScreenCap`): 1.35 pixels per CSS pixel
   at 844 × 390, not 1, which is 1.8 times the pixels. One was blurred on a phone. This spends the GPU time
@@ -133,7 +139,8 @@ Antialiasing stays. It can't change without a reload, and at this resolution edg
 | Computer with 4 GB or less and four cores or fewer | Medium |
 | Any other computer, or one that doesn't say | High |
 
-Safari and Firefox don't report memory, so an old iPad gets Medium.
+Safari and Firefox don't report memory, so an old iPad gets Medium. Brave makes up the memory and the cores,
+anew each visit, so there they count as not said: any tablet gets Medium and any computer High.
 
 A quality saved before Automatic existed is kept, with one exception. Any change to any setting used to save
 the old default, High, with it, so on a touch device a High in a save that old is read as Automatic

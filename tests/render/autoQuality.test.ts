@@ -63,6 +63,23 @@ describe('reading the device', () => {
     expect((await load())('auto')).toBe('high');
   });
 
+  it('is the same on every visit in Brave, which makes up new numbers for each', async () => {
+    const visit = async (coarse: boolean, brave: boolean, deviceMemory: number, hardwareConcurrency: number) => {
+      vi.stubGlobal('matchMedia', (q: string) => ({ matches: q === '(pointer: coarse)' && coarse }));
+      vi.stubGlobal('screen', { width: 1180, height: 820 });
+      vi.stubGlobal('navigator', { deviceMemory, hardwareConcurrency, ...(brave ? { brave: {} } : {}) });
+      return (await load())('auto');
+    };
+    for (const [memory, cores] of [[0.5, 2], [2, 8], [4, 4], [8, 2]]) {
+      expect(await visit(false, true, memory, cores), `a computer that says ${memory} GB`).toBe('high');
+      expect(await visit(true, true, memory, cores), `a tablet that says ${memory} GB`).toBe('medium');
+    }
+    // Any other browser's word still counts, on a weak computer as on a tablet.
+    expect(await visit(false, false, 2, 8)).toBe('low');
+    expect(await visit(false, false, 4, 4)).toBe('medium');
+    expect(await visit(true, false, 4, 8)).toBe('low');
+  });
+
   it('is High where nothing can be read', async () => {
     vi.stubGlobal('matchMedia', undefined);
     vi.stubGlobal('screen', undefined);

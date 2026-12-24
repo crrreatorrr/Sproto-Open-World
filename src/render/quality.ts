@@ -25,5 +25,11 @@ export function applyQuality(r: Renderer, fx: HitFx, level: QualityLevel): void 
     sun.shadow.map = null;
   }
   fx.density = q.particles;
-  r.assets.smallTextures = level === 'low';
 }
+
+/**
+ * Whether models load with small textures from now on (assets/halfTextures.ts), which only Low does. A
+ * model keeps what it loaded with, so leaving Low counts at once, for all that a higher quality brings in,
+ * and Low counts only once it is `settled`: from Automatic to High the settings row steps through it.
+ */
+export const smallTextures = (now: boolean, level: QualityLevel, settled: boolean): boolean => level === 'low' && (now || settled);

@@ -30,6 +30,9 @@ const FEW_CORES = 4;
  *   - Medium on a tablet, or Low on one that says it has little memory;
  *   - High on a computer, unless it says it has little memory. Few cores alone prove nothing:
  *     Firefox's privacy mode tells every site two.
+ *
+ * Brave makes up both numbers, anew each visit, so there they are left out (`readDevice`): the picture
+ * must not change from one visit to the next.
  */
 export function resolveQuality(choice: QualityChoice, env: DeviceEnv): QualityLevel {
   if (choice !== 'auto') return choice;
@@ -43,11 +46,12 @@ export function resolveQuality(choice: QualityChoice, env: DeviceEnv): QualityLe
 function readDevice(): DeviceEnv {
   const nav = globalThis.navigator as (Navigator & { deviceMemory?: number }) | undefined;
   const screen = globalThis.screen as Screen | undefined;
+  const madeUp = !!nav && 'brave' in nav;
   return {
     coarsePointer: globalThis.matchMedia?.('(pointer: coarse)').matches ?? false,
     shortSide: screen ? Math.min(screen.width, screen.height) : Infinity,
-    memory: nav?.deviceMemory,
-    cores: nav?.hardwareConcurrency,
+    memory: madeUp ? undefined : nav?.deviceMemory,
+    cores: madeUp ? undefined : nav?.hardwareConcurrency,
   };
 }
 

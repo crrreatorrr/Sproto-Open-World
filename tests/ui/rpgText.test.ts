@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { ITEMS } from '../../src/content/items';
 import { noSkills, xpForLevel, xpToNext } from '../../src/content/progression';
+import { padGlyph } from '../../src/input/Gamepad';
 import type { Progress } from '../../src/sim/entity';
 import {
-  GUN_BLOCK_HINT, compassOffset, gearCompare, gunBlockHint, questOrigin, readyText, skillGain, swapCooldown, headingTo, interactLabel, inventoryGroups, levelProgress, objectiveLines, plural, questLog, shopStock, trackedQuest, wrapAngle,
+  GUN_BLOCK_HINT, compassOffset, gearCompare, gunBlockHint, questOrigin, readyText, skillGain, swapCooldown, headingTo, interactLabel, inventoryGroups, levelProgress, objectiveLines, plural, questLog, shopStock, relicHint, trackedQuest, wrapAngle,
 } from '../../src/ui/rpgText';
 
 function progress(over: Partial<Progress> = {}): Progress {
@@ -175,3 +176,11 @@ describe('block pressed with a gun in hand', () => {
   });
 });
 
+describe('where to wear the first relic', () => {
+  it('names the button of the device in hand', () => {
+    expect(relicHint('kbm', 'xbox')).toBe('Wear it on the Relics tab (I opens the menu).');
+    expect(relicHint('gamepad', 'xbox')).toBe(`Wear it on the Relics tab (${padGlyph('back', 'xbox')} opens the menu).`);
+    expect(relicHint('gamepad', 'playstation')).not.toBe(relicHint('gamepad', 'xbox'));
+    expect(relicHint('touch', 'xbox')).toBe('To wear it, tap Menu, then Relics.');
+  });
+});

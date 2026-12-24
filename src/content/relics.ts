@@ -258,11 +258,10 @@ export const foundCount = (owned: readonly string[]): number => owned.length;
 
 export const GEAR_LOCK_TEXT = 'Locked in combat: gear changes 5 s after the last enemy loses interest, or at a shrine.';
 export const TOTEM_SWAPPED_TEXT = 'Totem swapped.';
-export const FIRST_RELIC_HINT = 'Equip it in Relics (hold I).';
 
-export const wonToast = (id: string, first: boolean): string => {
+/** What was won. Where to wear the first relic depends on the device in hand: the HUD adds it (ui/rpgText.ts `relicHint`). */
+export const wonToast = (id: string): string => {
   const def = keepsake(id);
   const kind = def?.kind === 'totem' ? 'Totem' : 'Relic';
-  const line = `${kind} won: ${def?.name ?? id}`;
-  return first && def?.kind === 'relic' ? `${line}. ${FIRST_RELIC_HINT}` : line;
+  return `${kind} won: ${def?.name ?? id}`;
 };

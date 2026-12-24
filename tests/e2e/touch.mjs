@@ -595,6 +595,7 @@ async function menu() {
   await p.tapText('Resume');
   await p.frames(6);
   check((await p.state()).state === 'playing', 'and out of both by their way back');
+  await qualitySteps(p);
 
   // Talk to the merchant with the left thumb still on the stick, as anyone who runs up to someone does.
   const near = await p.page.evaluate(() => window.__qa.app.sim.view().locate('merchant_village'));
@@ -650,6 +651,29 @@ async function menu() {
   await p.frames(6);
   check((await p.state()).screen === 'screen-classes', 'Keep existing save goes back', String((await p.state()).screen));
   await p.close();
+}
+
+/** The quality row steps through Low. Textures load small only once Settings closes on it, and whole as soon as it is left. */
+async function qualitySteps(p) {
+  const small = () => p.page.evaluate(() => window.__qa.app.assets.smallTextures);
+  const visit = async (taps, what, during, after) => {
+    await p.press('pause');
+    await p.frames(6);
+    await p.tapText('Settings');
+    await p.tapText('Graphics');
+    const seen = [];
+    for (let i = 0; i < taps; i++) {
+      await p.tapText('Graphics quality');
+      seen.push(`${await p.page.evaluate(() => window.__qa.app.settings.quality)} ${await small()}`);
+    }
+    await p.tapText('Back');
+    await p.tapText('Resume');
+    await p.frames(6);
+    check(seen.join(', ') === during && (await small()) === after, what, `${seen.join(', ')}, then ${await small()}`);
+  };
+  await visit(3, 'a phone loads whole textures as soon as it leaves Low for High', 'low true, medium false, high false', false);
+  await visit(3, 'and Low on the way from High to Medium halves none', 'auto false, low false, medium false', false);
+  await visit(2, 'and back on Automatic a phone loads small ones again', 'high false, auto false', true);
 }
 
 async function arena() {

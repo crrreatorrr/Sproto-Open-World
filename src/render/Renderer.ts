@@ -93,7 +93,7 @@ export class Renderer {
   private dream = 0;
   private dreamTarget = 0;
 
-  constructor(readonly canvas: HTMLCanvasElement, readonly assets: AssetLoader) {
+  constructor(readonly canvas: HTMLCanvasElement, private readonly assets: AssetLoader) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;

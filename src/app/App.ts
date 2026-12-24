@@ -41,7 +41,9 @@ import { CAMERA_KICK, HIT_FEEL, RUMBLE, TRAUMA, hitTier, kickScale } from '../re
 import { GunFx } from '../render/fx/GunFx';
 import { HitFx, type SparkStyle } from '../render/fx/HitFx';
 import { isSoftPowerHit, powerSpark } from '../render/fx/powerSpark';
+import { deviceQuality } from '../render/autoQuality';
 import type { PortraitStudio } from '../render/PortraitStudio';
+import { smallTextures } from '../render/quality';
 import { Renderer } from '../render/Renderer';
 import { ResolutionGovernor } from '../render/resolutionGovernor';
 import { warmModel } from '../render/warm';
@@ -87,7 +89,7 @@ import { Tutorial, counterPrompt } from '../ui/tutorial';
 import { Reveals, affinityToast } from '../ui/Reveals';
 import { RpgHud, type HudRpgState } from '../ui/RpgHud';
 import { RpgMenus, menuStepSound } from '../ui/rpgMenus';
-import { compassOffset, dreamDetour, gallopLabel, gunBlockHint, headingTo, interactLabel, leadLine, trackedQuest } from '../ui/rpgText';
+import { compassOffset, dreamDetour, gallopLabel, gunBlockHint, headingTo, interactLabel, leadLine, relicHint, trackedQuest } from '../ui/rpgText';
 import { BarkBubbles } from '../ui/barkBubble';
 import type { TouchControls } from '../ui/touch/TouchControls';
 import { TOUCH_LOOK_GAIN } from '../input/touch/TouchInput';
@@ -386,6 +388,7 @@ export class App {
       cells: MODE === 'world' ? (cx, cz) => this.stream?.streamer?.grassSource(cx, cz)?.json ?? null : null,
     });
     this.applySettings(this.settings);
+    this.pickTextures(true);
     this.nav = new MenuNav(this.input);
     this.menus = new Menus(ui, this.nav, this.input, {
       play: (cls) => {
@@ -425,6 +428,7 @@ export class App {
         this.applySettings(s);
         saveSettings(s);
       },
+      settingsClosed: () => this.pickTextures(true),
       controlsChanged: (p) => {
         applyControlPrefs(p);
         saveControlPrefs(p);
@@ -625,6 +629,8 @@ export class App {
   }
 
   private applySettings(s: Settings): void {
+    // Before the view widens and asks for more models.
+    this.pickTextures(false);
     this.rig.mouseScale = s.mouseSensitivity;
     this.rig.padScale = s.padSensitivity;
     this.rig.invertY = s.invertY;
@@ -634,6 +640,11 @@ export class App {
     this.polish.apply(s);
     // The camera takes the drag as mouse movement: the mouse's own setting comes back out of it.
     this.input.touch.lookGain = (TOUCH_LOOK_GAIN * s.touchSensitivity) / s.mouseSensitivity;
+  }
+
+  /** `settled`: at start-up and when Settings closes, not at each step through its rows. */
+  private pickTextures(settled: boolean): void {
+    this.assets.smallTextures = smallTextures(this.assets.smallTextures, deviceQuality(this.settings.quality), settled);
   }
 
   /**
@@ -2370,7 +2381,8 @@ export class App {
       case 'itemGained':
         if (e.keepsake) {
           const def = keepsake(e.item);
-          this.hud.toast(e.keepsake.text, { rarity: def?.rarity, iconUrl: keepsakeIcon(e.item)?.png });
+          const { first, text } = e.keepsake;
+          this.hud.toast(first ? `${text}. ${relicHint(this.input.pad.device, this.input.pad.style)}` : text, { rarity: def?.rarity, iconUrl: keepsakeIcon(e.item)?.png });
           return;
         }
         hud.feed(`Got ${ITEMS[e.item]?.name ?? e.item}${e.count > 1 ? ` ×${e.count}` : ''}`, 'item');

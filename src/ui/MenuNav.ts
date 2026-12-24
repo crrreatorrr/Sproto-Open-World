@@ -7,6 +7,8 @@ export interface Screen {
   render?(): void;
   /** Back (Esc, pad B). Default: pop the screen. */
   onBack?(): void;
+  /** The screen has left the stack, however it went. Not called while another screen is over it. */
+  onClose?(): void;
   /** Left/right on the focused item (sliders and toggles). */
   onAdjust?(item: HTMLElement, dir: -1 | 1): void;
   /** While true, the screen is capturing a key or button (rebinding): navigation is off. */
@@ -312,9 +314,10 @@ export class MenuNav {
   /** Replace the whole stack with one screen. */
   reset(screen: Screen | null): void {
     this.remember();
-    for (const s of this.stack) s.el.classList.remove('active');
-    this.stack.length = 0;
+    const closed = this.stack.splice(0);
+    for (const s of closed) s.el.classList.remove('active');
     this.focusMemory.length = 0;
+    for (const s of closed) s.onClose?.();
     if (screen) this.push(screen);
   }
 
@@ -322,6 +325,7 @@ export class MenuNav {
     this.remember();
     const s = this.stack.pop();
     s?.el.classList.remove('active');
+    s?.onClose?.();
     if (this.top) this.show(this.top, this.focusMemory[this.stack.length - 1] ?? 0);
   }
 

@@ -23,6 +23,9 @@ import { REGIONS, regionAt } from '../content/world/regions';
 import { zoneAt, zoneReachable } from '../content/world/zones';
 import { keepsakeForQuest } from '../content/relics';
 import { QUESTS, type Objective, type QuestDef, type QuestOffer, type QuestState } from '../content/quests';
+import { KEYS, PAD } from '../input/bindings';
+import type { InputDevice, PadStyle } from '../input/Gamepad';
+import { promptLabel } from '../input/glyphs';
 import type { Progress } from '../sim/entity';
 
 /** Where the player stands on the way to the next level: 0..1 of this level's XP, and the numbers. */
@@ -427,6 +430,13 @@ export function interactLabel(kind: 'npc' | 'shrine' | 'chest' | 'object' | 'mou
     case 'chest':
       return `Open ${name}`;
   }
+}
+
+/** Where to wear the first relic won, by the button that opens the menu on the device in hand. */
+export function relicHint(device: InputDevice, style: PadStyle): string {
+  if (device === 'touch') return 'To wear it, tap Menu, then Relics.';
+  const key = promptLabel(device, style, KEYS.inventory, PAD.questLog);
+  return key === '—' ? 'Wear it on the Relics tab.' : `Wear it on the Relics tab (${key} opens the menu).`;
 }
 
 /** What the sprint button does next in the saddle. */

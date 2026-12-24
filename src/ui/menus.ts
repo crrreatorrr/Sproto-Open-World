@@ -39,6 +39,8 @@ export interface MenuActions {
    */
   audioLocked?(): boolean;
   settingsChanged(s: Settings): void;
+  /** Settings has closed: what must wait for the player's final choice can go by it now. */
+  settingsClosed?(): void;
   controlsChanged(p: ControlPrefs): void;
 }
 
@@ -378,7 +380,7 @@ export class Menus {
       right.append(button('Back', () => this.nav.pop()));
       s.replaceChildren(left, right);
     };
-    return { el: s, render, onAdjust: (item, dir) => this.adjustSetting(item, dir, false) };
+    return { el: s, render, onAdjust: (item, dir) => this.adjustSetting(item, dir, false), onClose: () => this.actions.settingsClosed?.() };
   }
 
   private adjustSetting(item: HTMLElement, dir: -1 | 1, wrap: boolean): void {
