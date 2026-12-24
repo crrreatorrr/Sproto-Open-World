@@ -38,12 +38,16 @@ describe('parts of a browser test', () => {
   it('CI runs the first six tests of test:e2e, each exactly once, the camps in all their parts', () => {
     const read = (file: string) => fs.readFileSync(path.resolve(__dirname, '../..', file), 'utf8');
     const six: string[] = JSON.parse(read('package.json')).scripts['test:e2e'].split(' && ').slice(0, 6);
-    const runs = read('.github/workflows/ci.yml').matchAll(/^ +(?:- )?run: (node tests\/e2e\/.+)$/gm);
+    const workflow = read('.github/workflows/ci.yml');
+    const runs = workflow.matchAll(/^ +(?:- )?run: (node tests\/e2e\/.+)$/gm);
     const ci = [...runs].flatMap((m) => m[1].split(' && '));
     const camps = 'node tests/e2e/camps.mjs';
     const parts = ci.filter((c) => c.startsWith(`${camps} `));
     expect(parts.length).toBeGreaterThan(0);
     expect(parts).toEqual(parts.map((_, i) => `${camps} --part ${i + 1}/${parts.length}`));
     expect([...ci.filter((c) => !parts.includes(c)), camps].sort()).toEqual([...six].sort());
+    // The list alone runs nothing: a step has to run it, and nothing in the workflow may be skipped or allowed to fail.
+    expect(workflow).toMatch(/^ {6}- run: \$\{\{ matrix\.run \|\| 'exit 1' \}\}$/m);
+    expect(workflow).not.toMatch(/^[ -]*(?:if|continue-on-error):/m);
   });
 });
