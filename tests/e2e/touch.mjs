@@ -588,16 +588,34 @@ async function menu() {
   console.log('The menu');
   const p = await phone('');
   await p.page.waitForFunction(() => window.__qa?.ready && window.__qa.state().screen === 'screen-title', null, { timeout: 180000 });
+  // Without the hub's buttons there is room for the game's name on the smallest phone too, whatever the title says about the save.
+  for (const [save, words] of [[true, 'Your save is from a newer version of the game; loaded the backup.'], [false, "Your hub save couldn't be read yet. If you start a new game, you'll be asked before it replaces a save your account already has."]]) {
+    const what = `the title with${save ? '' : 'out'} a save and a word about it`;
+    await p.page.evaluate(([can, text]) => {
+      const { menus } = window.__qa.app;
+      delete menus.setSave;
+      delete menus.setHub;
+      menus.setSave(can, text);
+      menus.setHub({ status: 'offline', label: '', error: '', owner: 'device', sync: 'local' });
+      // The page is still finding out who plays, and would put its own words here. The reload ends this.
+      menus.setSave = menus.setHub = () => {};
+    }, [save, words]);
+    await titleWords(p, what, [[320, 568], [375, 667], [568, 320]]);
+    await p.page.setViewportSize({ width: 320, height: 568 });
+    await p.frames(4);
+    check(await p.page.evaluate(() => { const r = document.querySelector('#screen-title .shrine-logo').getBoundingClientRect(); return r.height > 0 && r.top >= 0; }), `${what} at 320×568: the game's name is there`);
+  }
   // Every button the title can have, and the longest it has to say. A visit that really ends needs a hub (tests/hub/accountVisit.test.ts).
   await p.page.evaluate(() => {
     const { menus } = window.__qa.app;
+    delete menus.setSave;
+    delete menus.setHub;
     menus.setSave(true);
     menus.setHub({
       status: 'connected', label: 'wandering-sproutling, Duelist', error: '', owner: 'account', sync: 'offline', signIn: 'Sign in', items: true,
       ended: 'Your hub session has ended. Your latest progress is on this browser and not in your account yet. Sign in again to keep earning rewards.',
       news: 'You are signed in. The game you played before stays on this device, not in your account.',
     });
-    // The page is still finding out who plays, and would put its own words here. The reload ends this.
     menus.setSave = menus.setHub = () => {};
   });
   await titleWords(p, 'the title after a session', [[320, 568], [375, 667], [568, 320], [667, 375], [740, 360], [844, 340]]);
