@@ -255,7 +255,10 @@ describe('two games', () => {
     const { a, b, both } = await meet(), { greeting, menus, nav } = a;
     await tap(b, both);
     await play(400, both);
-    expect([a.bubble, menus.children.length]).toEqual(['Wizard Sproto waves at you', 3]);
+    expect(a.bubble).toBe('Wizard Sproto waves at you');
+    greeting.open();
+    nav.pop();
+    expect(menus.children).toHaveLength(3);
     greeting.open();
     nav.confirm();
     expect(nav.depth).toBe(1);
@@ -273,6 +276,16 @@ describe('two games', () => {
     expect([nav.depth, menus.children.length]).toEqual([0, 0]);
     greeting.open();
     expect(nav.depth).toBe(0);
+  });
+
+  it('an open list says at once that the session is over', async () => {
+    const { a } = await meet();
+    a.greeting.open();
+    const said = () => (a.nav.top!.el as unknown as El).textContent;
+    expect(said()).toContain('The last players you saw here.');
+    a.calls.session = 'ended';
+    a.greeting.closed();
+    expect(said()).toContain('Your visit from the hub is over.');
   });
 
   it('the open list hears of who comes', async () => {

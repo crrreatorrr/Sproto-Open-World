@@ -156,10 +156,13 @@ describe('the Hub items button', () => {
     expect(labels(menus.title)).not.toContain(PLAYERS_NEARBY);
     menus.setHub(chip);
     nav.reset(menus.pause);
+    let index = labels(menus.pause).indexOf('Quit to title');
+    Object.assign(nav, { focused: () => buttons(menus.pause)[index], focusWhere: (is: (e: FakeEl) => boolean) => void (index = buttons(menus.pause).findIndex(is)) });
     expect(labels(menus.pause)).not.toContain(PLAYERS_NEARBY);
     menus.setHub({ ...chip, nearby: true });
     expect(labels(menus.pause).slice(0, 3)).toEqual(['Resume', 'Settings', PLAYERS_NEARBY]);
-    // It has come in under a finger.
+    // It has come in under a finger, and the focus stayed on what it was on.
+    expect(labels(menus.pause)[index]).toBe('Quit to title');
     press(menus.pause, PLAYERS_NEARBY);
     expect(playersNearby).not.toHaveBeenCalled();
     now.mockReturnValue(6000);

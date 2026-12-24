@@ -199,7 +199,9 @@ shows or loads.
 you see who else is out in the open world, as their class, walking and riding, and they see you. They are a
 picture: you walk through each other, and nothing of it reaches the simulation or the save. In a dungeon,
 the yard, the arena, a dream or the Infinite Blue you are alone, and in a pause everybody stays where they
-are. Settings → Online → **Other players** is Everyone, Friends or Off; Off closes the line at once. Where a
+are. Near one of them **Interact** waves, where it has nothing else to do, and "Players nearby" in the pause
+menu has the last ten you saw: hide them for today, ask to be friends, block or report them (these three are
+the hub's). Settings → Online → **Other players** is Everyone, Friends or Off; Off closes the line at once. Where a
 frame has no room for them, the painted crowd shows fewer people first. It loads after Play and needs hub
 SDK 0.17.0 and a hub with `openworld.v1`; with the vendored 0.16.1 nothing of it shows, loads or connects.
 

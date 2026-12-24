@@ -71,9 +71,8 @@ export class Greeting implements OthersPart {
     if (atMe) this.waves.heard(from, performance.now());
   }
 
-  /** Nobody is here any more: neither the bubble nor the prompt stays behind. */
+  /** Nobody is here any more, and no bubble stays behind. The prompt goes by who is drawn. */
   cleared(): void {
-    this.state = NO_WAVE;
     this.bubble.hide();
   }
 

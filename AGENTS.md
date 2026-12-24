@@ -30,7 +30,8 @@ single player first with co-op planned. Three.js, Rapier, TypeScript and Vite. T
 - The other players (`src/net/presence`, `src/render/views/OtherPlayers.ts`) are a picture: never in
   `src/sim`, `src/content`, a command, the save or a reward. `tests/app/others.test.ts` runs App's own
   frames with and without them. They load by `import()` after Play (`App.loadOthers`), and only on a hub
-  that has the room; without one the game asks for nothing.
+  that has the room; without one the game asks for nothing. Waving at them and "Players nearby"
+  (`src/app/greeting.ts`) are part of the same chunk; a user id is never shown or logged.
 - `vendor/hub-sdk` comes from `metaverse-hub`. Follow `vendor/hub-sdk/VENDOR.md` to update it, and
   never edit its files by hand. The game imports only the lean `/feedback`, `/core`, `/progress` and
   `/realtime` entries (`/progress` is `createProgressStore`, for the hub account's save in
@@ -90,7 +91,8 @@ those alone). By hand: it needs a real GPU, and it measures rather than asserts.
 `node tests/e2e/others.mjs` puts twelve pretended players into the running game, in the open valley and in
 the Bellmere market, and checks how they stand, walk, ride and go and that the frame keeps to 200 draw
 calls. By hand, before a PR that changes them or the painted crowd (`--gpu` for the machine's own GPU,
-`--shots <folder>` for pictures).
+`--shots <folder>` for pictures). `node tests/e2e/greet.mjs` waves at such players and goes through
+"Players nearby" by touch, pad and keys at five screen sizes (same options, and `--only 568x320`).
 
 Two performance runs are by hand, not in `test:e2e` or CI (`docs/qa/2026-12-11-pacha-perf.md`).
 `npm run test:e2e:busy` stands in the Bellmere market with every crowd and animal cap filled, on

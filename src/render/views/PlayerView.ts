@@ -235,7 +235,7 @@ export class PlayerView {
 
   /** A wave at another player, as they see it too (OtherPlayers.ts). Only for show: anything the arms have to do ends it. */
   wave(): void {
-    if (this.animator?.has('victory')) this.waveT = 0;
+    this.waveT = 0;
   }
 
   /** Throwing something by hand: the arm goes back, swings, or drops again. Only for show, like the thing itself. */
