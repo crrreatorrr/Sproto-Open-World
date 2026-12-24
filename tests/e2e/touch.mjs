@@ -194,6 +194,7 @@ async function titleWords(p, what, sizes) {
     const out = await p.page.evaluate(() => {
       const out = [], title = document.querySelector('#screen-title'), name = (e) => `"${e.textContent.slice(0, 24)}"`;
       const words = [...title.querySelectorAll('.save-notice, .hub-chip')], others = [...title.querySelectorAll('.list .btn, .shrine-logo')];
+      if (!title.querySelector('.save-notice')) out.push('there are no words');
       for (const w of words) {
         const a = w.getBoundingClientRect();
         if (a.top < 0 || a.left < 0 || a.right > innerWidth || a.bottom > innerHeight || w.scrollHeight > w.clientHeight + 1) out.push(`${name(w)} is cut off`);
