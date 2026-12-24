@@ -198,6 +198,41 @@ describe('the Hub items button', () => {
     now.mockRestore();
   });
 
+  it('the wait counts from when they are drawn: a finger on the menu puts that off, and so does a visit that settles', () => {
+    let owner: 'pending' | 'device' = 'device';
+    const { menus, nav, actions } = makeMenus(() => owner);
+    const signIn = vi.fn();
+    Object.assign(actions, { signIn });
+    const now = vi.spyOn(performance, 'now').mockReturnValue(5000);
+    nav.reset(menus.title);
+    const draw = nav.refresh;
+    nav.refresh = () => {};
+    menus.setHub({ ...chip, owner, signIn: 'Sign in' });
+    now.mockReturnValue(9000);
+    draw();
+    nav.refresh = draw;
+    now.mockReturnValue(9200);
+    press(menus.title, 'Sign in');
+    expect(signIn).not.toHaveBeenCalled();
+    now.mockReturnValue(9400);
+    press(menus.title, 'Sign in');
+    expect(signIn).toHaveBeenCalledTimes(1);
+    // Known while the visit still settles, and drawn as it has.
+    owner = 'pending';
+    menus.setHub({ ...chip, owner, signIn: 'Sign in' });
+    expect(labels(menus.title)).not.toContain('Sign in');
+    now.mockReturnValue(20_000);
+    owner = 'device';
+    menus.setHub({ ...chip, owner, signIn: 'Sign in' });
+    now.mockReturnValue(20_200);
+    press(menus.title, 'Sign in');
+    expect(signIn).toHaveBeenCalledTimes(1);
+    now.mockReturnValue(20_400);
+    press(menus.title, 'Sign in');
+    expect(signIn).toHaveBeenCalledTimes(2);
+    now.mockRestore();
+  });
+
   it('comes in without moving the focus from the button it is on', () => {
     const { menus, nav } = makeMenus(() => 'account');
     menus.setHub(chip);
