@@ -34,7 +34,7 @@ export function goodMessage(op: number, text: string): boolean {
 
 export const userId = (n: number): string => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 
-interface Member { user: string; who: Presence; slot: number; settings: { class: number; show: number; slow: number } | null; pose: number[] | null; hidden: boolean; seen: Set<number> | null }
+interface Member { user: string; who: Presence; slot: number; settings: { class: number; show: number; slow: number } | null; pose: number[] | null; moved: boolean; hidden: boolean; seen: Set<number> | null }
 export interface Heard { user: string; op: number; body: unknown; good: boolean }
 
 export class PretendRoom {
@@ -61,7 +61,7 @@ export class PretendRoom {
         this.d = d;
         for (const w of who) {
           const slot = this.slots++;
-          this.members.set(w.userId, { user: w.userId, who: w, slot, settings: null, pose: null, hidden: true, seen: null });
+          this.members.set(w.userId, { user: w.userId, who: w, slot, settings: null, pose: null, moved: false, hidden: true, seen: null });
           d.broadcast(11, { v: 1, you: slot }, [w]);
         }
       },
@@ -117,7 +117,10 @@ export class PretendRoom {
     if (op === 1) {
       m.hidden = body === 0;
       if (body === 0) m.seen = null;
-      else m.pose = body as number[];
+      else {
+        m.moved ||= JSON.stringify(m.pose) !== text;
+        m.pose = body as number[];
+      }
     }
     if (op === 3 && this.alive) {
       const to = [...this.members.values()].find((x) => x.slot === (body as { to: number }).to);
@@ -136,8 +139,10 @@ export class PretendRoom {
       const del = [...before].filter((s) => !near.some((x) => x.slot === s));
       m.seen = new Set(near.map((x) => x.slot));
       if (first || add.length || del.length) this.d!.broadcast(12, { t: this.t, ...(first ? { all: 1 } : {}), add, del }, [m.who]);
-      const p = near.filter((x) => before.has(x.slot)).map((x) => [x.slot, ...x.pose!]);
+      // A pose that stays the same is not said again.
+      const p = near.filter((x) => x.moved && before.has(x.slot)).map((x) => [x.slot, ...x.pose!]);
       if (p.length) this.d!.broadcast(13, { t: this.t, p }, [m.who]);
     }
+    for (const m of all) m.moved = false;
   }
 }

@@ -45,6 +45,12 @@ const BULL_DRAWS = 4;
  */
 const ROOM_GOES = 120;
 const ROOM_COMES = 10;
+/**
+ * It comes back up to this much less than there is, and the rest of it once there has been more for so long (s):
+ * a place that takes a few draw calls more and less in turn makes nobody blink.
+ */
+const ROOM_LESS = 4;
+const ROOM_HOLDS = 5;
 /** Somebody drawn already counts as this much nearer, so that two at the same distance do not take turns (m). */
 const STAY = 3;
 
@@ -58,6 +64,8 @@ const EYE = 1.1;
  * further away is somewhere else.
  */
 const FOLLOW = 14;
+/** For so long after a flight they may be as far ahead as in it: the last steps of a fast landing are still to go (s). */
+const LANDS = 0.3;
 /** Feet this close to the terrain are put on it: between two positions the ground is not a straight line (m). */
 const ON_GROUND = 0.35;
 /** How fast somebody comes down of whose jump nothing more is heard (m/s). */
@@ -313,6 +321,7 @@ class Figure {
   private bullShown = 0;
   private placed = false;
   private jumps = 0;
+  private sinceFlight = Infinity;
   private yaw = 0;
   private legs = 0;
   private rise = 0;
@@ -405,7 +414,9 @@ class Figure {
     if (rides && !this.bull) this.bull = stable.take();
 
     // Somewhere else all of a sudden: fade out where they were, then in where they are.
-    const far = Math.hypot(now.x - this.at.x, now.z - this.at.z) > jumpSpeed(now.anim) * (1 / FOLLOW + dt);
+    this.sinceFlight = now.anim === ANIM.fly ? 0 : this.sinceFlight + dt;
+    const most = jumpSpeed(this.sinceFlight < LANDS ? ANIM.fly : now.anim);
+    const far = Math.hypot(now.x - this.at.x, now.z - this.at.z) > most * (1 / FOLLOW + dt);
     const leaps = this.placed && (now.jumps !== this.jumps || far);
     const wait = rides && !this.bull?.ready;
     const eye = Math.hypot(this.at.x - camera.x, this.at.y + 1 - camera.y, this.at.z - camera.z) < EYE;
@@ -693,6 +704,8 @@ export class OtherPlayers {
   private readonly frustum = new THREE.Frustum();
   private readonly matrix = new THREE.Matrix4();
   private readonly eye = new THREE.Vector3();
+  /** For how long there has been more room than they have (s). */
+  private more = 0;
   /** Draw calls they may take now. At first, and in another place, as many as there are. */
   private room: number | null = null;
 
@@ -706,8 +719,7 @@ export class OtherPlayers {
 
   /** Draw these people (`PresenceRoom.people`). An empty list lets everybody fade out. */
   update(dt: number, people: readonly Person[], f: OthersFrame): void {
-    const spare = THREE.MathUtils.clamp(f.spare ?? DRAWS, 0, DRAWS);
-    this.room = this.room === null ? spare : THREE.MathUtils.clamp(spare, this.room - ROOM_GOES * dt, this.room + ROOM_COMES * dt);
+    this.room = this.roomNow(dt, f.spare ?? Infinity);
     // The names are one more.
     const room = this.room - (this.labels ? 1 : 0), chosen = this.choose(people, f, room);
     for (const [person, figure] of this.figures) {
@@ -772,6 +784,17 @@ export class OtherPlayers {
     this.shared.ghosts.dispose();
     this.labels?.dispose();
     this.root.removeFromParent();
+  }
+
+  /** The draw calls they may take in this frame, of which the rest of the picture leaves `spare`. */
+  private roomNow(dt: number, spare: number): number {
+    const had = this.room;
+    // A frame that cannot say changes nothing.
+    if (Number.isNaN(spare)) return had ?? DRAWS;
+    this.more = had !== null && spare > had ? this.more + dt : 0;
+    if (had === null) return THREE.MathUtils.clamp(spare, 0, DRAWS);
+    const goal = this.more > ROOM_HOLDS ? spare : Math.min(spare, Math.max(had, spare - ROOM_LESS));
+    return THREE.MathUtils.clamp(THREE.MathUtils.clamp(goal, 0, DRAWS), had - ROOM_GOES * dt, had + ROOM_COMES * dt);
   }
 
   /** The draw calls of somebody without their shadow, now or as soon as they are drawn. */

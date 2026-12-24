@@ -1,7 +1,7 @@
 import type { ClassId } from '../../content/classes';
 import { newMoment, RoomClock, Track, type Moment } from './buffer';
 import {
-  classNumber, FORMAT_VERSION, HIDE, JOIN_RPC, OP, readGreeted, readHello, readMoves, readNear, readOut, retryAfterError, retryAfterOut, retryDelay,
+  ANIM, classNumber, FORMAT_VERSION, HIDE, JOIN_RPC, OP, readGreeted, readHello, readMoves, readNear, readOut, retryAfterError, retryAfterOut, retryDelay,
   type Entry, type Pose, type Retry, type Settings,
 } from './protocol';
 
@@ -93,6 +93,12 @@ export interface RoomOptions {
 /** A pose goes out this often while something changes, and this often to say that you are still there. */
 const POSE_MS = 200;
 const STILL_MS = 2000;
+/**
+ * And this often in the air, where a jetpack holds one place for many seconds. The room passes on only what
+ * changes, and the others let somebody down of whom they hear nothing (./buffer.ts `HANGS`): so it goes out
+ * turned by one step (1.4 degrees) and back in turn, which moves nothing and which they do not show.
+ */
+const HOVER_MS = 1000;
 /** A frame longer than this was a page that slept, and lateness is not measured for a while after it. */
 const SLEPT_MS = 1000;
 const EXCUSE_MS = 2000;
@@ -100,6 +106,7 @@ const EXCUSE_MS = 2000;
 const GREET_MS = 3000;
 
 const same = (a: Pose | null, b: Pose): boolean => !!a && a.every((v, i) => v === b[i]);
+const aStepOn = ([x, y, z, yaw, anim]: Pose): Pose => [x, y, z, (yaw + 1) & 255, anim];
 
 export class PresenceRoom {
   private readonly now: () => number;
@@ -119,7 +126,9 @@ export class PresenceRoom {
   /** `SETTINGS` and a pose are owed: after every join and rejoin nobody sees you before both. */
   private owed = true;
   private settings: Settings | null = null;
+  /** The last pose told, and whether it went out turned (`HOVER_MS`). */
   private sent: Pose | null = null;
+  private turned = false;
   private sentAt = -Infinity;
   private nextPose = -Infinity;
   private greetedAt = -Infinity;
@@ -276,9 +285,11 @@ export class PresenceRoom {
       if (!match.send(OP.SETTINGS, settings)) return;
       this.settings = settings;
     }
-    const first = this.owed || this.hidden;
-    if (!first && now < (same(this.sent, f.pose) ? this.sentAt + STILL_MS : this.nextPose)) return;
-    if (!match.send(OP.POSE, f.pose)) return;
+    const first = this.owed || this.hidden, still = !first && same(this.sent, f.pose), hovers = still && f.pose[4] === ANIM.jump;
+    if (!first && now < (still ? this.sentAt + (hovers ? HOVER_MS : STILL_MS) : this.nextPose)) return;
+    const turned = hovers && !this.turned;
+    if (!match.send(OP.POSE, turned ? aStepOn(f.pose) : f.pose)) return;
+    this.turned = turned;
     this.owed = this.hidden = false;
     this.sent = f.pose;
     this.sentAt = now;

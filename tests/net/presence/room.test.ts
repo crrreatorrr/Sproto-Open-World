@@ -1,6 +1,6 @@
 import type { HubRealtime } from '@metaverse/hub-sdk/realtime';
 import { describe, expect, it, vi } from 'vitest';
-import { OP } from '../../../src/net/presence/protocol';
+import { ANIM, OP, type Pose } from '../../../src/net/presence/protocol';
 import { placeOf, PresenceRoom, type Person, type PresenceLine, type PresenceMatch, type RoomFrame, type Whereabouts } from '../../../src/net/presence/room';
 import { PretendRoom, userId } from './pretendRoom';
 
@@ -199,6 +199,55 @@ describe('telling where you are', () => {
     g.frames(20);
     await hub.tick();
     expect(hub.take(ME, 1)).toEqual([[30000, 1350, 5800, 64, 2]]);
+  });
+
+  it('in the air without moving once a second, turned by one step and back: only what changes reaches the others', async () => {
+    const hub = new PretendRoom(), g = new Game(hub), up: Pose = [25600, 2010, 5800, 255, ANIM.jump];
+    await g.play(400, { pose: up });
+    hub.take(ME);
+    g.frames(10_000);
+    await hub.tick();
+    const told = hub.take(ME, OP.POSE) as Pose[];
+    expect(told.length).toBeGreaterThanOrEqual(9);
+    expect(told.length).toBeLessThanOrEqual(10);
+    told.forEach((pose, i) => expect(pose, String(i)).toEqual([25600, 2010, 5800, i % 2 ? 255 : 0, ANIM.jump]));
+    // Whoever pauses up there says nothing, and what changes is told at once and as it is.
+    await g.play(5000, { place: 'paused' });
+    expect(hub.take(ME)).toEqual([]);
+    g.frames(20, { place: 'here', pose: [25600, 2009, 5800, 255, ANIM.jump] });
+    await hub.tick();
+    expect(hub.take(ME)).toEqual([[OP.POSE, [25600, 2009, 5800, 255, ANIM.jump]]]);
+  });
+
+  it('so the others see somebody up there for as long as they play, and no longer', async () => {
+    for (const light of [false, true]) {
+      const hub = new PretendRoom(true), a = new Game(hub), b = new Game(hub, YOU);
+      a.frame.light = light;
+      b.frame.pose = [25700, 2010, 5900, 64, ANIM.jump];
+      const both = async (ms: number, each: (now: Person['now']) => void = () => {}) => {
+        for (let i = 0; i < ms / 200; i++) {
+          a.frames(200);
+          b.frames(200);
+          await hub.tick();
+          if (a.room.people[0]) each(a.room.people[0].now);
+        }
+      };
+      await both(3000);
+      let frames = 0;
+      const yaws = new Set<number>();
+      await both(16_000, (now) => {
+        frames++;
+        yaws.add(now.yaw);
+        expect(now).toMatchObject({ y: 20.1, anim: ANIM.jump, hangs: false, jumps: 0 });
+      });
+      expect(frames).toBe(80);
+      // And nobody sees them turn to and fro for it.
+      expect(yaws.size).toBe(1);
+      b.frame.place = 'paused';
+      let hangs = 0;
+      await both(5000, (now) => void (now.hangs && hangs++));
+      expect(hangs).toBeGreaterThan(5);
+    }
   });
 
   it('five times a second with any screen, not four and a half', async () => {
