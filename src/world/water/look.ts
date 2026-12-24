@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { SLOPE_RANGE } from './features';
 import { GAPS } from './sheet';
+import { waveMap } from './waveMap';
 
 /**
  * What every water material shares: the ripple grid's texture, the painted grain the streaks and foam
@@ -15,6 +16,9 @@ function still(): THREE.DataTexture {
 }
 export const STILL = still();
 
+/** Rocks and falls the rivers and pools can draw foam round at once. */
+export const STIRS = 8;
+
 export const waterLook = {
   uRipple: { value: STILL as THREE.Texture },
   /** The grid's corner (x, z), 1 / its size, and the height of the water it covers. */
@@ -23,11 +27,24 @@ export const waterLook = {
   uFar: { value: STILL as THREE.Texture },
   uFarBox: { value: new THREE.Vector4(0, 0, 0, -1e6) },
   uGrain: { value: STILL as THREE.Texture },
+  /** Waves, cells and lumps in one small tile (`makeWaves`). */
+  uWaves: { value: STILL as THREE.Texture },
+  /** The haze over the water, as fogColor has it above: under water that is the murk's. */
+  uHaze: { value: new THREE.Color(1, 1, 1) },
+  /** 1, or 0 on low quality: whether to draw the finest layer of everything. */
+  uFine: { value: 1 },
+  /** What stands or falls in the water near by (x, y, z), and how wide it is (m): a fall's foot, or, less than 0, a rock. */
+  uStirs: { value: Array.from({ length: STIRS }, () => new THREE.Vector4()) },
   /** Bodies in falling water: the place and radius of the gap each leaves (sheet.ts). */
   uGaps: { value: Array.from({ length: GAPS }, () => new THREE.Vector4(0, -1e6, 0, 0)) },
   /** The last thing to drop into a well: where (x, z), how many seconds ago, and how hard (0: nothing yet). */
   uHit: { value: new THREE.Vector4() },
 };
+
+/** Make the waves, once, for the first water there is, as fountains and falls show before the engine has loaded. They are never thrown away. */
+export function makeWaves(): void {
+  if (waterLook.uWaves.value === STILL) waterLook.uWaves.value = waveMap();
+}
 
 /** Something drops into the water at a point in the world, `size` 0 to 1. The water engine answers, once it runs. */
 export const waterHit: { splash: ((x: number, y: number, z: number, size: number) => void) | null } = { splash: null };
@@ -58,6 +75,28 @@ vec4 rippleIn(sampler2D grid, vec4 box, vec3 w) {
   return vec4((t.xy - 128.0) / 127.0 * ${SLOPE_RANGE.toFixed(2)}, t.z / 255.0, (t.w - 128.0) / 127.0) * inside;
 }
 vec4 rippleAt(vec3 w) { return rippleIn(uRipple, uRippleBox, w) + rippleIn(uFar, uFarBox, w); }`;
+
+/**
+ * `wavesAt(place)`: the slope of some small waves along x and z (-1 to 1), the edges of the cells between them
+ * (0 to 1: light through ripples, or the lace that foam makes), and their height (0 to 1). It repeats every 1.
+ */
+export const WAVES_GLSL = `
+uniform sampler2D uWaves;
+uniform float uFine;
+vec4 wavesAt(vec2 at) {
+  vec4 t = texture2D(uWaves, at);
+  return vec4((t.xy * 255.0 - 128.0) / 127.0, t.zw);
+}`;
+
+/**
+ * `skyIn(up, haze)`: what a level pool mirrors where the ray goes up by `up` (0 to 1): the far bank, then the bright
+ * sky over it, then the blue overhead. All of it is made from the fog's colour, so storms, dreams and caves follow.
+ */
+export const SKY_GLSL = `
+vec3 skyIn(float up, vec3 haze) {
+  vec3 low = mix(haze * vec3(0.20, 0.42, 0.42), haze * vec3(0.84, 0.97, 1.02), smoothstep(0.05, 0.24, up));
+  return mix(low, haze * vec3(0.30, 0.60, 0.88), smoothstep(0.24, 0.80, up));
+}`;
 
 /** `roundGaps(p)`: how far to move the drop at p so that it flows round the bodies in its way. */
 export const GAPS_GLSL = `

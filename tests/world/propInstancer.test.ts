@@ -107,6 +107,28 @@ describe('the prop instancer draws what the camera can see, at each prop\'s own 
     expect(count(p, 'fern:near')).toBe(0);
   });
 
+  it.each([[400, 'drawn by itself'], [2, 'drawn with others like it']])('a fountain casts the shadow of its stone, not of its water (room for %i, %s)', async (capacity) => {
+    const h = host(), named = (name: string) => Object.assign(new THREE.MeshStandardMaterial(), { name });
+    h.load = () => {
+      const g = new THREE.Group(), pool = new THREE.CylinderGeometry(2, 2, 0.1, 12);
+      // Streams as the models have them: thin strips that come down into the pool.
+      const stream = new THREE.PlaneGeometry(0.1, 1.6, 1, 8).translate(0.8, 0.85, 0);
+      for (const name of ['uv1', 'uv2']) for (const part of [pool, stream]) part.deleteAttribute(name);
+      g.add(new THREE.Mesh(new THREE.BoxGeometry(5, 3, 5), named('stone')), new THREE.Mesh(pool, named('fx_water_spring')), new THREE.Mesh(stream, named('fx_water_spring')));
+      return Promise.resolve(g);
+    };
+    const p = new PropInstancer({ spring: { ...KINDS.house, path: 'spring_fountain.glb', lod1Path: undefined, capacity } }, h);
+    p.configure(RINGS, SCALE);
+    p.addCell(0, 0, { cx: 0, cz: 0, props: { spring: [32, 0, 12, 0, 1] } });
+    await settle(p, camera(32, 1, 32, 400));
+    expect(count(p, 'spring:near')).toBe(1);
+    const meshes = p.root.children.filter((m) => m.visible) as THREE.Mesh[], isWater = (m: THREE.Mesh) => (m.material as THREE.Material).name.startsWith('fx_water');
+    expect(meshes.some((m) => m.name.startsWith('batch:'))).toBe(capacity === 2);
+    expect(meshes.filter(isWater).length).toBeGreaterThan(1);
+    for (const m of meshes) expect(m.castShadow, m.name).toBe(!isWater(m));
+    expect(meshes.some((m) => m.castShadow)).toBe(true);
+  });
+
   it('only props near the camera are in the one set that casts shadows', async () => {
     const { p } = await world();
     await settle(p, camera(32, 1, 32, 400));

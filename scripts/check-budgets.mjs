@@ -186,7 +186,9 @@ const rows = [
   ['deferred animal animation (gzip)', jsGz(chunks('animalRig')) || Infinity, 4 * KiB],
   ['deferred crowd and resident motion (gzip)', jsGz(chunks('AmbientCrowd', 'residentMotion')) || Infinity, 9 * KiB],
   ['deferred game menu code (gzip)', jsGz(chunks('gameMenu')), 14 * KiB],
-  ['deferred water engine and the things to throw into it (gzip)', jsGz(chunks('WaterEngine')) || Infinity, 27 * KiB],
+  // Raised from 27 KiB to 30 KiB (2026-12-24, livelier water): the rivers' shader took on the sky, the light on the
+  // bed, the shore and the foam round rocks, and the map of waves it reads is made here, not downloaded.
+  ['deferred water engine and the things to throw into it (gzip)', jsGz(chunks('WaterEngine')) || Infinity, 30 * KiB],
   ['deferred world views code (gzip)', jsGz(chunks('lateViews')), 24 * KiB],
   ['deferred hub feedback code (gzip)', jsGz(chunks('feedback', 'modern-screenshot')), 24 * KiB],
   ['deferred Hub items screen (gzip)', jsGz(chunks('hubItems')) || Infinity, 5 * KiB],

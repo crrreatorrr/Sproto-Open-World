@@ -3,7 +3,7 @@ import { Gaps, inSheet, leanOf } from '../../src/world/water/sheet';
 import type { FallFoot } from '../../src/world/water/Spray';
 
 /** Ten metres of water, six wide: its crest hangs 2 m in front of its foot. */
-const FALL: FallFoot = { x: 0, y: 5, z: 0, width: 6, drop: 10, ax: 1, az: 0, lean: [0, 1, 2] };
+const FALL: FallFoot = { x: 0, y: 5, z: 0, width: 6, drop: 10, ax: 1, az: 0, lean: [0, 1, 2], drawn: [0, 1, 2] };
 
 describe('a waterfall’s sheet', () => {
   it('hangs where its model has it, at every height', () => {
@@ -70,6 +70,13 @@ describe('gaps in it', () => {
     expect([x, y]).toEqual([0.5, 10]);
     expect(z).toBeCloseTo(1, 5);
     expect(r).toBeGreaterThan(0.6);
+  });
+
+  it('open in the water that is drawn, where that hangs clear of the model’s own', () => {
+    const { gaps, open } = setup();
+    gaps.hold(1, 0.5, 10, 1.6, 0.3, { ...FALL, drawn: [0.3, 1.3, 2.3] });
+    gaps.frame(1 / 60);
+    expect(open()[0][2]).toBeCloseTo(1.3, 5);
   });
 
   it('a fifth body takes the place of the one longest gone', () => {

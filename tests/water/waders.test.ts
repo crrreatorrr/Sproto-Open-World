@@ -143,7 +143,7 @@ describe('walking in water', () => {
   });
 
   it('opens a waterfall round whoever stands under it, and splashes off their head', () => {
-    const w = setup(0.4), fall: FallFoot = { x: 32, y: LEVEL, z: 32, width: 6, drop: 10, ax: 1, az: 0, lean: [0, 0] };
+    const w = setup(0.4), fall: FallFoot = { x: 32, y: LEVEL, z: 32, width: 6, drop: 10, ax: 1, az: 0, lean: [0, 0], drawn: [0, 0] };
     w.run(0.3, 0, 0, [fall]);
     expect(w.slots.some((s) => s.w > 0.4 && Math.abs(s.x - 32) < 0.1)).toBe(true);
     expect(w.spray.splash.mock.calls.some((c) => (c[1] as number) > LEVEL + 1)).toBe(true);
