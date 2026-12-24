@@ -165,12 +165,15 @@ function joinRiver(r: River, wide: River): void {
   }
 }
 
+/** The depth where the bank has risen clear of the water (m): no corner is cut drier. */
+export const DRY = -0.4;
+
 /** Depth of water `d` metres from the middle of a river or a pool; negative where the bank stands above it. */
 export function depthAcross(body: River | Pond, d: number): number {
   // The bake's own shapes: a bowl for the bed, then the bank up to at least 0.4 m over the surface.
   const [edge, dish] = body.kind === 'river' ? [body.half, 0.5] : [body.r, 0.7];
   if (d < edge) return body.depth * (1 - dish * (d / edge) ** 2);
   const at = body.depth * (1 - dish);
-  return at - (at + 0.4) * smooth(0, 1, (d - edge) / body.bank);
+  return at + (DRY - at) * smooth(0, 1, (d - edge) / body.bank);
 }
 

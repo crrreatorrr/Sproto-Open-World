@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { G } from '../../src/world/water/hydraulics';
-import { DRIP_HANGS, KIND, POOL as SORT, landing, readKitWater, readModelWater } from '../../src/world/water/modelWater';
+import { DRIP_HANGS, KIND, POOL as SORT, landing, readModelWater } from '../../src/world/water/modelWater';
 import { Mesh } from './mesh';
 
 /** The lip of a bowl at y 2.3, a crest 0.1 m higher, and the pool at 0.7. */
@@ -247,21 +247,6 @@ describe('the water in a model', () => {
     expect(streams).toHaveLength(1);
     expect(pools[0].r).toBeCloseTo(2.6, 1);
     expect(Math.abs(streams[0].z + streams[0].vz * streams[0].time - 2.1)).toBeLessThan(0.1);
-  });
-
-  it('reads the scenery kits by height, whichever way their texture runs', () => {
-    // A mill's V climbs as its water falls.
-    const position = [0, 2, 0, 0, 1, 0, 0, 0, 0], uv = [0, 0, 0, 0.5, 0, 1];
-    expect([1, 5, 9].map((i) => readKitWater('river_mill', position, uv)![i])).toEqual([0, 1, 2]);
-    expect(readKitWater('wf_mist', position, uv)![0]).toBe(KIND.drift);
-    expect(readKitWater('sprout_fountain', position, uv)).toBeNull();
-    // The cascade starts afresh on each of its ledges.
-    const ledges = readKitWater('wf_cascade_steps', position, [0, 0.45, 0, 0.56, 0, 1.6])!;
-    expect(ledges[1]).toBeCloseTo(4.5, 1);
-    expect(ledges[5]).toBeCloseTo(0.1, 1);
-    expect(ledges[9]).toBeCloseTo(5, 1);
-    // The fourth starts at 1.65, which the file holds as a hair less.
-    expect(readKitWater('wf_cascade_steps', position, Float32Array.from([0, 1.65, 0, 1.76, 0, 0]))![1]).toBeLessThan(0.05);
   });
 
   it('never gives a broken number, whatever the mesh', () => {

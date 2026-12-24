@@ -52,11 +52,13 @@ const shell = gz(path.join(DIST, 'index.html')) + entry.reduce((n, f) => n + gz(
 // (render/placeholderLoader.ts) load after Play, on their first use. The sound runtime
 // (audio/SoundRuntime.ts: mixer, engine, music, combat and world sound) loads while the title shows,
 // and nothing waits for it (docs/audio/SOUND_ARCHITECTURE.md §3.2). The touch controls (src/ui/touch)
-// load only once a finger is in use. The Hub items screen (src/app/hubItems.ts) loads when a hub visit
-// has items, and what is worn of them (src/render/looks) in play, the first time something is.
+// load only once a finger is in use. The other players (render/views/OtherPlayers.ts, with their room,
+// src/net/presence) will load after Play; nothing imports them yet. The Hub items screen
+// (src/app/hubItems.ts) loads when a hub visit has items, and what is worn of them (src/render/looks) in
+// play, the first time something is.
 // A chunk by its exact name stem: `<stem>-<8-char hash>.js`, so `feedback` isn't also `feedbackFoo`.
 const chunks = (...stems) => new RegExp(`^(?:${stems.join('|')})-[A-Za-z0-9_-]{8}\\.js$`);
-const optional = chunks('PvpArenaMode', 'DungeonView', 'AmbientLife', 'animalRig', 'AmbientCrowd', 'residentMotion', 'gameMenu', 'lateViews', 'feedback', 'modern-screenshot', 'JetpackModel', 'ExpansionContent', 'ExpansionPlaceholders', 'SoundRuntime', 'WaterEngine', 'TouchControls', 'arenaTouch', 'TouchSurface', 'hubItems', 'HubLooks');
+const optional = chunks('PvpArenaMode', 'DungeonView', 'AmbientLife', 'animalRig', 'AmbientCrowd', 'residentMotion', 'gameMenu', 'lateViews', 'feedback', 'modern-screenshot', 'JetpackModel', 'ExpansionContent', 'ExpansionPlaceholders', 'SoundRuntime', 'WaterEngine', 'TouchControls', 'arenaTouch', 'TouchSurface', 'OtherPlayers', 'hubItems', 'HubLooks');
 const jsGz = (re) => files.filter((f) => f.endsWith('.js') && re.test(f)).reduce((n, f) => n + gz(path.join(build, f)), 0);
 const allJs = files.filter((f) => f.endsWith('.js') && !optional.test(f)).reduce((n, f) => n + gz(path.join(build, f)), 0);
 const lifeJs = jsGz(chunks('AmbientLife'));
@@ -184,11 +186,15 @@ const rows = [
   ['deferred animal animation (gzip)', jsGz(chunks('animalRig')) || Infinity, 4 * KiB],
   ['deferred crowd and resident motion (gzip)', jsGz(chunks('AmbientCrowd', 'residentMotion')) || Infinity, 9 * KiB],
   ['deferred game menu code (gzip)', jsGz(chunks('gameMenu')), 14 * KiB],
-  ['deferred water engine and the things to throw into it (gzip)', jsGz(chunks('WaterEngine')) || Infinity, 27 * KiB],
+  // Raised from 27 KiB to 30 KiB (2026-12-24, livelier water): the rivers' shader took on the sky, the light on the
+  // bed, the shore and the foam round rocks, and the map of waves it reads is made here, not downloaded.
+  ['deferred water engine and the things to throw into it (gzip)', jsGz(chunks('WaterEngine')) || Infinity, 30 * KiB],
   ['deferred world views code (gzip)', jsGz(chunks('lateViews')), 24 * KiB],
   ['deferred hub feedback code (gzip)', jsGz(chunks('feedback', 'modern-screenshot')), 24 * KiB],
   ['deferred Hub items screen (gzip)', jsGz(chunks('hubItems')) || Infinity, 5 * KiB],
   ['deferred looks from other games (gzip)', jsGz(chunks('HubLooks')) || Infinity, 8 * KiB],
+  // Not in the build until App loads it: then a build without the chunk must fail (`|| Infinity`).
+  [`deferred other players (gzip)${files.some((f) => chunks('OtherPlayers').test(f)) ? '' : ': not in the build yet'}`, jsGz(chunks('OtherPlayers')), 24 * KiB],
   // A build without the chunk would mean the sound runtime went back on the critical path: that fails.
   // Raised from 40 KiB to 48 KiB (2026-12-14, audio architecture pass): the chunk measured 41 KiB at
   // the overhaul's commit and 43.9 KiB after the pass (spatial voices and terrain occlusion, the music

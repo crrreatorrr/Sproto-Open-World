@@ -104,6 +104,8 @@ const DEFERRED = [
   'app/hubItems.ts', 'ui/hubItems.ts', 'hub/items.ts', 'render/looks/HubLooks.ts', 'render/looks/KennelPup.ts', 'render/looks/PupPath.ts', 'render/looks/SpeedTrail.ts', 'render/looks/WarlockRobe.ts',
   // The sound runtime: mixer, engine and the music, combat and world plugins (AudioManager.load).
   'audio/SoundRuntime.ts',
+  // The other players and their room (nothing in the game loads them yet).
+  'render/views/OtherPlayers.ts', 'net/presence/room.ts', 'net/presence/buffer.ts', 'net/presence/protocol.ts',
 ];
 
 describe('architecture', () => {
