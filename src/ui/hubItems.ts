@@ -1,6 +1,7 @@
 import { HUB_ITEMS_NAME } from '../hub/config';
 import type { HubItems, ItemRow, WearResult } from '../hub/items';
 import { touchBack, type MenuNav, type Screen } from './MenuNav';
+import './hubItems.css';
 
 /** Why a change was not saved, or is not known to be. */
 const NOT_SAVED: Readonly<Record<Exclude<WearResult, 'saved'>, string>> = {

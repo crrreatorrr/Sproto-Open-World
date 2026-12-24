@@ -20,8 +20,8 @@ const APPEAR = 0.28;
 const GROUND_NEAR = 0.6;
 /** Its owner is this far off (m), in the air mostly: it waits out of sight until there is ground to run on. */
 const LOST = 14;
-/** Water deeper than this carries it (m). */
-const SWIM = 0.17;
+/** Water deeper than this carries it (m): its back and its head stay out. */
+const SWIM = 0.3;
 
 const COAT = 0xc8843f, CREAM = 0xf4e6c8, EAR = 0x7a4a22, NOSE = 0x1c1512, COLLAR = 0xc93636, TAG = 0xf0c548;
 

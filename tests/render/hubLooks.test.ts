@@ -233,6 +233,14 @@ describe('the Kennel Pup', () => {
     expect(pup.root.visible).toBe(false);
   });
 
+  it('walks through a puddle and swims where it is deep, its back above the water', () => {
+    const pup = new KennelPup(), at = new THREE.Vector3();
+    walk(pup, at, 3, 2, { water: 0.2 });
+    expect(pup.root.position.y).toBeCloseTo(0, 2);
+    walk(pup, at, 3, 2, { water: 1.2 });
+    expect(1.2 - pup.root.position.y).toBeCloseTo(0.3, 1);
+  });
+
   it('waits out of sight while its owner flies away', () => {
     const pup = new KennelPup(), at = new THREE.Vector3();
     walk(pup, at, 2, 5);

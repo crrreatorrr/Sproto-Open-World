@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 /** The cloth's colour, and the hem's: where the cloth ends, at the neck, the wrists and the ankles. */
-const CLOTH = new THREE.Color(0x5b2ac4);
+const CLOTH = new THREE.Color(0x7433cc);
 const HEM = new THREE.Color(0xe8a020);
 
 /** The bones the robe leaves bare. All four player bodies have them, with Mixamo's prefix or without. */
@@ -11,13 +11,13 @@ const HIPS = /^(mixamorig:?)?hips$/i;
 /**
  * A plain multiply, as a staff's tint, turns the wizard's black cloth and the blue shirt black. So the
  * robe keeps the light and the dark that are painted there and gives them its own colour. `vColor`: how
- * much of the vertex is cloth, and how much is hem.
+ * much of the vertex is cloth, and how much is hem: both end in an edge, as cloth does.
  */
 const TINT = /* glsl */ `
 #include <map_fragment>
 float robeShade = sqrt(max(max(diffuseColor.r, diffuseColor.g), diffuseColor.b));
-vec3 robeCloth = mix(vec3(${CLOTH.toArray().map((n) => n.toFixed(4)).join(', ')}), vec3(${HEM.toArray().map((n) => n.toFixed(4)).join(', ')}), vColor.g);
-diffuseColor.rgb = mix(diffuseColor.rgb, robeCloth * (0.38 + 1.05 * robeShade), vColor.r);
+vec3 robeCloth = mix(vec3(${CLOTH.toArray().map((n) => n.toFixed(4)).join(', ')}), vec3(${HEM.toArray().map((n) => n.toFixed(4)).join(', ')}), smoothstep(0.5, 0.62, vColor.g));
+diffuseColor.rgb = mix(diffuseColor.rgb, robeCloth * (0.48 + 0.95 * robeShade), smoothstep(0.35, 0.65, vColor.r));
 `;
 
 /** A body in its robe: the mesh as it was, and what the robe puts in its place. */

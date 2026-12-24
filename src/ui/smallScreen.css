@@ -165,6 +165,8 @@
 /* Seven buttons of a finger's size are taller than the smallest phone: they stand in two columns there. */
 @media (pointer: coarse) and (max-height: 380px) and (min-aspect-ratio: 1/1) {
   #screen-title .list:has(> :nth-child(7)) { display: grid; grid: repeat(4, auto) / auto-flow 1fr; width: max(48%, 300px); }
+  /* The account's line breaks beside them. */
+  #screen-title:has(.list > :nth-child(7)) .hub-chip { max-width: calc(100% - max(48%, 300px) - max(3.7%, var(--notch-r)) - max(12px, var(--notch-l)) - 10px); }
 }
 
 /* ---- A phone held upright ---- */
