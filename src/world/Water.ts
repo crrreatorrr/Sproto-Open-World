@@ -315,7 +315,7 @@ export function patchRainbow(m: THREE.Material, g: THREE.BufferGeometry): void {
   g.setAttribute('normal', new THREE.Float32BufferAttribute(position.map((_, i) => (i % 3 === 2 ? 1 : 0)), 3));
   g.setIndex(index);
   if (m.userData.rainbow) return;
-  Object.assign(m, { transparent: true, depthWrite: false, forceSinglePass: true, vertexColors: false, side: THREE.DoubleSide, fog: false, blending: THREE.AdditiveBlending });
+  Object.assign(m, { transparent: true, depthWrite: false, forceSinglePass: true, vertexColors: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
   m.userData.rainbow = true;
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uWaterTime = waterClock;
@@ -332,7 +332,11 @@ export function patchRainbow(m: THREE.Material, g: THREE.BufferGeometry): void {
   float mist = 0.75 + 0.25 * sin(uWaterTime * 0.5 + vBow.x * 0.45 + 1.3 * sin(vBow.y * 0.5 - uWaterTime * 0.31));
   outgoingLight = hue * mix(0.12, 0.34, smoothstep(6.0, 40.0, length(vViewPosition)));
   diffuseColor.a = mist * smoothstep(0.0, 0.28, inward) * (1.0 - smoothstep(0.72, 1.0, inward)) * smoothstep(0.0, 4.5, vBow.y);
-#include <opaque_fragment>`);
+#include <opaque_fragment>`)
+      // It is added to what is behind it: fog, or the murk under water, takes from it and adds nothing.
+      .replace('#include <fog_fragment>', `#ifdef USE_FOG
+  gl_FragColor.a *= 1.0 - smoothstep(fogNear, fogFar, vFogDepth);
+#endif`);
   };
   m.customProgramCacheKey = () => 'rainbow-v1';
   m.needsUpdate = true;

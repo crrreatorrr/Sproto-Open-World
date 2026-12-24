@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { patchAuroraWater } from '../../src/world/auroraWater';
 import { patchRainWater } from '../../src/world/rainWater';
-import { patchFlowingWater, patchSpringWater } from '../../src/world/Water';
+import { patchFlowingWater, patchRainbow, patchSpringWater } from '../../src/world/Water';
 import { HANDOVER, fallIn, modelsWithWater, takeOverWater, waterIn } from '../../src/world/water/modelShader';
 import { KIND } from '../../src/world/water/modelWater';
 import { layWater } from '../../src/world/water/rivers';
@@ -202,6 +202,19 @@ describe('water that comes with a model', () => {
     expect(side(compile(m).fragmentShader)).toEqual(side(compile(river[0]).fragmentShader));
   });
 
+  it('never raises to a power what may be less than nought: some graphics cards answer that with a hole in the water', () => {
+    const { rivers, ponds } = layWater([{ id: 'test_pond', kind: 'pool', center: [32, 32], radius: 14, y: 5 }]);
+    const pool = material('fx_water_spring'), fall = material('fx_water');
+    takeOverWater(pool, basin(), 'models/props/power_fountain.glb');
+    takeOverWater(fall, new THREE.PlaneGeometry(6, 20), 'models/props/wf_power_fall.glb');
+    const plain = THREE.ShaderLib.standard.fragmentShader;
+    for (const m of [pool, fall, new WaterSurface(rivers, ponds, 500).material]) {
+      const own = compile(m).fragmentShader.split('\n').filter((line) => !plain.includes(line)).join('\n');
+      // Every one of them holds its base to 0 and up.
+      for (const [, base] of own.matchAll(/pow\(((?:[^,()]|\((?:[^()]|\([^()]*\))*\))*),/g)) expect(base).toMatch(/^1\.0 - (?:clamp\(|wetSee$)/);
+    }
+  });
+
   it('is taught once, and a far model does not replace what the near one knows', () => {
     const m = material('fx_water_spring');
     takeOverWater(m, basin(), 'models/props/some_fountain.glb');
@@ -210,6 +223,39 @@ describe('water that comes with a model', () => {
     takeOverWater(m, basin(), 'models/props/some_fountain-lod1.glb');
     expect(m.onBeforeCompile).toBe(taught);
     expect(waterIn('some_fountain')).toBe(known);
+  });
+
+  it('lights a far fall and its mist by the normals they are given, though their models have none', () => {
+    // What the loader does for a model without normals.
+    const m = material('fx_water'), g = new THREE.PlaneGeometry(6, 20).deleteAttribute('normal');
+    m.flatShading = true;
+    takeOverWater(m, g, 'models/props/wf_far_fall-lod1.glb');
+    expect(m.flatShading).toBe(false);
+    expect(g.getAttribute('normal').count).toBe(g.getAttribute('position').count);
+  });
+
+  it('from below, a river has the light of the sky, not the far bank', () => {
+    const { rivers, ponds } = layWater([{ id: 'deep_pond', kind: 'pool', center: [32, 32], radius: 14, y: 5 }]);
+    const { fragmentShader } = compile(new WaterSurface(rivers, ponds, 500).material);
+    expect(fragmentShader).toContain('gl_FrontFacing ? skyIn(');
+    expect(fragmentShader).toContain('gl_FrontFacing ? min(wSkim, 0.62) : 0.3');
+  });
+
+  it('the rainbow is one smooth arch of light, which fog and murky water take from', () => {
+    const m = material('fx_glow'), g = new THREE.BoxGeometry(16, 10, 1);
+    patchRainbow(m, g);
+    g.computeBoundingBox();
+    expect(Object.keys(g.attributes).sort()).toEqual(['normal', 'position']);
+    expect(g.index!.count).toBe(48 * 6);
+    // As wide and as high as the model's, with its feet in the ground.
+    expect(g.boundingBox!.max.x - g.boundingBox!.min.x).toBeCloseTo(16.3, 1);
+    expect(g.boundingBox!.max.y).toBeCloseTo(10.1, 1);
+    expect(g.boundingBox!.min.y).toBeCloseTo(-0.6, 3);
+    expect(m).toMatchObject({ transparent: true, depthWrite: false, fog: true, blending: THREE.AdditiveBlending });
+    const { fragmentShader } = compile(m);
+    // Added light has no colour of the fog's to turn into: it only grows faint.
+    expect(fragmentShader).not.toContain('#include <fog_fragment>');
+    expect(fragmentShader).toContain('gl_FragColor.a *= 1.0 - smoothstep(fogNear, fogFar, vFogDepth);');
   });
 
   it('leaves other materials alone', () => {

@@ -164,6 +164,8 @@ export function drawInAir(m: THREE.MeshStandardMaterial, glows: boolean): void {
   m.side = THREE.DoubleSide;
   // Both sides at once: they are the same water, and one draw is half the work of two.
   m.forceSinglePass = true;
+  // The loader sets this on a model that has no normals, as the far ones have not. Its water has its own by now.
+  m.flatShading = false;
   m.roughness = 0.55;
   m.opacity = 1;
   m.emissive.fromArray(glows ? GLOW : LIGHT);

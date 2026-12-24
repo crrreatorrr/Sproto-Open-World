@@ -198,8 +198,9 @@ const FRAGMENT_WATER = `
     } else if (d < 9.0 * r) {
       float push = smoothstep(0.1, 1.2, vFlow.z), a = dot(o, vWave.xy), b = abs(dot(o, wAcross)) + 0.5 * wN, down = max(0.0, a);
       float collar = 1.0 - smoothstep(r * 1.02, r * 1.26 + 0.12, d);
-      float arm = exp(-pow((b - 0.92 * r - 0.27 * down) / (0.16 + 0.05 * down), 2.0)) * smoothstep(-0.7 * r, 0.3 * r, a) * exp(-down / (3.6 * r));
-      float eddy = exp(-pow(b / (0.62 * r), 2.0)) * smoothstep(0.3 * r, 1.1 * r, a) * exp(-down / (2.2 * r));
+      float at = (b - 0.92 * r - 0.27 * down) / (0.16 + 0.05 * down), mid = b / (0.62 * r);
+      float arm = exp(-at * at) * smoothstep(-0.7 * r, 0.3 * r, a) * exp(-down / (3.6 * r));
+      float eddy = exp(-mid * mid) * smoothstep(0.3 * r, 1.1 * r, a) * exp(-down / (2.2 * r));
       wStir = max(wStir, max(collar * mix(0.42, 0.95, push), push * max(arm, 0.75 * eddy)));
     }
   }
@@ -224,8 +225,10 @@ const FRAGMENT_WATER = `
 const FRAGMENT_SKY = `#ifdef USE_FOG
   vec3 wTo = normalize(vViewPosition), wUp = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
   float wSkim = 0.02 + 0.98 * pow(1.0 - clamp(dot(wTo, normal), 0.0, 1.0), 4.0);
-  float wSky = min(wSkim, 0.62) * (1.0 - wFoam);
-  gl_FragColor.rgb = mix(gl_FragColor.rgb, skyIn(clamp(dot(reflect(-wTo, normal), wUp), 0.0, 1.0), fogColor), wSky);
+  // From below there is no bank to mirror: the light of the sky comes through.
+  float wSky = (gl_FrontFacing ? min(wSkim, 0.62) : 0.3) * (1.0 - wFoam);
+  vec3 wSeen = gl_FrontFacing ? skyIn(clamp(dot(reflect(-wTo, normal), wUp), 0.0, 1.0), fogColor) : fogColor * vec3(0.62, 0.86, 0.98);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, wSeen, wSky);
   if (gl_FrontFacing) gl_FragColor.a = mix(gl_FragColor.a, vShore.y, 0.8 * wSky * step(0.02, wDepth));
 #endif
 #include <fog_fragment>`;
