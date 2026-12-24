@@ -54,8 +54,9 @@ const shell = gz(path.join(DIST, 'index.html')) + entry.reduce((n, f) => n + gz(
 // and nothing waits for it (docs/audio/SOUND_ARCHITECTURE.md §3.2). The touch controls (src/ui/touch)
 // load only once a finger is in use. The Hub items screen (src/app/hubItems.ts) loads when a hub visit
 // has items, and what is worn of them (src/render/looks) in play, the first time something is. The other
-// players (render/views/OtherPlayers.ts, with their room, src/net/presence) and the hub SDK's line to them
-// (realtime) load after Play, on a hub that has the room, unless the setting is Off.
+// players (render/views/OtherPlayers.ts, with their room, src/net/presence, and "Players nearby",
+// src/app/greeting.ts) and the hub SDK's line to them (realtime) load after Play, on a hub that has the
+// room, unless the setting is Off.
 // A chunk by its exact name stem: `<stem>-<8-char hash>.js`, so `feedback` isn't also `feedbackFoo`.
 const chunks = (...stems) => new RegExp(`^(?:${stems.join('|')})-[A-Za-z0-9_-]{8}\\.js$`);
 const optional = chunks('PvpArenaMode', 'DungeonView', 'AmbientLife', 'animalRig', 'AmbientCrowd', 'residentMotion', 'gameMenu', 'lateViews', 'feedback', 'modern-screenshot', 'JetpackModel', 'ExpansionContent', 'ExpansionPlaceholders', 'SoundRuntime', 'WaterEngine', 'TouchControls', 'arenaTouch', 'TouchSurface', 'hubItems', 'HubLooks', 'OtherPlayers', 'realtime');
