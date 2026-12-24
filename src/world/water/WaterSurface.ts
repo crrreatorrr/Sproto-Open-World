@@ -1,15 +1,17 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { cellKey, cellOf } from '../../content/world/format';
 import { GeometryBatch } from '../GeometryBatch';
 import { waterClock } from '../Water';
 import { acrossSpeed, len, smooth } from './hydraulics';
-import { DEEP, FOAM, GRAIN_MEAN, RIPPLE_GLSL, SHALLOW, waterLook } from './look';
+import { DEEP, FOAM, GRAIN_MEAN, RIPPLE_GLSL, SHALLOW, SKY_GLSL, STIRS, WAVES_GLSL, waterLook } from './look';
 import { depthAcross, type Pond, type River, type RiverRow } from './rivers';
 
 /**
  * The surface of every river and pool, in one draw. The mesh holds what the water does there (how fast it
- * runs, how deep it is, how white), and the shader draws it: streaks carried by the current, foam where it
- * is thin or fast, standing waves in the rapids, and the ripples of the grid round the player.
+ * runs, how deep it is, how white), and the shader draws it: waves and streaks carried by the current, the sky and
+ * the banks mirrored in them, clear shallows with light playing on the bed, foam that laps at the shore and trails
+ * behind rocks, standing waves in the rapids, and the ripples of the grid round the player.
  */
 
 /** Vertices across a river. */
@@ -129,6 +131,105 @@ function pondPiece(p: Pond, rivers: readonly River[], ponds: readonly Pond[]): T
   });
 }
 
+/**
+ * What the shader does, in its order. (The notes stand here: comments inside it would be downloaded too.)
+ * - wA, wB: the streaks ride the current. Each set runs for a while and starts afresh while the other shows.
+ * - wFlow, wWind, wFine: small waves carried by the current, a slower bed the wind pushes, and the finest chop. wSlope is
+ *   all of them together: what the light and the mirrored sky go by.
+ * - wGust: broad patches where the wind darkens the water.
+ * - wCast: light gathered by the waves, on a bed that lies shallow enough to see.
+ * - wLit: the ripples round the player, light on one side and dark on the other, brighter towards the crest. Both
+ *   level off slowly, so a big wave keeps its shape and does not turn into a flat pale patch, and a wader's low wake
+ *   still shows.
+ * - wHold: standing waves, for as long as they are wider than a pixel or two. Noise bends them and breaks them up, or
+ *   they would lie across the river like stripes.
+ * - the loop: a fall sends froth and rings outward from its foot. A rock has a collar of foam, two lines trailing off
+ *   from its sides, and an eddy's froth between them, all as strong as the current there.
+ * - wOff: how far out from the shore, by the slope of the bed: a line of foam is as wide along a steep bank as on a beach.
+ * - wFoam: froth in two tones, thin and see-through round the thick. At the shore a line of it stays, and others lap in.
+ * - gl_FrontFacing: from below only deep pools have a surface. A low camera in a ford looks along it, and would see
+ *   nothing else.
+ */
+const FRAGMENT_WATER = `
+  float wDist = length(vViewPosition);
+  float wNear = 1.0 - smoothstep(0.5, 1.6, max(length(dFdx(vFlow.xy)), length(dFdy(vFlow.xy))));
+  vec4 wRip = rippleAt(vWater);
+  vec2 wAtA = vec2(vFlow.x - vFlow.z * uPhase[0].x, vFlow.y), wAtB = vec2(vFlow.x - vFlow.z * uPhase[1].x, vFlow.y);
+  float wEven = inversesqrt(uPhase[0].y * uPhase[0].y + uPhase[1].y * uPhase[1].y);
+  float wN = ((streaks(wAtA + uPhase[0].zw) - ${GRAIN_MEAN}) * uPhase[0].y + (streaks(wAtB + uPhase[1].zw) - ${GRAIN_MEAN}) * uPhase[1].y) * wEven;
+  vec4 wFlow = wavesAt(wAtA * vec2(0.085, 0.14) + uPhase[0].zw * 0.31) * uPhase[0].y + wavesAt(wAtB * vec2(0.085, 0.14) + uPhase[1].zw * 0.31) * uPhase[1].y;
+  vec4 wWind = wavesAt(vWater.xz * 0.061 + uWaterTime * vec2(0.012, 0.007));
+  vec4 wFine = uFine > 0.5 ? wavesAt(vWater.zx * 0.27 - uWaterTime * vec2(0.021, 0.034)) : vec4(0.0, 0.0, 0.3, 0.5);
+  float wRun = smoothstep(0.25, 2.4, vFlow.z), wShoal = smoothstep(0.02, 0.45, vShore.x);
+  vec2 wAcross = vec2(vWave.y, -vWave.x);
+  vec2 wSlope = (vWave.xy * wFlow.x + wAcross * wFlow.y) * wEven * mix(0.05, 0.17, wRun) + wWind.xy * 0.055 + wFine.yx * mix(0.055, 0.04, wRun);
+  wSlope *= wShoal;
+  float wDepth = vShore.x + 0.03 * sin(uWaterTime * 1.1 + 5.0 * wWind.w) + 0.10 * (wFlow.w - 0.5);
+  float wDeep = 1.0 - exp(-1.5 * max(0.0, vShore.x));
+  vec3 wColor = mix(${SHALLOW} * 0.92, ${DEEP} * 0.80, wDeep * wDeep);
+  wColor = mix(wColor, vec3(0.004, 0.115, 0.165), 0.55 * smoothstep(1.2, 4.0, vShore.x));
+  float wGust = wavesAt(vWater.xz * 0.0135 - uWaterTime * vec2(0.0041, 0.0023)).w;
+  wColor *= 0.86 + 0.32 * wGust;
+  wColor *= 1.0 + 0.55 * wNear * min(wN, 0.0) * mix(0.4, 1.0, wRun);
+  wColor = mix(wColor, ${SHALLOW} * 1.2, wNear * mix(0.18, 0.42, wRun) * smoothstep(0.05, 0.30, wN));
+  wColor *= 1.0 - 1.7 * dot(wSlope, vec2(0.83, 0.55));
+  float wCast = uFine * wNear * (1.0 - smoothstep(0.25, 1.1, vShore.x)) * smoothstep(0.02, 0.2, vShore.x);
+  wCast *= smoothstep(0.35, 1.0, 0.8 * wFine.z + 0.5 * wavesAt(vWater.xz * 0.19 + uWaterTime * vec2(0.016, 0.025)).z);
+  vec3 wFacet = normalize(cross(dFdx(vWater), dFdy(vWater)));
+  wFacet *= sign(wFacet.y);
+  wColor *= 1.0 + 0.12 * clamp(dot(wFacet.xz, vec2(0.83, 0.55)) * 14.0, -1.0, 1.0) * (1.0 - smoothstep(60.0, 200.0, wDist));
+  float wLit = -7.0 * dot(wRip.xy, vec2(0.83, 0.55));
+  wColor *= 1.0 + 0.42 * wLit / (0.2 + abs(wLit));
+  wColor = mix(wColor, ${SHALLOW} * 1.3, 0.25 * smoothstep(0.003, 0.025, wRip.w) + 0.25 * smoothstep(0.025, 0.3, wRip.w));
+  float wBend = vWave.z + 2.6 * (wWind.w - 0.5) + 1.5 * (wFine.w - 0.5);
+  float wHold = vWave.w * (1.0 - smoothstep(0.8, 2.5, fwidth(vWave.z))) * smoothstep(0.30, 0.62, wavesAt(vWater.xz * 0.037 + 0.3).w);
+  float wCrest = wHold * max(0.0, cos(wBend));
+  float wStir = 0.0;
+  for (int i = 0; i < ${STIRS}; i++) {
+    vec4 s = uStirs[i];
+    float r = abs(s.w);
+    if (r < 0.01 || abs(vWater.y - s.y) > 2.0) continue;
+    vec2 o = vWater.xz - s.xz;
+    float d = length(o) + 0.6 * (wFlow.w - 0.5) + 0.5 * wN;
+    if (s.w > 0.0) {
+      float out_ = max(0.0, d - r), ring = 0.5 + 0.5 * sin(out_ * 1.9 - uWaterTime * 2.6 + 3.0 * wWind.w);
+      wStir = max(wStir, exp(-out_ / (0.55 * r)) + 0.62 * ring * ring * exp(-out_ / (1.7 * r)) * smoothstep(0.0, 0.6 * r, out_));
+      wSlope += o / max(d, 0.1) * 0.10 * cos(out_ * 1.9 - uWaterTime * 2.6 + 3.0 * wWind.w) * exp(-out_ / (2.2 * r)) * wNear;
+    } else if (d < 9.0 * r) {
+      float push = smoothstep(0.1, 1.2, vFlow.z), a = dot(o, vWave.xy), b = abs(dot(o, wAcross)) + 0.5 * wN, down = max(0.0, a);
+      float collar = 1.0 - smoothstep(r * 1.02, r * 1.26 + 0.12, d);
+      float arm = exp(-pow((b - 0.92 * r - 0.27 * down) / (0.16 + 0.05 * down), 2.0)) * smoothstep(-0.7 * r, 0.3 * r, a) * exp(-down / (3.6 * r));
+      float eddy = exp(-pow(b / (0.62 * r), 2.0)) * smoothstep(0.3 * r, 1.1 * r, a) * exp(-down / (2.2 * r));
+      wStir = max(wStir, max(collar * mix(0.42, 0.95, push), push * max(arm, 0.75 * eddy)));
+    }
+  }
+  float wCover = clamp(vFlow.w * (0.55 + 0.9 * wWind.w) + 1.15 * wRip.z + 0.45 * wCrest + wStir, 0.0, 1.0);
+  float wLace = (wFlow.z - 0.32) * 0.30 + (wFine.z - 0.32) * 0.12;
+  float wT = mix(0.46, -0.10, wCover), wE = max(0.045, 0.8 * fwidth(wN)), wF = wN + wLace;
+  float wThick = smoothstep(wT, wT + 2.2 * wE, wF), wThin = smoothstep(wT - 0.20, wT + 0.05, wF);
+  float wFoam = mix(wCover * 0.5, max(wThick, 0.42 * wThin) * smoothstep(0.02, 0.16, wCover), wNear);
+  vec2 wPx = dFdx(vWater.xz), wPy = dFdy(vWater.xz), wPd = vec2(dFdx(vShore.x), dFdy(vShore.x));
+  float wDet = wPx.x * wPy.y - wPx.y * wPy.x;
+  float wSteep = length(wPd.x * vec2(wPy.y, -wPy.x) + wPd.y * vec2(-wPx.y, wPx.x)) / max(abs(wDet), 1e-9);
+  float wOff = wDepth / clamp(wSteep, 0.12, 1.6) * 0.30;
+  float wLap = fract(uWaterTime * 0.16 + 0.9 * wWind.w), wLine = abs(wOff + 0.10 * wN - mix(0.46, 0.09, wLap));
+  float wEdge = max(1.0 - smoothstep(0.03, 0.10, wOff - 0.22 * wF), 0.75 * (1.0 - smoothstep(0.012, 0.050, wLine)) * sin(3.14159 * wLap) * smoothstep(-0.10, 0.10, wF));
+  wFoam = max(wFoam, wEdge * mix(0.35, 0.92, wNear));
+  wColor = mix(wColor, ${FOAM} * (0.90 + 0.9 * dot(wSlope, vec2(-0.83, -0.55))), wFoam);
+  diffuseColor.rgb = wColor + wCast * vec3(0.30, 0.36, 0.22) * (1.0 - wFoam);
+  diffuseColor.a = mix(mix(0.30, 0.94, 1.0 - exp(-2.3 * max(0.0, vShore.x))), 0.97, max(wFoam, 0.5 * wCast)) * vShore.y * smoothstep(-0.03, 0.03, wDepth);
+  if (!gl_FrontFacing) diffuseColor.a *= smoothstep(0.9, 1.6, vShore.x);`;
+
+/** The sky and the banks in the water, made from the fog's colour: they follow the storm, the dream and the caves by themselves. */
+const FRAGMENT_SKY = `#ifdef USE_FOG
+  vec3 wTo = normalize(vViewPosition), wUp = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+  float wSkim = 0.02 + 0.98 * pow(1.0 - clamp(dot(wTo, normal), 0.0, 1.0), 4.0);
+  float wSky = min(wSkim, 0.62) * (1.0 - wFoam);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, skyIn(clamp(dot(reflect(-wTo, normal), wUp), 0.0, 1.0), fogColor), wSky);
+  if (gl_FrontFacing) gl_FragColor.a = mix(gl_FragColor.a, vShore.y, 0.8 * wSky * step(0.02, wDepth));
+#endif
+#include <fog_fragment>`;
+
 function surfaceMaterial(): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.26, metalness: 0, flatShading: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true });
   m.name = 'world_water_physics';
@@ -150,68 +251,21 @@ varying vec3 vWater;`;
   transformed.y += smoothstep(0.1, 0.8, aShore.x) * (${SWELL.map(([h, x, z, w]) => `${h.toFixed(3)} * sin(position.x * ${x.toFixed(2)} + position.z * ${z.toFixed(2)} - uWaterTime * ${w.toFixed(2)})`).join(' + ')});
   vWater = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>${shared}\nuniform vec4 uPhase[2];${RIPPLE_GLSL}
+      .replace('#include <common>', `#include <common>${shared}\nuniform vec4 uPhase[2];\nuniform vec4 uStirs[${STIRS}];${RIPPLE_GLSL}${WAVES_GLSL}${SKY_GLSL}
 float streaks(vec2 at) { return texture2D(uGrain, at * vec2(0.07, 0.22)).r; }`)
-      // The notes on the shader stand here, because comments inside it would be downloaded too. In its order:
-      // - wA, wB: the streaks ride the current. Each set runs for a while and starts afresh while the other shows.
-      // - wRun: brush strokes, light on the crests, darker between, longer and stronger where it runs fast.
-      // - wChop, wGlint: two layers of grain drifting apart. Their slopes make the chop, and where both peak the sun sparkles.
-      // - wFacet: facets and ripples catch the light from one side, as in the painted art.
-      // - wLit: the ripples round the player, light on one side and dark on the other, brighter towards the crest. Both
-      //   level off slowly, so a big wave keeps its shape and does not turn into a flat pale patch, and a wader's low wake
-      //   still shows.
-      // - wHold: standing waves, for as long as they are wider than a pixel or two.
-      // - wFoam, the second time: a lace of foam where it runs out on the bank.
-      // - gl_FrontFacing: from below only deep pools have a surface. A low camera in a ford looks along it, and would see
-      //   nothing else.
-      .replace('#include <color_fragment>', `#include <color_fragment>
-  float wDist = length(vViewPosition);
-  float wNear = 1.0 - smoothstep(0.5, 1.6, max(length(dFdx(vFlow.xy)), length(dFdy(vFlow.xy))));
-  vec4 wRip = rippleAt(vWater);
-  float wA = streaks(vec2(vFlow.x - vFlow.z * uPhase[0].x, vFlow.y) + uPhase[0].zw) - ${GRAIN_MEAN};
-  float wB = streaks(vec2(vFlow.x - vFlow.z * uPhase[1].x, vFlow.y) + uPhase[1].zw) - ${GRAIN_MEAN};
-  float wN = (wA * uPhase[0].y + wB * uPhase[1].y) * inversesqrt(uPhase[0].y * uPhase[0].y + uPhase[1].y * uPhase[1].y);
-  float wDepth = vShore.x + 0.025 * sin(uWaterTime * 1.3 + vFlow.x * 0.5 + vFlow.y * 0.3);
-  float wDeep = 1.0 - exp(-1.7 * max(0.0, vShore.x));
-  vec3 wColor = mix(${SHALLOW}, ${DEEP} * 0.82, wDeep * wDeep);
-  float wRun = 0.45 + 0.55 * smoothstep(0.3, 2.0, vFlow.z);
-  wColor *= 1.0 + wNear * wRun * 0.45 * min(wN, 0.0);
-  wColor = mix(wColor, ${SHALLOW} * 1.25, wNear * wRun * 0.55 * smoothstep(0.06, 0.24, wN));
-  vec2 wChop = vec2(texture2D(uGrain, vWater.xz * 0.37 + uWaterTime * vec2(0.021, 0.013)).r, texture2D(uGrain, vWater.zx * 0.43 - uWaterTime * vec2(0.017, 0.024)).r);
-  float wGlint = smoothstep(0.30, 0.42, wChop.x * wChop.y) * wNear * smoothstep(0.08, 0.3, vShore.x);
-  vec3 wFacet = normalize(cross(dFdx(vWater), dFdy(vWater)));
-  wFacet *= sign(wFacet.y);
-  wColor *= 1.0 + 0.2 * clamp(dot(wFacet.xz, vec2(0.83, 0.55)) * 14.0, -1.0, 1.0) * (1.0 - smoothstep(60.0, 200.0, wDist));
-  float wLit = -7.0 * dot(wRip.xy, vec2(0.83, 0.55));
-  wColor *= 1.0 + 0.42 * wLit / (0.2 + abs(wLit));
-  wColor = mix(wColor, ${SHALLOW} * 1.3, 0.25 * smoothstep(0.003, 0.025, wRip.w) + 0.25 * smoothstep(0.025, 0.3, wRip.w));
-  float wHold = vWave.w * (1.0 - smoothstep(0.8, 2.5, fwidth(vWave.z)));
-  float wCrest = wHold * max(0.0, cos(vWave.z));
-  float wCover = clamp(vFlow.w + 1.15 * wRip.z + 0.4 * wCrest, 0.0, 1.0);
-  float wT = mix(0.40, -0.06, wCover), wE = max(0.035, 0.7 * fwidth(wN));
-  float wFoam = mix(wCover * 0.45, smoothstep(wT - wE, wT + wE, wN) * step(0.02, wCover), wNear);
-  wFoam = max(wFoam, (1.0 - smoothstep(0.05, 0.13, wDepth - 0.3 * wN)) * mix(0.45, 0.95, wNear));
-  diffuseColor.rgb = mix(wColor, ${FOAM}, max(wFoam, 0.75 * wGlint));
-  diffuseColor.a = mix(mix(0.6, 0.9, wDeep), 0.97, wFoam) * vShore.y * smoothstep(-0.03, 0.03, wDepth);
-  if (!gl_FrontFacing) diffuseColor.a *= smoothstep(0.9, 1.6, vShore.x);`)
+      .replace('#include <color_fragment>', `#include <color_fragment>${FRAGMENT_WATER}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-  roughnessFactor = mix(mix(0.26, 0.55, smoothstep(25.0, 160.0, wDist)), 0.95, wFoam);`)
+  roughnessFactor = mix(mix(0.24, 0.55, smoothstep(25.0, 160.0, wDist)), 0.95, wFoam);`)
       // Seen from below, the light comes through the surface from above.
       .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
   vec3 wTilt = vec3(-wRip.x, 0.0, -wRip.y) * 1.4;
-  wTilt.xz += vWave.xy * 0.28 * wHold * sin(vWave.z);
-  wTilt.xz += wNear * smoothstep(0.05, 0.4, vShore.x) * 0.22 * (wChop - ${GRAIN_MEAN});
+  wTilt.xz += vWave.xy * 0.24 * wHold * sin(wBend) - wSlope;
   normal = normalize(mix(normal, normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), 0.75 * smoothstep(40.0, 220.0, wDist)) + (viewMatrix * vec4(wTilt, 0.0)).xyz);
   if (!gl_FrontFacing) normal = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
   nonPerturbedNormal = normal;`)
-      // The sky in the water, taken from the fog: it follows the storm, the dream and the caves by itself.
-      .replace('#include <fog_fragment>', `#ifdef USE_FOG
-  float wSky = min(0.02 + 0.98 * pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 5.0), 0.3) * (1.0 - wFoam);
-  gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor * vec3(0.62, 0.86, 0.98), wSky);
-#endif
-#include <fog_fragment>`);
+      .replace('#include <fog_fragment>', FRAGMENT_SKY);
   };
-  m.customProgramCacheKey = () => 'water-surface-v7';
+  m.customProgramCacheKey = () => 'water-surface-v8';
   return m;
 }
 
@@ -223,6 +277,13 @@ export function setStreakClock(seconds: number): void {
     const t = seconds / PERIOD + i / 2, run = t - Math.floor(t), turn = Math.floor(t) % 16;
     phase.value[i].set((run - 0.5) * PERIOD, 1 - Math.abs(2 * run - 1) + 1e-3, turn * 3.1 + i * 11, turn * 7.7 + i * 5);
   }
+}
+
+/** The corners of the mesh that lie in one cell of the ground. */
+interface Shore {
+  readonly x: number;
+  readonly z: number;
+  readonly ids: number[];
 }
 
 interface Tile {
@@ -237,6 +298,8 @@ export class WaterSurface {
   readonly material = surfaceMaterial();
   readonly mesh: GeometryBatch;
   private readonly tiles: readonly Tile[];
+  /** The cells whose ground has not been measured yet. */
+  private unsounded: Shore[] = [];
 
   constructor(rivers: readonly River[], ponds: readonly Pond[], private readonly range = Infinity) {
     this.root.name = 'water';
@@ -248,8 +311,8 @@ export class WaterSurface {
       else byTile.set(key, [g]);
     }
     const all = [...byTile.values()].flat();
-    const total = (count: (g: THREE.BufferGeometry) => number) => Math.max(3, all.reduce((n, g) => n + count(g), 0));
-    this.mesh = new GeometryBatch(this.material, Math.max(1, byTile.size), total((g) => g.getAttribute('position').count), total((g) => g.index!.count));
+    const total = (count: (g: THREE.BufferGeometry) => number) => all.reduce((n, g) => n + count(g), 0), corners = total((g) => g.getAttribute('position').count);
+    this.mesh = new GeometryBatch(this.material, Math.max(1, byTile.size), Math.max(3, corners), Math.max(3, total((g) => g.index!.count)));
     this.mesh.name = 'water';
     // Under the ground telegraphs, which are drawn at 2.
     this.mesh.renderOrder = 1.5;
@@ -263,6 +326,40 @@ export class WaterSurface {
       g.dispose();
       return tile;
     });
+    const at = this.mesh.geometry.getAttribute('position'), cells = new Map<string, Shore>();
+    for (let i = 0; i < corners; i++) {
+      const x = at.getX(i), z = at.getZ(i), [cx, cz] = cellOf(x, z), key = cellKey(cx, cz);
+      const cell = cells.get(key);
+      if (cell) cell.ids.push(i);
+      else cells.set(key, { x, z, ids: [i] });
+    }
+    this.unsounded = [...cells.values()];
+  }
+
+  /**
+   * How deep the water is comes from the shape its bed was cut to, but a high bank rises out of it sooner than a low
+   * one. So once a cell's ground is there, the depth over it is measured: that puts the shore where it is seen. One
+   * cell a call, and each only once. True if there may be more to do.
+   */
+  sound(ground: (x: number, z: number) => number | null): boolean {
+    const k = this.unsounded.findIndex((c) => ground(c.x, c.z) !== null);
+    if (k < 0) return false;
+    const { ids } = this.unsounded[k], at = this.mesh.geometry.getAttribute('position'), shore = this.mesh.geometry.getAttribute('aShore') as THREE.BufferAttribute;
+    this.unsounded.splice(k, 1);
+    let from = Infinity, to = 0;
+    for (const i of ids) {
+      const y = ground(at.getX(i), at.getZ(i));
+      if (y === null) continue;
+      // Where a river leaves its bed for a drop, the ground far below is not its depth.
+      shore.setX(i, Math.min(at.getY(i) - y, Math.max(0, shore.getX(i)) + 1));
+      from = Math.min(from, i);
+      to = Math.max(to, i + 1);
+    }
+    if (to > from) {
+      shore.addUpdateRange(from * 2, (to - from) * 2);
+      shore.needsUpdate = true;
+    }
+    return true;
   }
 
   /** Show only what reaches within `range` of the focus: the rest is lost in the fog. */

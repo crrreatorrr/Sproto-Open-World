@@ -88,7 +88,7 @@ const DEFERRED = [
   // Wildlife and crowds (WorldSession).
   'world/AmbientLife.ts', 'world/AmbientCrowd.ts', 'world/populationMesh.ts', 'content/world/crowds.ts',
   // The water engine (WorldSession). Models' own water (water/modelShader.ts) is on the boot path.
-  'world/water/WaterEngine.ts', 'world/water/WaterSurface.ts', 'world/water/WaterMap.ts', 'world/water/RippleField.ts', 'world/water/rivers.ts', 'world/water/Spray.ts', 'world/water/Waders.ts',
+  'world/water/WaterEngine.ts', 'world/water/WaterSurface.ts', 'world/water/WaterMap.ts', 'world/water/RippleField.ts', 'world/water/rivers.ts', 'world/water/Spray.ts', 'world/water/Waders.ts', 'world/water/waveMap.ts',
   // The things to throw into it (part of its chunk).
   'world/water/Throwing.ts', 'world/water/ThrownView.ts', 'world/water/FarRipples.ts', 'world/water/thrown.ts', 'world/water/solids.ts',
   'render/fx/portrait.ts', 'render/views/wardenGaze.ts', 'render/views/footing.ts',

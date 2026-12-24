@@ -45,9 +45,7 @@ describe('water that comes with a model', () => {
     expect(fragmentShader).toContain('.xz + wetBend;');
     // The ripples are worked out before the painted shader asks for them, and the water goes over it.
     expect(fragmentShader.indexOf('float wetRipple')).toBeLessThan(fragmentShader.indexOf(ripple));
-    expect(fragmentShader.indexOf(ripple)).toBeLessThan(fragmentShader.indexOf('float froth'));
-    // The droplets the model brings are folded away after its own shader has moved them.
-    expect(vertexShader.indexOf('transformed.y +=')).toBeLessThan(vertexShader.indexOf('transformed = vec3(0.0)'));
+    expect(fragmentShader.indexOf(ripple)).toBeLessThan(fragmentShader.indexOf('float wetLit'));
     for (const text of [vertexShader, fragmentShader]) for (const name of ['uniform float uWaterTime;', 'varying vec4 vWet;']) expect(times(text, name), name).toBe(1);
     // Nothing asks for the clock above the line that declares it.
     for (const text of [vertexShader, fragmentShader]) expect(text.indexOf('uWaterTime')).toBe(text.indexOf('uniform float uWaterTime;') + 'uniform float '.length);
@@ -150,6 +148,24 @@ describe('water that comes with a model', () => {
       return g.getAttribute('aWater').array;
     });
     expect(again).toBe(first);
+  });
+
+  it('gives a fountain\'s streams a see-through part of their own, and leaves its droplets to the spray', () => {
+    const m = new Mesh(), mat = material('fx_water_spring');
+    m.disc(0, 0.7, 0, 2, 0.1);
+    m.strip(0, 2.3, 0, 1.2, 0.8, 0.71, 0.35);
+    const g = m.geometry(), all = g.index!.count, corners = g.getAttribute('position').count;
+    const air = takeOverWater(mat, g, 'models/props/split_fountain.glb')!, kinds = (of: THREE.BufferGeometry) => new Set([...of.index!.array].map((i) => Math.floor(of.getAttribute('aWater').getX(i))));
+    expect([...kinds(g)]).toEqual([KIND.pool]);
+    expect([...kinds(air.geometry)].every((k) => k === KIND.stream || k === KIND.splash)).toBe(true);
+    expect(kinds(air.geometry).has(KIND.stream)).toBe(true);
+    expect(g.index!.count + air.geometry.index!.count).toBeLessThanOrEqual(all);
+    // Only the corners it needs, and drawn over the pool, both sides at once.
+    expect(air.geometry.getAttribute('position').count).toBeLessThan(corners);
+    expect(Math.max(...air.geometry.index!.array)).toBe(air.geometry.getAttribute('position').count - 1);
+    expect(air.material).toMatchObject({ name: 'fx_water', transparent: true, depthWrite: false, forceSinglePass: true });
+    expect(mat.transparent).toBe(false);
+    expect(takeOverWater(material('fx_water_spring'), basin(), 'models/props/still_fountain.glb')).toBeNull();
   });
 
   it('kits\' falls lose their old scrolling streaks', () => {

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { WishingWell } from './WishingWell';
 import { patchSporeGlaze, sporeHalos } from './SporeLight';
-import { patchFlowingWater, patchSpringWater, patchVertexColorGlow } from './Water';
+import { patchFlowingWater, patchRainbow, patchSpringWater, patchVertexColorGlow } from './Water';
 import { patchRainWater } from './rainWater';
 import { patchPaving } from './TerrainChunk';
 import { patchAuroraWater } from './auroraWater';
@@ -653,6 +653,8 @@ export class PropInstancer {
       mesh.receiveShadow = true;
       // Falling water, over the pool behind it (1.5) and under the ground telegraphs (2).
       if (!Array.isArray(p.source) && p.source.name === 'fx_water') mesh.renderOrder = 1.6;
+      // Light in the spray, so over that.
+      if (path.includes('/wf_rainbow')) mesh.renderOrder = 1.7;
       // The casters come first: the shadow pass stops after them.
       mesh.onBeforeShadow = () => { mesh.count = slot.casters; };
       mesh.onAfterShadow = () => { mesh.count = slot.count; };
@@ -754,7 +756,7 @@ export class PropInstancer {
         }
         if (m.name === 'spore_glow') patchSporeGlaze(m);
         // Their glow follows the vertex colours (glTF exports it as flat white).
-        if (m.name === 'fx_glow') patchVertexColorGlow(m);
+        if (m.name === 'fx_glow') (t.path.includes('/wf_rainbow') ? patchRainbow : patchVertexColorGlow)(m, g);
         // The lantern pods, gills and crystal insets are self-lit. Their
         // pigments stay distinct in the cool cave fill without point lights.
         if (t.path.includes('/rootdeep_') && m instanceof THREE.MeshStandardMaterial && !m.emissive.equals(BLACK)) {
@@ -784,7 +786,8 @@ export class PropInstancer {
         for (const v of Object.values(m)) if (v instanceof THREE.Texture) textures.add(v);
       }
       // Last: it builds on what the model's own shader paints, and moves the water itself.
-      takeOverWater(mesh.material, g, t.path);
+      const air = takeOverWater(mesh.material, g, t.path);
+      if (air) t.parts.push({ ...air, source: air.material, batch: null });
     });
     if (t.path.endsWith('/sprout_well.glb')) {
       const paint = t.parts.find(p => !Array.isArray(p.source) && p.source.name === 'sprout_gouache');

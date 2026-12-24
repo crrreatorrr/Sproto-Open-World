@@ -37,13 +37,13 @@ const still = new THREE.MeshStandardMaterial();
 still.name = 'fx_water_spring';
 takeOverWater(still, well.geometry(), 'models/props/test_well.glb');
 
-function setup({ bodies = [POND], ground = (x: number) => (x > 200 ? 10 : 4.4) }: { bodies?: WaterBody[]; ground?: (x: number, z: number) => number } = {}) {
+function setup({ bodies = [POND], ground = (x: number) => (x > 200 ? 10 : 4.4) }: { bodies?: WaterBody[]; ground?: (x: number, z: number) => number | null } = {}) {
   const cells = new Map<string, CellData>();
   let changes = 0;
   const engine = new WaterEngine({
     bodies,
     range: 500,
-    props: { fountain: { path: 'models/props/test_fountain.glb' }, drip_fountain: { path: 'models/props/drip_fountain.glb' }, well: { path: 'models/props/test_well.glb' }, barrel: { path: 'models/props/barrel.glb' } } as unknown as Record<string, PropKind>,
+    props: { fountain: { path: 'models/props/test_fountain.glb' }, drip_fountain: { path: 'models/props/drip_fountain.glb' }, well: { path: 'models/props/test_well.glb' }, barrel: { path: 'models/props/barrel.glb' }, wf_stir_fall: { path: 'models/props/wf_stir_fall.glb' }, river_boulder: { path: 'models/props/river_boulder.glb', collider: { kind: 'cylinder', radius: 1.05, height: 1 } } } as unknown as Record<string, PropKind>,
     camera: new THREE.PerspectiveCamera(),
     cells: (x, z) => cells.get(`${x},${z}`) ?? null,
     cellChanges: () => changes,
@@ -352,12 +352,47 @@ describe('the water engine', () => {
     expect(deep(w.engine.bowls, 300)).toBeLessThan(0.5);
   });
 
+  it('tells the rivers where rocks stand and falls come down, nearest first, and forgets them when they go', () => {
+    const fall = new THREE.MeshStandardMaterial(), w = start(), here = { x: 32, z: 32 };
+    fall.name = 'fx_water';
+    takeOverWater(fall, new THREE.PlaneGeometry(6, 20).translate(0, 10, 0), 'models/props/wf_stir_fall.glb');
+    const stirs = () => waterLook.uStirs.value.filter((v) => v.w !== 0).map((v) => v.toArray());
+    // Under nought is a rock, and how wide it is where it stands.
+    w.load(0, 0, { river_boulder: [40, 4.9, 32, 0, 2, 34, 4.9, 32, 0, 1], wf_stir_fall: [32, 5, 20, 0, 1] });
+    w.run(2, here);
+    expect(stirs()).toEqual([[34, 4.9, 32, -1.05], [40, 4.9, 32, -2.1], [32, 5, 20, 6 * 0.42]]);
+    w.load(0, 0, null);
+    w.run(2, here);
+    expect(stirs()).toEqual([]);
+  });
+
+  it('draws the shore where the ground rises out of the water, once its cell has loaded', () => {
+    let loaded = false;
+    // A bank like a wall, 3 m nearer than the pond was cut to.
+    const w = start({ ground: (x, z) => (loaded ? (Math.hypot(x - 32, z - 32) < 11 ? 4 : 7) : null) }), here = { x: 32, z: 32 };
+    const { geometry } = w.engine.surface.mesh, at = geometry.getAttribute('position'), shore = geometry.getAttribute('aShore'), before = [...shore.array];
+    w.run(2, here);
+    expect([...shore.array]).toEqual(before);
+    loaded = true;
+    w.load(0, 0, null);
+    // A cell a frame, and the pond lies in four at most.
+    w.run(5, here);
+    let wet = 0, dry = 0;
+    for (let i = 0; i < at.count; i++) {
+      const d = Math.hypot(at.getX(i) - 32, at.getZ(i) - 32);
+      if (d < 10.9) expect(shore.getX(i), `${++wet}`).toBeCloseTo(1, 5);
+      else if (d > 11.1) expect(shore.getX(i), `${++dry}`).toBeCloseTo(-2, 5);
+      expect(shore.getY(i)).toBe(before[i * 2 + 1]);
+    }
+    expect(Math.min(wet, dry)).toBeGreaterThan(10);
+  });
+
   it('gives back what the shared materials borrowed', () => {
     const w = setup();
     w.run(2, { x: 32, z: 32 });
-    expect(waterLook.uRipple.value).not.toBe(STILL);
+    for (const map of [waterLook.uRipple, waterLook.uWaves]) expect(map.value).not.toBe(STILL);
     w.engine.dispose();
-    expect(waterLook.uRipple.value).toBe(STILL);
+    for (const map of [waterLook.uRipple, waterLook.uWaves]) expect(map.value).toBe(STILL);
   });
 });
 

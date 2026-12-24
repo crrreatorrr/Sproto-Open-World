@@ -13,7 +13,7 @@ import { G } from './hydraulics';
  */
 
 /** What a vertex belongs to: the first number of the attribute. */
-export const KIND = { pool: 0, stream: 1, hidden: 2, solid: 3, fall: 4, drift: 5, splash: 6, run: 7, drip: 8 } as const;
+export const KIND = { pool: 0, stream: 1, hidden: 2, solid: 3, fall: 4, mist: 5, splash: 6, run: 7, drip: 8 } as const;
 
 /**
  * The last number of a pool: a bowl on the way down, the widest pool (the grid ripples that one), one
@@ -80,7 +80,7 @@ export interface ModelWater {
    * A run, which winds down some path of its own and is not thrown: 7, the seconds since its water set off,
    * how far round the thread (0 to 1), a seed. A drip: 8 plus the metres up to its run, the metres it falls,
    * its phase, its period.
-   * The scenery kits' waterfalls and mist have their own two kinds (`readKitWater`).
+   * The scenery kits' waterfalls and mist have kinds of their own (kitWater.ts).
    */
   attribute: Float32Array;
   pools: Pool[];
@@ -126,7 +126,7 @@ function label(u: number): Label {
   return u < 0.25 ? 'pool' : u < 0.5 ? 'stream' : u < 0.525 ? 'solid' : u < 0.75 ? 'splash' : u < 0.8 ? 'solid' : 'hidden';
 }
 
-interface Part {
+export interface Part {
   ids: number[];
   /** What the UVs call it, if they are labels. */
   label: Label | null;
@@ -179,27 +179,6 @@ export function readModelWater(position: ArrayLike<number>, uv: ArrayLike<number
   for (const part of splashes) ring(position, part, pools.map((p) => p.pool), attribute);
   const drips = specks.map((part) => drip(part, runs, pools.map((p) => p.pool), attribute)).filter((d) => d !== null);
   return { attribute, pools: pools.map((p) => p.pool), streams, drips, rings };
-}
-
-/**
- * The scenery kits' water (`fx_water`), whose texture runs a different way in every model, so it goes by
- * height instead. A fall: 4, the metres dropped, the metres across, the metres above its foot. Mist and
- * foam rings, which only drift: 5. Null for a model that is neither.
- */
-export function readKitWater(stem: string, position: ArrayLike<number>, uv: ArrayLike<number> | null): Float32Array | null {
-  const drifts = stem === 'wf_mist' || stem === 'river_foam_ring';
-  if (!drifts && !stem.startsWith('wf_') && !stem.startsWith('river_mill')) return null;
-  const n = Math.floor(position.length / 3), out = new Float32Array(n * 4);
-  let top = -Infinity;
-  for (let i = 0; i < n; i++) top = Math.max(top, position[i * 3 + 1]);
-  for (let i = 0; i < n; i++) {
-    const [x, y, z] = [position[i * 3], position[i * 3 + 1], position[i * 3 + 2]];
-    // The cascade is five ledges, each a fresh drop: its V steps 0.55 a ledge, 10 m to a V.
-    // Some ledges start a hair under their step, and would count as the end of the one before.
-    const drop = stem === 'wf_cascade_steps' && uv ? (((((uv[i * 2 + 1] + 1e-3) % 0.55) + 0.55) % 0.55) * 10) : top - y;
-    out.set([drifts ? KIND.drift : KIND.fall, drop, x + z * 0.6, Math.max(0, y)], i * 4);
-  }
-  return out;
 }
 
 /** A splash ring: how far each corner is from the middle, against the ring's own size. It must not spread through the wall of its pool. */
@@ -270,7 +249,7 @@ function byShape(p: Part): Label {
  * The mesh's loose parts: triangles that share corners, whether or not they share vertices. Two that only touch
  * stay apart if their labels differ, like a bowl and the water that leaves its rim.
  */
-function partsOf(position: ArrayLike<number>, uv: ArrayLike<number> | null, index: ArrayLike<number>, n: number): Part[] {
+export function partsOf(position: ArrayLike<number>, uv: ArrayLike<number> | null, index: ArrayLike<number>, n: number): Part[] {
   const parent = Int32Array.from({ length: n }, (_, i) => i);
   const root = (i: number): number => {
     while (parent[i] !== i) i = parent[i] = parent[parent[i]];
