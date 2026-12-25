@@ -15,9 +15,13 @@ import type { EntityView } from './EnemyViews';
 import { lerpAngle } from './interp';
 import { loadLateViews } from './lateViewModels';
 
-// The whole of it is one deferred chunk: whoever loads this file gets the room as well.
+// The whole of it is one deferred chunk: whoever loads this file gets the room, what joins the two, waving and
+// the screen "Players nearby" as well.
+export { Others } from '../../net/presence/others';
 export { PresenceRoom, placeOf } from '../../net/presence/room';
 export { poseOf } from '../../net/presence/protocol';
+export { Greeting } from '../../app/greeting';
+export { SocialCalls } from '../../hub/social';
 
 /**
  * Other real players (src/net/presence): the nearest few, each with the body of their class, walking,
@@ -45,6 +49,12 @@ const BULL_DRAWS = 4;
  */
 const ROOM_GOES = 120;
 const ROOM_COMES = 10;
+/**
+ * It comes back up to this much less than there is, and the rest of it once there has been more for so long (s):
+ * a place that takes a few draw calls more and less in turn makes nobody blink.
+ */
+const ROOM_LESS = 4;
+const ROOM_HOLDS = 5;
 /** Somebody drawn already counts as this much nearer, so that two at the same distance do not take turns (m). */
 const STAY = 3;
 
@@ -58,10 +68,14 @@ const EYE = 1.1;
  * further away is somewhere else.
  */
 const FOLLOW = 14;
+/** For so long after a flight they may be as far ahead as in it: the last steps of a fast landing are still to go (s). */
+const LANDS = 0.3;
 /** Feet this close to the terrain are put on it: between two positions the ground is not a straight line (m). */
 const ON_GROUND = 0.35;
 /** How fast somebody comes down of whose jump nothing more is heard (m/s). */
 const FALL = 6;
+/** How quickly somebody goes down into a fountain's water, as this player does (views/PlayerView.ts; 1/s). */
+const SINKS = 16;
 /** A name is read this far off, and fades over the last part (m). */
 const LABEL_REACH = 25;
 /** Beyond this the legs move every second frame (m). */
@@ -80,6 +94,8 @@ export interface OtherPlayersOptions {
   assets: AssetLoader;
   /** Terrain height, null where the ground is not loaded: nobody is drawn there. */
   ground(x: number, z: number): number | null;
+  /** How much lower than their feet somebody is drawn who `stands` or jumps there (m): a fountain's floor lies over its water (world/water/WaterMap.ts). */
+  sink?(x: number, y: number, z: number, stands: boolean): number;
   /** Compile an object's shader programs against the scene's lights without stalling a frame (render/Renderer.ts). */
   compile?(o: THREE.Object3D): Promise<void>;
 }
@@ -197,7 +213,8 @@ class Bull {
     return this.view.tilt ?? { pitch: 0, roll: 0 };
   }
 
-  update(at: THREE.Vector3, yaw: number, speed: number, fly: { pitch: number; bank: number } | undefined, dt: number): void {
+  /** `sunk`: how far under `at` it is drawn. */
+  update(at: THREE.Vector3, sunk: number, yaw: number, speed: number, fly: { pitch: number; bank: number } | undefined, dt: number): void {
     const { tf, mount } = this.entity;
     tf.pos.x = tf.prevPos.x = at.x;
     tf.pos.y = tf.prevPos.y = at.y;
@@ -207,8 +224,8 @@ class Bull {
     mount.fly = fly;
     this.view.update(this.entity as unknown as Entity, 1, dt, 0);
     // The view lets every bull into the water the player's own stands in. This one is somewhere else.
-    this.sunk = damp(this.sunk, wading.bull, 16, dt);
-    this.view.root.position.y += this.sunk;
+    this.sunk = damp(this.sunk, wading.bull, SINKS, dt);
+    this.view.root.position.y += this.sunk - sunk;
   }
 
   show(shown: number, shadow: boolean): void {
@@ -313,11 +330,13 @@ class Figure {
   private bullShown = 0;
   private placed = false;
   private jumps = 0;
+  private sinceFlight = Infinity;
   private yaw = 0;
   private legs = 0;
   private rise = 0;
   /** What the last height was off the height of now, when the ground changed under them. */
   private bump = 0;
+  private sunk = 0;
   private onTerrain = false;
   /** Nothing more is heard of their jump, and they have come down from it. */
   private down = false;
@@ -405,20 +424,26 @@ class Figure {
     if (rides && !this.bull) this.bull = stable.take();
 
     // Somewhere else all of a sudden: fade out where they were, then in where they are.
-    const far = Math.hypot(now.x - this.at.x, now.z - this.at.z) > jumpSpeed(now.anim) * (1 / FOLLOW + dt);
+    this.sinceFlight = now.anim === ANIM.fly ? 0 : this.sinceFlight + dt;
+    const most = jumpSpeed(this.sinceFlight < LANDS ? ANIM.fly : now.anim);
+    const far = Math.hypot(now.x - this.at.x, now.z - this.at.z) > most * (1 / FOLLOW + dt);
     const leaps = this.placed && (now.jumps !== this.jumps || far);
     const wait = rides && !this.bull?.ready;
     const eye = Math.hypot(this.at.x - camera.x, this.at.y + 1 - camera.y, this.at.z - camera.z) < EYE;
     const goal = this.leaving || leaps || wait || eye ? 0 : 1;
     this.shown = THREE.MathUtils.clamp(this.shown + (goal ? dt : -dt) / FADE, 0, 1);
     if (this.leaving && this.shown <= 0) return this.dispose();
-    if (!this.placed || (leaps && this.shown <= 0)) this.put();
+    const anew = !this.placed || (leaps && this.shown <= 0);
+    if (anew) this.put();
     else if (!leaps) this.follow(dt);
+    const sink = this.shared.options.sink?.(this.at.x, this.at.y, this.at.z, this.down || (now.anim !== ANIM.jump && now.anim !== ANIM.fly)) ?? 0;
+    this.sunk = anew ? sink : damp(this.sunk, sink, SINKS, dt);
 
     const speed = leaps ? 0 : now.speed;
     this.legs = damp(this.legs, speed, 10, dt);
     this.rise = damp(this.rise, leaps ? 0 : now.rise, 14, dt);
     this.root.position.copy(this.at);
+    this.root.position.y -= this.sunk;
     this.root.rotation.set(0, this.yaw, 0, 'YXZ');
     this.frustumCheck(frustum);
     this.drawBull(rides, dt);
@@ -507,7 +532,7 @@ class Figure {
       this.root.position.y += bull.saddleLift;
       const flies = now.anim === ANIM.fly;
       const fly = flies ? { pitch: Math.atan2(now.rise, Math.max(1, now.speed)), bank: THREE.MathUtils.clamp(-now.turn / MOUNT.fly.turnPerBank, -MOUNT.fly.bankMax, MOUNT.fly.bankMax) } : undefined;
-      bull.update(this.at, this.yaw, flies ? Math.hypot(this.legs, this.rise) : this.legs, fly, dt);
+      bull.update(this.at, this.sunk, this.yaw, flies ? Math.hypot(this.legs, this.rise) : this.legs, fly, dt);
       this.root.rotation.x = -bull.tilt.pitch;
       this.root.rotation.z = bull.tilt.roll;
     }
@@ -693,8 +718,11 @@ export class OtherPlayers {
   private readonly frustum = new THREE.Frustum();
   private readonly matrix = new THREE.Matrix4();
   private readonly eye = new THREE.Vector3();
+  /** For how long there has been more room than they have (s). */
+  private more = 0;
   /** Draw calls they may take now. At first, and in another place, as many as there are. */
   private room: number | null = null;
+  private wants = 0;
 
   constructor(options: OtherPlayersOptions) {
     this.root.name = 'Other players';
@@ -706,8 +734,7 @@ export class OtherPlayers {
 
   /** Draw these people (`PresenceRoom.people`). An empty list lets everybody fade out. */
   update(dt: number, people: readonly Person[], f: OthersFrame): void {
-    const spare = THREE.MathUtils.clamp(f.spare ?? DRAWS, 0, DRAWS);
-    this.room = this.room === null ? spare : THREE.MathUtils.clamp(spare, this.room - ROOM_GOES * dt, this.room + ROOM_COMES * dt);
+    this.room = this.roomNow(dt, f.spare ?? Infinity);
     // The names are one more.
     const room = this.room - (this.labels ? 1 : 0), chosen = this.choose(people, f, room);
     for (const [person, figure] of this.figures) {
@@ -746,15 +773,36 @@ export class OtherPlayers {
 
   /** Forget everybody at once: another place, not somebody leaving. */
   clear(): void {
-    for (const f of this.figures.values()) f.dispose();
-    this.figures.clear();
+    this.keep([]);
     this.room = null;
-    this.name();
+    this.wants = 0;
+  }
+
+  /** Of those in the picture only these stay, as they are: the others are gone at once, while nothing moves (a pause). */
+  keep(people: readonly Person[]): void {
+    const { size } = this.figures;
+    for (const [person, figure] of this.figures) {
+      if (people.includes(person)) continue;
+      figure.dispose();
+      this.figures.delete(person);
+    }
+    if (this.figures.size < size) this.name();
   }
 
   /** Somebody waves. False when they are not drawn, and then nobody needs to hear of it. */
   wave(person: Person): boolean {
     return this.figures.get(person)?.wave() ?? false;
+  }
+
+  /** The draw calls that everybody near would take, without shadows, however many fit: 0 with nobody near. */
+  get wanted(): number {
+    return this.wants;
+  }
+
+  /** Where somebody's name stands and whether that is in the picture, or null while they are not drawn. The place is the view's own: read it, and do not keep it. */
+  spotOf(person: Person): { at: Readonly<THREE.Vector3>; inView: boolean } | null {
+    const f = this.figures.get(person);
+    return f && f.shown > 0 ? { at: f.labelAt, inView: f.inView } : null;
   }
 
   /** Who is drawn, on a bull, fading and out of the picture, and the draw calls it all costs with its shadows. */
@@ -774,6 +822,17 @@ export class OtherPlayers {
     this.root.removeFromParent();
   }
 
+  /** The draw calls they may take in this frame, of which the rest of the picture leaves `spare`. */
+  private roomNow(dt: number, spare: number): number {
+    const had = this.room;
+    // A frame that cannot say changes nothing.
+    if (Number.isNaN(spare)) return had ?? DRAWS;
+    this.more = had !== null && spare > had ? this.more + dt : 0;
+    if (had === null) return THREE.MathUtils.clamp(spare, 0, DRAWS);
+    const goal = this.more > ROOM_HOLDS ? spare : Math.min(spare, Math.max(had, spare - ROOM_LESS));
+    return THREE.MathUtils.clamp(THREE.MathUtils.clamp(goal, 0, DRAWS), had - ROOM_GOES * dt, had + ROOM_COMES * dt);
+  }
+
   /** The draw calls of somebody without their shadow, now or as soon as they are drawn. */
   private cost(p: Person): number {
     const rides = p.now.anim === ANIM.ride || p.now.anim === ANIM.fly;
@@ -790,7 +849,9 @@ export class OtherPlayers {
       if (d > reach || (!drawn && d > reach - STAY) || ground(person.now.x, person.now.z) === null) continue;
       near.push({ person, d: drawn ? d - STAY : d });
     }
-    return near.sort((a, b) => a.d - b.d).slice(0, OTHERS_CAP[f.quality]).map((n) => n.person).filter((p) => (room -= this.cost(p)) >= 0);
+    const nearest = near.sort((a, b) => a.d - b.d).slice(0, OTHERS_CAP[f.quality]).map((n) => n.person);
+    this.wants = nearest.reduce((n, p) => n + this.cost(p), nearest.length && this.labels ? 1 : 0);
+    return nearest.filter((p) => (room -= this.cost(p)) >= 0);
   }
 
   private name(): void {

@@ -98,6 +98,16 @@ describe('the water engine', () => {
     expect(w.engine.stats()).toMatchObject({ streams: 0, landings: 0, wet: 0 });
   });
 
+  it('says how far down a body stands in a fountain near by, for whoever is no entity of the sim', () => {
+    const w = start(), at = { x: 302, z: 300 }, water = 10 + 0.7 * 1.25;
+    w.run(2, at);
+    expect(w.engine.sink(301, water + 0.1, 300, true)).toBe(0);
+    w.load(4, 4, { fountain: FOUNTAIN });
+    w.run(2, at);
+    expect(w.engine.sink(301, water + 0.1, 300, true)).toBeGreaterThan(0.2);
+    expect(w.engine.sink(310, water + 0.1, 300, true)).toBe(0);
+  });
+
   const drops = (w: ReturnType<typeof start>) => ['aFrom', 'aToss', 'aDrop'].map((n) => w.engine.spray.mesh.geometry.getAttribute(n) as THREE.BufferAttribute);
 
   it('says when the camera is under the surface of deep water, and not in a ford', () => {

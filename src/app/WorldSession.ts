@@ -50,6 +50,8 @@ export class WorldSession {
   private life: AmbientLife | null = null;
   private crowd: AmbientCrowd | null = null;
   private crowdAt = 0;
+  /** The draw calls the other players leave to the crowd (App). */
+  crowdRoom = Infinity;
   private lifeLoading = false;
   private lifeAfter = Infinity;
   /** Overworld horizons still to load once play starts. */
@@ -254,7 +256,7 @@ export class WorldSession {
       }).finally(() => { this.lifeLoading = false; });
     }
     this.life?.update(focus.x, focus.z, this.cave, this.quality, hideLife, now, this.lifeGround);
-    this.crowd?.update(this.crowdAt ? Math.min(0.1, now - this.crowdAt) : 0, focus, this.quality, hideLife);
+    this.crowd?.update(this.crowdAt ? Math.min(0.1, now - this.crowdAt) : 0, focus, this.quality, hideLife, this.crowdRoom);
     this.crowdAt = now;
   }
 
@@ -300,6 +302,16 @@ export class WorldSession {
       this.waterEngine = engine;
       streamer.root.add(...objects);
     }).catch((err: unknown) => console.warn('[world] the water engine could not start; the plain water stays', err));
+  }
+
+  /** The painted crowd's draw calls now. */
+  get crowdDraws(): number {
+    return this.crowd?.stats().draws ?? 0;
+  }
+
+  /** How far under where the sim has them a body is drawn that stands in a fountain (m; 0 until the water engine runs). */
+  sinkAt(x: number, y: number, z: number, stands: boolean): number {
+    return this.waterEngine?.sink(x, y, z, stands) ?? 0;
   }
 
   /** Whether there is water to throw things into yet. */

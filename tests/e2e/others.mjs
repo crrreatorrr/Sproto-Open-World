@@ -1,9 +1,10 @@
 /**
- * The other players in the running game, before the game itself calls them: tools/qa/others.html with
- * its twelve pretended people in the open valley. Checks that they are drawn, on their feet and within
+ * The other players in the running game, through the game's own hooks: tools/qa/others.html with its
+ * twelve pretended people in the open valley, no hub needed. Checks that they are drawn, on their feet and within
  * the draw-call budget there and in the Bellmere market, that the frame of the game is not theirs to
- * slow, that they walk with moving legs on a late line, that a lost one takes them away, and that a
- * rider's position is the ground under the bull, which is what the room is told.
+ * slow, that they walk with moving legs on a late line, that a lost one takes them away, that they stand
+ * in a fountain as this player does, and that a rider's position is the ground under the bull, which is
+ * what the room is told.
  *
  *   node tests/e2e/others.mjs [--shots dir] [--gpu]
  *
@@ -262,6 +263,28 @@ try {
     }));
     console.log(`       ${quality}: the view's own time a frame with ${want} riders, middle ${js.middle.toFixed(2)} ms, 95th of 100 ${js.late.toFixed(2)} ms`);
     if (quality === 'high') {
+      // In the village fountain (src/content/world/fountain.ts) its floor carries everybody a little over the water: they are drawn as deep in it as this player.
+      await page.evaluate(() => {
+        const { app, teleport } = window.__qa, { pretended, cast } = window.__others, x = 254, z = 77.6, floor = 13.5 + 1.32;
+        teleport(x, z + 7);
+        pretended.riding = false;
+        pretended.count = 2;
+        pretended.stage = { x, z, turn: 0 };
+        const stands = (dx, dz, anim) => () => ({ x: dx, z: dz, yaw: 0, anim, up: floor - (app.stream.heightAt(x + dx, z + dz) ?? 0) });
+        cast[0].at = stands(-2.6, 1.2, 0);
+        cast[1].at = stands(2.6, 1.2, 4);
+      });
+      await page.waitForFunction(() => window.__qa.state().state === 'playing' && !window.__qa.state().groundWait, null, { timeout: 60000 });
+      await page.evaluate(() => Object.assign(window.__qa.app.sim.playerEntity(0).tf.pos, { x: 254, y: 15.4, z: 80.6 }));
+      const deep = () => page.evaluate(() => {
+        const { sim, player } = window.__qa.app, me = sim.playerEntity(0).tf.pos, { figures } = window.__others.view, all = [...figures.values()];
+        return { feet: me.y, me: me.y - player.root.position.y, walker: all[0] && 14.82 - all[0].root.position.y, bull: all[1]?.bull && 14.82 - all[1].bull.view.root.position.y };
+      });
+      await drawn(page, 2);
+      await page.waitForTimeout(2500);
+      const d = await deep();
+      check(d.me > 0.2 && Math.abs(d.walker - d.me) < 0.03 && Math.abs(d.bull - d.me) < 0.06, 'others stand as deep in the fountain as this player, also with the bull', Object.entries(d).map(([k, v]) => `${k} ${v?.toFixed(2)}`).join(', '));
+      if (shots) await page.screenshot({ path: `${shots}/fountain.png` });
       // What the room is told about a rider: the ground under the bull, not the saddle. As in tests/e2e/mount.mjs.
       const prompt = (re) => page.waitForFunction((src) => new RegExp(src).test(window.__qa.state().prompt ?? ''), re, { timeout: 30000, polling: 100 }).then(() => true, () => false);
       await page.evaluate(() => window.__qa.teleport(272, 55.6));

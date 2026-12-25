@@ -152,6 +152,11 @@ export class WaterEngine {
     return false;
   }
 
+  /** How far down into a fountain near the player a body at (x, y, z) is drawn (`WaterMap.sink`). */
+  sink(x: number, y: number, z: number, stands: boolean): number {
+    return this.map.sink(x, y, z, stands);
+  }
+
   /** Adds the things to throw. */
   throwables(stage: Stage): Throwing {
     return this.throwing = new Throwing(this, this.host, stage);

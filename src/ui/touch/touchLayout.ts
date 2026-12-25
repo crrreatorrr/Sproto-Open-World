@@ -42,6 +42,8 @@ export interface TouchFrame {
 
 /** Both triggers at once: a thumb can't hold two buttons, and a pair is nearly always fired together. */
 const BOTH_GUNS: readonly Action[] = [GUN_KEYS.fire, GUN_KEYS.aim];
+/** The totem is planted by Interact, held. The prompt that waves holds Interact too (src/app/greeting.ts): the second one tells the two apart. */
+const TOTEM: readonly Action[] = [KEYS.interact, TOUCH_KEYS.totem];
 
 type Layer = 'staff' | 'gun';
 interface ButtonDef {
@@ -82,7 +84,7 @@ export const BUTTONS = {
   dash: { label: 'Dash', held: both(GUN_KEYS.dash) },
   grapple: { label: 'Hook', held: both(GUN_KEYS.grapple), look: true },
   callMount: { label: 'Bull', held: both(KEYS.callMount) },
-  totem: { label: 'Totem', held: both(KEYS.interact) },
+  totem: { label: 'Totem', held: both(TOTEM) },
   throw: { label: 'Throw', held: both(KEYS.throw), look: true },
   nextThrow: { label: 'Next', held: both(KEYS.nextThrow) },
   // The bull: a dodge in the saddle is its charge, and sprint is the gallop.

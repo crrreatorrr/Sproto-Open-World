@@ -1,6 +1,6 @@
 import type { HubRealtime } from '@metaverse/hub-sdk/realtime';
 import { describe, expect, it, vi } from 'vitest';
-import { OP } from '../../../src/net/presence/protocol';
+import { ANIM, OP, type Pose } from '../../../src/net/presence/protocol';
 import { placeOf, PresenceRoom, type Person, type PresenceLine, type PresenceMatch, type RoomFrame, type Whereabouts } from '../../../src/net/presence/room';
 import { PretendRoom, userId } from './pretendRoom';
 
@@ -201,6 +201,55 @@ describe('telling where you are', () => {
     expect(hub.take(ME, 1)).toEqual([[30000, 1350, 5800, 64, 2]]);
   });
 
+  it('in the air without moving once a second, turned by one step and back: only what changes reaches the others', async () => {
+    const hub = new PretendRoom(), g = new Game(hub), up: Pose = [25600, 2010, 5800, 255, ANIM.jump];
+    await g.play(400, { pose: up });
+    hub.take(ME);
+    g.frames(10_000);
+    await hub.tick();
+    const told = hub.take(ME, OP.POSE) as Pose[];
+    expect(told.length).toBeGreaterThanOrEqual(9);
+    expect(told.length).toBeLessThanOrEqual(10);
+    told.forEach((pose, i) => expect(pose, String(i)).toEqual([25600, 2010, 5800, i % 2 ? 255 : 0, ANIM.jump]));
+    // Whoever pauses up there says nothing, and what changes is told at once and as it is.
+    await g.play(5000, { place: 'paused' });
+    expect(hub.take(ME)).toEqual([]);
+    g.frames(20, { place: 'here', pose: [25600, 2009, 5800, 255, ANIM.jump] });
+    await hub.tick();
+    expect(hub.take(ME)).toEqual([[OP.POSE, [25600, 2009, 5800, 255, ANIM.jump]]]);
+  });
+
+  it('so the others see somebody up there for as long as they play, and no longer', async () => {
+    for (const light of [false, true]) {
+      const hub = new PretendRoom(true), a = new Game(hub), b = new Game(hub, YOU);
+      a.frame.light = light;
+      b.frame.pose = [25700, 2010, 5900, 64, ANIM.jump];
+      const both = async (ms: number, each: (now: Person['now']) => void = () => {}) => {
+        for (let i = 0; i < ms / 200; i++) {
+          a.frames(200);
+          b.frames(200);
+          await hub.tick();
+          if (a.room.people[0]) each(a.room.people[0].now);
+        }
+      };
+      await both(3000);
+      let frames = 0;
+      const yaws = new Set<number>();
+      await both(16_000, (now) => {
+        frames++;
+        yaws.add(now.yaw);
+        expect(now).toMatchObject({ y: 20.1, anim: ANIM.jump, hangs: false, jumps: 0 });
+      });
+      expect(frames).toBe(80);
+      // And nobody sees them turn to and fro for it.
+      expect(yaws.size).toBe(1);
+      b.frame.place = 'paused';
+      let hangs = 0;
+      await both(5000, (now) => void (now.hangs && hangs++));
+      expect(hangs).toBeGreaterThan(5);
+    }
+  });
+
   it('five times a second with any screen, not four and a half', async () => {
     const hub = new PretendRoom(), g = new Game(hub);
     await g.play(400);
@@ -310,6 +359,20 @@ describe('where you are', () => {
     expect(g.seen).toEqual([YOU, ANNA]);
     // The same person: nobody blinks for it.
     expect(g.room.people[0]).toBe(you);
+  });
+
+  it('knows for how long a pause has news: the room tells nothing to whoever has been silent for ten seconds', async () => {
+    const { g } = await met();
+    expect(g.room.hasNews).toBe(true);
+    await g.play(7000, { place: 'paused' });
+    expect(g.room.hasNews).toBe(true);
+    await g.play(4000);
+    expect([g.room.hasNews, g.seen]).toEqual([false, [YOU]]);
+    g.frames(20, { place: 'here' });
+    expect(g.room.hasNews).toBe(true);
+    // Standing still is no silence.
+    await g.play(30_000);
+    expect(g.room.hasNews).toBe(true);
   });
 
   it('the dream while the room still answers: it hears nothing until the player is back', async () => {
@@ -433,6 +496,10 @@ describe('the people near you', () => {
     await g.play(600);
     expect(g.seen).toEqual([ANNA]);
     expect(g.greeted).toEqual([]);
+    // Or until the player wants to see them again.
+    g.room.unhide(YOU);
+    await g.play(200);
+    expect(g.seen.sort()).toEqual([YOU, ANNA]);
   });
 });
 
@@ -482,6 +549,29 @@ describe('the setting "Other players"', () => {
     await g.play(400, { company: 'off', place: 'out' });
     expect(hub.members.size).toBe(0);
     expect(g.seen).toEqual([]);
+  });
+
+  it('Friends chosen in a pause is told at once, and nothing else is', async () => {
+    const { hub, g } = await met();
+    await g.play(1000, { place: 'paused' });
+    hub.take(ME);
+    // While a game loads there is no player, and so no class: what the room has stays.
+    await g.play(400, { company: 'friends', class: 'soldier' });
+    expect(hub.take(ME)).toEqual([[OP.SETTINGS, { class: 0, show: 1, slow: 0 }]]);
+    await g.play(5000);
+    expect([hub.take(ME), g.lines.length]).toEqual([[], 1]);
+    await g.play(1000, { place: 'here', class: 'wizard' });
+    expect([hub.take(ME, OP.SETTINGS), hub.take(ME, OP.POSE)]).toEqual([[], [HERE.pose]]);
+  });
+
+  it('in a pause before the room knows you it waits for the first pose', async () => {
+    const hub = new PretendRoom(), g = new Game(hub);
+    g.frames(20);
+    await g.play(1000, { place: 'paused' });
+    await g.play(1000, { company: 'friends' });
+    expect([hub.members.size, hub.take(ME)]).toEqual([1, []]);
+    await g.play(200, { place: 'here' });
+    expect(hub.take(ME)).toEqual([[OP.SETTINGS, { class: 0, show: 1, slow: 0 }], [OP.POSE, HERE.pose]]);
   });
 
   it('changing it tries a line again that was given up for good', async () => {

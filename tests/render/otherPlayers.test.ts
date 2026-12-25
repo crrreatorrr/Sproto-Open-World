@@ -11,6 +11,7 @@ import { wading } from '../../src/world/water/wading';
 import { PretendRoom, userId } from '../net/presence/pretendRoom';
 import { chance, watch } from '../net/presence/watch';
 import { BTN, combatWorld, idle, step } from '../sim/combatHelpers';
+import { tick1, ui, village } from '../sim/m3Helpers';
 
 /** The other players' figures (src/render/views/OtherPlayers.ts), with a stick man for every model. */
 
@@ -96,12 +97,14 @@ class Scene {
   readonly models = new Models();
   readonly compiled: string[] = [];
   ground: (x: number, z: number) => number | null = () => 0;
+  sink: (x: number, y: number, z: number, stands: boolean) => number = () => 0;
   people: Person[] = [];
   readonly camera = new THREE.PerspectiveCamera(90, 2, 0.1, 600);
   readonly frame: OthersFrame = { at: { x: 0, y: 0, z: 0 }, camera: this.camera, quality: 'high' };
   readonly view = new OtherPlayers({
     assets: this.models as unknown as AssetLoader,
     ground: (x, z) => this.ground(x, z),
+    sink: (...at) => this.sink(...at),
     compile: async (o) => void this.compiled.push(((o.children[1] as THREE.Mesh).material as THREE.Material).customProgramCacheKey()),
   });
 
@@ -276,6 +279,18 @@ describe('a body', () => {
     expect(s.view.stats().figures).toBe(0);
   });
 
+  it('is gone at once, and nobody else moves, when only some are to stay', async () => {
+    const s = new Scene(), [a, b] = [person(1), person(3)];
+    s.people = [a, b];
+    await s.play(0.6);
+    b.now.x = 9;
+    s.view.keep([b]);
+    expect(s.figures().map((f) => f.position.x)).toEqual([3]);
+    expect([s.view.stats().figures, s.view.spotOf(a), s.models.out('player').length]).toEqual([1, null, 1]);
+    s.view.keep([b]);
+    expect(s.view.stats().figures).toBe(1);
+  });
+
   it('fades out and in again when somebody is suddenly somewhere else, and never slides there', async () => {
     const s = new Scene();
     const p = person(1);
@@ -344,6 +359,30 @@ describe('a body', () => {
     }
   });
 
+  it('stays whole when the bull lands at full speed and its positions come unevenly', async () => {
+    // Every four seconds from a dive at 30 m/s to a gallop at 15.
+    const lands = (t: number) => {
+      const n = Math.floor(t / 4), s = t - n * 4;
+      return { x: 100 + n * 90 + Math.min(s, 2) * 30 + Math.max(0, s - 2) * 15, y: Math.max(0, 2 - s) * 8, anim: s < 2 ? ANIM.fly : ANIM.ride };
+    };
+    for (const [vary, light] of [[200, false], [300, false], [300, true]] as const) {
+      const { frames } = watch({ path: lands, seconds: 124, upload: (i) => 30 + vary * chance(i), light });
+      const s = new Scene();
+      const p = person(0, 0);
+      s.people = [p];
+      let part = 0, i = 0;
+      await s.play(120, () => {
+        Object.assign(p.now, frames[i++]);
+        s.frame.at = { ...p.now };
+        s.camera.position.set(p.now.x, 40, 60);
+        s.camera.updateMatrixWorld(true);
+        if (i > 120 && s.view.stats().whole !== 1) part++;
+      });
+      expect(p.now.jumps, `0 to ${vary} ms, light: ${light}`).toBe(0);
+      expect(part, `0 to ${vary} ms, light: ${light}`).toBe(0);
+    }
+  });
+
   it('stands on the terrain between two positions, and as high as told on a bridge', async () => {
     const s = new Scene();
     // A hill between two places at its foot.
@@ -378,6 +417,49 @@ describe('a body', () => {
     }
   });
 
+  it('goes down into a fountain where they are, as this player does, with the name and the bull', async () => {
+    const s = new Scene(), asked: boolean[] = [];
+    // A basin round x = 6: its floor is 1.3 m up, and whoever stands on it is drawn 0.4 m lower.
+    s.sink = (x, y, _z, stands) => (asked.push(stands), Math.abs(x - 6) < 2 && y > 1.2 && y < 1.4 ? 0.4 : 0);
+    const up = { y: 1.3, from: { x: 0, y: 1.3, z: 0 }, to: { x: 0, y: 1.3, z: 0 } }, p = person(0, 0, up), q = person(0, 5, up);
+    s.people = [p, q];
+    await s.play(0.6);
+    const [head] = (s.view as unknown as { figures: Map<Person, { labelAt: THREE.Vector3 }> }).figures.values();
+    const dry = head.labelAt.y;
+    expect(s.figures().map((f) => +f.position.y.toFixed(3))).toEqual([1.3, 1.3]);
+    let last = 1.3, hop = 0;
+    p.now.speed = 6;
+    await s.play(2, () => {
+      p.now.x = Math.min(6, p.now.x + 6 * DT);
+      if (p.now.x === 6) p.now.speed = 0;
+      const h = s.figures()[0].position.y;
+      hop = Math.max(hop, Math.abs(h - last));
+      last = h;
+    });
+    expect(s.figures().map((f) => +f.position.y.toFixed(3))).toEqual([0.9, 1.3]);
+    expect(hop).toBeLessThan(0.15);
+    expect(dry - head.labelAt.y).toBeCloseTo(0.4, 2);
+    expect(new Set(asked)).toEqual(new Set([true]));
+    p.now.anim = ANIM.ride;
+    await s.play(1);
+    const [bull] = s.view.root.children.filter((c) => c.name !== 'Other player' && c.visible && c.children.length);
+    expect(bull.position.y).toBeCloseTo(0.9, 2);
+    expect(s.figures()[0].position.y - bull.position.y).toBeLessThan(0.1);
+    // A jump out of it: the water map lets them up by itself, and has to know that they do not stand.
+    asked.length = 0;
+    s.people = [p];
+    Object.assign(p.now, { anim: ANIM.jump, y: 3 });
+    await s.play(1);
+    expect(s.figures()[0].position.y).toBeCloseTo(3, 2);
+    expect(asked.at(-1)).toBe(false);
+    // Whoever is seen only now is in the water already.
+    const late = new Scene();
+    late.sink = () => 0.4;
+    late.people = [person(6, 0, up)];
+    await late.play(0.05);
+    expect((late.view.root.children.find((c) => c.name === 'Other player') as THREE.Object3D).position.y).toBeCloseTo(0.9, 2);
+  });
+
   it('comes down and stands when nothing more is heard of a jump: on the terrain, or on the bridge it began on', async () => {
     const jump = { anim: ANIM.jump, y: 5.2, hangs: true };
     const cases: [string, Partial<Person['now']>, (x: number) => number, number][] = [
@@ -410,6 +492,54 @@ describe('a body', () => {
       await late.play(0.2);
       expect(late.figures()[0].position.y, what).toBeCloseTo(y, 2);
     }
+  });
+
+  it('stays up and still while its player fights from the jetpack without moving', async () => {
+    const { w, p } = await village({ populate: false, cls: 'soldier' });
+    tick1(w, ui([{ kind: 'godMode', on: true }]));
+    tick1(w, ui([{ kind: 'equip', item: 'charm_jetpack' }]));
+    // Fuel Cells make a hover of several seconds.
+    for (let i = 0; i < 5; i++) tick1(w, ui([{ kind: 'installPart', item: 'jet_fuel_cell' }]));
+    const hub = new PretendRoom(true), s = new Scene();
+    let now = 50_000;
+    const [me, you] = [userId(1), userId(2)].map((user) => new PresenceRoom({ connect: () => hub.line(user), now: () => now, random: () => 0 }));
+    const at = { ...p.tf.pos };
+    s.ground = () => at.y;
+    s.frame.at = at;
+    s.camera.position.set(at.x, at.y + 3, at.z + 30);
+    s.camera.updateMatrixWorld(true);
+    /** Ticks with these buttons: how high they are, and what the other page draws. */
+    const play = async (ticks: number, held: number, each: (real: number, drawn: number, turned: number) => void = () => {}) => {
+      for (let i = 0; i < ticks; i++) {
+        tick1(w, { ...idle(), held, pressed: i ? 0 : held });
+        now += 1000 / 60;
+        me.update({ place: 'here', pose: [Math.round(at.x * 100), Math.round(at.y * 100), Math.round(at.z * 100), 0, 0], class: 'wizard', company: 'everyone', light: false });
+        you.update({ place: 'here', pose: poseOf(p), class: 'soldier', company: 'everyone', light: false });
+        s.people = [...me.people];
+        await s.play(DT);
+        if (Math.round(now / (1000 / 60)) % 12 === 0) await hub.tick();
+        const f = s.figures()[0];
+        if (f) each(p.tf.pos.y - at.y, f.position.y - at.y, f.rotation.y);
+      }
+    };
+    await play(90, 0);
+    await play(60, BTN.jump);
+    await play(50, BTN.light);
+    let frames = 0, still = 0, height = 0, off = 0, turns = 0, yaw: number | null = null;
+    await play(500, BTN.light, (real, drawn, turned) => {
+      frames++;
+      if (real === height) still++;
+      height = real;
+      off = Math.max(off, Math.abs(real - drawn));
+      if (yaw !== null) turns += Math.abs(turned - yaw);
+      yaw = turned;
+    });
+    expect(frames).toBe(500);
+    // The real game: they fired for more than eight seconds and did not move.
+    expect(height).toBeGreaterThan(4);
+    expect(still).toBeGreaterThan(480);
+    expect(off).toBeLessThan(0.05);
+    expect(turns).toBeLessThan(0.001);
   });
 
   it('is not drawn behind the camera', async () => {
@@ -584,6 +714,90 @@ describe('the room for draw calls', () => {
     await s.play(0.9);
     expect(s.view.stats().figures).toBe(all);
   });
+
+  it('makes nobody blink where the place takes a few more and a few less in turn', async () => {
+    for (const [less, every] of [[1, 0.5], [1, 0.1], [4, 0.5], [1, 3]]) {
+      const s = new Scene(), what = `${less} less every ${every} s`;
+      s.models.man = fourParts;
+      s.people = Array.from({ length: 12 }, (_, i) => person(i + 1, 0, { anim: ANIM.ride }));
+      s.frame.spare = 30;
+      await s.play(2);
+      expect(s.view.stats().whole, what).toBe(6);
+      let t = 0, went = 0, last = 6, most = 0;
+      await s.play(20, () => {
+        t += DT;
+        s.frame.spare = Math.floor(t / every) % 2 ? 30 : 30 - less;
+        const { whole, draws } = s.view.stats();
+        if (whole < last) went++;
+        last = whole;
+        // The sixth has a moment to fade out in.
+        if (t > 1) most = Math.max(most, draws);
+      });
+      expect(went, what).toBe(1);
+      expect(s.view.stats().whole, what).toBe(5);
+      // Never more than there is at the worst of it: one place too few for a while, but none too many.
+      expect(most, what).toBeLessThanOrEqual(30 - less);
+      // Once it stays, the last place counts as well, and with plenty at once.
+      s.frame.spare = 30;
+      await s.play(6);
+      expect(s.view.stats().whole, what).toBe(6);
+      s.frame.spare = 25;
+      await s.play(1);
+      expect(s.view.stats().whole, what).toBe(5);
+      s.frame.spare = 34;
+      await s.play(1);
+      expect(s.view.stats().whole, what).toBe(6);
+    }
+  });
+
+  it('has everybody back soon after one heavy frame where there is plenty', async () => {
+    const s = new Scene();
+    s.models.man = fourParts;
+    s.people = Array.from({ length: 12 }, (_, i) => person(i + 1, 0, { anim: ANIM.ride }));
+    s.frame.spare = 100;
+    await s.play(2);
+    expect(s.view.stats().whole).toBe(12);
+    s.frame.spare = -300;
+    await s.play(0.1);
+    s.frame.spare = 100;
+    await s.play(2);
+    expect(s.view.stats().whole).toBe(12);
+  });
+
+  it('is what it was when a frame cannot say how much there is', async () => {
+    const s = new Scene();
+    s.models.man = fourParts;
+    s.people = Array.from({ length: 12 }, (_, i) => person(i + 1, 0, { anim: ANIM.ride }));
+    // Not even the first one can.
+    s.frame.spare = NaN;
+    await s.play(2);
+    expect(s.view.stats().whole).toBe(12);
+    s.frame.spare = 40;
+    await s.play(2);
+    expect(s.view.stats().whole).toBe(8);
+    s.frame.spare = NaN;
+    let least = 12;
+    await s.play(DT);
+    s.frame.spare = 40;
+    await s.play(2, () => (least = Math.min(least, s.view.stats().whole)));
+    expect(least).toBe(8);
+    for (const [spare, figures] of [[Infinity, 12], [-Infinity, 0]]) {
+      s.frame.spare = spare;
+      await s.play(5);
+      expect(s.view.stats().figures, String(spare)).toBe(figures);
+    }
+  });
+
+  it('ends at the first who does not fit: nobody further away is drawn instead of a near rider', async () => {
+    for (const [riderAt, spare, drawn] of [[1, 3, []], [1, 4, []], [1, 7, [1, 2, 3]], [2, 4, [1]], [3, 6, [1, 2]]] as [number, number, number[]][]) {
+      const s = new Scene();
+      s.models.man = fourParts;
+      s.people = Array.from({ length: 6 }, (_, i) => person(i + 1, 0, { anim: i + 1 === riderAt ? ANIM.ride : ANIM.idle }));
+      s.frame.spare = spare;
+      await s.play(2);
+      expect(s.figures().map((f) => f.position.x).sort((a, b) => a - b), `a rider at ${riderAt}, ${spare} draw calls`).toEqual(drawn);
+    }
+  });
 });
 
 describe('a bull', () => {
@@ -706,6 +920,33 @@ describe('the names', () => {
       expect(f.labelAt.y, man.name).toBeGreaterThan(1.9);
       expect(f.labelAt.y, man.name).toBeLessThan(2.2);
     }
+  });
+
+  it('tell where they stand, for what is shown over them, while somebody is drawn', async () => {
+    const s = new Scene(), you = person(2, 5), behind = person(0, 200), far = person(500);
+    s.frame.at = { x: 0, y: 0, z: 60 };
+    s.people = [you, far];
+    expect(s.view.spotOf(you)).toBeNull();
+    await s.play(0.6);
+    const spot = s.view.spotOf(you)!;
+    expect(spot.inView).toBe(true);
+    expect([spot.at.x, spot.at.z]).toEqual([2, 5]);
+    expect(spot.at.y).toBeGreaterThan(1.8);
+    expect(s.view.spotOf(far)).toBeNull();
+    s.frame.at = { x: 0, y: 0, z: 190 };
+    s.people = [behind];
+    await s.play(0.6);
+    expect(s.view.spotOf(behind)?.inView).toBe(false);
+    expect(s.view.spotOf(you)).toBeNull();
+    // Known, but their body has not loaded yet.
+    const late = person(1, 185, { c: 1 });
+    s.models.missing.add('player_soldier');
+    s.people = [late];
+    await s.play(0.6);
+    expect(s.view.spotOf(late)).toBeNull();
+    s.models.arrive('player_soldier');
+    await s.play(0.6);
+    expect(s.view.spotOf(late)).not.toBeNull();
   });
 
   it('go on when more people have passed than the picture has rows', async () => {
