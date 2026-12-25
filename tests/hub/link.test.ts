@@ -53,7 +53,7 @@ describe('the hub visit', () => {
     }
   });
 
-  it('no ticket and no session is standalone at once; a failed redeem or expired session plays on offline', async () => {
+  it('no ticket and no session is standalone at once; a failed redeem or a session nobody renewed plays on offline', async () => {
     const plain = startHub({ api: api(null), starting: false });
     expect(plain.link.status).toBe('offline');
     expect(plain.link.settled).toBe(true);
@@ -63,7 +63,7 @@ describe('the hub visit', () => {
     expect(bad).toMatchObject({ status: 'error', code: 'ticket_used', bankable: false });
 
     const expired = await startHub({ api: api(session({ expiresAt: 5 })), starting: true, now: () => 10 }).ready;
-    expect(expired).toMatchObject({ status: 'error', code: 'session_expired', bankable: false });
+    expect(expired).toMatchObject({ status: 'error', code: 'timeout', bankable: false });
 
     const otherGame = await startHub({ api: api(session({ game: 'sproto-shooter' })), starting: true }).ready;
     expect(otherGame.status).toBe('offline');

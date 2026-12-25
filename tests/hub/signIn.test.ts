@@ -98,13 +98,13 @@ describe('a sign-in that fails while the page loads', () => {
     expect(await failing(err)).toMatchObject({ failed, status: 'error', bankable: false, playerId: null, signInLabel: SIGN_IN_LABEL });
   });
 
-  it('a hub that never answers, and a session that is over by the time it does', async () => {
+  it('a hub that never answers, and one that did not when the session had to be renewed', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const hung = { ...sdk().api, init: () => new Promise<never>(() => {}) };
     expect(await startHub({ api: hung, starting: true, settleTimeoutMs: 5 }).ready).toMatchObject({ failed: 'no-answer', signInLabel: SIGN_IN_LABEL });
     const { api } = sdk();
     const old = { ...api, getSession: () => ({ ...api.getSession!()!, expiresAt: 5 }) };
-    expect(await startHub({ api: old, starting: true, now: () => 10 }).ready).toMatchObject({ failed: 'refused' });
+    expect(await startHub({ api: old, starting: true, now: () => 10 }).ready).toMatchObject({ failed: 'no-answer' });
   });
 
   it('is not said of a page without a visit, of one that worked, nor of a session that ends later', async () => {

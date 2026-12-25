@@ -302,6 +302,25 @@ describe('one login on the mock hub', () => {
       }
     });
 
+    it.each(['offline', 'timeout', { error: 'rpc_failed', status: 500 }] as const)('no answer (%j) when a tab is loaded again hours later: not a refusal, and a reload brings the account back', async (how) => {
+      await deviceGame();
+      const page = await visit();
+      start();
+      await saveWith({ sprouts: 10 });
+      // The device slept, so nothing renewed the access token, and it has run out. The login itself is still good.
+      vi.setSystemTime(Date.now() + 3 * HOUR);
+      hub.fail('*', how, 9999);
+      const again = page.reload();
+      await load(again);
+      expect(link).toMatchObject({ status: 'error', failed: 'no-answer', bankable: false });
+      expect(chip).toMatchObject({ owner: 'device', signIn: 'Sign in', error: 'no-answer', ended: `The hub did not answer. ${HERE}` });
+      expect(app.bootSave.player.sprouts).toBe(700);
+      hub.fail('*', how, 0);
+      await load(again.reload());
+      expect(chip).toMatchObject({ owner: 'account', signIn: '', ended: '' });
+      expect(app.bootSave.player.sprouts).toBe(10);
+    });
+
     it('in a browser that stores nothing: never “stays on this browser”', async () => {
       globalThis.localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
       hub.fail('authenticateCustom', 'offline', 9);
@@ -428,6 +447,22 @@ describe('one login on the mock hub', () => {
       await saveWith({ sprouts: 20 });
       expect(chip.ended).toMatch(/kept on this device until you sign in/);
       expect(toasts).toEqual([chip.ended]);
+    });
+
+    it('a hub from before 0.17.0: a login that is over is told in play and in the menus too', async () => {
+      hub = createMockHub({ HubSdkError, player: { name: 'sprout' }, features: [] });
+      await visit();
+      start();
+      await saveWith({ sprouts: 10 });
+      // Longer than the login lasts: the hub refuses to renew it.
+      hub.advance(8 * 24 * HOUR);
+      await saveWith({ sprouts: 20 });
+      expect((open.slot as SaveSlot).refusal()).toBe('session_closed');
+      expect(link.ended).toMatchObject({ reason: 'signed_out', savesContinue: false });
+      expect(chip).toMatchObject({ owner: 'account', signIn: 'Sign in' });
+      expect(chip.ended).toMatch(/kept on this device until you sign in/);
+      expect(toasts).toEqual([chip.ended]);
+      expect(cloud()?.player.sprouts).toBe(10);
     });
 
     it('a page that loads after a sign-out plays the device’s own save, never the last player’s', async () => {
