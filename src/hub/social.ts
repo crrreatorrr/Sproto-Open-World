@@ -1,8 +1,8 @@
 /**
  * Asking somebody to be friends, blocking them and reporting them, from the game. The hub's feature
- * `friends.v1` and hub SDK 0.17.0 (`rpc`) make that possible. The vendored 0.16.1 has neither, so every
- * member is optional here and looked for by its name: without it each call answers `off`, and nothing is
- * sent. Undoing a block is for the plaza alone.
+ * `friends.v1` makes that possible. There may be no visit, or a hub without it, so every member is
+ * optional here and looked for by its name: without it each call answers `off`, and nothing is sent.
+ * Undoing a block is for the plaza alone.
  *
  * The user id only passes through. It is never logged, and no error of the SDK is either.
  */

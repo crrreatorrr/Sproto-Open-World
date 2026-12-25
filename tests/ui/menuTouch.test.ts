@@ -300,6 +300,20 @@ describe('a menu by finger', () => {
     expect(s.onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('shows by keys what stands above the first row and below the last one', () => {
+    const { nav, items, el } = open('gamepad');
+    const list = { scrollTop: 40, scrollHeight: 300, parentElement: el };
+    for (const item of items) Object.assign(item, { parentElement: list });
+    nav.move(1);
+    expect(list.scrollTop).toBe(40);
+    nav.move(1);
+    expect(list.scrollTop).toBe(300);
+    // The row itself stays in view, however much stands below it.
+    expect(items[2].scrollIntoView).toHaveBeenCalledTimes(2);
+    nav.move(1);
+    expect(list.scrollTop).toBe(0);
+  });
+
   it('opens a screen at its top and never scrolls it back under the finger', () => {
     const { nav, items, el } = open();
     expect(el.scrollTop).toBe(0);

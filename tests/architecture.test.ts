@@ -128,6 +128,26 @@ describe('architecture', () => {
     }
   });
 
+  it('the hub SDK comes in by its lean entries only: its sockets by import(), and never the whole of it or the mock hub', () => {
+    const sockets = '@metaverse/hub-sdk/realtime';
+    const allowed = ['core', 'feedback', 'inventory', 'progress', 'realtime'].map((entry) => `@metaverse/hub-sdk/${entry}`);
+    const used = new Set<string>();
+    for (const f of files(SRC)) {
+      const src = code(f);
+      expect(src.includes('vendor/hub-sdk'), `${rel(f)} reaches into vendor/hub-sdk`).toBe(false);
+      for (const imp of imports(src)) {
+        if (!imp.startsWith('@metaverse/')) continue;
+        expect(allowed, `${rel(f)} imports ${imp}`).toContain(imp);
+        used.add(imp);
+      }
+      // What stays in the build of a static import: everything but `import type`.
+      const values = [...src.matchAll(/\b(?:import|export)\s+(?!type\b)[^'"();]*?\bfrom\s+['"]([^'"]+)['"]/g)].map((m) => m[1]);
+      expect(values, `${rel(f)} has the hub's sockets on the way to Play`).not.toContain(sockets);
+    }
+    expect([...used].sort()).toEqual(allowed);
+    expect(code(path.join(SRC, 'hub/link.ts'))).toMatch(/import\('@metaverse\/hub-sdk\/realtime'\)/);
+  });
+
   it('the sim never imports render, ui, world, app, audio, input, camera or debug', () => {
     // Top-level client folders only: src/content/world (the shared pure format) is fine.
     const outside = /^(render|ui|world|app|audio|input|camera|debug|assets|workers)\//;
@@ -199,18 +219,6 @@ describe('architecture', () => {
     for (const d of ['app/PvpArenaMode.ts', 'render/dungeon/DungeonView.ts', 'world/AmbientLife.ts', 'world/AmbientCrowd.ts', 'world/water/WaterEngine.ts', 'ui/gameMenu.ts', 'render/views/lateViews.ts', 'hub/feedback.ts', 'app/hubItems.ts', 'render/looks/HubLooks.ts', 'render/views/OtherPlayers.ts', 'debug/frameData.ts', 'debug/Overlay.ts', 'audio/SoundRuntime.ts']) {
       expect(dynamic.has(d), `${d} is loaded by import()`).toBe(true);
     }
-  });
-
-  it('the hub SDK is read by its lean entries only: its sockets load by import(), its mock never', () => {
-    const lean = new Set(['core', 'feedback', 'progress'].map((e) => `@metaverse/hub-sdk/${e}`)), sockets = '@metaverse/hub-sdk/realtime';
-    for (const f of files(SRC)) {
-      const src = code(f);
-      for (const i of imports(src)) if (i.startsWith('@metaverse/hub-sdk')) expect(lean.has(i) || i === sockets, `${rel(f)} imports ${i}`).toBe(true);
-      // What stays in the build of a static import: everything but `import type`.
-      const values = [...src.matchAll(/\b(?:import|export)\s+(?!type\b)[^'"();]*?\bfrom\s+['"]([^'"]+)['"]/g)].map((m) => m[1]);
-      expect(values, `${rel(f)} has the hub's sockets on the way to Play`).not.toContain(sockets);
-    }
-    expect(code(path.join(SRC, 'hub/link.ts'))).toMatch(/import\('@metaverse\/hub-sdk\/realtime'\)/);
   });
 
   it('generated content is never hand-edited (carries its generator header)', () => {

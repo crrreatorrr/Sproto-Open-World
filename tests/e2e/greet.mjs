@@ -386,7 +386,9 @@ try {
     if (shots) await g.page.screenshot({ path: `${shots}/ended.png` });
     await h.back();
     await g.page.waitForTimeout(450);
-    check((await g.page.evaluate(() => [window.__qa.state().screen, ...document.querySelectorAll('#screen-pause button, #screen-players')].map((e) => e.textContent ?? e))).join() === 'screen-pause,Resume,Journal,Settings,Quit to title,Return to Hub', 'and then the pause menu has it no more');
+    const pause = await g.page.evaluate(() => [window.__qa.state().screen, ...document.querySelectorAll('#screen-pause button, #screen-players')].map((e) => e.textContent ?? e));
+    // A visit that is over brings Sign in; the hub items stay for as long as the page does.
+    check(pause.join() === 'screen-pause,Resume,Journal,Settings,Hub items,Quit to title,Sign in,Return to Hub', 'and then the pause menu has it no more', pause.join());
     if (shots) await g.page.screenshot({ path: `${shots}/ended-pause.png` });
     await h.back();
     await g.page.waitForTimeout(1500);

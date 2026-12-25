@@ -49,6 +49,7 @@ function versionedCloud() {
   const api: HubApi = {
     init: () => Promise.resolve({} as never),
     exit: () => {},
+    reportEvent: () => Promise.resolve({ ok: true } as never),
     getSession: () => null,
     loadSave: () => Promise.resolve(JSON.parse(JSON.stringify(current()))),
     writeSave: (data, opts) => {
@@ -67,7 +68,7 @@ function versionedCloud() {
 }
 
 const account = (api: HubApi, playerId = 'player-1') =>
-  ({ api, bankable: true, playerId, noteSessionError: vi.fn(() => false) }) as unknown as HubLink;
+  ({ api, bankable: true, playerId }) as unknown as HubLink;
 const sproutsIn = (cloud: { data: Record<string, unknown> | null }) => normalizeAccountSave(cloud.data).save?.player.sprouts;
 
 describe('a cloud save the hub refuses for good (QA OW-025)', () => {
@@ -94,7 +95,7 @@ describe('a cloud save the hub refuses for good (QA OW-025)', () => {
     expect(next.refusal()).toBeNull();
   });
 
-  it('a session that ended (hub-sdk 0.13.0 session_closed) is said as such', async () => {
+  it('a session that ended (hub-sdk 0.13.0 session_closed) is final too, and the SDK’s own words say it', async () => {
     const storage = new FakeStorage();
     const { cloud, api } = versionedCloud();
     const slot = createSaveSlot({ storage, pushDelayMs: 0, retryDelayMs: 60_000 });
@@ -103,7 +104,7 @@ describe('a cloud save the hub refuses for good (QA OW-025)', () => {
     slot.writeSave(saveWith(5));
     await vi.waitFor(() => expect(slot.refusal()).toBe('session_closed'));
     expect(slot.sync()).toBe('error');
-    expect(refusalText(slot.refusal())).toMatch(/visit ended/);
+    expect(new SyncNotices().next({ owner: slot.owner(), sync: slot.sync(), refusal: slot.refusal() })).toBeNull();
   });
 
   it('the toast comes once per refusal, and again only after a sync went through', () => {
@@ -134,11 +135,10 @@ describe('a cloud save the hub refuses for good (QA OW-025)', () => {
     expect(n.next({ owner: 'account', sync: 'error', refusal: 'save_too_large', ended })).toMatch(/too large/);
     // Refused a moment before the SDK says why: its words follow, so nothing else is said first.
     const m = new SyncNotices();
-    expect(m.next({ owner: 'account', sync: 'error', refusal: 'session_closed', ended: '', tellsEnd: true })).toBeNull();
-    expect(m.next({ owner: 'account', sync: 'error', refusal: 'session_closed', ended, tellsEnd: true })).toBe(ended);
-    // This browser's own save has no session, and an SDK without the words keeps the old ones.
+    expect(m.next({ owner: 'account', sync: 'error', refusal: 'session_closed', ended: '' })).toBeNull();
+    expect(m.next({ owner: 'account', sync: 'error', refusal: 'session_closed', ended })).toBe(ended);
+    // This browser's own save has no session.
     expect(new SyncNotices().next({ owner: 'device', sync: 'local', refusal: null, ended })).toBeNull();
-    expect(new SyncNotices().next({ owner: 'account', sync: 'error', refusal: 'session_closed', ended: '' })).toBe(refusalText('session_closed'));
   });
 
   it('the end of the session is said again when something else is true of the progress', () => {
@@ -148,7 +148,7 @@ describe('a cloud save the hub refuses for good (QA OW-025)', () => {
   });
 
   it('a refusal does not say “kept on this browser” where nothing is stored', () => {
-    for (const code of ['session_closed', 'save_too_large', 'bad_save', null]) {
+    for (const code of ['save_too_large', 'bad_save', null]) {
       expect(refusalText(code)).toMatch(/Progress is kept on this browser/);
       expect(refusalText(code, false)).not.toMatch(/is kept on this browser/);
       expect(new SyncNotices().next({ owner: 'account', sync: 'error', refusal: code, here: false })).toBe(refusalText(code, false));

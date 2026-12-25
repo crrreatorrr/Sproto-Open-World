@@ -157,18 +157,18 @@ account here too. The title shows who is signed in (or Guest, or Not signed in) 
 lives. **Return to Hub** on the title and pause screens
 closes the session and puts you back at the ring (`/hub/#from=sproto-open-world`).
 
-**Signing in from the game** needs hub SDK 0.17.0 (`src/hub/sdkNext.ts`; with the vendored 0.16.1
-nothing of this shows). Someone who plays without an account has **Sign in** on the title, in the
-pause menu and on the Hub items screen, a hub guest has **Create account** on the first two. Every one
-of them goes through `App.signIn`: it saves first, goes to the hub's own sign-in screen and comes
-back to the same address; a dungeon run would be lost, so the game asks before it leaves
-one, and comes back to the overworld. `src/main.ts` lets the SDK put that address back before the app
-loads and reads it. When a hub session ends during play, the game says so once, and in the title and
+**Signing in from the game** (`src/hub/link.ts`): someone who plays without an account has **Sign in**
+on the title, in the pause menu and on the Hub items screen, a hub guest has **Create account** on the
+first two. Every one of them goes through `App.signIn`: it saves first, goes to the hub's own sign-in
+screen and comes back to the same address; a dungeon run would be lost, so the game asks before it
+leaves one, and comes back to the overworld. `src/main.ts` lets the SDK put that address back before
+the app loads and reads it. When a sign-in fails while the page loads, the title and the pause menu say
+so, and that the game plays without the account (`src/hub/signInFailed.ts`). When a hub session ends during play, the game says so once, and in the title and
 the pause menu as long as it lasts. After six hours, or when another game was opened, it goes on
 saving to the account. After a sign-out it keeps playing and saving in this browser, under that
 account, and the next sign-in brings it to the cloud. The words are the hub's, as long as they are
 true: they say "saved" only while no cloud save is failing, and "on this device" only while this
-browser stores the save (`sessionEndedText`, `src/hub/sdkNext.ts`). When that changes, the game says
+browser stores the save (`src/hub/sessionEnd.ts`). When that changes, the game says
 the new words once.
 
 **Pet Scrapjaw** (`src/hub/scrapjawPet.ts`) is this game's own item on the hub. An account whose save
@@ -192,8 +192,7 @@ other games and can wear here, on the title and in the pause menu. The Speed Tra
 the Warlock Robe are looks only, drawn in code around the player. They are the account's, kept by the
 hub: never in the save, and the simulation does not know of them, so a run or a fight goes the same way
 with and without them. Play waits for none of it, and a list that did not load says so instead of
-looking empty. It needs hub SDK 0.17.0 and a hub with `items.v1`; with the vendored 0.16.1 nothing of it
-shows or loads.
+looking empty. On a hub without items (`items.v1`) nothing of it shows or loads for a signed-in player.
 
 **Other players** (`src/net/presence/`, `src/render/views/OtherPlayers.ts`): on a hub that has the room, you
 see who else is out in the open world, as their class, walking and riding, and they see you. They are a
@@ -203,8 +202,8 @@ except whoever you hide or block there: they go at once. Near one of them **Inte
 nothing else to do, and "Players nearby" in the pause menu has the last ten you saw: hide them for today, ask
 to be friends, block or report them (these three are the hub's). Settings → Online → **Other players** is
 Everyone, Friends or Off; Off closes the line at once. Where a frame has no room for them, the painted crowd
-shows fewer people first. It loads after Play and needs hub SDK 0.17.0 and a hub with `openworld.v1`; with the
-vendored 0.16.1 nothing of it shows, loads or connects.
+shows fewer people first. It loads after Play and needs a hub with
+`openworld.v1`; with any other hub nothing of it shows, loads or connects.
 
 Dev and QA builds take `?feedbackMock`, which keeps sent notes on `window.__feedbackSent`.
 

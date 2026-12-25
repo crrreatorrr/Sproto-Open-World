@@ -1,6 +1,6 @@
+import { announceEarned, reportGoal } from '@metaverse/hub-sdk/inventory';
 import type { SaveFile } from '../save/schema';
 import type { HubLink } from './link';
-import { loadGoals, type EarnedItem, type GoalCalls } from './sdkNext';
 
 /** This game's own item on the hub: Scrapjaw is beaten. It follows the player in other games and has no use here. */
 export const SCRAPJAW_PET = 'pet_scrapjaw';
@@ -16,9 +16,15 @@ export const NOT_CONFIRMED = 'You beat Scrapjaw. Your hub item is not confirmed 
 /** The hub gave the item, but its catalog did not load. */
 const NO_NAME = 'You earned a new hub item. You find it in the plaza.';
 
+/** The SDK's calls for a reached goal. A test passes stand-ins. */
+export interface GoalCalls {
+  reportGoal: typeof reportGoal;
+  announceEarned: typeof announceEarned;
+}
+
 /**
- * Asks the hub for Pet Scrapjaw (SDK 0.17.0, `openworld.boss_defeated`) for an account whose save has
- * the beaten boss. It goes by the account's save alone, never by the world in play: it does not matter
+ * Asks the hub for Pet Scrapjaw (the goal `openworld.boss_defeated`) for an account whose save has the
+ * beaten boss. It goes by the account's save alone, never by the world in play: it does not matter
  * whether the win is new, old, or from another device, and a god-mode session, which saves nothing,
  * never gets here. Neither do play on this browser's own save and the arena.
  *
@@ -38,7 +44,7 @@ export class ScrapjawPet {
 
   constructor(
     private readonly link: Pick<HubLink, 'api' | 'init'>,
-    private readonly goals: () => Promise<GoalCalls | null> = loadGoals,
+    private readonly goals: GoalCalls = { reportGoal, announceEarned },
     private readonly now: () => number = () => performance.now(),
   ) {}
 
@@ -65,21 +71,12 @@ export class ScrapjawPet {
     this.asks++;
     let has = false;
     try {
-      const goals = await this.goals();
-      if (!goals) {
-        // This SDK has no goals: there is nothing to wait for.
-        this.state = 'done';
-        return;
-      }
-      const granted = arrived || (await goals.reportGoal(api, init, 'openworld.boss_defeated')).includes(SCRAPJAW_PET);
+      const granted = arrived || (await this.goals.reportGoal(api, init, 'openworld.boss_defeated')).includes(SCRAPJAW_PET);
       const found = granted ? 'yes' : await this.look();
       if (granted || (found === 'yes' && before.length)) {
         let text = NO_NAME;
-        const show = (item: EarnedItem) => {
-          text = item.text;
-        };
         // It takes what `items` has for old.
-        await goals.announceEarned(api, { ...init, items: before }, show, [SCRAPJAW_PET]);
+        await this.goals.announceEarned(api, { ...init, items: before }, (item) => void (text = item.text), [SCRAPJAW_PET]);
         this.say(text);
       }
       has = found !== 'no';

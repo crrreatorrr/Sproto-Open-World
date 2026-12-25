@@ -1,5 +1,6 @@
+import type { HubSdk, InitResult } from '@metaverse/hub-sdk/core';
+import { readLook, usableHere, type Inventory, type ItemDef, type Look } from '@metaverse/hub-sdk/inventory';
 import { HUB_GAME_ID } from './config';
-import { readLook, usableHere, type Inventory, type ItemDef, type ItemsApi, type Look } from './itemsSdk';
 
 /**
  * The account's items from every game: what is worn here, and the list behind the Hub items screen
@@ -47,8 +48,8 @@ export interface ItemRow {
   howTo: string;
 }
 
-/** What a visit's `init` says about items (0.17.0). An older answer has none of it. */
-interface InitItems { worn?: unknown }
+/** The calls of the hub SDK for items. A test passes a stand-in. */
+export type ItemsApi = Pick<HubSdk, 'getInventory' | 'equipItem'>;
 
 export class HubItems {
   /** The last list that did load. It stays when a later one does not. */
@@ -64,9 +65,9 @@ export class HubItems {
   private readonly listeners = new Set<() => void>();
 
   /** `init`: this visit's answer, or null when nobody is signed in. */
-  constructor(private readonly api: ItemsApi, init: object | null, private readonly game: string = HUB_GAME_ID) {
+  constructor(private readonly api: ItemsApi, init: Pick<InitResult, 'worn'> | null) {
     this.status = init ? 'loading' : 'signed-out';
-    this.look = readLook((init as InitItems | null)?.worn);
+    this.look = readLook(init?.worn);
   }
 
   subscribe(fn: () => void): () => void {
@@ -99,8 +100,8 @@ export class HubItems {
     const rows: ItemRow[] = [];
     const defs = [...(this.inventory?.defs.values() ?? [])].filter((def) => def.status === 'live' && this.mayShow(def)).sort((a, b) => a.sort - b.sort);
     for (const def of defs) {
-      const use = usableHere(def, this.game, false);
-      const kind = use ? 'wear' : def.uses.hub?.slot === 'title' ? 'title' : def.sourceGame === this.game ? 'reward' : null;
+      const use = usableHere(def, HUB_GAME_ID, false);
+      const kind = use ? 'wear' : def.uses.hub?.slot === 'title' ? 'title' : def.sourceGame === HUB_GAME_ID ? 'reward' : null;
       if (!kind) continue;
       const slot = kind === 'title' ? 'title' : use?.slot;
       rows.push({
@@ -127,7 +128,7 @@ export class HubItems {
 
   /** Put a thing on, or take it off when it is worn. It is worn once the hub has saved that. */
   async toggle(id: string): Promise<WearResult> {
-    const slot = this.inventory?.defs.get(id)?.uses[this.game]?.slot;
+    const slot = this.inventory?.defs.get(id)?.uses[HUB_GAME_ID]?.slot;
     if (!slot || !this.owns(id)) return 'not-owned';
     if (this.saving !== null) return 'too-many';
     if (this.ended || !this.api.equipItem) return 'ended';
@@ -138,7 +139,7 @@ export class HubItems {
     this.tell();
     let result: WearResult;
     try {
-      const answer = await this.api.equipItem({ target: this.game, slot, itemId });
+      const answer = await this.api.equipItem({ target: HUB_GAME_ID, slot, itemId });
       result = answer.ok ? 'saved' : (REFUSED[answer.reason ?? ''] ?? 'refused');
       // The hub's own row comes with a refusal too: another device may have changed it.
       if (result !== 'ended') this.wear(answer.slots);

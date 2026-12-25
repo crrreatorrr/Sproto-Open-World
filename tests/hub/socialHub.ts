@@ -3,7 +3,7 @@ import type { SocialApi } from '../../src/hub/social';
 
 /**
  * A pretended hub for friends, blocks and reports, by the rules of its contract that matter in a game:
- * what hub SDK 0.17.0 adds (`supports`, `rpc`, `sessionState`), for one account.
+ * what the hub SDK has for it (`supports`, `rpc`, `sessionState`), for one account.
  */
 export type Trouble = 'offline' | 'silent' | 'broken' | { code: string; status?: number; retryAt?: number };
 

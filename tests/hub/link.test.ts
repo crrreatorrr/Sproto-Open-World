@@ -15,6 +15,7 @@ function api(session: ReturnType<NonNullable<HubApi['getSession']>>, init: () =>
     getSession: () => session,
     loadSave: () => Promise.resolve({ data: null, updatedAt: 0 }),
     writeSave: (data) => Promise.resolve({ data, updatedAt: 1 }),
+    reportEvent: () => Promise.resolve({ ok: true } as never),
   };
 }
 
@@ -52,7 +53,7 @@ describe('the hub visit', () => {
     }
   });
 
-  it('no ticket and no session is standalone at once; a failed redeem or expired session plays on offline', async () => {
+  it('no ticket and no session is standalone at once; a failed redeem or a session nobody renewed plays on offline', async () => {
     const plain = startHub({ api: api(null), starting: false });
     expect(plain.link.status).toBe('offline');
     expect(plain.link.settled).toBe(true);
@@ -62,7 +63,7 @@ describe('the hub visit', () => {
     expect(bad).toMatchObject({ status: 'error', code: 'ticket_used', bankable: false });
 
     const expired = await startHub({ api: api(session({ expiresAt: 5 })), starting: true, now: () => 10 }).ready;
-    expect(expired).toMatchObject({ status: 'error', code: 'session_expired', bankable: false });
+    expect(expired).toMatchObject({ status: 'error', code: 'timeout', bankable: false });
 
     const otherGame = await startHub({ api: api(session({ game: 'sproto-shooter' })), starting: true }).ready;
     expect(otherGame.status).toBe('offline');
@@ -86,14 +87,6 @@ describe('the hub visit', () => {
     answer();
     await new Promise((r) => setTimeout(r, 0));
     expect(link).toMatchObject({ status: 'error', bankable: false, playerId: null });
-  });
-
-  it('a dead session turns the chip to an error; other failures do not', async () => {
-    const link = await startHub({ api: api(session()), starting: true }).ready;
-    expect(link.noteSessionError(Object.assign(new Error('x'), { code: 'network' }))).toBe(false);
-    expect(link.status).toBe('connected');
-    expect(link.noteSessionError(Object.assign(new Error('x'), { code: 'session_closed' }))).toBe(true);
-    expect(link).toMatchObject({ status: 'error', bankable: false });
   });
 
   it('keeps what the hub said on entering, which has what the account wears; only of a session that is on', async () => {
@@ -142,8 +135,9 @@ describe('the title’s hub chip', () => {
     expect(hubChipText(chip({ status: 'guest', label: 'Guest', sync: 'syncing' }))).toBe('Guest · syncing your save…');
     expect(hubChipText(chip({ status: 'offline', owner: 'device', sync: 'local' }))).toBe('Not signed in · saves on this browser');
     expect(hubChipText(chip({ status: 'connecting', owner: 'pending' }))).toBe('Signing in to the hub…');
-    expect(hubChipText(chip({ status: 'error', error: 'ticket_used', owner: 'device', sync: 'local' }))).toBe('Hub: ticket_used · saves on this browser');
-    expect(hubChipText(chip({ status: 'error', error: 'timeout', owner: 'device', sync: 'local' }))).toBe('Hub: no answer · saves on this browser');
+    expect(hubChipText(chip({ status: 'error', error: 'refused', owner: 'device', sync: 'local' }))).toBe('Hub: sign-in failed · saves on this browser');
+    expect(hubChipText(chip({ status: 'error', error: 'not-loaded', owner: 'device', sync: 'local' }))).toBe('Hub: sign-in failed · saves on this browser');
+    expect(hubChipText(chip({ status: 'error', error: 'no-answer', owner: 'device', sync: 'local' }))).toBe('Hub: no answer · saves on this browser');
   });
 });
 
@@ -162,13 +156,13 @@ describe('the line to the other players', () => {
   it('is there with a live session on a hub that has the room, and else there is nothing', async () => {
     const supports = (feature: string) => feature === 'openworld.v1';
     expect((await visit({ supports })).seesOthers).toBe(true);
-    // SDK 0.16.1, and a hub without the room.
+    // Nobody who could say so, and a hub without the room.
     expect((await visit()).seesOthers).toBe(false);
     expect((await visit({ supports: () => false })).seesOthers).toBe(false);
     // No visit, and one that has ended: earning has stopped, and so has this.
     expect((await startHub({ api: Object.assign(api(null), { supports }), starting: false }).ready).seesOthers).toBe(false);
     const link = await visit({ supports });
-    link.noteSessionState({ status: 'ended', savesContinue: true });
+    link.noteSessionState({ status: 'ended', reason: 'expired', savesContinue: true });
     expect([link.bankable, link.seesOthers]).toEqual([true, false]);
   });
 

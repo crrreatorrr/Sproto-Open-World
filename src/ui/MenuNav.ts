@@ -406,11 +406,13 @@ export class MenuNav {
     const n = this.items().length;
     if (!n) return;
     this.focus((this.index + dir + n) % n);
-    // On the first item what stands above it, the heading and a note, comes back into view as well.
-    const first = this.index === 0 ? this.focused() : undefined;
-    if (first) {
-      for (let p = first.parentElement; p; p = p === this.top?.el ? null : p.parentElement) p.scrollTop = 0;
-      first.scrollIntoView({ block: 'nearest' });
+    // On the first item what stands above it, the heading and a note, comes back into view as well, and on
+    // the last one what stands below it: the pause menu has its words about the save there.
+    const first = this.index === 0;
+    const end = first || this.index === n - 1 ? this.focused() : undefined;
+    if (end) {
+      for (let p = end.parentElement; p; p = p === this.top?.el ? null : p.parentElement) p.scrollTop = first ? 0 : p.scrollHeight;
+      end.scrollIntoView({ block: 'nearest' });
     }
     this.onMove?.('move');
   }

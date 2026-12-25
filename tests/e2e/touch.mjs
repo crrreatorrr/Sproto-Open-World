@@ -23,6 +23,7 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
+import { titleWordFaults } from './titleWords.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : null);
@@ -191,20 +192,7 @@ async function titleWords(p, what, sizes) {
   for (const [width, height] of sizes) {
     await p.page.setViewportSize({ width, height });
     await p.frames(4);
-    const out = await p.page.evaluate(() => {
-      const out = [], title = document.querySelector('#screen-title'), name = (e) => `"${e.textContent.slice(0, 24)}"`;
-      const words = [...title.querySelectorAll('.save-notice, .hub-chip')], others = [...title.querySelectorAll('.list .btn, .shrine-logo')];
-      if (!title.querySelector('.save-notice')) out.push('there are no words');
-      for (const w of words) {
-        const a = w.getBoundingClientRect();
-        if (a.top < 0 || a.left < 0 || a.right > innerWidth || a.bottom > innerHeight || w.scrollHeight > w.clientHeight + 1) out.push(`${name(w)} is cut off`);
-        for (const e of [...words, ...others]) {
-          const b = e.getBoundingClientRect();
-          if (e !== w && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) out.push(`${name(w)} is over ${name(e)}`);
-        }
-      }
-      return out;
-    });
+    const out = await titleWordFaults(p.page);
     check(!out.length, `${what} at ${width}×${height}: the words stand clear`, out.join('; '));
     await p.shot(`${what.replace(/\W+/g, '-')}-${width}x${height}`);
   }
@@ -220,7 +208,7 @@ async function toPlay(p, cls, look) {
   check(!(await p.page.evaluate(() => /no touch controls/i.test(document.body.textContent))), 'the title does not say touch is missing');
   await look?.('the title');
   // The hub's own buttons come in a moment after the title and move the others: a tap waits until they are there.
-  await p.page.waitForFunction(() => { const { hubLink, hubItems } = window.__qa.app; return hubLink?.settled && (hubItems || typeof hubLink.api?.getInventory !== 'function'); }, null, { timeout: 60000 });
+  await p.page.waitForFunction(() => { const { hubLink, hubItems } = window.__qa.app; return hubLink?.settled && hubItems; }, null, { timeout: 60000 });
   await p.frames(4);
   await p.tapText('Play');
   await p.page.waitForFunction(() => window.__qa.state().screen === 'screen-classes', null, { timeout: 30000 });

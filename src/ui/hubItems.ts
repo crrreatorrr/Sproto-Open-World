@@ -1,3 +1,4 @@
+import { ITEM_TEXT } from '@metaverse/hub-sdk/inventory';
 import { HUB_ITEMS_NAME } from '../hub/config';
 import type { HubItems, ItemRow, WearResult } from '../hub/items';
 import { ARRIVAL_MS, touchBack, type MenuNav, type Screen } from './MenuNav';
@@ -112,8 +113,8 @@ export class HubItemsScreen {
     const { status, ended } = this.items;
     if (status === 'signed-out') return 'Sign in to see your items.';
     if (ended) return ENDED;
-    if (status === 'failed') return listed ? 'The hub did not answer. This is your list from before.' : 'Your items did not load. Nothing is lost.';
-    if (!listed) return status === 'loading' ? 'Loading your items…' : 'No items for this game yet.';
+    if (status === 'failed') return listed ? 'The hub did not answer. This is your list from before.' : `${ITEM_TEXT.failed} Nothing is lost.`;
+    if (!listed) return status === 'loading' ? ITEM_TEXT.loading : 'No items for this game yet.';
     return 'Won in other games, worn here. They are looks only: they make you no stronger.';
   }
 
@@ -127,7 +128,7 @@ export class HubItemsScreen {
     const b = button('', () => void this.choose(row), `btn item-row${row.owned ? '' : ' locked'}`);
     b.dataset.row = row.id;
     const saving = this.items.saving === row.id;
-    b.append(el('span', 'name', row.name), el('span', 'price', saving ? 'Saving…' : row.worn ? 'Worn' : row.owned ? 'Yours' : 'Not yet'), el('span', 'blurb', row.does));
+    b.append(el('span', 'name', row.name), el('span', 'price', saving ? 'Saving…' : ITEM_TEXT[row.worn ? 'worn' : row.owned ? 'owned' : 'locked']), el('span', 'blurb', row.does));
     if (!row.owned) b.append(el('span', 'blurb', row.howTo));
     if (row.kind === 'wear' && row.owned) b.setAttribute('aria-pressed', String(row.worn));
     if (this.said?.id === row.id) {

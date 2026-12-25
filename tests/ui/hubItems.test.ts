@@ -78,8 +78,8 @@ describe('the Hub items screen', () => {
     expect(s.on()).toBe('back');
     await settle();
     expect(s.screen.children[0].textContent).toBe(HUB_ITEMS_NAME);
-    expect(s.row('hpos_speed_trail')!.textContent).toBe('Speed Trail Yours A speed trail when you run.');
-    expect(s.row('duel_warlock_robe')!.textContent).toBe('Warlock Robe Not yet Wear the robe. Clear the Boss Gauntlet in Sproto Duel.');
+    expect(s.row('hpos_speed_trail')!.textContent).toBe('Speed Trail Owned A speed trail when you run.');
+    expect(s.row('duel_warlock_robe')!.textContent).toBe('Warlock Robe Locked Wear the robe. Clear the Boss Gauntlet in Sproto Duel.');
     expect(s.row('fighter_duelist_title')!.textContent).toContain('Titles are chosen in the plaza.');
     expect(s.on()).toBe('hpos_speed_trail');
   });
@@ -101,7 +101,7 @@ describe('the Hub items screen', () => {
     expect(s.on()).toBe('pet_kennel_pup');
     await s.press('pet_kennel_pup');
     expect(hub.row).toEqual({ pet: null });
-    expect(s.row('pet_kennel_pup')!.textContent).toContain('Yours');
+    expect(s.row('pet_kennel_pup')!.textContent).toContain('Owned');
     await s.press('back');
     expect(s.nav.top).toBe(s.below);
   });
@@ -123,7 +123,7 @@ describe('the Hub items screen', () => {
     hub.trouble.getInventory.push('offline');
     const s = open(hub);
     await settle();
-    expect(s.text()).toContain('Your items did not load. Nothing is lost.');
+    expect(s.text()).toContain('Your items could not be loaded. Nothing is lost.');
     expect(s.text()).not.toContain('No items');
     await s.press('again');
     expect(s.row('hpos_speed_trail')).toBeDefined();
@@ -224,7 +224,7 @@ describe('the Hub items screen', () => {
     hub.trouble.equipItem.push(trouble);
     await s.press('hpos_speed_trail');
     expect(s.row('hpos_speed_trail')!.textContent).toContain(words);
-    expect(s.row('hpos_speed_trail')!.textContent).toContain('Yours');
+    expect(s.row('hpos_speed_trail')!.textContent).toContain('Owned');
   });
 
   it('a press meant for Back as the list came up puts nothing on', async () => {

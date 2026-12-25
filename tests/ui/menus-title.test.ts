@@ -355,11 +355,11 @@ describe('one login: signing in from the menus, and the end of a session', () =>
       nav.reset(s);
       menus.setHub(over);
       expect(texts(s).split(ENDED)).toHaveLength(2);
-      expect(texts(s)).not.toMatch(/no longer reaches the cloud/);
+      expect(texts(s)).not.toMatch(/Your hub save/);
     }
-    // Without the hub's words (SDK 0.16.1) the old ones stay, and another refusal is still said beside them.
+    // Not in the moment before the SDK has said it either. Another refusal is still said beside it.
     menus.setHub({ ...over, ended: '' });
-    expect(texts(menus.pause)).toMatch(/no longer reaches the cloud/);
+    expect(texts(menus.pause)).not.toMatch(/Your hub save/);
     menus.setHub({ ...over, refusal: 'save_too_large' });
     expect(texts(menus.pause)).toMatch(/save too large/);
   });

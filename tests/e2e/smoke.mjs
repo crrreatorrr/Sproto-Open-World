@@ -4,7 +4,7 @@
  * dev server and drives it with a simulated gamepad only:
  *
  *   on the training yard (`?yard=1`; plain `/` is Sproutvale, covered by world.mjs):
- *   title → Settings → Controls → back → back → Play → move, jump → pause → Settings → back → Resume
+ *   title (and what it says about the account, in small windows) → Settings → Controls → back → back → Play → move, jump → pause → Settings → back → Resume
  *   → N twice on the keyboard (the hub feedback window, keyboard only: 2, Enter sends; again, Esc closes)
  *   → WebGL context lost and restored → walk to a training dummy → RB (light attack)
  *   then, on a fresh page with `?sandbox=1` (the M1b wave runner): Play → the first wave spawns →
@@ -30,6 +30,7 @@ import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
 import { HUD_SIZES, measureHud, MIN_TEXT_PX, useFont, WIDE_FONT } from './hudLayout.mjs';
+import { titleWordFaults } from './titleWords.mjs';
 
 const args = process.argv.slice(2);
 const shotsDir = args.includes('--shots') ? args[args.indexOf('--shots') + 1] : null;
@@ -125,6 +126,21 @@ try {
   await page.waitForFunction(() => window.__qa?.ready && window.__qa.state().screen === 'screen-title', null, { timeout: 30000 });
   check(true, 'boots to the title screen');
   await shot('01-title');
+  // In a small or a low window too, what the title says about the account stands clear: here the longest for a sign-in that failed, in a browser that stores nothing.
+  await page.waitForFunction(() => window.__qa.app.hubLink?.settled && window.__qa.app.hubItems, null, { timeout: 60000 });
+  await page.evaluate(() => {
+    const { menus } = window.__qa.app;
+    window.__hub = menus.hub;
+    menus.setHub({ ...menus.hub, status: 'error', error: 'refused', owner: 'device', blocked: true, items: true, signIn: 'Sign in', ended: 'The sign-in did not work. You are playing without your account, and this browser keeps no progress: what you play now is lost when you leave. Sign in to try again.' });
+  });
+  for (const [width, height] of [[568, 320], [667, 375], [320, 568], [390, 844], [1280, 720], [1280, 480], [1280, 510], [1600, 500]]) {
+    await page.setViewportSize({ width, height });
+    await frames(4);
+    const faults = await titleWordFaults(page);
+    check(!faults.length, `the title's words stand clear at ${width}x${height}`, faults.join('; '));
+    await shot(`01b-title-words-${width}x${height}`);
+  }
+  await page.evaluate(() => window.__qa.app.menus.setHub(window.__hub));
 
   // Wake the pad (that press is swallowed by design), then navigate menus with it.
   await press('down');
@@ -561,7 +577,7 @@ try {
   s = await state();
   check(s.save?.owner === 'device', 'standalone play keeps the browser save', JSON.stringify(s.save));
   check(await page.evaluate(() => document.querySelector('.hub-chip')?.dataset.hub === 'offline'), 'the title shows the hub chip, not signed in');
-  // How many buttons come before it depends on the hub SDK (Sign in), so the pad goes on until it is there.
+  // Hub items and Sign in come in before it, a moment after the title, so the pad goes on until it is there.
   for (let i = 0; i < 8 && (s = await state()).focused !== 'Return to Hub'; i++) await press('down');
   check(s.focused === 'Return to Hub', 'the D-pad reaches Return to Hub', JSON.stringify(s.focused));
   const left = page.waitForURL(/\/hub\/#from=sproto-open-world$/, { timeout: 10000 }).then(() => true, () => false);

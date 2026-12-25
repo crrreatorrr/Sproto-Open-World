@@ -103,6 +103,7 @@ describe('saving when the page goes away (QA OW-014)', () => {
     const api: HubApi = {
       init: () => Promise.resolve({} as never),
       exit: () => {},
+      reportEvent: () => Promise.resolve({ ok: true } as never),
       getSession: () => null,
       loadSave: () => Promise.resolve({ data: cloud.data, updatedAt: 0 }),
       writeSave: (data, opts) => {
@@ -113,7 +114,7 @@ describe('saving when the page goes away (QA OW-014)', () => {
     };
     // A push delay far longer than the test: only the hide can send it.
     const slot = createSaveSlot({ storage: new FakeStorage(), pushDelayMs: 600_000 });
-    await slot.followHub({ api, bankable: true, playerId: 'player-1', noteSessionError: vi.fn(() => false) } as unknown as HubLink);
+    await slot.followHub({ api, bankable: true, playerId: 'player-1' } as unknown as HubLink);
     const p = page();
     let sprouts = 100;
     bindExitSave(() => slot.writeSave({ ...fixture(), player: { ...fixture().player, sprouts } }), slot, p.on);

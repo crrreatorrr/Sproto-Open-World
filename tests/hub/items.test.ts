@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HubItems } from '../../src/hub/items';
-import { hasHubItems, readLook } from '../../src/hub/itemsSdk';
+import { HubLink, type HubApi } from '../../src/hub/link';
 import { ItemsHub, settle, type Trouble } from './itemsHub';
 
 /** The account's items from every game (src/hub/items.ts). */
@@ -19,19 +19,20 @@ beforeEach(() => {
 });
 
 describe('hub items: whether there are any', () => {
-  it('an SDK without them, and a hub without them, show nothing', () => {
-    expect(hasHubItems(null, false)).toBe(false);
-    expect(hasHubItems({}, true)).toBe(false);
+  it('a hub without them shows nothing', () => {
     const hub = new ItemsHub();
-    expect(hasHubItems(hub, true)).toBe(true);
+    const link = new HubLink(hub as unknown as HubApi);
+    link.bankable = true;
+    expect(link.hasItems).toBe(true);
     hub.features = [];
-    expect(hasHubItems(hub, true)).toBe(false);
+    expect(link.hasItems).toBe(false);
+    expect(new HubLink(null).hasItems).toBe(false);
   });
 
   it('without a visit the screen can still ask to sign in', async () => {
     const hub = new ItemsHub();
     hub.session = false;
-    expect(hasHubItems(hub, false)).toBe(true);
+    expect(new HubLink(hub as unknown as HubApi).hasItems).toBe(true);
     const items = new HubItems(hub, null);
     await items.load();
     expect(items.status).toBe('signed-out');
@@ -50,8 +51,10 @@ describe('hub items: what is worn', () => {
   });
 
   it('an answer that is no answer wears nothing', () => {
-    for (const worn of [undefined, null, 'x', [], { trail: 5, 'a b': 'x', pet: 'no spaces here' }]) expect(readLook(worn)).toEqual({});
-    expect(new HubItems(new ItemsHub(), {}).worn('trail')).toBeNull();
+    for (const worn of [undefined, null, 'x', [], { trail: 5, 'a b': 'x', pet: 'no spaces here' }]) {
+      const items = new HubItems(new ItemsHub(), { worn } as never);
+      expect([items.worn('trail'), items.worn('pet')]).toEqual([null, null]);
+    }
   });
 
   it('nothing on purpose stays nothing, whatever is worn in the plaza', async () => {
@@ -167,7 +170,7 @@ describe('hub items: a change', () => {
     hub.trouble.equipItem.push({ code: reason });
     expect(await items.toggle('hpos_speed_trail')).toBe(result);
     const equip = hub.equipItem;
-    hub.equipItem = async () => ({ ok: false, slots: { pet: 'pet_kennel_pup' }, reason });
+    hub.equipItem = async () => ({ ok: false, slots: { pet: 'pet_kennel_pup' }, reason }) as never;
     expect(await items.toggle('hpos_speed_trail')).toBe(result);
     hub.equipItem = equip;
     expect(items.worn('trail')).toBeNull();
@@ -180,7 +183,7 @@ describe('hub items: a change', () => {
     const items = await loaded(hub);
     hub.trouble.equipItem.push({ code });
     expect(await items.toggle('hpos_speed_trail')).toBe(result);
-    hub.equipItem = async () => ({ ok: false, slots: {}, reason: code });
+    hub.equipItem = async () => ({ ok: false, slots: {}, reason: code }) as never;
     expect(await items.toggle('hpos_speed_trail')).toBe(result);
     expect(hub.calls).toEqual(['getInventory', 'equipItem']);
     expect([items.status, items.saving, items.worn('trail')]).toEqual(['ready', null, null]);

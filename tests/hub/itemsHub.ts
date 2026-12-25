@@ -1,13 +1,15 @@
-import type { EquipAnswer, Inventory, ItemDef, ItemsApi, ItemUse } from '../../src/hub/itemsSdk';
+import type { HubSessionState } from '@metaverse/hub-sdk/core';
+import type { EquipInput, EquipResponse, Inventory, ItemDef, ItemUse, WornRow } from '@metaverse/hub-sdk/inventory';
+import type { HubApi } from '../../src/hub/link';
 
 /**
- * A pretend hub with items: the calls hub SDK 0.17.0 adds, answered by the rules of the hub's contract
- * for one account. The hub's own mock comes with that SDK (items-sdk.test.ts uses it once it is here).
+ * A pretend hub with items: the SDK's calls for them, answered by the rules of the hub's contract for one
+ * account, with answers that come late, wrong or not at all. items-sdk.test.ts uses the hub's own mock.
  */
 
 const GAME = 'sproto-open-world';
 const look = (slot: string | null, text: string): ItemUse => ({ slot, kind: 'look', text });
-const def = (row: Pick<ItemDef, 'id' | 'name' | 'sort' | 'sourceGame'> & Partial<ItemDef>): ItemDef => ({ howTo: '', uses: {}, mature: false, status: 'live', ...row });
+const def = (row: Pick<ItemDef, 'id' | 'name' | 'sort' | 'sourceGame'> & Partial<ItemDef>): ItemDef => ({ type: 'wearable', howTo: '', art: {}, uses: {}, maxQty: 1, accountBound: true, mature: false, signedInOnly: false, status: 'live', ...row });
 
 /** The rows that matter here as the hub has them, and made-up ones for the cases it has none of today. */
 export const CATALOG: readonly ItemDef[] = [
@@ -31,7 +33,7 @@ export const CATALOG: readonly ItemDef[] = [
  */
 export type Trouble = 'offline' | 'lost' | 'empty' | 'nothing' | { code: string };
 
-export class ItemsHub implements ItemsApi {
+export class ItemsHub implements Pick<HubApi, 'supports' | 'getInventory' | 'equipItem' | 'onSessionState'> {
   readonly owned = new Set<string>();
   /** What was chosen for this game (null: empty on purpose), and what is worn in the plaza. */
   row: Record<string, string | null> = {};
@@ -44,7 +46,7 @@ export class ItemsHub implements ItemsApi {
   /** While set, every answer waits for it. */
   gate: Promise<void> | null = null;
   readonly calls: string[] = [];
-  private listener: ((state: { status: string }) => void) | null = null;
+  private listener: ((state: HubSessionState) => void) | null = null;
 
   constructor(...owned: string[]) {
     for (const id of owned) this.owned.add(id);
@@ -60,14 +62,14 @@ export class ItemsHub implements ItemsApi {
   }
 
   /** `init`'s answer, as far as it is about items. */
-  init(): object {
+  init(): { worn: Record<string, string> } {
     return { worn: this.shown() };
   }
 
   supports = (feature: string): boolean => this.session && this.features.includes(feature);
   getInventory = (): Promise<Inventory> => this.answer('getInventory', () => this.inventory());
-  equipItem = (input: { target: string; slot: string; itemId: string | null }): Promise<EquipAnswer> => this.answer('equipItem', () => this.equip(input));
-  onSessionState = (listener: (state: { status: string }) => void): (() => void) => {
+  equipItem = (input: EquipInput): Promise<EquipResponse> => this.answer('equipItem', () => this.equip(input));
+  onSessionState = (listener: (state: HubSessionState) => void): (() => void) => {
     this.listener = listener;
     return () => (this.listener = null);
   };
@@ -75,7 +77,7 @@ export class ItemsHub implements ItemsApi {
   /** The hub closes the visit; `silent`: the SDK has not told anybody yet. */
   close(silent = false): void {
     this.session = false;
-    if (!silent) this.listener?.({ status: 'ended' });
+    if (!silent) this.listener?.({ status: 'ended', reason: 'expired', savesContinue: true });
   }
 
   private async answer<T>(call: 'getInventory' | 'equipItem', work: () => T): Promise<T> {
@@ -93,18 +95,24 @@ export class ItemsHub implements ItemsApi {
 
   private inventory(): Inventory {
     return {
-      defs: new Map(CATALOG.map((d) => [d.id, d])), targetNames: { hub: 'the plaza', hpos10i: 'HPOS10I', [GAME]: 'Sproto Open World' },
-      matureOk: this.matureOk, items: ['pet_starter', ...this.owned].map((id) => ({ id })), shown: this.shown(),
+      catalogVersion: '1', defs: new Map(CATALOG.map((d) => [d.id, d])), targetNames: { hub: 'the plaza', hpos10i: 'HPOS10I', [GAME]: 'Sproto Open World' },
+      matureOk: this.matureOk, items: ['pet_starter', ...this.owned].map((id) => ({ id, qty: 1, acquiredAt: null, from: 'starter' })), shown: this.shown(),
+      worn: { hub: this.stored('hub', this.plaza), game: this.stored(GAME, this.row) },
     };
   }
 
-  private equip({ target, slot, itemId }: { target: string; slot: string; itemId: string | null }): EquipAnswer {
-    const refuse = (reason: string): EquipAnswer => ({ ok: false, slots: { ...this.row }, reason });
-    if (target !== GAME) return refuse('wrong_game');
+  private stored(target: WornRow['target'], slots: Record<string, string | null>): WornRow {
+    return { target, slots: { ...slots }, seq: 1, updatedAt: 1 };
+  }
+
+  private equip({ target, slot, itemId }: EquipInput): EquipResponse {
+    const answer = () => ({ v: 1 as const, ...this.stored(GAME, this.row) });
+    const refuse = (reason: EquipResponse['reason']): EquipResponse => ({ ok: false, ...answer(), reason });
+    if (target !== GAME) return refuse('bad_slot');
     if (itemId !== null && CATALOG.find((d) => d.id === itemId)?.uses[GAME]?.slot !== slot) return refuse('bad_slot');
     if (itemId !== null && !this.owned.has(itemId)) return refuse('not_owned');
     this.row = { ...this.row, [slot]: itemId };
-    return { ok: true, slots: { ...this.row } };
+    return { ok: true, ...answer() };
   }
 }
 
