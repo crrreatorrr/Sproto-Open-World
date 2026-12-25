@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { GUN_KEYS, KEYS } from '../../src/input/bindings';
 import { TOUCH_KEYS, type Action } from '../../src/input/touch/TouchInput';
 import { BUTTONS, buttonsFor, heldBy, HUD_PARTS, inStickZone, moreButtons, type ButtonName, type TouchFrame } from '../../src/ui/touch/touchLayout';
+import { TOUCH_HELP } from '../../src/ui/touch/touchHelp';
 import { TOUCH_ICONS } from '../../src/ui/touch/touchIcons';
 import { tipText, type TipId } from '../../src/ui/tutorial';
 
@@ -55,6 +56,13 @@ describe('the touch buttons', () => {
       for (const interact of [true, false]) expect(moreButtons({ ...f, interact }).length).toBeLessThanOrEqual(9);
     });
   }
+
+  it('the Controls page names them as they are on the screen, and leaves out no weapon\'s own', () => {
+    const words = TOUCH_HELP.flatMap(([, how]) => [...how.matchAll(/<([^>]+)>/g)].map((m) => m[1]));
+    const labels = Object.values(BUTTONS).map((b) => b.label as string);
+    for (const word of words) expect(labels, word).toContain(word);
+    for (const name of ['light', 'heavy', 'block', 'fire', 'zoom', 'melee', 'reload', 'dodge', 'jump', 'lock', 'callMount', 'gallop', 'charge', 'more', 'menu'] as const) expect(words).toContain(BUTTONS[name].label);
+  });
 
   it('every binding there is has a button in some mode, or a reason not to', () => {
     // The feedback window (N twice) and God Mode are not in these tables: both are the keyboard's only.

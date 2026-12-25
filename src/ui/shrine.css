@@ -60,7 +60,9 @@
   :is(#screen-title,#screen-classes,#screen-pause,#screen-settings){background-size:auto 100%}
   #screen-title{background-position:62% center}#screen-title .shrine-logo{inset:6% 6% auto;width:auto}
   #screen-title .list,.book-index,.book-page,.quest-inscription,.path-footer,#screen-classes .class-list,#screen-classes>h2{position:static;width:auto;max-height:none}
-  :is(#screen-title,#screen-classes,#screen-pause,#screen-settings).active{justify-content:flex-end;align-items:stretch;padding:14px 16px max(15px,env(safe-area-inset-bottom));overflow-y:auto}
+  :is(#screen-title,#screen-classes,#screen-pause,#screen-settings).active{justify-content:flex-start;align-items:stretch;padding:14px 16px max(15px,env(safe-area-inset-bottom));overflow-y:auto}
+  /* At the foot while it fits. What is taller starts at the top: over a justify-content of flex-end nothing scrolls. */
+  :is(#screen-title,#screen-classes,#screen-pause,#screen-settings).active::before{content:'';margin-top:auto}
   #screen-title .list,.book-index,.book-page,.quest-inscription,.path-footer,#screen-classes .class-list{background:#1b1b29f0;border:1px solid #8b786c;padding:10px;color:#efeadc;text-shadow:none}
   #screen-title .list{margin-bottom:65px}#screen-title .hub-chip,#screen-title .build{max-width:90%}
   #screen-title .save-notice{position:static;max-width:100%;margin:0 0 6px}
