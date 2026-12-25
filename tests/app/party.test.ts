@@ -19,6 +19,9 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date', 'performance'] });
   vi.stubGlobal('document', { createElement: el, addEventListener() {}, removeEventListener() {}, visibilityState: 'visible' });
   vi.stubGlobal('window', { addEventListener() {} });
+  const tab = new Map<string, string>();
+  vi.stubGlobal('sessionStorage', { getItem: (k: string) => tab.get(k) ?? null, setItem: (k: string, v: string) => void tab.set(k, v) });
+  vi.stubGlobal('PointerEvent', class { constructor(readonly type: string, init: object) { Object.assign(this, init); } });
   vi.stubGlobal('getComputedStyle', () => ({ visibility: covered ? 'hidden' : 'visible' }));
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   covered = false;
@@ -190,8 +193,9 @@ describe('the party goes to another game', () => {
     const { party, g } = await asked();
     await g.run(FRESH_MS);
     tap(g, 'Go');
-    expect(g.leave).toHaveBeenCalledOnce();
     expect(g.card()).toBeNull();
+    await settle();
+    expect(g.leave).toHaveBeenCalledOnce();
     await g.feature.settle();
     expect([await party.seat(), party.calls('party.stay')]).toEqual(['held', 0]);
   });
@@ -234,9 +238,11 @@ describe('the party goes to another game', () => {
     await g.run(100);
     covered = false;
     tap(g, 'Go');
+    await settle();
     expect(g.leave).not.toHaveBeenCalled();
     await g.run(FRESH_MS);
     tap(g, 'Go');
+    await settle();
     expect(g.leave).toHaveBeenCalledOnce();
   });
 
@@ -309,6 +315,223 @@ describe('the party goes to another game', () => {
   });
 });
 
+describe('Go asks the hub first: the page’s own news is up to a heartbeat old', () => {
+  const cancel = (party: PartyHub) => party.hub.plaza('lea').rpc('party.travel', { cancel: true });
+  /** The hub does not answer. */
+  const silent = (g: Game) => void Object.assign(g.link.api!, { rpc: () => new Promise(() => {}) });
+
+  it('a trip that was called off: nobody leaves, and it is said', async () => {
+    const { party, g } = await asked();
+    await g.run(FRESH_MS);
+    await cancel(party);
+    tap(g, 'Go');
+    await g.run(1000);
+    expect([g.leave.mock.calls.length, g.card(), g.toasts]).toEqual([0, null, ['This trip is over.']]);
+  });
+
+  it('a party that goes somewhere else by now: that is another question', async () => {
+    const { party, g } = await asked();
+    await g.run(FRESH_MS);
+    await party.travel('sproto-racer');
+    tap(g, 'Go');
+    await g.run(200);
+    expect([g.leave.mock.calls.length, g.toasts, await party.seat()]).toEqual([0, [], 'held']);
+    expect(g.card()).toContain('Your party is going to Sproto Racer.');
+    await g.run(FRESH_MS);
+    tap(g, 'Go');
+    await settle();
+    expect(g.leave).toHaveBeenCalledOnce();
+  });
+
+  it('answered on another page: it says that, and not that the trip is over', async () => {
+    const { party, g, trip } = await asked();
+    await g.run(FRESH_MS);
+    await party.hub.plaza().rpc('party.stay', { travelId: trip });
+    tap(g, 'Go');
+    await g.run(100);
+    expect([g.leave.mock.calls.length, g.toasts]).toEqual([0, ['You have answered this on another page.']]);
+  });
+
+  it('on the screen it stands there', async () => {
+    const { party, g } = await asked();
+    g.feature.open();
+    await g.run(FRESH_MS);
+    await cancel(party);
+    g.press('Go');
+    await g.run(100);
+    expect([g.leave.mock.calls.length, g.toasts]).toEqual([0, []]);
+    expect(g.screen().textContent).toContain('This trip is over.');
+  });
+
+  it('without a network the player goes at once, and without an answer after a short while', async () => {
+    const { party, g } = await asked();
+    await g.run(FRESH_MS);
+    party.hub.network('offline');
+    tap(g, 'Go');
+    await settle();
+    expect(g.leave).toHaveBeenCalledOnce();
+    party.hub.network('up');
+    await g.run(FRESH_MS + 100);
+    silent(g);
+    tap(g, 'Go');
+    await g.run(1000);
+    expect([g.leave.mock.calls.length, g.card()]).toEqual([1, null]);
+    await g.run(1000);
+    expect(g.leave).toHaveBeenCalledTimes(2);
+  });
+
+  it('two presses are one, and Back or Stay here meanwhile takes it back', async () => {
+    const { g } = await asked();
+    g.feature.open();
+    await g.run(FRESH_MS);
+    silent(g);
+    g.press('Go');
+    expect(g.screen().textContent).toContain('Asking the hub…');
+    await g.run(500);
+    g.press('Go');
+    await g.run(3000);
+    expect(g.leave).toHaveBeenCalledOnce();
+    // Stayed after all, at the question about the dungeon say: the screen is as it was.
+    expect(g.screen().textContent).toContain(NOBU);
+    for (const instead of ['Back', 'Stay here']) {
+      g.press('Go');
+      await g.run(200);
+      g.press(instead);
+      expect(g.nav.top).toBe(g.below);
+      await g.run(3000);
+      expect([instead, g.leave.mock.calls.length]).toEqual([instead, 1]);
+      if (instead === 'Back') {
+        g.feature.open();
+        await g.run(FRESH_MS);
+      }
+    }
+  });
+
+  it('who has left by another way meanwhile does not leave twice', async () => {
+    const { g } = await asked();
+    await g.run(FRESH_MS);
+    silent(g);
+    tap(g, 'Go');
+    await g.run(500);
+    await g.feature.settle();
+    await g.run(3000);
+    expect(g.leave).not.toHaveBeenCalled();
+  });
+
+  it.each(['Stay here', 'Go'])('"%s" is said to the trip on the screen, not to one that came in under the finger', async (text) => {
+    const { party, g } = await asked();
+    g.feature.open();
+    await g.run(FRESH_MS);
+    // A finger is down: the menu keeps what it shows until that lifts.
+    const refresh = vi.spyOn(g.nav, 'refresh').mockImplementation(() => {});
+    await party.travel('sproto-racer');
+    await g.run(BEAT + 100);
+    expect(g.screen().textContent).toContain(NOBU);
+    g.press(text);
+    refresh.mockRestore();
+    g.nav.refresh();
+    await g.run(100);
+    expect([g.leave.mock.calls.length, party.calls('party.stay'), await party.seat(), g.feature.trip]).toEqual([0, 0, 'held', true]);
+    expect(g.screen().textContent).toContain('Your party is going to Sproto Racer.');
+  });
+});
+
+describe('what the hub’s news means', () => {
+  it('a place is kept for ten minutes: without a hub the question goes away by itself', async () => {
+    const { party, g } = await asked();
+    party.hub.network('offline');
+    await g.run(9 * 60_000);
+    expect(g.card()).toContain(NOBU);
+    await g.run(60_000);
+    expect([g.card(), g.feature.trip]).toEqual([null, false]);
+  });
+
+  it('a party that came here is told once, also after the page has loaded again', async () => {
+    const party = new PartyHub();
+    await party.meet();
+    let page = await party.page(), g = await game(party, page);
+    await g.play();
+    await party.travel('sproto-open-world');
+    // Not read yet: the next page says it.
+    await g.run(BEAT + 100, { playing: false });
+    expect([g.toasts, g.feature.news]).toEqual([[], TOGETHER]);
+    const told: number[] = [];
+    for (let i = 0; i < 3; i++) {
+      g = await game(party, (page = page.reload()));
+      await g.play(1000);
+      told.push(g.toasts.length);
+    }
+    expect(told).toEqual([1, 0, 0]);
+    // The place is still given back, and the next time it comes is news again.
+    await g.feature.settle();
+    expect(await party.seat()).toBe('declined');
+    await party.travel('sproto-open-world');
+    await g.run(BEAT + 100);
+    expect(g.toasts).toEqual([TOGETHER]);
+  });
+
+  it('answered on another page: the screen does not say that the trip is over', async () => {
+    const { party, g, trip } = await asked();
+    g.feature.open();
+    await party.hub.plaza().rpc('party.stay', { travelId: trip });
+    await g.run(BEAT + 100);
+    expect(g.screen().textContent).toContain('You have answered this on another page.');
+    expect(g.screen().textContent).not.toMatch(/trip is over/i);
+  });
+
+  it('a late word about the arrival is not told when the party has gone on by then', async () => {
+    const party = new PartyHub();
+    await party.meet();
+    const page = await party.page(await party.travel('sproto-open-world'));
+    party.hub.fail('party.arrival', 'offline', 2);
+    await party.travel('nobu');
+    const g = await game(party, page);
+    await g.run(8000);
+    expect(g.feature.trip).toBe(true);
+    expect(g.feature.news).toBe('');
+  });
+});
+
+describe('a thumb that lands on the card to walk', () => {
+  it.each(['Go', 'Stay here', NOBU])('from "%s" it goes over to the stick, from where it landed, and answers nothing', async (on) => {
+    const { g } = await asked();
+    const landed: object[] = [];
+    (g.hud as unknown as { addEventListener(t: string, f: (e: object) => void): void }).addEventListener('pointerdown', (e) => landed.push(e));
+    const part = all(g.hud).find((e) => e.textContent === on && e.children.length === 0)!;
+    // Also in the first half second: walking is no answer.
+    part.fire('pointerdown', { ...finger, pointerType: 'touch' });
+    part.fire('pointermove', { ...finger, pointerType: 'touch', clientY: 2 });
+    expect(landed).toEqual([]);
+    part.fire('pointermove', { ...finger, pointerType: 'touch', clientY: -10 });
+    part.fire('pointermove', { ...finger, pointerType: 'touch', clientY: -30 });
+    expect(landed).toHaveLength(1);
+    expect(landed[0]).toMatchObject({ pointerId: 2, pointerType: 'touch', clientX: 10, clientY: 10 });
+    part.fire('pointerup', { ...finger, clientY: 10 });
+    await settle();
+    expect([g.leave.mock.calls.length, g.feature.trip]).toEqual([0, true]);
+  });
+});
+
+describe('a thumb on the card as a fight begins', () => {
+  it('still goes over to the stick, and answers nothing', async () => {
+    const { g } = await asked();
+    await g.run(FRESH_MS);
+    const landed = vi.fn(), go = all(g.hud).find((e) => e.textContent === 'Go' && e.children.length === 0)!;
+    (g.hud as unknown as { addEventListener(t: string, f: () => void): void }).addEventListener('pointerdown', landed);
+    go.fire('pointerdown', { ...finger, pointerType: 'touch' });
+    await g.run(100, { busy: true });
+    expect(g.card()).toBeNull();
+    go.fire('pointermove', { ...finger, pointerType: 'touch', clientY: -30 });
+    expect(landed).toHaveBeenCalledOnce();
+    go.fire('pointerup', { ...finger });
+    // The same, lifted where it landed.
+    go.fire('pointerdown', { ...finger, pointerType: 'touch' });
+    go.fire('pointerup', { ...finger });
+    await settle();
+    expect([g.leave.mock.calls.length, g.feature.trip]).toEqual([0, true]);
+  });
+});
+
 describe('7: a calm moment', () => {
   it('a trip that comes between two blows finds the fight known', async () => {
     const { party, g } = await playing();
@@ -356,9 +579,11 @@ describe('the same question in the menus', () => {
     expect(g.nav.focused()?.textContent).toBe('Stay here');
     g.nav.confirm();
     g.press('Go');
+    await settle();
     expect([g.leave.mock.calls.length, g.feature.trip]).toEqual([0, true]);
     await g.run(FRESH_MS);
     g.press('Go');
+    await settle();
     expect(g.leave).toHaveBeenCalledOnce();
     g.press('Stay here');
     await g.run(100);
@@ -403,9 +628,11 @@ describe('the same question in the menus', () => {
     await party.travel('hpos10i');
     for (let i = 0; i < BEAT && !g.screen().textContent.includes('HPOS10I'); i += FRAME) await g.run(FRAME);
     g.press('Go');
+    await settle();
     expect(g.leave).not.toHaveBeenCalled();
     await g.run(FRESH_MS);
     g.press('Go');
+    await settle();
     expect(g.leave).toHaveBeenCalledOnce();
   });
 });

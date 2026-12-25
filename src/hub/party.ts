@@ -18,8 +18,8 @@ export interface Trip {
   readonly game: string;
 }
 
-/** Why there is no trip any more: the party's trip ended, or this page's own visit did, which says nothing about the party. */
-export type TripEnd = 'over' | 'visit-ended';
+/** Why there is no trip to ask about any more: it ended, the player answered on another page, or this page's own visit ended, which says nothing about the party. */
+export type TripEnd = 'over' | 'answered' | 'visit-ended';
 
 /** The names on the plaza's rings. */
 const GAME_NAMES: Readonly<Record<GameId, string>> = {
@@ -36,8 +36,20 @@ const GAME_NAMES: Readonly<Record<GameId, string>> = {
 /** A hub that is newer than this game can name one that is not in the list. */
 export const gameName = (id: string): string => (Object.hasOwn(GAME_NAMES, id) ? GAME_NAMES[id as GameId] : 'another game');
 
-/** Leaving for the plaza waits no longer than this for the hub to take the last answer (ms). */
-const SETTLE_MS = 1500;
+/** Whoever leaves waits no longer than this for the hub (ms). */
+const WAIT_MS = 1500;
+/** The hub keeps a place for this long after a trip began (ms). Counted from when this page heard of it: the device's clock may be wrong. */
+const KEPT_MS = 10 * 60_000;
+
+/** The last trip to this game that the player has read about, for the pages this tab loads next. */
+const TOLD_KEY = 'sow.partyTold';
+function lastTold(): string[] {
+  try {
+    return [sessionStorage.getItem(TOLD_KEY) ?? ''];
+  } catch {
+    return [];
+  }
+}
 
 const REAL_TIMERS: SocialTimers = { now: () => Date.now(), set: (run, ms) => setTimeout(run, ms), clear: (timer) => clearTimeout(timer as ReturnType<typeof setTimeout>) };
 
@@ -50,8 +62,11 @@ export class PartyTrips {
   together = 0;
   private times = 0;
   private social: HubSocial | null = null;
-  /** The trips to this game that `together` has counted. */
-  private readonly met = new Set<string>();
+  /** The trips to this game that `together` has counted, and the last of them. */
+  private readonly met = new Set(lastTold());
+  private here = '';
+  /** When this page first heard of each trip. */
+  private readonly heard = new Map<string, number>();
   /** The trips the player stays out of, and those the hub is being told about right now. */
   private readonly stays = new Set<string>();
   private readonly telling = new Map<string, Promise<void>>();
@@ -62,14 +77,51 @@ export class PartyTrips {
     this.follow();
   }
 
-  /** "Stay here": the hub gives the place back, and the party sees it. */
-  stay(): void {
-    const { trip } = this;
-    if (!trip) return;
-    this.stays.add(trip.id);
-    void this.decline(trip.id);
+  /** "Stay here", to the trip `id`: the hub gives the place back, and the party sees it. False: that is not the trip any more. */
+  stay(id: string): boolean {
+    if (this.trip?.id !== id) return false;
+    this.stays.add(id);
+    void this.decline(id);
     this.trip = null;
     this.changed();
+    return true;
+  }
+
+  /**
+   * Asks the hub whether the trip `id` still waits for the player: this page's news is up to a heartbeat old.
+   * Without an answer the old news counts.
+   */
+  async still(id: string): Promise<boolean> {
+    const { social } = this;
+    if (social) await this.atMost(social.party.get().catch(() => null));
+    return !social || social !== this.social || this.trip?.id === id;
+  }
+
+  /** The player has read that the party plays here too. */
+  told(): void {
+    try {
+      if (this.here) sessionStorage.setItem(TOLD_KEY, this.here);
+    } catch {
+      /* the next page says it again */
+    }
+  }
+
+  /** Once a frame: a place is not kept for ever, and a page that cannot reach the hub does not hear that it is gone. */
+  expire(): void {
+    if (!this.trip || !this.late(this.trip.id)) return;
+    this.trip = null;
+    this.end = 'over';
+    this.changed();
+  }
+
+  private late(id: string): boolean {
+    return this.timers.now() - (this.heard.get(id) ?? Infinity) >= KEPT_MS;
+  }
+
+  private async atMost(answer: Promise<unknown>): Promise<void> {
+    let timer: unknown;
+    await Promise.race([answer, new Promise<void>((done) => (timer = this.timers.set(done, WAIT_MS)))]);
+    this.timers.clear(timer);
   }
 
   /**
@@ -79,9 +131,7 @@ export class PartyTrips {
   async settle(): Promise<void> {
     const held = this.held(this.social?.party.current);
     if (!held || (held.game !== HUB_GAME_ID && !this.stays.has(held.travelId))) return;
-    let timer: unknown;
-    await Promise.race([this.decline(held.travelId), new Promise<void>((done) => (timer = this.timers.set(done, SETTLE_MS)))]);
-    this.timers.clear(timer);
+    await this.atMost(this.decline(held.travelId));
   }
 
   /** A party belongs to the session it was asked for. */
@@ -120,6 +170,9 @@ export class PartyTrips {
   private async arrive(social: HubSocial): Promise<void> {
     const { result } = await runPartyArrival(social, { versions: {}, join: () => Promise.reject(new HubSdkError('no_room', 'This game has no room for a party')) }, this.timers);
     if (social !== this.social || result !== 'solo') return;
+    // The answer can be late, and the party on its way again.
+    const now = social.party.current?.travel;
+    if (now && now.game !== HUB_GAME_ID) return;
     this.together = ++this.times;
     this.changed();
   }
@@ -130,11 +183,15 @@ export class PartyTrips {
     if (!party || (travel && travel.game !== HUB_GAME_ID)) this.together = 0;
     // It comes here, where the player is already: nobody needs to leave for that.
     if (held?.game === HUB_GAME_ID && !this.met.has(held.travelId)) {
-      this.met.add(held.travelId);
+      this.met.add((this.here = held.travelId));
       this.together = ++this.times;
     }
-    const asks = held && held.game !== HUB_GAME_ID && !this.stays.has(held.travelId) ? held : null;
-    if (this.trip && !asks) this.end = 'over';
+    if (held && !this.heard.has(held.travelId)) this.heard.set(held.travelId, this.timers.now());
+    const asks = held && held.game !== HUB_GAME_ID && !this.stays.has(held.travelId) && !this.late(held.travelId) ? held : null;
+    if (this.trip && !asks) {
+      const seat = travel?.travelId === this.trip.id ? travel.seats.find((one) => one.userId === this.link.playerId)?.state : undefined;
+      this.end = seat && seat !== 'held' && seat !== 'failed' ? 'answered' : 'over';
+    }
     if (this.trip?.id !== asks?.travelId) this.trip = asks && { id: asks.travelId, game: gameName(asks.game) };
     this.changed();
   }

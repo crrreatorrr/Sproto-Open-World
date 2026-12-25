@@ -1,8 +1,8 @@
 /**
- * A party that travels, in the running game: tools/qa/party.html on the SDK's mock hub. At five screen
+ * A party that travels, in the running game: tools/qa/party.html on the SDK's mock hub. At six screen
  * sizes, by touch, by pad and by keys: the line for whoever arrives with a party, the card over the game,
  * what it stands over, a finger or a button that was down before it came, a finger on it while another
- * steers, a fight, "Stay here" and "Go", and the same question in the pause menu. Measures that
+ * steers, a thumb that lands on it to walk, a fight, "Stay here" and "Go", also after the trip was called off, and the same question in the pause menu. Measures that
  * everything to press is at least 44 px, is hit in its middle, and lies on nothing else of the HUD.
  *
  *   node tests/e2e/party.mjs [--shots dir] [--gpu] [--only 568x320]
@@ -20,7 +20,7 @@ const shots = opt('--shots');
 if (shots) mkdirSync(shots, { recursive: true });
 const EPOCH = readFileSync('src/save/dataEpoch.ts', 'utf8').match(/DATA_EPOCH = '([^']+)'/)[1];
 /** The last one is a screen with a mouse. */
-const SCREENS = [['568x320', true], ['320x568', true], ['390x844', true], ['1280x720', true], ['1280x720', false]].filter(([size]) => !opt('--only') || opt('--only') === size);
+const SCREENS = [['568x320', true], ['320x568', true], ['390x844', true], ['844x390', true], ['1280x720', true], ['1280x720', false]].filter(([size]) => !opt('--only') || opt('--only') === size);
 const LINE = 'Your party plays here too. Everyone has their own run.';
 
 process.env.SOW_LOCAL_SAVE = '0';
@@ -262,6 +262,39 @@ async function byTouch(g) {
   await page.waitForTimeout(300);
   check((await seat(page)) === 'declined' && (await page.evaluate(() => window.__qa.app.rig.yaw)) === yaw, 'the place is given back, and the camera has not turned', String(await seat(page)));
   check(await page.evaluate(() => { const t = document.querySelector('.tracker:not(.party-card)'); return !t.classList.contains('active') || t.getClientRects().length > 0; }), 'the quest tracker is back');
+
+  // Held sideways, the card lies on the upper part of the stick's ground: a thumb that lands there still walks.
+  await travel(page, 'hpos10i');
+  await cardUp(page);
+  await page.waitForTimeout(600);
+  if (w > h && h < 500) {
+    for (const on of ['Go', 'Stay here']) {
+      const from = await middle(page, on);
+      await touch('touchStart', [from]);
+      for (let i = 1; i <= 8; i++) {
+        await touch('touchMove', [{ ...from, y: from.y - 5 * i }]);
+        await frames(1);
+      }
+      await page.waitForTimeout(400);
+      const walks = await page.evaluate(() => window.__qa.state().player.speed);
+      if (on === 'Go') await shot('3c-walks');
+      await touch('touchEnd', [from]);
+      await page.waitForTimeout(500);
+      const stands = await page.evaluate(() => window.__qa.state().player.speed);
+      check(walks > 0.5 && stands < 0.5, `a thumb that lands on "${on}" and pushes up walks, until it lifts`, `speed ${walks}, then ${stands}`);
+      check((await seat(page)) === 'held' && (await left(page)) === null && (await cardUp(page, true, 500)), 'and answers nothing');
+    }
+  }
+
+  // Called off, and this page has not heard of it yet.
+  await page.evaluate(() => window.__party.feature().trips.social.stop());
+  await page.evaluate(() => window.__party.cancel());
+  await tap(await middle(page, 'Go'));
+  await page.waitForFunction(() => window.__qa.app.hud.toastText === 'This trip is over.', null, { timeout: 5000 }).catch(() => {});
+  check((await left(page)) === null && (await page.evaluate(() => window.__qa.app.hud.toastText)) === 'This trip is over.' && (await page.evaluate(() => window.__qa.state().state)) === 'playing', '"Go" to a trip that was called off leaves for nowhere, and says so');
+  await shot('3d-called-off');
+  await page.evaluate(() => window.__party.feature().trips.social.start());
+  await page.waitForFunction(() => !window.__qa.app.hud.toastText, null, { timeout: 30000 });
 
   await travel(page, 'hpos10i');
   await cardUp(page);

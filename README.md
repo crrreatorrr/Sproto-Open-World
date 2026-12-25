@@ -208,7 +208,8 @@ shows fewer people first. It loads after Play and needs a hub with
 **A party that travels** (`src/app/party.ts`): friends in a party of the hub come here together, and everyone
 plays their own run; one line says so. When the party goes on to another game, a card asks **Go** or **Stay
 here** at a quiet moment: by touch on the card, with keys or a controller under "Party trip" in the pause
-menu (it is on the title too). Go saves and leaves as Return to Hub does. Without a hub account, or on a hub
+menu (it is on the title too). Go asks the hub first whether that trip still
+stands, then saves and leaves as Return to Hub does. Without a hub account, or on a hub
 without parties, nothing of it shows.
 
 Dev and QA builds take `?feedbackMock`, which keeps sent notes on `window.__feedbackSent`.

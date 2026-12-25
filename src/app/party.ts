@@ -1,7 +1,7 @@
 import type { HubLink } from '../hub/link';
 import { PartyTrips } from '../hub/party';
 import type { MenuNav } from '../ui/MenuNav';
-import { PartyCard, PartyScreen } from '../ui/partyCard';
+import { END_TEXT, PartyCard, PartyScreen } from '../ui/partyCard';
 
 /**
  * The player's party, as one thing for App: the line that says it plays here too, and the question when it
@@ -52,12 +52,15 @@ export class PartyFeature {
   private queued = 0;
   private busyAt: number;
   private last: number;
+  /** "Go" was pressed, and the hub is asked about that trip. */
+  private going: object | null = null;
 
   constructor(link: HubLink, private readonly host: PartyHost, arriving: boolean) {
     this.busyAt = this.last = performance.now();
     const answers = {
-      go: () => host.leave(),
-      stay: () => this.trips.stay(),
+      go: (id: string) => void this.go(id),
+      stay: (id: string) => this.trips.stay(id),
+      closed: () => (this.going = null),
     };
     this.trips = new PartyTrips(link, arriving, () => {
       this.screen?.redraw();
@@ -65,6 +68,20 @@ export class PartyFeature {
     });
     this.card = new PartyCard(host.hud, answers);
     this.screen = new PartyScreen(host.menus, host.nav, this.trips, answers);
+  }
+
+  /** Before anything is saved or given up: is there still that trip? Its place then waits for the player in the plaza. */
+  private async go(id: string): Promise<void> {
+    if (this.going) return;
+    const mine = (this.going = {});
+    this.screen.redraw(true);
+    const still = await this.trips.still(id);
+    // Back, "Stay here", or another way out was quicker.
+    if (this.going !== mine) return;
+    this.going = null;
+    this.screen.redraw();
+    if (still) this.host.leave();
+    else if (!this.trips.trip && !this.screen.up) this.host.tell(END_TEXT[this.trips.end]);
   }
 
   /** The button on the title and in the pause menu. */
@@ -90,7 +107,8 @@ export class PartyFeature {
     const now = performance.now(), passed = Math.min(100, now - this.last);
     this.last = now;
     if (f.busy || !f.playing) this.busyAt = now;
-    this.card.frame(now - this.busyAt >= CALM_MS ? this.trips.trip : null, f.key);
+    this.trips.expire();
+    this.card.frame(now - this.busyAt >= CALM_MS && !this.going ? this.trips.trip : null, f.key);
     if (this.untold) this.tellTogether(f, passed);
   }
 
@@ -110,6 +128,7 @@ export class PartyFeature {
 
   private done(together: number): void {
     this.read = together;
+    this.trips.told();
     this.stood = this.queued = 0;
   }
 
@@ -119,6 +138,7 @@ export class PartyFeature {
 
   /** The player leaves for the plaza: what the hub must know before that goes out. */
   settle(): Promise<void> {
+    this.going = null;
     return this.trips.settle();
   }
 }

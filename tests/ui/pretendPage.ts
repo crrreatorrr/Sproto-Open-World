@@ -8,6 +8,7 @@ export interface El {
   replaceChildren(...c: El[]): void;
   /** Any other event but a click: what listens for it here, and then above. */
   fire(type: string, event?: object): void;
+  dispatchEvent(event: { type: string }): void;
 }
 
 export function el(tag: string): El {
@@ -54,6 +55,7 @@ export function el(tag: string): El {
       const sent = { cancelable: true, preventDefault() {}, stopPropagation: () => (on = false), ...event };
       for (let at: El | null = e; at && on; at = at.parentElement) (at as unknown as { hears(t: string, e: object): void }).hears(type, sent);
     },
+    dispatchEvent: (event: { type: string }) => e.fire(event.type, event),
     hears: (type: string, event: object) => heard.get(type)?.forEach((fn) => fn(event)),
   } as unknown as El & { onfocus: (() => void) | null };
   return e;
