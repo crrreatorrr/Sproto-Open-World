@@ -1,0 +1,20 @@
+/*
+ * The card for a party that travels (partyCard.ts). It is a second `.tracker`: each layout's own rules give it
+ * the quest tracker's place, and hide it where a message or the touch buttons under More need that place.
+ */
+.hud:has(.party-card.active) .tracker:not(.party-card) { display: none; }
+/* `:not(#_)` for its weight, as in touchControls.css: the layouts cut the tracker's height, and this has buttons at its end. */
+.party-card:not(#_):not(#_) { max-height: none; overflow: visible; background: rgba(16, 22, 12, 0.86); }
+.party-card:not(#_):not(#_) .title { white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.2; }
+.party-card :is(.step, .party-acts)[hidden] { display: none; }
+.party-acts { display: flex; gap: 8px; margin-top: 5px; }
+.party-acts .btn { flex: 1 1 auto; min-width: 44px; min-height: 44px; padding: 2px 8px; font-size: 15px; font-weight: 700; text-align: center; white-space: nowrap; pointer-events: auto; }
+.party-acts .btn:active { background: var(--accent); color: var(--accent-ink); }
+/* Over the ground that turns the camera, and the stick. */
+.hud.touch:not(#_) .party-card { z-index: 20; pointer-events: auto; width: max(176px, min(220px, 30vw)); }
+/* The messages at the side go on below it. */
+.hud.touch:not(#_):not(#_):has(.party-card.active) .feed { top: calc(var(--top) + 178px); }
+@media (orientation: portrait) { .hud.touch:not(#_):not(#_):has(.party-card.active) .feed { top: calc(var(--top) + 104px); max-width: calc(100vw - 216px); } }
+
+#screen-party > .note { max-width: 520px; color: #f0eadb; text-align: center; text-shadow: 0 1px 4px #000d; }
+#screen-party .list { width: min(340px, 100%); }

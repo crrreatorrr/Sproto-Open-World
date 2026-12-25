@@ -107,6 +107,7 @@ import { noteFailure, promptFeedback } from './earlyErrors';
 import type { Others } from '../net/presence/others';
 import type { Greeting } from './greeting';
 import type { HubItemsFeature } from './hubItems';
+import type { PartyFeature } from './party';
 import { lazyImport } from './lazyImport';
 import { WorldSession } from './WorldSession';
 import { expansionNeedsReload, loadExpansion, loadExpansionContent } from './expansion';
@@ -281,6 +282,8 @@ export class App {
   private hubLink: HubLink | null = null;
   /** The account's items from every game, once the hub has said that it has them (./hubItems.ts). */
   private hubItems: HubItemsFeature | null = null;
+  /** The account's party, where it goes and whether it plays here too (./party.ts). */
+  private party: PartyFeature | null = null;
   /** The other players near you (src/net/presence), once play has begun in a visit to a hub that has them. */
   private others: Others | null = null;
   /** What greets them, for the player who signed in last: the wave, "… waves at you", the list of who was near. */
@@ -433,6 +436,7 @@ export class App {
       },
       hubItems: () => this.hubItems?.open(),
       playersNearby: () => this.greeting?.open(),
+      partyTrip: () => this.party?.open(),
       quitToTitle: () => this.quitFromMenu(),
       returnToHub: () => this.returnToHub(),
       signIn: () => this.signIn(),
@@ -1322,6 +1326,7 @@ export class App {
     // This frame's share of queued GPU uploads, before anything draws.
     this.uploads.run();
     this.othersFrame();
+    this.partyFrame();
     if (this.feedbackHold) {
       this.feedbackFrame();
       return;
@@ -2810,6 +2815,7 @@ export class App {
         if (this.state === 'title' && SAVED_MODE) this.readSave();
         show();
         void this.loadHubItems(link);
+        void this.loadParty(link, m.cameFromPlaza());
         return link;
       })
       .catch((err: unknown) => {
@@ -2841,6 +2847,44 @@ export class App {
     } catch (err) {
       console.warn('[items] the hub items did not load', err);
     }
+  }
+
+  /** The party of a hub account. Nothing waits for it: without it the game is as it was. */
+  private async loadParty(link: HubLink, fromPlaza: boolean): Promise<void> {
+    if (!link.canTravel) return;
+    try {
+      const { PartyFeature } = await lazyImport(() => import('./party'), { label: 'your party', stem: 'party', offerReload: false });
+      this.party = new PartyFeature(link, {
+        nav: this.nav, menus: this.menus.root, hud: this.hud.root, tell: (text) => this.hud.toast(text), told: () => this.hud.toastText,
+        changed: () => this.showHub(), leave: () => this.leaveWithParty(),
+      }, fromPlaza);
+      this.showHub();
+    } catch (err) {
+      console.warn('[party] the party did not load', err);
+    }
+  }
+
+  /** Every frame and whatever covers the game: the card waits for a quiet moment, so it must know of every fight. */
+  private partyFrame(): void {
+    if (!this.party) return;
+    const p = this.sim?.playerEntity(LOCAL_PLAYER), { pad } = this.input;
+    this.party.frame({
+      title: this.nav.top === this.menus.title && !this.panels.errorOpen && !this.feedbackHold,
+      playing: this.state === 'playing' && !this.groundWait && !this.enteringBlue && !this.panels.veilOpen,
+      busy: !p || this.nav.open || this.panels.errorOpen || !!this.feedbackHold || this.spellWheel.open
+        || p.combat?.action?.kind === 'dead' || p.combat?.lock != null || !!this.sim?.view().gearLocked(LOCAL_PLAYER),
+      key: pad.device === 'touch' ? null : promptLabel(pad.device, pad.style, KEYS.pause, PAD.pause),
+    });
+  }
+
+  /** "Go": to the plaza the way Return to Hub goes there. The game is held first, as it is in the pause menu. */
+  private leaveWithParty(): void {
+    this.pause();
+    if (MODE !== 'dungeon' || !this.sim) return this.returnToHub();
+    this.askLeaveRun(() => {
+      this.panels.hideError();
+      this.returnToHub();
+    });
   }
 
   /**
@@ -2894,6 +2938,7 @@ export class App {
       label: [link?.accountLabel, this.hubItems?.title].filter(Boolean).join(', '),
       items: this.hubItems !== null,
       nearby: !!this.others?.session.seesOthers,
+      trip: !!this.party?.trip,
       error: failed ?? link?.code ?? '',
       owner,
       sync: saveSlot.sync(),
@@ -2902,7 +2947,7 @@ export class App {
       signIn: link?.signInLabel ?? '',
       // While a visit settles, nobody knows yet where the save is.
       ended: owner === 'pending' ? '' : link?.endedText(safe) || (failed ? signInFailedText(failed, safe.here) : ''),
-      news: this.hubNews.join(' '),
+      news: [...this.hubNews, this.party?.news].filter(Boolean).join(' '),
     });
   }
 
@@ -3017,6 +3062,7 @@ export class App {
 
   private async leaveForHub(): Promise<void> {
     const link = await this.connectHub();
+    await this.party?.settle();
     saveSlot.flushOnExit();
     if (link) link.exitToHub();
     else window.location.assign(`/hub/#from=sproto-open-world`); // the link module failed to load

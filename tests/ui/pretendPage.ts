@@ -5,10 +5,13 @@ export interface El {
   scrollTop: number; offsetWidth: number; offsetHeight: number;
   classList: { add(c: string): void; remove(...c: string[]): void; toggle(c: string, on?: boolean): void; contains(c: string): boolean };
   append(...c: El[]): void; insertBefore(c: El, before: El | null): void; remove(): void; click(): void;
+  replaceChildren(...c: El[]): void;
+  /** Any other event but a click: what listens for it here, and then above. */
+  fire(type: string, event?: object): void;
 }
 
 export function el(tag: string): El {
-  const clicks: (() => void)[] = [], classes = () => e.className.split(' ').filter(Boolean);
+  const clicks: ((e: object) => void)[] = [], heard = new Map<string, ((e: object) => void)[]>(), classes = () => e.className.split(' ').filter(Boolean);
   let own = '';
   const take = (c: El) => {
     c.remove();
@@ -31,17 +34,27 @@ export function el(tag: string): El {
       take(c);
       e.children.splice(before ? e.children.indexOf(before) : e.children.length, 0, c);
     },
+    replaceChildren: (...c: El[]) => {
+      for (const old of [...e.children]) old.remove();
+      e.append(...c);
+    },
     remove: () => {
       const siblings = e.parentElement?.children;
       if (siblings) siblings.splice(siblings.indexOf(e), 1);
       e.parentElement = null;
     },
     setAttribute: (name: string, value: string) => void ((e.attrs as Record<string, string>)[name] = value),
-    addEventListener: (type: string, fn: () => void) => void (type === 'click' && clicks.push(fn)),
+    addEventListener: (type: string, fn: (e: object) => void) => void (type === 'click' ? clicks.push(fn) : heard.set(type, [...(heard.get(type) ?? []), fn])),
     querySelectorAll: (q: string) => (q.startsWith('[data-nav]') ? all(e).filter((x) => 'nav' in x.dataset) : []),
     focus: () => e.onfocus?.(),
     scrollIntoView() {},
-    click: () => clicks.forEach((fn) => fn()),
+    click: () => clicks.forEach((fn) => fn({ detail: 0 })),
+    fire: (type: string, event: object = {}) => {
+      let on = true;
+      const sent = { cancelable: true, preventDefault() {}, stopPropagation: () => (on = false), ...event };
+      for (let at: El | null = e; at && on; at = at.parentElement) (at as unknown as { hears(t: string, e: object): void }).hears(type, sent);
+    },
+    hears: (type: string, event: object) => heard.get(type)?.forEach((fn) => fn(event)),
   } as unknown as El & { onfocus: (() => void) | null };
   return e;
 }

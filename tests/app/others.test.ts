@@ -683,6 +683,40 @@ describe('the game itself', () => {
   });
 });
 
+describe('the party (src/app/party.ts), in the same frames', () => {
+  it('hears of every frame, whatever covers the game, and of every fight', async () => {
+    const seen: Any[] = [], p = await new Page(new PretendRoom(true), ME).open({ party: { frame: (f: Any) => seen.push(f) } });
+    const look = (over: object = {}, back: object = {}) => {
+      Object.assign(p.a, over);
+      clock += FRAME;
+      p.frame();
+      Object.assign(p.a, back);
+      return seen.at(-1);
+    };
+    p.a.panels = soft({ errorOpen: false, veilOpen: false });
+    expect(look()).toEqual({ title: false, playing: true, busy: false, key: 'Esc' });
+    // An enemy is after the player: five seconds from its last look.
+    p.entity.combat.targetedAt = p.a.sim.now;
+    expect(look().busy).toBe(true);
+    p.entity.combat.targetedAt = -1e9;
+    expect(look().busy).toBe(false);
+    p.entity.combat.lock = 7;
+    expect(look().busy).toBe(true);
+    p.entity.combat.lock = null;
+    const { nav, panels, spellWheel, menus } = p.a;
+    expect(look({ nav: soft({ open: true, top: null, has: () => false }) }, { nav }).busy).toBe(true);
+    expect(look({ panels: soft({ errorOpen: true, veilOpen: false }) }, { panels }).busy).toBe(true);
+    expect(look({ spellWheel: soft({ frame: () => true, open: true }) }, { spellWheel }).busy).toBe(true);
+    expect(look({ feedbackHold: {} }, { feedbackHold: null }).busy).toBe(true);
+    expect(look({ groundWait: true }, { groundWait: false }).playing).toBe(false);
+    expect(look({ panels: soft({ errorOpen: false, veilOpen: true }) }, { panels }).playing).toBe(false);
+    expect(look({ state: 'title', nav: soft({ open: true, top: menus.title, has: () => false }) }, { state: 'playing', nav })).toMatchObject({ title: true, playing: false });
+    expect(seen).toHaveLength(11);
+    p.a.input.pad.device = 'touch';
+    expect(look().key).toBeNull();
+  });
+});
+
 it('asks before the frame is held or played, and draws right after the entities', () => {
   const src = fs.readFileSync(new URL('../../src/app/App.ts', import.meta.url), 'utf8');
   const at = (what: string) => src.indexOf(what);

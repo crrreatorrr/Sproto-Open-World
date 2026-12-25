@@ -109,6 +109,8 @@ const DEFERRED = [
   // Waving at them, and the screen "Players nearby": the same chunk.
   'app/greeting.ts', 'net/presence/wave.ts', 'net/presence/seen.ts', 'net/presence/hiddenToday.ts', 'net/presence/neighbours.ts', 'hub/social.ts',
   'ui/playersNearby.ts', 'ui/waveBubble.ts',
+  // The party of a hub account and its trips (App.loadParty).
+  'app/party.ts', 'hub/party.ts', 'ui/partyCard.ts',
 ];
 
 describe('architecture', () => {
@@ -130,7 +132,7 @@ describe('architecture', () => {
 
   it('the hub SDK comes in by its lean entries only: its sockets by import(), and never the whole of it or the mock hub', () => {
     const sockets = '@metaverse/hub-sdk/realtime';
-    const allowed = ['core', 'feedback', 'inventory', 'progress', 'realtime'].map((entry) => `@metaverse/hub-sdk/${entry}`);
+    const allowed = ['core', 'feedback', 'inventory', 'progress', 'realtime', 'social'].map((entry) => `@metaverse/hub-sdk/${entry}`);
     const used = new Set<string>();
     for (const f of files(SRC)) {
       const src = code(f);
@@ -216,7 +218,7 @@ describe('architecture', () => {
       expect(boot.has(d), `${d} is imported statically from the boot path`).toBe(false);
     }
     // Each deferred chunk's entry is fetched somewhere by import().
-    for (const d of ['app/PvpArenaMode.ts', 'render/dungeon/DungeonView.ts', 'world/AmbientLife.ts', 'world/AmbientCrowd.ts', 'world/water/WaterEngine.ts', 'ui/gameMenu.ts', 'render/views/lateViews.ts', 'hub/feedback.ts', 'app/hubItems.ts', 'render/looks/HubLooks.ts', 'render/views/OtherPlayers.ts', 'debug/frameData.ts', 'debug/Overlay.ts', 'audio/SoundRuntime.ts']) {
+    for (const d of ['app/PvpArenaMode.ts', 'render/dungeon/DungeonView.ts', 'world/AmbientLife.ts', 'world/AmbientCrowd.ts', 'world/water/WaterEngine.ts', 'ui/gameMenu.ts', 'render/views/lateViews.ts', 'hub/feedback.ts', 'app/hubItems.ts', 'render/looks/HubLooks.ts', 'render/views/OtherPlayers.ts', 'app/party.ts', 'debug/frameData.ts', 'debug/Overlay.ts', 'audio/SoundRuntime.ts']) {
       expect(dynamic.has(d), `${d} is loaded by import()`).toBe(true);
     }
   });
