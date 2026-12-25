@@ -198,6 +198,7 @@ const rows = [
   // Both only on a hub that has the room: a build without them means they are back on the way to Play.
   ['deferred other players (gzip)', jsGz(chunks('OtherPlayers')) || Infinity, 24 * KiB],
   ['deferred line to the other players (gzip)', jsGz(chunks('realtime')) || Infinity, 10 * KiB],
+  ['deferred party of a hub account (gzip)', jsGz(chunks('party')) || Infinity, 8 * KiB],
   // A build without the chunk would mean the sound runtime went back on the critical path: that fails.
   // Raised from 40 KiB to 48 KiB (2026-12-14, audio architecture pass): the chunk measured 41 KiB at
   // the overhaul's commit and 43.9 KiB after the pass (spatial voices and terrain occlusion, the music
