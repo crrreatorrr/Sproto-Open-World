@@ -32,8 +32,9 @@ if (shots) mkdirSync(shots, { recursive: true });
 const only = opt('--only');
 const LANDSCAPE = { width: 844, height: 390 };
 const PORTRAIT = { width: 390, height: 844 };
+const SMALL = { width: 320, height: 568 };
 /** Phones on their side and upright, the smallest still sold, and a tablet. */
-const SIZES = [LANDSCAPE, { width: 667, height: 375 }, { width: 932, height: 430 }, { width: 568, height: 320 }, PORTRAIT, { width: 1024, height: 768 }];
+const SIZES = [LANDSCAPE, { width: 667, height: 375 }, { width: 932, height: 430 }, { width: 568, height: 320 }, PORTRAIT, SMALL, { width: 1024, height: 768 }];
 
 const server = await createServer({ server: { port: 5262, strictPort: false, hmr: false }, logLevel: 'error' });
 await server.listen();
@@ -143,6 +144,11 @@ const measure = (p) => p.page.evaluate(() => {
     out.push(`${name(all[i])} is over ${name(all[j])}`);
   }
   for (const e of all) if (!e.textContent.trim() && !e.querySelector('svg, img')) out.push(`${name(e)} is an empty box`);
+  // The health and the other bars end before the first button beside them.
+  for (const bar of document.querySelectorAll('.vitals .bar')) for (const e of all) {
+    const a = box(bar), b = box(e);
+    if (a.width && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) out.push(`${bar.className} is under ${name(e)}`);
+  }
   // The arena's two bars of text are no controls, but they must not lie under one, or on each other.
   const bars = [...document.querySelectorAll('.arena-top, .arena-status')];
   for (const [i, bar] of bars.entries()) for (const e of [...all, ...bars.slice(i + 1)]) {
@@ -165,7 +171,7 @@ async function sizes(p, what) {
 
 /** Every button of the menu on screen, at the small sizes: a tap in its middle hits it, not something over it. */
 async function menuTaps(p, what) {
-  for (const s of [LANDSCAPE, { width: 667, height: 375 }, { width: 568, height: 320 }, PORTRAIT]) {
+  for (const s of [LANDSCAPE, { width: 667, height: 375 }, { width: 568, height: 320 }, PORTRAIT, SMALL]) {
     await p.page.setViewportSize(s);
     await p.frames(4);
     const m = await p.page.evaluate(() => {

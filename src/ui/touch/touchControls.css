@@ -248,6 +248,10 @@
   .hud.touch:not(#_) .wave-info { top: calc(var(--top) + 50px); left: auto; right: max(10px, var(--ir)); transform: none; }
   .hud.touch:not(#_) .saved { top: calc(var(--top) + 86px); }
   .hud.touch:not(#_) .vitals .bar.hp { width: min(172px, 100vw - var(--row) - var(--left) - 8px); }
+  .hud.touch:not(#_) .vitals .bar.stamina { width: min(146px, 100vw - var(--row) - var(--left) - 8px); }
+  .hud.touch:not(#_) .vitals .bar.mana { width: min(126px, 100vw - var(--row) - var(--left) - 8px); }
+  .hud.touch:not(#_) .vitals:has(.bar.jet.active) .bar.mana { width: min(126px, 100vw - var(--row) - var(--left) - 42px); }
+  .hud.touch:not(#_) .vitals .bar.jet { left: min(130px, 100vw - var(--row) - var(--left) - 38px); }
   .hud.touch:not(#_) .surge-meter { left: calc(var(--left) + 66px); width: 92px; }
   .hud.touch:not(#_) .tracker { width: min(300px, 55vw); }
   .hud.touch:not(#_) .feed, .hud.touch:not(#_):not(:has(.tracker.active)) .feed { top: calc(var(--top) + 104px); left: auto; right: max(10px, var(--ir)); align-items: flex-end; max-width: 37vw; }

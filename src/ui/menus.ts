@@ -12,6 +12,7 @@ import { refusalText } from '../save/syncNotice';
 import { ARRIVAL_MS, type MenuNav, type Screen } from './MenuNav';
 import type { Settings } from './settings';
 import { SETTING_GROUPS, settingRow } from './settingsRows';
+import { touchHelp } from './touch/touchHelp';
 
 export interface MenuActions {
   /** New game (Play), as the class picked on the class screen. */
@@ -471,6 +472,7 @@ export class Menus {
     const render = () => {
       s.replaceChildren(el('h2', '', 'Controls'));
       const table = el('div', 'controls-table');
+      if (this.nav.touch) table.append(...touchHelp());
       table.append(el('div', 'th', 'Action'), el('div', 'th', 'Key'), el('div', 'th', 'Alt key'), el('div', 'th', 'Pad'));
       const actions = [...new Set<string>([...KEY_ACTIONS, ...PAD_ACTIONS])];
       for (const a of actions) {
@@ -528,7 +530,7 @@ export class Menus {
         button('Back', () => this.nav.pop()),
       );
       const how = this.nav.touch
-        ? 'These are for a keyboard or a gamepad. Connect one, and use it to change them.'
+        ? 'To change the keys and buttons, connect a keyboard or a gamepad and use it here.'
         : 'Select a slot, then press the key or button. Esc cancels; Delete clears a key.';
       s.append(table, el('p', 'note', this.note || how), foot);
     };
