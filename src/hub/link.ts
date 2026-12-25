@@ -316,7 +316,9 @@ async function settle(link: HubLink, api: HubApi, now: () => number, abandoned: 
       return;
     }
     if (session.expiresAt && session.expiresAt <= now()) {
-      link.failSignIn(new HubSdkError('session_expired', 'The session of this visit is over'));
+      // The SDK drops a session that the hub refuses. It keeps this one, of a tab from hours ago, because
+      // nobody answered when its token had to be renewed: a reload tries that again.
+      link.failSignIn(new HubSdkError('timeout', 'The session of this visit could not be renewed'));
       return;
     }
     link.adopt(session, usernameFromToken(session.token), init);

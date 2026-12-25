@@ -25,7 +25,10 @@
 .shrine-logo small{display:block;font:max(12px,.29em) Georgia,serif;letter-spacing:.36em;margin-top:.5em}
 #screen-title .list{position:absolute;top:28%;right:3.7%;width:27.4%;min-width:0;gap:clamp(1px,.6vh,7px)}
 #screen-title .hub-chip,#screen-title .build{position:absolute;max-width:65%;right:auto;left:max(12px,2vw);border-radius:3px;font:500 clamp(12px,1.08vw,16px)/1.25 system-ui,sans-serif;color:#e7dfd0;background:#171823d9;border:1px solid #856f5d9c;text-shadow:none}
-#screen-title .hub-chip{top:auto;bottom:5.8%}#screen-title .build{bottom:1.2%;padding:3px 7px;overflow-wrap:anywhere;opacity:1}
+/* In a low window the account's line keeps clear of the build number: a line of that, its padding and border, and 1px. */
+#screen-title{--over-build:calc(1.2vh + 1.25*clamp(12px,1.08vw,16px) + 9px)}
+#screen-title .hub-chip{top:auto;bottom:max(5.8%,var(--over-build))}
+#screen-title .build{bottom:1.2%;padding:3px 7px;overflow-wrap:anywhere;opacity:1}
 #screen-title .save-notice{position:absolute;left:3%;bottom:13%;max-width:51%;border:1px solid #ad967d;background:#1d1a2aeb;padding:10px 14px;color:#ffedc6}
 #screen-classes>h2{position:absolute;top:7%;width:100%;text-align:center}
 #screen-classes .class-list{position:absolute;left:13%;width:74%;top:60%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;gap:1.3vw;max-width:none}
