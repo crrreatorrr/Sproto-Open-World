@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>A party that travels (pretended)</title>
+    <style>
+      #party { position: fixed; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 50; display: none; gap: 6px; align-items: center; padding: 6px 8px; border-radius: 8px; background: rgba(16, 22, 12, 0.75); color: #fdf8ec; font: 12px/1.2 system-ui, sans-serif; }
+      #party button { font: inherit; padding: 4px 8px; }
+      /* On a phone's screen the game's own buttons fill the bottom. */
+      @media (max-height: 480px) {
+        #party { top: 44px; bottom: auto; gap: 3px; padding: 2px 4px; font-size: 9px; white-space: nowrap; }
+        #party button { padding: 1px 4px; }
+      }
+    </style>
+    <script>
+      // This page plays a game of its own: nothing of it reaches the saves of the browser or the disk (?localsave=0).
+      (function () {
+        // A test lays its settings in here.
+        var kept = window.__kept || {};
+        Object.defineProperty(window, 'localStorage', { value: {
+          getItem: function (k) { return k in kept ? kept[k] : null; },
+          setItem: function (k, v) { kept[k] = String(v); },
+          removeItem: function (k) { delete kept[k]; },
+          clear: function () { kept = {}; },
+          key: function (i) { return Object.keys(kept)[i] || null; },
+          get length() { return Object.keys(kept).length; },
+        } });
+        // The hub's word of a trip comes with the SDK's heartbeat, every 45 seconds. Here every second.
+        var wait = window.setTimeout;
+        window.setTimeout = function (run, ms) { return wait.call(window, run, ms === 45000 ? 1000 : ms); };
+        var url = new URL(location.href);
+        if (url.searchParams.get('localsave') !== '0') {
+          url.searchParams.set('localsave', '0');
+          location.replace(url);
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app">
+      <div id="splash"><div class="spinner"></div><p>Loading Sproutvale…</p></div>
+    </div>
+    <div id="party"></div>
+    <script type="module" src="/src/main.ts"></script>
+    <script type="module" src="./party.ts"></script>
+  </body>
+</html>

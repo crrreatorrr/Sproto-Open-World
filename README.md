@@ -205,6 +205,12 @@ Everyone, Friends or Off; Off closes the line at once. Where a frame has no room
 shows fewer people first. It loads after Play and needs a hub with
 `openworld.v1`; with any other hub nothing of it shows, loads or connects.
 
+**A party that travels** (`src/app/party.ts`): friends in a party of the hub come here together, and everyone
+plays their own run; one line says so. When the party goes on to another game, a card asks **Go** or **Stay
+here** at a quiet moment: by touch on the card, with keys or a controller under "Party trip" in the pause
+menu (it is on the title too). Go saves and leaves as Return to Hub does. Without a hub account, or on a hub
+without parties, nothing of it shows.
+
 Dev and QA builds take `?feedbackMock`, which keeps sent notes on `window.__feedbackSent`.
 
 **The yard (`?yard=1`):** a passive dummy and a swinging dummy (practise parrying) just ahead to the left, a
