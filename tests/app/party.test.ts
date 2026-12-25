@@ -299,7 +299,7 @@ describe('the party goes to another game', () => {
     party.hub.fail('party.stay', 'offline');
     tap(g, 'Stay here');
     await g.run(100);
-    vi.spyOn(g.link.api!, 'rpc').mockReturnValue(new Promise(() => {}));
+    Object.assign(g.link.api!, { rpc: () => new Promise(() => {}) });
     let gone = false;
     void g.feature.settle().then(() => (gone = true));
     await g.run(1000);
