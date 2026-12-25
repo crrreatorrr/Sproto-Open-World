@@ -263,7 +263,7 @@ export class Menus {
       // A new game picks its class first.
       else if (canContinue) list.append(button('Continue', () => this.actions.continueGame()), button('New game', () => this.openClasses()));
       else list.append(button('Play', () => this.openClasses()));
-      list.append(button('Settings', this.meant(() => this.openSettings())), ...this.tripButton(), ...this.itemsButton(), ...this.signInButton(), button('Return to Hub', this.meant(() => this.actions.returnToHub())));
+      list.append(button('Settings', () => this.openSettings()), ...this.tripButton(), ...this.itemsButton(), ...this.signInButton(), button('Return to Hub', this.meant(() => this.actions.returnToHub())));
       if (this.actions.openPvp) list.append(button('Free 1v1 Arena', () => this.actions.openPvp?.()));
       s.append(list, this.audioHint(), el('p', 'build', diskPath ? `build ${__BUILD_ID__} · local save: ${diskPath}` : `build ${__BUILD_ID__}`));
     };
@@ -356,9 +356,9 @@ export class Menus {
     const s = this.screen('screen-pause');
     const render = () => {
       const left = el('div', 'book-index');
-      left.append(el('h2', '', 'Paused'), button('Resume', () => this.actions.resume()), ...this.tripButton());
-      if (this.actions.journalAvailable()) left.append(button('Journal', this.meant(() => this.actions.journal())));
-      left.append(button('Settings', this.meant(() => this.openSettings())), ...this.nearbyButton(), ...this.itemsButton(),
+      left.append(el('h2', '', 'Paused'), button('Resume', () => this.actions.resume()));
+      if (this.actions.journalAvailable()) left.append(button('Journal', () => this.actions.journal()));
+      left.append(button('Settings', () => this.openSettings()), ...this.tripButton(), ...this.nearbyButton(), ...this.itemsButton(),
         button('Quit to title', this.meant(() => this.actions.quitToTitle())), ...this.signInButton(), button('Return to Hub', this.meant(() => this.actions.returnToHub())));
       if (this.hub.ended) left.append(el('p', 'note save-warning', this.hub.ended));
       // The cloud refused the account's save for good: said here as long as it lasts (QA OW-025).

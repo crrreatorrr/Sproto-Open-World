@@ -175,20 +175,29 @@ describe('the Hub items button', () => {
 
   it('has "Party trip" on both while the party goes elsewhere, and nothing it moves is pressed by mistake', () => {
     const { menus, nav, actions } = makeMenus(() => 'account');
-    const partyTrip = vi.fn(), quitToTitle = vi.fn(), returnToHub = vi.fn();
-    Object.assign(actions, { partyTrip, quitToTitle, returnToHub });
+    const partyTrip = vi.fn(), quitToTitle = vi.fn(), returnToHub = vi.fn(), journal = vi.fn();
+    Object.assign(actions, { partyTrip, quitToTitle, returnToHub, journal, journalAvailable: () => true });
     const now = vi.spyOn(performance, 'now').mockReturnValue(5000);
     nav.reset(menus.title);
     menus.setHub({ ...chip, trip: true });
     expect(labels(menus.title)).toContain(PARTY_TRIP);
     press(menus.title, 'Return to Hub');
     expect(returnToHub).not.toHaveBeenCalled();
+    // What stands above it has not moved, and hears every press.
+    press(menus.title, 'Settings');
+    expect(nav.top).toBe(menus.settings);
+    nav.reset(menus.title);
     menus.setHub(chip);
     expect(labels(menus.title)).not.toContain(PARTY_TRIP);
     now.mockReturnValue(6000);
     nav.reset(menus.pause);
     menus.setHub({ ...chip, trip: true });
-    expect(labels(menus.pause).slice(0, 2)).toEqual(['Resume', PARTY_TRIP]);
+    expect(labels(menus.pause).slice(0, 4)).toEqual(['Resume', 'Journal', 'Settings', PARTY_TRIP]);
+    press(menus.pause, 'Journal');
+    expect(journal).toHaveBeenCalledOnce();
+    press(menus.pause, 'Settings');
+    expect(nav.top).toBe(menus.settings);
+    nav.reset(menus.pause);
     // It came, and it goes: either moves the buttons under it.
     for (const came of [true, false]) {
       press(menus.pause, 'Quit to title');
