@@ -2,7 +2,7 @@
  * Why a page that began with a ticket, or with the visit of this tab, has no account. It imports nothing:
  * App says the last of these when the hub's own code is what did not load.
  * - `refused`: the hub said no, for example to a used ticket. Only a new sign-in helps.
- * - `no-answer`: nobody knows. The SDK has put the ticket back into the address.
+ * - `no-answer`: nobody knows. The SDK has put the ticket back into the address, or keeps this tab's session.
  * - `not-loaded`: without the hub's code there is no Sign in button either.
  */
 export type SignInFailure = 'refused' | 'no-answer' | 'not-loaded';

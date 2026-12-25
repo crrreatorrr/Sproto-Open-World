@@ -114,7 +114,7 @@
    * On the left, from the bottom up: the account's line, and over it what the title has to say. Both
    * break beside the buttons, and a long text scrolls where the game's name begins.
    */
-  #screen-title.active { justify-content: flex-end; align-items: flex-start; gap: 5px; padding: calc(8vh + max(58px, 8.4vw)) 0 28px max(12px, var(--notch-l)); }
+  #screen-title.active { justify-content: flex-end; align-items: flex-start; gap: 5px; padding: calc(8vh + max(58px, 8.4vw)) 0 max(28px, var(--over-build)) max(12px, var(--notch-l)); }
   #screen-title :is(.hub-chip, .save-notice) { position: static; max-width: calc(100% - max(27.4%, 176px) - max(3.7%, var(--notch-r)) - 14px); }
   #screen-title .save-notice { min-height: 0; overflow-y: auto; margin: 0; padding: 6px 12px; font-size: 14px; line-height: 1.25; }
 }
