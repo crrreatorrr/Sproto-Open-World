@@ -9,7 +9,7 @@ import { signInFailedText } from '../../src/hub/signInFailed';
  * Signing in from the game, one that fails, and how a session ends (src/hub/link.ts), on a stand-in for
  * the SDK's calls. accountVisit.test.ts runs the same on the real SDK.
  */
-vi.mock('@metaverse/hub-sdk/core', async (original) => ({ ...(await original<object>()), beginHubVisit: vi.fn() }));
+vi.mock('@metaverse/hub-sdk/core', async (original) => ({ ...(await original<object>()), beginHubVisit: vi.fn(() => ({ kind: 'none' })) }));
 
 const jwt = (claims: object) => `h.${btoa(JSON.stringify(claims)).replace(/=+$/, '')}.s`;
 const LIVE: HubSessionState = { status: 'live' };

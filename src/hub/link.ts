@@ -254,6 +254,12 @@ export class HubLink {
     return this.bankable && !this.ended && api?.supports?.('openworld.v1') === true && api.getSession?.()?.playerId === this.playerId;
   }
 
+  /** An account's live session, which can be in a party that travels (./party.ts). A guest can be in none. */
+  get canTravel(): boolean {
+    const { api } = this;
+    return this.status === 'connected' && this.bankable && !this.ended && !!api?.rpc && api.getSession?.()?.playerId === this.playerId;
+  }
+
   /** The SDK's sockets, fetched when they are first wanted. The answer opens a line with this page's session, or gives null without one. */
   async realtime(): Promise<() => HubRealtime | null> {
     const { realtimeFromSdk } = await lazyImport(() => import('@metaverse/hub-sdk/realtime'), { label: 'the other players', stem: 'realtime', offerReload: false });
@@ -340,8 +346,12 @@ async function settle(link: HubLink, api: HubApi, now: () => number, abandoned: 
  * hub's sign-in. main.ts calls it before the app reads the address; the ticket stays there for `init`.
  */
 export function beginPageVisit(): void {
-  beginHubVisit(HUB_GAME_ID, { hubUrl: hubPageUrl() });
+  fromPlaza = beginHubVisit(HUB_GAME_ID, { hubUrl: hubPageUrl() }).kind === 'portal';
 }
+
+let fromPlaza = false;
+/** This page load began at the game's ring in the plaza: not a reload, and not the way back from a sign-in. */
+export const cameFromPlaza = (): boolean => fromPlaza;
 
 function visitStarting(): boolean {
   try {

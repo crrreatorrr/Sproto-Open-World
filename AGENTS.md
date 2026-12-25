@@ -32,11 +32,16 @@ single player first with co-op planned. Three.js, Rapier, TypeScript and Vite. T
   frames with and without them. They load by `import()` after Play (`App.loadOthers`), and only on a hub
   that has the room; without one the game asks for nothing. Waving at them and "Players nearby"
   (`src/app/greeting.ts`) are part of the same chunk; a user id is never shown or logged.
+- The player's party (`src/app/party.ts`, `src/hub/party.ts`) has no room here: whoever comes with one
+  plays their own run, and the other players' room has nothing to do with it. It loads by `import()` for a
+  hub account with a live session. `App.partyFrame` tells it of every frame, trip or not, because its card
+  waits for a quiet moment. `tests/app/party.test.ts` plays whole journeys on the SDK's mock hub.
 - `vendor/hub-sdk` comes from `metaverse-hub`. Follow `vendor/hub-sdk/VENDOR.md` to update it, and
   never edit its files by hand. The game imports only the lean `/feedback`, `/core`, `/progress` and
   `/inventory` entries (`/progress` is `createProgressStore`, for the hub account's save in
   `src/save/slot.ts`; `/inventory` is the hub items and their goals), and `/realtime` by `import()` only
-  (the line to the other players, in `src/hub/link.ts`), never the root entry. The SDK's mock hub (`/mock`)
+  (the line to the other players, in `src/hub/link.ts`) and `/social` (the party, in `src/hub/party.ts`),
+  never the root entry. The SDK's mock hub (`/mock`)
   is for tests only: copy the SDK with it, and never import it in `src/`. `tests/architecture.test.ts`
   holds this.
 
@@ -95,6 +100,7 @@ the Bellmere market, and checks how they stand, walk, ride and go and that the f
 calls. By hand, before a PR that changes them or the painted crowd (`--gpu` for the machine's own GPU,
 `--shots <folder>` for pictures). `node tests/e2e/greet.mjs` waves at such players and goes through
 "Players nearby" by touch, pad and keys at five screen sizes (same options, and `--only 568x320`).
+`node tests/e2e/party.mjs` does the same for a party that travels, on the SDK's mock hub (same options).
 
 Two performance runs are by hand, not in `test:e2e` or CI (`docs/qa/2026-12-11-pacha-perf.md`).
 `npm run test:e2e:busy` stands in the Bellmere market with every crowd and animal cap filled, on

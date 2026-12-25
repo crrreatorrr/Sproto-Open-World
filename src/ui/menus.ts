@@ -7,7 +7,7 @@ import {
 } from '../input/controlPrefs';
 import type { Input } from '../input/Input';
 import { keyLabel } from '../input/glyphs';
-import { HUB_ITEMS_NAME, PLAYERS_NEARBY } from '../hub/config';
+import { HUB_ITEMS_NAME, PARTY_TRIP, PLAYERS_NEARBY } from '../hub/config';
 import { refusalText } from '../save/syncNotice';
 import { ARRIVAL_MS, type MenuNav, type Screen } from './MenuNav';
 import type { Settings } from './settings';
@@ -26,6 +26,8 @@ export interface MenuActions {
   hubItems?(): void;
   /** Open the players seen in the open world (offered while the hub chip has `nearby`). */
   playersNearby?(): void;
+  /** Ask whether the player goes along with their party (offered while the hub chip has a `trip`). */
+  partyTrip?(): void;
   quitToTitle(): void;
   /** Leave for the hub plaza (its ring for this game), signed in or not. */
   returnToHub(): void;
@@ -74,6 +76,8 @@ export interface HubChip {
   items?: boolean;
   /** The hub shows the other players of the open world: the pause menu has the list of them. */
   nearby?: boolean;
+  /** The player's party goes to another game: the title and the pause menu have the question. */
+  trip?: boolean;
   /** Why the cloud refused the save, when `sync` is `error` (QA OW-025). */
   refusal?: string | null;
   /** This browser does not keep the save: its storage is full or blocked (QA APP-11). */
@@ -191,9 +195,9 @@ export class Menus {
   setHub(hub: HubChip): void {
     const same = JSON.stringify(hub) === JSON.stringify(this.hub);
     const signsIn = (h: HubChip) => !!h.signIn && h.owner !== 'pending';
-    const came = (signsIn(hub) && !signsIn(this.hub)) || (!!hub.items && !this.hub.items) || (!!hub.nearby && !this.hub.nearby);
+    const came = (signsIn(hub) && !signsIn(this.hub)) || (!!hub.items && !this.hub.items) || (!!hub.nearby && !this.hub.nearby) || !!hub.trip !== !!this.hub.trip;
     // Not while a visit settles: Play or Continue comes in first then, and has the focus.
-    const signIn = (hub.signIn !== this.hub.signIn || hub.items !== this.hub.items || hub.nearby !== this.hub.nearby) && this.hub.owner !== 'pending';
+    const signIn = (hub.signIn !== this.hub.signIn || hub.items !== this.hub.items || hub.nearby !== this.hub.nearby || hub.trip !== this.hub.trip) && this.hub.owner !== 'pending';
     this.hub = hub;
     if (same || (this.nav.top !== this.title && this.nav.top !== this.pause)) return;
     if (came) this.cameAt = Infinity;
@@ -227,6 +231,10 @@ export class Menus {
     return this.hub.nearby ? [button(PLAYERS_NEARBY, this.meant(() => this.actions.playersNearby?.()))] : [];
   }
 
+  private tripButton(): HTMLButtonElement[] {
+    return this.hub.trip ? [button(PARTY_TRIP, this.meant(() => this.actions.partyTrip?.()))] : [];
+  }
+
   private hubChip(): HTMLElement {
     const chip = el('div', `hub-chip ${this.hub.status}`, hubChipText(this.hub));
     chip.dataset.hub = this.hub.status;
@@ -255,7 +263,7 @@ export class Menus {
       // A new game picks its class first.
       else if (canContinue) list.append(button('Continue', () => this.actions.continueGame()), button('New game', () => this.openClasses()));
       else list.append(button('Play', () => this.openClasses()));
-      list.append(button('Settings', () => this.openSettings()), ...this.itemsButton(), ...this.signInButton(), button('Return to Hub', () => this.actions.returnToHub()));
+      list.append(button('Settings', () => this.openSettings()), ...this.tripButton(), ...this.itemsButton(), ...this.signInButton(), button('Return to Hub', this.meant(() => this.actions.returnToHub())));
       if (this.actions.openPvp) list.append(button('Free 1v1 Arena', () => this.actions.openPvp?.()));
       s.append(list, this.audioHint(), el('p', 'build', diskPath ? `build ${__BUILD_ID__} · local save: ${diskPath}` : `build ${__BUILD_ID__}`));
     };
@@ -350,8 +358,8 @@ export class Menus {
       const left = el('div', 'book-index');
       left.append(el('h2', '', 'Paused'), button('Resume', () => this.actions.resume()));
       if (this.actions.journalAvailable()) left.append(button('Journal', () => this.actions.journal()));
-      left.append(button('Settings', () => this.openSettings()), ...this.nearbyButton(), ...this.itemsButton(),
-        button('Quit to title', () => this.actions.quitToTitle()), ...this.signInButton(), button('Return to Hub', () => this.actions.returnToHub()));
+      left.append(button('Settings', () => this.openSettings()), ...this.tripButton(), ...this.nearbyButton(), ...this.itemsButton(),
+        button('Quit to title', this.meant(() => this.actions.quitToTitle())), ...this.signInButton(), button('Return to Hub', this.meant(() => this.actions.returnToHub())));
       if (this.hub.ended) left.append(el('p', 'note save-warning', this.hub.ended));
       // The cloud refused the account's save for good: said here as long as it lasts (QA OW-025).
       if (this.hub.owner === 'account' && this.hub.sync === 'error' && this.hub.refusal !== 'session_closed') left.append(el('p', 'note save-warning', refusalText(this.hub.refusal ?? null, !this.hub.blocked)));

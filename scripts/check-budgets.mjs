@@ -56,10 +56,11 @@ const shell = gz(path.join(DIST, 'index.html')) + entry.reduce((n, f) => n + gz(
 // has items, and what is worn of them (src/render/looks) in play, the first time something is. The other
 // players (render/views/OtherPlayers.ts, with their room, src/net/presence, and "Players nearby",
 // src/app/greeting.ts) and the hub SDK's line to them (realtime) load after Play, on a hub that has the
-// room, unless the setting is Off.
+// room, unless the setting is Off. The account's party (src/app/party.ts, with the hub SDK's `social`)
+// loads once the visit of a hub account has settled.
 // A chunk by its exact name stem: `<stem>-<8-char hash>.js`, so `feedback` isn't also `feedbackFoo`.
 const chunks = (...stems) => new RegExp(`^(?:${stems.join('|')})-[A-Za-z0-9_-]{8}\\.js$`);
-const optional = chunks('PvpArenaMode', 'DungeonView', 'AmbientLife', 'animalRig', 'AmbientCrowd', 'residentMotion', 'gameMenu', 'lateViews', 'feedback', 'modern-screenshot', 'JetpackModel', 'ExpansionContent', 'ExpansionPlaceholders', 'SoundRuntime', 'WaterEngine', 'TouchControls', 'arenaTouch', 'TouchSurface', 'hubItems', 'HubLooks', 'OtherPlayers', 'realtime');
+const optional = chunks('PvpArenaMode', 'DungeonView', 'AmbientLife', 'animalRig', 'AmbientCrowd', 'residentMotion', 'gameMenu', 'lateViews', 'feedback', 'modern-screenshot', 'JetpackModel', 'ExpansionContent', 'ExpansionPlaceholders', 'SoundRuntime', 'WaterEngine', 'TouchControls', 'arenaTouch', 'TouchSurface', 'hubItems', 'HubLooks', 'OtherPlayers', 'realtime', 'party');
 const jsGz = (re) => files.filter((f) => f.endsWith('.js') && re.test(f)).reduce((n, f) => n + gz(path.join(build, f)), 0);
 const allJs = files.filter((f) => f.endsWith('.js') && !optional.test(f)).reduce((n, f) => n + gz(path.join(build, f)), 0);
 const lifeJs = jsGz(chunks('AmbientLife'));
@@ -197,6 +198,7 @@ const rows = [
   // Both only on a hub that has the room: a build without them means they are back on the way to Play.
   ['deferred other players (gzip)', jsGz(chunks('OtherPlayers')) || Infinity, 24 * KiB],
   ['deferred line to the other players (gzip)', jsGz(chunks('realtime')) || Infinity, 10 * KiB],
+  ['deferred party of a hub account (gzip)', jsGz(chunks('party')) || Infinity, 8 * KiB],
   // A build without the chunk would mean the sound runtime went back on the critical path: that fails.
   // Raised from 40 KiB to 48 KiB (2026-12-14, audio architecture pass): the chunk measured 41 KiB at
   // the overhaul's commit and 43.9 KiB after the pass (spatial voices and terrain occlusion, the music

@@ -41,17 +41,19 @@ describe('the hub calls about another player', () => {
     expect((await calls.report(YOU, 'spam')).ok).toBe(true);
   });
 
-  it('sends nothing with an SDK that has no `rpc`, a hub without the feature, or no hub at all', async () => {
+  it('sends nothing without a visit, on a hub without the feature, or with no hub at all', async () => {
     const off = { ok: false, why: 'off' };
     expect(await open(null).block(YOU)).toEqual(off);
     const hub = new SocialHub();
     hub.on = false;
     expect(await open(hub).report(YOU, 'hate')).toEqual(off);
     expect(hub.calls).toEqual([]);
-    // The SDK this game has now, as it is.
+    // The SDK itself, without a visit.
     const store = { getItem: () => null, setItem() {}, removeItem() {} };
-    const sdk = createHubSdk({ hubUrl: 'https://hub.invalid', local: store, session: store, readHash: () => '' } as Parameters<typeof createHubSdk>[0]) as SocialApi;
-    if (typeof sdk.rpc !== 'function') expect(await open(sdk).block(YOU)).toEqual(off);
+    const sdk = createHubSdk({ serverUrl: 'https://hub.invalid', hubUrl: 'https://hub.invalid', local: store, session: store, readHash: () => '' } as Parameters<typeof createHubSdk>[0]) as SocialApi;
+    const rpc = vi.spyOn(sdk as Required<SocialApi>, 'rpc');
+    expect(await open(sdk).block(YOU)).toEqual(off);
+    expect(rpc).not.toHaveBeenCalled();
   });
 
   it('sends nothing once the visit is over, whoever noticed', async () => {

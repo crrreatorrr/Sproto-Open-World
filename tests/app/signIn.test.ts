@@ -165,6 +165,66 @@ describe('Sign in', () => {
   });
 });
 
+describe('Go, to another game with the party', () => {
+  /** The party as App made it, with the host App gave it. */
+  async function withParty(page: Page, canTravel = true) {
+    const m = make(page, 1500), settle = vi.fn(async () => {});
+    let host: Any, fromPlaza: unknown;
+    vi.doMock('../../src/app/party', () => ({ PartyFeature: vi.fn(function (this: Any, _link: unknown, h: unknown, from: unknown) { host = h; fromPlaza = from; Object.assign(this, { settle, news: 'NEWS', trip: true }); }) }));
+    Object.assign(m.a, { menus: { ...m.a.menus, root: {} }, hud: { ...m.a.hud, root: {} } });
+    Object.assign(m.link, { exitToHub: vi.fn(), canTravel });
+    await m.a.loadParty(m.link, true);
+    vi.doUnmock('../../src/app/party');
+    return { ...m, exit: (m.link as Any).exitToHub as ReturnType<typeof vi.fn>, host, fromPlaza, settle };
+  }
+
+  it('leaves as Return to Hub does: held, saved, and once the hub has the last answer', async () => {
+    const { a, exit, host, fromPlaza, settle } = await withParty(world);
+    let answered = () => {};
+    settle.mockReturnValue(new Promise<void>((done) => (answered = done)));
+    a.state = 'playing';
+    a.pause = vi.fn(() => (a.state = 'paused'));
+    host.leave();
+    expect([fromPlaza, a.pause.mock.calls.length, stored()]).toEqual([true, 1, 1500]);
+    await settled();
+    expect([settle.mock.calls.length, exit.mock.calls.length]).toEqual([1, 0]);
+    answered();
+    await settled();
+    expect(exit).toHaveBeenCalledOnce();
+  });
+
+  it('a save that could not be written is asked about first', async () => {
+    const { exit, host, asked } = await withParty(world);
+    full = true;
+    host.leave();
+    await settled();
+    expect(asked()?.question).toMatch(/what you earned since the last save is lost/);
+    expect(exit).not.toHaveBeenCalled();
+  });
+
+  it('a dungeon run is left only on the player’s word', async () => {
+    const { exit, host, asked, press } = await withParty(dungeon);
+    host.leave();
+    await settled();
+    expect(asked()?.question).toMatch(/Leaving now ends this dungeon run/);
+    press('Stay');
+    await settled();
+    expect(exit).not.toHaveBeenCalled();
+    host.leave();
+    press('Leave the dungeon');
+    await settled();
+    expect(exit).toHaveBeenCalledOnce();
+  });
+
+  it('the title and the pause menu have its line and its button; a visit without an account loads nothing', async () => {
+    const { a } = await withParty(world), without = await withParty(world, false);
+    a.hubNews = ['OTHER'];
+    a.showHub();
+    expect(a.menus.setHub.mock.lastCall[0]).toMatchObject({ news: 'OTHER NEWS', trip: true });
+    expect([without.host, without.a.party]).toEqual([undefined, undefined]);
+  });
+});
+
 describe('the game on this device stays here', () => {
   it('is said once, at the first visit', async () => {
     // A page on which nothing was played yet: play on this device's save keeps it.
@@ -174,7 +234,7 @@ describe('the game on this device stays here', () => {
       const api = { loadSave: async () => ({ data: null, updatedAt: 0 }), writeSave: async (body: unknown) => ({ data: body, updatedAt: 1 }) };
       Object.assign(link, { api, hasItems: false, status: 'connected', bankable: true, playerId: 'p1', subscribe: () => () => {} });
       vi.stubGlobal('document', { addEventListener() {} });
-      vi.doMock('../../src/hub/link', () => ({ pageHubVisit: () => ({ link, ready: Promise.resolve(link) }) }));
+      vi.doMock('../../src/hub/link', () => ({ pageHubVisit: () => ({ link, ready: Promise.resolve(link) }), cameFromPlaza: () => false }));
       Object.assign(a, { state: 'title', sim: null, hubLink: null, hubLoad: null, connectHub: page.App.prototype.connectHub });
       await a.connectHub();
       expect(saveSlot.owner()).toBe('account');

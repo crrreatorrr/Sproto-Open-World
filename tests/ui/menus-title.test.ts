@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { HUB_ITEMS_NAME, PLAYERS_NEARBY } from '../../src/hub/config';
+import { HUB_ITEMS_NAME, PARTY_TRIP, PLAYERS_NEARBY } from '../../src/hub/config';
 import { defaultControlPrefs } from '../../src/input/controlPrefs';
 import type { Input } from '../../src/input/Input';
 import type { MenuNav, Screen } from '../../src/ui/MenuNav';
@@ -170,6 +170,48 @@ describe('the Hub items button', () => {
     expect(playersNearby).toHaveBeenCalledOnce();
     menus.setHub(chip);
     expect(labels(menus.pause)).not.toContain(PLAYERS_NEARBY);
+    now.mockRestore();
+  });
+
+  it('has "Party trip" on both while the party goes elsewhere, and nothing it moves is pressed by mistake', () => {
+    const { menus, nav, actions } = makeMenus(() => 'account');
+    const partyTrip = vi.fn(), quitToTitle = vi.fn(), returnToHub = vi.fn(), journal = vi.fn();
+    Object.assign(actions, { partyTrip, quitToTitle, returnToHub, journal, journalAvailable: () => true });
+    const now = vi.spyOn(performance, 'now').mockReturnValue(5000);
+    nav.reset(menus.title);
+    menus.setHub({ ...chip, trip: true });
+    expect(labels(menus.title)).toContain(PARTY_TRIP);
+    press(menus.title, 'Return to Hub');
+    expect(returnToHub).not.toHaveBeenCalled();
+    // What stands above it has not moved, and hears every press.
+    press(menus.title, 'Settings');
+    expect(nav.top).toBe(menus.settings);
+    nav.reset(menus.title);
+    menus.setHub(chip);
+    expect(labels(menus.title)).not.toContain(PARTY_TRIP);
+    now.mockReturnValue(6000);
+    nav.reset(menus.pause);
+    menus.setHub({ ...chip, trip: true });
+    expect(labels(menus.pause).slice(0, 4)).toEqual(['Resume', 'Journal', 'Settings', PARTY_TRIP]);
+    press(menus.pause, 'Journal');
+    expect(journal).toHaveBeenCalledOnce();
+    press(menus.pause, 'Settings');
+    expect(nav.top).toBe(menus.settings);
+    nav.reset(menus.pause);
+    // It came, and it goes: either moves the buttons under it.
+    for (const came of [true, false]) {
+      press(menus.pause, 'Quit to title');
+      if (came) press(menus.pause, PARTY_TRIP);
+      expect([quitToTitle.mock.calls.length, partyTrip.mock.calls.length]).toEqual([0, 0]);
+      now.mockReturnValue(7000);
+      if (came) menus.setHub(chip);
+    }
+    now.mockReturnValue(8000);
+    menus.setHub({ ...chip, trip: true });
+    now.mockReturnValue(9000);
+    press(menus.pause, PARTY_TRIP);
+    press(menus.pause, 'Quit to title');
+    expect([quitToTitle.mock.calls.length, partyTrip.mock.calls.length]).toEqual([1, 1]);
     now.mockRestore();
   });
 

@@ -15,3 +15,6 @@ export const HUB_ITEMS_NAME = 'Hub items';
 
 /** The name of the screen with the players seen in the open world (src/ui/playersNearby.ts), on its button and its heading. */
 export const PLAYERS_NEARBY = 'Players nearby';
+
+/** The button of a trip that the player's party makes to another game (src/ui/partyCard.ts), on the title and in the pause menu. */
+export const PARTY_TRIP = 'Party trip';
